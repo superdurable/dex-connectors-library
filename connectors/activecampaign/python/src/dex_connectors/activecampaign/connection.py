@@ -3,12 +3,18 @@
 """ActiveCampaign connection and project credential binding."""
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query
+from dex_connectors.sdk import ConnectionRef, Mutation, Query
 from dex_connectors.sdk.projectconfig import LoadedProject
 
 from ._generated.connection import Connection as _ProjectBinding
 from ._generated.connection import new_project_connection as _load_project_connection
 from ._generated.definitions import (
+    DELETE_ACCOUNT_CONTACT_DEFINITION,
+    DELETE_ACCOUNT_DEFINITION,
+    DELETE_CONNECTION_DEFINITION,
+    DELETE_DEAL_DEFINITION,
+    DELETE_ECOMMERCE_CUSTOMER_DEFINITION,
+    DELETE_TAG_DEFINITION,
     GET_ACCOUNT_CONTACT_DEFINITION,
     GET_ACCOUNT_DEFINITION,
     GET_CONNECTION_DEFINITION,
@@ -38,19 +44,30 @@ from ._generated.definitions import (
 from .client import Client
 from .models import (
     AccountContactAssociation,
+    AccountContactDeletion,
     AccountContactsPage,
+    AccountDeletion,
     AccountMetadata,
     AccountsPage,
+    ConnectionDeletion,
     ConnectionMetadata,
     ConnectionsPage,
     ContactListMembershipsPage,
     ContactMetadata,
     ContactsPage,
     ContactTagAssociations,
+    DealDeletion,
     DealMetadata,
     DealNoteMetadata,
     DealNotesPage,
     DealsPage,
+    DeleteAccountContactInput,
+    DeleteAccountInput,
+    DeleteConnectionInput,
+    DeleteDealInput,
+    DeleteEcommerceCustomerInput,
+    DeleteTagInput,
+    EcommerceCustomerDeletion,
     EcommerceCustomerMetadata,
     EcommerceCustomersPage,
     EcommerceOrderMetadata,
@@ -84,13 +101,14 @@ from .models import (
     ListProductsForEcommerceOrderInput,
     ListsPage,
     ListTagsInput,
+    TagDeletion,
     TagMetadata,
     TagsPage,
 )
 
 
 class Connection:
-    """Named ActiveCampaign binding. Scripted connections can bind only the queries they use."""
+    """Named ActiveCampaign binding. Scripted connections can bind the operations they use."""
 
     __slots__ = (
         "reference",
@@ -105,6 +123,12 @@ class Connection:
         "_get_list",
         "_list_deal_notes",
         "_get_deal_note",
+        "_delete_account",
+        "_delete_account_contact",
+        "_delete_connection",
+        "_delete_deal",
+        "_delete_ecommerce_customer",
+        "_delete_tag",
         "_list_deals",
         "_get_deal",
         "_list_ecommerce_customers",
@@ -137,6 +161,13 @@ class Connection:
         get_list: Query[GetListInput, ListMetadata] | None = None,
         list_deal_notes: Query[ListDealNotesInput, DealNotesPage] | None = None,
         get_deal_note: Query[GetDealNoteInput, DealNoteMetadata] | None = None,
+        delete_account: Mutation[DeleteAccountInput, AccountDeletion] | None = None,
+        delete_account_contact: Mutation[DeleteAccountContactInput, AccountContactDeletion] | None = None,
+        delete_connection: Mutation[DeleteConnectionInput, ConnectionDeletion] | None = None,
+        delete_deal: Mutation[DeleteDealInput, DealDeletion] | None = None,
+        delete_ecommerce_customer: Mutation[DeleteEcommerceCustomerInput, EcommerceCustomerDeletion]
+        | None = None,
+        delete_tag: Mutation[DeleteTagInput, TagDeletion] | None = None,
         list_deals: Query[ListDealsInput, DealsPage] | None = None,
         get_deal: Query[GetDealInput, DealMetadata] | None = None,
         list_ecommerce_customers: Query[ListEcommerceCustomersInput, EcommerceCustomersPage] | None = None,
@@ -173,6 +204,12 @@ class Connection:
             (get_list, GET_LIST_DEFINITION),
             (list_deal_notes, LIST_DEAL_NOTES_DEFINITION),
             (get_deal_note, GET_DEAL_NOTE_DEFINITION),
+            (delete_account, DELETE_ACCOUNT_DEFINITION),
+            (delete_account_contact, DELETE_ACCOUNT_CONTACT_DEFINITION),
+            (delete_connection, DELETE_CONNECTION_DEFINITION),
+            (delete_deal, DELETE_DEAL_DEFINITION),
+            (delete_ecommerce_customer, DELETE_ECOMMERCE_CUSTOMER_DEFINITION),
+            (delete_tag, DELETE_TAG_DEFINITION),
             (list_deals, LIST_DEALS_DEFINITION),
             (get_deal, GET_DEAL_DEFINITION),
             (list_ecommerce_customers, LIST_ECOMMERCE_CUSTOMERS_DEFINITION),
@@ -203,6 +240,12 @@ class Connection:
         self._get_list = get_list
         self._list_deal_notes = list_deal_notes
         self._get_deal_note = get_deal_note
+        self._delete_account = delete_account
+        self._delete_account_contact = delete_account_contact
+        self._delete_connection = delete_connection
+        self._delete_deal = delete_deal
+        self._delete_ecommerce_customer = delete_ecommerce_customer
+        self._delete_tag = delete_tag
         self._list_deals = list_deals
         self._get_deal = get_deal
         self._list_ecommerce_customers = list_ecommerce_customers
@@ -373,6 +416,42 @@ class Connection:
             raise ValueError("listProductsForEcommerceOrder is not bound to this ActiveCampaign connection")
         return self._list_products_for_ecommerce_order
 
+    def delete_account(self) -> Mutation[DeleteAccountInput, AccountDeletion]:
+        """Return the deleteAccount Mutation bound to this connection."""
+        if self._delete_account is None:
+            raise ValueError("deleteAccount is not bound to this ActiveCampaign connection")
+        return self._delete_account
+
+    def delete_account_contact(self) -> Mutation[DeleteAccountContactInput, AccountContactDeletion]:
+        """Return the deleteAccountContact Mutation bound to this connection."""
+        if self._delete_account_contact is None:
+            raise ValueError("deleteAccountContact is not bound to this ActiveCampaign connection")
+        return self._delete_account_contact
+
+    def delete_connection(self) -> Mutation[DeleteConnectionInput, ConnectionDeletion]:
+        """Return the deleteConnection Mutation bound to this connection."""
+        if self._delete_connection is None:
+            raise ValueError("deleteConnection is not bound to this ActiveCampaign connection")
+        return self._delete_connection
+
+    def delete_deal(self) -> Mutation[DeleteDealInput, DealDeletion]:
+        """Return the deleteDeal Mutation bound to this connection."""
+        if self._delete_deal is None:
+            raise ValueError("deleteDeal is not bound to this ActiveCampaign connection")
+        return self._delete_deal
+
+    def delete_ecommerce_customer(self) -> Mutation[DeleteEcommerceCustomerInput, EcommerceCustomerDeletion]:
+        """Return the deleteEcommerceCustomer Mutation bound to this connection."""
+        if self._delete_ecommerce_customer is None:
+            raise ValueError("deleteEcommerceCustomer is not bound to this ActiveCampaign connection")
+        return self._delete_ecommerce_customer
+
+    def delete_tag(self) -> Mutation[DeleteTagInput, TagDeletion]:
+        """Return the deleteTag Mutation bound to this connection."""
+        if self._delete_tag is None:
+            raise ValueError("deleteTag is not bound to this ActiveCampaign connection")
+        return self._delete_tag
+
     async def aclose(self) -> None:
         """Close the owned HTTP transport, if this binding has one."""
         if self._client is not None:
@@ -386,7 +465,7 @@ class Connection:
 
 
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
-    """Bind every provider Query to the named connection."""
+    """Bind every supported operation to the named connection."""
     if client is None:
         raise ValueError("ActiveCampaign client is required")
     return Connection(
@@ -402,6 +481,12 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         get_list=client.get_list(),
         list_deal_notes=client.list_deal_notes(),
         get_deal_note=client.get_deal_note(),
+        delete_account=client.delete_account(),
+        delete_account_contact=client.delete_account_contact(),
+        delete_connection=client.delete_connection(),
+        delete_deal=client.delete_deal(),
+        delete_ecommerce_customer=client.delete_ecommerce_customer(),
+        delete_tag=client.delete_tag(),
         list_deals=client.list_deals(),
         get_deal=client.get_deal(),
         list_ecommerce_customers=client.list_ecommerce_customers(),
@@ -433,6 +518,13 @@ def new_connection_with_operations(
     get_list: Query[GetListInput, ListMetadata] | None = None,
     list_deal_notes: Query[ListDealNotesInput, DealNotesPage] | None = None,
     get_deal_note: Query[GetDealNoteInput, DealNoteMetadata] | None = None,
+    delete_account: Mutation[DeleteAccountInput, AccountDeletion] | None = None,
+    delete_account_contact: Mutation[DeleteAccountContactInput, AccountContactDeletion] | None = None,
+    delete_connection: Mutation[DeleteConnectionInput, ConnectionDeletion] | None = None,
+    delete_deal: Mutation[DeleteDealInput, DealDeletion] | None = None,
+    delete_ecommerce_customer: Mutation[DeleteEcommerceCustomerInput, EcommerceCustomerDeletion]
+    | None = None,
+    delete_tag: Mutation[DeleteTagInput, TagDeletion] | None = None,
     list_deals: Query[ListDealsInput, DealsPage] | None = None,
     get_deal: Query[GetDealInput, DealMetadata] | None = None,
     list_ecommerce_customers: Query[ListEcommerceCustomersInput, EcommerceCustomersPage] | None = None,
@@ -453,7 +545,7 @@ def new_connection_with_operations(
     list_connections: Query[ListConnectionsInput, ConnectionsPage] | None = None,
     get_connection: Query[GetConnectionInput, ConnectionMetadata] | None = None,
 ) -> Connection:
-    """Bind custom or scripted Queries. Omitted Queries raise when requested by a Step."""
+    """Bind custom operations. A Step requesting an omitted operation raises an error."""
     return Connection(
         reference,
         list_contacts,
@@ -466,6 +558,12 @@ def new_connection_with_operations(
         get_list=get_list,
         list_deal_notes=list_deal_notes,
         get_deal_note=get_deal_note,
+        delete_account=delete_account,
+        delete_account_contact=delete_account_contact,
+        delete_connection=delete_connection,
+        delete_deal=delete_deal,
+        delete_ecommerce_customer=delete_ecommerce_customer,
+        delete_tag=delete_tag,
         list_deals=list_deals,
         get_deal=get_deal,
         list_ecommerce_customers=list_ecommerce_customers,
@@ -502,6 +600,12 @@ def new_project_connection(
         get_list=binding.get_list(),
         list_deal_notes=binding.list_deal_notes(),
         get_deal_note=binding.get_deal_note(),
+        delete_account=binding.delete_account(),
+        delete_account_contact=binding.delete_account_contact(),
+        delete_connection=binding.delete_connection(),
+        delete_deal=binding.delete_deal(),
+        delete_ecommerce_customer=binding.delete_ecommerce_customer(),
+        delete_tag=binding.delete_tag(),
         list_deals=binding.list_deals(),
         get_deal=binding.get_deal(),
         list_ecommerce_customers=binding.list_ecommerce_customers(),

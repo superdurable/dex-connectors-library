@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, ListContactListMembershipsInput, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociations, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListDealsInput, DealsPage, GetDealInput, DealMetadata, ListTagsInput, TagsPage, GetTagInput, TagMetadata, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociations, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListDealsInput, DealsPage, GetDealInput, DealMetadata, DeleteDealInput, DealDeletion, ListTagsInput, TagsPage, GetTagInput, TagMetadata, DeleteTagInput, TagDeletion, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
 
 /** Configuration for the listEcommerceOrders connector Step. */
 export interface ListEcommerceOrdersStepConfig<StepInput, OperationInput = ListEcommerceOrdersInput, OperationOutput = EcommerceOrdersPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -215,6 +215,34 @@ export function newGetEcommerceCustomerStep<StepInput, OperationInput = GetEcomm
   ] });
 }
 
+/** Configuration for the deleteEcommerceCustomer connector Step. */
+export interface DeleteEcommerceCustomerStepConfig<StepInput, OperationInput = DeleteEcommerceCustomerInput, OperationOutput = EcommerceCustomerDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteEcommerceCustomer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the ecommerce customer operation. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteEcommerceCustomer Step from a named connection. */
+export function newDeleteEcommerceCustomerStep<StepInput, OperationInput = DeleteEcommerceCustomerInput, OperationOutput = EcommerceCustomerDeletion>(configuration: DeleteEcommerceCustomerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEcommerceCustomer(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listConnections connector Step. */
 export interface ListConnectionsStepConfig<StepInput, OperationInput = ListConnectionsInput, OperationOutput = ConnectionsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -268,6 +296,34 @@ export function newGetConnectionStep<StepInput, OperationInput = GetConnectionIn
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getConnection(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteConnection connector Step. */
+export interface DeleteConnectionStepConfig<StepInput, OperationInput = DeleteConnectionInput, OperationOutput = ConnectionDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteConnection(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the ecommerce connection operation. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteConnection Step from a named connection. */
+export function newDeleteConnectionStep<StepInput, OperationInput = DeleteConnectionInput, OperationOutput = ConnectionDeletion>(configuration: DeleteConnectionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteConnection(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
@@ -333,6 +389,34 @@ export function newGetAccountContactStep<StepInput, OperationInput = GetAccountC
   ] });
 }
 
+/** Configuration for the deleteAccountContact connector Step. */
+export interface DeleteAccountContactStepConfig<StepInput, OperationInput = DeleteAccountContactInput, OperationOutput = AccountContactDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteAccountContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the contact-account link operation. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteAccountContact Step from a named connection. */
+export function newDeleteAccountContactStep<StepInput, OperationInput = DeleteAccountContactInput, OperationOutput = AccountContactDeletion>(configuration: DeleteAccountContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteAccountContact(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listAccounts connector Step. */
 export interface ListAccountsStepConfig<StepInput, OperationInput = ListAccountsInput, OperationOutput = AccountsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -386,6 +470,34 @@ export function newGetAccountStep<StepInput, OperationInput = GetAccountInput, O
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAccount(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteAccount connector Step. */
+export interface DeleteAccountStepConfig<StepInput, OperationInput = DeleteAccountInput, OperationOutput = AccountDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteAccount(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the account operation. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteAccount Step from a named connection. */
+export function newDeleteAccountStep<StepInput, OperationInput = DeleteAccountInput, OperationOutput = AccountDeletion>(configuration: DeleteAccountStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteAccount(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
@@ -569,6 +681,34 @@ export function newGetDealStep<StepInput, OperationInput = GetDealInput, Operati
   ] });
 }
 
+/** Configuration for the deleteDeal connector Step. */
+export interface DeleteDealStepConfig<StepInput, OperationInput = DeleteDealInput, OperationOutput = DealDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteDeal(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign deleted the deal. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteDeal Step from a named connection. */
+export function newDeleteDealStep<StepInput, OperationInput = DeleteDealInput, OperationOutput = DealDeletion>(configuration: DeleteDealStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteDeal(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listTags connector Step. */
 export interface ListTagsStepConfig<StepInput, OperationInput = ListTagsInput, OperationOutput = TagsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -622,6 +762,34 @@ export function newGetTagStep<StepInput, OperationInput = GetTagInput, Operation
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTag(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteTag connector Step. */
+export interface DeleteTagStepConfig<StepInput, OperationInput = DeleteTagInput, OperationOutput = TagDeletion> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTag(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign deleted the tag definition. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteTag Step from a named connection. */
+export function newDeleteTagStep<StepInput, OperationInput = DeleteTagInput, OperationOutput = TagDeletion>(configuration: DeleteTagStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTag(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

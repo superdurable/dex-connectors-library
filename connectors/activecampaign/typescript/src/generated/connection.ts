@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, ListContactListMembershipsInput, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociations, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListDealsInput, DealsPage, GetDealInput, DealMetadata, ListTagsInput, TagsPage, GetTagInput, TagMetadata, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociations, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListDealsInput, DealsPage, GetDealInput, DealMetadata, DeleteDealInput, DealDeletion, ListTagsInput, TagsPage, GetTagInput, TagMetadata, DeleteTagInput, TagDeletion, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -23,18 +23,26 @@ export interface Operations {
   listEcommerceCustomers(): Query<ListEcommerceCustomersInput, EcommerceCustomersPage>;
   /** Invoke getEcommerceCustomer through this connection. */
   getEcommerceCustomer(): Query<GetEcommerceCustomerInput, EcommerceCustomerMetadata>;
+  /** Invoke deleteEcommerceCustomer through this connection. */
+  deleteEcommerceCustomer(): Mutation<DeleteEcommerceCustomerInput, EcommerceCustomerDeletion>;
   /** Invoke listConnections through this connection. */
   listConnections(): Query<ListConnectionsInput, ConnectionsPage>;
   /** Invoke getConnection through this connection. */
   getConnection(): Query<GetConnectionInput, ConnectionMetadata>;
+  /** Invoke deleteConnection through this connection. */
+  deleteConnection(): Mutation<DeleteConnectionInput, ConnectionDeletion>;
   /** Invoke listAccountContacts through this connection. */
   listAccountContacts(): Query<ListAccountContactsInput, AccountContactsPage>;
   /** Invoke getAccountContact through this connection. */
   getAccountContact(): Query<GetAccountContactInput, AccountContactAssociation>;
+  /** Invoke deleteAccountContact through this connection. */
+  deleteAccountContact(): Mutation<DeleteAccountContactInput, AccountContactDeletion>;
   /** Invoke listAccounts through this connection. */
   listAccounts(): Query<ListAccountsInput, AccountsPage>;
   /** Invoke getAccount through this connection. */
   getAccount(): Query<GetAccountInput, AccountMetadata>;
+  /** Invoke deleteAccount through this connection. */
+  deleteAccount(): Mutation<DeleteAccountInput, AccountDeletion>;
   /** Invoke listContactListMemberships through this connection. */
   listContactListMemberships(): Query<ListContactListMembershipsInput, ContactListMembershipsPage>;
   /** Invoke listContactTags through this connection. */
@@ -47,10 +55,14 @@ export interface Operations {
   listDeals(): Query<ListDealsInput, DealsPage>;
   /** Invoke getDeal through this connection. */
   getDeal(): Query<GetDealInput, DealMetadata>;
+  /** Invoke deleteDeal through this connection. */
+  deleteDeal(): Mutation<DeleteDealInput, DealDeletion>;
   /** Invoke listTags through this connection. */
   listTags(): Query<ListTagsInput, TagsPage>;
   /** Invoke getTag through this connection. */
   getTag(): Query<GetTagInput, TagMetadata>;
+  /** Invoke deleteTag through this connection. */
+  deleteTag(): Mutation<DeleteTagInput, TagDeletion>;
   /** Invoke listLists through this connection. */
   listLists(): Query<ListListsInput, ListsPage>;
   /** Invoke getList through this connection. */

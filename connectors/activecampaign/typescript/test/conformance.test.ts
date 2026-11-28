@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 import { expect, it } from 'vitest';
-import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
+import {
+  RetryError,
+  runMutation,
+  type Mutation,
+  SecretString,
+  StaticCredentialProvider,
+  type Call,
+} from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { ActiveCampaignClient } from '../src/client.js';
 import {
@@ -14,6 +21,24 @@ import {
   GetListInputSchema,
   ListDealNotesInputSchema,
   GetDealNoteInputSchema,
+  DeleteAccountInputSchema,
+  DeleteAccountContactInputSchema,
+  DeleteConnectionInputSchema,
+  DeleteDealInputSchema,
+  DeleteEcommerceCustomerInputSchema,
+  DeleteTagInputSchema,
+  type AccountContactDeletion,
+  type AccountDeletion,
+  type ConnectionDeletion,
+  type DealDeletion,
+  type DeleteAccountContactInput,
+  type DeleteAccountInput,
+  type DeleteConnectionInput,
+  type DeleteDealInput,
+  type DeleteEcommerceCustomerInput,
+  type DeleteTagInput,
+  type EcommerceCustomerDeletion,
+  type TagDeletion,
   ListDealsInputSchema,
   GetDealInputSchema,
   ListEcommerceCustomersInputSchema,
@@ -34,6 +59,9 @@ import {
 } from '../src/generated/models.js';
 import {
   answerRecordedRequest,
+  invokeProductionMutation,
+  scenarioCall,
+  HeartbeatContext,
   loadScenarios,
   replay,
   ExchangeRecorder,
@@ -54,6 +82,13 @@ const scenarios = loadScenarios(
     'getList',
     'listDealNotes',
     'getDealNote',
+    'deleteAccount',
+    'deleteAccountContact',
+    'deleteConnection',
+    'deleteDeal',
+    'deleteEcommerceCustomer',
+    'deleteTag',
+
     'listDeals',
     'getDeal',
     'listEcommerceCustomers',
@@ -77,7 +112,11 @@ it.each(scenarios)('matches Go conformance: $name', (scenario) =>
   replay(scenario, invokeActiveCampaign, '/api/3'),
 );
 
-async function invokeActiveCampaign(scenario: Scenario, recorder: ExchangeRecorder) {
+async function invokeActiveCampaign(
+  scenario: Scenario,
+  recorder: ExchangeRecorder,
+  context: HeartbeatContext,
+) {
   const client = new ActiveCampaignClient(
     { baseUrl: 'http://127.0.0.1:12345/api/3' },
     new StaticCredentialProvider([[connection, { apiKey: new SecretString('test-token') }]]),
@@ -86,19 +125,12 @@ async function invokeActiveCampaign(scenario: Scenario, recorder: ExchangeRecord
         answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before)),
     },
   );
-  const call: Call = {
-    context: {
-      flowId: 'activecampaign-conformance',
-      cancellationSignal: new AbortController().signal,
-    } as Call['context'],
-    id: scenario.callId,
-    connection,
-    operation: { connectorId: 'activecampaign', operationId: scenario.operation },
+  const call = scenarioCall(scenario, connection, 'activecampaign', context, {
     reportProgress() {},
     writeText() {},
     hasProgressStream: () => false,
     hasTextStream: () => false,
-  };
+  }) as Call;
   if (scenario.operation === 'listContacts')
     return client.listContacts().invoke(call, ListContactsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getContact')
@@ -159,6 +191,67 @@ async function invokeActiveCampaign(scenario: Scenario, recorder: ExchangeRecord
     return client
       .listProductsForEcommerceOrder()
       .invoke(call, ListProductsForEcommerceOrderInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteAccount') {
+    const input = DeleteAccountInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.deleteAccount(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<DeleteAccountInput, AccountDeletion>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'deleteAccountContact') {
+    const input = DeleteAccountContactInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.deleteAccountContact(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(recording as Mutation<DeleteAccountContactInput, AccountContactDeletion>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'deleteConnection') {
+    const input = DeleteConnectionInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.deleteConnection(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(recording as Mutation<DeleteConnectionInput, ConnectionDeletion>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'deleteDeal') {
+    const input = DeleteDealInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.deleteDeal(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<DeleteDealInput, DealDeletion>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'deleteEcommerceCustomer') {
+    const input = DeleteEcommerceCustomerInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.deleteEcommerceCustomer(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(
+          recording as Mutation<DeleteEcommerceCustomerInput, EcommerceCustomerDeletion>,
+          call,
+          input,
+        ),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'deleteTag') {
+    const input = DeleteTagInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.deleteTag(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<DeleteTagInput, TagDeletion>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
   throw new Error(`unknown ActiveCampaign operation ${scenario.operation}`);
 }
 
@@ -171,7 +264,7 @@ it.each(['-9007199254740993', '9007199254740993'])(
     body.ecomOrder.totalPrice = total;
     exchange.body = JSON.stringify(body);
     const recorder = new ExchangeRecorder(scenario, '/api/3');
-    const result = await invokeActiveCampaign(scenario, recorder);
+    const result = await invokeActiveCampaign(scenario, recorder, new HeartbeatContext(undefined));
     expect(result).toMatchObject({ branch: 'invalidResponse', failure: { kind: 'PROTOCOL' } });
     expect(recorder.mismatches).toEqual([]);
   },

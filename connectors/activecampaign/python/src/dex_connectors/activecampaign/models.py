@@ -3,9 +3,12 @@
 """Go-derived ActiveCampaign input and output dataclasses."""
 
 from ._generated.models import AccountContactAssociation as AccountContactAssociation
+from ._generated.models import AccountContactDeletion as AccountContactDeletion
 from ._generated.models import AccountContactsPage as AccountContactsPage
+from ._generated.models import AccountDeletion as AccountDeletion
 from ._generated.models import AccountMetadata as AccountMetadata
 from ._generated.models import AccountsPage as AccountsPage
+from ._generated.models import ConnectionDeletion as ConnectionDeletion
 from ._generated.models import ConnectionMetadata as ConnectionMetadata
 from ._generated.models import ConnectionsPage as ConnectionsPage
 from ._generated.models import ContactListMembership as ContactListMembership
@@ -14,10 +17,18 @@ from ._generated.models import ContactMetadata as ContactMetadata
 from ._generated.models import ContactsPage as ContactsPage
 from ._generated.models import ContactTagAssociation as ContactTagAssociation
 from ._generated.models import ContactTagAssociations as ContactTagAssociations
+from ._generated.models import DealDeletion as DealDeletion
 from ._generated.models import DealMetadata as DealMetadata
 from ._generated.models import DealNoteMetadata as DealNoteMetadata
 from ._generated.models import DealNotesPage as DealNotesPage
 from ._generated.models import DealsPage as DealsPage
+from ._generated.models import DeleteAccountContactInput as DeleteAccountContactInput
+from ._generated.models import DeleteAccountInput as DeleteAccountInput
+from ._generated.models import DeleteConnectionInput as DeleteConnectionInput
+from ._generated.models import DeleteDealInput as DeleteDealInput
+from ._generated.models import DeleteEcommerceCustomerInput as DeleteEcommerceCustomerInput
+from ._generated.models import DeleteTagInput as DeleteTagInput
+from ._generated.models import EcommerceCustomerDeletion as EcommerceCustomerDeletion
 from ._generated.models import EcommerceCustomerMetadata as EcommerceCustomerMetadata
 from ._generated.models import EcommerceCustomersPage as EcommerceCustomersPage
 from ._generated.models import EcommerceOrderMetadata as EcommerceOrderMetadata
@@ -51,5 +62,6 @@ from ._generated.models import ListMetadata as ListMetadata
 from ._generated.models import ListProductsForEcommerceOrderInput as ListProductsForEcommerceOrderInput
 from ._generated.models import ListsPage as ListsPage
 from ._generated.models import ListTagsInput as ListTagsInput
+from ._generated.models import TagDeletion as TagDeletion
 from ._generated.models import TagMetadata as TagMetadata
 from ._generated.models import TagsPage as TagsPage

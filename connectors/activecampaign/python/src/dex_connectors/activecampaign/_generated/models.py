@@ -790,3 +790,135 @@ class ListProductsForEcommerceOrderInput:
 
 
 setattr(ListProductsForEcommerceOrderInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DeleteAccountInput selects one CRM account for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteAccountInput:
+    # AccountID is the numeric CRM account ID.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+
+
+setattr(DeleteAccountInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# AccountDeletion confirms the selected account is absent.
+@dataclass(frozen=True, slots=True)
+class AccountDeletion:
+    # AccountID is the account removed or already absent.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # Deleted is true when the account is absent.
+    deleted: bool = False
+
+
+setattr(AccountDeletion, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DeleteAccountContactInput selects one link for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteAccountContactInput:
+    # AssociationID is the numeric link ID.
+    association_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'associationId'})
+
+
+setattr(DeleteAccountContactInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# AccountContactDeletion confirms that a link is absent.
+@dataclass(frozen=True, slots=True)
+class AccountContactDeletion:
+    # AssociationID is the link removed or already absent.
+    association_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'associationId'})
+    # Deleted is true when the link is absent.
+    deleted: bool = False
+
+
+setattr(AccountContactDeletion, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DeleteConnectionInput selects one ecommerce connection for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteConnectionInput:
+    # ConnectionID is the numeric provider connection ID.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+
+
+setattr(DeleteConnectionInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ConnectionDeletion confirms the selected connection is absent.
+@dataclass(frozen=True, slots=True)
+class ConnectionDeletion:
+    # ConnectionID is the connection removed or already absent.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+    # Deleted is true when the connection is absent.
+    deleted: bool = False
+
+
+setattr(ConnectionDeletion, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DeleteDealInput selects one deal for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteDealInput:
+    # DealID is the numeric provider deal ID.
+    deal_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'dealId'})
+
+
+setattr(DeleteDealInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DealDeletion confirms the selected deal is absent.
+@dataclass(frozen=True, slots=True)
+class DealDeletion:
+    # DealID is the deal removed or already absent.
+    deal_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'dealId'})
+    # Deleted is true when the deal is absent after the call.
+    deleted: bool = False
+
+
+setattr(DealDeletion, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DeleteEcommerceCustomerInput selects one store customer for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteEcommerceCustomerInput:
+    # CustomerID is the numeric provider customer ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+
+
+setattr(DeleteEcommerceCustomerInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceCustomerDeletion confirms a Deep Data customer is absent.
+@dataclass(frozen=True, slots=True)
+class EcommerceCustomerDeletion:
+    # CustomerID is the customer removed or already absent.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # Deleted is true when the customer is absent.
+    deleted: bool = False
+
+
+setattr(EcommerceCustomerDeletion, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DeleteTagInput selects a tag definition for removal from the account and all contacts.
+@dataclass(frozen=True, slots=True)
+class DeleteTagInput:
+    # TagID is the numeric provider tag ID.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+
+
+setattr(DeleteTagInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# TagDeletion confirms the target tag is absent; deletion affects all tagged contacts.
+@dataclass(frozen=True, slots=True)
+class TagDeletion:
+    # TagID is the tag removed or already absent.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+    # Deleted is true when the tag is absent after the call.
+    deleted: bool = False
+
+
+setattr(TagDeletion, '__module__', 'dex_connectors.activecampaign.models')

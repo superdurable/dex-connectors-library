@@ -8,7 +8,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
+import { Client, Registry, Worker, openBlobCache, stringCodec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { ActiveCampaignClient } from '../../src/client.js';
@@ -18,6 +18,7 @@ import { ConnectionName, ContactInspectionFlow } from '../../examples/contact-in
 import { ContactAudienceFlow } from '../../examples/contact-inspection/contact-audience.js';
 import { AccountContactInspectionFlow } from '../../examples/contact-inspection/account-contact-inspection.js';
 import { CommerceConnectionInspectionFlow } from '../../examples/contact-inspection/commerce-connection-inspection.js';
+import { ResourceDeletionFlow } from '../../examples/contact-inspection/resource-deletion.js';
 import { DealInspectionFlow } from '../../examples/contact-inspection/deal-inspection.js';
 import { EcommerceCustomerInspectionFlow } from '../../examples/contact-inspection/ecommerce-customer-inspection.js';
 import { EcommerceOrderInspectionFlow } from '../../examples/contact-inspection/ecommerce-order-inspection.js';
@@ -233,4 +234,70 @@ it.each([
     }
   },
   120_000,
+);
+
+it.each([
+  ['account', 'accounts'],
+  ['accountContact', 'accountContacts'],
+  ['connection', 'connections'],
+  ['deal', 'deals'],
+  ['ecommerceCustomer', 'ecomCustomers'],
+  ['tag', 'tags'],
+])(
+  'deletes %s through Dex after an ambiguous retry',
+  async (resource, collection) => {
+    const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
+    if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running Dex service');
+    const calls: string[] = [];
+    const server = createServer((request, response) => {
+      calls.push(request.method + ' ' + request.url);
+      if (request.headers['api-token'] !== 'synthetic-api-key') {
+        response.writeHead(401).end();
+        return;
+      }
+      if (calls.length === 1) {
+        response.writeHead(503).end();
+        return;
+      }
+      if (calls.length === 2) {
+        response.writeHead(404).end('{"errors":["absent"]}');
+        return;
+      }
+      response.writeHead(200).end('{}');
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('ActiveCampaign fixture port unavailable');
+    const directory = await mkdtemp(join(tmpdir(), 'dex-activecampaign-ts-integration-'));
+    const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
+    const provider = new ActiveCampaignClient(
+      { baseUrl: `http://127.0.0.1:${address.port}/api/3` },
+      {
+        resolve: async () => ({ apiKey: new SecretString('synthetic-api-key') }),
+      },
+    );
+    const connection = newConnection(provider, { provider: 'activecampaign', name: ConnectionName });
+    const flow = new ResourceDeletionFlow(connection);
+    const registry = new Registry([flow]);
+    const worker = new Worker(registry, cache, { serverAddress: dexAddress });
+    const client = new Client(registry, cache, { serverAddress: dexAddress });
+    try {
+      await worker.start();
+      await worker.waitPullRegistered({ timeoutMs: 30_000 });
+      const flowId = 'activecampaign-delete-' + randomUUID();
+      await client.startFlow(flow, flowId, { resource, resourceId: '718' });
+      const result = await client.waitForFlow(flowId, 40_000);
+      expect(result.status, result.errorMessage).toBe('completed');
+      expect(result.singleOutput(stringCodec)).toBe('718');
+      expect(calls).toEqual(Array(3).fill('DELETE /api/3/' + collection + '/718'));
+    } finally {
+      await client.close();
+      await worker.close();
+      cache.close();
+      await rm(directory, { recursive: true, force: true });
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  },
+  60_000,
 );

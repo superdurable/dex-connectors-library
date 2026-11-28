@@ -54,6 +54,7 @@ from .ecommerce_order_product_inspection import (
 )
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 from .list_inspection import ListInspection, ListInspectionFlow, ListPageSelection
+from .resource_deletion import DeletionSelection, ResourceDeletionFlow
 from .tag_inspection import TagInspection, TagInspectionFlow, TagPageSelection
 
 
@@ -247,6 +248,62 @@ async def test_page_and_detail_through_dex(tmp_path, resource, flow_type, select
                     if is_audience or not empty_page:
                         expected_calls.extend(["/api/3" + detail["exchanges"][0]["path"]] * 2)
                     assert calls == expected_calls
+        finally:
+            await worker.stop()
+            await worker_task
+            cache.close()
+            await connection.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("resource", "collection"),
+    [
+        ("account", "accounts"),
+        ("accountContact", "accountContacts"),
+        ("connection", "connections"),
+        ("deal", "deals"),
+        ("ecommerceCustomer", "ecomCustomers"),
+        ("tag", "tags"),
+    ],
+)
+async def test_deletion_receipt_after_ambiguous_retry(tmp_path, resource, collection):
+    """A later 404 after dispatch remains retryable until absence is confirmed by success."""
+    calls = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        calls.append((request.method, request.url.path))
+        assert request.headers["Api-Token"] == "synthetic-api-key"
+        assert not request.content
+        if len(calls) == 1:
+            return httpx.Response(503)
+        if len(calls) == 2:
+            return httpx.Response(404, json={"errors": ["absent"]})
+        return httpx.Response(200, json={})
+
+    reference = ConnectionRef("activecampaign", CONNECTION_NAME)
+    address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
+        provider = Client(
+            Config(base_url="http://127.0.0.1:12345/api/3"),
+            StaticCredentialProvider({reference: Credentials(SecretString("synthetic-api-key"))}),
+            http_client,
+        )
+        connection = new_connection(provider, reference)
+        flow = ResourceDeletionFlow(connection)
+        registry = dex.Registry([flow], allow_async_handlers=True)
+        cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
+        worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
+        worker_task = asyncio.create_task(worker.start())
+        try:
+            await worker.wait_pull_registered(timeout=15)
+            async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
+                flow_id = f"activecampaign-delete-{uuid4().hex}"
+                await client.start_flow(flow, flow_id, DeletionSelection(resource, "718"))
+                outcome = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
+                assert outcome.status == dex.FlowStatus.COMPLETED, outcome.error_message
+                assert outcome.single_output(str) == "718"
+                assert calls == [("DELETE", f"/api/3/{collection}/718")] * 3
         finally:
             await worker.stop()
             await worker_task

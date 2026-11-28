@@ -5,16 +5,16 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION
-from ..models import AccountContactAssociation, AccountContactsPage, AccountMetadata, AccountsPage, ConnectionMetadata, ConnectionsPage, ContactListMembershipsPage, ContactMetadata, ContactTagAssociations, ContactsPage, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, TagMetadata, TagsPage
+from .definitions import CONNECTOR_ID, DELETE_ACCOUNT_CONTACT_DEFINITION, DELETE_ACCOUNT_DEFINITION, DELETE_CONNECTION_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_ECOMMERCE_CUSTOMER_DEFINITION, DELETE_TAG_DEFINITION, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION
+from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembershipsPage, ContactMetadata, ContactTagAssociations, ContactsPage, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, TagDeletion, TagMetadata, TagsPage
 
 class Connection:
 
-    __slots__ = ('_list_contacts', '_get_contact', '_list_accounts', '_get_account', '_list_tags', '_get_tag', '_list_lists', '_get_list', '_list_deal_notes', '_get_deal_note', '_list_account_contacts', '_get_account_contact', '_list_contact_list_memberships', '_list_contact_tags', '_list_connections', '_get_connection', '_list_deals', '_get_deal', '_list_ecommerce_customers', '_get_ecommerce_customer', '_list_ecommerce_orders', '_get_ecommerce_order', '_list_ecommerce_order_products', '_get_ecommerce_order_product', '_list_products_for_ecommerce_order', '_client', 'reference')
+    __slots__ = ('_list_contacts', '_get_contact', '_list_accounts', '_get_account', '_list_tags', '_get_tag', '_list_lists', '_get_list', '_list_deal_notes', '_get_deal_note', '_list_account_contacts', '_get_account_contact', '_list_contact_list_memberships', '_list_contact_tags', '_list_connections', '_get_connection', '_list_deals', '_get_deal', '_list_ecommerce_customers', '_get_ecommerce_customer', '_list_ecommerce_orders', '_get_ecommerce_order', '_list_ecommerce_order_products', '_get_ecommerce_order_product', '_list_products_for_ecommerce_order', '_delete_account', '_delete_account_contact', '_delete_connection', '_delete_deal', '_delete_ecommerce_customer', '_delete_tag', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -43,10 +43,16 @@ class Connection:
         list_ecommerce_order_products: Query[ListEcommerceOrderProductsInput, EcommerceOrderProductsPage],
         get_ecommerce_order_product: Query[GetEcommerceOrderProductInput, EcommerceOrderProductMetadata],
         list_products_for_ecommerce_order: Query[ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage],
+        delete_account: Mutation[DeleteAccountInput, AccountDeletion],
+        delete_account_contact: Mutation[DeleteAccountContactInput, AccountContactDeletion],
+        delete_connection: Mutation[DeleteConnectionInput, ConnectionDeletion],
+        delete_deal: Mutation[DeleteDealInput, DealDeletion],
+        delete_ecommerce_customer: Mutation[DeleteEcommerceCustomerInput, EcommerceCustomerDeletion],
+        delete_tag: Mutation[DeleteTagInput, TagDeletion],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_contacts is None or get_contact is None or list_accounts is None or get_account is None or list_tags is None or get_tag is None or list_lists is None or get_list is None or list_deal_notes is None or get_deal_note is None or list_account_contacts is None or get_account_contact is None or list_contact_list_memberships is None or list_contact_tags is None or list_connections is None or get_connection is None or list_deals is None or get_deal is None or list_ecommerce_customers is None or get_ecommerce_customer is None or list_ecommerce_orders is None or get_ecommerce_order is None or list_ecommerce_order_products is None or get_ecommerce_order_product is None or list_products_for_ecommerce_order is None:
+        if reference.provider != CONNECTOR_ID or list_contacts is None or get_contact is None or list_accounts is None or get_account is None or list_tags is None or get_tag is None or list_lists is None or get_list is None or list_deal_notes is None or get_deal_note is None or list_account_contacts is None or get_account_contact is None or list_contact_list_memberships is None or list_contact_tags is None or list_connections is None or get_connection is None or list_deals is None or get_deal is None or list_ecommerce_customers is None or get_ecommerce_customer is None or list_ecommerce_orders is None or get_ecommerce_order is None or list_ecommerce_order_products is None or get_ecommerce_order_product is None or list_products_for_ecommerce_order is None or delete_account is None or delete_account_contact is None or delete_connection is None or delete_deal is None or delete_ecommerce_customer is None or delete_tag is None:
             raise ValueError("ActiveCampaign connection provider and operations are required")
         if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
             raise ValueError("ActiveCampaign connection operation identity differs")
@@ -98,6 +104,18 @@ class Connection:
             raise ValueError("ActiveCampaign connection operation identity differs")
         if list_products_for_ecommerce_order.definition().operation != LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION.operation:
             raise ValueError("ActiveCampaign connection operation identity differs")
+        if delete_account.definition().operation != DELETE_ACCOUNT_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if delete_account_contact.definition().operation != DELETE_ACCOUNT_CONTACT_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if delete_connection.definition().operation != DELETE_CONNECTION_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if delete_deal.definition().operation != DELETE_DEAL_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if delete_ecommerce_customer.definition().operation != DELETE_ECOMMERCE_CUSTOMER_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if delete_tag.definition().operation != DELETE_TAG_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
         self.reference = reference
         self._list_contacts = list_contacts
         self._get_contact = get_contact
@@ -124,6 +142,12 @@ class Connection:
         self._list_ecommerce_order_products = list_ecommerce_order_products
         self._get_ecommerce_order_product = get_ecommerce_order_product
         self._list_products_for_ecommerce_order = list_products_for_ecommerce_order
+        self._delete_account = delete_account
+        self._delete_account_contact = delete_account_contact
+        self._delete_connection = delete_connection
+        self._delete_deal = delete_deal
+        self._delete_ecommerce_customer = delete_ecommerce_customer
+        self._delete_tag = delete_tag
         self._client = client
 
     def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
@@ -201,6 +225,24 @@ class Connection:
     def list_products_for_ecommerce_order(self) -> Query[ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage]:
         return self._list_products_for_ecommerce_order
 
+    def delete_account(self) -> Mutation[DeleteAccountInput, AccountDeletion]:
+        return self._delete_account
+
+    def delete_account_contact(self) -> Mutation[DeleteAccountContactInput, AccountContactDeletion]:
+        return self._delete_account_contact
+
+    def delete_connection(self) -> Mutation[DeleteConnectionInput, ConnectionDeletion]:
+        return self._delete_connection
+
+    def delete_deal(self) -> Mutation[DeleteDealInput, DealDeletion]:
+        return self._delete_deal
+
+    def delete_ecommerce_customer(self) -> Mutation[DeleteEcommerceCustomerInput, EcommerceCustomerDeletion]:
+        return self._delete_ecommerce_customer
+
+    def delete_tag(self) -> Mutation[DeleteTagInput, TagDeletion]:
+        return self._delete_tag
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -217,7 +259,7 @@ setattr(Connection, '__module__', 'dex_connectors.activecampaign.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("ActiveCampaign client is required")
-    return Connection(reference, client.list_contacts(), client.get_contact(), client.list_accounts(), client.get_account(), client.list_tags(), client.get_tag(), client.list_lists(), client.get_list(), client.list_deal_notes(), client.get_deal_note(), client.list_account_contacts(), client.get_account_contact(), client.list_contact_list_memberships(), client.list_contact_tags(), client.list_connections(), client.get_connection(), client.list_deals(), client.get_deal(), client.list_ecommerce_customers(), client.get_ecommerce_customer(), client.list_ecommerce_orders(), client.get_ecommerce_order(), client.list_ecommerce_order_products(), client.get_ecommerce_order_product(), client.list_products_for_ecommerce_order(), client)
+    return Connection(reference, client.list_contacts(), client.get_contact(), client.list_accounts(), client.get_account(), client.list_tags(), client.get_tag(), client.list_lists(), client.get_list(), client.list_deal_notes(), client.get_deal_note(), client.list_account_contacts(), client.get_account_contact(), client.list_contact_list_memberships(), client.list_contact_tags(), client.list_connections(), client.get_connection(), client.list_deals(), client.get_deal(), client.list_ecommerce_customers(), client.get_ecommerce_customer(), client.list_ecommerce_orders(), client.get_ecommerce_order(), client.list_ecommerce_order_products(), client.get_ecommerce_order_product(), client.list_products_for_ecommerce_order(), client.delete_account(), client.delete_account_contact(), client.delete_connection(), client.delete_deal(), client.delete_ecommerce_customer(), client.delete_tag(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.activecampaign.connection')
 
@@ -248,9 +290,15 @@ def new_connection_with_operations(
     list_ecommerce_order_products: Query[ListEcommerceOrderProductsInput, EcommerceOrderProductsPage],
     get_ecommerce_order_product: Query[GetEcommerceOrderProductInput, EcommerceOrderProductMetadata],
     list_products_for_ecommerce_order: Query[ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage],
+    delete_account: Mutation[DeleteAccountInput, AccountDeletion],
+    delete_account_contact: Mutation[DeleteAccountContactInput, AccountContactDeletion],
+    delete_connection: Mutation[DeleteConnectionInput, ConnectionDeletion],
+    delete_deal: Mutation[DeleteDealInput, DealDeletion],
+    delete_ecommerce_customer: Mutation[DeleteEcommerceCustomerInput, EcommerceCustomerDeletion],
+    delete_tag: Mutation[DeleteTagInput, TagDeletion],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_contacts, get_contact, list_accounts, get_account, list_tags, get_tag, list_lists, get_list, list_deal_notes, get_deal_note, list_account_contacts, get_account_contact, list_contact_list_memberships, list_contact_tags, list_connections, get_connection, list_deals, get_deal, list_ecommerce_customers, get_ecommerce_customer, list_ecommerce_orders, get_ecommerce_order, list_ecommerce_order_products, get_ecommerce_order_product, list_products_for_ecommerce_order)
+    return Connection(reference, list_contacts, get_contact, list_accounts, get_account, list_tags, get_tag, list_lists, get_list, list_deal_notes, get_deal_note, list_account_contacts, get_account_contact, list_contact_list_memberships, list_contact_tags, list_connections, get_connection, list_deals, get_deal, list_ecommerce_customers, get_ecommerce_customer, list_ecommerce_orders, get_ecommerce_order, list_ecommerce_order_products, get_ecommerce_order_product, list_products_for_ecommerce_order, delete_account, delete_account_contact, delete_connection, delete_deal, delete_ecommerce_customer, delete_tag)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.activecampaign.connection')
 

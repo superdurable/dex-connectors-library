@@ -187,6 +187,18 @@ export interface GetEcommerceCustomerInput {
   /** CustomerID is the numeric Deep Data customer ID. */
   "customerId": string;
 }
+/** DeleteEcommerceCustomerInput selects one store customer for removal. */
+export interface DeleteEcommerceCustomerInput {
+  /** CustomerID is the numeric provider customer ID. */
+  "customerId": string;
+}
+/** EcommerceCustomerDeletion confirms a Deep Data customer is absent. */
+export interface EcommerceCustomerDeletion {
+  /** CustomerID is the customer removed or already absent. */
+  "customerId": string;
+  /** Deleted is true when the customer is absent. */
+  "deleted": boolean;
+}
 /** ListConnectionsInput filters Deep Data ecommerce integrations. */
 export interface ListConnectionsInput {
   /** Service optionally filters by the integration's service name. */
@@ -222,6 +234,18 @@ export interface ConnectionsPage {
 export interface GetConnectionInput {
   /** ConnectionID is the numeric provider connection ID. */
   "connectionId": string;
+}
+/** DeleteConnectionInput selects one ecommerce connection for removal. */
+export interface DeleteConnectionInput {
+  /** ConnectionID is the numeric provider connection ID. */
+  "connectionId": string;
+}
+/** ConnectionDeletion confirms the selected connection is absent. */
+export interface ConnectionDeletion {
+  /** ConnectionID is the connection removed or already absent. */
+  "connectionId": string;
+  /** Deleted is true when the connection is absent. */
+  "deleted": boolean;
 }
 /** ListAccountContactsInput selects one page of account-contact links. */
 export interface ListAccountContactsInput {
@@ -261,6 +285,18 @@ export interface GetAccountContactInput {
   /** AssociationID is the numeric account-contact link ID. */
   "associationId": string;
 }
+/** DeleteAccountContactInput selects one link for removal. */
+export interface DeleteAccountContactInput {
+  /** AssociationID is the numeric link ID. */
+  "associationId": string;
+}
+/** AccountContactDeletion confirms that a link is absent. */
+export interface AccountContactDeletion {
+  /** AssociationID is the link removed or already absent. */
+  "associationId": string;
+  /** Deleted is true when the link is absent. */
+  "deleted": boolean;
+}
 /** ListAccountsInput selects one page of CRM accounts. */
 export interface ListAccountsInput {
   /** Offset is the zero-based number of accounts to skip. */
@@ -292,6 +328,18 @@ export interface AccountsPage {
 export interface GetAccountInput {
   /** AccountID is the numeric CRM account ID. */
   "accountId": string;
+}
+/** DeleteAccountInput selects one CRM account for deletion. */
+export interface DeleteAccountInput {
+  /** AccountID is the numeric CRM account ID. */
+  "accountId": string;
+}
+/** AccountDeletion confirms the selected account is absent. */
+export interface AccountDeletion {
+  /** AccountID is the account removed or already absent. */
+  "accountId": string;
+  /** Deleted is true when the account is absent. */
+  "deleted": boolean;
 }
 /** ListContactListMembershipsInput selects one page of a contact's list memberships. */
 export interface ListContactListMembershipsInput {
@@ -421,6 +469,18 @@ export interface GetDealInput {
   /** DealID is the provider ID from a Deals page or API. */
   "dealId": string;
 }
+/** DeleteDealInput selects one deal for removal. */
+export interface DeleteDealInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+}
+/** DealDeletion confirms the selected deal is absent. */
+export interface DealDeletion {
+  /** DealID is the deal removed or already absent. */
+  "dealId": string;
+  /** Deleted is true when the deal is absent after the call. */
+  "deleted": boolean;
+}
 /** ListTagsInput selects one page of contact tag definitions. */
 export interface ListTagsInput {
   /** Offset is the zero-based number of tags to skip. */
@@ -454,6 +514,18 @@ export interface TagsPage {
 export interface GetTagInput {
   /** TagID is the numeric ID from the Tags page or API. */
   "tagId": string;
+}
+/** DeleteTagInput selects a tag definition for removal from the account and all contacts. */
+export interface DeleteTagInput {
+  /** TagID is the numeric provider tag ID. */
+  "tagId": string;
+}
+/** TagDeletion confirms the target tag is absent; deletion affects all tagged contacts. */
+export interface TagDeletion {
+  /** TagID is the tag removed or already absent. */
+  "tagId": string;
+  /** Deleted is true when the tag is absent after the call. */
+  "deleted": boolean;
 }
 /** ListListsInput selects one offset-based page of email lists. */
 export interface ListListsInput {
@@ -618,6 +690,17 @@ export const GetEcommerceCustomerInputSchema = z.strictObject({
   "customerId": z.string(),
 }) satisfies z.ZodType<GetEcommerceCustomerInput>;
 
+/** Runtime validator for DeleteEcommerceCustomerInput. */
+export const DeleteEcommerceCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<DeleteEcommerceCustomerInput>;
+
+/** Runtime validator for EcommerceCustomerDeletion. */
+export const EcommerceCustomerDeletionSchema = z.strictObject({
+  "customerId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<EcommerceCustomerDeletion>;
+
 /** Runtime validator for ListConnectionsInput. */
 export const ListConnectionsInputSchema = z.strictObject({
   "service": z.string().optional(),
@@ -645,6 +728,17 @@ export const ConnectionsPageSchema = z.strictObject({
 export const GetConnectionInputSchema = z.strictObject({
   "connectionId": z.string(),
 }) satisfies z.ZodType<GetConnectionInput>;
+
+/** Runtime validator for DeleteConnectionInput. */
+export const DeleteConnectionInputSchema = z.strictObject({
+  "connectionId": z.string(),
+}) satisfies z.ZodType<DeleteConnectionInput>;
+
+/** Runtime validator for ConnectionDeletion. */
+export const ConnectionDeletionSchema = z.strictObject({
+  "connectionId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<ConnectionDeletion>;
 
 /** Runtime validator for ListAccountContactsInput. */
 export const ListAccountContactsInputSchema = z.strictObject({
@@ -675,6 +769,17 @@ export const GetAccountContactInputSchema = z.strictObject({
   "associationId": z.string(),
 }) satisfies z.ZodType<GetAccountContactInput>;
 
+/** Runtime validator for DeleteAccountContactInput. */
+export const DeleteAccountContactInputSchema = z.strictObject({
+  "associationId": z.string(),
+}) satisfies z.ZodType<DeleteAccountContactInput>;
+
+/** Runtime validator for AccountContactDeletion. */
+export const AccountContactDeletionSchema = z.strictObject({
+  "associationId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<AccountContactDeletion>;
+
 /** Runtime validator for ListAccountsInput. */
 export const ListAccountsInputSchema = z.strictObject({
   "offset": z.number().int().optional(),
@@ -700,6 +805,17 @@ export const AccountsPageSchema = z.strictObject({
 export const GetAccountInputSchema = z.strictObject({
   "accountId": z.string(),
 }) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for DeleteAccountInput. */
+export const DeleteAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<DeleteAccountInput>;
+
+/** Runtime validator for AccountDeletion. */
+export const AccountDeletionSchema = z.strictObject({
+  "accountId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<AccountDeletion>;
 
 /** Runtime validator for ListContactListMembershipsInput. */
 export const ListContactListMembershipsInputSchema = z.strictObject({
@@ -800,6 +916,17 @@ export const GetDealInputSchema = z.strictObject({
   "dealId": z.string(),
 }) satisfies z.ZodType<GetDealInput>;
 
+/** Runtime validator for DeleteDealInput. */
+export const DeleteDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+}) satisfies z.ZodType<DeleteDealInput>;
+
+/** Runtime validator for DealDeletion. */
+export const DealDeletionSchema = z.strictObject({
+  "dealId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DealDeletion>;
+
 /** Runtime validator for ListTagsInput. */
 export const ListTagsInputSchema = z.strictObject({
   "offset": z.number().int().optional(),
@@ -826,6 +953,17 @@ export const TagsPageSchema = z.strictObject({
 export const GetTagInputSchema = z.strictObject({
   "tagId": z.string(),
 }) satisfies z.ZodType<GetTagInput>;
+
+/** Runtime validator for DeleteTagInput. */
+export const DeleteTagInputSchema = z.strictObject({
+  "tagId": z.string(),
+}) satisfies z.ZodType<DeleteTagInput>;
+
+/** Runtime validator for TagDeletion. */
+export const TagDeletionSchema = z.strictObject({
+  "tagId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<TagDeletion>;
 
 /** Runtime validator for ListListsInput. */
 export const ListListsInputSchema = z.strictObject({

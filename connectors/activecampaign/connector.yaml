@@ -12,12 +12,12 @@ spec:
   languages:
     python:
       version: v0.3.0
-      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection, listDeals, getDeal, listEcommerceCustomers, getEcommerceCustomer, listEcommerceOrders, getEcommerceOrder, listEcommerceOrderProducts, getEcommerceOrderProduct, listProductsForEcommerceOrder]
+      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection, listDeals, getDeal, listEcommerceCustomers, getEcommerceCustomer, listEcommerceOrders, getEcommerceOrder, listEcommerceOrderProducts, getEcommerceOrderProduct, listProductsForEcommerceOrder, deleteAccount, deleteAccountContact, deleteConnection, deleteDeal, deleteEcommerceCustomer, deleteTag]
       triggers: []
     typescript:
       version: v0.3.0
       package: '@superdurable/connector-activecampaign'
-      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection, listDeals, getDeal, listEcommerceCustomers, getEcommerceCustomer, listEcommerceOrders, getEcommerceOrder, listEcommerceOrderProducts, getEcommerceOrderProduct, listProductsForEcommerceOrder]
+      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection, listDeals, getDeal, listEcommerceCustomers, getEcommerceCustomer, listEcommerceOrders, getEcommerceOrder, listEcommerceOrderProducts, getEcommerceOrderProduct, listProductsForEcommerceOrder, deleteAccount, deleteAccountContact, deleteConnection, deleteDeal, deleteEcommerceCustomer, deleteTag]
       triggers: []
   codegen:
     go:

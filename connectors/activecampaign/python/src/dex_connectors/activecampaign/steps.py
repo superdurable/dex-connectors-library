@@ -2,6 +2,12 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific ActiveCampaign Step factories."""
 
+from ._generated.steps import new_delete_account_contact_step as new_delete_account_contact_step
+from ._generated.steps import new_delete_account_step as new_delete_account_step
+from ._generated.steps import new_delete_connection_step as new_delete_connection_step
+from ._generated.steps import new_delete_deal_step as new_delete_deal_step
+from ._generated.steps import new_delete_ecommerce_customer_step as new_delete_ecommerce_customer_step
+from ._generated.steps import new_delete_tag_step as new_delete_tag_step
 from ._generated.steps import new_get_account_contact_step as new_get_account_contact_step
 from ._generated.steps import new_get_account_step as new_get_account_step
 from ._generated.steps import new_get_connection_step as new_get_connection_step

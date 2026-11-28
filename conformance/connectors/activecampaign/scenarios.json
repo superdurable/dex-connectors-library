@@ -23182,6 +23182,2116 @@
       },
       "name": "getEcommerceOrderProduct-negative-quantity",
       "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "accountId": "1",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "name": "deleteAccount-empty-ok",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "accountId": "1",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "name": "deleteAccount-no-content",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "name": "deleteAccount-bare-not-found",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "accountId": "1",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "name": "deleteAccount-explicit-absence",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"denied\"],\"contact\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "name": "deleteAccount-mixed-refusal",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"busy\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "name": "deleteAccount-unclassified-conflict",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "invalid",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "name": "deleteAccount-malformed-success",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "name": "deleteAccount-retry-after-rate-limit",
+      "operation": "deleteAccount"
+    },
+    {
+      "attempts": 2,
+      "callId": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b326371e-ed39-5490-82a5-b65f9c5a15e6",
+      "input": {
+        "accountId": "1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteAccount-retry-then-not-found",
+      "operation": "deleteAccount"
+    },
+    {
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "associationId": "17",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "name": "deleteAccountContact-empty-ok",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "associationId": "17",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "name": "deleteAccountContact-no-content",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "name": "deleteAccountContact-bare-not-found",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "associationId": "17",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "name": "deleteAccountContact-explicit-absence",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"denied\"],\"contact\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "name": "deleteAccountContact-mixed-refusal",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"busy\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "name": "deleteAccountContact-unclassified-conflict",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "invalid",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "name": "deleteAccountContact-malformed-success",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "name": "deleteAccountContact-retry-after-rate-limit",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "attempts": 2,
+      "callId": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "18735eb1-03c6-54cb-8329-3fd779cc36f7",
+      "input": {
+        "associationId": "17"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteAccountContact-retry-then-not-found",
+      "operation": "deleteAccountContact"
+    },
+    {
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "1",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "deleteConnection-empty-ok",
+      "operation": "deleteConnection"
+    },
+    {
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "1",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "deleteConnection-no-content",
+      "operation": "deleteConnection"
+    },
+    {
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "deleteConnection-bare-not-found",
+      "operation": "deleteConnection"
+    },
+    {
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "connectionId": "1",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "deleteConnection-explicit-absence",
+      "operation": "deleteConnection"
+    },
+    {
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"denied\"],\"contact\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "deleteConnection-mixed-refusal",
+      "operation": "deleteConnection"
+    },
+    {
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"busy\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "deleteConnection-unclassified-conflict",
+      "operation": "deleteConnection"
+    },
+    {
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "invalid",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "deleteConnection-malformed-success",
+      "operation": "deleteConnection"
+    },
+    {
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "deleteConnection-retry-after-rate-limit",
+      "operation": "deleteConnection"
+    },
+    {
+      "attempts": 2,
+      "callId": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fbbcadd-0eae-55fe-8391-73b7d5427bad",
+      "input": {
+        "connectionId": "1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteConnection-retry-then-not-found",
+      "operation": "deleteConnection"
+    },
+    {
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "name": "deleteDeal-empty-ok",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "dealId": "46",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "name": "deleteDeal-no-content",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "name": "deleteDeal-bare-not-found",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "dealId": "46",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "name": "deleteDeal-explicit-absence",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"denied\"],\"contact\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "name": "deleteDeal-mixed-refusal",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"busy\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "name": "deleteDeal-unclassified-conflict",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "invalid",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "name": "deleteDeal-malformed-success",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "name": "deleteDeal-retry-after-rate-limit",
+      "operation": "deleteDeal"
+    },
+    {
+      "attempts": 2,
+      "callId": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cd56ed4d-bb98-578a-945e-c38e43179ea4",
+      "input": {
+        "dealId": "46"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteDeal-retry-then-not-found",
+      "operation": "deleteDeal"
+    },
+    {
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "customerId": "15",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "name": "deleteEcommerceCustomer-empty-ok",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "customerId": "15",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "name": "deleteEcommerceCustomer-no-content",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "name": "deleteEcommerceCustomer-bare-not-found",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "customerId": "15",
+          "deleted": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "name": "deleteEcommerceCustomer-explicit-absence",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"denied\"],\"contact\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "name": "deleteEcommerceCustomer-mixed-refusal",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"busy\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "name": "deleteEcommerceCustomer-unclassified-conflict",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "invalid",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "name": "deleteEcommerceCustomer-malformed-success",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "name": "deleteEcommerceCustomer-retry-after-rate-limit",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "attempts": 2,
+      "callId": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "50e55d47-ed9c-559e-b6fe-63ee092adbbb",
+      "input": {
+        "customerId": "15"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteEcommerceCustomer-retry-then-not-found",
+      "operation": "deleteEcommerceCustomer"
+    },
+    {
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "name": "deleteTag-empty-ok",
+      "operation": "deleteTag"
+    },
+    {
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "deleted": false,
+          "tagId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "name": "deleteTag-no-content",
+      "operation": "deleteTag"
+    },
+    {
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "name": "deleteTag-bare-not-found",
+      "operation": "deleteTag"
+    },
+    {
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "deleted": true,
+          "tagId": "16"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "name": "deleteTag-explicit-absence",
+      "operation": "deleteTag"
+    },
+    {
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"denied\"],\"contact\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "name": "deleteTag-mixed-refusal",
+      "operation": "deleteTag"
+    },
+    {
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[\"busy\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "name": "deleteTag-unclassified-conflict",
+      "operation": "deleteTag"
+    },
+    {
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "invalid",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "name": "deleteTag-malformed-success",
+      "operation": "deleteTag"
+    },
+    {
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "name": "deleteTag-retry-after-rate-limit",
+      "operation": "deleteTag"
+    },
+    {
+      "attempts": 2,
+      "callId": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ad12ce0b-50a0-57d2-9659-cd66cba101e9",
+      "input": {
+        "tagId": "16"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteTag-retry-then-not-found",
+      "operation": "deleteTag"
     }
   ],
   "schemaVersion": 1

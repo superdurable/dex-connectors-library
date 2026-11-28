@@ -16,6 +16,12 @@ export {
   GetListOperation,
   ListDealNotesOperation,
   GetDealNoteOperation,
+  DeleteAccountOperation,
+  DeleteAccountContactOperation,
+  DeleteConnectionOperation,
+  DeleteDealOperation,
+  DeleteEcommerceCustomerOperation,
+  DeleteTagOperation,
   ListDealsOperation,
   GetDealOperation,
   ListEcommerceCustomersOperation,
@@ -46,7 +52,7 @@ export function newConnection(client: ContactOperations, reference: ConnectionRe
   return newConnectionWithOperations(client, reference);
 }
 
-/** Bind scripted Queries, preserving the original two-operation contact connection. */
+/** Bind scripted operations, including connections with only the two original contact Queries. */
 export function newConnectionWithOperations(
   operations: ContactOperations,
   reference: ConnectionRef,
@@ -80,7 +86,13 @@ export function newConnectionWithOperations(
     operations.getEcommerceOrder &&
     operations.listEcommerceOrderProducts &&
     operations.getEcommerceOrderProduct &&
-    operations.listProductsForEcommerceOrder
+    operations.listProductsForEcommerceOrder &&
+    operations.deleteAccount &&
+    operations.deleteAccountContact &&
+    operations.deleteConnection &&
+    operations.deleteDeal &&
+    operations.deleteEcommerceCustomer &&
+    operations.deleteTag
   )
     return new Connection(reference, operations as Operations);
   return new Connection(reference, {
@@ -192,6 +204,36 @@ export function newConnectionWithOperations(
       if (!operations.listProductsForEcommerceOrder)
         throw new TypeError('listProductsForEcommerceOrder is not bound to this ActiveCampaign connection');
       return operations.listProductsForEcommerceOrder();
+    },
+    deleteAccount: () => {
+      if (!operations.deleteAccount)
+        throw new TypeError('deleteAccount is not bound to this ActiveCampaign connection');
+      return operations.deleteAccount();
+    },
+    deleteAccountContact: () => {
+      if (!operations.deleteAccountContact)
+        throw new TypeError('deleteAccountContact is not bound to this ActiveCampaign connection');
+      return operations.deleteAccountContact();
+    },
+    deleteConnection: () => {
+      if (!operations.deleteConnection)
+        throw new TypeError('deleteConnection is not bound to this ActiveCampaign connection');
+      return operations.deleteConnection();
+    },
+    deleteDeal: () => {
+      if (!operations.deleteDeal)
+        throw new TypeError('deleteDeal is not bound to this ActiveCampaign connection');
+      return operations.deleteDeal();
+    },
+    deleteEcommerceCustomer: () => {
+      if (!operations.deleteEcommerceCustomer)
+        throw new TypeError('deleteEcommerceCustomer is not bound to this ActiveCampaign connection');
+      return operations.deleteEcommerceCustomer();
+    },
+    deleteTag: () => {
+      if (!operations.deleteTag)
+        throw new TypeError('deleteTag is not bound to this ActiveCampaign connection');
+      return operations.deleteTag();
     },
     getDealNote: () => {
       if (!operations.getDealNote)

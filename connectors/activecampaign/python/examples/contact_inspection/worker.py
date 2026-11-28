@@ -23,11 +23,12 @@ from .ecommerce_order_inspection import EcommerceOrderInspectionFlow
 from .ecommerce_order_product_inspection import EcommerceOrderProductInspectionFlow
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 from .list_inspection import ListInspectionFlow
+from .resource_deletion import ResourceDeletionFlow
 from .tag_inspection import TagInspectionFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve ActiveCampaign reads."""
+    """Load the named Dex Web connection and serve the ActiveCampaign example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
@@ -40,6 +41,7 @@ async def run_worker() -> None:
                 CommerceConnectionInspectionFlow(connection),
                 ContactAudienceFlow(connection),
                 DealInspectionFlow(connection),
+                ResourceDeletionFlow(connection),
                 EcommerceCustomerInspectionFlow(connection),
                 EcommerceOrderInspectionFlow(connection),
                 EcommerceOrderProductInspectionFlow(connection),

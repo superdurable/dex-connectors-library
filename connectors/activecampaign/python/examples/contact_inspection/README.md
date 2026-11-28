@@ -49,3 +49,7 @@ These Flows use the same Worker and named connection. Each selects the first rec
 | [ActiveCampaignEcommerceOrderProductInspectionPython](ecommerce_order_product_inspection.py) | Optional numeric `orderId` selects order-specific line items. Leave it empty for the global product collection. Both accept optional `offset` and `limit`. |
 
 For Deep Data reads, omitted or zero pagination values use the provider defaults. Limits above 100 select the validation branch. Order and deal monetary amounts stay in minor currency units. Product quantities are nonnegative integers.
+
+## Delete one resource
+
+The Worker also registers [ActiveCampaignResourceDeletionPython](resource_deletion.py). Starting this Flow deletes the selected resource from the connected account. Supply `resourceId` as a numeric string and set `resource` to `account`, `accountContact`, `connection`, `deal`, `ecommerceCustomer`, or `tag`. For `accountContact`, use the association ID. For `tag`, the operation deletes the tag definition across contacts. The Flow returns the selected provider ID after confirmation.

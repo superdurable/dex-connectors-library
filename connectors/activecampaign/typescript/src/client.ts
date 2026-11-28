@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 import { isIP } from 'node:net';
-import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
+import { newMutationBranch, newMutationRetry, type MutationDefinition, type MutationAttempt, type Mutation, SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListDealsDefinition, GetDealDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
-import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, DealMetadata, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetDealInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListProductsForEcommerceOrderInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
+import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListDealsDefinition, GetDealDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, DeleteAccountDefinition, DeleteAccountContactDefinition, DeleteConnectionDefinition, DeleteDealDefinition, DeleteEcommerceCustomerDefinition, DeleteTagDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
+import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, DealMetadata, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetDealInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListProductsForEcommerceOrderInput, AccountContactDeletion, AccountDeletion, ConnectionDeletion, DealDeletion, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, TagDeletion, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
 
 const numericId = /^[0-9]{1,24}$/;
 const countString = /^\+?[0-9]+$/;
@@ -102,36 +102,179 @@ export class ActiveCampaignClient {
   /** Bind the listProductsForEcommerceOrder Query. */
   listProductsForEcommerceOrder(): ListProductsForEcommerceOrderOperation { return new ListProductsForEcommerceOrderOperation(this); }
 
-  /** Send one read and classify transport, HTTP, and response-size outcomes. */
-  async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
+  /** Bind the deleteAccount Mutation. */
+  deleteAccount(): DeleteAccountOperation {
+    return new DeleteAccountOperation(this);
+  }
+  /** Bind the deleteAccountContact Mutation. */
+  deleteAccountContact(): DeleteAccountContactOperation {
+    return new DeleteAccountContactOperation(this);
+  }
+  /** Bind the deleteConnection Mutation. */
+  deleteConnection(): DeleteConnectionOperation {
+    return new DeleteConnectionOperation(this);
+  }
+  /** Bind the deleteDeal Mutation. */
+  deleteDeal(): DeleteDealOperation {
+    return new DeleteDealOperation(this);
+  }
+  /** Bind the deleteEcommerceCustomer Mutation. */
+  deleteEcommerceCustomer(): DeleteEcommerceCustomerOperation {
+    return new DeleteEcommerceCustomerOperation(this);
+  }
+  /** Bind the deleteTag Mutation. */
+  deleteTag(): DeleteTagOperation {
+    return new DeleteTagOperation(this);
+  }
+
+  private async request(
+    call: Call,
+    operation: string,
+    path: string,
+    method: 'GET' | 'DELETE',
+  ): Promise<ProviderOutcome | { response: ProviderResponse; tooLarge?: boolean }> {
     let apiKey: string;
     try {
       const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
       apiKey = resolved.apiKey instanceof SecretString ? resolved.apiKey.reveal() : '';
-    } catch { return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') }; }
-    if (!apiKey || !isHeaderSafeCredential(apiKey)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    } catch {
+      return {
+        branch: 'defect',
+        failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid'),
+      };
+    }
+    if (!apiKey || !isHeaderSafeCredential(apiKey))
+      return {
+        branch: 'defect',
+        failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid'),
+      };
     const request: ProviderRequest = {
-      url: `${this.baseUrl}${path}`, method: 'GET',
+      url: `${this.baseUrl}${path}`,
+      method,
       headers: { Accept: 'application/json', 'Api-Token': apiKey },
-      maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
+      maxResponseBytes: this.maxResponseBytes,
+      timeoutMs: this.timeoutMs,
       addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
     };
-    let response: ProviderResponse;
-    try { response = await this.sendRequest(request); }
-    catch (error) {
+    try {
+      return { response: await this.sendRequest(request) };
+    } catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
-        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        if (response.status === 200) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'ActiveCampaign response exceeded the configured limit') };
-      } else return { retry: true, failure: failure(operation, 'TRANSPORT', 'ActiveCampaign request failed') };
+        const response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+        return { response, tooLarge: true };
+      } else
+        return { retry: true, failure: failure(operation, 'TRANSPORT', 'ActiveCampaign request failed') };
     }
+  }
+
+  /** Delete one selected resource and correlate confirmed absence with the Dex Call. */
+  async deleteResource<Output>(
+    call: Call,
+    operation: string,
+    collection: string,
+    resourceId: string,
+    label: string,
+    deleted: Output,
+    empty: Output,
+  ): Promise<MutationAttempt<Output>> {
+    if (!isNumericId(resourceId))
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure(operation, 'VALIDATION', label + ' ID must be numeric'),
+      );
+    const transport = failure(operation, 'TRANSPORT', 'ActiveCampaign request failed');
+    const result = await this.request(call, operation, '/' + collection + '/' + resourceId, 'DELETE');
+    if (!('response' in result)) return newMutationRetry(transport);
+    const { status, body, headers } = result.response;
+    if (status === 429 || status === 503) {
+      return newMutationRetry(
+        failure(
+          operation,
+          status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY',
+          'ActiveCampaign returned HTTP ' + status,
+        ),
+        parseRetryAfter(headerValue(headers['retry-after'])),
+      );
+    }
+    const tooLarge = result.tooLarge || body.length > this.maxResponseBytes;
+    if (status < 200 || status >= 300) {
+      if (tooLarge || call.context.attempt > 1 || !isDefiniteRefusal(status, body))
+        return newMutationRetry(transport);
+    }
+    if (status !== 200 && status !== 404 && !(status === 204 && operation !== 'deleteTag')) {
+      return newMutationBranch(
+        'providerRejected',
+        empty,
+        {},
+        failure(operation, 'PROVIDER_REJECTION', 'ActiveCampaign rejected HTTP ' + status),
+      );
+    }
+    if (tooLarge)
+      return newMutationRetry(
+        failure(operation, 'RESPONSE_TOO_LARGE', 'ActiveCampaign response exceeded the configured limit'),
+      );
+    if (status === 200 && (body.length > 0 || operation === 'deleteTag' || operation === 'deleteDeal')) {
+      try {
+        JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(body));
+      } catch {
+        return newMutationRetry(failure(operation, 'PROTOCOL', 'ActiveCampaign returned invalid JSON'));
+      }
+    }
+    return newMutationBranch('deleted', deleted, {
+      callId: call.id,
+      idempotencyKey: call.idempotencyKey,
+      provider: 'activecampaign',
+      providerObjectId: resourceId,
+      observedAt: new Date().toISOString(),
+    });
+  }
+
+  /** Send one read and classify transport, HTTP, and response-size outcomes. */
+  async exchange(
+    call: Call,
+    operation: string,
+    path: string,
+    hasNotFound: boolean,
+  ): Promise<ProviderOutcome> {
+    const result = await this.request(call, operation, path, 'GET');
+    if (!('response' in result)) return result;
+    const { response, tooLarge } = result;
     const status = response.status;
     const retryAfter = headerValue(response.headers['retry-after']);
-    if (status === 429) return { retry: true, retryAfterMs: parseRetryAfter(retryAfter), failure: failure(operation, 'RATE_LIMIT', 'ActiveCampaign rate limited the request') };
-    if (status === 408 || status >= 500) return { retry: true, retryAfterMs: parseRetryAfter(retryAfter), failure: failure(operation, 'AVAILABILITY', 'ActiveCampaign is temporarily unavailable') };
-    if (status === 404 && hasNotFound) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'ActiveCampaign did not find the resource') };
-    if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `ActiveCampaign rejected HTTP ${status}`) };
-    if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'ActiveCampaign response exceeded the configured limit') };
+    if (status === 429)
+      return {
+        retry: true,
+        retryAfterMs: parseRetryAfter(retryAfter),
+        failure: failure(operation, 'RATE_LIMIT', 'ActiveCampaign rate limited the request'),
+      };
+    if (status === 408 || status >= 500)
+      return {
+        retry: true,
+        retryAfterMs: parseRetryAfter(retryAfter),
+        failure: failure(operation, 'AVAILABILITY', 'ActiveCampaign is temporarily unavailable'),
+      };
+    if (status === 404 && hasNotFound)
+      return {
+        branch: 'notFound',
+        failure: failure(operation, 'NOT_FOUND', 'ActiveCampaign did not find the resource'),
+      };
+    if (status !== 200)
+      return {
+        branch: 'providerRejected',
+        failure: failure(operation, 'PROVIDER_REJECTION', `ActiveCampaign rejected HTTP ${status}`),
+      };
+    if (tooLarge || response.body.length > this.maxResponseBytes)
+      return {
+        branch: 'invalidResponse',
+        failure: failure(
+          operation,
+          'RESPONSE_TOO_LARGE',
+          'ActiveCampaign response exceeded the configured limit',
+        ),
+      };
     return { body: response.body };
   }
 }
@@ -1130,6 +1273,195 @@ export class ListProductsForEcommerceOrderOperation implements Query<
       orderProduct,
       (products, _offset, _limit, total) => ({ products, total }),
       { providerPagination: true, decode: parseProducts, pageTotal: productTotal, orderId: input.orderId },
+    );
+  }
+}
+
+function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
+  if (![400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status)) return false;
+  try {
+    const document = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(body));
+    return (
+      Array.isArray(document?.errors) &&
+      document.errors.length > 0 &&
+      ![
+        'account',
+        'accountContact',
+        'connection',
+        'contact',
+        'deal',
+        'ecomCustomer',
+        'note',
+        'contactList',
+        'tag',
+      ].some((key) => Object.hasOwn(document, key))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Delete one account by numeric provider ID. */
+export class DeleteAccountOperation implements Mutation<DeleteAccountInput, AccountDeletion> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated deleteAccount contract. */
+  definition(): MutationDefinition {
+    return DeleteAccountDefinition;
+  }
+  /** Use the stable Dex Call ID to correlate deletion attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Delete the selected account or confirm its absence. */
+  invoke(call: Call, input: DeleteAccountInput): Promise<MutationAttempt<AccountDeletion>> {
+    return this.client.deleteResource(
+      call,
+      'deleteAccount',
+      'accounts',
+      input.accountId,
+      'account',
+      { accountId: input.accountId, deleted: true },
+      { accountId: '', deleted: false },
+    );
+  }
+}
+
+/** Delete one link by numeric provider ID. */
+export class DeleteAccountContactOperation implements Mutation<
+  DeleteAccountContactInput,
+  AccountContactDeletion
+> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated deleteAccountContact contract. */
+  definition(): MutationDefinition {
+    return DeleteAccountContactDefinition;
+  }
+  /** Use the stable Dex Call ID to correlate deletion attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Delete the selected link or confirm its absence. */
+  invoke(call: Call, input: DeleteAccountContactInput): Promise<MutationAttempt<AccountContactDeletion>> {
+    return this.client.deleteResource(
+      call,
+      'deleteAccountContact',
+      'accountContacts',
+      input.associationId,
+      'link',
+      { associationId: input.associationId, deleted: true },
+      { associationId: '', deleted: false },
+    );
+  }
+}
+
+/** Delete one connection by numeric provider ID. */
+export class DeleteConnectionOperation implements Mutation<DeleteConnectionInput, ConnectionDeletion> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated deleteConnection contract. */
+  definition(): MutationDefinition {
+    return DeleteConnectionDefinition;
+  }
+  /** Use the stable Dex Call ID to correlate deletion attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Delete the selected connection or confirm its absence. */
+  invoke(call: Call, input: DeleteConnectionInput): Promise<MutationAttempt<ConnectionDeletion>> {
+    return this.client.deleteResource(
+      call,
+      'deleteConnection',
+      'connections',
+      input.connectionId,
+      'connection',
+      { connectionId: input.connectionId, deleted: true },
+      { connectionId: '', deleted: false },
+    );
+  }
+}
+
+/** Delete one deal by numeric provider ID. */
+export class DeleteDealOperation implements Mutation<DeleteDealInput, DealDeletion> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated deleteDeal contract. */
+  definition(): MutationDefinition {
+    return DeleteDealDefinition;
+  }
+  /** Use the stable Dex Call ID to correlate deletion attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Delete the selected deal or confirm its absence. */
+  invoke(call: Call, input: DeleteDealInput): Promise<MutationAttempt<DealDeletion>> {
+    return this.client.deleteResource(
+      call,
+      'deleteDeal',
+      'deals',
+      input.dealId,
+      'deal',
+      { dealId: input.dealId, deleted: true },
+      { dealId: '', deleted: false },
+    );
+  }
+}
+
+/** Delete one customer by numeric provider ID. */
+export class DeleteEcommerceCustomerOperation implements Mutation<
+  DeleteEcommerceCustomerInput,
+  EcommerceCustomerDeletion
+> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated deleteEcommerceCustomer contract. */
+  definition(): MutationDefinition {
+    return DeleteEcommerceCustomerDefinition;
+  }
+  /** Use the stable Dex Call ID to correlate deletion attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Delete the selected customer or confirm its absence. */
+  invoke(
+    call: Call,
+    input: DeleteEcommerceCustomerInput,
+  ): Promise<MutationAttempt<EcommerceCustomerDeletion>> {
+    return this.client.deleteResource(
+      call,
+      'deleteEcommerceCustomer',
+      'ecomCustomers',
+      input.customerId,
+      'customer',
+      { customerId: input.customerId, deleted: true },
+      { customerId: '', deleted: false },
+    );
+  }
+}
+
+/** Delete one tag by numeric provider ID. */
+export class DeleteTagOperation implements Mutation<DeleteTagInput, TagDeletion> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated deleteTag contract. */
+  definition(): MutationDefinition {
+    return DeleteTagDefinition;
+  }
+  /** Use the stable Dex Call ID to correlate deletion attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Delete the selected tag or confirm its absence. */
+  invoke(call: Call, input: DeleteTagInput): Promise<MutationAttempt<TagDeletion>> {
+    return this.client.deleteResource(
+      call,
+      'deleteTag',
+      'tags',
+      input.tagId,
+      'tag',
+      { tagId: input.tagId, deleted: true },
+      { tagId: '', deleted: false },
     );
   }
 }

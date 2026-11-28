@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Authenticated ActiveCampaign reads with Go-compatible decisions."""
+"""Authenticated ActiveCampaign operations with Go-compatible decisions."""
 
 import json
 import re
@@ -14,9 +14,13 @@ from urllib.parse import urlencode
 import httpx
 from dex_connectors.sdk import (
     Call,
+    CallID,
     CredentialProvider,
     Failure,
     FailureKind,
+    IdempotencyKey,
+    MutationAttempt,
+    MutationDefinition,
     QueryAttempt,
     QueryDefinition,
     Receipt,
@@ -35,6 +39,12 @@ from dex_connectors.sdk.providerhttp import (
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
+    DELETE_ACCOUNT_CONTACT_DEFINITION,
+    DELETE_ACCOUNT_DEFINITION,
+    DELETE_CONNECTION_DEFINITION,
+    DELETE_DEAL_DEFINITION,
+    DELETE_ECOMMERCE_CUSTOMER_DEFINITION,
+    DELETE_TAG_DEFINITION,
     GET_ACCOUNT_CONTACT_DEFINITION,
     GET_ACCOUNT_DEFINITION,
     GET_CONNECTION_DEFINITION,
@@ -63,9 +73,12 @@ from ._generated.definitions import (
 )
 from .models import (
     AccountContactAssociation,
+    AccountContactDeletion,
     AccountContactsPage,
+    AccountDeletion,
     AccountMetadata,
     AccountsPage,
+    ConnectionDeletion,
     ConnectionMetadata,
     ConnectionsPage,
     ContactListMembership,
@@ -74,10 +87,18 @@ from .models import (
     ContactsPage,
     ContactTagAssociation,
     ContactTagAssociations,
+    DealDeletion,
     DealMetadata,
     DealNoteMetadata,
     DealNotesPage,
     DealsPage,
+    DeleteAccountContactInput,
+    DeleteAccountInput,
+    DeleteConnectionInput,
+    DeleteDealInput,
+    DeleteEcommerceCustomerInput,
+    DeleteTagInput,
+    EcommerceCustomerDeletion,
     EcommerceCustomerMetadata,
     EcommerceCustomersPage,
     EcommerceOrderMetadata,
@@ -111,6 +132,7 @@ from .models import (
     ListProductsForEcommerceOrderInput,
     ListsPage,
     ListTagsInput,
+    TagDeletion,
     TagMetadata,
     TagsPage,
 )
@@ -311,20 +333,36 @@ class Client:
         """Bind the listProductsForEcommerceOrder Query."""
         return ListProductsForEcommerceOrderOperation(self)
 
+    def delete_account(self) -> "DeleteAccountOperation":
+        """Bind the deleteAccount Mutation."""
+        return DeleteAccountOperation(self)
+
+    def delete_account_contact(self) -> "DeleteAccountContactOperation":
+        """Bind the deleteAccountContact Mutation."""
+        return DeleteAccountContactOperation(self)
+
+    def delete_connection(self) -> "DeleteConnectionOperation":
+        """Bind the deleteConnection Mutation."""
+        return DeleteConnectionOperation(self)
+
+    def delete_deal(self) -> "DeleteDealOperation":
+        """Bind the deleteDeal Mutation."""
+        return DeleteDealOperation(self)
+
+    def delete_ecommerce_customer(self) -> "DeleteEcommerceCustomerOperation":
+        """Bind the deleteEcommerceCustomer Mutation."""
+        return DeleteEcommerceCustomerOperation(self)
+
+    def delete_tag(self) -> "DeleteTagOperation":
+        """Bind the deleteTag Mutation."""
+        return DeleteTagOperation(self)
+
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def get(
-        self,
-        call: Call,
-        operation: str,
-        path: str,
-        has_not_found: bool,
-        integer_fields: frozenset[str] = frozenset(),
-    ) -> Any:
-        """Fetch JSON or return a classified failure without exposing provider data."""
+    async def _request(self, call: Call, operation: str, method: str, path: str) -> httpx.Response | _Outcome:
         try:
             credential = await self.credentials.resolve(call)
             token = credential.api_key.reveal()
@@ -339,7 +377,7 @@ class Client:
             )
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
                 headers={"Accept": "application/json", "Api-Token": token},
             )
@@ -351,12 +389,106 @@ class Client:
             )
         try:
             response, _ = await send_traced(self.http_client, request)
+            return response
         except ProviderTransportError:
             return _Outcome(
                 "",
                 Failure(FailureKind.TRANSPORT, "activecampaign", operation, "ActiveCampaign request failed"),
                 True,
             )
+
+    async def _delete_resource(
+        self,
+        call: Call,
+        operation: str,
+        collection: str,
+        resource_id: str,
+        label: str,
+        deleted: Output,
+        empty: Output,
+    ) -> MutationAttempt[Output]:
+        if not _is_numeric_id(resource_id):
+            return MutationAttempt.branch_result(
+                "defect",
+                empty,
+                Receipt(),
+                Failure(FailureKind.VALIDATION, "activecampaign", operation, f"{label} ID must be numeric"),
+            )
+        transport = Failure(
+            FailureKind.TRANSPORT, "activecampaign", operation, "ActiveCampaign request failed"
+        )
+        response = await self._request(call, operation, "DELETE", f"/{collection}/{resource_id}")
+        if isinstance(response, _Outcome):
+            return MutationAttempt.retry(transport)
+        try:
+            status = response.status_code
+            retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            if status in (429, 503):
+                kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
+                return MutationAttempt.retry(
+                    Failure(kind, "activecampaign", operation, f"ActiveCampaign returned HTTP {status}"),
+                    retry_after,
+                )
+            is_success_status = status == 200 or (status == 204 and operation != "deleteTag")
+            if 200 <= status < 300 and not is_success_status:
+                return _delete_rejected(operation, status, empty)
+            if not is_success_status and call.context is not None and call.context.attempt > 1:
+                return MutationAttempt.retry(transport)
+            try:
+                body = await read_bounded_body(response, self.max_response_bytes)
+            except BodyTooLargeError:
+                if not is_success_status:
+                    return MutationAttempt.retry(transport)
+                return MutationAttempt.retry(
+                    Failure(
+                        FailureKind.RESPONSE_TOO_LARGE,
+                        "activecampaign",
+                        operation,
+                        "ActiveCampaign response exceeded the configured limit",
+                    )
+                )
+            except ProviderTransportError:
+                return MutationAttempt.retry(transport)
+            if not is_success_status:
+                if not _is_definite_refusal(status, body):
+                    return MutationAttempt.retry(transport)
+                if status != 404:
+                    return _delete_rejected(operation, status, empty)
+            if status == 200 and (body or operation in ("deleteTag", "deleteDeal")):
+                try:
+                    _decode_document(body, frozenset())
+                except (ValueError, RecursionError):
+                    return MutationAttempt.retry(
+                        Failure(
+                            FailureKind.PROTOCOL,
+                            "activecampaign",
+                            operation,
+                            "ActiveCampaign returned invalid JSON",
+                        )
+                    )
+            receipt = Receipt(
+                call_id=call.id,
+                idempotency_key=call.idempotency_key,
+                provider="activecampaign",
+                provider_object_id=resource_id,
+                observed_at=datetime.now(UTC),
+            )
+            return MutationAttempt.branch_result("deleted", deleted, receipt)
+        finally:
+            await response.aclose()
+
+    async def get(
+        self,
+        call: Call,
+        operation: str,
+        path: str,
+        has_not_found: bool,
+        integer_fields: frozenset[str] = frozenset(),
+    ) -> Any:
+        """Fetch JSON or return a classified failure without exposing provider data."""
+        response = await self._request(call, operation, "GET", path)
+        if isinstance(response, _Outcome):
+            return response
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
@@ -423,6 +555,49 @@ class Client:
                 )
         finally:
             await response.aclose()
+
+
+def _delete_rejected(operation: str, status: int, empty: Output) -> MutationAttempt[Output]:
+    return MutationAttempt.branch_result(
+        "providerRejected",
+        empty,
+        Receipt(),
+        Failure(
+            FailureKind.PROVIDER_REJECTION,
+            "activecampaign",
+            operation,
+            f"ActiveCampaign rejected HTTP {status}",
+        ),
+    )
+
+
+def _is_definite_refusal(status: int, body: bytes) -> bool:
+    if status not in (400, 401, 403, 404, 411, 413, 414, 415, 422):
+        return False
+    try:
+        document = _decode_document(body, frozenset())
+    except (ValueError, RecursionError):
+        return False
+    if (
+        not isinstance(document, dict)
+        or not isinstance(document.get("errors"), list)
+        or not document["errors"]
+    ):
+        return False
+    return not any(
+        key in document
+        for key in (
+            "account",
+            "accountContact",
+            "connection",
+            "contact",
+            "deal",
+            "ecomCustomer",
+            "note",
+            "contactList",
+            "tag",
+        )
+    )
 
 
 class ListContactsOperation:
@@ -1457,4 +1632,170 @@ class ListProductsForEcommerceOrderOperation:
             page_total=_product_total,
             order_id=input.order_id,
             integer_fields=_PRODUCT_INTEGERS,
+        )
+
+
+class DeleteAccountOperation:
+    """Delete one account by numeric provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated deleteAccount contract."""
+        return DELETE_ACCOUNT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteAccountInput) -> IdempotencyKey:
+        """Correlate retries of the same deletion with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteAccountInput) -> MutationAttempt[AccountDeletion]:
+        """Delete the selected account or confirm its absence."""
+        return await self.client._delete_resource(
+            call,
+            "deleteAccount",
+            "accounts",
+            input.account_id,
+            "account",
+            AccountDeletion(account_id=input.account_id, deleted=True),
+            AccountDeletion(),
+        )
+
+
+class DeleteAccountContactOperation:
+    """Delete one link by numeric provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated deleteAccountContact contract."""
+        return DELETE_ACCOUNT_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteAccountContactInput) -> IdempotencyKey:
+        """Correlate retries of the same deletion with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: DeleteAccountContactInput
+    ) -> MutationAttempt[AccountContactDeletion]:
+        """Delete the selected link or confirm its absence."""
+        return await self.client._delete_resource(
+            call,
+            "deleteAccountContact",
+            "accountContacts",
+            input.association_id,
+            "link",
+            AccountContactDeletion(association_id=input.association_id, deleted=True),
+            AccountContactDeletion(),
+        )
+
+
+class DeleteConnectionOperation:
+    """Delete one connection by numeric provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated deleteConnection contract."""
+        return DELETE_CONNECTION_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteConnectionInput) -> IdempotencyKey:
+        """Correlate retries of the same deletion with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteConnectionInput) -> MutationAttempt[ConnectionDeletion]:
+        """Delete the selected connection or confirm its absence."""
+        return await self.client._delete_resource(
+            call,
+            "deleteConnection",
+            "connections",
+            input.connection_id,
+            "connection",
+            ConnectionDeletion(connection_id=input.connection_id, deleted=True),
+            ConnectionDeletion(),
+        )
+
+
+class DeleteDealOperation:
+    """Delete one deal by numeric provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated deleteDeal contract."""
+        return DELETE_DEAL_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteDealInput) -> IdempotencyKey:
+        """Correlate retries of the same deletion with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteDealInput) -> MutationAttempt[DealDeletion]:
+        """Delete the selected deal or confirm its absence."""
+        return await self.client._delete_resource(
+            call,
+            "deleteDeal",
+            "deals",
+            input.deal_id,
+            "deal",
+            DealDeletion(deal_id=input.deal_id, deleted=True),
+            DealDeletion(),
+        )
+
+
+class DeleteEcommerceCustomerOperation:
+    """Delete one customer by numeric provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated deleteEcommerceCustomer contract."""
+        return DELETE_ECOMMERCE_CUSTOMER_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteEcommerceCustomerInput) -> IdempotencyKey:
+        """Correlate retries of the same deletion with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: DeleteEcommerceCustomerInput
+    ) -> MutationAttempt[EcommerceCustomerDeletion]:
+        """Delete the selected customer or confirm its absence."""
+        return await self.client._delete_resource(
+            call,
+            "deleteEcommerceCustomer",
+            "ecomCustomers",
+            input.customer_id,
+            "customer",
+            EcommerceCustomerDeletion(customer_id=input.customer_id, deleted=True),
+            EcommerceCustomerDeletion(),
+        )
+
+
+class DeleteTagOperation:
+    """Delete one tag by numeric provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated deleteTag contract."""
+        return DELETE_TAG_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: DeleteTagInput) -> IdempotencyKey:
+        """Correlate retries of the same deletion with the stable Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: DeleteTagInput) -> MutationAttempt[TagDeletion]:
+        """Delete the selected tag or confirm its absence."""
+        return await self.client._delete_resource(
+            call,
+            "deleteTag",
+            "tags",
+            input.tag_id,
+            "tag",
+            TagDeletion(tag_id=input.tag_id, deleted=True),
+            TagDeletion(),
         )

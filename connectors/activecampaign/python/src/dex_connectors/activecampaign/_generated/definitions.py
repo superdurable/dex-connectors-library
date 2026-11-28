@@ -41,7 +41,14 @@ GET_ECOMMERCE_ORDER_OPERATION_ID = "getEcommerceOrder"
 LIST_ECOMMERCE_ORDER_PRODUCTS_OPERATION_ID = "listEcommerceOrderProducts"
 GET_ECOMMERCE_ORDER_PRODUCT_OPERATION_ID = "getEcommerceOrderProduct"
 LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_OPERATION_ID = "listProductsForEcommerceOrder"
+DELETE_ACCOUNT_OPERATION_ID = "deleteAccount"
+DELETE_ACCOUNT_CONTACT_OPERATION_ID = "deleteAccountContact"
+DELETE_CONNECTION_OPERATION_ID = "deleteConnection"
+DELETE_DEAL_OPERATION_ID = "deleteDeal"
+DELETE_ECOMMERCE_CUSTOMER_OPERATION_ID = "deleteEcommerceCustomer"
+DELETE_TAG_OPERATION_ID = "deleteTag"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
@@ -425,6 +432,96 @@ LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION = QueryDefinition(
     (
         BranchDefinition(LISTED, "ActiveCampaign returned the selected ecommerce data.", False),
         BranchDefinition(NOT_FOUND, "No matching order or product exists.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_ACCOUNT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_ACCOUNT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "ActiveCampaign completed the account operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_ACCOUNT_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_ACCOUNT_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "ActiveCampaign completed the contact-account link operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_CONNECTION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_CONNECTION_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "ActiveCampaign completed the ecommerce connection operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_DEAL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_DEAL_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "ActiveCampaign deleted the deal.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_ECOMMERCE_CUSTOMER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_ECOMMERCE_CUSTOMER_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "ActiveCampaign completed the ecommerce customer operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_TAG_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_TAG_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "ActiveCampaign deleted the tag definition.", False),
         BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),

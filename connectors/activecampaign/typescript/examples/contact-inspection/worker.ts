@@ -9,6 +9,7 @@ import { newProjectConnection } from '../../src/index.js';
 import { AccountContactInspectionFlow } from './account-contact-inspection.js';
 import { CommerceConnectionInspectionFlow } from './commerce-connection-inspection.js';
 import { ContactAudienceFlow } from './contact-audience.js';
+import { ResourceDeletionFlow } from './resource-deletion.js';
 import { DealInspectionFlow } from './deal-inspection.js';
 import { EcommerceCustomerInspectionFlow } from './ecommerce-customer-inspection.js';
 import { EcommerceOrderInspectionFlow } from './ecommerce-order-inspection.js';
@@ -29,6 +30,7 @@ export async function runActiveCampaignWorker(signal: AbortSignal): Promise<void
     new CommerceConnectionInspectionFlow(connection),
     new ContactAudienceFlow(connection),
     new DealInspectionFlow(connection),
+    new ResourceDeletionFlow(connection),
     new EcommerceCustomerInspectionFlow(connection),
     new EcommerceOrderInspectionFlow(connection),
     new EcommerceOrderProductInspectionFlow(connection),

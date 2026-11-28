@@ -31,6 +31,12 @@ SCENARIOS = [
         "getList",
         "listDealNotes",
         "getDealNote",
+        "deleteAccount",
+        "deleteAccountContact",
+        "deleteConnection",
+        "deleteDeal",
+        "deleteEcommerceCustomer",
+        "deleteTag",
         "listDeals",
         "getDeal",
         "listEcommerceCustomers",
@@ -60,6 +66,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    with_context=True,
 )
 
 

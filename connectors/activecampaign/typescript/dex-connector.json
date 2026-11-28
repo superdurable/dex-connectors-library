@@ -406,6 +406,55 @@
       }
     },
     {
+      "name": "newDeleteEcommerceCustomerStep",
+      "kind": "mutation",
+      "operationId": "deleteEcommerceCustomer",
+      "inputType": "DeleteEcommerceCustomerInput",
+      "description": "Delete one Deep Data ecommerce customer.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEcommerceCustomerInput selects one store customer for removal.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the numeric provider customer ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListConnectionsStep",
       "kind": "query",
       "operationId": "listConnections",
@@ -505,6 +554,55 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetConnectionInput selects one ecommerce connection by numeric ID.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric provider connection ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteConnectionStep",
+      "kind": "mutation",
+      "operationId": "deleteConnection",
+      "inputType": "DeleteConnectionInput",
+      "description": "Delete one ecommerce connection.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteConnectionInput selects one ecommerce connection for removal.",
         "properties": {
           "connectionId": {
             "description": "ConnectionID is the numeric provider connection ID.",
@@ -630,6 +728,55 @@
       }
     },
     {
+      "name": "newDeleteAccountContactStep",
+      "kind": "mutation",
+      "operationId": "deleteAccountContact",
+      "inputType": "DeleteAccountContactInput",
+      "description": "Remove a contact-account link while retaining both records.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAccountContactInput selects one link for removal.",
+        "properties": {
+          "associationId": {
+            "description": "AssociationID is the numeric link ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "associationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListAccountsStep",
       "kind": "query",
       "operationId": "listAccounts",
@@ -721,6 +868,55 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetAccountInput selects one account by numeric provider ID.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric CRM account ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteAccountStep",
+      "kind": "mutation",
+      "operationId": "deleteAccount",
+      "inputType": "DeleteAccountInput",
+      "description": "Delete a CRM account by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAccountInput selects one CRM account for deletion.",
         "properties": {
           "accountId": {
             "description": "AccountID is the numeric CRM account ID.",
@@ -1060,6 +1256,55 @@
       }
     },
     {
+      "name": "newDeleteDealStep",
+      "kind": "mutation",
+      "operationId": "deleteDeal",
+      "inputType": "DeleteDealInput",
+      "description": "Delete a deal by ID and converge on absence.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteDealInput selects one deal for removal.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListTagsStep",
       "kind": "query",
       "operationId": "listTags",
@@ -1154,6 +1399,55 @@
         "properties": {
           "tagId": {
             "description": "TagID is the numeric ID from the Tags page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTagStep",
+      "kind": "mutation",
+      "operationId": "deleteTag",
+      "inputType": "DeleteTagInput",
+      "description": "Delete one tag definition and remove its effect from all contacts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTagInput selects a tag definition for removal from the account and all contacts.",
+        "properties": {
+          "tagId": {
+            "description": "TagID is the numeric provider tag ID.",
             "type": "string"
           }
         },

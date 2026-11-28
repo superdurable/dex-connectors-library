@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "activecampaign";
@@ -228,6 +228,35 @@ export const GetEcommerceCustomerDefinition: QueryDefinition = {
 /** Manifest metadata for getEcommerceCustomer. */
 export const GetEcommerceCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteEcommerceCustomer. */
+export const DeleteEcommerceCustomerBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the ecommerce customer operation. */
+export const DeleteEcommerceCustomerBranchDeleted = DeleteEcommerceCustomerBranch.Deleted;
+/** ActiveCampaign conclusively rejected the request. */
+export const DeleteEcommerceCustomerBranchProviderRejected = DeleteEcommerceCustomerBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const DeleteEcommerceCustomerBranchInvalidResponse = DeleteEcommerceCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteEcommerceCustomerBranchDefect = DeleteEcommerceCustomerBranch.Defect;
+/** Manifest definition for deleteEcommerceCustomer. */
+export const DeleteEcommerceCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteEcommerceCustomer" },
+  branches: [
+    { id: "deleted", description: "ActiveCampaign completed the ecommerce customer operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteEcommerceCustomer. */
+export const DeleteEcommerceCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listConnections. */
 export const ListConnectionsBranch = {
   Listed: "listed",
@@ -289,6 +318,35 @@ export const GetConnectionDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getConnection. */
 export const GetConnectionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteConnection. */
+export const DeleteConnectionBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the ecommerce connection operation. */
+export const DeleteConnectionBranchDeleted = DeleteConnectionBranch.Deleted;
+/** ActiveCampaign conclusively rejected the request. */
+export const DeleteConnectionBranchProviderRejected = DeleteConnectionBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const DeleteConnectionBranchInvalidResponse = DeleteConnectionBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteConnectionBranchDefect = DeleteConnectionBranch.Defect;
+/** Manifest definition for deleteConnection. */
+export const DeleteConnectionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteConnection" },
+  branches: [
+    { id: "deleted", description: "ActiveCampaign completed the ecommerce connection operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteConnection. */
+export const DeleteConnectionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listAccountContacts. */
 export const ListAccountContactsBranch = {
@@ -352,6 +410,35 @@ export const GetAccountContactDefinition: QueryDefinition = {
 /** Manifest metadata for getAccountContact. */
 export const GetAccountContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteAccountContact. */
+export const DeleteAccountContactBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the contact-account link operation. */
+export const DeleteAccountContactBranchDeleted = DeleteAccountContactBranch.Deleted;
+/** ActiveCampaign conclusively rejected the request. */
+export const DeleteAccountContactBranchProviderRejected = DeleteAccountContactBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const DeleteAccountContactBranchInvalidResponse = DeleteAccountContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteAccountContactBranchDefect = DeleteAccountContactBranch.Defect;
+/** Manifest definition for deleteAccountContact. */
+export const DeleteAccountContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAccountContact" },
+  branches: [
+    { id: "deleted", description: "ActiveCampaign completed the contact-account link operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteAccountContact. */
+export const DeleteAccountContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listAccounts. */
 export const ListAccountsBranch = {
   Listed: "listed",
@@ -413,6 +500,35 @@ export const GetAccountDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getAccount. */
 export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteAccount. */
+export const DeleteAccountBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the account operation. */
+export const DeleteAccountBranchDeleted = DeleteAccountBranch.Deleted;
+/** ActiveCampaign conclusively rejected the request. */
+export const DeleteAccountBranchProviderRejected = DeleteAccountBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const DeleteAccountBranchInvalidResponse = DeleteAccountBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteAccountBranchDefect = DeleteAccountBranch.Defect;
+/** Manifest definition for deleteAccount. */
+export const DeleteAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteAccount" },
+  branches: [
+    { id: "deleted", description: "ActiveCampaign completed the account operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteAccount. */
+export const DeleteAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listContactListMemberships. */
 export const ListContactListMembershipsBranch = {
@@ -600,6 +716,35 @@ export const GetDealDefinition: QueryDefinition = {
 /** Manifest metadata for getDeal. */
 export const GetDealMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteDeal. */
+export const DeleteDealBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign deleted the deal. */
+export const DeleteDealBranchDeleted = DeleteDealBranch.Deleted;
+/** ActiveCampaign conclusively rejected the request. */
+export const DeleteDealBranchProviderRejected = DeleteDealBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const DeleteDealBranchInvalidResponse = DeleteDealBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteDealBranchDefect = DeleteDealBranch.Defect;
+/** Manifest definition for deleteDeal. */
+export const DeleteDealDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteDeal" },
+  branches: [
+    { id: "deleted", description: "ActiveCampaign deleted the deal." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteDeal. */
+export const DeleteDealMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listTags. */
 export const ListTagsBranch = {
   Listed: "listed",
@@ -661,6 +806,35 @@ export const GetTagDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getTag. */
 export const GetTagMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteTag. */
+export const DeleteTagBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign deleted the tag definition. */
+export const DeleteTagBranchDeleted = DeleteTagBranch.Deleted;
+/** ActiveCampaign conclusively rejected the request. */
+export const DeleteTagBranchProviderRejected = DeleteTagBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const DeleteTagBranchInvalidResponse = DeleteTagBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteTagBranchDefect = DeleteTagBranch.Defect;
+/** Manifest definition for deleteTag. */
+export const DeleteTagDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTag" },
+  branches: [
+    { id: "deleted", description: "ActiveCampaign deleted the tag definition." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteTag. */
+export const DeleteTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listLists. */
 export const ListListsBranch = {

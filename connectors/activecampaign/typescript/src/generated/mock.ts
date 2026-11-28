@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListEcommerceOrdersInput, EcommerceOrderMetadata, EcommerceOrdersPage, GetEcommerceOrderInput, ListEcommerceOrderProductsInput, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomerMetadata, EcommerceCustomersPage, GetEcommerceCustomerInput, ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, ListDealsInput, DealMetadata, DealsPage, GetDealInput, ListTagsInput, TagMetadata, TagsPage, GetTagInput, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
-import { ListEcommerceOrdersInputSchema, EcommerceOrderMetadataSchema, EcommerceOrdersPageSchema, GetEcommerceOrderInputSchema, ListEcommerceOrderProductsInputSchema, EcommerceOrderProductMetadataSchema, EcommerceOrderProductsPageSchema, GetEcommerceOrderProductInputSchema, ListProductsForEcommerceOrderInputSchema, ListEcommerceCustomersInputSchema, EcommerceCustomerMetadataSchema, EcommerceCustomersPageSchema, GetEcommerceCustomerInputSchema, ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, ListDealsInputSchema, DealMetadataSchema, DealsPageSchema, GetDealInputSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
-import { ProviderID, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListDealsDefinition, GetDealDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition } from './definitions.js';
+import type { ListEcommerceOrdersInput, EcommerceOrderMetadata, EcommerceOrdersPage, GetEcommerceOrderInput, ListEcommerceOrderProductsInput, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomerMetadata, EcommerceCustomersPage, GetEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, ListDealsInput, DealMetadata, DealsPage, GetDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagMetadata, TagsPage, GetTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
+import { ListEcommerceOrdersInputSchema, EcommerceOrderMetadataSchema, EcommerceOrdersPageSchema, GetEcommerceOrderInputSchema, ListEcommerceOrderProductsInputSchema, EcommerceOrderProductMetadataSchema, EcommerceOrderProductsPageSchema, GetEcommerceOrderProductInputSchema, ListProductsForEcommerceOrderInputSchema, ListEcommerceCustomersInputSchema, EcommerceCustomerMetadataSchema, EcommerceCustomersPageSchema, GetEcommerceCustomerInputSchema, DeleteEcommerceCustomerInputSchema, EcommerceCustomerDeletionSchema, ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, DeleteConnectionInputSchema, ConnectionDeletionSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, DeleteAccountContactInputSchema, AccountContactDeletionSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, DeleteAccountInputSchema, AccountDeletionSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, ListDealsInputSchema, DealMetadataSchema, DealsPageSchema, GetDealInputSchema, DeleteDealInputSchema, DealDeletionSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, DeleteTagInputSchema, TagDeletionSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
+import { ProviderID, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, DeleteEcommerceCustomerDefinition, ListConnectionsDefinition, GetConnectionDefinition, DeleteConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, DeleteAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, DeleteAccountDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListDealsDefinition, GetDealDefinition, DeleteDealDefinition, ListTagsDefinition, GetTagDefinition, DeleteTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListEcommerceOrdersInput in scripted cases. */
@@ -76,6 +76,15 @@ export const emptyEcommerceCustomersPage: EcommerceCustomersPage = EcommerceCust
 export const emptyGetEcommerceCustomerInput: GetEcommerceCustomerInput = GetEcommerceCustomerInputSchema.parse({
   "customerId": '',
 });
+/** Go zero value for DeleteEcommerceCustomerInput in scripted cases. */
+export const emptyDeleteEcommerceCustomerInput: DeleteEcommerceCustomerInput = DeleteEcommerceCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for EcommerceCustomerDeletion in scripted cases. */
+export const emptyEcommerceCustomerDeletion: EcommerceCustomerDeletion = EcommerceCustomerDeletionSchema.parse({
+  "customerId": '',
+  "deleted": false,
+});
 /** Go zero value for ListConnectionsInput in scripted cases. */
 export const emptyListConnectionsInput: ListConnectionsInput = ListConnectionsInputSchema.parse({
 });
@@ -95,6 +104,15 @@ export const emptyConnectionsPage: ConnectionsPage = ConnectionsPageSchema.parse
 /** Go zero value for GetConnectionInput in scripted cases. */
 export const emptyGetConnectionInput: GetConnectionInput = GetConnectionInputSchema.parse({
   "connectionId": '',
+});
+/** Go zero value for DeleteConnectionInput in scripted cases. */
+export const emptyDeleteConnectionInput: DeleteConnectionInput = DeleteConnectionInputSchema.parse({
+  "connectionId": '',
+});
+/** Go zero value for ConnectionDeletion in scripted cases. */
+export const emptyConnectionDeletion: ConnectionDeletion = ConnectionDeletionSchema.parse({
+  "connectionId": '',
+  "deleted": false,
 });
 /** Go zero value for ListAccountContactsInput in scripted cases. */
 export const emptyListAccountContactsInput: ListAccountContactsInput = ListAccountContactsInputSchema.parse({
@@ -117,6 +135,15 @@ export const emptyAccountContactsPage: AccountContactsPage = AccountContactsPage
 export const emptyGetAccountContactInput: GetAccountContactInput = GetAccountContactInputSchema.parse({
   "associationId": '',
 });
+/** Go zero value for DeleteAccountContactInput in scripted cases. */
+export const emptyDeleteAccountContactInput: DeleteAccountContactInput = DeleteAccountContactInputSchema.parse({
+  "associationId": '',
+});
+/** Go zero value for AccountContactDeletion in scripted cases. */
+export const emptyAccountContactDeletion: AccountContactDeletion = AccountContactDeletionSchema.parse({
+  "associationId": '',
+  "deleted": false,
+});
 /** Go zero value for ListAccountsInput in scripted cases. */
 export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
 });
@@ -136,6 +163,15 @@ export const emptyAccountsPage: AccountsPage = AccountsPageSchema.parse({
 /** Go zero value for GetAccountInput in scripted cases. */
 export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
   "accountId": '',
+});
+/** Go zero value for DeleteAccountInput in scripted cases. */
+export const emptyDeleteAccountInput: DeleteAccountInput = DeleteAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for AccountDeletion in scripted cases. */
+export const emptyAccountDeletion: AccountDeletion = AccountDeletionSchema.parse({
+  "accountId": '',
+  "deleted": false,
 });
 /** Go zero value for ListContactListMembershipsInput in scripted cases. */
 export const emptyListContactListMembershipsInput: ListContactListMembershipsInput = ListContactListMembershipsInputSchema.parse({
@@ -216,6 +252,15 @@ export const emptyDealsPage: DealsPage = DealsPageSchema.parse({
 export const emptyGetDealInput: GetDealInput = GetDealInputSchema.parse({
   "dealId": '',
 });
+/** Go zero value for DeleteDealInput in scripted cases. */
+export const emptyDeleteDealInput: DeleteDealInput = DeleteDealInputSchema.parse({
+  "dealId": '',
+});
+/** Go zero value for DealDeletion in scripted cases. */
+export const emptyDealDeletion: DealDeletion = DealDeletionSchema.parse({
+  "dealId": '',
+  "deleted": false,
+});
 /** Go zero value for ListTagsInput in scripted cases. */
 export const emptyListTagsInput: ListTagsInput = ListTagsInputSchema.parse({
 });
@@ -236,6 +281,15 @@ export const emptyTagsPage: TagsPage = TagsPageSchema.parse({
 /** Go zero value for GetTagInput in scripted cases. */
 export const emptyGetTagInput: GetTagInput = GetTagInputSchema.parse({
   "tagId": '',
+});
+/** Go zero value for DeleteTagInput in scripted cases. */
+export const emptyDeleteTagInput: DeleteTagInput = DeleteTagInputSchema.parse({
+  "tagId": '',
+});
+/** Go zero value for TagDeletion in scripted cases. */
+export const emptyTagDeletion: TagDeletion = TagDeletionSchema.parse({
+  "tagId": '',
+  "deleted": false,
 });
 /** Go zero value for ListListsInput in scripted cases. */
 export const emptyListListsInput: ListListsInput = ListListsInputSchema.parse({
@@ -414,6 +468,24 @@ export function getEcommerceCustomerFoundDefault(): Case<EcommerceCustomerMetada
 /** Default getEcommerceCustomer scenario. */
 export function getEcommerceCustomerDefault(): Case<EcommerceCustomerMetadata> { return getEcommerceCustomerFoundDefault(); }
 
+/** Script the deleted branch. */
+export function deleteEcommerceCustomerDeleted(value: EcommerceCustomerDeletion, failure?: Failure): Case<EcommerceCustomerDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteEcommerceCustomerProviderRejected(value: EcommerceCustomerDeletion, failure?: Failure): Case<EcommerceCustomerDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteEcommerceCustomerInvalidResponse(value: EcommerceCustomerDeletion, failure?: Failure): Case<EcommerceCustomerDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteEcommerceCustomerDefect(value: EcommerceCustomerDeletion, failure?: Failure): Case<EcommerceCustomerDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteEcommerceCustomer. */
+export function deleteEcommerceCustomerRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceCustomerDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteEcommerceCustomer. */
+export function deleteEcommerceCustomerDeletedDefault(): Case<EcommerceCustomerDeletion> {
+  const value = EcommerceCustomerDeletionSchema.parse({"customerId":"15","deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteEcommerceCustomer scenario. */
+export function deleteEcommerceCustomerDefault(): Case<EcommerceCustomerDeletion> { return deleteEcommerceCustomerDeletedDefault(); }
+
 /** Script the listed branch. */
 export function listConnectionsListed(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
@@ -451,6 +523,24 @@ export function getConnectionFoundDefault(): Case<ConnectionMetadata> {
 }
 /** Default getConnection scenario. */
 export function getConnectionDefault(): Case<ConnectionMetadata> { return getConnectionFoundDefault(); }
+
+/** Script the deleted branch. */
+export function deleteConnectionDeleted(value: ConnectionDeletion, failure?: Failure): Case<ConnectionDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteConnectionProviderRejected(value: ConnectionDeletion, failure?: Failure): Case<ConnectionDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteConnectionInvalidResponse(value: ConnectionDeletion, failure?: Failure): Case<ConnectionDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteConnectionDefect(value: ConnectionDeletion, failure?: Failure): Case<ConnectionDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteConnection. */
+export function deleteConnectionRetry(failure: Failure, retryAfterMs = 0): Case<ConnectionDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteConnection. */
+export function deleteConnectionDeletedDefault(): Case<ConnectionDeletion> {
+  const value = ConnectionDeletionSchema.parse({"connectionId":"1","deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteConnection scenario. */
+export function deleteConnectionDefault(): Case<ConnectionDeletion> { return deleteConnectionDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listAccountContactsListed(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("listed", value, failure); }
@@ -490,6 +580,24 @@ export function getAccountContactFoundDefault(): Case<AccountContactAssociation>
 /** Default getAccountContact scenario. */
 export function getAccountContactDefault(): Case<AccountContactAssociation> { return getAccountContactFoundDefault(); }
 
+/** Script the deleted branch. */
+export function deleteAccountContactDeleted(value: AccountContactDeletion, failure?: Failure): Case<AccountContactDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAccountContactProviderRejected(value: AccountContactDeletion, failure?: Failure): Case<AccountContactDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteAccountContactInvalidResponse(value: AccountContactDeletion, failure?: Failure): Case<AccountContactDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteAccountContactDefect(value: AccountContactDeletion, failure?: Failure): Case<AccountContactDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAccountContact. */
+export function deleteAccountContactRetry(failure: Failure, retryAfterMs = 0): Case<AccountContactDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAccountContact. */
+export function deleteAccountContactDeletedDefault(): Case<AccountContactDeletion> {
+  const value = AccountContactDeletionSchema.parse({"associationId":"17","deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteAccountContact scenario. */
+export function deleteAccountContactDefault(): Case<AccountContactDeletion> { return deleteAccountContactDeletedDefault(); }
+
 /** Script the listed branch. */
 export function listAccountsListed(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
@@ -527,6 +635,24 @@ export function getAccountFoundDefault(): Case<AccountMetadata> {
 }
 /** Default getAccount scenario. */
 export function getAccountDefault(): Case<AccountMetadata> { return getAccountFoundDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAccountDeleted(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAccountProviderRejected(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteAccountInvalidResponse(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteAccountDefect(value: AccountDeletion, failure?: Failure): Case<AccountDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAccount. */
+export function deleteAccountRetry(failure: Failure, retryAfterMs = 0): Case<AccountDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAccount. */
+export function deleteAccountDeletedDefault(): Case<AccountDeletion> {
+  const value = AccountDeletionSchema.parse({"accountId":"1","deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteAccount scenario. */
+export function deleteAccountDefault(): Case<AccountDeletion> { return deleteAccountDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listContactListMembershipsListed(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("listed", value, failure); }
@@ -642,6 +768,24 @@ export function getDealFoundDefault(): Case<DealMetadata> {
 /** Default getDeal scenario. */
 export function getDealDefault(): Case<DealMetadata> { return getDealFoundDefault(); }
 
+/** Script the deleted branch. */
+export function deleteDealDeleted(value: DealDeletion, failure?: Failure): Case<DealDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteDealProviderRejected(value: DealDeletion, failure?: Failure): Case<DealDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteDealInvalidResponse(value: DealDeletion, failure?: Failure): Case<DealDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteDealDefect(value: DealDeletion, failure?: Failure): Case<DealDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteDeal. */
+export function deleteDealRetry(failure: Failure, retryAfterMs = 0): Case<DealDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteDeal. */
+export function deleteDealDeletedDefault(): Case<DealDeletion> {
+  const value = DealDeletionSchema.parse({"dealId":"46","deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteDeal scenario. */
+export function deleteDealDefault(): Case<DealDeletion> { return deleteDealDeletedDefault(); }
+
 /** Script the listed branch. */
 export function listTagsListed(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
@@ -679,6 +823,24 @@ export function getTagFoundDefault(): Case<TagMetadata> {
 }
 /** Default getTag scenario. */
 export function getTagDefault(): Case<TagMetadata> { return getTagFoundDefault(); }
+
+/** Script the deleted branch. */
+export function deleteTagDeleted(value: TagDeletion, failure?: Failure): Case<TagDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteTagProviderRejected(value: TagDeletion, failure?: Failure): Case<TagDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteTagInvalidResponse(value: TagDeletion, failure?: Failure): Case<TagDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteTagDefect(value: TagDeletion, failure?: Failure): Case<TagDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteTag. */
+export function deleteTagRetry(failure: Failure, retryAfterMs = 0): Case<TagDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteTag. */
+export function deleteTagDeletedDefault(): Case<TagDeletion> {
+  const value = TagDeletionSchema.parse({"deleted":true,"tagId":"16"});
+  return branchCase("deleted", value);
+}
+/** Default deleteTag scenario. */
+export function deleteTagDefault(): Case<TagDeletion> { return deleteTagDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listListsListed(value: ListsPage, failure?: Failure): Case<ListsPage> { return branchCase("listed", value, failure); }
@@ -765,20 +927,26 @@ export class GeneratedMock implements Operations {
   readonly #listProductsForEcommerceOrder: MockQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage>;
   readonly #listEcommerceCustomers: MockQuery<ListEcommerceCustomersInput, EcommerceCustomersPage>;
   readonly #getEcommerceCustomer: MockQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata>;
+  readonly #deleteEcommerceCustomer: MockMutation<DeleteEcommerceCustomerInput, EcommerceCustomerDeletion>;
   readonly #listConnections: MockQuery<ListConnectionsInput, ConnectionsPage>;
   readonly #getConnection: MockQuery<GetConnectionInput, ConnectionMetadata>;
+  readonly #deleteConnection: MockMutation<DeleteConnectionInput, ConnectionDeletion>;
   readonly #listAccountContacts: MockQuery<ListAccountContactsInput, AccountContactsPage>;
   readonly #getAccountContact: MockQuery<GetAccountContactInput, AccountContactAssociation>;
+  readonly #deleteAccountContact: MockMutation<DeleteAccountContactInput, AccountContactDeletion>;
   readonly #listAccounts: MockQuery<ListAccountsInput, AccountsPage>;
   readonly #getAccount: MockQuery<GetAccountInput, AccountMetadata>;
+  readonly #deleteAccount: MockMutation<DeleteAccountInput, AccountDeletion>;
   readonly #listContactListMemberships: MockQuery<ListContactListMembershipsInput, ContactListMembershipsPage>;
   readonly #listContactTags: MockQuery<ListContactTagsInput, ContactTagAssociations>;
   readonly #listDealNotes: MockQuery<ListDealNotesInput, DealNotesPage>;
   readonly #getDealNote: MockQuery<GetDealNoteInput, DealNoteMetadata>;
   readonly #listDeals: MockQuery<ListDealsInput, DealsPage>;
   readonly #getDeal: MockQuery<GetDealInput, DealMetadata>;
+  readonly #deleteDeal: MockMutation<DeleteDealInput, DealDeletion>;
   readonly #listTags: MockQuery<ListTagsInput, TagsPage>;
   readonly #getTag: MockQuery<GetTagInput, TagMetadata>;
+  readonly #deleteTag: MockMutation<DeleteTagInput, TagDeletion>;
   readonly #listLists: MockQuery<ListListsInput, ListsPage>;
   readonly #getList: MockQuery<GetListInput, ListMetadata>;
   readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
@@ -793,20 +961,26 @@ export class GeneratedMock implements Operations {
     this.#listProductsForEcommerceOrder = newQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage>(ListProductsForEcommerceOrderDefinition).default(listProductsForEcommerceOrderDefault());
     this.#listEcommerceCustomers = newQuery<ListEcommerceCustomersInput, EcommerceCustomersPage>(ListEcommerceCustomersDefinition).default(listEcommerceCustomersDefault());
     this.#getEcommerceCustomer = newQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata>(GetEcommerceCustomerDefinition).default(getEcommerceCustomerDefault());
+    this.#deleteEcommerceCustomer = newMutation<DeleteEcommerceCustomerInput, EcommerceCustomerDeletion>(DeleteEcommerceCustomerDefinition).default(deleteEcommerceCustomerDefault());
     this.#listConnections = newQuery<ListConnectionsInput, ConnectionsPage>(ListConnectionsDefinition).default(listConnectionsDefault());
     this.#getConnection = newQuery<GetConnectionInput, ConnectionMetadata>(GetConnectionDefinition).default(getConnectionDefault());
+    this.#deleteConnection = newMutation<DeleteConnectionInput, ConnectionDeletion>(DeleteConnectionDefinition).default(deleteConnectionDefault());
     this.#listAccountContacts = newQuery<ListAccountContactsInput, AccountContactsPage>(ListAccountContactsDefinition).default(listAccountContactsDefault());
     this.#getAccountContact = newQuery<GetAccountContactInput, AccountContactAssociation>(GetAccountContactDefinition).default(getAccountContactDefault());
+    this.#deleteAccountContact = newMutation<DeleteAccountContactInput, AccountContactDeletion>(DeleteAccountContactDefinition).default(deleteAccountContactDefault());
     this.#listAccounts = newQuery<ListAccountsInput, AccountsPage>(ListAccountsDefinition).default(listAccountsDefault());
     this.#getAccount = newQuery<GetAccountInput, AccountMetadata>(GetAccountDefinition).default(getAccountDefault());
+    this.#deleteAccount = newMutation<DeleteAccountInput, AccountDeletion>(DeleteAccountDefinition).default(deleteAccountDefault());
     this.#listContactListMemberships = newQuery<ListContactListMembershipsInput, ContactListMembershipsPage>(ListContactListMembershipsDefinition).default(listContactListMembershipsDefault());
     this.#listContactTags = newQuery<ListContactTagsInput, ContactTagAssociations>(ListContactTagsDefinition).default(listContactTagsDefault());
     this.#listDealNotes = newQuery<ListDealNotesInput, DealNotesPage>(ListDealNotesDefinition).default(listDealNotesDefault());
     this.#getDealNote = newQuery<GetDealNoteInput, DealNoteMetadata>(GetDealNoteDefinition).default(getDealNoteDefault());
     this.#listDeals = newQuery<ListDealsInput, DealsPage>(ListDealsDefinition).default(listDealsDefault());
     this.#getDeal = newQuery<GetDealInput, DealMetadata>(GetDealDefinition).default(getDealDefault());
+    this.#deleteDeal = newMutation<DeleteDealInput, DealDeletion>(DeleteDealDefinition).default(deleteDealDefault());
     this.#listTags = newQuery<ListTagsInput, TagsPage>(ListTagsDefinition).default(listTagsDefault());
     this.#getTag = newQuery<GetTagInput, TagMetadata>(GetTagDefinition).default(getTagDefault());
+    this.#deleteTag = newMutation<DeleteTagInput, TagDeletion>(DeleteTagDefinition).default(deleteTagDefault());
     this.#listLists = newQuery<ListListsInput, ListsPage>(ListListsDefinition).default(listListsDefault());
     this.#getList = newQuery<GetListInput, ListMetadata>(GetListDefinition).default(getListDefault());
     this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
@@ -822,20 +996,26 @@ export class GeneratedMock implements Operations {
   listProductsForEcommerceOrder(): MockQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage> { return this.#listProductsForEcommerceOrder; }
   listEcommerceCustomers(): MockQuery<ListEcommerceCustomersInput, EcommerceCustomersPage> { return this.#listEcommerceCustomers; }
   getEcommerceCustomer(): MockQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata> { return this.#getEcommerceCustomer; }
+  deleteEcommerceCustomer(): MockMutation<DeleteEcommerceCustomerInput, EcommerceCustomerDeletion> { return this.#deleteEcommerceCustomer; }
   listConnections(): MockQuery<ListConnectionsInput, ConnectionsPage> { return this.#listConnections; }
   getConnection(): MockQuery<GetConnectionInput, ConnectionMetadata> { return this.#getConnection; }
+  deleteConnection(): MockMutation<DeleteConnectionInput, ConnectionDeletion> { return this.#deleteConnection; }
   listAccountContacts(): MockQuery<ListAccountContactsInput, AccountContactsPage> { return this.#listAccountContacts; }
   getAccountContact(): MockQuery<GetAccountContactInput, AccountContactAssociation> { return this.#getAccountContact; }
+  deleteAccountContact(): MockMutation<DeleteAccountContactInput, AccountContactDeletion> { return this.#deleteAccountContact; }
   listAccounts(): MockQuery<ListAccountsInput, AccountsPage> { return this.#listAccounts; }
   getAccount(): MockQuery<GetAccountInput, AccountMetadata> { return this.#getAccount; }
+  deleteAccount(): MockMutation<DeleteAccountInput, AccountDeletion> { return this.#deleteAccount; }
   listContactListMemberships(): MockQuery<ListContactListMembershipsInput, ContactListMembershipsPage> { return this.#listContactListMemberships; }
   listContactTags(): MockQuery<ListContactTagsInput, ContactTagAssociations> { return this.#listContactTags; }
   listDealNotes(): MockQuery<ListDealNotesInput, DealNotesPage> { return this.#listDealNotes; }
   getDealNote(): MockQuery<GetDealNoteInput, DealNoteMetadata> { return this.#getDealNote; }
   listDeals(): MockQuery<ListDealsInput, DealsPage> { return this.#listDeals; }
   getDeal(): MockQuery<GetDealInput, DealMetadata> { return this.#getDeal; }
+  deleteDeal(): MockMutation<DeleteDealInput, DealDeletion> { return this.#deleteDeal; }
   listTags(): MockQuery<ListTagsInput, TagsPage> { return this.#listTags; }
   getTag(): MockQuery<GetTagInput, TagMetadata> { return this.#getTag; }
+  deleteTag(): MockMutation<DeleteTagInput, TagDeletion> { return this.#deleteTag; }
   listLists(): MockQuery<ListListsInput, ListsPage> { return this.#listLists; }
   getList(): MockQuery<GetListInput, ListMetadata> { return this.#getList; }
   listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
@@ -848,20 +1028,26 @@ export class GeneratedMock implements Operations {
     this.#listProductsForEcommerceOrder.assertNoFailures();
     this.#listEcommerceCustomers.assertNoFailures();
     this.#getEcommerceCustomer.assertNoFailures();
+    this.#deleteEcommerceCustomer.assertNoFailures();
     this.#listConnections.assertNoFailures();
     this.#getConnection.assertNoFailures();
+    this.#deleteConnection.assertNoFailures();
     this.#listAccountContacts.assertNoFailures();
     this.#getAccountContact.assertNoFailures();
+    this.#deleteAccountContact.assertNoFailures();
     this.#listAccounts.assertNoFailures();
     this.#getAccount.assertNoFailures();
+    this.#deleteAccount.assertNoFailures();
     this.#listContactListMemberships.assertNoFailures();
     this.#listContactTags.assertNoFailures();
     this.#listDealNotes.assertNoFailures();
     this.#getDealNote.assertNoFailures();
     this.#listDeals.assertNoFailures();
     this.#getDeal.assertNoFailures();
+    this.#deleteDeal.assertNoFailures();
     this.#listTags.assertNoFailures();
     this.#getTag.assertNoFailures();
+    this.#deleteTag.assertNoFailures();
     this.#listLists.assertNoFailures();
     this.#getList.assertNoFailures();
     this.#listContacts.assertNoFailures();
