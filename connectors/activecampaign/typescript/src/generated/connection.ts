@@ -4,11 +4,27 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListTagsInput, TagsPage, GetTagInput, TagMetadata, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listAccounts through this connection. */
+  listAccounts(): Query<ListAccountsInput, AccountsPage>;
+  /** Invoke getAccount through this connection. */
+  getAccount(): Query<GetAccountInput, AccountMetadata>;
+  /** Invoke listDealNotes through this connection. */
+  listDealNotes(): Query<ListDealNotesInput, DealNotesPage>;
+  /** Invoke getDealNote through this connection. */
+  getDealNote(): Query<GetDealNoteInput, DealNoteMetadata>;
+  /** Invoke listTags through this connection. */
+  listTags(): Query<ListTagsInput, TagsPage>;
+  /** Invoke getTag through this connection. */
+  getTag(): Query<GetTagInput, TagMetadata>;
+  /** Invoke listLists through this connection. */
+  listLists(): Query<ListListsInput, ListsPage>;
+  /** Invoke getList through this connection. */
+  getList(): Query<GetListInput, ListMetadata>;
   /** Invoke listContacts through this connection. */
   listContacts(): Query<ListContactsInput, ContactsPage>;
   /** Invoke getContact through this connection. */

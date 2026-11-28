@@ -5,7 +5,243 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListTagsInput, TagsPage, GetTagInput, TagMetadata, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+
+/** Configuration for the listAccounts connector Step. */
+export interface ListAccountsStepConfig<StepInput, OperationInput = ListAccountsInput, OperationOutput = AccountsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAccounts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the account operation. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAccounts Step from a named connection. */
+export function newListAccountsStep<StepInput, OperationInput = ListAccountsInput, OperationOutput = AccountsPage>(configuration: ListAccountsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAccounts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAccount connector Step. */
+export interface GetAccountStepConfig<StepInput, OperationInput = GetAccountInput, OperationOutput = AccountMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAccount(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the account operation. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No account exists at the selected ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAccount Step from a named connection. */
+export function newGetAccountStep<StepInput, OperationInput = GetAccountInput, OperationOutput = AccountMetadata>(configuration: GetAccountStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAccount(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listDealNotes connector Step. */
+export interface ListDealNotesStepConfig<StepInput, OperationInput = ListDealNotesInput, OperationOutput = DealNotesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listDealNotes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the note operation. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listDealNotes Step from a named connection. */
+export function newListDealNotesStep<StepInput, OperationInput = ListDealNotesInput, OperationOutput = DealNotesPage>(configuration: ListDealNotesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDealNotes(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDealNote connector Step. */
+export interface GetDealNoteStepConfig<StepInput, OperationInput = GetDealNoteInput, OperationOutput = DealNoteMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDealNote(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the note operation. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The deal or note does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDealNote Step from a named connection. */
+export function newGetDealNoteStep<StepInput, OperationInput = GetDealNoteInput, OperationOutput = DealNoteMetadata>(configuration: GetDealNoteStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDealNote(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTags connector Step. */
+export interface ListTagsStepConfig<StepInput, OperationInput = ListTagsInput, OperationOutput = TagsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTags(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the tag operation. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTags Step from a named connection. */
+export function newListTagsStep<StepInput, OperationInput = ListTagsInput, OperationOutput = TagsPage>(configuration: ListTagsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTags(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTag connector Step. */
+export interface GetTagStepConfig<StepInput, OperationInput = GetTagInput, OperationOutput = TagMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTag(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign completed the tag operation. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The tag ID does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTag Step from a named connection. */
+export function newGetTagStep<StepInput, OperationInput = GetTagInput, OperationOutput = TagMetadata>(configuration: GetTagStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTag(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listLists connector Step. */
+export interface ListListsStepConfig<StepInput, OperationInput = ListListsInput, OperationOutput = ListsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listLists(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign returned the selected list page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listLists Step from a named connection. */
+export function newListListsStep<StepInput, OperationInput = ListListsInput, OperationOutput = ListsPage>(configuration: ListListsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLists(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getList connector Step. */
+export interface GetListStepConfig<StepInput, OperationInput = GetListInput, OperationOutput = ListMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getList(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ActiveCampaign returned list metadata. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No list with this ID is visible to the API user. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ActiveCampaign returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getList Step from a named connection. */
+export function newGetListStep<StepInput, OperationInput = GetListInput, OperationOutput = ListMetadata>(configuration: GetListStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getList(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listContacts connector Step. */
 export interface ListContactsStepConfig<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

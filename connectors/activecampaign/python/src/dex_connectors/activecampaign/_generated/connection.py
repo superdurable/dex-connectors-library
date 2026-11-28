@@ -9,29 +9,61 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CONTACT_DEFINITION, LIST_CONTACTS_DEFINITION
-from ..models import ContactMetadata, ContactsPage, GetContactInput, ListContactsInput
+from .definitions import CONNECTOR_ID, GET_ACCOUNT_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_LISTS_DEFINITION, LIST_TAGS_DEFINITION
+from ..models import AccountMetadata, AccountsPage, ContactMetadata, ContactsPage, DealNoteMetadata, DealNotesPage, GetAccountInput, GetContactInput, GetDealNoteInput, GetListInput, GetTagInput, ListAccountsInput, ListContactsInput, ListDealNotesInput, ListListsInput, ListMetadata, ListTagsInput, ListsPage, TagMetadata, TagsPage
 
 class Connection:
 
-    __slots__ = ('_list_contacts', '_get_contact', '_client', 'reference')
+    __slots__ = ('_list_contacts', '_get_contact', '_list_accounts', '_get_account', '_list_tags', '_get_tag', '_list_lists', '_get_list', '_list_deal_notes', '_get_deal_note', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_contacts: Query[ListContactsInput, ContactsPage],
         get_contact: Query[GetContactInput, ContactMetadata],
+        list_accounts: Query[ListAccountsInput, AccountsPage],
+        get_account: Query[GetAccountInput, AccountMetadata],
+        list_tags: Query[ListTagsInput, TagsPage],
+        get_tag: Query[GetTagInput, TagMetadata],
+        list_lists: Query[ListListsInput, ListsPage],
+        get_list: Query[GetListInput, ListMetadata],
+        list_deal_notes: Query[ListDealNotesInput, DealNotesPage],
+        get_deal_note: Query[GetDealNoteInput, DealNoteMetadata],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_contacts is None or get_contact is None:
+        if reference.provider != CONNECTOR_ID or list_contacts is None or get_contact is None or list_accounts is None or get_account is None or list_tags is None or get_tag is None or list_lists is None or get_list is None or list_deal_notes is None or get_deal_note is None:
             raise ValueError("ActiveCampaign connection provider and operations are required")
         if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
             raise ValueError("ActiveCampaign connection operation identity differs")
         if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
             raise ValueError("ActiveCampaign connection operation identity differs")
+        if list_accounts.definition().operation != LIST_ACCOUNTS_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if get_account.definition().operation != GET_ACCOUNT_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if list_tags.definition().operation != LIST_TAGS_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if get_tag.definition().operation != GET_TAG_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if list_lists.definition().operation != LIST_LISTS_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if get_list.definition().operation != GET_LIST_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if list_deal_notes.definition().operation != LIST_DEAL_NOTES_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
+        if get_deal_note.definition().operation != GET_DEAL_NOTE_DEFINITION.operation:
+            raise ValueError("ActiveCampaign connection operation identity differs")
         self.reference = reference
         self._list_contacts = list_contacts
         self._get_contact = get_contact
+        self._list_accounts = list_accounts
+        self._get_account = get_account
+        self._list_tags = list_tags
+        self._get_tag = get_tag
+        self._list_lists = list_lists
+        self._get_list = get_list
+        self._list_deal_notes = list_deal_notes
+        self._get_deal_note = get_deal_note
         self._client = client
 
     def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
@@ -39,6 +71,30 @@ class Connection:
 
     def get_contact(self) -> Query[GetContactInput, ContactMetadata]:
         return self._get_contact
+
+    def list_accounts(self) -> Query[ListAccountsInput, AccountsPage]:
+        return self._list_accounts
+
+    def get_account(self) -> Query[GetAccountInput, AccountMetadata]:
+        return self._get_account
+
+    def list_tags(self) -> Query[ListTagsInput, TagsPage]:
+        return self._list_tags
+
+    def get_tag(self) -> Query[GetTagInput, TagMetadata]:
+        return self._get_tag
+
+    def list_lists(self) -> Query[ListListsInput, ListsPage]:
+        return self._list_lists
+
+    def get_list(self) -> Query[GetListInput, ListMetadata]:
+        return self._get_list
+
+    def list_deal_notes(self) -> Query[ListDealNotesInput, DealNotesPage]:
+        return self._list_deal_notes
+
+    def get_deal_note(self) -> Query[GetDealNoteInput, DealNoteMetadata]:
+        return self._get_deal_note
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +112,7 @@ setattr(Connection, '__module__', 'dex_connectors.activecampaign.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("ActiveCampaign client is required")
-    return Connection(reference, client.list_contacts(), client.get_contact(), client)
+    return Connection(reference, client.list_contacts(), client.get_contact(), client.list_accounts(), client.get_account(), client.list_tags(), client.get_tag(), client.list_lists(), client.get_list(), client.list_deal_notes(), client.get_deal_note(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.activecampaign.connection')
 
@@ -64,9 +120,17 @@ setattr(new_connection, '__module__', 'dex_connectors.activecampaign.connection'
 def new_connection_with_operations(
     list_contacts: Query[ListContactsInput, ContactsPage],
     get_contact: Query[GetContactInput, ContactMetadata],
+    list_accounts: Query[ListAccountsInput, AccountsPage],
+    get_account: Query[GetAccountInput, AccountMetadata],
+    list_tags: Query[ListTagsInput, TagsPage],
+    get_tag: Query[GetTagInput, TagMetadata],
+    list_lists: Query[ListListsInput, ListsPage],
+    get_list: Query[GetListInput, ListMetadata],
+    list_deal_notes: Query[ListDealNotesInput, DealNotesPage],
+    get_deal_note: Query[GetDealNoteInput, DealNoteMetadata],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_contacts, get_contact)
+    return Connection(reference, list_contacts, get_contact, list_accounts, get_account, list_tags, get_tag, list_lists, get_list, list_deal_notes, get_deal_note)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.activecampaign.connection')
 

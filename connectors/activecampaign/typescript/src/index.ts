@@ -4,6 +4,95 @@
 export * from './generated/models.js';
 export * from './generated/definitions.js';
 export * from './generated/steps.js';
-export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
+export { Connection } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { ActiveCampaignClient, GetContactOperation, ListContactsOperation, type ActiveCampaignClientOptions } from './client.js';
+export {
+  ActiveCampaignClient,
+  ListAccountsOperation,
+  GetAccountOperation,
+  ListTagsOperation,
+  GetTagOperation,
+  ListListsOperation,
+  GetListOperation,
+  ListDealNotesOperation,
+  GetDealNoteOperation,
+  GetContactOperation,
+  ListContactsOperation,
+  type ActiveCampaignClientOptions,
+} from './client.js';
+
+import type { ConnectionRef } from '@superdurable/connectors-sdk';
+import { Connection, type Operations } from './generated/connection.js';
+
+type ContactOperations = Pick<Operations, 'listContacts' | 'getContact'> & Partial<Operations>;
+
+/** Bind a provider client or the operations implemented by a scripted client. */
+export function newConnection(client: ContactOperations, reference: ConnectionRef): Connection {
+  return newConnectionWithOperations(client, reference);
+}
+
+/** Bind scripted Queries, preserving the original two-operation contact connection. */
+export function newConnectionWithOperations(
+  operations: ContactOperations,
+  reference: ConnectionRef,
+): Connection {
+  if (
+    !operations ||
+    typeof operations.listContacts !== 'function' ||
+    typeof operations.getContact !== 'function'
+  )
+    throw new TypeError('ActiveCampaign contact operations are required');
+  if (
+    operations.listAccounts &&
+    operations.getAccount &&
+    operations.listTags &&
+    operations.getTag &&
+    operations.listLists &&
+    operations.getList &&
+    operations.listDealNotes &&
+    operations.getDealNote
+  )
+    return new Connection(reference, operations as Operations);
+  return new Connection(reference, {
+    listContacts: () => operations.listContacts(),
+    getContact: () => operations.getContact(),
+    listAccounts: () => {
+      if (!operations.listAccounts)
+        throw new TypeError('listAccounts is not bound to this ActiveCampaign connection');
+      return operations.listAccounts();
+    },
+    getAccount: () => {
+      if (!operations.getAccount)
+        throw new TypeError('getAccount is not bound to this ActiveCampaign connection');
+      return operations.getAccount();
+    },
+    listTags: () => {
+      if (!operations.listTags)
+        throw new TypeError('listTags is not bound to this ActiveCampaign connection');
+      return operations.listTags();
+    },
+    getTag: () => {
+      if (!operations.getTag) throw new TypeError('getTag is not bound to this ActiveCampaign connection');
+      return operations.getTag();
+    },
+    listLists: () => {
+      if (!operations.listLists)
+        throw new TypeError('listLists is not bound to this ActiveCampaign connection');
+      return operations.listLists();
+    },
+    getList: () => {
+      if (!operations.getList) throw new TypeError('getList is not bound to this ActiveCampaign connection');
+      return operations.getList();
+    },
+    listDealNotes: () => {
+      if (!operations.listDealNotes)
+        throw new TypeError('listDealNotes is not bound to this ActiveCampaign connection');
+      return operations.listDealNotes();
+    },
+    getDealNote: () => {
+      if (!operations.getDealNote)
+        throw new TypeError('getDealNote is not bound to this ActiveCampaign connection');
+      return operations.getDealNote();
+    },
+  });
+}

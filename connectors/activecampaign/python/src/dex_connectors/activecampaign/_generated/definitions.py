@@ -18,6 +18,14 @@ CONNECTOR_ID = "activecampaign"
 PROVIDER = "activecampaign"
 LIST_CONTACTS_OPERATION_ID = "listContacts"
 GET_CONTACT_OPERATION_ID = "getContact"
+LIST_ACCOUNTS_OPERATION_ID = "listAccounts"
+GET_ACCOUNT_OPERATION_ID = "getAccount"
+LIST_TAGS_OPERATION_ID = "listTags"
+GET_TAG_OPERATION_ID = "getTag"
+LIST_LISTS_OPERATION_ID = "listLists"
+GET_LIST_OPERATION_ID = "getList"
+LIST_DEAL_NOTES_OPERATION_ID = "listDealNotes"
+GET_DEAL_NOTE_OPERATION_ID = "getDealNote"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
@@ -45,6 +53,130 @@ GET_CONTACT_DEFINITION = QueryDefinition(
     (
         BranchDefinition(FOUND, "ActiveCampaign returned contact metadata.", False),
         BranchDefinition(NOT_FOUND, "No contact with this ID is visible to the API user.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_ACCOUNTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_ACCOUNTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the account operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_ACCOUNT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_ACCOUNT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign completed the account operation.", False),
+        BranchDefinition(NOT_FOUND, "No account exists at the selected ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_TAGS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TAGS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the tag operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_TAG_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_TAG_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign completed the tag operation.", False),
+        BranchDefinition(NOT_FOUND, "The tag ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_LISTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_LISTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign returned the selected list page.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_LIST_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_LIST_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign returned list metadata.", False),
+        BranchDefinition(NOT_FOUND, "No list with this ID is visible to the API user.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_DEAL_NOTES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_DEAL_NOTES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the note operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_DEAL_NOTE_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_DEAL_NOTE_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign completed the note operation.", False),
+        BranchDefinition(NOT_FOUND, "The deal or note does not exist.", True),
         BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),

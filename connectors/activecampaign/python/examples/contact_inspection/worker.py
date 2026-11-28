@@ -12,7 +12,11 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.activecampaign import new_project_connection
 
+from .account_inspection import AccountInspectionFlow
+from .deal_note_inspection import DealNoteInspectionFlow
 from .flow import CONNECTION_NAME, ContactInspectionFlow
+from .list_inspection import ListInspectionFlow
+from .tag_inspection import TagInspectionFlow
 
 
 async def run_worker() -> None:
@@ -22,7 +26,16 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ContactInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactInspectionFlow(connection),
+                AccountInspectionFlow(connection),
+                TagInspectionFlow(connection),
+                ListInspectionFlow(connection),
+                DealNoteInspectionFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-activecampaign-contact-inspection-blobs"),

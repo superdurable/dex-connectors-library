@@ -9,6 +9,254 @@ export const ConnectorID = "activecampaign";
 /** Provider identity for named connections. */
 export const ProviderID = "activecampaign";
 
+/** Branch IDs for listAccounts. */
+export const ListAccountsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the account operation. */
+export const ListAccountsBranchListed = ListAccountsBranch.Listed;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListAccountsBranchProviderRejected = ListAccountsBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListAccountsBranchInvalidResponse = ListAccountsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListAccountsBranchDefect = ListAccountsBranch.Defect;
+/** Manifest definition for listAccounts. */
+export const ListAccountsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAccounts" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign completed the account operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAccounts. */
+export const ListAccountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAccount. */
+export const GetAccountBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the account operation. */
+export const GetAccountBranchFound = GetAccountBranch.Found;
+/** No account exists at the selected ID. */
+export const GetAccountBranchNotFound = GetAccountBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const GetAccountBranchProviderRejected = GetAccountBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const GetAccountBranchInvalidResponse = GetAccountBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetAccountBranchDefect = GetAccountBranch.Defect;
+/** Manifest definition for getAccount. */
+export const GetAccountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAccount" },
+  branches: [
+    { id: "found", description: "ActiveCampaign completed the account operation." },
+    { id: "notFound", description: "No account exists at the selected ID.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAccount. */
+export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listDealNotes. */
+export const ListDealNotesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the note operation. */
+export const ListDealNotesBranchListed = ListDealNotesBranch.Listed;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListDealNotesBranchProviderRejected = ListDealNotesBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListDealNotesBranchInvalidResponse = ListDealNotesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListDealNotesBranchDefect = ListDealNotesBranch.Defect;
+/** Manifest definition for listDealNotes. */
+export const ListDealNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDealNotes" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign completed the note operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDealNotes. */
+export const ListDealNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDealNote. */
+export const GetDealNoteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the note operation. */
+export const GetDealNoteBranchFound = GetDealNoteBranch.Found;
+/** The deal or note does not exist. */
+export const GetDealNoteBranchNotFound = GetDealNoteBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const GetDealNoteBranchProviderRejected = GetDealNoteBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const GetDealNoteBranchInvalidResponse = GetDealNoteBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetDealNoteBranchDefect = GetDealNoteBranch.Defect;
+/** Manifest definition for getDealNote. */
+export const GetDealNoteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDealNote" },
+  branches: [
+    { id: "found", description: "ActiveCampaign completed the note operation." },
+    { id: "notFound", description: "The deal or note does not exist.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDealNote. */
+export const GetDealNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTags. */
+export const ListTagsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the tag operation. */
+export const ListTagsBranchListed = ListTagsBranch.Listed;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListTagsBranchProviderRejected = ListTagsBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListTagsBranchInvalidResponse = ListTagsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListTagsBranchDefect = ListTagsBranch.Defect;
+/** Manifest definition for listTags. */
+export const ListTagsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTags" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign completed the tag operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTags. */
+export const ListTagsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTag. */
+export const GetTagBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the tag operation. */
+export const GetTagBranchFound = GetTagBranch.Found;
+/** The tag ID does not exist. */
+export const GetTagBranchNotFound = GetTagBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const GetTagBranchProviderRejected = GetTagBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const GetTagBranchInvalidResponse = GetTagBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetTagBranchDefect = GetTagBranch.Defect;
+/** Manifest definition for getTag. */
+export const GetTagDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTag" },
+  branches: [
+    { id: "found", description: "ActiveCampaign completed the tag operation." },
+    { id: "notFound", description: "The tag ID does not exist.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTag. */
+export const GetTagMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLists. */
+export const ListListsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign returned the selected list page. */
+export const ListListsBranchListed = ListListsBranch.Listed;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListListsBranchProviderRejected = ListListsBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListListsBranchInvalidResponse = ListListsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListListsBranchDefect = ListListsBranch.Defect;
+/** Manifest definition for listLists. */
+export const ListListsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLists" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign returned the selected list page." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLists. */
+export const ListListsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getList. */
+export const GetListBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign returned list metadata. */
+export const GetListBranchFound = GetListBranch.Found;
+/** No list with this ID is visible to the API user. */
+export const GetListBranchNotFound = GetListBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const GetListBranchProviderRejected = GetListBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const GetListBranchInvalidResponse = GetListBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetListBranchDefect = GetListBranch.Defect;
+/** Manifest definition for getList. */
+export const GetListDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getList" },
+  branches: [
+    { id: "found", description: "ActiveCampaign returned list metadata." },
+    { id: "notFound", description: "No list with this ID is visible to the API user.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getList. */
+export const GetListMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listContacts. */
 export const ListContactsBranch = {
   Listed: "listed",

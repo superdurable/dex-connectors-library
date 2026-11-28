@@ -4,9 +4,10 @@
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeGuard, TypeVar
+from typing import Any, Protocol, TypeGuard, TypeVar
 
 import httpx
 from dex_connectors.sdk import (
@@ -31,8 +32,40 @@ from dex_connectors.sdk.providerhttp import (
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
-from ._generated.definitions import GET_CONTACT_DEFINITION, LIST_CONTACTS_DEFINITION
-from .models import ContactMetadata, ContactsPage, GetContactInput, ListContactsInput
+from ._generated.definitions import (
+    GET_ACCOUNT_DEFINITION,
+    GET_CONTACT_DEFINITION,
+    GET_DEAL_NOTE_DEFINITION,
+    GET_LIST_DEFINITION,
+    GET_TAG_DEFINITION,
+    LIST_ACCOUNTS_DEFINITION,
+    LIST_CONTACTS_DEFINITION,
+    LIST_DEAL_NOTES_DEFINITION,
+    LIST_LISTS_DEFINITION,
+    LIST_TAGS_DEFINITION,
+)
+from .models import (
+    AccountMetadata,
+    AccountsPage,
+    ContactMetadata,
+    ContactsPage,
+    DealNoteMetadata,
+    DealNotesPage,
+    GetAccountInput,
+    GetContactInput,
+    GetDealNoteInput,
+    GetListInput,
+    GetTagInput,
+    ListAccountsInput,
+    ListContactsInput,
+    ListDealNotesInput,
+    ListListsInput,
+    ListMetadata,
+    ListsPage,
+    ListTagsInput,
+    TagMetadata,
+    TagsPage,
+)
 
 _NUMERIC_ID = re.compile(r"[0-9]{1,24}\Z")
 _COUNT = re.compile(r"\+?[0-9]+\Z")
@@ -59,6 +92,10 @@ def _failure(operation: str, branch: str, kind: FailureKind, message: str) -> _O
     return _Outcome(branch, Failure(kind, "activecampaign", operation, message))
 
 
+def _reject_non_json_number(value: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
 def _invalid(operation: str, empty: Output) -> QueryAttempt[Output]:
     return _failure(
         operation, "invalidResponse", FailureKind.PROTOCOL, "ActiveCampaign returned invalid JSON"
@@ -69,7 +106,15 @@ def _is_numeric_id(value: object) -> bool:
     return isinstance(value, str) and _NUMERIC_ID.fullmatch(value) is not None
 
 
-def _offset_and_limit(input: ListContactsInput) -> tuple[int, int] | None:
+class _Pagination(Protocol):
+    @property
+    def offset(self) -> int: ...
+
+    @property
+    def limit(self) -> int: ...
+
+
+def _offset_and_limit(input: _Pagination) -> tuple[int, int] | None:
     if type(input.offset) is not int or type(input.limit) is not int:
         return None
     if input.offset < 0 or input.limit < 0 or input.limit > 100:
@@ -105,6 +150,38 @@ class Client:
     def get_contact(self) -> "GetContactOperation":
         """Bind the contact metadata Query."""
         return GetContactOperation(self)
+
+    def list_accounts(self) -> "ListAccountsOperation":
+        """Bind the listAccounts Query to this client."""
+        return ListAccountsOperation(self)
+
+    def get_account(self) -> "GetAccountOperation":
+        """Bind the getAccount Query to this client."""
+        return GetAccountOperation(self)
+
+    def list_tags(self) -> "ListTagsOperation":
+        """Bind the listTags Query to this client."""
+        return ListTagsOperation(self)
+
+    def get_tag(self) -> "GetTagOperation":
+        """Bind the getTag Query to this client."""
+        return GetTagOperation(self)
+
+    def list_lists(self) -> "ListListsOperation":
+        """Bind the listLists Query to this client."""
+        return ListListsOperation(self)
+
+    def get_list(self) -> "GetListOperation":
+        """Bind the getList Query to this client."""
+        return GetListOperation(self)
+
+    def list_deal_notes(self) -> "ListDealNotesOperation":
+        """Bind the listDealNotes Query to this client."""
+        return ListDealNotesOperation(self)
+
+    def get_deal_note(self) -> "GetDealNoteOperation":
+        """Bind the getDealNote Query to this client."""
+        return GetDealNoteOperation(self)
 
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""
@@ -204,7 +281,9 @@ class Client:
                     True,
                 )
             try:
-                return json.loads(body)
+                return json.loads(
+                    body.decode("utf-8", errors="replace"), parse_constant=_reject_non_json_number
+                )
             except (ValueError, UnicodeDecodeError):
                 return _failure(
                     operation, "invalidResponse", FailureKind.PROTOCOL, "ActiveCampaign returned invalid JSON"
@@ -301,3 +380,294 @@ def _contact_metadata(value: dict[str, Any]) -> ContactMetadata:
         value.get("firstName", ""),
         value.get("lastName", ""),
     )
+
+
+def _record(value: object) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError("expected an object")
+    return {key.lower(): item for key, item in value.items()}
+
+
+def _text(record: dict[str, Any], name: str) -> str:
+    value = record.get(name.lower())
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("expected a string")
+    return value
+
+
+def _required(record: dict[str, Any], name: str) -> str:
+    value = _text(record, name)
+    if not value:
+        raise ValueError("missing metadata field")
+    return value
+
+
+def _identifier(record: dict[str, Any], name: str = "id") -> str:
+    value = _text(record, name)
+    if not _is_numeric_id(value):
+        raise ValueError("invalid record ID")
+    return value
+
+
+def _count(text: str) -> int:
+    if not re.fullmatch(r"[+-]?[0-9]+", text):
+        raise ValueError("invalid count")
+    digits = text.lstrip("+-").lstrip("0") or "0"
+    if len(digits) > 19:
+        raise ValueError("count out of range")
+    count = int(digits)
+    if (text.startswith("-") and count) or count > (1 << 63) - 1:
+        raise ValueError("count out of range")
+    return count
+
+
+def _account(record: dict[str, Any]) -> AccountMetadata:
+    return AccountMetadata(_identifier(record), _required(record, "name"), _text(record, "accountUrl"))
+
+
+def _tag(record: dict[str, Any]) -> TagMetadata:
+    if _text(record, "tagType") != "contact":
+        raise ValueError("expected a contact tag")
+    return TagMetadata(_identifier(record), _required(record, "tag"), _text(record, "description"), "contact")
+
+
+def _mailing_list(record: dict[str, Any], *, include_counts: bool) -> ListMetadata:
+    active = _text(record, "active_subscribers")
+    non_deleted = _text(record, "non_deleted_subscribers")
+    return ListMetadata(
+        _identifier(record),
+        _required(record, "name"),
+        _count(active or "0") if include_counts else 0,
+        _count(non_deleted or "0") if include_counts else 0,
+    )
+
+
+def _deal_note(record: dict[str, Any], deal_id: str = "") -> DealNoteMetadata:
+    owner = _identifier(record, "relid")
+    if _text(record, "reltype") != "Deal" or (deal_id and owner != deal_id):
+        raise ValueError("note belongs to a different resource")
+    return DealNoteMetadata(_identifier(record), owner, _required(record, "note"))
+
+
+Item = TypeVar("Item")
+
+
+async def _get_metadata(
+    client: Client,
+    call: Call,
+    operation: str,
+    path: str,
+    identifier: str,
+    field: str,
+    project: Callable[[dict[str, Any]], Output],
+    empty: Output,
+) -> QueryAttempt[Output]:
+    if not _is_numeric_id(identifier):
+        return _failure(operation, "defect", FailureKind.VALIDATION, "invalid resource ID").with_empty(empty)
+    reply = await client.get(call, operation, f"/{path}/{identifier}", True)
+    if isinstance(reply, _Outcome):
+        return reply.with_empty(empty)
+    try:
+        value = project(_record(_record(reply).get(field)))
+    except ValueError:
+        return _invalid(operation, empty)
+    return QueryAttempt.branch_result("found", value, Receipt())
+
+
+async def _list_metadata(
+    client: Client,
+    call: Call,
+    operation: str,
+    collection: str,
+    pagination: _Pagination,
+    project: Callable[[dict[str, Any]], Item],
+    page: Callable[[tuple[Item, ...], int, int, int], Output],
+    empty: Output,
+    *,
+    deal_id: str | None = None,
+) -> QueryAttempt[Output]:
+    bounds = _offset_and_limit(pagination)
+    if bounds is None or (deal_id is not None and not _is_numeric_id(deal_id)):
+        return _failure(operation, "defect", FailureKind.VALIDATION, "invalid page selection").with_empty(
+            empty
+        )
+    offset, limit = bounds
+    filters = f"filters%5Brelid%5D={deal_id}&filters%5Breltype%5D=Deal&" if deal_id is not None else ""
+    reply = await client.get(call, operation, f"/{collection}?{filters}limit={limit}&offset={offset}", False)
+    if isinstance(reply, _Outcome):
+        return reply.with_empty(empty)
+    try:
+        envelope = _record(reply)
+        rows = envelope.get(collection)
+        if not isinstance(rows, list):
+            raise ValueError("missing collection")
+        total = _count(_text(_record(envelope.get("meta")), "total"))
+        value = page(tuple(project(_record(row)) for row in rows), offset, limit, total)
+    except ValueError:
+        return _invalid(operation, empty)
+    return QueryAttempt.branch_result("listed", value, Receipt())
+
+
+class ListAccountsOperation:
+    """Read one page of accounts through the ActiveCampaign API."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest contract for listAccounts."""
+        return LIST_ACCOUNTS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListAccountsInput) -> QueryAttempt[AccountsPage]:
+        """Validate the selection and return public metadata or a classified failure."""
+        return await _list_metadata(
+            self.client, call, "listAccounts", "accounts", input, _account, AccountsPage, AccountsPage()
+        )
+
+
+class GetAccountOperation:
+    """Read one account through the ActiveCampaign API."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest contract for getAccount."""
+        return GET_ACCOUNT_DEFINITION
+
+    async def invoke(self, call: Call, input: GetAccountInput) -> QueryAttempt[AccountMetadata]:
+        """Validate the selection and return public metadata or a classified failure."""
+        return await _get_metadata(
+            self.client,
+            call,
+            "getAccount",
+            "accounts",
+            input.account_id,
+            "account",
+            _account,
+            AccountMetadata(),
+        )
+
+
+class ListTagsOperation:
+    """Read one page of tags through the ActiveCampaign API."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest contract for listTags."""
+        return LIST_TAGS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListTagsInput) -> QueryAttempt[TagsPage]:
+        """Validate the selection and return public metadata or a classified failure."""
+        return await _list_metadata(self.client, call, "listTags", "tags", input, _tag, TagsPage, TagsPage())
+
+
+class GetTagOperation:
+    """Read one tag through the ActiveCampaign API."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest contract for getTag."""
+        return GET_TAG_DEFINITION
+
+    async def invoke(self, call: Call, input: GetTagInput) -> QueryAttempt[TagMetadata]:
+        """Validate the selection and return public metadata or a classified failure."""
+        return await _get_metadata(
+            self.client, call, "getTag", "tags", input.tag_id, "tag", _tag, TagMetadata()
+        )
+
+
+class ListListsOperation:
+    """Read one page of lists through the ActiveCampaign API."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest contract for listLists."""
+        return LIST_LISTS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListListsInput) -> QueryAttempt[ListsPage]:
+        """Validate the selection and return public metadata or a classified failure."""
+        return await _list_metadata(
+            self.client,
+            call,
+            "listLists",
+            "lists",
+            input,
+            lambda row: _mailing_list(row, include_counts=True),
+            ListsPage,
+            ListsPage(),
+        )
+
+
+class GetListOperation:
+    """Read one list through the ActiveCampaign API."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest contract for getList."""
+        return GET_LIST_DEFINITION
+
+    async def invoke(self, call: Call, input: GetListInput) -> QueryAttempt[ListMetadata]:
+        """Validate the selection and return public metadata or a classified failure."""
+        return await _get_metadata(
+            self.client,
+            call,
+            "getList",
+            "lists",
+            input.list_id,
+            "list",
+            lambda row: _mailing_list(row, include_counts=False),
+            ListMetadata(),
+        )
+
+
+class ListDealNotesOperation:
+    """Read one page of notes through the ActiveCampaign API."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest contract for listDealNotes."""
+        return LIST_DEAL_NOTES_DEFINITION
+
+    async def invoke(self, call: Call, input: ListDealNotesInput) -> QueryAttempt[DealNotesPage]:
+        """Validate the selection and return public metadata or a classified failure."""
+        return await _list_metadata(
+            self.client,
+            call,
+            "listDealNotes",
+            "notes",
+            input,
+            lambda row: _deal_note(row, input.deal_id),
+            DealNotesPage,
+            DealNotesPage(),
+            deal_id=input.deal_id,
+        )
+
+
+class GetDealNoteOperation:
+    """Read one note through the ActiveCampaign API."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest contract for getDealNote."""
+        return GET_DEAL_NOTE_DEFINITION
+
+    async def invoke(self, call: Call, input: GetDealNoteInput) -> QueryAttempt[DealNoteMetadata]:
+        """Validate the selection and return public metadata or a classified failure."""
+        return await _get_metadata(
+            self.client, call, "getDealNote", "notes", input.note_id, "note", _deal_note, DealNoteMetadata()
+        )

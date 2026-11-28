@@ -17742,6 +17742,1200 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "c6513b34-8e9f-573a-9352-fb91f1641cb6",
+      "exchanges": [
+        {
+          "body": "{\"accounts\":[],\"meta\":{\"total\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounts",
+          "query": {
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "accounts": [],
+          "limit": 20,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccounts-default-empty-page",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "89058ba1-9813-5949-9640-216da03d0dcd",
+      "exchanges": [
+        {
+          "body": "{\"accounts\":null,\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-wrong-collection",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "d021a826-ed52-5cf9-9f14-29cfd6d66a7d",
+      "exchanges": [
+        {
+          "body": "{\"accounts\":[{\"id\":\"1\",\"name\":\"Example Account\",\"accountUrl\":\"https://example.com\"}],\"meta\":{\"total\":\"9223372036854775808\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-invalid-total",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "78350288-f939-5022-918c-de0c70c6b0ce",
+      "exchanges": [
+        {
+          "body": "{\"ACCOUNT\":{\"ID\":\"1\",\"NAME\":\"Example Account\",\"ACCOUNTURL\":\"https://example.com\",\"links\":{\"owner\":\"unrelated-provider-field\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "accountUrl": "https://example.com",
+          "id": "1",
+          "name": "Example Account"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "1"
+      },
+      "name": "getAccount-case-and-relationships",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "fabadb9b-b33e-5a3c-abfc-53711a40bdca",
+      "exchanges": [
+        {
+          "body": "{\"account\":{\"id\":7,\"name\":\"Example Account\",\"accountUrl\":\"https://example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounts/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountUrl": "",
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "1"
+      },
+      "name": "getAccount-typed-field-invalid",
+      "operation": "getAccount"
+    },
+    {
+      "callId": "0b32b7b5-fc1e-5c06-a4ef-1f579bc54042",
+      "exchanges": [
+        {
+          "body": "{\"tags\":[],\"meta\":{\"total\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tags",
+          "query": {
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "limit": 20,
+          "offset": 0,
+          "tags": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listTags-default-empty-page",
+      "operation": "listTags"
+    },
+    {
+      "callId": "7f8df885-ebf3-5d12-ad1b-25270c231148",
+      "exchanges": [
+        {
+          "body": "{\"tags\":null,\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tags",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "offset": 0,
+          "tags": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listTags-wrong-collection",
+      "operation": "listTags"
+    },
+    {
+      "callId": "42dd5132-db82-5080-ae9c-2ff0f1e61129",
+      "exchanges": [
+        {
+          "body": "{\"tags\":[{\"id\":\"16\",\"tag\":\"Newsletter\",\"tagType\":\"contact\",\"description\":\"Monthly\"}],\"meta\":{\"total\":\"9223372036854775808\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tags",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "offset": 0,
+          "tags": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listTags-invalid-total",
+      "operation": "listTags"
+    },
+    {
+      "callId": "9c08734d-bf71-57c5-b2cb-535191a14249",
+      "exchanges": [
+        {
+          "body": "{\"TAG\":{\"ID\":\"16\",\"TAG\":\"Newsletter\",\"TAGTYPE\":\"contact\",\"DESCRIPTION\":\"Monthly\",\"links\":{\"owner\":\"unrelated-provider-field\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "description": "Monthly",
+          "id": "16",
+          "name": "Newsletter",
+          "tagType": "contact"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "tagId": "16"
+      },
+      "name": "getTag-case-and-relationships",
+      "operation": "getTag"
+    },
+    {
+      "callId": "58fd73c0-cb7d-55af-ad4e-729634a83eb1",
+      "exchanges": [
+        {
+          "body": "{\"tag\":{\"id\":7,\"tag\":\"Newsletter\",\"tagType\":\"contact\",\"description\":\"Monthly\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "description": "",
+          "id": "",
+          "name": "",
+          "tagType": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "tagId": "16"
+      },
+      "name": "getTag-typed-field-invalid",
+      "operation": "getTag"
+    },
+    {
+      "callId": "22db79fb-788f-548e-83a2-962fdbfff2a3",
+      "exchanges": [
+        {
+          "body": "{\"lists\":[],\"meta\":{\"total\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists",
+          "query": {
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "limit": 20,
+          "lists": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listLists-default-empty-page",
+      "operation": "listLists"
+    },
+    {
+      "callId": "1af3f4c3-1c40-5849-8e7e-8434191e0b24",
+      "exchanges": [
+        {
+          "body": "{\"lists\":null,\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "lists": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listLists-wrong-collection",
+      "operation": "listLists"
+    },
+    {
+      "callId": "0d93e5a7-1b82-543c-9963-792edaaf9ef7",
+      "exchanges": [
+        {
+          "body": "{\"lists\":[{\"id\":\"11\",\"name\":\"Newsletter\"}],\"meta\":{\"total\":\"9223372036854775808\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "lists": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listLists-invalid-total",
+      "operation": "listLists"
+    },
+    {
+      "callId": "46f851e7-7c92-56d3-9ce5-009b7ba77667",
+      "exchanges": [
+        {
+          "body": "{\"LIST\":{\"ID\":\"11\",\"NAME\":\"Newsletter\",\"links\":{\"owner\":\"unrelated-provider-field\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists/11",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "activeSubscribers": 0,
+          "id": "11",
+          "name": "Newsletter",
+          "nonDeletedSubscribers": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "listId": "11"
+      },
+      "name": "getList-case-and-relationships",
+      "operation": "getList"
+    },
+    {
+      "callId": "75e34ca7-bbc7-5160-a1cb-d829a09d1ace",
+      "exchanges": [
+        {
+          "body": "{\"list\":{\"id\":7,\"name\":\"Newsletter\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists/11",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "activeSubscribers": 0,
+          "id": "",
+          "name": "",
+          "nonDeletedSubscribers": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "listId": "11"
+      },
+      "name": "getList-typed-field-invalid",
+      "operation": "getList"
+    },
+    {
+      "callId": "e39f23a2-a9bc-5519-8c50-eb4a77fa0374",
+      "exchanges": [
+        {
+          "body": "{\"notes\":[],\"meta\":{\"total\":\"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes",
+          "query": {
+            "filters[relid]": [
+              "46"
+            ],
+            "filters[reltype]": [
+              "Deal"
+            ],
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "limit": 20,
+          "notes": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "listDealNotes-default-empty-page",
+      "operation": "listDealNotes"
+    },
+    {
+      "callId": "7fc002b8-ad30-5ae8-96eb-9cb6b7fa7ac1",
+      "exchanges": [
+        {
+          "body": "{\"notes\":null,\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes",
+          "query": {
+            "filters[relid]": [
+              "46"
+            ],
+            "filters[reltype]": [
+              "Deal"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "notes": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listDealNotes-wrong-collection",
+      "operation": "listDealNotes"
+    },
+    {
+      "callId": "d719a3c1-519e-5107-b2c1-e8130d1ed045",
+      "exchanges": [
+        {
+          "body": "{\"notes\":[{\"id\":\"91\",\"relid\":\"46\",\"reltype\":\"Deal\",\"note\":\"Follow up\"}],\"meta\":{\"total\":\"9223372036854775808\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes",
+          "query": {
+            "filters[relid]": [
+              "46"
+            ],
+            "filters[reltype]": [
+              "Deal"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "notes": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listDealNotes-invalid-total",
+      "operation": "listDealNotes"
+    },
+    {
+      "callId": "2a1dfef8-c71f-5e56-aeeb-0ae6f2a6d441",
+      "exchanges": [
+        {
+          "body": "{\"NOTE\":{\"ID\":\"91\",\"RELID\":\"46\",\"RELTYPE\":\"Deal\",\"NOTE\":\"Follow up\",\"links\":{\"owner\":\"unrelated-provider-field\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes/91",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "dealId": "46",
+          "id": "91",
+          "text": "Follow up"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "noteId": "91"
+      },
+      "name": "getDealNote-case-and-relationships",
+      "operation": "getDealNote"
+    },
+    {
+      "callId": "e8a904bb-fca3-5001-b9d2-4149171b1fa2",
+      "exchanges": [
+        {
+          "body": "{\"note\":{\"id\":7,\"relid\":\"46\",\"reltype\":\"Deal\",\"note\":\"Follow up\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes/91",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dealId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "noteId": "91"
+      },
+      "name": "getDealNote-typed-field-invalid",
+      "operation": "getDealNote"
+    },
+    {
+      "callId": "c8d72957-0edb-5121-a4bb-4a1013aba883",
+      "exchanges": [
+        {
+          "body": "{\"notes\":[{\"id\":\"11\",\"relid\":\"101\",\"reltype\":\"Deal\",\"note\":\"Other deal\"}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes",
+          "query": {
+            "filters[relid]": [
+              "46"
+            ],
+            "filters[reltype]": [
+              "Deal"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "notes": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listDealNotes-note-owned-by-other-deal",
+      "operation": "listDealNotes"
+    },
+    {
+      "callId": "f92d9317-9224-56e5-aa8d-42c51826d60c",
+      "exchanges": [
+        {
+          "body": "{\"note\":{\"id\":\"11\",\"relid\":\"46\",\"reltype\":\"Contact\",\"note\":\"Other resource\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/notes/91",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dealId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "noteId": "91"
+      },
+      "name": "getDealNote-wrong-relation",
+      "operation": "getDealNote"
+    },
+    {
+      "callId": "37d1419b-1d29-50d4-b43b-13688bc18ed9",
+      "exchanges": [
+        {
+          "body": "{\"tag\":{\"id\":\"1\",\"tag\":\"Example\",\"tagType\":\"deal\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tags/16",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "description": "",
+          "id": "",
+          "name": "",
+          "tagType": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "tagId": "16"
+      },
+      "name": "getTag-wrong-tag-type",
+      "operation": "getTag"
+    },
+    {
+      "callId": "4dfe8bed-2f58-5a30-915a-d1fe52d4d430",
+      "exchanges": [
+        {
+          "body": "{\"lists\":[{\"id\":\"4\",\"name\":\"Announcements\",\"active_subscribers\":\"-1\"}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "limit": 0,
+          "lists": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listLists-invalid-counter",
+      "operation": "listLists"
+    },
+    {
+      "callId": "3350515a-2970-5628-87a2-87ce77c4628c",
+      "exchanges": [
+        {
+          "body": "{\"list\":{\"id\":\"4\",\"name\":\"Announcements\",\"active_subscribers\":\"not reported\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists/11",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "activeSubscribers": 0,
+          "id": "4",
+          "name": "Announcements",
+          "nonDeletedSubscribers": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "listId": "11"
+      },
+      "name": "getList-ignores-counter-values",
+      "operation": "getList"
+    },
+    {
+      "callId": "e47bc6b4-1bf5-55ce-a793-c3defeba5e0a",
+      "exchanges": [
+        {
+          "body": "{\"lists\":[{\"id\":\"4\",\"name\":\"Announcements\"}],\"meta\":{\"total\":\"+1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/lists",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "limit": 3,
+          "lists": [
+            {
+              "activeSubscribers": 0,
+              "id": "4",
+              "name": "Announcements",
+              "nonDeletedSubscribers": 0
+            }
+          ],
+          "offset": 2,
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listLists-missing-counters",
+      "operation": "listLists"
     }
   ],
   "schemaVersion": 1

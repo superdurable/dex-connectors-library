@@ -14,7 +14,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import ContactMetadata, ContactsPage, GetContactInput, ListContactsInput
+from ..models import AccountMetadata, AccountsPage, ContactMetadata, ContactsPage, DealNoteMetadata, DealNotesPage, GetAccountInput, GetContactInput, GetDealNoteInput, GetListInput, GetTagInput, ListAccountsInput, ListContactsInput, ListDealNotesInput, ListListsInput, ListMetadata, ListTagsInput, ListsPage, TagMetadata, TagsPage
 
 StepInput = TypeVar("StepInput")
 
@@ -120,6 +120,418 @@ def new_get_contact_step(
     )
 
 setattr(new_get_contact_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_list_accounts_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListAccountsInput],
+    listed: dex.StepTarget[QueryResult[AccountsPage]],
+    provider_rejected: dex.StepTarget[QueryResult[AccountsPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[AccountsPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[AccountsPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[AccountsPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListAccountsInput, AccountsPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_accounts"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_accounts_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_get_account_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetAccountInput],
+    found: dex.StepTarget[QueryResult[AccountMetadata]],
+    not_found: dex.StepTarget[QueryResult[AccountMetadata]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[AccountMetadata]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[AccountMetadata]] | None = None,
+    defect: dex.StepTarget[QueryResult[AccountMetadata]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[AccountMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetAccountInput, AccountMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_account"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_account_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_list_tags_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListTagsInput],
+    listed: dex.StepTarget[QueryResult[TagsPage]],
+    provider_rejected: dex.StepTarget[QueryResult[TagsPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[TagsPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[TagsPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[TagsPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListTagsInput, TagsPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_tags"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_tags_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_get_tag_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetTagInput],
+    found: dex.StepTarget[QueryResult[TagMetadata]],
+    not_found: dex.StepTarget[QueryResult[TagMetadata]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[TagMetadata]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[TagMetadata]] | None = None,
+    defect: dex.StepTarget[QueryResult[TagMetadata]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[TagMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetTagInput, TagMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_tag"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_tag_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_list_lists_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListListsInput],
+    listed: dex.StepTarget[QueryResult[ListsPage]],
+    provider_rejected: dex.StepTarget[QueryResult[ListsPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[ListsPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[ListsPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[ListsPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListListsInput, ListsPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_lists"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_lists_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_get_list_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetListInput],
+    found: dex.StepTarget[QueryResult[ListMetadata]],
+    not_found: dex.StepTarget[QueryResult[ListMetadata]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[ListMetadata]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[ListMetadata]] | None = None,
+    defect: dex.StepTarget[QueryResult[ListMetadata]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[ListMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetListInput, ListMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_list"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_list_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_list_deal_notes_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListDealNotesInput],
+    listed: dex.StepTarget[QueryResult[DealNotesPage]],
+    provider_rejected: dex.StepTarget[QueryResult[DealNotesPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[DealNotesPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[DealNotesPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[DealNotesPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListDealNotesInput, DealNotesPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_deal_notes"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_deal_notes_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_get_deal_note_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetDealNoteInput],
+    found: dex.StepTarget[QueryResult[DealNoteMetadata]],
+    not_found: dex.StepTarget[QueryResult[DealNoteMetadata]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[DealNoteMetadata]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[DealNoteMetadata]] | None = None,
+    defect: dex.StepTarget[QueryResult[DealNoteMetadata]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[DealNoteMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetDealNoteInput, DealNoteMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_deal_note"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_deal_note_step, '__module__', 'dex_connectors.activecampaign.steps')
 
 
 def _bound_operation(connection: Connection, operation_name: str) -> Any:

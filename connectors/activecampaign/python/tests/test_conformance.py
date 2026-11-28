@@ -17,7 +17,19 @@ import connector_scenarios as conformance  # noqa: E402
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/activecampaign/scenarios.json")
-    if scenario["operation"] in {"listContacts", "getContact"}
+    if scenario["operation"]
+    in {
+        "listContacts",
+        "getContact",
+        "listAccounts",
+        "getAccount",
+        "listTags",
+        "getTag",
+        "listLists",
+        "getList",
+        "listDealNotes",
+        "getDealNote",
+    }
 ]
 CONNECTION = sdk.ConnectionRef("activecampaign", "activecampaign")
 ADAPTER = conformance.PythonOperationAdapter(

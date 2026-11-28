@@ -4,9 +4,432 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-activecampaign",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_list_accounts_step",
+      "kind": "query",
+      "operationId": "listAccounts",
+      "inputType": "ListAccountsInput",
+      "description": "List one page of CRM accounts.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAccountsInput selects one page of CRM accounts.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the maximum account count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of accounts to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_account_step",
+      "kind": "query",
+      "operationId": "getAccount",
+      "inputType": "GetAccountInput",
+      "description": "Read one CRM account.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAccountInput selects one account by numeric provider ID.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric CRM account ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_deal_notes_step",
+      "kind": "query",
+      "operationId": "listDealNotes",
+      "inputType": "ListDealNotesInput",
+      "description": "List one page of notes for a deal.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDealNotesInput selects one page of notes attached to a deal.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum note count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of notes to skip.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_deal_note_step",
+      "kind": "query",
+      "operationId": "getDealNote",
+      "inputType": "GetDealNoteInput",
+      "description": "Read one note belonging to a deal.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDealNoteInput selects one deal note by its numeric note ID.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the provider note ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_tags_step",
+      "kind": "query",
+      "operationId": "listTags",
+      "inputType": "ListTagsInput",
+      "description": "List contact tag definitions by page.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTagsInput selects one page of contact tag definitions.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the maximum tag count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of tags to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_tag_step",
+      "kind": "query",
+      "operationId": "getTag",
+      "inputType": "GetTagInput",
+      "description": "Read one contact tag definition by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTagInput selects a tag by its numeric ActiveCampaign ID.",
+        "properties": {
+          "tagId": {
+            "description": "TagID is the numeric ID from the Tags page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_lists_step",
+      "kind": "query",
+      "operationId": "listLists",
+      "inputType": "ListListsInput",
+      "description": "List one page of email contact lists and their subscriber counts.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListListsInput selects one offset-based page of email lists.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the maximum list count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of lists to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_list_step",
+      "kind": "query",
+      "operationId": "getList",
+      "inputType": "GetListInput",
+      "description": "Read one contact list by numeric ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetListInput selects a list by its numeric ActiveCampaign ID.",
+        "properties": {
+          "listId": {
+            "description": "ListID is the numeric ID from the Lists page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_contacts_step",
       "kind": "query",

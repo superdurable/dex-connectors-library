@@ -6,13 +6,17 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import { AccountInspectionFlow } from './account-inspection.js';
+import { TagInspectionFlow } from './tag-inspection.js';
+import { ListInspectionFlow } from './list-inspection.js';
+import { DealNoteInspectionFlow } from './deal-note-inspection.js';
 import { ConnectionName, ContactInspectionFlow } from './flow.js';
 
 /** Run the ActiveCampaign example with its static project connection. */
 export async function runActiveCampaignWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new ContactInspectionFlow(connection)]);
+  const registry = new Registry([new ContactInspectionFlow(connection), new AccountInspectionFlow(connection), new TagInspectionFlow(connection), new ListInspectionFlow(connection), new DealNoteInspectionFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-activecampaign-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

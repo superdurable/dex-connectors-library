@@ -9,3 +9,22 @@ uv run python -m examples.contact_inspection.worker
 ```
 
 Start Flow type `ActiveCampaignContactInspection` with a unique Flow ID and input `{"offset":0,"limit":20}`. The Worker has no inbound listener. Optional outcome branches are unwired and fail the Flow when selected.
+
+## Inspect accounts, tags, lists, and deal notes
+
+The same Worker serves the following Flows. Each lists a page, selects its first record, and looks up the ID in a separate Step. An empty page completes with a null record. A retry on the detail lookup reuses the selected ID.
+
+| Flow | Source | Input |
+| --- | --- | --- |
+| `ActiveCampaignAccountInspectionPython` | [Account inspection](account_inspection.py) | Optional `offset` and `limit` |
+| `ActiveCampaignTagInspectionPython` | [Tag inspection](tag_inspection.py) | Optional `offset` and `limit` |
+| `ActiveCampaignListInspectionPython` | [List inspection](list_inspection.py) | Optional `offset` and `limit` |
+| `ActiveCampaignDealNoteInspectionPython` | [DealNote inspection](deal_note_inspection.py) | Numeric `dealId`, optional `offset` and `limit` |
+
+Use the Worker command above and start the selected Flow in Dex Web. For the deal note Flow, supply the numeric ID of an existing ActiveCampaign deal. The query accepts a zero-based offset and a page limit of 1–100. A zero or omitted limit selects 20.
+
+From the Python package directory, run `uv run pytest examples/contact_inspection/integration_test.py` with `DEX_FLOW_SERVICE_ADDRESS` set to a running Dex service. Generate an FDG 2.0 graph with the package interpreter.
+
+```sh
+uv run dexcli visualize examples/contact_inspection/account_inspection.py --language python --schema-version 2.0 --lint app --json --out /tmp/activecampaign-account-python --open=false
+```

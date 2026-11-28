@@ -29,3 +29,18 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+## Inspect accounts, tags, lists, and deal notes
+
+The same Worker serves the following Flows. Each lists a page, selects its first record, and looks up the ID in a separate Step. An empty page completes with a null record. A retry on the detail lookup reuses the selected ID.
+
+| Flow | Source | Input |
+| --- | --- | --- |
+| `ActiveCampaignAccountInspectionTypeScript` | [Account inspection](account-inspection.ts) | Optional `offset` and `limit` |
+| `ActiveCampaignTagInspectionTypeScript` | [Tag inspection](tag-inspection.ts) | Optional `offset` and `limit` |
+| `ActiveCampaignListInspectionTypeScript` | [List inspection](list-inspection.ts) | Optional `offset` and `limit` |
+| `ActiveCampaignDealNoteInspectionTypeScript` | [DealNote inspection](deal-note-inspection.ts) | Numeric `dealId`, optional `offset` and `limit` |
+
+Use the Worker command above and start the selected Flow in Dex Web. For the deal note Flow, supply the numeric ID of an existing ActiveCampaign deal. The query accepts a zero-based offset and a page limit of 1–100. A zero or omitted limit selects 20.
+
+Generate an FDG for each additional Flow using its source file in place of `flow.ts` in the command above.

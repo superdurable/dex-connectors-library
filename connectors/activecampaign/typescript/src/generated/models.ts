@@ -64,6 +64,140 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListAccountsInput selects one page of CRM accounts. */
+export interface ListAccountsInput {
+  /** Offset is the zero-based number of accounts to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum account count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** AccountMetadata contains the public CRM account identity and website. */
+export interface AccountMetadata {
+  /** ID is the numeric provider account ID. */
+  "id": string;
+  /** Name is the account's display name. */
+  "name": string;
+  /** AccountURL is the optional company website URL. */
+  "accountUrl": string;
+}
+/** AccountsPage contains one offset-based page of CRM accounts. */
+export interface AccountsPage {
+  /** Accounts contains the selected account metadata. */
+  "accounts": Array<AccountMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching account count. */
+  "total": number;
+}
+/** GetAccountInput selects one account by numeric provider ID. */
+export interface GetAccountInput {
+  /** AccountID is the numeric CRM account ID. */
+  "accountId": string;
+}
+/** ListDealNotesInput selects one page of notes attached to a deal. */
+export interface ListDealNotesInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+  /** Offset is the zero-based number of notes to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum note count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** DealNoteMetadata contains one deal note without author or relationship links. */
+export interface DealNoteMetadata {
+  /** ID is the stable provider note ID. */
+  "id": string;
+  /** DealID is the deal owning the note. */
+  "dealId": string;
+  /** Text is the note body. */
+  "text": string;
+}
+/** DealNotesPage is one offset-based page of deal notes. */
+export interface DealNotesPage {
+  /** Notes contains the selected notes. */
+  "notes": Array<DealNoteMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching note count. */
+  "total": number;
+}
+/** GetDealNoteInput selects one deal note by its numeric note ID. */
+export interface GetDealNoteInput {
+  /** NoteID is the provider note ID. */
+  "noteId": string;
+}
+/** ListTagsInput selects one page of contact tag definitions. */
+export interface ListTagsInput {
+  /** Offset is the zero-based number of tags to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum tag count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** TagMetadata contains a tag definition without links or contact relationships. */
+export interface TagMetadata {
+  /** ID is the stable provider tag ID. */
+  "id": string;
+  /** Name is the tag's display name. */
+  "name": string;
+  /** Description is the tag's optional human-readable description. */
+  "description": string;
+  /** TagType is always contact for these operations. */
+  "tagType": string;
+}
+/** TagsPage is one offset-based page of contact tag definitions. */
+export interface TagsPage {
+  /** Tags contains the selected tag definitions. */
+  "tags": Array<TagMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching tag count. */
+  "total": number;
+}
+/** GetTagInput selects a tag by its numeric ActiveCampaign ID. */
+export interface GetTagInput {
+  /** TagID is the numeric ID from the Tags page or API. */
+  "tagId": string;
+}
+/** ListListsInput selects one offset-based page of email lists. */
+export interface ListListsInput {
+  /** Offset is the zero-based number of lists to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum list count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** ListMetadata contains an email list's identity and subscriber counts. */
+export interface ListMetadata {
+  /** ID is the stable provider list ID. */
+  "id": string;
+  /** Name is the list's display name. */
+  "name": string;
+  /** ActiveSubscribers counts contacts with active subscriptions; zero for getList, which omits this counter. */
+  "activeSubscribers": number;
+  /** NonDeletedSubscribers counts subscriptions in all non-deleted states; zero for getList, which omits this counter. */
+  "nonDeletedSubscribers": number;
+}
+/** ListsPage is one offset-based page of email lists. */
+export interface ListsPage {
+  /** Lists contains the selected email lists. */
+  "lists": Array<ListMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching list count. */
+  "total": number;
+}
+/** GetListInput selects a list by its numeric ActiveCampaign ID. */
+export interface GetListInput {
+  /** ListID is the numeric ID from the Lists page or API. */
+  "listId": string;
+}
 /** ListContactsInput selects an offset-based page of at most 100 contacts. */
 export interface ListContactsInput {
   /** Offset is the zero-based number of contacts to skip; zero starts at the first contact. */
@@ -98,6 +232,113 @@ export interface GetContactInput {
   /** ContactID is the numeric ID from the Contacts page or API. */
   "contactId": string;
 }
+
+/** Runtime validator for ListAccountsInput. */
+export const ListAccountsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListAccountsInput>;
+
+/** Runtime validator for AccountMetadata. */
+export const AccountMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "accountUrl": z.string(),
+}) satisfies z.ZodType<AccountMetadata>;
+
+/** Runtime validator for AccountsPage. */
+export const AccountsPageSchema = z.strictObject({
+  "accounts": z.array(AccountMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<AccountsPage>;
+
+/** Runtime validator for GetAccountInput. */
+export const GetAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for ListDealNotesInput. */
+export const ListDealNotesInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListDealNotesInput>;
+
+/** Runtime validator for DealNoteMetadata. */
+export const DealNoteMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "dealId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<DealNoteMetadata>;
+
+/** Runtime validator for DealNotesPage. */
+export const DealNotesPageSchema = z.strictObject({
+  "notes": z.array(DealNoteMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<DealNotesPage>;
+
+/** Runtime validator for GetDealNoteInput. */
+export const GetDealNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+}) satisfies z.ZodType<GetDealNoteInput>;
+
+/** Runtime validator for ListTagsInput. */
+export const ListTagsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListTagsInput>;
+
+/** Runtime validator for TagMetadata. */
+export const TagMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+  "tagType": z.string(),
+}) satisfies z.ZodType<TagMetadata>;
+
+/** Runtime validator for TagsPage. */
+export const TagsPageSchema = z.strictObject({
+  "tags": z.array(TagMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<TagsPage>;
+
+/** Runtime validator for GetTagInput. */
+export const GetTagInputSchema = z.strictObject({
+  "tagId": z.string(),
+}) satisfies z.ZodType<GetTagInput>;
+
+/** Runtime validator for ListListsInput. */
+export const ListListsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListListsInput>;
+
+/** Runtime validator for ListMetadata. */
+export const ListMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "activeSubscribers": z.number().int(),
+  "nonDeletedSubscribers": z.number().int(),
+}) satisfies z.ZodType<ListMetadata>;
+
+/** Runtime validator for ListsPage. */
+export const ListsPageSchema = z.strictObject({
+  "lists": z.array(ListMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ListsPage>;
+
+/** Runtime validator for GetListInput. */
+export const GetListInputSchema = z.strictObject({
+  "listId": z.string(),
+}) satisfies z.ZodType<GetListInput>;
 
 /** Runtime validator for ListContactsInput. */
 export const ListContactsInputSchema = z.strictObject({

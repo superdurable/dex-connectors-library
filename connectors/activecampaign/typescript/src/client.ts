@@ -3,8 +3,8 @@
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
-import type { Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
+import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
+import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
 
 const numericId = /^[0-9]{1,24}$/;
 const countString = /^\+?[0-9]+$/;
@@ -44,6 +44,30 @@ export class ActiveCampaignClient {
 
   /** Bind the contact page Query. */ listContacts(): ListContactsOperation { return new ListContactsOperation(this); }
   /** Bind the contact metadata Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
+
+  /** Bind the listAccounts Query. */
+  listAccounts(): ListAccountsOperation { return new ListAccountsOperation(this); }
+
+  /** Bind the getAccount Query. */
+  getAccount(): GetAccountOperation { return new GetAccountOperation(this); }
+
+  /** Bind the listTags Query. */
+  listTags(): ListTagsOperation { return new ListTagsOperation(this); }
+
+  /** Bind the getTag Query. */
+  getTag(): GetTagOperation { return new GetTagOperation(this); }
+
+  /** Bind the listLists Query. */
+  listLists(): ListListsOperation { return new ListListsOperation(this); }
+
+  /** Bind the getList Query. */
+  getList(): GetListOperation { return new GetListOperation(this); }
+
+  /** Bind the listDealNotes Query. */
+  listDealNotes(): ListDealNotesOperation { return new ListDealNotesOperation(this); }
+
+  /** Bind the getDealNote Query. */
+  getDealNote(): GetDealNoteOperation { return new GetDealNoteOperation(this); }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
@@ -131,3 +155,298 @@ function isContact(value: unknown): value is Record<string, string> { return isO
 function contactMetadata(value: Record<string, string>): ContactMetadata { return { id: value.id ?? '', email: value.email ?? '', firstName: value.firstName ?? '', lastName: value.lastName ?? '' }; }
 function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+function record(value: unknown): Record<string, unknown> {
+  if (!isObject(value)) throw new TypeError('expected a provider object');
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key.toLowerCase(), item]));
+}
+
+function text(value: Record<string, unknown>, key: string): string {
+  const field = value[key.toLowerCase()] ?? '';
+  if (typeof field !== 'string') throw new TypeError('expected a provider string');
+  return field;
+}
+
+function required(value: Record<string, unknown>, key: string): string {
+  const field = text(value, key);
+  if (!field) throw new TypeError('missing metadata field');
+  return field;
+}
+
+function identifier(value: Record<string, unknown>, key = 'id'): string {
+  const field = text(value, key);
+  if (!isNumericId(field)) throw new TypeError('invalid metadata ID');
+  return field;
+}
+
+function count(value: string): number {
+  if (!/^[+-]?[0-9]+$/.test(value)) throw new TypeError('invalid count');
+  const parsed = Number(value);
+  if (!isNonnegativeInteger(parsed)) throw new TypeError('count out of range');
+  return parsed || 0;
+}
+
+function account(value: Record<string, unknown>): AccountMetadata {
+  return { id: identifier(value), name: required(value, 'name'), accountUrl: text(value, 'accountUrl') };
+}
+
+function tag(value: Record<string, unknown>): TagMetadata {
+  const tagType = text(value, 'tagType');
+  if (tagType !== 'contact') throw new TypeError('expected a contact tag');
+  return {
+    id: identifier(value),
+    name: required(value, 'tag'),
+    description: text(value, 'description'),
+    tagType,
+  };
+}
+
+function mailingList(value: Record<string, unknown>, includeCounts: boolean): ListMetadata {
+  const active = text(value, 'active_subscribers');
+  const nonDeleted = text(value, 'non_deleted_subscribers');
+  return {
+    id: identifier(value),
+    name: required(value, 'name'),
+    activeSubscribers: includeCounts ? count(active || '0') : 0,
+    nonDeletedSubscribers: includeCounts ? count(nonDeleted || '0') : 0,
+  };
+}
+
+function dealNote(value: Record<string, unknown>, owner?: string): DealNoteMetadata {
+  const dealId = identifier(value, 'relid');
+  if (text(value, 'reltype') !== 'Deal' || (owner !== undefined && owner !== dealId))
+    throw new TypeError('note belongs to a different resource');
+  return { id: identifier(value), dealId, text: required(value, 'note') };
+}
+
+async function getMetadata<Output>(
+  client: ActiveCampaignClient,
+  call: Call,
+  operation: string,
+  collection: string,
+  id: string,
+  field: string,
+  project: (row: Record<string, unknown>) => Output,
+  empty: Output,
+): Promise<QueryAttempt<Output>> {
+  if (!isNumericId(id)) return terminal(operation, 'defect', 'VALIDATION', 'invalid resource ID', empty);
+  const reply = await client.exchange(call, operation, `/${collection}/${id}`, true);
+  if (reply.retry) return newQueryRetry(reply.failure!, reply.retryAfterMs);
+  if (reply.failure) return newQueryBranch(reply.branch!, empty, {}, reply.failure);
+  try {
+    return newQueryBranch('found', project(record(record(parseJSON(reply.body!))[field])));
+  } catch {
+    return invalid(operation, empty);
+  }
+}
+
+async function listMetadata<Item, Page>(
+  client: ActiveCampaignClient,
+  call: Call,
+  operation: string,
+  collection: string,
+  input: { offset?: number; limit?: number },
+  project: (row: Record<string, unknown>) => Item,
+  page: (items: Item[], offset: number, limit: number, total: number) => Page,
+  dealId?: string,
+): Promise<QueryAttempt<Page>> {
+  const offset = input.offset ?? 0;
+  const limit = input.limit === undefined || input.limit === 0 ? 20 : input.limit;
+  const empty = page([], 0, 0, 0);
+  if (
+    !isNonnegativeInteger(offset) ||
+    !isPositiveInteger(limit) ||
+    limit > 100 ||
+    (dealId !== undefined && !isNumericId(dealId))
+  )
+    return terminal(operation, 'defect', 'VALIDATION', 'invalid page selection', empty);
+  const filter = dealId === undefined ? '' : `filters%5Brelid%5D=${dealId}&filters%5Breltype%5D=Deal&`;
+  const reply = await client.exchange(
+    call,
+    operation,
+    `/${collection}?${filter}limit=${limit}&offset=${offset}`,
+    false,
+  );
+  if (reply.retry) return newQueryRetry(reply.failure!, reply.retryAfterMs);
+  if (reply.failure) return newQueryBranch(reply.branch!, empty, {}, reply.failure);
+  try {
+    const envelope = record(parseJSON(reply.body!));
+    const rows = envelope[collection];
+    if (!Array.isArray(rows)) return invalid(operation, empty);
+    return newQueryBranch(
+      'listed',
+      page(
+        rows.map((row) => project(record(row))),
+        offset,
+        limit,
+        count(text(record(envelope.meta), 'total')),
+      ),
+    );
+  } catch {
+    return invalid(operation, empty);
+  }
+}
+
+/** Read one page of accounts through the ActiveCampaign API. */
+export class ListAccountsOperation implements Query<ListAccountsInput, AccountsPage> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest contract for listAccounts. */
+  definition(): QueryDefinition {
+    return ListAccountsDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified failure. */
+  async invoke(call: Call, input: ListAccountsInput): Promise<QueryAttempt<AccountsPage>> {
+    return listMetadata(
+      this.client,
+      call,
+      'listAccounts',
+      'accounts',
+      input,
+      account,
+      (accounts, offset, limit, total) => ({ accounts, offset, limit, total }),
+    );
+  }
+}
+
+/** Read one account through the ActiveCampaign API. */
+export class GetAccountOperation implements Query<GetAccountInput, AccountMetadata> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest contract for getAccount. */
+  definition(): QueryDefinition {
+    return GetAccountDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified failure. */
+  async invoke(call: Call, input: GetAccountInput): Promise<QueryAttempt<AccountMetadata>> {
+    return getMetadata(this.client, call, 'getAccount', 'accounts', input.accountId, 'account', account, {
+      id: '',
+      name: '',
+      accountUrl: '',
+    });
+  }
+}
+
+/** Read one page of tags through the ActiveCampaign API. */
+export class ListTagsOperation implements Query<ListTagsInput, TagsPage> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest contract for listTags. */
+  definition(): QueryDefinition {
+    return ListTagsDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified failure. */
+  async invoke(call: Call, input: ListTagsInput): Promise<QueryAttempt<TagsPage>> {
+    return listMetadata(this.client, call, 'listTags', 'tags', input, tag, (tags, offset, limit, total) => ({
+      tags,
+      offset,
+      limit,
+      total,
+    }));
+  }
+}
+
+/** Read one tag through the ActiveCampaign API. */
+export class GetTagOperation implements Query<GetTagInput, TagMetadata> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest contract for getTag. */
+  definition(): QueryDefinition {
+    return GetTagDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified failure. */
+  async invoke(call: Call, input: GetTagInput): Promise<QueryAttempt<TagMetadata>> {
+    return getMetadata(this.client, call, 'getTag', 'tags', input.tagId, 'tag', tag, {
+      id: '',
+      name: '',
+      description: '',
+      tagType: '',
+    });
+  }
+}
+
+/** Read one page of lists through the ActiveCampaign API. */
+export class ListListsOperation implements Query<ListListsInput, ListsPage> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest contract for listLists. */
+  definition(): QueryDefinition {
+    return ListListsDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified failure. */
+  async invoke(call: Call, input: ListListsInput): Promise<QueryAttempt<ListsPage>> {
+    return listMetadata(
+      this.client,
+      call,
+      'listLists',
+      'lists',
+      input,
+      (row) => mailingList(row, true),
+      (lists, offset, limit, total) => ({ lists, offset, limit, total }),
+    );
+  }
+}
+
+/** Read one list through the ActiveCampaign API. */
+export class GetListOperation implements Query<GetListInput, ListMetadata> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest contract for getList. */
+  definition(): QueryDefinition {
+    return GetListDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified failure. */
+  async invoke(call: Call, input: GetListInput): Promise<QueryAttempt<ListMetadata>> {
+    return getMetadata(
+      this.client,
+      call,
+      'getList',
+      'lists',
+      input.listId,
+      'list',
+      (row) => mailingList(row, false),
+      { id: '', name: '', activeSubscribers: 0, nonDeletedSubscribers: 0 },
+    );
+  }
+}
+
+/** Read one page of notes through the ActiveCampaign API. */
+export class ListDealNotesOperation implements Query<ListDealNotesInput, DealNotesPage> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest contract for listDealNotes. */
+  definition(): QueryDefinition {
+    return ListDealNotesDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified failure. */
+  async invoke(call: Call, input: ListDealNotesInput): Promise<QueryAttempt<DealNotesPage>> {
+    return listMetadata(
+      this.client,
+      call,
+      'listDealNotes',
+      'notes',
+      input,
+      (row) => dealNote(row, input.dealId),
+      (notes, offset, limit, total) => ({ notes, offset, limit, total }),
+      input.dealId ?? '',
+    );
+  }
+}
+
+/** Read one note through the ActiveCampaign API. */
+export class GetDealNoteOperation implements Query<GetDealNoteInput, DealNoteMetadata> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest contract for getDealNote. */
+  definition(): QueryDefinition {
+    return GetDealNoteDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified failure. */
+  async invoke(call: Call, input: GetDealNoteInput): Promise<QueryAttempt<DealNoteMetadata>> {
+    return getMetadata(this.client, call, 'getDealNote', 'notes', input.noteId, 'note', dealNote, {
+      id: '',
+      dealId: '',
+      text: '',
+    });
+  }
+}

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -13,6 +14,11 @@ import { expect, it } from 'vitest';
 import { ActiveCampaignClient } from '../../src/client.js';
 import { newConnection, type ContactsPage } from '../../src/index.js';
 import { ConnectionName, ContactInspectionFlow } from '../../examples/contact-inspection/flow.js';
+
+import { AccountInspectionFlow } from '../../examples/contact-inspection/account-inspection.js';
+import { TagInspectionFlow } from '../../examples/contact-inspection/tag-inspection.js';
+import { ListInspectionFlow } from '../../examples/contact-inspection/list-inspection.js';
+import { DealNoteInspectionFlow } from '../../examples/contact-inspection/deal-note-inspection.js';
 
 it('retries a provider 503 and persists the contact page through real Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
@@ -57,3 +63,95 @@ it('retries a provider 503 and persists the contact page through real Dex', asyn
     await new Promise<void>(resolve => server.close(() => resolve()));
   }
 }, 120_000);
+
+interface RecordedRead {
+  name: string;
+  expected: { output: object };
+  exchanges: { path: string; query?: Record<string, string[]>; body: string }[];
+}
+const recordingFile =
+  process.env.CONNECTOR_CONFORMANCE_FIXTURE ??
+  new URL('../../../../../conformance/connectors/activecampaign/scenarios.json', import.meta.url);
+const recordings = (JSON.parse(readFileSync(recordingFile, 'utf8')) as { scenarios: RecordedRead[] })
+  .scenarios;
+
+it.each([
+  { resource: 'Account', Flow: AccountInspectionFlow },
+  { resource: 'Tag', Flow: TagInspectionFlow },
+  { resource: 'List', Flow: ListInspectionFlow },
+  { resource: 'DealNote', Flow: DealNoteInspectionFlow },
+])(
+  'retries $resource detail and completes an empty page on Dex',
+  async ({ resource, Flow }) => {
+    const page = recordings.find((s) => s.name === `list${resource}s-success`)!.exchanges[0]!;
+    const detail = recordings.find((s) => s.name === `get${resource}-success`)!;
+    const detailExchange = detail.exchanges[0]!;
+    const calls: string[] = [];
+    let emptyPage = false;
+    const server = createServer((request, response) => {
+      const url = new URL(request.url!, 'http://localhost');
+      calls.push(url.pathname);
+      if (request.headers['api-token'] !== 'synthetic-api-key') {
+        response.writeHead(401).end();
+        return;
+      }
+      if (url.pathname === '/api/3' + page.path) {
+        const parameters = Object.fromEntries(
+          Object.keys(page.query ?? {}).map((key) => [key, url.searchParams.getAll(key)]),
+        );
+        if (JSON.stringify(parameters) !== JSON.stringify(page.query)) {
+          response.writeHead(400).end();
+          return;
+        }
+        const body = JSON.parse(page.body) as Record<string, unknown>;
+        if (emptyPage) body[page.path.slice(1)] = [];
+        response.writeHead(200).end(JSON.stringify(body));
+      } else if (url.pathname === '/api/3' + detailExchange.path) {
+        response.writeHead(calls.length === 2 ? 503 : 200).end(detailExchange.body);
+      } else response.writeHead(404).end();
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('fixture port unavailable');
+    const directory = await mkdtemp(join(tmpdir(), 'dex-activecampaign-'));
+    const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
+    const provider = new ActiveCampaignClient(
+      { baseUrl: `http://127.0.0.1:${address.port}/api/3` },
+      {
+        resolve: async () => ({ apiKey: new SecretString('synthetic-api-key') }),
+      },
+    );
+    const flow = new Flow(newConnection(provider, { provider: 'activecampaign', name: ConnectionName }));
+    const registry = new Registry([flow]);
+    const options = { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS! };
+    const worker = new Worker(registry, cache, options);
+    const client = new Client(registry, cache, options);
+    try {
+      await worker.start();
+      await worker.waitPullRegistered({ timeoutMs: 30_000 });
+      for (emptyPage of [false, true]) {
+        calls.length = 0;
+        const flowId = `activecampaign-${randomUUID()}`;
+        if (flow instanceof DealNoteInspectionFlow)
+          await client.startFlow(flow, flowId, { offset: 2, limit: 3, dealId: '46' });
+        else await client.startFlow(flow, flowId, { offset: 2, limit: 3 });
+        const result = await client.waitForFlow(flowId, 30_000);
+        expect(result.status, result.errorMessage).toBe('completed');
+        expect(result.singleOutput()).toEqual({ record: emptyPage ? null : detail.expected.output });
+        expect(calls).toEqual(
+          emptyPage
+            ? ['/api/3' + page.path]
+            : ['/api/3' + page.path, '/api/3' + detailExchange.path, '/api/3' + detailExchange.path],
+        );
+      }
+    } finally {
+      await client.close();
+      await worker.close();
+      cache.close();
+      await rm(directory, { recursive: true, force: true });
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  },
+  120_000,
+);
