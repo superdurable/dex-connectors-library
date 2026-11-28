@@ -52,8 +52,10 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
   const selected = project.configuration.connections.find(connection => connection.connectorId === 'stripe' && connection.connectionName === connectionName);
   if (!selected) throw new TypeError('Stripe project connection is not configured');
   if (selected.provider !== 'stripe') throw new TypeError('Stripe project connection provider is invalid');
-  const settings = z.object({ endpoint: z.string().optional(), maxResponseBytes: z.number().int().optional() }).parse(selected.configuration);
+  const settings = z.object({ endpoint: z.string().optional(), maxResponseBytes: z.number().int().optional(), webhookMaxBodyBytes: z.number().int().optional(), webhookSignatureTolerance: z.union([z.string(),z.number().int().nonnegative()]).optional() }).parse(selected.configuration);
   const config: Config = {
+    ...(settings.webhookMaxBodyBytes !== undefined ? {webhookMaxBodyBytes:settings.webhookMaxBodyBytes} : {}),
+    ...(settings.webhookSignatureTolerance ? {webhookSignatureToleranceMs: signatureToleranceMilliseconds(settings.webhookSignatureTolerance)} : {}),
     ...(settings.endpoint !== undefined ? { endpoint: settings.endpoint } : {}),
     ...(settings.maxResponseBytes !== undefined ? { maxResponseBytes: settings.maxResponseBytes } : {}),
   };
@@ -74,4 +76,20 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
     },
   };
   return newConnection(new StripeClient(config, credentials, options), { provider: 'stripe', name: connectionName });
+}
+
+function signatureToleranceMilliseconds(value: string | number): number {
+  if (typeof value === 'number') return value / 1_000_000;
+  if (value === '0') return 0;
+  const units: Record<string, number> = {ns: 0.000001, us: 0.001, 'µs': 0.001, 'μs': 0.001, ms: 1, s: 1000, m: 60000, h: 3600000};
+  let rest = value.replace(/^[+]/, '');
+  let ms = 0;
+  while (rest) {
+    const part = /^([0-9]+(?:[.][0-9]*)?|[.][0-9]+)(ns|us|µs|μs|ms|s|m|h)/.exec(rest);
+    if (!part) throw new TypeError('Invalid Stripe webhook signature tolerance');
+    ms += Number(part[1]) * units[part[2]!]!;
+    rest = rest.slice(part[0].length);
+  }
+  if (!(ms >= 0 && ms <= 9223372036854.775) || value === '+') throw new TypeError('Invalid Stripe webhook signature tolerance');
+  return ms;
 }

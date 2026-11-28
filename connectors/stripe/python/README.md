@@ -5,7 +5,7 @@ ACH Checkout Session creation, Checkout Session and PaymentIntent reads, and
 refund creation. Install the released package with:
 
 ```sh
-pip install dex-connector-stripe==0.2.1
+pip install dex-connector-stripe==0.3.0
 ```
 
 Use the `dex_connectors.stripe` import package. The connector requires Python
@@ -25,8 +25,7 @@ secret is resolved at call time and stays out of Flow input, Attributes,
 results, receipts, and logs. The optional **API key and webhook** method also
 requires a `whsec_` endpoint signing secret from **Developers > Webhooks >
 select endpoint > Signing secret > Reveal**. The key and endpoint must use the
-same Stripe mode. This Python package currently implements API operations;
-the Go connector documents webhook delivery.
+same Stripe mode. The checkout recorder uses this authorization method.
 
 The default API endpoint is Stripe's public `/v1` endpoint. Set `endpoint`
 only for an explicitly supported compatible gateway. `max_response_bytes`
@@ -99,3 +98,34 @@ Client with a credential-safe fake provider. A live Stripe account has not
 been used to verify API-key authorization, card or ACH Checkout creation,
 Checkout Session or PaymentIntent reads, refund creation, or refund
 read-back reconciliation.
+
+## Receive Checkout Session events
+
+The [checkout recorder](examples/checkout_recorder/app.py) runs a webhook receiver and a Dex Worker.
+Each matching Stripe event starts one Flow with a stable ID derived from the event ID.
+The receiver verifies the signature on the original HTTP body and records the event in each
+matching binding’s project inbox before acknowledging it. Restarting with the same project
+replays pending delivery. A duplicate notification refers to the same Flow.
+
+1. Start `dexcli dev -open=false` and load the [recorder Flow](examples/checkout_recorder/flow.py) into Dex Web Connections.
+2. Configure its `stripe` connection using **API key and webhook**. In Stripe Workbench, create a
+   snapshot event destination for your account pointing to your public HTTPS URL at
+   `/webhooks/stripe`. Save the matching mode’s API key and the destination's signing secret
+   in Dex Web. [Stripe webhook setup](https://docs.stripe.com/webhooks)
+3. Configure the `checkout-events` binding. Its optional `eventTypes` list accepts
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, and `checkout.session.expired`. An empty list
+   receives all four. Subscribe the Stripe destination to the events you intend to receive.
+4. Set `DEX_CONNECTOR_CONFIG_FILE` to the project file and run `uv run --extra examples python -m examples.checkout_recorder.app`
+   from this package. The local listener defaults to `127.0.0.1:8852`.
+   Use `WEBHOOK_BIND_ADDRESS` to change it and `/readyz` to check binding readiness.
+
+The local integration test runs against a real Dex server using signed fixture deliveries.
+Run `uv run pytest -q examples/checkout_recorder/integration_test.py` with `DEX_FLOW_SERVICE_ADDRESS` set to that server.
+
+Generate the recorder's Flow Definition Graph from the package directory after installing dependencies.
+
+```sh
+dexcli visualize examples/checkout_recorder/flow.py --language python --schema-version 2.0 \
+  --lint app --open=false --json --out /tmp/stripe-python-recorder --python .venv/bin/python
+```

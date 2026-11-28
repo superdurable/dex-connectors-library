@@ -68,6 +68,8 @@ export const CreateRefundInputSchema = z.strictObject({
 /** Connection settings; blank endpoint and zero size use manifest defaults. */
 export interface Config {
   /** Stripe v1 API base URL, or an explicitly supported compatible gateway. */ endpoint?: string;
+  /** Maximum bytes accepted by the webhook endpoint. Defaults to 1 MiB. */ webhookMaxBodyBytes?: number;
+  /** Maximum signature age or clock lead in milliseconds. Defaults to five minutes. */ webhookSignatureToleranceMs?: number;
   /** Maximum complete API response size in bytes. */ maxResponseBytes?: number;
 }
 

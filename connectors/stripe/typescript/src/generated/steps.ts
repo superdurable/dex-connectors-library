@@ -23,11 +23,14 @@ export interface CreateCardCheckoutSessionStepConfig<StepInput, OperationInput =
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the createCardCheckoutSession Step from a named connection. */
 export function newCreateCardCheckoutSessionStep<StepInput, OperationInput = CreateCardCheckoutSessionInput, OperationOutput = CheckoutSession>(configuration: CreateCardCheckoutSessionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, created, providerRejected, uncertain, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, uncertain, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCardCheckoutSession(), connection: connection.reference, branches: [
     goToBranch("created", created),
@@ -54,11 +57,14 @@ export interface CreateACHCheckoutSessionStepConfig<StepInput, OperationInput = 
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the createACHCheckoutSession Step from a named connection. */
 export function newCreateACHCheckoutSessionStep<StepInput, OperationInput = CreateACHCheckoutSessionInput, OperationOutput = CheckoutSession>(configuration: CreateACHCheckoutSessionStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, created, providerRejected, uncertain, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, uncertain, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.createACHCheckoutSession(), connection: connection.reference, branches: [
     goToBranch("created", created),
@@ -147,11 +153,14 @@ export interface CreateRefundStepConfig<StepInput, OperationInput = CreateRefund
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the createRefund Step from a named connection. */
 export function newCreateRefundStep<StepInput, OperationInput = CreateRefundInput, OperationOutput = Refund>(configuration: CreateRefundStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, refunded, providerRejected, uncertain, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, refunded, providerRejected, uncertain, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.createRefund(), connection: connection.reference, branches: [
     goToBranch("refunded", refunded),

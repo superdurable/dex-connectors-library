@@ -8,6 +8,9 @@ from datetime import datetime
 from dex_connectors.sdk import SecretString
 
 from ._generated.config import Config as _ManifestConfig
+from ._generated.models import (
+    CheckoutSessionUpdatedTriggerConfiguration as CheckoutSessionUpdatedTriggerConfiguration,
+)
 from ._generated.models import PaymentIntent as PaymentIntent
 from ._generated.models import Refund as Refund
 
@@ -17,7 +20,7 @@ class Config:
     """Stripe API and webhook limits from the manifest's connection settings.
 
     API calls use ``endpoint`` and ``max_response_bytes``. The webhook settings
-    preserve the shared connection contract for a future Python Trigger.
+    limit the request body and the age of the Stripe-Signature timestamp.
     """
 
     endpoint: str = _ManifestConfig().endpoint
@@ -132,3 +135,11 @@ class CreateRefundInput:
 
 PaymentIntent.__doc__ = "Safe PaymentIntent summary with latest-charge refunded amount in minor units."
 Refund.__doc__ = "Safe Stripe refund summary; accepted refunds can remain pending."
+
+
+@dataclass(frozen=True, slots=True)
+class CheckoutSessionEvent:
+    """Supported Stripe event type and the verified Checkout Session snapshot."""
+
+    type: str
+    session: CheckoutSession
