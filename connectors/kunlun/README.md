@@ -11,3 +11,5 @@ The [official quickstart](https://platform.mureka.cn/docs/cn/quickstart.html) do
 The [Python package](python/) implements the same `GetTaskStatus` Query with Go-recorded replay and a real Dex Worker/Client mock example. Live provider authorization remains unverified.
 
 The [TypeScript package](typescript/README.md) implements the same `getTaskStatus` Query, including Go-recorded conformance replay and a real Dex Worker and Client integration test.
+
+The [Java](java/README.md) and [Rust](rust/README.md) workers read an existing task through the static `kunlun` connection. Their examples return the task metadata through the `found` branch.

@@ -28,7 +28,7 @@ export class KunlunClient {
     if (!config || !credentials) throw new TypeError('Kunlun configuration and credential source are required');
     this.timeoutMs = config.timeoutMs ?? 10_000;
     this.maxResponseBytes = config.maxResponseBytes ?? 1_048_576;
-    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0) throw new TypeError('Kunlun timeout and response limit must be positive');
+    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0 || this.maxResponseBytes > (16 << 20)) throw new TypeError('Mureka requires a positive timeout and a response limit between 1 byte and 16 MiB');
     this.credentials = credentials;
     this.send = options.send ?? sendProviderRequest;
   }
@@ -43,12 +43,12 @@ export class GetTaskStatusOperation implements Query<GetTaskStatusInput, GetTask
   definition(): QueryDefinition { return GetTaskStatusDefinition; }
   /** Send and classify one task-status request. */
   async invoke(call: Call, input: GetTaskStatusInput): Promise<QueryAttempt<GetTaskStatusOutput>> {
-    if (!/^[A-Za-z0-9_-]{1,128}$/.test(input.taskId ?? '')) return branch('defect', 'VALIDATION', 'taskId is invalid');
+    if (typeof input?.taskId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(input.taskId)) return branch('defect', 'VALIDATION', 'taskId is invalid');
     let credentials: Credentials;
     try { credentials = await this.client.credentials.resolve(call, call.context.cancellationSignal); }
     catch { return branch('defect', 'AUTHENTICATION', 'Mureka API key is unavailable or invalid'); }
     const key = credentials.apiKey instanceof SecretString ? credentials.apiKey.reveal() : '';
-    if (!key || key.length > 2048 || /\s/.test(key)) return branch('defect', 'AUTHENTICATION', 'Mureka API key is unavailable or invalid');
+    if (key.length > 1024 || !/^[!-~]+$/.test(key)) return branch('defect', 'AUTHENTICATION', 'Mureka API key is unavailable or invalid');
     let response: ProviderResponse;
     try {
       response = await this.client.send({
@@ -59,26 +59,38 @@ export class GetTaskStatusOperation implements Query<GetTaskStatusInput, GetTask
       });
     } catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
-        if (error.status === 429 || error.status === 408 || error.status >= 500) return retry(error.status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'Mureka is temporarily unavailable', getRetryAfter(error.headers ?? {}));
-        return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'Mureka response exceeded the configured limit');
+        if (error.status === 200) return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'Mureka response exceeded the configured limit');
+        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+      } else {
+        return retry('AVAILABILITY', 'Mureka song-task request failed');
       }
-      return retry('AVAILABILITY', 'Mureka song-task request failed');
     }
     const delay = getRetryAfter(response.headers);
     if (response.status === 429) {
       let message = '';
-      try { const document = JSON.parse(new TextDecoder().decode(response.body)) as { error?: { message?: string } }; message = document.error?.message ?? ''; } catch { /* Quota text is advisory. */ }
+      try {
+        if (response.body.length <= this.client.maxResponseBytes) {
+          const document = readProviderDocument(response.body);
+          if (isRecord(document) && isRecord(document.error) && typeof document.error.message === 'string')
+            message = document.error.message;
+        }
+      } catch { /* An unreadable diagnostic still identifies a rate limit. */ }
       return retry(message.toLowerCase().includes('exceeded your current quota') ? 'QUOTA_EXHAUSTED' : 'RATE_LIMIT', 'Mureka rate limited the song-task request', delay);
     }
     if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', 'Mureka song task is temporarily unavailable', delay);
     if (response.status === 404) return branch('notFound', 'NOT_FOUND', 'Mureka did not find the song task');
     if (response.status !== 200) return branch('providerRejected', response.status === 401 ? 'AUTHENTICATION' : response.status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION', `Mureka rejected the song-task request with HTTP ${response.status}`);
+    if (response.body.length > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'Task response exceeded the configured limit');
     let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
+    try { document = readProviderDocument(response.body); }
     catch { return branch('invalidResponse', 'PROTOCOL', 'Mureka returned invalid song-task metadata'); }
-    if (!isRecord(document) || document.id !== input.taskId || typeof document.status !== 'string' || !validStatuses.has(document.status) || (document.model !== undefined && typeof document.model !== 'string')) return branch('invalidResponse', 'PROTOCOL', 'Mureka returned invalid song-task metadata');
+    if (!isRecord(document) || document.id !== input.taskId || typeof document.status !== 'string' || !validStatuses.has(document.status) || (document.model != null && typeof document.model !== 'string')) return branch('invalidResponse', 'PROTOCOL', 'Mureka returned invalid song-task metadata');
     return newQueryBranch('found', { taskId: document.id, status: document.status, model: document.model ?? '' });
   }
+}
+function readProviderDocument(body: Uint8Array): unknown {
+  return JSON.parse(new TextDecoder().decode(body), (_key, value: unknown) =>
+    isRecord(value) ? Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field])) : value);
 }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function getRetryAfter(headers: ProviderResponse['headers']): number { const value = headers['retry-after']; return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? ''); }

@@ -1,0 +1,47 @@
+{
+  "getTaskStatus": {
+    "branches": [
+      {
+        "description": "Vidu returned the task state and safe metadata.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Vidu did not find the task.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Vidu rejected authentication or task access.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Vidu returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local task ID, credentials or settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "shengshu",
+      "operationId": "getTaskStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

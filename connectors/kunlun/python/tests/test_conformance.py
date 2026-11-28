@@ -21,10 +21,14 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     kunlun,
     lambda http_client, recorder: kunlun.Client(
-        kunlun.Config(),
+        kunlun.Config(max_response_bytes=16 if recorder.scenario["name"].endswith("-oversize") else 1048576),
         conformance.static_credentials(
             CONNECTION,
-            kunlun.Credentials(sdk.SecretString("secret-api-key")),
+            kunlun.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-credential-unavailable") else "secret-api-key"
+                )
+            ),
         ),
         http_client,
     ),

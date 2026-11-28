@@ -23,7 +23,7 @@ it('retries Mureka 503 through a real Dex Worker and persists song-task status',
     requests++;
     if (request.method !== 'GET' || request.url !== '/v1/song/query/task-123' || request.headers.authorization !== 'Bearer test-key') { response.writeHead(400).end(); return; }
     if (requests === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id: 'task-123', status: 'succeeded', model: 'mureka-6', lyrics: 'secret' }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id: 'task-123', STATUS: 'succeeded', model: 'mureka-6', lyrics: 'secret' }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');

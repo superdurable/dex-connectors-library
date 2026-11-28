@@ -12,8 +12,8 @@ const connection = { provider: 'shengshu', name: 'shengshu' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeShengshu, ''));
 
 async function invokeShengshu(scenario: Scenario, recorder: ExchangeRecorder) {
-  const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString('secret-api-key') }]]);
-  const client = new ShengshuClient({}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString(scenario.name.endsWith('-credential-unavailable') ? '' : 'secret-api-key') }]]);
+  const client = new ShengshuClient({ maxResponseBytes: scenario.name.endsWith('-oversize') ? 16 : 1048576 }, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'shengshu-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
     id: scenario.callId, connection, operation: { connectorId: 'shengshu', operationId: scenario.operation },

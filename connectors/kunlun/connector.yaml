@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: kunlun
   languages:
-    python: {version: v0.1.0, operations: [getTaskStatus], triggers: []}
-    typescript: {version: v0.1.0, operations: [getTaskStatus], triggers: []}
+    java: {version: v0.1.0, operations: [getTaskStatus], triggers: []}
+    rust: {version: v0.1.0, operations: [getTaskStatus], triggers: []}
+    python: {version: v0.1.1, operations: [getTaskStatus], triggers: []}
+    typescript: {version: v0.1.1, operations: [getTaskStatus], triggers: []}
   codegen:
     go:
       package: kunlun

@@ -55,10 +55,11 @@ export class GetTaskStatusOperation implements Query<GetTaskStatusInput, GetTask
       return retry('AVAILABILITY', 'Vidu task-status request failed');
     }
     if (response.status !== 200) return classifyStatus(response.status, response.headers);
+    if (response.body.length > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE', 'Task response exceeded the configured limit');
     let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
+    try { document = readProviderDocument(response.body); }
     catch { return branch('invalidResponse', 'PROTOCOL', 'Vidu returned invalid task metadata'); }
-    if (!isRecord(document) || document.id !== input.taskId || !['created', 'queueing', 'processing', 'success', 'failed'].includes(String(document.state)) || !Number.isSafeInteger(document.credits) || (document.credits as number) < 0) return branch('invalidResponse', 'PROTOCOL', 'Vidu returned invalid task metadata');
+    if (!isRecord(document) || document.id !== input.taskId || typeof document.state !== 'string' || !['created', 'queueing', 'processing', 'success', 'failed'].includes(document.state) || (document.err_code != null && typeof document.err_code !== 'string') || !Number.isSafeInteger(document.credits) || (document.credits as number) < 0) return branch('invalidResponse', 'PROTOCOL', 'Vidu returned invalid task metadata');
     const creationIds: string[] = [];
     if (document.creations != null && !Array.isArray(document.creations)) return branch('invalidResponse', 'PROTOCOL', 'Vidu returned invalid creation metadata');
     for (const creation of (document.creations as unknown[] | null | undefined) ?? []) {
@@ -77,6 +78,10 @@ function classifyStatus(status: number, headers: ProviderResponse['headers']): Q
   if (status === 404) return branch('notFound', 'NOT_FOUND', 'Vidu did not find the task');
   const kind: Failure['kind'] = status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION';
   return branch('providerRejected', kind, `Vidu rejected the task-status request with HTTP ${status}`);
+}
+function readProviderDocument(body: Uint8Array): unknown {
+  return JSON.parse(new TextDecoder().decode(body), (_key, value: unknown) =>
+    isRecord(value) ? Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field])) : value);
 }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'shengshu', operation: 'getTaskStatus', kind, message }; }

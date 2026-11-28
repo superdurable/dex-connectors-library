@@ -39,7 +39,7 @@ async def test_task_status_retries_503(tmp_path: Path) -> None:
             200,
             json={
                 "id": "task-123",
-                "state": "success",
+                "STATE": "success",
                 "err_code": "",
                 "credits": 4,
                 "creations": [{"id": "creation-456"}],
