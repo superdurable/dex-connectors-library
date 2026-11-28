@@ -49,7 +49,8 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Or
 
 def _valid_order_id(value: str) -> bool:
     return (
-        bool(value)
+        isinstance(value, str)
+        and bool(value)
         and len(value) <= 32
         and value.strip() == value
         and all(33 <= ord(c) <= 126 for c in value)
@@ -57,7 +58,7 @@ def _valid_order_id(value: str) -> bool:
 
 
 def _valid_credential(value: str) -> bool:
-    return bool(value) and len(value) <= 2048 and value.strip() == value
+    return bool(value) and len(value.encode("utf-8")) <= 2048 and value.strip() == value
 
 
 class Client:
@@ -73,12 +74,12 @@ class Client:
     ) -> None:
         if config is None or credentials is None:
             raise ValueError("Meituan configuration and credential source are required")
-        if config.timeout_seconds <= 0 or config.max_response_bytes <= 0:
+        if config.timeout_seconds < 0 or config.max_response_bytes < 0:
             raise ValueError("Meituan timeout and response limit must be positive")
-        self.base_url = validate_base_url(config.base_url)
-        self.max_response_bytes = config.max_response_bytes
+        self.base_url = validate_base_url(config.base_url or "https://peisongopen.meituan.com")
+        self.max_response_bytes = config.max_response_bytes or 262144
         self.credentials = credentials
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.http_client = http_client or new_provider_http_client(config.timeout_seconds or 15)
         self._owns_client = http_client is None
         self.clock = clock or (lambda: datetime.now(UTC))
 
@@ -108,7 +109,8 @@ class QueryOrderStatusOperation:
         """Sign one order request and classify the provider response."""
         if (
             not isinstance(input, QueryOrderStatusInput)
-            or input.delivery_id <= 0
+            or type(input.delivery_id) is not int
+            or not 0 < input.delivery_id < 2**63
             or not _valid_order_id(input.meituan_order_id)
         ):
             return _branch("defect", FailureKind.VALIDATION, "Meituan delivery order identifiers are invalid")
@@ -181,26 +183,49 @@ class QueryOrderStatusOperation:
                 "providerRejected", kind, f"Meituan Delivery rejected order query with HTTP {status}"
             )
         try:
-            wire: Any = json.loads(body)
-        except (ValueError, UnicodeDecodeError):
+            wire: Any = json.loads(body.decode("utf-8", errors="replace"))
+        except (ValueError, RecursionError):
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "Meituan Delivery returned an invalid order response"
             )
-        if not isinstance(wire, dict) or type(wire.get("code")) is not int:
+        if isinstance(wire, dict):
+            wire = {key.lower(): value for key, value in wire.items()}
+        if (
+            not isinstance(wire, dict)
+            or type(wire.get("code")) is not int
+            or not -(2**63) <= wire["code"] < 2**63
+        ):
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "Meituan Delivery returned an invalid order response"
             )
         code = wire["code"]
+        data = wire.get("data")
+        if data is None:
+            data = {}
+        if not isinstance(data, dict):
+            return _branch(
+                "invalidResponse", FailureKind.PROTOCOL, "Meituan Delivery returned invalid order data"
+            )
+        data = {key.lower(): value for key, value in data.items()}
+        for field in ("delivery_id", "status", "operate_time"):
+            value = data.get(field)
+            if value is not None and (type(value) is not int or not -(2**63) <= value < 2**63):
+                return _branch(
+                    "invalidResponse", FailureKind.PROTOCOL, "Meituan Delivery returned invalid order data"
+                )
+        for field in ("mt_peisong_id", "order_id"):
+            if data.get(field) is not None and not isinstance(data[field], str):
+                return _branch(
+                    "invalidResponse", FailureKind.PROTOCOL, "Meituan Delivery returned invalid order data"
+                )
         if code == 11:
             return _retry(FailureKind.RATE_LIMIT, "Meituan Delivery rate limited order query", delay)
         if code != 0:
             return _branch(
                 "providerRejected", FailureKind.PROVIDER_REJECTION, "Meituan Delivery rejected order query"
             )
-        data = wire.get("data")
         if (
-            not isinstance(data, dict)
-            or type(data.get("delivery_id")) is not int
+            type(data.get("delivery_id")) is not int
             or data["delivery_id"] != input.delivery_id
             or data.get("mt_peisong_id") != input.meituan_order_id
             or not _valid_order_id(data.get("order_id", ""))

@@ -46,14 +46,14 @@ export class DadaClient {
       appKey = credentials.appKey; appSecret = credentials.appSecret instanceof SecretString ? credentials.appSecret.reveal() : ''; sourceID = credentials.sourceID;
     } catch { return { branch: 'defect', failure: failure('AUTHENTICATION', 'Dada credentials are unavailable or invalid') }; }
     if (!validOpaqueCredential(appKey) || !validOpaqueCredential(appSecret) || !validSourceID(sourceID)) return { branch: 'defect', failure: failure('AUTHENTICATION', 'Dada credentials are unavailable or invalid') };
-    const body = JSON.stringify({ order_id: input.orderID });
+    const body = signedJson({ order_id: input.orderID });
     const timestamp = Math.floor(this.now().getTime() / 1000).toString();
     const signature = signRequest(appSecret, appKey, body, sourceID, timestamp);
     const envelope = { app_key: appKey, body, format: 'json', signature, source_id: sourceID, timestamp, v: '1.0' };
     const request: ProviderRequest = {
       url: `${this.baseUrl}${endpointPath}`, method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=utf-8', Accept: 'application/json' },
-      body: new TextEncoder().encode(JSON.stringify(envelope)),
+      body: new TextEncoder().encode(signedJson(envelope)),
       timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes,
       addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP', signal: call.context.cancellationSignal,
     };
@@ -82,17 +82,26 @@ export class QueryOrderStatusOperation implements Query<QueryOrderStatusInput, O
     const response = exchange.response;
     if (response.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Dada rejected HTTP ${response.status}`);
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
+    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(response.body)) as unknown; }
     catch { return terminal('invalidResponse', 'PROTOCOL', 'Dada returned invalid status JSON'); }
     if (!wire || typeof wire !== 'object' || Array.isArray(wire)) return terminal('invalidResponse', 'PROTOCOL', 'Dada returned invalid status JSON');
-    const fields = wire as Record<string, unknown>;
-    if (fields.status === 'fail' && typeof fields.code === 'number' && Number.isSafeInteger(fields.code)) return terminal('providerRejected', 'PROVIDER_REJECTION', `Dada rejected code ${fields.code}`);
+    const fields = providerFields(wire);
     const result = fields.result;
-    if (fields.status !== 'success' || fields.code !== 0 || !result || typeof result !== 'object' || Array.isArray(result)) return terminal('invalidResponse', 'PROTOCOL', 'Dada returned incomplete or inconsistent order status');
-    const status = result as Record<string, unknown>;
-    if (status.orderId !== input.orderID || typeof status.statusCode !== 'number' || !Number.isSafeInteger(status.statusCode) || status.statusCode === 0 || typeof status.statusMsg !== 'string' || !status.statusMsg) return terminal('invalidResponse', 'PROTOCOL', 'Dada returned incomplete or inconsistent order status');
-    return newQueryBranch('found', { orderID: input.orderID, statusCode: status.statusCode, statusMessage: status.statusMsg });
+    if (result != null && (typeof result !== 'object' || Array.isArray(result))) return terminal('invalidResponse', 'PROTOCOL', 'Dada returned invalid status JSON');
+    const status = providerFields(result ?? {});
+    if ((status.orderid != null && typeof status.orderid !== 'string')
+      || (status.statusmsg != null && typeof status.statusmsg !== 'string')
+      || (status.statuscode != null && !Number.isSafeInteger(status.statuscode))) return terminal('invalidResponse', 'PROTOCOL', 'Dada returned invalid status JSON');
+    if (fields.status === 'fail' && typeof fields.code === 'number' && Number.isSafeInteger(fields.code)) return terminal('providerRejected', 'PROVIDER_REJECTION', `Dada rejected code ${fields.code}`);
+    if (fields.status !== 'success' || fields.code !== 0 || status.orderid !== input.orderID || typeof status.statuscode !== 'number' || status.statuscode === 0 || typeof status.statusmsg !== 'string' || !status.statusmsg) return terminal('invalidResponse', 'PROTOCOL', 'Dada returned incomplete or inconsistent order status');
+    return newQueryBranch('found', { orderID: input.orderID, statusCode: status.statuscode, statusMessage: status.statusmsg });
   }
+}
+function providerFields(value: object): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+}
+function signedJson(fields: Record<string, string>): string {
+  return JSON.stringify(fields).replace(/[<>&\u2028\u2029]/gu, char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 /** Sign a Dada API envelope using the official uppercase MD5 algorithm. */
 export function signRequest(appSecret: string, appKey: string, body: string, sourceID: string, timestamp: string): string {
@@ -101,7 +110,7 @@ export function signRequest(appSecret: string, appKey: string, body: string, sou
 }
 function validOpaqueCredential(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && value.length <= 4096 && /^[!-~]+$/.test(value); }
 function validSourceID(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && value.length <= 20 && /^[0-9]+$/.test(value); }
-function validOrderID(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && Buffer.byteLength(value) <= 128 && Buffer.from(value).toString('utf8') === value && value.trim() === value && ![...value].some(character => character.codePointAt(0)! < 0x20 || character.codePointAt(0)! === 0x7f); }
+function validOrderID(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && Buffer.byteLength(value) <= 128 && Buffer.from(value).toString('utf8') === value && !/^\p{White_Space}|\p{White_Space}$/u.test(value) && ![...value].some(character => character.codePointAt(0)! < 0x20 || character.codePointAt(0)! === 0x7f); }
 function failure(kind: Failure['kind'], message: string): Failure { return { kind, provider: 'dada', operation: 'queryOrderStatus', message }; }
 function terminal(branch: string, kind: Failure['kind'], message: string): QueryAttempt<OrderStatus> { return newQueryBranch(branch, emptyStatus(), {}, failure(kind, message)); }
 function statusRetry(status: number, headers: ProviderResponse['headers'], now: Date): { retry: true; failure: Failure; retryAfterMs: number } {

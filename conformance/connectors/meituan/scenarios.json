@@ -626,6 +626,1280 @@
       },
       "name": "queryOrderStatus-wrongOrder",
       "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "cb6621b5-0855-5e08-ba64-052dae64e7f9",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":0,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "deliveryId": 123456,
+          "meituanOrderId": "MT123456789",
+          "merchantOrderId": "ORDER123",
+          "operatedAt": 1794552600,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-state-0",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "c6c06211-f3b3-5080-a48a-2a225e06491e",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":30,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "deliveryId": 123456,
+          "meituanOrderId": "MT123456789",
+          "merchantOrderId": "ORDER123",
+          "operatedAt": 1794552600,
+          "status": 30
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-state-30",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "102c58d8-b67e-5595-a5c2-45bd5d14e2c6",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":50,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "deliveryId": 123456,
+          "meituanOrderId": "MT123456789",
+          "merchantOrderId": "ORDER123",
+          "operatedAt": 1794552600,
+          "status": 50
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-state-50",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "33376538-5f8f-5069-9ce7-a7818ed6f41e",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":99,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "deliveryId": 123456,
+          "meituanOrderId": "MT123456789",
+          "merchantOrderId": "ORDER123",
+          "operatedAt": 1794552600,
+          "status": 99
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-state-99",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "548149ca-cb4d-58fe-82e1-9050decb0e18",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":31,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-state-31",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "69a6adb0-9769-50da-8d06-98f8fbaa3c96",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":null,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-state-none",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "a5c4a542-5c62-55c9-a053-2c3a4d7bcf04",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":20,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-http-400",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "e40d41ba-9bd4-50fe-9400-9659db9903cb",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":20,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-http-403",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "4a21abb6-2d46-5f45-8890-214e1399a37f",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":20,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-http-404",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "928ad1d3-7a35-54d0-a0db-a62780f6a4dd",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":20,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-http-408",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "a08a0471-b7b8-5a5b-9d68-4d89735a0705",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":20,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-http-412",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "8859f511-1b15-5e26-8c0f-46918c638bc8",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT123456789\",\"order_id\":\"ORDER123\",\"status\":20,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-http-502",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "31495995-8633-581e-b09d-2bb887699e41",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"MT!~+%=\u0026*/\",\"order_id\":\"ORDER123\",\"status\":20,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT!~+%=\u0026*/"
+            ],
+            "sign": [
+              "c3a9d6c51215d8d09a1e4e22a9034975c81ad483"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "deliveryId": 123456,
+          "meituanOrderId": "MT!~+%=\u0026*/",
+          "merchantOrderId": "ORDER123",
+          "operatedAt": 1794552600,
+          "status": 20
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT!~+%=\u0026*/"
+      },
+      "name": "queryOrderStatus-reserved",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "3860a3aa-34a0-5c63-9873-654a8969686c",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"delivery_id\":123456,\"mt_peisong_id\":\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\",\"order_id\":\"ORDER123\",\"status\":20,\"operate_time\":1794552600,\"courier_name\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+            ],
+            "sign": [
+              "20e5f8fef5335fd2dfd2a15048fb5784c91d708a"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "deliveryId": 123456,
+          "meituanOrderId": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+          "merchantOrderId": "ORDER123",
+          "operatedAt": 1794552600,
+          "status": 20
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      },
+      "name": "queryOrderStatus-maximum",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "4ca7871a-6e7a-591f-bfac-2824d3a98125",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      },
+      "name": "queryOrderStatus-oversize-id",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "882a3eab-3181-5bef-93d9-28667fac9b7f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": " MT"
+      },
+      "name": "queryOrderStatus-leading-space",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "75d612ea-a1c8-5138-8fb5-7e1832a31ff5",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "单号"
+      },
+      "name": "queryOrderStatus-unicode-id",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "1d337f69-5ca3-5fcb-b0ab-916c8486c42a",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":0,\"Data\":{\"DELIVERY_ID\":123456,\"MT_PEISONG_ID\":\"MT123456789\",\"ORDER_ID\":\"ORDER123\",\"STATUS\":20,\"OPERATE_TIME\":1794552600,\"COURIER_NAME\":\"private rider\"}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "deliveryId": 123456,
+          "meituanOrderId": "MT123456789",
+          "merchantOrderId": "ORDER123",
+          "operatedAt": 1794552600,
+          "status": 20
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-mixed-case",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "4bf18967-7124-5730-8822-4c09bc256143",
+      "exchanges": [
+        {
+          "body": "{\"code\":true}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-code-boolean",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "ea76d50b-1698-5cfd-82dd-911a67f848a9",
+      "exchanges": [
+        {
+          "body": "{\"code\":11,\"data\":\"bad\"}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-limit-wrong-data",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "213080a7-c1dd-52df-aa45-08f4c0d7b22f",
+      "exchanges": [
+        {
+          "body": "{\"code\":9,\"data\":{\"status\":[]}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deliveryId": 0,
+          "meituanOrderId": "",
+          "merchantOrderId": "",
+          "operatedAt": 0,
+          "status": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-rejected-wrong-status",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "efe86f99-a1f5-5560-8b1a-44d116e0194a",
+      "exchanges": [
+        {
+          "body": "{\"code\":11,\"data\":{\"status\":null,\"order_id\":null}}",
+          "form": {
+            "appkey": [
+              "test-app-key"
+            ],
+            "delivery_id": [
+              "123456"
+            ],
+            "mt_peisong_id": [
+              "MT123456789"
+            ],
+            "sign": [
+              "e120c634aaaa2f71f1946a286c05d9906eea622b"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "1.0"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "deliveryId": 123456,
+        "meituanOrderId": "MT123456789"
+      },
+      "name": "queryOrderStatus-limit-null-fields",
+      "operation": "queryOrderStatus"
     }
   ],
   "schemaVersion": 1

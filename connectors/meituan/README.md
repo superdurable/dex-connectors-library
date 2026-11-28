@@ -7,3 +7,7 @@ The [current official API document](https://peisong.meituan.com/tscc/doc) specif
 HTTP 429 and 5xx, transport failures, and provider code 11 retry. Definite rejections take the optional `providerRejected` branch, which fails the example Flow unless deliberately wired. The response is bounded to 256 KiB.
 
 The [runnable Dex Flow](go/examples/order-status/README.md) demonstrates a static connection, typed input, durable result, strict FDG, and a mock backed by a real Dex Worker and Client. Live application authorization, production responses, and the provider's 90-day window remain unverified. The logo uses the [official Meituan Delivery page asset](https://p0.meituan.net/paotui/knzsblrx6ig.png).
+
+## Language packages
+
+[Python](python/README.md), [TypeScript](typescript/README.md), [Java](java/README.md), and [Rust](rust/README.md) expose the same signed `queryOrderStatus` operation as Go. Each includes a runnable Flow and tests against Go-recorded forms and delivery outcomes.

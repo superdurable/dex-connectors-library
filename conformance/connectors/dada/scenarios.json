@@ -559,6 +559,690 @@
       },
       "name": "queryOrderStatus-invalid-input",
       "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "5bd6d2fa-063e-5acd-9e2f-339a7183a87f",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"code\":0,\"result\":{\"orderId\":\"单号\u003c\u003e\u0026\\\"\\\\🌐\u2028中\u2029X\",\"statusCode\":5,\"statusMsg\":\"已取货\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"单号\\u003c\\u003e\\u0026\\\"\\\\🌐\\u2028中\\u2029X\"}",
+            "format": "json",
+            "signature": "9633B3D55554334F0062A7D0C11D5C29",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "orderID": "单号\u003c\u003e\u0026\"\\🌐\u2028中\u2029X",
+          "statusCode": 5,
+          "statusMessage": "已取货"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "单号\u003c\u003e\u0026\"\\🌐\u2028中\u2029X"
+      },
+      "name": "queryOrderStatus-escaped-json",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "33b9a8a7-2542-5cc3-aafd-11b68d325151",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"code\":0,\"result\":{\"orderId\":\"🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐\",\"statusCode\":5,\"statusMsg\":\"已取货\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐\"}",
+            "format": "json",
+            "signature": "01B0DF113EB84A1505B2B0E8E8DC90BE",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "orderID": "🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐",
+          "statusCode": 5,
+          "statusMessage": "已取货"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐"
+      },
+      "name": "queryOrderStatus-byte-limit",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "8e30d27c-7271-5ba5-85ef-2ec91d0d441f",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"code\":0,\"result\":{\"orderId\":\"﻿order\",\"statusCode\":5,\"statusMsg\":\"已取货\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"﻿order\"}",
+            "format": "json",
+            "signature": "2179DDCF0410014A83D040AC789EABB8",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "orderID": "﻿order",
+          "statusCode": 5,
+          "statusMessage": "已取货"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "﻿order"
+      },
+      "name": "queryOrderStatus-non-breaking-prefix",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "84df22c3-0db3-5528-acfd-29da678f8990",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐🌐X"
+      },
+      "name": "queryOrderStatus-beyond-limit",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "f8d481f0-2158-5bf6-aef7-49ed879d8801",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "order"
+      },
+      "name": "queryOrderStatus-delete-control",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "436b2f63-8298-5c85-8096-99b4050339bf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "order"
+      },
+      "name": "queryOrderStatus-leading-next-line",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "4378da66-631a-5deb-a402-f11a067dc4b6",
+      "exchanges": [
+        {
+          "body": "{\"STATUS\":\"success\",\"CODE\":0,\"RESULT\":{\"ORDERID\":\"orderNo1653708880866\",\"STATUSCODE\":9,\"STATUSMSG\":\"已送达\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "orderID": "orderNo1653708880866",
+          "statusCode": 9,
+          "statusMessage": "已送达"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-mixed-case",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "1e88b804-c570-51ec-9ea8-af017cafbb64",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"fail\",\"STATUS\":\"success\",\"code\":0,\"result\":{\"orderId\":\"orderNo1653708880866\",\"statusCode\":7,\"statusMsg\":\"完成\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "orderID": "orderNo1653708880866",
+          "statusCode": 7,
+          "statusMessage": "完成"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-overridden-status",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "620caaae-e981-5fe9-bd99-3c376e3bb11f",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-array",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "c810321a-eb7b-510b-8594-e5133c8c0dc5",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"fail\",\"code\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-bad-code",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "cb2e45c7-827b-53f1-9a30-18c467946f5d",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"fail\",\"code\":101,\"result\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-bad-result",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "43e42685-2ec3-591b-ad79-15d6892545f9",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"fail\",\"code\":102,\"result\":{\"statusCode\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-bad-result-field",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "31387294-129e-5dee-81a5-2c4af9baf3e4",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"fail\",\"code\":100,\"result\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-null-result",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "44974e3e-c806-5e1f-acc5-97efb7ea1048",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"fail\",\"code\":100,\"result\":{\"orderId\":null,\"statusCode\":null,\"statusMsg\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "orderID": "",
+          "statusCode": 0,
+          "statusMessage": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-null-fields",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "28cf741a-fdd7-57e6-9113-54b22f9f606b",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"code\":0,\"result\":{\"orderId\":\"orderNo1653708880866\",\"statusCode\":5,\"statusMsg\":\"已取货\"}}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-http408",
+      "operation": "queryOrderStatus"
+    },
+    {
+      "callId": "994ec938-dd30-5ddb-863b-5effd723d256",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"code\":0,\"result\":{\"orderId\":\"orderNo1653708880866\",\"statusCode\":5,\"statusMsg\":\"已取货\"}}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/order/status/query",
+          "requestBody": {
+            "app_key": "123456",
+            "body": "{\"order_id\":\"orderNo1653708880866\"}",
+            "format": "json",
+            "signature": "31F1E3E070BFF6F3CF1F4BB9608A516E",
+            "source_id": "73753",
+            "timestamp": "1488363493",
+            "v": "1.0"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json; charset=utf-8"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {
+        "orderID": "orderNo1653708880866"
+      },
+      "name": "queryOrderStatus-http503",
+      "operation": "queryOrderStatus"
     }
   ],
   "schemaVersion": 1

@@ -1,0 +1,42 @@
+{
+  "queryOrderStatus": {
+    "branches": [
+      {
+        "description": "Meituan returned the current order status.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Meituan rejected the credentials or order identifiers.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meituan returned malformed or oversized order data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local order identifiers or connection are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "meituan",
+      "operationId": "queryOrderStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
