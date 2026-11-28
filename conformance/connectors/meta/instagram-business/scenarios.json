@@ -589,7 +589,7 @@
       "operation": "listMedia"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{\"id\":\"17800000000000001\",\"username\":\"example_business\",\"media_count\":1}",
@@ -636,7 +636,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -683,7 +683,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -730,7 +730,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -777,7 +777,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -819,7 +819,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "body": "{}",
@@ -861,7 +861,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getAccount",
+      "callId": "c2f04c5d-ead6-5c76-a841-26098ee2ce1b",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -901,7 +901,7 @@
       "operation": "getAccount"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{\"id\":\"17900000000000001\",\"caption\":\"Hello\",\"media_type\":\"IMAGE\",\"timestamp\":\"2026-11-08T10:00:00+0000\",\"permalink\":\"https://www.instagram.com/p/example/\"}",
@@ -950,7 +950,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -999,7 +999,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -1048,7 +1048,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -1097,7 +1097,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -1139,7 +1139,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "body": "{}",
@@ -1181,7 +1181,7 @@
       "operation": "getMedia"
     },
     {
-      "callId": "instagram-getMedia",
+      "callId": "4eba6de3-937a-5bf2-aabd-d4a6c3f6183f",
       "exchanges": [
         {
           "keyMode": "absent",

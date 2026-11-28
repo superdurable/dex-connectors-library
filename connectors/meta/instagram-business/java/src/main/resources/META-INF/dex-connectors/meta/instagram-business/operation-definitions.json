@@ -1,0 +1,137 @@
+{
+  "getAccount": {
+    "branches": [
+      {
+        "description": "Meta returned the account.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The account is missing or inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Meta definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "instagram-business",
+      "operationId": "getAccount"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getMedia": {
+    "branches": [
+      {
+        "description": "Meta returned the media object.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The media is missing or inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Meta definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "instagram-business",
+      "operationId": "getMedia"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listMedia": {
+    "branches": [
+      {
+        "description": "Meta returned one media page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The account is missing or inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Meta definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "instagram-business",
+      "operationId": "listMedia"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

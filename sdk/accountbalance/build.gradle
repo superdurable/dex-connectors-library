@@ -65,9 +65,10 @@ sourceSets {
 }
 
 def workerClass = findProperty('accountWorkerClass') ?: 'AccountBalanceWorker'
+def workerPackage = findProperty('workerPackage') ?: projectDir.parentFile.name
 tasks.register(workerClass.uncapitalize(), JavaExec) {
     classpath = sourceSets.example.runtimeClasspath
-    mainClass = "io.superdurable.dexconnectors.${projectDir.parentFile.name}.${workerClass}"
+    mainClass = "io.superdurable.dexconnectors.${workerPackage}.${workerClass}"
 }
 
 test {
