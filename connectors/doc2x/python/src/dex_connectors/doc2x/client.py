@@ -3,6 +3,7 @@
 """Doc2X PDF parse status with Go-compatible outcome classification."""
 
 import json
+import re
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlencode
@@ -54,11 +55,13 @@ class Client:
         """Validate settings and own the transport unless one was injected."""
         if config is None or credentials is None:
             raise ValueError("Doc2X configuration and credential source are required")
-        if config.timeout_seconds <= 0 or not 0 < config.max_response_bytes <= 16 << 20:
+        if config.timeout_seconds < 0 or not 0 <= config.max_response_bytes <= 16 << 20:
             raise ValueError("Doc2X configuration is invalid")
-        self.max_response_bytes = config.max_response_bytes
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
         self.credentials = credentials
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or Config().timeout_seconds
+        )
         self.owns_http_client = http_client is None
 
     def get_parse_status(self) -> "GetParseStatusOperation":
@@ -158,7 +161,7 @@ def _valid_uid(value: object) -> bool:
         isinstance(value, str)
         and bool(value)
         and len(value.encode("utf-8")) <= 256
-        and value.strip() == value
+        and not re.search(r"^[^\S\x1c-\x1f]|[^\S\x1c-\x1f]\Z", value)
         and not any(character in value for character in ("\r", "\n", "\x00"))
     )
 
@@ -167,20 +170,35 @@ def _valid_api_key(value: object) -> bool:
     return isinstance(value, str) and 0 < len(value) <= 1024 and all(0x21 <= ord(c) <= 0x7E for c in value)
 
 
+def _reject_nonfinite(token: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _lowercase_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {key.lower(): value for key, value in pairs}
+
+
 def _decode_wire(body: bytes) -> dict[str, Any] | None:
     try:
-        wire: Any = json.loads(body.decode("utf-8"))
+        wire: Any = json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=_lowercase_fields,
+            parse_constant=_reject_nonfinite,
+        )
     except (UnicodeDecodeError, ValueError):
         return None
-    if not isinstance(wire, dict) or not isinstance(wire.get("code", ""), str):
+    if wire is None:
+        return {}
+    if not isinstance(wire, dict) or (wire.get("code") is not None and not isinstance(wire["code"], str)):
         return None
     data = wire.get("data")
     if data is not None and not isinstance(data, dict):
         return None
     if isinstance(data, dict):
-        if "status" in data and not isinstance(data["status"], str):
+        if data.get("status") is not None and not isinstance(data["status"], str):
             return None
-        if "progress" in data and data["progress"] is not None and type(data["progress"]) is not int:
+        progress = data.get("progress")
+        if progress is not None and (type(progress) is not int or not -(1 << 63) <= progress < (1 << 63)):
             return None
     return wire
 
