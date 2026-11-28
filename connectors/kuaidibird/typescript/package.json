@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-kuaidibird",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "KuaidiBird parcel tracking connector for Dex TypeScript applications",
   "repository": {

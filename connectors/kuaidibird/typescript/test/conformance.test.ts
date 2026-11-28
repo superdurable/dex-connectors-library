@@ -15,8 +15,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeKuaidibird(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'queryTracking') throw new Error(`unknown Kuaidibird operation ${scenario.operation}`);
   return withScenarioHTTPServer(recorder, async baseUrl => {
-    const credentials: Credentials = { apiKey: new SecretString('test-api-key'), businessId: new SecretString('1237100') };
-    const client = new KuaidibirdClient({ baseUrl }, new StaticCredentialProvider([[connection, credentials]]), {
+    const credentials: Credentials = { apiKey: new SecretString('test-api-key'), businessId: new SecretString(scenario.name === 'queryTracking-badCredentials' ? '' : '1237100') };
+    const client = new KuaidibirdClient({ baseUrl, maxResponseBytes: scenario.name === 'queryTracking-oversized' ? 16 : 1 << 20 }, new StaticCredentialProvider([[connection, credentials]]), {
       send: request => {
         if (scenario.exchanges[0]?.transportFailure) {
           recorder.record({ method: request.method, url: request.url, headers: request.headers ?? {}, body: request.body });

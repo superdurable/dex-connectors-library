@@ -1,0 +1,42 @@
+{
+  "queryTracking": {
+    "branches": [
+      {
+        "description": "KuaidiBird returned a waybill state and tracking events.",
+        "id": "retrieved",
+        "optional": false
+      },
+      {
+        "description": "KuaidiBird returned a definite unsuccessful query, including an unknown waybill or unavailable product.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned incomplete, malformed, or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local connection or input configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "kuaidibird",
+      "operationId": "queryTracking"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 30000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 120000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

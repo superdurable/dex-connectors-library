@@ -15,8 +15,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeKuaidi100(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'queryTracking') throw new Error(`unknown Kuaidi100 operation ${scenario.operation}`);
   return withScenarioHTTPServer(recorder, async baseUrl => {
-    const credentials: Credentials = { customer: new SecretString('test-customer'), key: new SecretString('test-key') };
-    const client = new Kuaidi100Client({ baseUrl }, new StaticCredentialProvider([[connection, credentials]]), {
+    const credentials: Credentials = { customer: new SecretString(scenario.name === 'queryTracking-badCredentials' ? '' : 'test-customer'), key: new SecretString('test-key') };
+    const client = new Kuaidi100Client({ baseUrl, maxResponseBytes: scenario.name === 'queryTracking-oversized' ? 16 : 1 << 20 }, new StaticCredentialProvider([[connection, credentials]]), {
       send: request => {
         if (scenario.exchanges[0]?.transportFailure) {
           recorder.record({ method: request.method, url: request.url, headers: request.headers ?? {}, body: request.body });

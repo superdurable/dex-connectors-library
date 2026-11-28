@@ -361,6 +361,624 @@
       },
       "name": "queryTracking-transport",
       "operation": "queryTracking"
+    },
+    {
+      "callId": "52926508-e858-571b-8969-28906323e443",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-badCredentials",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "c03d53c9-c75f-5c8f-8638-a68e0f6b34a0",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\":\"1237100\",\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\",\"Success\":true,\"State\":2,\"Traces\":[{\"AcceptTime\":\"2026-11-12 15:30:00\",\"AcceptStation\":\"Collected\"},{\"AcceptTime\":\"2026-11-13 10:00:00\",\"AcceptStation\":\"Arrived\"}],\"Reason\":null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-oversized",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "95654cbb-e957-5714-baee-4427ae0e203b",
+      "exchanges": [
+        {
+          "body": "[",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-malformedHttpRejection",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "c5c9a10c-5421-55f5-b63c-cae2182a229c",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\":\"1237100\",\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\",\"Success\":true,\"State\":2,\"Traces\":[],\"Reason\":null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "retrieved",
+        "failureKind": "",
+        "output": {
+          "carrierCode": "YTO",
+          "events": [],
+          "state": "2",
+          "trackingNumber": "YT1234567890123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-emptyHistory",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "fe6a624b-def0-5248-946f-e6ef431da7c6",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\":\"1237101\",\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\",\"Success\":true,\"State\":2,\"Traces\":[{\"AcceptTime\":\"2026-11-12 15:30:00\",\"AcceptStation\":\"Collected\"},{\"AcceptTime\":\"2026-11-13 10:00:00\",\"AcceptStation\":\"Arrived\"}],\"Reason\":null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-wrongMerchant",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "e70af84a-276b-565f-84dc-3a65ce36038c",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\": \"1237100\", \"ShipperCode\": \"YTO\", \"LogisticCode\": \"YT1234567890123\", \"Success\": true, \"State\": 9.0071992547409930e+20, \"Traces\": [{\"AcceptTime\": \"2026-11-12 15:30:00\", \"AcceptStation\": \"Collected\"}, {\"AcceptTime\": \"2026-11-13 10:00:00\", \"AcceptStation\": \"Arrived\"}], \"Reason\": null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "retrieved",
+        "failureKind": "",
+        "output": {
+          "carrierCode": "YTO",
+          "events": [
+            {
+              "content": "Collected",
+              "time": "2026-11-12 15:30:00"
+            },
+            {
+              "content": "Arrived",
+              "time": "2026-11-13 10:00:00"
+            }
+          ],
+          "state": "9.0071992547409930e+20",
+          "trackingNumber": "YT1234567890123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-preciseState",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "0faa7073-d92a-571c-84d6-379d66cea968",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\":\"1237100\",\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\",\"Success\":true,\"State\":\"future-code\",\"Traces\":[{\"AcceptTime\":\"2026-11-12 15:30:00\",\"AcceptStation\":\"Collected\"},{\"AcceptTime\":\"2026-11-13 10:00:00\",\"AcceptStation\":\"Arrived\"}],\"Reason\":null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "retrieved",
+        "failureKind": "",
+        "output": {
+          "carrierCode": "YTO",
+          "events": [
+            {
+              "content": "Collected",
+              "time": "2026-11-12 15:30:00"
+            },
+            {
+              "content": "Arrived",
+              "time": "2026-11-13 10:00:00"
+            }
+          ],
+          "state": "future-code",
+          "trackingNumber": "YT1234567890123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-textState",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "398586ac-08df-512a-b29a-227007097547",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\":\"1237100\",\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\",\"Success\":true,\"State\":{},\"Traces\":[{\"AcceptTime\":\"2026-11-12 15:30:00\",\"AcceptStation\":\"Collected\"},{\"AcceptTime\":\"2026-11-13 10:00:00\",\"AcceptStation\":\"Arrived\"}],\"Reason\":null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-invalidState",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "67e48e0d-3f0d-507c-b105-9dcc4a888103",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\":\"1237100\",\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\",\"Success\":true,\"State\":2,\"Traces\":[{\"AcceptTime\":\"today\"}],\"Reason\":null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-incompleteEvent",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "d94171ca-dc4e-5204-b01c-2bcd6a86b0d0",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\":\"1237100\",\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\",\"Success\":true,\"State\":2,\"Traces\":[{\"AcceptTime\":\"2026-11-12 15:30:00\",\"AcceptStation\":\"Collected\"},{\"AcceptTime\":\"2026-11-13 10:00:00\",\"AcceptStation\":\"Arrived\"}],\"Reason\":null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-providerRetryAfter",
+      "operation": "queryTracking"
+    },
+    {
+      "callId": "318be018-e517-5cee-b421-616357cfee49",
+      "exchanges": [
+        {
+          "body": "{\"EBusinessID\":\"1237100\",\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\",\"Success\":true,\"State\":2,\"Traces\":[{\"AcceptTime\":\"2026-11-12 15:30:00\",\"AcceptStation\":42},{\"AcceptTime\":\"2026-11-13 10:00:00\",\"AcceptStation\":\"Arrived\"}],\"Reason\":null}",
+          "form": {
+            "DataSign": [
+              "YjQzODg4YjY5ZThjZjNiNTNhZDA3M2ZhOTE5Nzg4NTE="
+            ],
+            "DataType": [
+              "2"
+            ],
+            "EBusinessID": [
+              "1237100"
+            ],
+            "RequestData": [
+              "{\"ShipperCode\":\"YTO\",\"LogisticCode\":\"YT1234567890123\"}"
+            ],
+            "RequestType": [
+              "1002"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/Ebusiness/EbusinessOrderHandle.aspx",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "carrierCode": "",
+          "events": [],
+          "state": "",
+          "trackingNumber": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "trackingNumber": "YT1234567890123"
+      },
+      "name": "queryTracking-invalidEventType",
+      "operation": "queryTracking"
     }
   ],
   "schemaVersion": 1
