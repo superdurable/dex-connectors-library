@@ -5,6 +5,7 @@ package ip138
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -20,7 +21,11 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	if scenario.Name == "getTokenUsage-defect" {
 		credentials = Credentials{}
 	}
-	client, err := New(Config{}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	config := Config{}
+	if scenario.Name == "getTokenUsage-oversized" || strings.HasSuffix(scenario.Name, "-smallLimit") {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getTokenUsage": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetTokenUsage(), testConnection),

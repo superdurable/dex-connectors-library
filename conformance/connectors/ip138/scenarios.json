@@ -237,6 +237,664 @@
       "input": {},
       "name": "getTokenUsage-transport",
       "operation": "getTokenUsage"
+    },
+    {
+      "callId": "25599d36-9d80-514f-a6f7-5d77543a20e9",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-accepted",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "e304bb15-8042-5ce4-8b9a-dfbe4a8866a3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-badRequest",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "2e58b37d-cde0-5c08-a638-25fb37c64612",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-unauthorized",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "7a32f18e-fa67-5cc1-9ac4-64b6586ddc23",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-forbidden",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "452fb4ba-f420-5db5-8588-faeaa9083301",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-notFound",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "669cbfed-d7f9-5851-aca3-6259966f71d3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-precondition",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "ec8e3825-071b-5402-926d-3586c143453c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-timeout",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "ab8ea4e1-a05c-5270-8b60-4dfb4a6f6748",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"ok\",\"data\":{\"reqs\":10,\"hour\":3000,\"package\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-oversized",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "319271a9-db37-5aa6-bbb9-7513315a611e",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"ok\",\"data\":{\"reqs\":10,\"hour\":3000,\"package\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-rejection-smallLimit",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "59defedb-5e3e-576f-b580-87b53dea3cee",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"ok\",\"data\":{\"reqs\":1.0,\"hour\":3000,\"package\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-fractionalCounter",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "0c4615c3-eed2-5ce7-965e-779b1c2c3ff4",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"ok\",\"data\":{\"reqs\":9223372036854775808,\"hour\":3000,\"package\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-overflow",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "ec7d4522-e229-5f89-9d72-6b6f855646a5",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"ok\",\"data\":{\"reqs\":0,\"hour\":3000,\"package\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 3000,
+          "packageQuota": 19767
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-zero",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "cd5ca456-bb24-572c-a6a2-b42b4a0d5cc4",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"ok\",\"data\":{\"reqs\":-1,\"hour\":3000,\"package\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-negative",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "7da1bd8a-a4be-5132-b069-e80c813ff978",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"ok\",\"data\":{\"reqs\":\"1\",\"hour\":3000,\"package\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-stringCounter",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "fe889f95-67c0-5a22-96cc-a1700c3c8e26",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"err\",\"data\":{\"reqs\":\"NaN\",\"hour\":3000,\"package\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "currentHourRequests": 0,
+          "hourlyAllowance": 0,
+          "packageQuota": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-invalidCounterOnRefusal",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "d0322248-52d5-5ff5-a5f2-d0ca05138ee6",
+      "exchanges": [
+        {
+          "body": "{\"RET\":\"ok\",\"DATA\":{\"REQS\":10,\"HOUR\":3000,\"PACKAGE\":19767}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currentHourRequests": 10,
+          "hourlyAllowance": 3000,
+          "packageQuota": 19767
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-caseInsensitiveFields",
+      "operation": "getTokenUsage"
+    },
+    {
+      "callId": "8b5931ab-3054-52b7-bf17-e3c88e10aa97",
+      "exchanges": [
+        {
+          "body": "{\"ret\":\"ok\",\"data\":{\"reqs\":10,\"hour\":3000,\"package\":19767,\"ret\":\"private\",\"account\":\"excluded\"},\"token\":\"test-secret\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/status/",
+          "query": {
+            "token": [
+              "test-secret"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "currentHourRequests": 10,
+          "hourlyAllowance": 3000,
+          "packageQuota": 19767
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenUsage-quotaOnly",
+      "operation": "getTokenUsage"
     }
   ],
   "schemaVersion": 1

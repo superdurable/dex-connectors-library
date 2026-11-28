@@ -21,11 +21,11 @@ it('retries iP138 503 through a real Dex Worker and persists token usage', async
   let requests = 0;
   const server = createServer((request, response) => {
     requests++;
-    if (request.method !== 'GET' || request.url !== '/status/?token=test-key' || request.headers.accept !== 'application/json') {
+    if (request.method !== 'GET' || request.url !== '/status/?token=test%2A~%2B%26%2F%3F' || request.headers.accept !== 'application/json') {
       response.writeHead(400).end(); return;
     }
     if (requests === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ret: 'ok', data: { reqs: 10, hour: 3000, package: 19767 } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ret: 'ok', data: { REQS: 10, hour: 3000, package: 19767 } }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -33,7 +33,7 @@ it('retries iP138 503 through a real Dex Worker and persists token usage', async
   if (!address || typeof address === 'string') throw new Error('IP138 fixture port unavailable');
   const directory = await mkdtemp(join(tmpdir(), 'dex-ip138-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-  const provider = new IP138Client({}, { resolve: async () => ({ token: new SecretString('test-key') }) }, {
+  const provider = new IP138Client({}, { resolve: async () => ({ token: new SecretString('test*~+&/?') }) }, {
     send: request => sendProviderRequest({ ...request, url: `http://127.0.0.1:${address.port}/status/${new URL(request.url).search}`, addressPolicy: 'privateNetworkHTTP' }),
   });
   const flow = new TokenUsageFlow(newConnection(provider, { provider: 'ip138', name: ConnectionName }));

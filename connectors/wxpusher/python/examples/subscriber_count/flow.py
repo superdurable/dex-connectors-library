@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable WxPusher get subscriber count Flow."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,18 +18,23 @@ CONNECTION_NAME = "wxpusher"
 _RESULT = dex.Attribute("wxpusher-get-subscriber-count-result", SubscriberCountResult)
 
 
-def map_to_operation_input(request: GetSubscriberCountInput) -> GetSubscriberCountInput:
-    """Forward the typed request to the provider Query."""
-    return request
+@dataclass(frozen=True)
+class SubscriberCountRequest:
+    """Read the subscription count for the example's static connection."""
+
+
+def map_to_operation_input(request: SubscriberCountRequest) -> GetSubscriberCountInput:
+    """Build the empty provider query."""
+    return GetSubscriberCountInput()
 
 
 # dex:group group-id:wxpusher group-label:"WxPusher"
 # dex:explanation text:"Start the WxPusher get subscriber count request."
-class _StartQuery(dex.Step[GetSubscriberCountInput]):
+class _StartQuery(dex.Step[SubscriberCountRequest]):
     def get_step_type(self) -> str:
         return "StartWxPusherSubscriberCount"
 
-    def execute(self, context: dex.Context, input: GetSubscriberCountInput) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: SubscriberCountRequest) -> dex.StepDecision:
         return dex.go_to(dex.StepRef("CallWxPusherSubscriberCount"), input)
 
 
@@ -42,7 +49,7 @@ class _CompleteQuery(dex.Step[QueryResult[SubscriberCountResult]]):
         return dex.graceful_complete(input.value)
 
 
-class WxPusherSubscriberCountFlow(dex.Flow[GetSubscriberCountInput]):
+class WxPusherSubscriberCountFlow(dex.Flow[SubscriberCountRequest]):
     """Run the get subscriber count Query with a static named connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -52,7 +59,7 @@ class WxPusherSubscriberCountFlow(dex.Flow[GetSubscriberCountInput]):
         self._complete = _CompleteQuery()
         self._call = new_get_subscriber_count_step(
             step_type="CallWxPusherSubscriberCount",
-            step_input_type=GetSubscriberCountInput,
+            step_input_type=SubscriberCountRequest,
             annotations={
                 "groupId": "wxpusher",
                 "groupLabel": "WxPusher",
@@ -68,7 +75,7 @@ class WxPusherSubscriberCountFlow(dex.Flow[GetSubscriberCountInput]):
         """Return the stable get subscriber count Flow identity."""
         return "WxPusherSubscriberCount"
 
-    def get_steps(self) -> dex.StepList[GetSubscriberCountInput]:
+    def get_steps(self) -> dex.StepList[SubscriberCountRequest]:
         """Register the application and connector Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

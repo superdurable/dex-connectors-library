@@ -140,16 +140,30 @@ class GetTokenUsageOperation:
         return _decode_usage(body)
 
 
+def _is_wire_integer(value: object) -> bool:
+    return type(value) is int and -(1 << 63) <= value < 1 << 63
+
+
 def _decode_usage(body: bytes) -> QueryAttempt[GetTokenUsageOutput]:
     try:
-        document: Any = json.loads(body)
+        document: Any = json.loads(
+            body, object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs}
+        )
     except (ValueError, UnicodeDecodeError):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "iP138 returned invalid usage data")
     if not isinstance(document, dict) or not isinstance(document.get("ret"), str) or not document["ret"]:
         return _branch("invalidResponse", FailureKind.PROTOCOL, "iP138 returned invalid usage data")
+    data = document.get("data")
+    if data is not None and (
+        not isinstance(data, dict)
+        or any(
+            data.get(field) is not None and not _is_wire_integer(data[field])
+            for field in ("reqs", "hour", "package")
+        )
+    ):
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "iP138 returned invalid usage data")
     if document["ret"] == "err":
         return _branch("providerRejected", FailureKind.PROVIDER_REJECTION, "iP138 rejected the usage request")
-    data = document.get("data")
     if document["ret"] != "ok" or not isinstance(data, dict):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "iP138 returned incomplete usage data")
     values = (data.get("reqs"), data.get("hour"), data.get("package"))

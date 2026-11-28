@@ -55,7 +55,7 @@ class Client:
     ) -> None:
         if config is None or credentials is None:
             raise ValueError("WxPusher configuration and credentials are required")
-        if config.timeout_seconds <= 0 or not 0 < config.max_response_bytes <= 16 << 20:
+        if config.timeout_seconds <= 0 or config.max_response_bytes <= 0:
             raise ValueError("WxPusher configuration is invalid")
         from dex_connectors.sdk.providerhttp import validate_base_url
 
@@ -163,12 +163,34 @@ def _http_rejection(status: int) -> QueryAttempt[SubscriberCountResult]:
     return _branch("providerRejected", kind, f"WxPusher rejected subscriber query with HTTP {status}")
 
 
+def _is_wire_integer(value: object) -> bool:
+    return type(value) is int and -(1 << 63) <= value < 1 << 63
+
+
 def _decode(body: bytes, input: GetSubscriberCountInput, delay: float) -> QueryAttempt[SubscriberCountResult]:
     try:
-        document: Any = json.loads(body)
+        document: Any = json.loads(
+            body, object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs}
+        )
     except (ValueError, UnicodeDecodeError):
         document = None
-    if not isinstance(document, dict) or type(document.get("code")) is not int:
+    if not isinstance(document, dict) or not _is_wire_integer(document.get("code")):
+        return _branch(
+            "invalidResponse", FailureKind.PROTOCOL, "WxPusher returned an invalid subscriber response"
+        )
+    data = document.get("data")
+    success = document.get("success")
+    if (
+        (success is not None and type(success) is not bool)
+        or (data is not None and not isinstance(data, dict))
+        or (
+            isinstance(data, dict)
+            and any(
+                data.get(field) is not None and not _is_wire_integer(data[field])
+                for field in ("total", "page", "pagesize")
+            )
+        )
+    ):
         return _branch(
             "invalidResponse", FailureKind.PROTOCOL, "WxPusher returned an invalid subscriber response"
         )
@@ -176,14 +198,13 @@ def _decode(body: bytes, input: GetSubscriberCountInput, delay: float) -> QueryA
         return _branch(
             "providerRejected", FailureKind.PROVIDER_REJECTION, "WxPusher rejected subscriber query"
         )
-    data = document.get("data")
     if (
         document.get("success") is not True
         or not isinstance(data, dict)
         or type(data.get("total")) is not int
         or data["total"] < 0
         or data.get("page") != 1
-        or data.get("pageSize") != 1
+        or data.get("pagesize") != 1
         or "records" not in data
     ):
         return _branch(
