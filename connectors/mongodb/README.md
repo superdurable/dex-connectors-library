@@ -46,8 +46,7 @@ The checked-in [document discovery Flow](go/examples/document-discovery/README.m
 uses `mongodb.NewFindDocumentsStep` and a static Dex connection. Its default
 mock runs through a real Dex Worker and Client. The provider tests use the
 official driver's mock deployment to verify the wire command, BSON encoding,
-count truncation, rejection, and retry classification. A real MongoDB read,
-Atlas authorization, and network access have not yet been verified.
+count truncation, rejection, and retry classification. The language integration suites also exercise real MongoDB reads. Hosted Atlas authorization remains unverified.
 
 From `go/`, run:
 
@@ -62,3 +61,5 @@ driver. Both expose `findDocuments` and `aggregateDocuments`. Each language incl
 status-count Flow that groups matching documents and stores the result, driver
 unit tests, and real Dex Worker integration tests. Their native MongoDB service integration tests run in CI;
 live Atlas authorization remains unverified.
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement both queries with their official MongoDB drivers. Each includes Workers for document lookup and aggregation, with tests against a native MongoDB service and Dex.
