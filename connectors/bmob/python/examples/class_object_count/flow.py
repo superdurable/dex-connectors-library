@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Count Bmob class objects in a durable Dex Flow."""
 
+from dataclasses import dataclass, field
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,18 +18,24 @@ CONNECTION_NAME = "bmob"
 _OUTCOME = dex.Attribute("bmob-class-object-count-outcome", CountClassObjectsOutput)
 
 
-def map_to_operation_input(input: CountClassObjectsInput) -> CountClassObjectsInput:
-    """Pass the class name to the provider Query."""
-    return input
+@dataclass(frozen=True)
+class ClassCountRequest:
+    """Input for the ClassCount Flow."""
+    class_name: str = field(default="", metadata={"dex_json_name": "className"})
+
+
+def map_to_operation_input(request: ClassCountRequest) -> CountClassObjectsInput:
+    """Construct the provider query."""
+    return CountClassObjectsInput(request.class_name)
 
 
 # dex:group group-id:count group-label:"Class object count"
 # dex:explanation text:"Start counting objects in the requested Bmob class."
-class _StartCount(dex.Step[CountClassObjectsInput]):
+class _StartCount(dex.Step[ClassCountRequest]):
     def get_step_type(self) -> str:
         return "StartClassObjectCount"
 
-    def execute(self, context: dex.Context, input: CountClassObjectsInput) -> dex.StepDecision:
+    def execute(self, context: dex.Context, input: ClassCountRequest) -> dex.StepDecision:
         return dex.go_to(dex.StepRef("CountClassObjectsQuery"), input)
 
 
@@ -42,7 +50,7 @@ class _CompleteCount(dex.Step[QueryResult[CountClassObjectsOutput]]):
         return dex.graceful_complete(input.value)
 
 
-class ClassObjectCountFlow(dex.Flow[CountClassObjectsInput]):
+class ClassObjectCountFlow(dex.Flow[ClassCountRequest]):
     """Durably count class objects using the static Bmob connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -52,7 +60,7 @@ class ClassObjectCountFlow(dex.Flow[CountClassObjectsInput]):
         self._complete = _CompleteCount()
         self._query = new_count_class_objects_step(
             step_type="CountClassObjectsQuery",
-            step_input_type=CountClassObjectsInput,
+            step_input_type=ClassCountRequest,
             annotations={
                 "groupId": "provider",
                 "groupLabel": "Bmob",
@@ -68,7 +76,7 @@ class ClassObjectCountFlow(dex.Flow[CountClassObjectsInput]):
         """Return the stable Flow identity shown in Dex Web."""
         return "BmobClassObjectCount"
 
-    def get_steps(self) -> dex.StepList[CountClassObjectsInput]:
+    def get_steps(self) -> dex.StepList[ClassCountRequest]:
         """Register the start, provider Query, and completion Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._query, self._complete)
 

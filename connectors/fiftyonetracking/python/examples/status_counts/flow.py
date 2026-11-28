@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Runnable 51Tracking shipment-status-count Flow."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,15 +18,20 @@ CONNECTION_NAME = "fiftyonetracking"
 _RESULT = dex.Attribute("fiftyonetracking-status-counts", ShipmentStatusCounts)
 
 
-def map_to_operation_input(request: GetShipmentStatusCountsInput) -> GetShipmentStatusCountsInput:
-    """Forward the empty aggregate-count request."""
-    return request
+@dataclass(frozen=True)
+class ShipmentOverviewRequest:
+    """Input for the ShipmentOverview Flow."""
+
+
+def map_to_operation_input(request: ShipmentOverviewRequest) -> GetShipmentStatusCountsInput:
+    """Construct the provider query."""
+    return GetShipmentStatusCountsInput()
 
 
 # dex:group group-id:fiftyonetracking group-label:"51Tracking"
 # dex:explanation text:"Start the 51Tracking status-count query."
-class _StartStatusCounts(dex.Step[GetShipmentStatusCountsInput]):
-    def execute(self, context: dex.Context, input: GetShipmentStatusCountsInput) -> dex.StepDecision:
+class _StartStatusCounts(dex.Step[ShipmentOverviewRequest]):
+    def execute(self, context: dex.Context, input: ShipmentOverviewRequest) -> dex.StepDecision:
         return dex.go_to(dex.StepRef("Call51Tracking"), input)
 
 
@@ -36,7 +43,7 @@ class _CompleteStatusCounts(dex.Step[QueryResult[ShipmentStatusCounts]]):
         return dex.graceful_complete(input.value)
 
 
-class StatusCountsFlow(dex.Flow[GetShipmentStatusCountsInput]):
+class StatusCountsFlow(dex.Flow[ShipmentOverviewRequest]):
     """Query aggregate parcel counts through the static 51Tracking connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -46,7 +53,7 @@ class StatusCountsFlow(dex.Flow[GetShipmentStatusCountsInput]):
         self._complete = _CompleteStatusCounts()
         self._call = new_get_shipment_status_counts_step(
             step_type="Call51Tracking",
-            step_input_type=GetShipmentStatusCountsInput,
+            step_input_type=ShipmentOverviewRequest,
             annotations={
                 "groupId": "fiftyonetracking",
                 "groupLabel": "51Tracking",
@@ -62,7 +69,7 @@ class StatusCountsFlow(dex.Flow[GetShipmentStatusCountsInput]):
         """Return the stable status-count Flow identity."""
         return "FiftyOneTrackingStatusCounts"
 
-    def get_steps(self) -> dex.StepList[GetShipmentStatusCountsInput]:
+    def get_steps(self) -> dex.StepList[ShipmentOverviewRequest]:
         """Register the status-count Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._call, self._complete)
 

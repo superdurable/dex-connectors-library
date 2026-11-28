@@ -1,0 +1,42 @@
+{
+  "countClassObjects": {
+    "branches": [
+      {
+        "description": "Bmob returned the class object count.",
+        "id": "counted",
+        "optional": false
+      },
+      {
+        "description": "Bmob rejected credentials, class access, or the class name.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Bmob returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "bmob",
+      "operationId": "countClassObjects"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

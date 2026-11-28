@@ -48,7 +48,7 @@ export class FiftyonetrackingClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')) };
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -70,12 +70,13 @@ export class GetShipmentStatusCountsOperation implements Query<GetShipmentStatus
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : [400, 404, 412].includes(status) ? 'VALIDATION' : 'PROVIDER_REJECTION');
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { wire = undefined; }
-    if (!isObject(wire) || typeof wire.code !== 'number' || !Number.isSafeInteger(wire.code)) return branch('invalidResponse', 'PROTOCOL');
-    if (wire.code !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
+    try { wire = decodeProviderJSON(body); } catch { wire = undefined; }
+    if (!isObject(wire) || typeof wire.code !== 'number' || !Number.isInteger(wire.code)) return branch('invalidResponse', 'PROTOCOL');
     const data = wire.data;
-    if (!isObject(data)) return branch('invalidResponse', 'PROTOCOL');
     const fields = ['pending', 'notfound', 'transit', 'pickup', 'delivered', 'expired', 'undelivered', 'exception'];
+    if (data != null && (!isObject(data) || fields.some(field => data[field] != null && !Number.isInteger(data[field])))) return branch('invalidResponse', 'PROTOCOL');
+    if (wire.code !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
+    if (!isObject(data)) return branch('invalidResponse', 'PROTOCOL');
     if (fields.some(field => typeof data[field] !== 'number' || !Number.isSafeInteger(data[field]) || (data[field] as number) < 0)) return branch('invalidResponse', 'PROTOCOL');
     return newQueryBranch('counted', { pending: data.pending as number, notFound: data.notfound as number, inTransit: data.transit as number, pickup: data.pickup as number, delivered: data.delivered as number, expired: data.expired as number, undelivered: data.undelivered as number, exception: data.exception as number });
   }
@@ -86,3 +87,15 @@ function header(headers: ProviderResponse['headers'], name: string): string { co
 function failure(kind: Failure['kind']): Failure { return { provider: 'fiftyonetracking', operation: 'getShipmentStatusCounts', kind, message: '51Tracking status-count query failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<ShipmentStatusCounts> { return newQueryBranch(name, { ...emptyCounts }, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delay = 0): QueryAttempt<ShipmentStatusCounts> { return newQueryRetry(failure(kind), delay); }
+
+function decodeProviderJSON(body: Uint8Array): unknown {
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body), (_key: string, value: unknown, context?: { source?: string }) => {
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+    if (typeof value !== 'number') return value;
+    const raw = context?.source ?? '';
+    if (raw.length > 20 || !/^-?\d+$/.test(raw)) return NaN;
+    if (Number.isSafeInteger(value)) return value;
+    const integer = BigInt(raw);
+    return integer >= -(1n << 63n) && integer < (1n << 63n) ? value : NaN;
+  }) as unknown;
+}

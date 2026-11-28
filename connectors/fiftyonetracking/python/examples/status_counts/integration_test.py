@@ -17,12 +17,11 @@ from dex_connectors.fiftyonetracking import (
     Client,
     Config,
     Credentials,
-    GetShipmentStatusCountsInput,
     ShipmentStatusCounts,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, StatusCountsFlow
+from .flow import CONNECTION_NAME, ShipmentOverviewRequest, StatusCountsFlow
 
 
 @pytest.mark.asyncio
@@ -40,7 +39,7 @@ async def test_status_counts_retries_503(tmp_path: Path) -> None:
             json={
                 "code": 200,
                 "data": {
-                    "pending": 1,
+                    "Pending": 1,
                     "notfound": 2,
                     "transit": 3,
                     "pickup": 4,
@@ -66,7 +65,7 @@ async def test_status_counts_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"fiftyonetracking-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetShipmentStatusCountsInput())
+                await client.start_flow(flow, flow_id, ShipmentOverviewRequest())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 assert result.single_output(ShipmentStatusCounts).delivered == 5

@@ -16,13 +16,12 @@ from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProv
 from dex_connectors.bmob import (
     Client,
     Config,
-    CountClassObjectsInput,
     CountClassObjectsOutput,
     Credentials,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, ClassObjectCountFlow
+from .flow import CONNECTION_NAME, ClassCountRequest, ClassObjectCountFlow
 
 
 @pytest.mark.asyncio
@@ -40,7 +39,7 @@ async def test_class_object_count_retries_503(tmp_path: Path) -> None:
         assert request.headers["X-Bmob-REST-API-Key"] == "test-bmob-rest-key"
         if len(requests) == 1:
             return httpx.Response(503)
-        return httpx.Response(200, json={"results": [], "count": 42})
+        return httpx.Response(200, json={"RESULTS": [], "Count": 42, "private": "ignored"})
 
     reference = ConnectionRef("bmob", CONNECTION_NAME)
     credentials = Credentials(SecretString("test-bmob-app"), SecretString("test-bmob-rest-key"))
@@ -61,7 +60,7 @@ async def test_class_object_count_retries_503(tmp_path: Path) -> None:
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"bmob-python-{uuid4().hex}"
                 await client.start_flow(
-                    flow, flow_id, CountClassObjectsInput("GameScore")
+                    flow, flow_id, ClassCountRequest("GameScore")
                 )
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message

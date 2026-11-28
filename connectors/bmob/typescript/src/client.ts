@@ -52,7 +52,10 @@ export class BmobClient {
       timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes,
       addressPolicy: this.baseURL.startsWith('https:') ? 'publicHTTPS' : 'privateNetworkHTTP', signal: call.context.cancellationSignal,
     };
-    try { return { response: await this.send(request) }; }
+    try {
+      const response = await this.send(request);
+      return { response, tooLarge: response.body.length > this.maxResponseBytes };
+    }
     catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined)
         return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, tooLarge: true };
@@ -81,7 +84,7 @@ export class CountClassObjectsOperation implements Query<CountClassObjectsInput,
       return terminal('providerRejected', kind, `Bmob rejected the request with HTTP ${response.status}`);
     }
     let value: unknown;
-    try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)); }
+    try { value = decodeProviderJSON(response.body); }
     catch { return terminal('invalidResponse', 'PROTOCOL', 'Bmob returned an invalid count response'); }
     if (!value || typeof value !== 'object' || Array.isArray(value)) return terminal('invalidResponse', 'PROTOCOL', 'Bmob returned an invalid count response');
     const fields = value as Record<string, unknown>;
@@ -98,4 +101,16 @@ function terminal(branch: string, kind: Failure['kind'], message: string): Query
 function retryDelay(response: ProviderResponse): number {
   const value = Object.entries(response.headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
   return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? '') || 0;
+}
+
+function decodeProviderJSON(body: Uint8Array): unknown {
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body), (_key: string, value: unknown, context?: { source?: string }) => {
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+    if (typeof value !== 'number') return value;
+    const raw = context?.source ?? '';
+    if (raw.length > 20 || !/^-?\d+$/.test(raw)) return NaN;
+    if (Number.isSafeInteger(value)) return value;
+    const integer = BigInt(raw);
+    return integer >= -(1n << 63n) && integer < (1n << 63n) ? value : NaN;
+  }) as unknown;
 }

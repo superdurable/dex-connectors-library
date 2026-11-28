@@ -9,3 +9,16 @@ See the [runnable Dex Flow](go/examples/class-object-count/README.md). Mock test
 The [Python package](python/README.md) implements the same class count Query and replays the Go-recorded provider scenarios. Its runnable Dex Flow uses the same static `bmob` connection.
 
 The [TypeScript package](typescript/README.md) includes a [runnable Flow](typescript/examples/class-count/README.md) and Go-recorded conformance replay.
+
+## Java and Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/bmob/ClassCountWorker.java) and [Rust Worker](rust/examples/count_class_objects.rs) run `countClassObjects` on the static `bmob` connection. The query validates the class name before resolving credentials and returns the object count. Java and Rust preserve nonnegative signed 64-bit counters. TypeScript supports counts up to `Number.MAX_SAFE_INTEGER`.
+
+From `java/`, set `BMOB_BASE_URL` to the application origin and supply `BMOB_APPLICATION_ID` and `BMOB_REST_API_KEY` through the Worker environment and run `./gradlew classCountWorker`. Applications with a loaded Dex project can use `ClassCount.fromProject(project, "bmob")`. From `rust/`, run `cargo run --example count_class_objects` with the named Dex Web connection configured.
+
+Set `DEX_FLOW_SERVICE_ADDRESS` to a running Dex service. From the respective package directories, `./gradlew test dexDevTest` and `cargo test --all-targets --locked` replay the Go recordings and exercise provider retries with a real Worker. From the connector directory, generate the FDG 2.0 graphs with these commands.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/bmob/ClassCountWorker.java --language java --schema-version 2.0 --lint app --open=false --json --out /tmp/bmob-java
+dexcli visualize rust/examples/count_class_objects.rs --language rust --schema-version 2.0 --lint app --open=false --json --out /tmp/bmob-rust
+```

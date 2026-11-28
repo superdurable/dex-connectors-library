@@ -26,7 +26,7 @@ const provider = createServer((request, response) => {
     response.writeHead(400).end(); return;
   }
   if (requests === 1) { response.writeHead(503).end(); return; }
-  response.writeHead(200).end(JSON.stringify({ results: [], count: 42 }));
+  response.writeHead(200).end(JSON.stringify({ Results: [], COUNT: 42, private: 'ignored' }));
 });
 afterAll(() => provider.close());
 
