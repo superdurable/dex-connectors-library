@@ -5,7 +5,7 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListDocumentsInput, DocumentsPage } from './models.js';
+import type { ListDocumentsInput, DocumentsPage, GetDocumentInput, DocumentDetails, SearchDocumentsInput } from './models.js';
 
 /** Configuration for the listDocuments connector Step. */
 export interface ListDocumentsStepConfig<StepInput, OperationInput = ListDocumentsInput, OperationOutput = DocumentsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -28,6 +28,65 @@ export function newListDocumentsStep<StepInput, OperationInput = ListDocumentsIn
   const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDocuments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDocument connector Step. */
+export interface GetDocumentStepConfig<StepInput, OperationInput = GetDocumentInput, OperationOutput = DocumentDetails> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDocument(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Lucid returned the selected document. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Lucid reported the document missing. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Lucid conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Lucid returned malformed or oversized document JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Document ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDocument Step from a named connection. */
+export function newGetDocumentStep<StepInput, OperationInput = GetDocumentInput, OperationOutput = DocumentDetails>(configuration: GetDocumentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDocument(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchDocuments connector Step. */
+export interface SearchDocumentsStepConfig<StepInput, OperationInput = SearchDocumentsInput, OperationOutput = DocumentsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchDocuments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Lucid returned one matching document page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Lucid conclusively rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Lucid returned malformed or oversized search data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Keywords, cursor, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchDocuments Step from a named connection. */
+export function newSearchDocumentsStep<StepInput, OperationInput = SearchDocumentsInput, OperationOutput = DocumentsPage>(configuration: SearchDocumentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchDocuments(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

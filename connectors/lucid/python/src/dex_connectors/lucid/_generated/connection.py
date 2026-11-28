@@ -9,29 +9,43 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_DOCUMENTS_DEFINITION
-from ..models import DocumentsPage, ListDocumentsInput
+from .definitions import CONNECTOR_ID, GET_DOCUMENT_DEFINITION, LIST_DOCUMENTS_DEFINITION, SEARCH_DOCUMENTS_DEFINITION
+from ..models import DocumentDetails, DocumentsPage, GetDocumentInput, ListDocumentsInput, SearchDocumentsInput
 
 class Connection:
 
-    __slots__ = ('_list_documents', '_client', 'reference')
+    __slots__ = ('_list_documents', '_get_document', '_search_documents', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_documents: Query[ListDocumentsInput, DocumentsPage],
+        get_document: Query[GetDocumentInput, DocumentDetails],
+        search_documents: Query[SearchDocumentsInput, DocumentsPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_documents is None:
+        if reference.provider != CONNECTOR_ID or list_documents is None or get_document is None or search_documents is None:
             raise ValueError("Lucid connection provider and operations are required")
         if list_documents.definition().operation != LIST_DOCUMENTS_DEFINITION.operation:
             raise ValueError("Lucid connection operation identity differs")
+        if get_document.definition().operation != GET_DOCUMENT_DEFINITION.operation:
+            raise ValueError("Lucid connection operation identity differs")
+        if search_documents.definition().operation != SEARCH_DOCUMENTS_DEFINITION.operation:
+            raise ValueError("Lucid connection operation identity differs")
         self.reference = reference
         self._list_documents = list_documents
+        self._get_document = get_document
+        self._search_documents = search_documents
         self._client = client
 
     def list_documents(self) -> Query[ListDocumentsInput, DocumentsPage]:
         return self._list_documents
+
+    def get_document(self) -> Query[GetDocumentInput, DocumentDetails]:
+        return self._get_document
+
+    def search_documents(self) -> Query[SearchDocumentsInput, DocumentsPage]:
+        return self._search_documents
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +63,18 @@ setattr(Connection, '__module__', 'dex_connectors.lucid.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Lucid client is required")
-    return Connection(reference, client.list_documents(), client)
+    return Connection(reference, client.list_documents(), client.get_document(), client.search_documents(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.lucid.connection')
 
 
 def new_connection_with_operations(
     list_documents: Query[ListDocumentsInput, DocumentsPage],
+    get_document: Query[GetDocumentInput, DocumentDetails],
+    search_documents: Query[SearchDocumentsInput, DocumentsPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_documents)
+    return Connection(reference, list_documents, get_document, search_documents)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.lucid.connection')
 

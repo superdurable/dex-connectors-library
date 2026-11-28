@@ -8,11 +8,13 @@ import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig'
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, DocumentDiscoveryFlow } from './flow.js';
 
+import { SearchDocumentDetailsFlow } from './search-details.js';
+
 /** Serve the document discovery Flow with its static project connection. */
 export async function runLucidWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new DocumentDiscoveryFlow(connection)]);
+  const registry = new Registry([new DocumentDiscoveryFlow(connection),new SearchDocumentDetailsFlow(connection)]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-lucid-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

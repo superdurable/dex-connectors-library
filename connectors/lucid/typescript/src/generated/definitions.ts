@@ -37,3 +37,65 @@ export const ListDocumentsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listDocuments. */
 export const ListDocumentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDocument. */
+export const GetDocumentBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lucid returned the selected document. */
+export const GetDocumentBranchFound = GetDocumentBranch.Found;
+/** Lucid reported the document missing. */
+export const GetDocumentBranchNotFound = GetDocumentBranch.NotFound;
+/** Lucid conclusively rejected the read. */
+export const GetDocumentBranchProviderRejected = GetDocumentBranch.ProviderRejected;
+/** Lucid returned malformed or oversized document JSON. */
+export const GetDocumentBranchInvalidResponse = GetDocumentBranch.InvalidResponse;
+/** Document ID or credentials are invalid. */
+export const GetDocumentBranchDefect = GetDocumentBranch.Defect;
+/** Manifest definition for getDocument. */
+export const GetDocumentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDocument" },
+  branches: [
+    { id: "found", description: "Lucid returned the selected document." },
+    { id: "notFound", description: "Lucid reported the document missing.", optional: true },
+    { id: "providerRejected", description: "Lucid conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Lucid returned malformed or oversized document JSON.", optional: true },
+    { id: "defect", description: "Document ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDocument. */
+export const GetDocumentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchDocuments. */
+export const SearchDocumentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Lucid returned one matching document page. */
+export const SearchDocumentsBranchListed = SearchDocumentsBranch.Listed;
+/** Lucid conclusively rejected the search. */
+export const SearchDocumentsBranchProviderRejected = SearchDocumentsBranch.ProviderRejected;
+/** Lucid returned malformed or oversized search data. */
+export const SearchDocumentsBranchInvalidResponse = SearchDocumentsBranch.InvalidResponse;
+/** Keywords, cursor, or credentials are invalid. */
+export const SearchDocumentsBranchDefect = SearchDocumentsBranch.Defect;
+/** Manifest definition for searchDocuments. */
+export const SearchDocumentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchDocuments" },
+  branches: [
+    { id: "listed", description: "Lucid returned one matching document page." },
+    { id: "providerRejected", description: "Lucid conclusively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Lucid returned malformed or oversized search data.", optional: true },
+    { id: "defect", description: "Keywords, cursor, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchDocuments. */
+export const SearchDocumentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

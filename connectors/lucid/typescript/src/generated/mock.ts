@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListDocumentsInput, DocumentMetadata, DocumentsPage } from './models.js';
-import { ListDocumentsInputSchema, DocumentMetadataSchema, DocumentsPageSchema } from './models.js';
-import { ProviderID, ListDocumentsDefinition } from './definitions.js';
+import type { ListDocumentsInput, DocumentMetadata, DocumentsPage, GetDocumentInput, DocumentDetails, SearchDocumentsInput } from './models.js';
+import { ListDocumentsInputSchema, DocumentMetadataSchema, DocumentsPageSchema, GetDocumentInputSchema, DocumentDetailsSchema, SearchDocumentsInputSchema } from './models.js';
+import { ProviderID, ListDocumentsDefinition, GetDocumentDefinition, SearchDocumentsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListDocumentsInput in scripted cases. */
@@ -21,6 +21,23 @@ export const emptyDocumentMetadata: DocumentMetadata = DocumentMetadataSchema.pa
 export const emptyDocumentsPage: DocumentsPage = DocumentsPageSchema.parse({
   "documents": [],
   "nextPageToken": '',
+});
+/** Go zero value for GetDocumentInput in scripted cases. */
+export const emptyGetDocumentInput: GetDocumentInput = GetDocumentInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for DocumentDetails in scripted cases. */
+export const emptyDocumentDetails: DocumentDetails = DocumentDetailsSchema.parse({
+  "id": '',
+  "title": '',
+  "product": '',
+  "version": 0,
+  "pageCount": 0,
+  "canEdit": false,
+});
+/** Go zero value for SearchDocumentsInput in scripted cases. */
+export const emptySearchDocumentsInput: SearchDocumentsInput = SearchDocumentsInputSchema.parse({
+  "keywords": '',
 });
 
 /** Script the listed branch. */
@@ -41,19 +58,65 @@ export function listDocumentsListedDefault(): Case<DocumentsPage> {
 /** Default listDocuments scenario. */
 export function listDocumentsDefault(): Case<DocumentsPage> { return listDocumentsListedDefault(); }
 
+/** Script the found branch. */
+export function getDocumentFound(value: DocumentDetails, failure?: Failure): Case<DocumentDetails> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDocumentNotFound(value: DocumentDetails, failure?: Failure): Case<DocumentDetails> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDocumentProviderRejected(value: DocumentDetails, failure?: Failure): Case<DocumentDetails> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDocumentInvalidResponse(value: DocumentDetails, failure?: Failure): Case<DocumentDetails> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDocumentDefect(value: DocumentDetails, failure?: Failure): Case<DocumentDetails> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDocument. */
+export function getDocumentRetry(failure: Failure, retryAfterMs = 0): Case<DocumentDetails> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDocument. */
+export function getDocumentFoundDefault(): Case<DocumentDetails> {
+  const value = DocumentDetailsSchema.parse({"canEdit":false,"id":"110808fd-4553-4316-bccf-4f25ff59a532","pageCount":1,"product":"lucidchart","title":"Example document","version":2});
+  return branchCase("found", value);
+}
+/** Default getDocument scenario. */
+export function getDocumentDefault(): Case<DocumentDetails> { return getDocumentFoundDefault(); }
+
+/** Script the listed branch. */
+export function searchDocumentsListed(value: DocumentsPage, failure?: Failure): Case<DocumentsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function searchDocumentsProviderRejected(value: DocumentsPage, failure?: Failure): Case<DocumentsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchDocumentsInvalidResponse(value: DocumentsPage, failure?: Failure): Case<DocumentsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchDocumentsDefect(value: DocumentsPage, failure?: Failure): Case<DocumentsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchDocuments. */
+export function searchDocumentsRetry(failure: Failure, retryAfterMs = 0): Case<DocumentsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for searchDocuments. */
+export function searchDocumentsListedDefault(): Case<DocumentsPage> {
+  const value = DocumentsPageSchema.parse({"documents":[{"id":"110808fd-4553-4316-bccf-4f25ff59a532","title":"Example document"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default searchDocuments scenario. */
+export function searchDocumentsDefault(): Case<DocumentsPage> { return searchDocumentsListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listDocuments: MockQuery<ListDocumentsInput, DocumentsPage>;
+  readonly #getDocument: MockQuery<GetDocumentInput, DocumentDetails>;
+  readonly #searchDocuments: MockQuery<SearchDocumentsInput, DocumentsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listDocuments = newQuery<ListDocumentsInput, DocumentsPage>(ListDocumentsDefinition).default(listDocumentsDefault());
+    this.#getDocument = newQuery<GetDocumentInput, DocumentDetails>(GetDocumentDefinition).default(getDocumentDefault());
+    this.#searchDocuments = newQuery<SearchDocumentsInput, DocumentsPage>(SearchDocumentsDefinition).default(searchDocumentsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listDocuments(): MockQuery<ListDocumentsInput, DocumentsPage> { return this.#listDocuments; }
+  getDocument(): MockQuery<GetDocumentInput, DocumentDetails> { return this.#getDocument; }
+  searchDocuments(): MockQuery<SearchDocumentsInput, DocumentsPage> { return this.#searchDocuments; }
   assertNoFailures(): void {
     this.#listDocuments.assertNoFailures();
+    this.#getDocument.assertNoFailures();
+    this.#searchDocuments.assertNoFailures();
   }
 }
