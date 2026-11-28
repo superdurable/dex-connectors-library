@@ -16,6 +16,12 @@ export {
   GetListOperation,
   ListDealNotesOperation,
   GetDealNoteOperation,
+  ListAccountContactsOperation,
+  GetAccountContactOperation,
+  ListContactListMembershipsOperation,
+  ListContactTagsOperation,
+  ListConnectionsOperation,
+  GetConnectionOperation,
   GetContactOperation,
   ListContactsOperation,
   type ActiveCampaignClientOptions,
@@ -50,7 +56,13 @@ export function newConnectionWithOperations(
     operations.listLists &&
     operations.getList &&
     operations.listDealNotes &&
-    operations.getDealNote
+    operations.getDealNote &&
+    operations.listAccountContacts &&
+    operations.getAccountContact &&
+    operations.listContactListMemberships &&
+    operations.listContactTags &&
+    operations.listConnections &&
+    operations.getConnection
   )
     return new Connection(reference, operations as Operations);
   return new Connection(reference, {
@@ -88,6 +100,36 @@ export function newConnectionWithOperations(
       if (!operations.listDealNotes)
         throw new TypeError('listDealNotes is not bound to this ActiveCampaign connection');
       return operations.listDealNotes();
+    },
+    listAccountContacts: () => {
+      if (!operations.listAccountContacts)
+        throw new TypeError('listAccountContacts is not bound to this ActiveCampaign connection');
+      return operations.listAccountContacts();
+    },
+    getAccountContact: () => {
+      if (!operations.getAccountContact)
+        throw new TypeError('getAccountContact is not bound to this ActiveCampaign connection');
+      return operations.getAccountContact();
+    },
+    listContactListMemberships: () => {
+      if (!operations.listContactListMemberships)
+        throw new TypeError('listContactListMemberships is not bound to this ActiveCampaign connection');
+      return operations.listContactListMemberships();
+    },
+    listContactTags: () => {
+      if (!operations.listContactTags)
+        throw new TypeError('listContactTags is not bound to this ActiveCampaign connection');
+      return operations.listContactTags();
+    },
+    listConnections: () => {
+      if (!operations.listConnections)
+        throw new TypeError('listConnections is not bound to this ActiveCampaign connection');
+      return operations.listConnections();
+    },
+    getConnection: () => {
+      if (!operations.getConnection)
+        throw new TypeError('getConnection is not bound to this ActiveCampaign connection');
+      return operations.getConnection();
     },
     getDealNote: () => {
       if (!operations.getDealNote)

@@ -12,7 +12,10 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.activecampaign import new_project_connection
 
+from .account_contact_inspection import AccountContactInspectionFlow
 from .account_inspection import AccountInspectionFlow
+from .commerce_connection_inspection import CommerceConnectionInspectionFlow
+from .contact_audience import ContactAudienceFlow
 from .deal_note_inspection import DealNoteInspectionFlow
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 from .list_inspection import ListInspectionFlow
@@ -29,6 +32,9 @@ async def run_worker() -> None:
         registry = dex.Registry(
             [
                 ContactInspectionFlow(connection),
+                AccountContactInspectionFlow(connection),
+                CommerceConnectionInspectionFlow(connection),
+                ContactAudienceFlow(connection),
                 AccountInspectionFlow(connection),
                 TagInspectionFlow(connection),
                 ListInspectionFlow(connection),

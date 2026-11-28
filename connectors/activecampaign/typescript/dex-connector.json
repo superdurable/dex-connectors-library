@@ -8,6 +8,230 @@
   },
   "factories": [
     {
+      "name": "newListConnectionsStep",
+      "kind": "query",
+      "operationId": "listConnections",
+      "inputType": "ListConnectionsInput",
+      "description": "List Deep Data ecommerce connections.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListConnectionsInput filters Deep Data ecommerce integrations.",
+        "properties": {
+          "externalId": {
+            "description": "ExternalID optionally filters by the store identifier in that service.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the returned connections; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many connections.",
+            "type": "integer"
+          },
+          "service": {
+            "description": "Service optionally filters by the integration's service name.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetConnectionStep",
+      "kind": "query",
+      "operationId": "getConnection",
+      "inputType": "GetConnectionInput",
+      "description": "Read one ecommerce connection.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetConnectionInput selects one ecommerce connection by numeric ID.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric provider connection ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAccountContactsStep",
+      "kind": "query",
+      "operationId": "listAccountContacts",
+      "inputType": "ListAccountContactsInput",
+      "description": "List one page of account-contact links.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAccountContactsInput selects one page of account-contact links.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID optionally filters by numeric CRM account ID.",
+            "type": "string"
+          },
+          "contactId": {
+            "description": "ContactID optionally filters by numeric contact ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum link count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of links to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAccountContactStep",
+      "kind": "query",
+      "operationId": "getAccountContact",
+      "inputType": "GetAccountContactInput",
+      "description": "Read one account-contact link.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAccountContactInput selects one link by numeric provider ID.",
+        "properties": {
+          "associationId": {
+            "description": "AssociationID is the numeric account-contact link ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "associationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListAccountsStep",
       "kind": "query",
       "operationId": "listAccounts",
@@ -107,6 +331,117 @@
         },
         "required": [
           "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactListMembershipsStep",
+      "kind": "query",
+      "operationId": "listContactListMemberships",
+      "inputType": "ListContactListMembershipsInput",
+      "description": "List one page of a contact's list memberships.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactListMembershipsInput selects one page of a contact's list memberships.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the maximum membership count; zero uses 20 and 100 is the maximum.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of memberships to skip.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactTagsStep",
+      "kind": "query",
+      "operationId": "listContactTags",
+      "inputType": "ListContactTagsInput",
+      "description": "List the tag associations of one contact.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactTagsInput selects one contact's tag associations.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
         ],
         "type": "object"
       }

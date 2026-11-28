@@ -4,11 +4,52 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, ListTagsInput, TagMetadata, TagsPage, GetTagInput, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
-import { ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
-import { ProviderID, ListAccountsDefinition, GetAccountDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition } from './definitions.js';
+import type { ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, ListTagsInput, TagMetadata, TagsPage, GetTagInput, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
+import { ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
+import { ProviderID, ListConnectionsDefinition, GetConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListConnectionsInput in scripted cases. */
+export const emptyListConnectionsInput: ListConnectionsInput = ListConnectionsInputSchema.parse({
+});
+/** Go zero value for ConnectionMetadata in scripted cases. */
+export const emptyConnectionMetadata: ConnectionMetadata = ConnectionMetadataSchema.parse({
+  "id": '',
+  "service": '',
+  "externalId": '',
+  "name": '',
+  "listId": '',
+});
+/** Go zero value for ConnectionsPage in scripted cases. */
+export const emptyConnectionsPage: ConnectionsPage = ConnectionsPageSchema.parse({
+  "connections": [],
+  "total": 0,
+});
+/** Go zero value for GetConnectionInput in scripted cases. */
+export const emptyGetConnectionInput: GetConnectionInput = GetConnectionInputSchema.parse({
+  "connectionId": '',
+});
+/** Go zero value for ListAccountContactsInput in scripted cases. */
+export const emptyListAccountContactsInput: ListAccountContactsInput = ListAccountContactsInputSchema.parse({
+});
+/** Go zero value for AccountContactAssociation in scripted cases. */
+export const emptyAccountContactAssociation: AccountContactAssociation = AccountContactAssociationSchema.parse({
+  "id": '',
+  "accountId": '',
+  "contactId": '',
+  "jobTitle": '',
+});
+/** Go zero value for AccountContactsPage in scripted cases. */
+export const emptyAccountContactsPage: AccountContactsPage = AccountContactsPageSchema.parse({
+  "associations": [],
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for GetAccountContactInput in scripted cases. */
+export const emptyGetAccountContactInput: GetAccountContactInput = GetAccountContactInputSchema.parse({
+  "associationId": '',
+});
 /** Go zero value for ListAccountsInput in scripted cases. */
 export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
 });
@@ -28,6 +69,40 @@ export const emptyAccountsPage: AccountsPage = AccountsPageSchema.parse({
 /** Go zero value for GetAccountInput in scripted cases. */
 export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
   "accountId": '',
+});
+/** Go zero value for ListContactListMembershipsInput in scripted cases. */
+export const emptyListContactListMembershipsInput: ListContactListMembershipsInput = ListContactListMembershipsInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for ContactListMembership in scripted cases. */
+export const emptyContactListMembership: ContactListMembership = ContactListMembershipSchema.parse({
+  "id": '',
+  "contactId": '',
+  "listId": '',
+  "status": 0,
+});
+/** Go zero value for ContactListMembershipsPage in scripted cases. */
+export const emptyContactListMembershipsPage: ContactListMembershipsPage = ContactListMembershipsPageSchema.parse({
+  "memberships": [],
+  "contactId": '',
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for ListContactTagsInput in scripted cases. */
+export const emptyListContactTagsInput: ListContactTagsInput = ListContactTagsInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for ContactTagAssociation in scripted cases. */
+export const emptyContactTagAssociation: ContactTagAssociation = ContactTagAssociationSchema.parse({
+  "associationId": '',
+  "contactId": '',
+  "tagId": '',
+});
+/** Go zero value for ContactTagAssociations in scripted cases. */
+export const emptyContactTagAssociations: ContactTagAssociations = ContactTagAssociationsSchema.parse({
+  "contactId": '',
+  "tags": [],
 });
 /** Go zero value for ListDealNotesInput in scripted cases. */
 export const emptyListDealNotesInput: ListDealNotesInput = ListDealNotesInputSchema.parse({
@@ -115,6 +190,82 @@ export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse
 });
 
 /** Script the listed branch. */
+export function listConnectionsListed(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listConnectionsProviderRejected(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listConnectionsInvalidResponse(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listConnectionsDefect(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listConnections. */
+export function listConnectionsRetry(failure: Failure, retryAfterMs = 0): Case<ConnectionsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listConnections. */
+export function listConnectionsListedDefault(): Case<ConnectionsPage> {
+  const value = ConnectionsPageSchema.parse({"connections":[{"externalId":"store-1","id":"1","listId":"","name":"Store","service":"fooCommerce"}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listConnections scenario. */
+export function listConnectionsDefault(): Case<ConnectionsPage> { return listConnectionsListedDefault(); }
+
+/** Script the found branch. */
+export function getConnectionFound(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getConnectionNotFound(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getConnectionProviderRejected(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getConnectionInvalidResponse(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getConnectionDefect(value: ConnectionMetadata, failure?: Failure): Case<ConnectionMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getConnection. */
+export function getConnectionRetry(failure: Failure, retryAfterMs = 0): Case<ConnectionMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getConnection. */
+export function getConnectionFoundDefault(): Case<ConnectionMetadata> {
+  const value = ConnectionMetadataSchema.parse({"externalId":"store-1","id":"1","listId":"","name":"Store","service":"fooCommerce"});
+  return branchCase("found", value);
+}
+/** Default getConnection scenario. */
+export function getConnectionDefault(): Case<ConnectionMetadata> { return getConnectionFoundDefault(); }
+
+/** Script the listed branch. */
+export function listAccountContactsListed(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAccountContactsProviderRejected(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAccountContactsInvalidResponse(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAccountContactsDefect(value: AccountContactsPage, failure?: Failure): Case<AccountContactsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAccountContacts. */
+export function listAccountContactsRetry(failure: Failure, retryAfterMs = 0): Case<AccountContactsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAccountContacts. */
+export function listAccountContactsListedDefault(): Case<AccountContactsPage> {
+  const value = AccountContactsPageSchema.parse({"associations":[{"accountId":"2","contactId":"3","id":"17","jobTitle":"Manager"}],"limit":20,"offset":0,"total":1});
+  return branchCase("listed", value);
+}
+/** Default listAccountContacts scenario. */
+export function listAccountContactsDefault(): Case<AccountContactsPage> { return listAccountContactsListedDefault(); }
+
+/** Script the found branch. */
+export function getAccountContactFound(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAccountContactNotFound(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAccountContactProviderRejected(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAccountContactInvalidResponse(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAccountContactDefect(value: AccountContactAssociation, failure?: Failure): Case<AccountContactAssociation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAccountContact. */
+export function getAccountContactRetry(failure: Failure, retryAfterMs = 0): Case<AccountContactAssociation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAccountContact. */
+export function getAccountContactFoundDefault(): Case<AccountContactAssociation> {
+  const value = AccountContactAssociationSchema.parse({"accountId":"2","contactId":"3","id":"17","jobTitle":"Manager"});
+  return branchCase("found", value);
+}
+/** Default getAccountContact scenario. */
+export function getAccountContactDefault(): Case<AccountContactAssociation> { return getAccountContactFoundDefault(); }
+
+/** Script the listed branch. */
 export function listAccountsListed(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
 export function listAccountsProviderRejected(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("providerRejected", value, failure); }
@@ -151,6 +302,44 @@ export function getAccountFoundDefault(): Case<AccountMetadata> {
 }
 /** Default getAccount scenario. */
 export function getAccountDefault(): Case<AccountMetadata> { return getAccountFoundDefault(); }
+
+/** Script the listed branch. */
+export function listContactListMembershipsListed(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactListMembershipsProviderRejected(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactListMembershipsInvalidResponse(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactListMembershipsDefect(value: ContactListMembershipsPage, failure?: Failure): Case<ContactListMembershipsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContactListMemberships. */
+export function listContactListMembershipsRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMembershipsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContactListMemberships. */
+export function listContactListMembershipsListedDefault(): Case<ContactListMembershipsPage> {
+  const value = ContactListMembershipsPageSchema.parse({"contactId":"68","limit":20,"memberships":[{"contactId":"68","id":"42","listId":"11","status":1}],"offset":0,"total":1});
+  return branchCase("listed", value);
+}
+/** Default listContactListMemberships scenario. */
+export function listContactListMembershipsDefault(): Case<ContactListMembershipsPage> { return listContactListMembershipsListedDefault(); }
+
+/** Script the listed branch. */
+export function listContactTagsListed(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listContactTagsNotFound(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactTagsProviderRejected(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactTagsInvalidResponse(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactTagsDefect(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContactTags. */
+export function listContactTagsRetry(failure: Failure, retryAfterMs = 0): Case<ContactTagAssociations> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContactTags. */
+export function listContactTagsListedDefault(): Case<ContactTagAssociations> {
+  const value = ContactTagAssociationsSchema.parse({"contactId":"68","tags":[{"associationId":"22","contactId":"68","tagId":"16"}]});
+  return branchCase("listed", value);
+}
+/** Default listContactTags scenario. */
+export function listContactTagsDefault(): Case<ContactTagAssociations> { return listContactTagsListedDefault(); }
 
 /** Script the listed branch. */
 export function listDealNotesListed(value: DealNotesPage, failure?: Failure): Case<DealNotesPage> { return branchCase("listed", value, failure); }
@@ -306,8 +495,14 @@ export function getContactDefault(): Case<ContactMetadata> { return getContactFo
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listConnections: MockQuery<ListConnectionsInput, ConnectionsPage>;
+  readonly #getConnection: MockQuery<GetConnectionInput, ConnectionMetadata>;
+  readonly #listAccountContacts: MockQuery<ListAccountContactsInput, AccountContactsPage>;
+  readonly #getAccountContact: MockQuery<GetAccountContactInput, AccountContactAssociation>;
   readonly #listAccounts: MockQuery<ListAccountsInput, AccountsPage>;
   readonly #getAccount: MockQuery<GetAccountInput, AccountMetadata>;
+  readonly #listContactListMemberships: MockQuery<ListContactListMembershipsInput, ContactListMembershipsPage>;
+  readonly #listContactTags: MockQuery<ListContactTagsInput, ContactTagAssociations>;
   readonly #listDealNotes: MockQuery<ListDealNotesInput, DealNotesPage>;
   readonly #getDealNote: MockQuery<GetDealNoteInput, DealNoteMetadata>;
   readonly #listTags: MockQuery<ListTagsInput, TagsPage>;
@@ -319,8 +514,14 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listConnections = newQuery<ListConnectionsInput, ConnectionsPage>(ListConnectionsDefinition).default(listConnectionsDefault());
+    this.#getConnection = newQuery<GetConnectionInput, ConnectionMetadata>(GetConnectionDefinition).default(getConnectionDefault());
+    this.#listAccountContacts = newQuery<ListAccountContactsInput, AccountContactsPage>(ListAccountContactsDefinition).default(listAccountContactsDefault());
+    this.#getAccountContact = newQuery<GetAccountContactInput, AccountContactAssociation>(GetAccountContactDefinition).default(getAccountContactDefault());
     this.#listAccounts = newQuery<ListAccountsInput, AccountsPage>(ListAccountsDefinition).default(listAccountsDefault());
     this.#getAccount = newQuery<GetAccountInput, AccountMetadata>(GetAccountDefinition).default(getAccountDefault());
+    this.#listContactListMemberships = newQuery<ListContactListMembershipsInput, ContactListMembershipsPage>(ListContactListMembershipsDefinition).default(listContactListMembershipsDefault());
+    this.#listContactTags = newQuery<ListContactTagsInput, ContactTagAssociations>(ListContactTagsDefinition).default(listContactTagsDefault());
     this.#listDealNotes = newQuery<ListDealNotesInput, DealNotesPage>(ListDealNotesDefinition).default(listDealNotesDefault());
     this.#getDealNote = newQuery<GetDealNoteInput, DealNoteMetadata>(GetDealNoteDefinition).default(getDealNoteDefault());
     this.#listTags = newQuery<ListTagsInput, TagsPage>(ListTagsDefinition).default(listTagsDefault());
@@ -333,8 +534,14 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  listConnections(): MockQuery<ListConnectionsInput, ConnectionsPage> { return this.#listConnections; }
+  getConnection(): MockQuery<GetConnectionInput, ConnectionMetadata> { return this.#getConnection; }
+  listAccountContacts(): MockQuery<ListAccountContactsInput, AccountContactsPage> { return this.#listAccountContacts; }
+  getAccountContact(): MockQuery<GetAccountContactInput, AccountContactAssociation> { return this.#getAccountContact; }
   listAccounts(): MockQuery<ListAccountsInput, AccountsPage> { return this.#listAccounts; }
   getAccount(): MockQuery<GetAccountInput, AccountMetadata> { return this.#getAccount; }
+  listContactListMemberships(): MockQuery<ListContactListMembershipsInput, ContactListMembershipsPage> { return this.#listContactListMemberships; }
+  listContactTags(): MockQuery<ListContactTagsInput, ContactTagAssociations> { return this.#listContactTags; }
   listDealNotes(): MockQuery<ListDealNotesInput, DealNotesPage> { return this.#listDealNotes; }
   getDealNote(): MockQuery<GetDealNoteInput, DealNoteMetadata> { return this.#getDealNote; }
   listTags(): MockQuery<ListTagsInput, TagsPage> { return this.#listTags; }
@@ -344,8 +551,14 @@ export class GeneratedMock implements Operations {
   listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
   assertNoFailures(): void {
+    this.#listConnections.assertNoFailures();
+    this.#getConnection.assertNoFailures();
+    this.#listAccountContacts.assertNoFailures();
+    this.#getAccountContact.assertNoFailures();
     this.#listAccounts.assertNoFailures();
     this.#getAccount.assertNoFailures();
+    this.#listContactListMemberships.assertNoFailures();
+    this.#listContactTags.assertNoFailures();
     this.#listDealNotes.assertNoFailures();
     this.#getDealNote.assertNoFailures();
     this.#listTags.assertNoFailures();

@@ -304,3 +304,221 @@ class GetDealNoteInput:
 
 
 setattr(GetDealNoteInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListAccountContactsInput selects one page of account-contact links.
+@dataclass(frozen=True, slots=True)
+class ListAccountContactsInput:
+    # AccountID optionally filters by numeric CRM account ID.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId', 'dex_json_omit_default': True})
+    # ContactID optionally filters by numeric contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId', 'dex_json_omit_default': True})
+    # Offset is the zero-based number of links to skip.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Limit is the maximum link count; zero uses 20 and 100 is the maximum.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListAccountContactsInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# AccountContactAssociation identifies a contact's CRM account link.
+@dataclass(frozen=True, slots=True)
+class AccountContactAssociation:
+    # ID is the numeric provider link ID.
+    id: str = ''
+    # AccountID is the linked CRM account.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # ContactID is the linked contact.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # JobTitle is the contact's optional role at the account.
+    job_title: str = _dataclass_field(default='', metadata={'dex_json_name': 'jobTitle'})
+
+
+setattr(AccountContactAssociation, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# AccountContactsPage contains one offset-based page of account-contact links.
+@dataclass(frozen=True, slots=True)
+class AccountContactsPage:
+    # Associations contains the selected links.
+    associations: tuple[AccountContactAssociation, ...] = ()
+    # Offset is the requested zero-based offset.
+    offset: int = 0
+    # Limit is the requested maximum count.
+    limit: int = 0
+    # Total is the provider's matching link count.
+    total: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'associations', _replace_nil_slices(self.associations, 1))
+
+
+AccountContactsPage.__annotations__['associations'] = tuple[AccountContactAssociation, ...] | None
+AccountContactsPage.__dataclass_fields__['associations'].type = tuple[AccountContactAssociation, ...] | None
+setattr(AccountContactsPage, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# GetAccountContactInput selects one link by numeric provider ID.
+@dataclass(frozen=True, slots=True)
+class GetAccountContactInput:
+    # AssociationID is the numeric account-contact link ID.
+    association_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'associationId'})
+
+
+setattr(GetAccountContactInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListContactListMembershipsInput selects one page of a contact's list memberships.
+@dataclass(frozen=True, slots=True)
+class ListContactListMembershipsInput:
+    # ContactID is the numeric provider contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Offset is the zero-based number of memberships to skip.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Limit is the maximum membership count; zero uses 20 and 100 is the maximum.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListContactListMembershipsInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ContactListMembership contains one contact's subscription status on a list.
+@dataclass(frozen=True, slots=True)
+class ContactListMembership:
+    # ID is the provider membership ID; empty when an absent membership already satisfies unsubscribe.
+    id: str = ''
+    # ContactID is the owning contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # ListID is the subscribed list ID.
+    list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'listId'})
+    # Status is 1 for active and 2 for unsubscribed; reads may also return 0 unconfirmed or 3 bounced.
+    status: int = 0
+
+
+setattr(ContactListMembership, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ContactListMembershipsPage is one page of a contact's list memberships.
+@dataclass(frozen=True, slots=True)
+class ContactListMembershipsPage:
+    # Memberships contains the selected membership records.
+    memberships: tuple[ContactListMembership, ...] = ()
+    # ContactID is the selected contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Offset is the requested zero-based offset.
+    offset: int = 0
+    # Limit is the requested maximum count.
+    limit: int = 0
+    # Total is the provider's matching membership count.
+    total: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'memberships', _replace_nil_slices(self.memberships, 1))
+
+
+ContactListMembershipsPage.__annotations__['memberships'] = tuple[ContactListMembership, ...] | None
+ContactListMembershipsPage.__dataclass_fields__['memberships'].type = tuple[ContactListMembership, ...] | None
+setattr(ContactListMembershipsPage, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListContactTagsInput selects one contact's tag associations.
+@dataclass(frozen=True, slots=True)
+class ListContactTagsInput:
+    # ContactID is the numeric provider contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+
+
+setattr(ListContactTagsInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ContactTagAssociation identifies one contact-to-tag relationship.
+@dataclass(frozen=True, slots=True)
+class ContactTagAssociation:
+    # AssociationID is the provider relationship ID.
+    association_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'associationId'})
+    # ContactID is the owning contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # TagID is the applied tag definition ID.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+
+
+setattr(ContactTagAssociation, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ContactTagAssociations lists one contact's applied tag identities.
+@dataclass(frozen=True, slots=True)
+class ContactTagAssociations:
+    # ContactID is the selected contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Tags contains the tag associations visible on the contact.
+    tags: tuple[ContactTagAssociation, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'tags', _replace_nil_slices(self.tags, 1))
+
+
+ContactTagAssociations.__annotations__['tags'] = tuple[ContactTagAssociation, ...] | None
+ContactTagAssociations.__dataclass_fields__['tags'].type = tuple[ContactTagAssociation, ...] | None
+setattr(ContactTagAssociations, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListConnectionsInput filters Deep Data ecommerce integrations.
+@dataclass(frozen=True, slots=True)
+class ListConnectionsInput:
+    # Service optionally filters by the integration's service name.
+    service: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ExternalID optionally filters by the store identifier in that service.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+    # Offset skips this many connections.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Limit caps the returned connections; zero uses the provider default, at most 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListConnectionsInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ConnectionMetadata identifies one ecommerce integration without provider links.
+@dataclass(frozen=True, slots=True)
+class ConnectionMetadata:
+    # ID is the numeric provider connection ID.
+    id: str = ''
+    # Service is the external commerce service name.
+    service: str = ''
+    # ExternalID is the store identifier in that service.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    # Name is the integration's display name.
+    name: str = ''
+    # ListID is the optional list that receives ecommerce contacts.
+    list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'listId'})
+
+
+setattr(ConnectionMetadata, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ConnectionsPage contains connections matching the requested filters.
+@dataclass(frozen=True, slots=True)
+class ConnectionsPage:
+    # Connections contains the matching connection metadata.
+    connections: tuple[ConnectionMetadata, ...] = ()
+    # Total is the provider's matching connection count.
+    total: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'connections', _replace_nil_slices(self.connections, 1))
+
+
+ConnectionsPage.__annotations__['connections'] = tuple[ConnectionMetadata, ...] | None
+ConnectionsPage.__dataclass_fields__['connections'].type = tuple[ConnectionMetadata, ...] | None
+setattr(ConnectionsPage, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# GetConnectionInput selects one ecommerce connection by numeric ID.
+@dataclass(frozen=True, slots=True)
+class GetConnectionInput:
+    # ConnectionID is the numeric provider connection ID.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+
+
+setattr(GetConnectionInput, '__module__', 'dex_connectors.activecampaign.models')

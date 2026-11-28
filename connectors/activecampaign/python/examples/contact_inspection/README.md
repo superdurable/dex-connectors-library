@@ -28,3 +28,11 @@ From the Python package directory, run `uv run pytest examples/contact_inspectio
 ```sh
 uv run dexcli visualize examples/contact_inspection/account_inspection.py --language python --schema-version 2.0 --lint app --json --out /tmp/activecampaign-account-python --open=false
 ```
+
+## Inspect relationships and commerce connections
+
+| Flow | Input and result |
+| --- | --- |
+| `ActiveCampaignAccountContactInspectionPython` · [AccountContactInspection](account_contact_inspection.py) | Supply optional numeric `accountId` and `contactId` filters, plus `offset` and `limit`. Returns the first association’s ID, account, contact and job title, or a null record for an empty page. |
+| `ActiveCampaignCommerceConnectionInspectionPython` · [CommerceConnectionInspection](commerce_connection_inspection.py) | Supply optional `service` and `externalId` filters of up to 250 UTF-8 bytes. Omitted or zero `offset` and `limit` use provider defaults. Returns the first matching integration’s metadata or a null record. |
+| `ActiveCampaignContactAudiencePython` · [ContactAudience](contact_audience.py) | Supply a numeric `contactId` and optional membership `offset` and `limit`. The Flow saves the membership page and retrieves all applied tag IDs, including when the selected membership page is empty. |

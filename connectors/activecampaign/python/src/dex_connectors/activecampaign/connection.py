@@ -9,12 +9,18 @@ from dex_connectors.sdk.projectconfig import LoadedProject
 from ._generated.connection import Connection as _ProjectBinding
 from ._generated.connection import new_project_connection as _load_project_connection
 from ._generated.definitions import (
+    GET_ACCOUNT_CONTACT_DEFINITION,
     GET_ACCOUNT_DEFINITION,
+    GET_CONNECTION_DEFINITION,
     GET_CONTACT_DEFINITION,
     GET_DEAL_NOTE_DEFINITION,
     GET_LIST_DEFINITION,
     GET_TAG_DEFINITION,
+    LIST_ACCOUNT_CONTACTS_DEFINITION,
     LIST_ACCOUNTS_DEFINITION,
+    LIST_CONNECTIONS_DEFINITION,
+    LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION,
+    LIST_CONTACT_TAGS_DEFINITION,
     LIST_CONTACTS_DEFINITION,
     LIST_DEAL_NOTES_DEFINITION,
     LIST_LISTS_DEFINITION,
@@ -22,19 +28,31 @@ from ._generated.definitions import (
 )
 from .client import Client
 from .models import (
+    AccountContactAssociation,
+    AccountContactsPage,
     AccountMetadata,
     AccountsPage,
+    ConnectionMetadata,
+    ConnectionsPage,
+    ContactListMembershipsPage,
     ContactMetadata,
     ContactsPage,
+    ContactTagAssociations,
     DealNoteMetadata,
     DealNotesPage,
+    GetAccountContactInput,
     GetAccountInput,
+    GetConnectionInput,
     GetContactInput,
     GetDealNoteInput,
     GetListInput,
     GetTagInput,
+    ListAccountContactsInput,
     ListAccountsInput,
+    ListConnectionsInput,
+    ListContactListMembershipsInput,
     ListContactsInput,
+    ListContactTagsInput,
     ListDealNotesInput,
     ListListsInput,
     ListMetadata,
@@ -61,6 +79,12 @@ class Connection:
         "_get_list",
         "_list_deal_notes",
         "_get_deal_note",
+        "_list_account_contacts",
+        "_get_account_contact",
+        "_list_contact_list_memberships",
+        "_list_contact_tags",
+        "_list_connections",
+        "_get_connection",
     )
 
     def __init__(
@@ -78,6 +102,13 @@ class Connection:
         get_list: Query[GetListInput, ListMetadata] | None = None,
         list_deal_notes: Query[ListDealNotesInput, DealNotesPage] | None = None,
         get_deal_note: Query[GetDealNoteInput, DealNoteMetadata] | None = None,
+        list_account_contacts: Query[ListAccountContactsInput, AccountContactsPage] | None = None,
+        get_account_contact: Query[GetAccountContactInput, AccountContactAssociation] | None = None,
+        list_contact_list_memberships: Query[ListContactListMembershipsInput, ContactListMembershipsPage]
+        | None = None,
+        list_contact_tags: Query[ListContactTagsInput, ContactTagAssociations] | None = None,
+        list_connections: Query[ListConnectionsInput, ConnectionsPage] | None = None,
+        get_connection: Query[GetConnectionInput, ConnectionMetadata] | None = None,
     ) -> None:
         reference.validate()
         if reference.provider != "activecampaign" or list_contacts is None or get_contact is None:
@@ -93,6 +124,12 @@ class Connection:
             (get_list, GET_LIST_DEFINITION),
             (list_deal_notes, LIST_DEAL_NOTES_DEFINITION),
             (get_deal_note, GET_DEAL_NOTE_DEFINITION),
+            (list_account_contacts, LIST_ACCOUNT_CONTACTS_DEFINITION),
+            (get_account_contact, GET_ACCOUNT_CONTACT_DEFINITION),
+            (list_contact_list_memberships, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION),
+            (list_contact_tags, LIST_CONTACT_TAGS_DEFINITION),
+            (list_connections, LIST_CONNECTIONS_DEFINITION),
+            (get_connection, GET_CONNECTION_DEFINITION),
         ):
             if operation is not None and operation.definition().operation != definition.operation:
                 raise ValueError("ActiveCampaign operation identity differs")
@@ -108,6 +145,12 @@ class Connection:
         self._get_list = get_list
         self._list_deal_notes = list_deal_notes
         self._get_deal_note = get_deal_note
+        self._list_account_contacts = list_account_contacts
+        self._get_account_contact = get_account_contact
+        self._list_contact_list_memberships = list_contact_list_memberships
+        self._list_contact_tags = list_contact_tags
+        self._list_connections = list_connections
+        self._get_connection = get_connection
 
     def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
         """Return the bound listContacts Query."""
@@ -165,6 +208,44 @@ class Connection:
             raise ValueError("getDealNote is not bound to this ActiveCampaign connection")
         return self._get_deal_note
 
+    def list_account_contacts(self) -> Query[ListAccountContactsInput, AccountContactsPage]:
+        """Return the listAccountContacts Query bound to this connection."""
+        if self._list_account_contacts is None:
+            raise ValueError("listAccountContacts is not bound to this ActiveCampaign connection")
+        return self._list_account_contacts
+
+    def get_account_contact(self) -> Query[GetAccountContactInput, AccountContactAssociation]:
+        """Return the getAccountContact Query bound to this connection."""
+        if self._get_account_contact is None:
+            raise ValueError("getAccountContact is not bound to this ActiveCampaign connection")
+        return self._get_account_contact
+
+    def list_contact_list_memberships(
+        self,
+    ) -> Query[ListContactListMembershipsInput, ContactListMembershipsPage]:
+        """Return the listContactListMemberships Query bound to this connection."""
+        if self._list_contact_list_memberships is None:
+            raise ValueError("listContactListMemberships is not bound to this ActiveCampaign connection")
+        return self._list_contact_list_memberships
+
+    def list_contact_tags(self) -> Query[ListContactTagsInput, ContactTagAssociations]:
+        """Return the listContactTags Query bound to this connection."""
+        if self._list_contact_tags is None:
+            raise ValueError("listContactTags is not bound to this ActiveCampaign connection")
+        return self._list_contact_tags
+
+    def list_connections(self) -> Query[ListConnectionsInput, ConnectionsPage]:
+        """Return the listConnections Query bound to this connection."""
+        if self._list_connections is None:
+            raise ValueError("listConnections is not bound to this ActiveCampaign connection")
+        return self._list_connections
+
+    def get_connection(self) -> Query[GetConnectionInput, ConnectionMetadata]:
+        """Return the getConnection Query bound to this connection."""
+        if self._get_connection is None:
+            raise ValueError("getConnection is not bound to this ActiveCampaign connection")
+        return self._get_connection
+
     async def aclose(self) -> None:
         """Close the owned HTTP transport, if this binding has one."""
         if self._client is not None:
@@ -194,6 +275,12 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         get_list=client.get_list(),
         list_deal_notes=client.list_deal_notes(),
         get_deal_note=client.get_deal_note(),
+        list_account_contacts=client.list_account_contacts(),
+        get_account_contact=client.get_account_contact(),
+        list_contact_list_memberships=client.list_contact_list_memberships(),
+        list_contact_tags=client.list_contact_tags(),
+        list_connections=client.list_connections(),
+        get_connection=client.get_connection(),
     )
 
 
@@ -210,6 +297,13 @@ def new_connection_with_operations(
     get_list: Query[GetListInput, ListMetadata] | None = None,
     list_deal_notes: Query[ListDealNotesInput, DealNotesPage] | None = None,
     get_deal_note: Query[GetDealNoteInput, DealNoteMetadata] | None = None,
+    list_account_contacts: Query[ListAccountContactsInput, AccountContactsPage] | None = None,
+    get_account_contact: Query[GetAccountContactInput, AccountContactAssociation] | None = None,
+    list_contact_list_memberships: Query[ListContactListMembershipsInput, ContactListMembershipsPage]
+    | None = None,
+    list_contact_tags: Query[ListContactTagsInput, ContactTagAssociations] | None = None,
+    list_connections: Query[ListConnectionsInput, ConnectionsPage] | None = None,
+    get_connection: Query[GetConnectionInput, ConnectionMetadata] | None = None,
 ) -> Connection:
     """Bind custom or scripted Queries. Omitted Queries raise when requested by a Step."""
     return Connection(
@@ -224,6 +318,12 @@ def new_connection_with_operations(
         get_list=get_list,
         list_deal_notes=list_deal_notes,
         get_deal_note=get_deal_note,
+        list_account_contacts=list_account_contacts,
+        get_account_contact=get_account_contact,
+        list_contact_list_memberships=list_contact_list_memberships,
+        list_contact_tags=list_contact_tags,
+        list_connections=list_connections,
+        get_connection=get_connection,
     )
 
 
@@ -245,4 +345,10 @@ def new_project_connection(
         get_list=binding.get_list(),
         list_deal_notes=binding.list_deal_notes(),
         get_deal_note=binding.get_deal_note(),
+        list_account_contacts=binding.list_account_contacts(),
+        get_account_contact=binding.get_account_contact(),
+        list_contact_list_memberships=binding.list_contact_list_memberships(),
+        list_contact_tags=binding.list_contact_tags(),
+        list_connections=binding.list_connections(),
+        get_connection=binding.get_connection(),
     )

@@ -29,6 +29,12 @@ SCENARIOS = [
         "getList",
         "listDealNotes",
         "getDealNote",
+        "listAccountContacts",
+        "getAccountContact",
+        "listContactListMemberships",
+        "listContactTags",
+        "listConnections",
+        "getConnection",
     }
 ]
 CONNECTION = sdk.ConnectionRef("activecampaign", "activecampaign")

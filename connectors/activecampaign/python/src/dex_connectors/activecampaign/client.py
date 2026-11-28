@@ -8,6 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol, TypeGuard, TypeVar
+from urllib.parse import urlencode
 
 import httpx
 from dex_connectors.sdk import (
@@ -33,31 +34,51 @@ from dex_connectors.sdk.providerhttp import (
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
+    GET_ACCOUNT_CONTACT_DEFINITION,
     GET_ACCOUNT_DEFINITION,
+    GET_CONNECTION_DEFINITION,
     GET_CONTACT_DEFINITION,
     GET_DEAL_NOTE_DEFINITION,
     GET_LIST_DEFINITION,
     GET_TAG_DEFINITION,
+    LIST_ACCOUNT_CONTACTS_DEFINITION,
     LIST_ACCOUNTS_DEFINITION,
+    LIST_CONNECTIONS_DEFINITION,
+    LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION,
+    LIST_CONTACT_TAGS_DEFINITION,
     LIST_CONTACTS_DEFINITION,
     LIST_DEAL_NOTES_DEFINITION,
     LIST_LISTS_DEFINITION,
     LIST_TAGS_DEFINITION,
 )
 from .models import (
+    AccountContactAssociation,
+    AccountContactsPage,
     AccountMetadata,
     AccountsPage,
+    ConnectionMetadata,
+    ConnectionsPage,
+    ContactListMembership,
+    ContactListMembershipsPage,
     ContactMetadata,
     ContactsPage,
+    ContactTagAssociation,
+    ContactTagAssociations,
     DealNoteMetadata,
     DealNotesPage,
+    GetAccountContactInput,
     GetAccountInput,
+    GetConnectionInput,
     GetContactInput,
     GetDealNoteInput,
     GetListInput,
     GetTagInput,
+    ListAccountContactsInput,
     ListAccountsInput,
+    ListConnectionsInput,
+    ListContactListMembershipsInput,
     ListContactsInput,
+    ListContactTagsInput,
     ListDealNotesInput,
     ListListsInput,
     ListMetadata,
@@ -182,6 +203,30 @@ class Client:
     def get_deal_note(self) -> "GetDealNoteOperation":
         """Bind the getDealNote Query to this client."""
         return GetDealNoteOperation(self)
+
+    def list_account_contacts(self) -> "ListAccountContactsOperation":
+        """Bind the listAccountContacts Query."""
+        return ListAccountContactsOperation(self)
+
+    def get_account_contact(self) -> "GetAccountContactOperation":
+        """Bind the getAccountContact Query."""
+        return GetAccountContactOperation(self)
+
+    def list_contact_list_memberships(self) -> "ListContactListMembershipsOperation":
+        """Bind the listContactListMemberships Query."""
+        return ListContactListMembershipsOperation(self)
+
+    def list_contact_tags(self) -> "ListContactTagsOperation":
+        """Bind the listContactTags Query."""
+        return ListContactTagsOperation(self)
+
+    def list_connections(self) -> "ListConnectionsOperation":
+        """Bind the listConnections Query."""
+        return ListConnectionsOperation(self)
+
+    def get_connection(self) -> "GetConnectionOperation":
+        """Bind the getConnection Query."""
+        return GetConnectionOperation(self)
 
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""
@@ -470,7 +515,7 @@ async def _get_metadata(
     if isinstance(reply, _Outcome):
         return reply.with_empty(empty)
     try:
-        value = project(_record(_record(reply).get(field)))
+        value = project(_record(_record(reply).get(field.lower())))
     except ValueError:
         return _invalid(operation, empty)
     return QueryAttempt.branch_result("found", value, Receipt())
@@ -486,21 +531,28 @@ async def _list_metadata(
     page: Callable[[tuple[Item, ...], int, int, int], Output],
     empty: Output,
     *,
-    deal_id: str | None = None,
+    filters: dict[str, str] | None = None,
+    provider_pagination: bool = False,
 ) -> QueryAttempt[Output]:
     bounds = _offset_and_limit(pagination)
-    if bounds is None or (deal_id is not None and not _is_numeric_id(deal_id)):
+    if bounds is None:
         return _failure(operation, "defect", FailureKind.VALIDATION, "invalid page selection").with_empty(
             empty
         )
     offset, limit = bounds
-    filters = f"filters%5Brelid%5D={deal_id}&filters%5Breltype%5D=Deal&" if deal_id is not None else ""
-    reply = await client.get(call, operation, f"/{collection}?{filters}limit={limit}&offset={offset}", False)
+    parameters = dict(filters or {})
+    if not provider_pagination or pagination.limit:
+        parameters["limit"] = str(limit)
+    if not provider_pagination or offset:
+        parameters["offset"] = str(offset)
+    query = urlencode(sorted(parameters.items()))
+    path = f"/{collection}" + (f"?{query}" if query else "")
+    reply = await client.get(call, operation, path, False)
     if isinstance(reply, _Outcome):
         return reply.with_empty(empty)
     try:
         envelope = _record(reply)
-        rows = envelope.get(collection)
+        rows = envelope.get(collection.lower())
         if not isinstance(rows, list):
             raise ValueError("missing collection")
         total = _count(_text(_record(envelope.get("meta")), "total"))
@@ -643,6 +695,10 @@ class ListDealNotesOperation:
 
     async def invoke(self, call: Call, input: ListDealNotesInput) -> QueryAttempt[DealNotesPage]:
         """Validate the selection and return public metadata or a classified failure."""
+        if not _is_numeric_id(input.deal_id):
+            return _failure("listDealNotes", "defect", FailureKind.VALIDATION, "invalid deal ID").with_empty(
+                DealNotesPage()
+            )
         return await _list_metadata(
             self.client,
             call,
@@ -652,7 +708,7 @@ class ListDealNotesOperation:
             lambda row: _deal_note(row, input.deal_id),
             DealNotesPage,
             DealNotesPage(),
-            deal_id=input.deal_id,
+            filters={"filters[relid]": input.deal_id, "filters[reltype]": "Deal"},
         )
 
 
@@ -670,4 +726,239 @@ class GetDealNoteOperation:
         """Validate the selection and return public metadata or a classified failure."""
         return await _get_metadata(
             self.client, call, "getDealNote", "notes", input.note_id, "note", _deal_note, DealNoteMetadata()
+        )
+
+
+def _account_contact(row: dict[str, Any]) -> AccountContactAssociation:
+    return AccountContactAssociation(
+        _identifier(row), _identifier(row, "account"), _identifier(row, "contact"), _text(row, "jobTitle")
+    )
+
+
+def _commerce_connection(row: dict[str, Any]) -> ConnectionMetadata:
+    return ConnectionMetadata(
+        id=_identifier(row),
+        service=_required(row, "service"),
+        external_id=_required(row, "externalid"),
+        name=_required(row, "name"),
+        list_id=_text(row, "listId"),
+    )
+
+
+def _valid_connection_filter(value: str) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value.encode("utf-8")) <= 250
+        and "\r" not in value
+        and "\n" not in value
+    )
+
+
+def _contact_membership(row: dict[str, Any], owner: str) -> ContactListMembership:
+    contact = _identifier(row, "contact")
+    status = row.get("status")
+    if type(status) is int:
+        code = status
+    elif isinstance(status, str):
+        code = _count(status)
+    else:
+        raise ValueError("invalid subscription status")
+    if code not in range(4) or contact != owner:
+        raise ValueError("invalid contact membership")
+    return ContactListMembership(_identifier(row), contact, _identifier(row, "list"), code)
+
+
+def _contact_tag(row: dict[str, Any], owner: str) -> ContactTagAssociation:
+    if _identifier(row, "contact") != owner:
+        raise ValueError("tag belongs to a different contact")
+    return ContactTagAssociation(_identifier(row), owner, _identifier(row, "tag"))
+
+
+class ListAccountContactsOperation:
+    """Run the listAccountContacts Query through the bound ActiveCampaign client."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query definition."""
+        return LIST_ACCOUNT_CONTACTS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListAccountContactsInput) -> QueryAttempt[AccountContactsPage]:
+        """Validate the selection and return the projected result or a classified provider outcome."""
+        filters = {}
+        for key, value in (("filters[account]", input.account_id), ("filters[contact]", input.contact_id)):
+            if value:
+                if not _is_numeric_id(value):
+                    return _failure(
+                        "listAccountContacts",
+                        "defect",
+                        FailureKind.VALIDATION,
+                        "invalid account or contact ID",
+                    ).with_empty(AccountContactsPage())
+                filters[key] = value
+        return await _list_metadata(
+            self.client,
+            call,
+            "listAccountContacts",
+            "accountContacts",
+            input,
+            _account_contact,
+            AccountContactsPage,
+            AccountContactsPage(),
+            filters=filters,
+        )
+
+
+class GetAccountContactOperation:
+    """Run the getAccountContact Query through the bound ActiveCampaign client."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query definition."""
+        return GET_ACCOUNT_CONTACT_DEFINITION
+
+    async def invoke(
+        self, call: Call, input: GetAccountContactInput
+    ) -> QueryAttempt[AccountContactAssociation]:
+        """Validate the selection and return the projected result or a classified provider outcome."""
+        return await _get_metadata(
+            self.client,
+            call,
+            "getAccountContact",
+            "accountContacts",
+            input.association_id,
+            "accountContact",
+            _account_contact,
+            AccountContactAssociation(),
+        )
+
+
+class ListContactListMembershipsOperation:
+    """Run the listContactListMemberships Query through the bound ActiveCampaign client."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query definition."""
+        return LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION
+
+    async def invoke(
+        self, call: Call, input: ListContactListMembershipsInput
+    ) -> QueryAttempt[ContactListMembershipsPage]:
+        """Validate the selection and return the projected result or a classified provider outcome."""
+        empty = ContactListMembershipsPage()
+        if not _is_numeric_id(input.contact_id):
+            return _failure(
+                "listContactListMemberships", "defect", FailureKind.VALIDATION, "invalid contact ID"
+            ).with_empty(empty)
+        return await _list_metadata(
+            self.client,
+            call,
+            "listContactListMemberships",
+            "contactLists",
+            input,
+            lambda row: _contact_membership(row, input.contact_id),
+            lambda rows, offset, limit, total: ContactListMembershipsPage(
+                rows, input.contact_id, offset, limit, total
+            ),
+            empty,
+            filters={"contact": input.contact_id},
+        )
+
+
+class ListContactTagsOperation:
+    """Run the listContactTags Query through the bound ActiveCampaign client."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query definition."""
+        return LIST_CONTACT_TAGS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListContactTagsInput) -> QueryAttempt[ContactTagAssociations]:
+        """Validate the selection and return the projected result or a classified provider outcome."""
+        empty = ContactTagAssociations()
+        if not _is_numeric_id(input.contact_id):
+            return _failure(
+                "listContactTags", "defect", FailureKind.VALIDATION, "invalid contact ID"
+            ).with_empty(empty)
+        reply = await self.client.get(
+            call, "listContactTags", f"/contacts/{input.contact_id}/contactTags", True
+        )
+        if isinstance(reply, _Outcome):
+            return reply.with_empty(empty)
+        try:
+            rows = _record(reply).get("contacttags")
+            if not isinstance(rows, list):
+                raise ValueError("missing contact tags")
+            tags = tuple(_contact_tag(_record(row), input.contact_id) for row in rows)
+        except ValueError:
+            return _invalid("listContactTags", empty)
+        return QueryAttempt.branch_result("listed", ContactTagAssociations(input.contact_id, tags), Receipt())
+
+
+class ListConnectionsOperation:
+    """Run the listConnections Query through the bound ActiveCampaign client."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query definition."""
+        return LIST_CONNECTIONS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListConnectionsInput) -> QueryAttempt[ConnectionsPage]:
+        """Validate the selection and return the projected result or a classified provider outcome."""
+        if not _valid_connection_filter(input.service) or not _valid_connection_filter(input.external_id):
+            return _failure(
+                "listConnections", "defect", FailureKind.VALIDATION, "invalid service or external ID"
+            ).with_empty(ConnectionsPage())
+        filters = {
+            key: value
+            for key, value in (
+                ("filters[service]", input.service),
+                ("filters[externalid]", input.external_id),
+            )
+            if value
+        }
+        return await _list_metadata(
+            self.client,
+            call,
+            "listConnections",
+            "connections",
+            input,
+            _commerce_connection,
+            lambda rows, offset, limit, total: ConnectionsPage(rows, total),
+            ConnectionsPage(),
+            filters=filters,
+            provider_pagination=True,
+        )
+
+
+class GetConnectionOperation:
+    """Run the getConnection Query through the bound ActiveCampaign client."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query definition."""
+        return GET_CONNECTION_DEFINITION
+
+    async def invoke(self, call: Call, input: GetConnectionInput) -> QueryAttempt[ConnectionMetadata]:
+        """Validate the selection and return the projected result or a classified provider outcome."""
+        return await _get_metadata(
+            self.client,
+            call,
+            "getConnection",
+            "connections",
+            input.connection_id,
+            "connection",
+            _commerce_connection,
+            ConnectionMetadata(),
         )

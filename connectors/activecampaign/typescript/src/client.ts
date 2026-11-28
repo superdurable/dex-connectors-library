@@ -3,8 +3,8 @@
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
-import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
+import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
+import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
 
 const numericId = /^[0-9]{1,24}$/;
 const countString = /^\+?[0-9]+$/;
@@ -68,6 +68,19 @@ export class ActiveCampaignClient {
 
   /** Bind the getDealNote Query. */
   getDealNote(): GetDealNoteOperation { return new GetDealNoteOperation(this); }
+
+  /** Bind the listAccountContacts Query. */
+  listAccountContacts(): ListAccountContactsOperation { return new ListAccountContactsOperation(this); }
+  /** Bind the getAccountContact Query. */
+  getAccountContact(): GetAccountContactOperation { return new GetAccountContactOperation(this); }
+  /** Bind the listContactListMemberships Query. */
+  listContactListMemberships(): ListContactListMembershipsOperation { return new ListContactListMembershipsOperation(this); }
+  /** Bind the listContactTags Query. */
+  listContactTags(): ListContactTagsOperation { return new ListContactTagsOperation(this); }
+  /** Bind the listConnections Query. */
+  listConnections(): ListConnectionsOperation { return new ListConnectionsOperation(this); }
+  /** Bind the getConnection Query. */
+  getConnection(): GetConnectionOperation { return new GetConnectionOperation(this); }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
@@ -234,7 +247,7 @@ async function getMetadata<Output>(
   if (reply.retry) return newQueryRetry(reply.failure!, reply.retryAfterMs);
   if (reply.failure) return newQueryBranch(reply.branch!, empty, {}, reply.failure);
   try {
-    return newQueryBranch('found', project(record(record(parseJSON(reply.body!))[field])));
+    return newQueryBranch('found', project(record(record(parseJSON(reply.body!))[field.toLowerCase()])));
   } catch {
     return invalid(operation, empty);
   }
@@ -248,30 +261,29 @@ async function listMetadata<Item, Page>(
   input: { offset?: number; limit?: number },
   project: (row: Record<string, unknown>) => Item,
   page: (items: Item[], offset: number, limit: number, total: number) => Page,
-  dealId?: string,
+  options: {
+    filters?: Record<string, string>;
+    providerPagination?: boolean;
+    emptyPage?: Page;
+    decode?: (body: Uint8Array) => unknown;
+  } = {},
 ): Promise<QueryAttempt<Page>> {
   const offset = input.offset ?? 0;
   const limit = input.limit === undefined || input.limit === 0 ? 20 : input.limit;
-  const empty = page([], 0, 0, 0);
-  if (
-    !isNonnegativeInteger(offset) ||
-    !isPositiveInteger(limit) ||
-    limit > 100 ||
-    (dealId !== undefined && !isNumericId(dealId))
-  )
+  const empty = options.emptyPage ?? page([], 0, 0, 0);
+  if (!isNonnegativeInteger(offset) || !isPositiveInteger(limit) || limit > 100)
     return terminal(operation, 'defect', 'VALIDATION', 'invalid page selection', empty);
-  const filter = dealId === undefined ? '' : `filters%5Brelid%5D=${dealId}&filters%5Breltype%5D=Deal&`;
-  const reply = await client.exchange(
-    call,
-    operation,
-    `/${collection}?${filter}limit=${limit}&offset=${offset}`,
-    false,
-  );
+  const parameters = new URLSearchParams(options.filters);
+  if (!options.providerPagination || input.limit) parameters.set('limit', String(limit));
+  if (!options.providerPagination || offset) parameters.set('offset', String(offset));
+  parameters.sort();
+  const query = parameters.toString().replace(/\*/g, '%2A').replace(/%7E/g, '~');
+  const reply = await client.exchange(call, operation, '/' + collection + (query ? '?' + query : ''), false);
   if (reply.retry) return newQueryRetry(reply.failure!, reply.retryAfterMs);
   if (reply.failure) return newQueryBranch(reply.branch!, empty, {}, reply.failure);
   try {
-    const envelope = record(parseJSON(reply.body!));
-    const rows = envelope[collection];
+    const envelope = record((options.decode ?? parseJSON)(reply.body!));
+    const rows = envelope[collection.toLowerCase()];
     if (!Array.isArray(rows)) return invalid(operation, empty);
     return newQueryBranch(
       'listed',
@@ -420,6 +432,13 @@ export class ListDealNotesOperation implements Query<ListDealNotesInput, DealNot
   }
   /** Validate the selection and return public metadata or a classified failure. */
   async invoke(call: Call, input: ListDealNotesInput): Promise<QueryAttempt<DealNotesPage>> {
+    if (!isNumericId(input.dealId))
+      return terminal('listDealNotes', 'defect', 'VALIDATION', 'invalid deal ID', {
+        notes: [],
+        offset: 0,
+        limit: 0,
+        total: 0,
+      });
     return listMetadata(
       this.client,
       call,
@@ -428,7 +447,7 @@ export class ListDealNotesOperation implements Query<ListDealNotesInput, DealNot
       input,
       (row) => dealNote(row, input.dealId),
       (notes, offset, limit, total) => ({ notes, offset, limit, total }),
-      input.dealId ?? '',
+      { filters: { 'filters[relid]': input.dealId, 'filters[reltype]': 'Deal' } },
     );
   }
 }
@@ -448,5 +467,248 @@ export class GetDealNoteOperation implements Query<GetDealNoteInput, DealNoteMet
       dealId: '',
       text: '',
     });
+  }
+}
+
+function accountContact(row: Record<string, unknown>): AccountContactAssociation {
+  return {
+    id: identifier(row),
+    accountId: identifier(row, 'account'),
+    contactId: identifier(row, 'contact'),
+    jobTitle: text(row, 'jobTitle'),
+  };
+}
+
+function commerceConnection(row: Record<string, unknown>): ConnectionMetadata {
+  return {
+    id: identifier(row),
+    service: required(row, 'service'),
+    externalId: required(row, 'externalid'),
+    name: required(row, 'name'),
+    listId: text(row, 'listId'),
+  };
+}
+
+function validConnectionFilter(value: string): boolean {
+  return typeof value === 'string' && Buffer.byteLength(value, 'utf8') <= 250 && !/[\r\n]/.test(value);
+}
+
+function parseMemberships(body: Uint8Array): unknown {
+  // Go checks the status token before coercion, distinguishing 1 from 1.0 and 1e0.
+  return JSON.parse(
+    Buffer.from(body).toString('utf8'),
+    (key: string, value: unknown, context?: { source?: string }) => {
+      if (
+        key.toLowerCase() === 'status' &&
+        typeof value === 'number' &&
+        !/^-?[0-9]+$/.test(context?.source ?? '')
+      )
+        return null;
+      return value;
+    },
+  ) as unknown;
+}
+
+function contactMembership(row: Record<string, unknown>, owner: string): ContactListMembership {
+  const status = typeof row.status === 'string' ? count(row.status) : row.status;
+  if (!isNonnegativeInteger(status) || status > 3 || identifier(row, 'contact') !== owner)
+    throw new TypeError('invalid contact membership');
+  return { id: identifier(row), contactId: owner, listId: identifier(row, 'list'), status };
+}
+
+function contactTag(row: Record<string, unknown>, owner: string): ContactTagAssociation {
+  if (identifier(row, 'contact') !== owner) throw new TypeError('tag belongs to a different contact');
+  return { associationId: identifier(row), contactId: owner, tagId: identifier(row, 'tag') };
+}
+
+/** Run the listAccountContacts Query through the bound ActiveCampaign client. */
+export class ListAccountContactsOperation implements Query<ListAccountContactsInput, AccountContactsPage> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query definition. */
+  definition(): QueryDefinition {
+    return ListAccountContactsDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified provider outcome. */
+  async invoke(call: Call, input: ListAccountContactsInput): Promise<QueryAttempt<AccountContactsPage>> {
+    const empty = { associations: [], offset: 0, limit: 0, total: 0 };
+    const filters: Record<string, string> = {};
+    for (const [key, value] of [
+      ['filters[account]', input.accountId],
+      ['filters[contact]', input.contactId],
+    ] as const) {
+      if (value !== undefined && value !== '') {
+        if (!isNumericId(value))
+          return terminal(
+            'listAccountContacts',
+            'defect',
+            'VALIDATION',
+            'invalid account or contact ID',
+            empty,
+          );
+        filters[key] = value;
+      }
+    }
+    return listMetadata(
+      this.client,
+      call,
+      'listAccountContacts',
+      'accountContacts',
+      input,
+      accountContact,
+      (associations, offset, limit, total) => ({ associations, offset, limit, total }),
+      { filters },
+    );
+  }
+}
+
+/** Run the getAccountContact Query through the bound ActiveCampaign client. */
+export class GetAccountContactOperation implements Query<GetAccountContactInput, AccountContactAssociation> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query definition. */
+  definition(): QueryDefinition {
+    return GetAccountContactDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified provider outcome. */
+  async invoke(call: Call, input: GetAccountContactInput): Promise<QueryAttempt<AccountContactAssociation>> {
+    return getMetadata(
+      this.client,
+      call,
+      'getAccountContact',
+      'accountContacts',
+      input.associationId,
+      'accountContact',
+      accountContact,
+      { id: '', accountId: '', contactId: '', jobTitle: '' },
+    );
+  }
+}
+
+/** Run the listContactListMemberships Query through the bound ActiveCampaign client. */
+export class ListContactListMembershipsOperation implements Query<
+  ListContactListMembershipsInput,
+  ContactListMembershipsPage
+> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query definition. */
+  definition(): QueryDefinition {
+    return ListContactListMembershipsDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified provider outcome. */
+  async invoke(
+    call: Call,
+    input: ListContactListMembershipsInput,
+  ): Promise<QueryAttempt<ContactListMembershipsPage>> {
+    const emptyPage = { memberships: [], contactId: '', offset: 0, limit: 0, total: 0 };
+    if (!isNumericId(input.contactId))
+      return terminal('listContactListMemberships', 'defect', 'VALIDATION', 'invalid contact ID', emptyPage);
+    return listMetadata(
+      this.client,
+      call,
+      'listContactListMemberships',
+      'contactLists',
+      input,
+      (row) => contactMembership(row, input.contactId),
+      (memberships, offset, limit, total) => ({
+        memberships,
+        contactId: input.contactId,
+        offset,
+        limit,
+        total,
+      }),
+      { filters: { contact: input.contactId }, emptyPage, decode: parseMemberships },
+    );
+  }
+}
+
+/** Run the listContactTags Query through the bound ActiveCampaign client. */
+export class ListContactTagsOperation implements Query<ListContactTagsInput, ContactTagAssociations> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query definition. */
+  definition(): QueryDefinition {
+    return ListContactTagsDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified provider outcome. */
+  async invoke(call: Call, input: ListContactTagsInput): Promise<QueryAttempt<ContactTagAssociations>> {
+    const empty = { contactId: '', tags: [] };
+    if (!isNumericId(input.contactId))
+      return terminal('listContactTags', 'defect', 'VALIDATION', 'invalid contact ID', empty);
+    const reply = await this.client.exchange(
+      call,
+      'listContactTags',
+      `/contacts/${input.contactId}/contactTags`,
+      true,
+    );
+    if (reply.retry) return newQueryRetry(reply.failure!, reply.retryAfterMs);
+    if (reply.failure) return newQueryBranch(reply.branch!, empty, {}, reply.failure);
+    try {
+      const entries = record(parseJSON(reply.body!)).contacttags;
+      if (!Array.isArray(entries)) return invalid('listContactTags', empty);
+      return newQueryBranch('listed', {
+        contactId: input.contactId,
+        tags: entries.map((row) => contactTag(record(row), input.contactId)),
+      });
+    } catch {
+      return invalid('listContactTags', empty);
+    }
+  }
+}
+
+/** Run the listConnections Query through the bound ActiveCampaign client. */
+export class ListConnectionsOperation implements Query<ListConnectionsInput, ConnectionsPage> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query definition. */
+  definition(): QueryDefinition {
+    return ListConnectionsDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified provider outcome. */
+  async invoke(call: Call, input: ListConnectionsInput): Promise<QueryAttempt<ConnectionsPage>> {
+    const service = input.service ?? '',
+      externalId = input.externalId ?? '';
+    if (!validConnectionFilter(service) || !validConnectionFilter(externalId))
+      return terminal('listConnections', 'defect', 'VALIDATION', 'invalid service or external ID', {
+        connections: [],
+        total: 0,
+      });
+    const filters: Record<string, string> = {};
+    if (service) filters['filters[service]'] = service;
+    if (externalId) filters['filters[externalid]'] = externalId;
+    return listMetadata(
+      this.client,
+      call,
+      'listConnections',
+      'connections',
+      input,
+      commerceConnection,
+      (connections, _offset, _limit, total) => ({ connections, total }),
+      { filters, providerPagination: true },
+    );
+  }
+}
+
+/** Run the getConnection Query through the bound ActiveCampaign client. */
+export class GetConnectionOperation implements Query<GetConnectionInput, ConnectionMetadata> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query definition. */
+  definition(): QueryDefinition {
+    return GetConnectionDefinition;
+  }
+  /** Validate the selection and return public metadata or a classified provider outcome. */
+  async invoke(call: Call, input: GetConnectionInput): Promise<QueryAttempt<ConnectionMetadata>> {
+    return getMetadata(
+      this.client,
+      call,
+      'getConnection',
+      'connections',
+      input.connectionId,
+      'connection',
+      commerceConnection,
+      { id: '', service: '', externalId: '', name: '', listId: '' },
+    );
   }
 }

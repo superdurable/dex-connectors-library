@@ -15,6 +15,9 @@ import { ActiveCampaignClient } from '../../src/client.js';
 import { newConnection, type ContactsPage } from '../../src/index.js';
 import { ConnectionName, ContactInspectionFlow } from '../../examples/contact-inspection/flow.js';
 
+import { ContactAudienceFlow } from '../../examples/contact-inspection/contact-audience.js';
+import { AccountContactInspectionFlow } from '../../examples/contact-inspection/account-contact-inspection.js';
+import { CommerceConnectionInspectionFlow } from '../../examples/contact-inspection/commerce-connection-inspection.js';
 import { AccountInspectionFlow } from '../../examples/contact-inspection/account-inspection.js';
 import { TagInspectionFlow } from '../../examples/contact-inspection/tag-inspection.js';
 import { ListInspectionFlow } from '../../examples/contact-inspection/list-inspection.js';
@@ -25,14 +28,25 @@ it('retries a provider 503 and persists the contact page through real Dex', asyn
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let attempts = 0;
   const server = createServer((request, response) => {
-    if (request.headers['api-token'] !== 'synthetic-api-key') { response.writeHead(401).end(); return; }
-    if (request.url !== '/api/3/contacts?limit=20&offset=0') { response.writeHead(404).end(); return; }
+    if (request.headers['api-token'] !== 'synthetic-api-key') {
+      response.writeHead(401).end();
+      return;
+    }
+    if (request.url !== '/api/3/contacts?limit=20&offset=0') {
+      response.writeHead(404).end();
+      return;
+    }
     attempts++;
-    if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
-      contacts: [{ id: '68', email: 'ada@example.com', firstName: 'Ada', lastName: 'Lovelace' }],
-      meta: { total: '1' },
-    }));
+    if (attempts === 1) {
+      response.writeHead(503).end();
+      return;
+    }
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(
+      JSON.stringify({
+        contacts: [{ id: '68', email: 'ada@example.com', firstName: 'Ada', lastName: 'Lovelace' }],
+        meta: { total: '1' },
+      }),
+    );
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -40,9 +54,12 @@ it('retries a provider 503 and persists the contact page through real Dex', asyn
   if (!address || typeof address === 'string') throw new Error('ActiveCampaign fixture port unavailable');
   const directory = await mkdtemp(join(tmpdir(), 'dex-activecampaign-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-  const provider = new ActiveCampaignClient({ baseUrl: `http://127.0.0.1:${address.port}/api/3` }, {
-    resolve: async () => ({ apiKey: new SecretString('synthetic-api-key') }),
-  });
+  const provider = new ActiveCampaignClient(
+    { baseUrl: `http://127.0.0.1:${address.port}/api/3` },
+    {
+      resolve: async () => ({ apiKey: new SecretString('synthetic-api-key') }),
+    },
+  );
   const connection = newConnection(provider, { provider: 'activecampaign', name: ConnectionName });
   const flow = new ContactInspectionFlow(connection);
   const registry = new Registry([flow]);
@@ -58,9 +75,11 @@ it('retries a provider 503 and persists the contact page through real Dex', asyn
     expect(result.singleOutput<ContactsPage>().contacts?.[0]?.id).toBe('68');
     expect(attempts).toBe(2);
   } finally {
-    await client.close(); await worker.close(); cache.close();
+    await client.close();
+    await worker.close();
+    cache.close();
     await rm(directory, { recursive: true, force: true });
-    await new Promise<void>(resolve => server.close(() => resolve()));
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }, 120_000);
 
@@ -76,6 +95,9 @@ const recordings = (JSON.parse(readFileSync(recordingFile, 'utf8')) as { scenari
   .scenarios;
 
 it.each([
+  { resource: 'ContactAudience', Flow: ContactAudienceFlow },
+  { resource: 'AccountContact', Flow: AccountContactInspectionFlow },
+  { resource: 'Connection', Flow: CommerceConnectionInspectionFlow },
   { resource: 'Account', Flow: AccountInspectionFlow },
   { resource: 'Tag', Flow: TagInspectionFlow },
   { resource: 'List', Flow: ListInspectionFlow },
@@ -83,8 +105,14 @@ it.each([
 ])(
   'retries $resource detail and completes an empty page on Dex',
   async ({ resource, Flow }) => {
-    const page = recordings.find((s) => s.name === `list${resource}s-success`)!.exchanges[0]!;
-    const detail = recordings.find((s) => s.name === `get${resource}-success`)!;
+    const isAudience = resource === 'ContactAudience';
+    const pageScenario = recordings.find(
+      (s) => s.name === (isAudience ? 'listContactListMemberships-success' : `list${resource}s-success`),
+    )!;
+    const page = pageScenario.exchanges[0]!;
+    const detail = recordings.find(
+      (s) => s.name === (isAudience ? 'listContactTags-success' : `get${resource}-success`),
+    )!;
     const detailExchange = detail.exchanges[0]!;
     const calls: string[] = [];
     let emptyPage = false;
@@ -133,14 +161,28 @@ it.each([
       for (emptyPage of [false, true]) {
         calls.length = 0;
         const flowId = `activecampaign-${randomUUID()}`;
-        if (flow instanceof DealNoteInspectionFlow)
+        if (flow instanceof ContactAudienceFlow)
+          await client.startFlow(flow, flowId, { contactId: '68', offset: 2, limit: 3 });
+        else if (flow instanceof DealNoteInspectionFlow)
           await client.startFlow(flow, flowId, { offset: 2, limit: 3, dealId: '46' });
+        else if (flow instanceof AccountContactInspectionFlow)
+          await client.startFlow(flow, flowId, { accountId: '2', contactId: '3', offset: 2, limit: 3 });
+        else if (flow instanceof CommerceConnectionInspectionFlow)
+          await client.startFlow(flow, flowId, { service: 'fooCommerce', externalId: 'store-1' });
         else await client.startFlow(flow, flowId, { offset: 2, limit: 3 });
         const result = await client.waitForFlow(flowId, 30_000);
         expect(result.status, result.errorMessage).toBe('completed');
-        expect(result.singleOutput()).toEqual({ record: emptyPage ? null : detail.expected.output });
+        const expected = isAudience
+          ? {
+              memberships: emptyPage
+                ? { ...pageScenario.expected.output, memberships: [] }
+                : pageScenario.expected.output,
+              tags: detail.expected.output,
+            }
+          : { record: emptyPage ? null : detail.expected.output };
+        expect(result.singleOutput()).toEqual(expected);
         expect(calls).toEqual(
-          emptyPage
+          emptyPage && !isAudience
             ? ['/api/3' + page.path]
             : ['/api/3' + page.path, '/api/3' + detailExchange.path, '/api/3' + detailExchange.path],
         );

@@ -2,19 +2,33 @@
 # SPDX-License-Identifier: MIT
 """Go-derived ActiveCampaign input and output dataclasses."""
 
+from ._generated.models import AccountContactAssociation as AccountContactAssociation
+from ._generated.models import AccountContactsPage as AccountContactsPage
 from ._generated.models import AccountMetadata as AccountMetadata
 from ._generated.models import AccountsPage as AccountsPage
+from ._generated.models import ConnectionMetadata as ConnectionMetadata
+from ._generated.models import ConnectionsPage as ConnectionsPage
+from ._generated.models import ContactListMembership as ContactListMembership
+from ._generated.models import ContactListMembershipsPage as ContactListMembershipsPage
 from ._generated.models import ContactMetadata as ContactMetadata
 from ._generated.models import ContactsPage as ContactsPage
+from ._generated.models import ContactTagAssociation as ContactTagAssociation
+from ._generated.models import ContactTagAssociations as ContactTagAssociations
 from ._generated.models import DealNoteMetadata as DealNoteMetadata
 from ._generated.models import DealNotesPage as DealNotesPage
+from ._generated.models import GetAccountContactInput as GetAccountContactInput
 from ._generated.models import GetAccountInput as GetAccountInput
+from ._generated.models import GetConnectionInput as GetConnectionInput
 from ._generated.models import GetContactInput as GetContactInput
 from ._generated.models import GetDealNoteInput as GetDealNoteInput
 from ._generated.models import GetListInput as GetListInput
 from ._generated.models import GetTagInput as GetTagInput
+from ._generated.models import ListAccountContactsInput as ListAccountContactsInput
 from ._generated.models import ListAccountsInput as ListAccountsInput
+from ._generated.models import ListConnectionsInput as ListConnectionsInput
+from ._generated.models import ListContactListMembershipsInput as ListContactListMembershipsInput
 from ._generated.models import ListContactsInput as ListContactsInput
+from ._generated.models import ListContactTagsInput as ListContactTagsInput
 from ._generated.models import ListDealNotesInput as ListDealNotesInput
 from ._generated.models import ListListsInput as ListListsInput
 from ._generated.models import ListMetadata as ListMetadata

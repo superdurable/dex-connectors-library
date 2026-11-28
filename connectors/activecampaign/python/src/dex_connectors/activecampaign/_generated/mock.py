@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AccountMetadata, AccountsPage, ContactMetadata, ContactsPage, DealNoteMetadata, DealNotesPage, GetAccountInput, GetContactInput, GetDealNoteInput, GetListInput, GetTagInput, ListAccountsInput, ListContactsInput, ListDealNotesInput, ListListsInput, ListMetadata, ListTagsInput, ListsPage, TagMetadata, TagsPage
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_ACCOUNT_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_LISTS_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
+from ..models import AccountContactAssociation, AccountContactsPage, AccountMetadata, AccountsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactsPage, DealNoteMetadata, DealNotesPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealNoteInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListListsInput, ListMetadata, ListTagsInput, ListsPage, TagMetadata, TagsPage
+from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_LISTS_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
 
 def list_contacts_listed(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -336,6 +336,201 @@ def get_deal_note_found_default() -> Case[DealNoteMetadata]:
 
 setattr(get_deal_note_found_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
 
+def list_account_contacts_listed(value: AccountContactsPage, failure: Failure | None = None) -> Case[AccountContactsPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_account_contacts_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_account_contacts_provider_rejected(value: AccountContactsPage, failure: Failure | None = None) -> Case[AccountContactsPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_account_contacts_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_account_contacts_invalid_response(value: AccountContactsPage, failure: Failure | None = None) -> Case[AccountContactsPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_account_contacts_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_account_contacts_defect(value: AccountContactsPage, failure: Failure | None = None) -> Case[AccountContactsPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_account_contacts_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_account_contacts_retry(failure: Failure, after_seconds: float = 0) -> Case[AccountContactsPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_account_contacts_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_account_contacts_listed_default() -> Case[AccountContactsPage]:
+    return Case.branch_result(LISTED, AccountContactsPage(associations=(AccountContactAssociation(id='17', account_id='2', contact_id='3', job_title='Manager'),), offset=0, limit=20, total=1))
+
+setattr(list_account_contacts_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_account_contact_found(value: AccountContactAssociation, failure: Failure | None = None) -> Case[AccountContactAssociation]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_account_contact_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_account_contact_not_found(value: AccountContactAssociation, failure: Failure | None = None) -> Case[AccountContactAssociation]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_account_contact_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_account_contact_provider_rejected(value: AccountContactAssociation, failure: Failure | None = None) -> Case[AccountContactAssociation]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_account_contact_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_account_contact_invalid_response(value: AccountContactAssociation, failure: Failure | None = None) -> Case[AccountContactAssociation]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_account_contact_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_account_contact_defect(value: AccountContactAssociation, failure: Failure | None = None) -> Case[AccountContactAssociation]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_account_contact_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_account_contact_retry(failure: Failure, after_seconds: float = 0) -> Case[AccountContactAssociation]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_account_contact_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_account_contact_found_default() -> Case[AccountContactAssociation]:
+    return Case.branch_result(FOUND, AccountContactAssociation(id='17', account_id='2', contact_id='3', job_title='Manager'))
+
+setattr(get_account_contact_found_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_list_memberships_listed(value: ContactListMembershipsPage, failure: Failure | None = None) -> Case[ContactListMembershipsPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_contact_list_memberships_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_list_memberships_provider_rejected(value: ContactListMembershipsPage, failure: Failure | None = None) -> Case[ContactListMembershipsPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_contact_list_memberships_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_list_memberships_invalid_response(value: ContactListMembershipsPage, failure: Failure | None = None) -> Case[ContactListMembershipsPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_contact_list_memberships_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_list_memberships_defect(value: ContactListMembershipsPage, failure: Failure | None = None) -> Case[ContactListMembershipsPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_contact_list_memberships_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_list_memberships_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactListMembershipsPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_contact_list_memberships_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_list_memberships_listed_default() -> Case[ContactListMembershipsPage]:
+    return Case.branch_result(LISTED, ContactListMembershipsPage(memberships=(ContactListMembership(id='42', contact_id='68', list_id='11', status=1),), contact_id='68', offset=0, limit=20, total=1))
+
+setattr(list_contact_list_memberships_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_tags_listed(value: ContactTagAssociations, failure: Failure | None = None) -> Case[ContactTagAssociations]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_contact_tags_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_tags_not_found(value: ContactTagAssociations, failure: Failure | None = None) -> Case[ContactTagAssociations]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_contact_tags_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_tags_provider_rejected(value: ContactTagAssociations, failure: Failure | None = None) -> Case[ContactTagAssociations]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_contact_tags_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_tags_invalid_response(value: ContactTagAssociations, failure: Failure | None = None) -> Case[ContactTagAssociations]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_contact_tags_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_tags_defect(value: ContactTagAssociations, failure: Failure | None = None) -> Case[ContactTagAssociations]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_contact_tags_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_tags_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactTagAssociations]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_contact_tags_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_contact_tags_listed_default() -> Case[ContactTagAssociations]:
+    return Case.branch_result(LISTED, ContactTagAssociations(contact_id='68', tags=(ContactTagAssociation(association_id='22', contact_id='68', tag_id='16'),)))
+
+setattr(list_contact_tags_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_connections_listed(value: ConnectionsPage, failure: Failure | None = None) -> Case[ConnectionsPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_connections_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_connections_provider_rejected(value: ConnectionsPage, failure: Failure | None = None) -> Case[ConnectionsPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_connections_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_connections_invalid_response(value: ConnectionsPage, failure: Failure | None = None) -> Case[ConnectionsPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_connections_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_connections_defect(value: ConnectionsPage, failure: Failure | None = None) -> Case[ConnectionsPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_connections_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_connections_retry(failure: Failure, after_seconds: float = 0) -> Case[ConnectionsPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_connections_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_connections_listed_default() -> Case[ConnectionsPage]:
+    return Case.branch_result(LISTED, ConnectionsPage(connections=(ConnectionMetadata(id='1', service='fooCommerce', external_id='store-1', name='Store'),), total=1))
+
+setattr(list_connections_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_connection_found(value: ConnectionMetadata, failure: Failure | None = None) -> Case[ConnectionMetadata]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_connection_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_connection_not_found(value: ConnectionMetadata, failure: Failure | None = None) -> Case[ConnectionMetadata]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_connection_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_connection_provider_rejected(value: ConnectionMetadata, failure: Failure | None = None) -> Case[ConnectionMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_connection_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_connection_invalid_response(value: ConnectionMetadata, failure: Failure | None = None) -> Case[ConnectionMetadata]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_connection_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_connection_defect(value: ConnectionMetadata, failure: Failure | None = None) -> Case[ConnectionMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_connection_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_connection_retry(failure: Failure, after_seconds: float = 0) -> Case[ConnectionMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_connection_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_connection_found_default() -> Case[ConnectionMetadata]:
+    return Case.branch_result(FOUND, ConnectionMetadata(id='1', service='fooCommerce', external_id='store-1', name='Store'))
+
+setattr(get_connection_found_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
 
 class Mock:
 
@@ -360,6 +555,18 @@ class Mock:
         self.list_deal_notes_script.default(list_deal_notes_listed_default())
         self.get_deal_note_script: Query[GetDealNoteInput, DealNoteMetadata] = Query(GET_DEAL_NOTE_DEFINITION)
         self.get_deal_note_script.default(get_deal_note_found_default())
+        self.list_account_contacts_script: Query[ListAccountContactsInput, AccountContactsPage] = Query(LIST_ACCOUNT_CONTACTS_DEFINITION)
+        self.list_account_contacts_script.default(list_account_contacts_listed_default())
+        self.get_account_contact_script: Query[GetAccountContactInput, AccountContactAssociation] = Query(GET_ACCOUNT_CONTACT_DEFINITION)
+        self.get_account_contact_script.default(get_account_contact_found_default())
+        self.list_contact_list_memberships_script: Query[ListContactListMembershipsInput, ContactListMembershipsPage] = Query(LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION)
+        self.list_contact_list_memberships_script.default(list_contact_list_memberships_listed_default())
+        self.list_contact_tags_script: Query[ListContactTagsInput, ContactTagAssociations] = Query(LIST_CONTACT_TAGS_DEFINITION)
+        self.list_contact_tags_script.default(list_contact_tags_listed_default())
+        self.list_connections_script: Query[ListConnectionsInput, ConnectionsPage] = Query(LIST_CONNECTIONS_DEFINITION)
+        self.list_connections_script.default(list_connections_listed_default())
+        self.get_connection_script: Query[GetConnectionInput, ConnectionMetadata] = Query(GET_CONNECTION_DEFINITION)
+        self.get_connection_script.default(get_connection_found_default())
         self._connection = new_connection_with_operations(
             list_contacts=self.list_contacts_script,
             get_contact=self.get_contact_script,
@@ -371,6 +578,12 @@ class Mock:
             get_list=self.get_list_script,
             list_deal_notes=self.list_deal_notes_script,
             get_deal_note=self.get_deal_note_script,
+            list_account_contacts=self.list_account_contacts_script,
+            get_account_contact=self.get_account_contact_script,
+            list_contact_list_memberships=self.list_contact_list_memberships_script,
+            list_contact_tags=self.list_contact_tags_script,
+            list_connections=self.list_connections_script,
+            get_connection=self.get_connection_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -446,4 +659,43 @@ __all__ = [
     "get_deal_note_defect",
     "get_deal_note_retry",
     "get_deal_note_found_default",
+    "list_account_contacts_listed",
+    "list_account_contacts_provider_rejected",
+    "list_account_contacts_invalid_response",
+    "list_account_contacts_defect",
+    "list_account_contacts_retry",
+    "list_account_contacts_listed_default",
+    "get_account_contact_found",
+    "get_account_contact_not_found",
+    "get_account_contact_provider_rejected",
+    "get_account_contact_invalid_response",
+    "get_account_contact_defect",
+    "get_account_contact_retry",
+    "get_account_contact_found_default",
+    "list_contact_list_memberships_listed",
+    "list_contact_list_memberships_provider_rejected",
+    "list_contact_list_memberships_invalid_response",
+    "list_contact_list_memberships_defect",
+    "list_contact_list_memberships_retry",
+    "list_contact_list_memberships_listed_default",
+    "list_contact_tags_listed",
+    "list_contact_tags_not_found",
+    "list_contact_tags_provider_rejected",
+    "list_contact_tags_invalid_response",
+    "list_contact_tags_defect",
+    "list_contact_tags_retry",
+    "list_contact_tags_listed_default",
+    "list_connections_listed",
+    "list_connections_provider_rejected",
+    "list_connections_invalid_response",
+    "list_connections_defect",
+    "list_connections_retry",
+    "list_connections_listed_default",
+    "get_connection_found",
+    "get_connection_not_found",
+    "get_connection_provider_rejected",
+    "get_connection_invalid_response",
+    "get_connection_defect",
+    "get_connection_retry",
+    "get_connection_found_default",
 ]

@@ -64,6 +64,80 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListConnectionsInput filters Deep Data ecommerce integrations. */
+export interface ListConnectionsInput {
+  /** Service optionally filters by the integration's service name. */
+  "service"?: string | undefined;
+  /** ExternalID optionally filters by the store identifier in that service. */
+  "externalId"?: string | undefined;
+  /** Offset skips this many connections. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned connections; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** ConnectionMetadata identifies one ecommerce integration without provider links. */
+export interface ConnectionMetadata {
+  /** ID is the numeric provider connection ID. */
+  "id": string;
+  /** Service is the external commerce service name. */
+  "service": string;
+  /** ExternalID is the store identifier in that service. */
+  "externalId": string;
+  /** Name is the integration's display name. */
+  "name": string;
+  /** ListID is the optional list that receives ecommerce contacts. */
+  "listId": string;
+}
+/** ConnectionsPage contains connections matching the requested filters. */
+export interface ConnectionsPage {
+  /** Connections contains the matching connection metadata. */
+  "connections": Array<ConnectionMetadata> | null;
+  /** Total is the provider's matching connection count. */
+  "total": number;
+}
+/** GetConnectionInput selects one ecommerce connection by numeric ID. */
+export interface GetConnectionInput {
+  /** ConnectionID is the numeric provider connection ID. */
+  "connectionId": string;
+}
+/** ListAccountContactsInput selects one page of account-contact links. */
+export interface ListAccountContactsInput {
+  /** AccountID optionally filters by numeric CRM account ID. */
+  "accountId"?: string | undefined;
+  /** ContactID optionally filters by numeric contact ID. */
+  "contactId"?: string | undefined;
+  /** Offset is the zero-based number of links to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum link count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** AccountContactAssociation identifies a contact's CRM account link. */
+export interface AccountContactAssociation {
+  /** ID is the numeric provider link ID. */
+  "id": string;
+  /** AccountID is the linked CRM account. */
+  "accountId": string;
+  /** ContactID is the linked contact. */
+  "contactId": string;
+  /** JobTitle is the contact's optional role at the account. */
+  "jobTitle": string;
+}
+/** AccountContactsPage contains one offset-based page of account-contact links. */
+export interface AccountContactsPage {
+  /** Associations contains the selected links. */
+  "associations": Array<AccountContactAssociation> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching link count. */
+  "total": number;
+}
+/** GetAccountContactInput selects one link by numeric provider ID. */
+export interface GetAccountContactInput {
+  /** AssociationID is the numeric account-contact link ID. */
+  "associationId": string;
+}
 /** ListAccountsInput selects one page of CRM accounts. */
 export interface ListAccountsInput {
   /** Offset is the zero-based number of accounts to skip. */
@@ -95,6 +169,60 @@ export interface AccountsPage {
 export interface GetAccountInput {
   /** AccountID is the numeric CRM account ID. */
   "accountId": string;
+}
+/** ListContactListMembershipsInput selects one page of a contact's list memberships. */
+export interface ListContactListMembershipsInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+  /** Offset is the zero-based number of memberships to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the maximum membership count; zero uses 20 and 100 is the maximum. */
+  "limit"?: number | undefined;
+}
+/** ContactListMembership contains one contact's subscription status on a list. */
+export interface ContactListMembership {
+  /** ID is the provider membership ID; empty when an absent membership already satisfies unsubscribe. */
+  "id": string;
+  /** ContactID is the owning contact ID. */
+  "contactId": string;
+  /** ListID is the subscribed list ID. */
+  "listId": string;
+  /** Status is 1 for active and 2 for unsubscribed; reads may also return 0 unconfirmed or 3 bounced. */
+  "status": number;
+}
+/** ContactListMembershipsPage is one page of a contact's list memberships. */
+export interface ContactListMembershipsPage {
+  /** Memberships contains the selected membership records. */
+  "memberships": Array<ContactListMembership> | null;
+  /** ContactID is the selected contact ID. */
+  "contactId": string;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested maximum count. */
+  "limit": number;
+  /** Total is the provider's matching membership count. */
+  "total": number;
+}
+/** ListContactTagsInput selects one contact's tag associations. */
+export interface ListContactTagsInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+}
+/** ContactTagAssociation identifies one contact-to-tag relationship. */
+export interface ContactTagAssociation {
+  /** AssociationID is the provider relationship ID. */
+  "associationId": string;
+  /** ContactID is the owning contact ID. */
+  "contactId": string;
+  /** TagID is the applied tag definition ID. */
+  "tagId": string;
+}
+/** ContactTagAssociations lists one contact's applied tag identities. */
+export interface ContactTagAssociations {
+  /** ContactID is the selected contact ID. */
+  "contactId": string;
+  /** Tags contains the tag associations visible on the contact. */
+  "tags": Array<ContactTagAssociation> | null;
 }
 /** ListDealNotesInput selects one page of notes attached to a deal. */
 export interface ListDealNotesInput {
@@ -233,6 +361,63 @@ export interface GetContactInput {
   "contactId": string;
 }
 
+/** Runtime validator for ListConnectionsInput. */
+export const ListConnectionsInputSchema = z.strictObject({
+  "service": z.string().optional(),
+  "externalId": z.string().optional(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListConnectionsInput>;
+
+/** Runtime validator for ConnectionMetadata. */
+export const ConnectionMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "service": z.string(),
+  "externalId": z.string(),
+  "name": z.string(),
+  "listId": z.string(),
+}) satisfies z.ZodType<ConnectionMetadata>;
+
+/** Runtime validator for ConnectionsPage. */
+export const ConnectionsPageSchema = z.strictObject({
+  "connections": z.array(ConnectionMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ConnectionsPage>;
+
+/** Runtime validator for GetConnectionInput. */
+export const GetConnectionInputSchema = z.strictObject({
+  "connectionId": z.string(),
+}) satisfies z.ZodType<GetConnectionInput>;
+
+/** Runtime validator for ListAccountContactsInput. */
+export const ListAccountContactsInputSchema = z.strictObject({
+  "accountId": z.string().optional(),
+  "contactId": z.string().optional(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListAccountContactsInput>;
+
+/** Runtime validator for AccountContactAssociation. */
+export const AccountContactAssociationSchema = z.strictObject({
+  "id": z.string(),
+  "accountId": z.string(),
+  "contactId": z.string(),
+  "jobTitle": z.string(),
+}) satisfies z.ZodType<AccountContactAssociation>;
+
+/** Runtime validator for AccountContactsPage. */
+export const AccountContactsPageSchema = z.strictObject({
+  "associations": z.array(AccountContactAssociationSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<AccountContactsPage>;
+
+/** Runtime validator for GetAccountContactInput. */
+export const GetAccountContactInputSchema = z.strictObject({
+  "associationId": z.string(),
+}) satisfies z.ZodType<GetAccountContactInput>;
+
 /** Runtime validator for ListAccountsInput. */
 export const ListAccountsInputSchema = z.strictObject({
   "offset": z.number().int().optional(),
@@ -258,6 +443,48 @@ export const AccountsPageSchema = z.strictObject({
 export const GetAccountInputSchema = z.strictObject({
   "accountId": z.string(),
 }) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for ListContactListMembershipsInput. */
+export const ListContactListMembershipsInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListContactListMembershipsInput>;
+
+/** Runtime validator for ContactListMembership. */
+export const ContactListMembershipSchema = z.strictObject({
+  "id": z.string(),
+  "contactId": z.string(),
+  "listId": z.string(),
+  "status": z.number().int(),
+}) satisfies z.ZodType<ContactListMembership>;
+
+/** Runtime validator for ContactListMembershipsPage. */
+export const ContactListMembershipsPageSchema = z.strictObject({
+  "memberships": z.array(ContactListMembershipSchema).nullable(),
+  "contactId": z.string(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ContactListMembershipsPage>;
+
+/** Runtime validator for ListContactTagsInput. */
+export const ListContactTagsInputSchema = z.strictObject({
+  "contactId": z.string(),
+}) satisfies z.ZodType<ListContactTagsInput>;
+
+/** Runtime validator for ContactTagAssociation. */
+export const ContactTagAssociationSchema = z.strictObject({
+  "associationId": z.string(),
+  "contactId": z.string(),
+  "tagId": z.string(),
+}) satisfies z.ZodType<ContactTagAssociation>;
+
+/** Runtime validator for ContactTagAssociations. */
+export const ContactTagAssociationsSchema = z.strictObject({
+  "contactId": z.string(),
+  "tags": z.array(ContactTagAssociationSchema).nullable(),
+}) satisfies z.ZodType<ContactTagAssociations>;
 
 /** Runtime validator for ListDealNotesInput. */
 export const ListDealNotesInputSchema = z.strictObject({

@@ -44,3 +44,11 @@ The same Worker serves the following Flows. Each lists a page, selects its first
 Use the Worker command above and start the selected Flow in Dex Web. For the deal note Flow, supply the numeric ID of an existing ActiveCampaign deal. The query accepts a zero-based offset and a page limit of 1–100. A zero or omitted limit selects 20.
 
 Generate an FDG for each additional Flow using its source file in place of `flow.ts` in the command above.
+
+## Inspect relationships and commerce connections
+
+| Flow | Input and result |
+| --- | --- |
+| `ActiveCampaignAccountContactInspectionTypeScript` · [AccountContactInspection](account-contact-inspection.ts) | Supply optional numeric `accountId` and `contactId` filters, plus `offset` and `limit`. Returns the first association’s ID, account, contact and job title, or a null record for an empty page. |
+| `ActiveCampaignCommerceConnectionInspectionTypeScript` · [CommerceConnectionInspection](commerce-connection-inspection.ts) | Supply optional `service` and `externalId` filters of up to 250 UTF-8 bytes. Omitted or zero `offset` and `limit` use provider defaults. Returns the first matching integration’s metadata or a null record. |
+| `ActiveCampaignContactAudienceTypeScript` · [ContactAudience](contact-audience.ts) | Supply a numeric `contactId` and optional membership `offset` and `limit`. The Flow saves the membership page and retrieves all applied tag IDs, including when the selected membership page is empty. |

@@ -4,15 +4,27 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListTagsInput, TagsPage, GetTagInput, TagMetadata, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, ListContactListMembershipsInput, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociations, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListTagsInput, TagsPage, GetTagInput, TagMetadata, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listConnections through this connection. */
+  listConnections(): Query<ListConnectionsInput, ConnectionsPage>;
+  /** Invoke getConnection through this connection. */
+  getConnection(): Query<GetConnectionInput, ConnectionMetadata>;
+  /** Invoke listAccountContacts through this connection. */
+  listAccountContacts(): Query<ListAccountContactsInput, AccountContactsPage>;
+  /** Invoke getAccountContact through this connection. */
+  getAccountContact(): Query<GetAccountContactInput, AccountContactAssociation>;
   /** Invoke listAccounts through this connection. */
   listAccounts(): Query<ListAccountsInput, AccountsPage>;
   /** Invoke getAccount through this connection. */
   getAccount(): Query<GetAccountInput, AccountMetadata>;
+  /** Invoke listContactListMemberships through this connection. */
+  listContactListMemberships(): Query<ListContactListMembershipsInput, ContactListMembershipsPage>;
+  /** Invoke listContactTags through this connection. */
+  listContactTags(): Query<ListContactTagsInput, ContactTagAssociations>;
   /** Invoke listDealNotes through this connection. */
   listDealNotes(): Query<ListDealNotesInput, DealNotesPage>;
   /** Invoke getDealNote through this connection. */

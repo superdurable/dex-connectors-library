@@ -18936,6 +18936,1269 @@
       },
       "name": "listLists-missing-counters",
       "operation": "listLists"
+    },
+    {
+      "callId": "e15c25fc-3c81-56dd-885f-cd4a5f53d60a",
+      "exchanges": [
+        {
+          "body": "{\"accountContacts\": [], \"meta\": {\"total\": \"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accountContacts",
+          "query": {
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "associations": [],
+          "limit": 20,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccountContacts-empty-first-page",
+      "operation": "listAccountContacts"
+    },
+    {
+      "callId": "b199786a-122a-5a7e-9e00-3daa9c6a9993",
+      "exchanges": [
+        {
+          "body": "{\"meta\": {\"total\": \"3\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accountContacts",
+          "query": {
+            "filters[account]": [
+              "2"
+            ],
+            "filters[contact]": [
+              "3"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "associations": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "2",
+        "contactId": "3",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccountContacts-missing-collection",
+      "operation": "listAccountContacts"
+    },
+    {
+      "callId": "727ecdc1-b35c-53f5-a17c-34002354b60c",
+      "exchanges": [
+        {
+          "body": "{\"contactLists\": [], \"meta\": {\"total\": \"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "limit": 20,
+          "memberships": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68"
+      },
+      "name": "listContactListMemberships-empty-first-page",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "fd8fef14-3a34-55f7-b38e-e0da3ac0cc05",
+      "exchanges": [
+        {
+          "body": "{\"meta\": {\"total\": \"3\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "limit": 0,
+          "memberships": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listContactListMemberships-missing-collection",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "d9525f0d-61a7-5e10-bb9e-a59e289c3c0e",
+      "exchanges": [
+        {
+          "body": "{\"connections\": [], \"meta\": {\"total\": \"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/connections",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "connections": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listConnections-empty-first-page",
+      "operation": "listConnections"
+    },
+    {
+      "callId": "3a2d169a-04e3-5573-b2bb-d5df4f666904",
+      "exchanges": [
+        {
+          "body": "{\"meta\": {\"total\": \"3\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/connections",
+          "query": {
+            "filters[externalid]": [
+              "store-1"
+            ],
+            "filters[service]": [
+              "fooCommerce"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connections": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "externalId": "store-1",
+        "service": "fooCommerce"
+      },
+      "name": "listConnections-missing-collection",
+      "operation": "listConnections"
+    },
+    {
+      "callId": "5a570dbe-e7a7-5216-bb45-66bebdbc6f16",
+      "exchanges": [
+        {
+          "body": "{\"contactTags\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/68/contactTags",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "tags": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68"
+      },
+      "name": "listContactTags-empty-first-page",
+      "operation": "listContactTags"
+    },
+    {
+      "callId": "53fe9305-48c5-567c-a465-9c39f0fff10c",
+      "exchanges": [
+        {
+          "body": "{\"meta\": {\"total\": \"3\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/68/contactTags",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "tags": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68"
+      },
+      "name": "listContactTags-missing-collection",
+      "operation": "listContactTags"
+    },
+    {
+      "callId": "0e95715a-0ffe-576d-9aaa-e56a3bc96d39",
+      "exchanges": [
+        {
+          "body": "{\"connections\":[{\"id\":\"1\",\"service\":\"fooCommerce\",\"externalid\":\"store-1\",\"name\":\"Store\",\"listId\":\"2\"}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/connections",
+          "query": {
+            "filters[externalid]": [
+              "库~*"
+            ],
+            "filters[service]": [
+              "a \u0026 b/+"
+            ],
+            "limit": [
+              "12"
+            ],
+            "offset": [
+              "4"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "connections": [
+            {
+              "externalId": "store-1",
+              "id": "1",
+              "listId": "2",
+              "name": "Store",
+              "service": "fooCommerce"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "externalId": "库~*",
+        "limit": 12,
+        "offset": 4,
+        "service": "a \u0026 b/+"
+      },
+      "name": "listConnections-escaped-filter-values",
+      "operation": "listConnections"
+    },
+    {
+      "callId": "6787ac16-d23d-58b2-9426-85bbdeef9965",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connections": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "externalId": "库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库"
+      },
+      "name": "listConnections-utf8-filter-over-limit",
+      "operation": "listConnections"
+    },
+    {
+      "callId": "66b84d7c-e053-5461-8cf7-f866f447650d",
+      "exchanges": [
+        {
+          "body": "{\"connections\":[{\"id\":\"1\",\"service\":\"fooCommerce\",\"externalid\":\"store-1\",\"name\":\"Store\",\"listId\":\"2\"}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/connections",
+          "query": {
+            "filters[externalid]": [
+              "库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库x"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "connections": [
+            {
+              "externalId": "store-1",
+              "id": "1",
+              "listId": "2",
+              "name": "Store",
+              "service": "fooCommerce"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "externalId": "库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库库x"
+      },
+      "name": "listConnections-utf8-filter-at-limit",
+      "operation": "listConnections"
+    },
+    {
+      "callId": "da4533ba-7d6c-5ba5-9ebc-3bd289d8679c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connections": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "service": "invalid\nservice"
+      },
+      "name": "listConnections-line-break-filter",
+      "operation": "listConnections"
+    },
+    {
+      "callId": "4168659b-4b49-5bc2-9986-2c280ef22b8c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connections": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listConnections-over-limit",
+      "operation": "listConnections"
+    },
+    {
+      "callId": "081ccc46-de80-5aca-9257-f89fe8c7badd",
+      "exchanges": [
+        {
+          "body": "{\"CONNECTION\": {\"ID\": \"8\", \"SERVICE\": \"Shop\", \"EXTERNALID\": \"x\", \"NAME\": \"Store\", \"listId\": null, \"links\": {\"owner\": \"unrelated\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "externalId": "x",
+          "id": "8",
+          "listId": "",
+          "name": "Store",
+          "service": "Shop"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "getConnection-case-and-extra-fields",
+      "operation": "getConnection"
+    },
+    {
+      "callId": "a134de61-facb-5ffc-946f-a840c8e857d1",
+      "exchanges": [
+        {
+          "body": "{\"connection\": {\"id\": \"8\", \"service\": \"Shop\", \"name\": \"Store\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/connections/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "listId": "",
+          "name": "",
+          "service": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "connectionId": "1"
+      },
+      "name": "getConnection-missing-external-id",
+      "operation": "getConnection"
+    },
+    {
+      "callId": "d47cf61a-d3cb-5810-b584-00b1c5938d5b",
+      "exchanges": [
+        {
+          "body": "{\"accountContacts\":[{\"id\":\"17\",\"account\":\"2\",\"contact\":\"3\",\"jobTitle\":\"Manager\"}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accountContacts",
+          "query": {
+            "filters[contact]": [
+              "03"
+            ],
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "associations": [
+            {
+              "accountId": "2",
+              "contactId": "3",
+              "id": "17",
+              "jobTitle": "Manager"
+            }
+          ],
+          "limit": 20,
+          "offset": 0,
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "03"
+      },
+      "name": "listAccountContacts-contact-only-filter",
+      "operation": "listAccountContacts"
+    },
+    {
+      "callId": "492d00df-c2d3-5943-9a83-2dd65f213d72",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "associations": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "1/2"
+      },
+      "name": "listAccountContacts-invalid-account-filter",
+      "operation": "listAccountContacts"
+    },
+    {
+      "callId": "7f16c438-68b2-5f7b-9f70-01232515acb4",
+      "exchanges": [
+        {
+          "body": "{\"ACCOUNTCONTACT\": {\"ID\": \"8\", \"ACCOUNT\": \"7\", \"CONTACT\": \"9\", \"jobTitle\": null, \"links\": {\"owner\": \"unrelated\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "accountId": "7",
+          "contactId": "9",
+          "id": "8",
+          "jobTitle": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "associationId": "17"
+      },
+      "name": "getAccountContact-case-and-extra-fields",
+      "operation": "getAccountContact"
+    },
+    {
+      "callId": "619f0d77-0a01-573d-8a04-ff7bf96ab1d5",
+      "exchanges": [
+        {
+          "body": "{\"accountContact\": {\"id\": \"8\", \"account\": \"7\", \"contact\": \"nonnumeric\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accountContacts/17",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "contactId": "",
+          "id": "",
+          "jobTitle": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "associationId": "17"
+      },
+      "name": "getAccountContact-invalid-contact",
+      "operation": "getAccountContact"
+    },
+    {
+      "callId": "2ccc2995-0710-5489-be7d-43ed03d0dd11",
+      "exchanges": [
+        {
+          "body": "{\"contactTags\": [{\"id\": \"1\", \"contact\": \"99\", \"tag\": \"88\"}], \"meta\": {\"total\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/68/contactTags",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "tags": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68"
+      },
+      "name": "listContactTags-wrong-contact",
+      "operation": "listContactTags"
+    },
+    {
+      "callId": "a0343062-574a-506c-ad58-71714c751856",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "contactId": "",
+          "tags": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "0/1"
+      },
+      "name": "listContactTags-invalid-contact-id",
+      "operation": "listContactTags"
+    },
+    {
+      "callId": "e494a142-fa29-5f3a-8103-ae274ef2de84",
+      "exchanges": [
+        {
+          "body": "{\"contactLists\": [{\"id\": \"1\", \"contact\": \"99\", \"list\": \"88\", \"status\": \"1\"}], \"meta\": {\"total\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "limit": 0,
+          "memberships": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listContactListMemberships-wrong-contact",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "dde6ebc6-1d84-5773-b4cd-5e0dfbaf96ce",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "contactId": "",
+          "limit": 0,
+          "memberships": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "0/1"
+      },
+      "name": "listContactListMemberships-invalid-contact-id",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "3dee89d9-6882-5f86-825b-d3af473a9ece",
+      "exchanges": [
+        {
+          "body": "{\"contactLists\": [{\"id\": \"1\", \"list\": \"2\", \"contact\": \"68\", \"status\": \"3\"}], \"meta\": {\"total\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "limit": 3,
+          "memberships": [
+            {
+              "contactId": "68",
+              "id": "1",
+              "listId": "2",
+              "status": 3
+            }
+          ],
+          "offset": 2,
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listContactListMemberships-bounced",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "ef0417da-d988-5d9c-be73-23fba862b0df",
+      "exchanges": [
+        {
+          "body": "{\"contactLists\": [{\"id\": \"1\", \"list\": \"2\", \"contact\": \"68\", \"status\": 0}], \"meta\": {\"total\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "limit": 3,
+          "memberships": [
+            {
+              "contactId": "68",
+              "id": "1",
+              "listId": "2",
+              "status": 0
+            }
+          ],
+          "offset": 2,
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listContactListMemberships-unconfirmed",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "1c9ab2ab-23b9-5598-8313-a81a7ed22530",
+      "exchanges": [
+        {
+          "body": "{\"contactLists\": [{\"id\": \"1\", \"list\": \"2\", \"contact\": \"68\", \"status\": 4}], \"meta\": {\"total\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "limit": 0,
+          "memberships": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listContactListMemberships-invalid-status",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "634ac57f-c2e6-58e9-8466-873490a2e46a",
+      "exchanges": [
+        {
+          "body": "{\"contactLists\": [{\"id\": \"1\", \"list\": \"2\", \"contact\": \"68\", \"status\": true}], \"meta\": {\"total\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "limit": 0,
+          "memberships": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listContactListMemberships-boolean-status",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "4b83786e-e8cf-5a3f-bb8d-486305baa742",
+      "exchanges": [
+        {
+          "body": "{\"contactLists\": [{\"id\": \"1\", \"list\": \"2\", \"contact\": \"68\", \"status\": null}], \"meta\": {\"total\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "limit": 0,
+          "memberships": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listContactListMemberships-null-status",
+      "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "4a71dc08-f777-5062-9ba5-2126a8a964a5",
+      "exchanges": [
+        {
+          "body": "{\"contactLists\":[{\"id\":\"3\",\"contact\":\"68\",\"list\":\"2\",\"status\":1.0}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contactLists",
+          "query": {
+            "contact": [
+              "68"
+            ],
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "limit": 0,
+          "memberships": [],
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "contactId": "68",
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listContactListMemberships-fractional-status",
+      "operation": "listContactListMemberships"
     }
   ],
   "schemaVersion": 1

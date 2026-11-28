@@ -14,6 +14,12 @@ import {
   GetListInputSchema,
   ListDealNotesInputSchema,
   GetDealNoteInputSchema,
+  ListAccountContactsInputSchema,
+  GetAccountContactInputSchema,
+  ListContactListMembershipsInputSchema,
+  ListContactTagsInputSchema,
+  ListConnectionsInputSchema,
+  GetConnectionInputSchema,
   GetContactInputSchema,
   ListContactsInputSchema,
 } from '../src/generated/models.js';
@@ -39,6 +45,12 @@ const scenarios = loadScenarios(
     'getList',
     'listDealNotes',
     'getDealNote',
+    'listAccountContacts',
+    'getAccountContact',
+    'listContactListMemberships',
+    'listContactTags',
+    'listConnections',
+    'getConnection',
   ].includes(scenario.operation),
 );
 const connection = { provider: 'activecampaign', name: 'activecampaign' };
@@ -88,5 +100,19 @@ async function invokeActiveCampaign(scenario: Scenario, recorder: ExchangeRecord
     return client.listDealNotes().invoke(call, ListDealNotesInputSchema.parse(scenario.input));
   if (scenario.operation === 'getDealNote')
     return client.getDealNote().invoke(call, GetDealNoteInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listAccountContacts')
+    return client.listAccountContacts().invoke(call, ListAccountContactsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getAccountContact')
+    return client.getAccountContact().invoke(call, GetAccountContactInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listContactListMemberships')
+    return client
+      .listContactListMemberships()
+      .invoke(call, ListContactListMembershipsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listContactTags')
+    return client.listContactTags().invoke(call, ListContactTagsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listConnections')
+    return client.listConnections().invoke(call, ListConnectionsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getConnection')
+    return client.getConnection().invoke(call, GetConnectionInputSchema.parse(scenario.input));
   throw new Error(`unknown ActiveCampaign operation ${scenario.operation}`);
 }

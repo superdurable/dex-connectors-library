@@ -23,7 +23,18 @@ from dex_connectors.activecampaign import (
     new_connection,
 )
 
+from .account_contact_inspection import (
+    AccountContactInspection,
+    AccountContactInspectionFlow,
+    AccountContactPageSelection,
+)
 from .account_inspection import AccountInspection, AccountInspectionFlow, AccountPageSelection
+from .commerce_connection_inspection import (
+    CommerceConnectionInspection,
+    CommerceConnectionInspectionFlow,
+    CommerceConnectionPageSelection,
+)
+from .contact_audience import AudienceSelection, ContactAudience, ContactAudienceFlow
 from .deal_note_inspection import DealNoteInspection, DealNoteInspectionFlow, DealNotePageSelection
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 from .list_inspection import ListInspection, ListInspectionFlow, ListPageSelection
@@ -84,6 +95,24 @@ async def test_contact_inspection_retries_503(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("resource", "flow_type", "selection", "result_type"),
     [
+        (
+            "ContactAudience",
+            ContactAudienceFlow,
+            AudienceSelection(contact_id="68", offset=2, limit=3),
+            ContactAudience,
+        ),
+        (
+            "AccountContact",
+            AccountContactInspectionFlow,
+            AccountContactPageSelection(account_id="2", contact_id="3", limit=3, offset=2),
+            AccountContactInspection,
+        ),
+        (
+            "Connection",
+            CommerceConnectionInspectionFlow,
+            CommerceConnectionPageSelection(service="fooCommerce", external_id="store-1"),
+            CommerceConnectionInspection,
+        ),
         ("Account", AccountInspectionFlow, AccountPageSelection(offset=2, limit=3), AccountInspection),
         ("Tag", TagInspectionFlow, TagPageSelection(offset=2, limit=3), TagInspection),
         ("List", ListInspectionFlow, ListPageSelection(offset=2, limit=3), ListInspection),
@@ -104,8 +133,12 @@ async def test_page_and_detail_through_dex(tmp_path, resource, flow_type, select
         )
     )
     recordings = {s["name"]: s for s in json.loads(fixture.read_text())["scenarios"]}
-    page = recordings[f"list{resource}s-success"]["exchanges"][0]
-    detail = recordings[f"get{resource}-success"]
+    is_audience = resource == "ContactAudience"
+    page_scenario = recordings[
+        "listContactListMemberships-success" if is_audience else f"list{resource}s-success"
+    ]
+    page = page_scenario["exchanges"][0]
+    detail = recordings["listContactTags-success" if is_audience else f"get{resource}-success"]
     calls = []
     empty_page = False
 
@@ -144,19 +177,21 @@ async def test_page_and_detail_through_dex(tmp_path, resource, flow_type, select
                     await client.start_flow(flow, flow_id, selection)
                     outcome = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 35)
                     assert outcome.status == dex.FlowStatus.COMPLETED, outcome.error_message
-                    record = outcome.single_output(result_type).record
-                    if empty_page:
-                        assert record is None
-                        assert calls == ["/api/3" + page["path"]]
+                    result = outcome.single_output(result_type)
+                    if is_audience:
+                        memberships = dict(page_scenario["expected"]["output"])
+                        if empty_page:
+                            memberships["memberships"] = []
+                        expected = {"memberships": memberships, "tags": detail["expected"]["output"]}
                     else:
-                        assert (
-                            json.loads(dex.CodecRegistry().resolve(type(record)).encode(record).data)
-                            == detail["expected"]["output"]
-                        )
-                        assert (
-                            calls
-                            == ["/api/3" + page["path"]] + ["/api/3" + detail["exchanges"][0]["path"]] * 2
-                        )
+                        expected = {"record": None if empty_page else detail["expected"]["output"]}
+                    assert (
+                        json.loads(dex.CodecRegistry().resolve(result_type).encode(result).data) == expected
+                    )
+                    expected_calls = ["/api/3" + page["path"]]
+                    if is_audience or not empty_page:
+                        expected_calls.extend(["/api/3" + detail["exchanges"][0]["path"]] * 2)
+                    assert calls == expected_calls
         finally:
             await worker.stop()
             await worker_task

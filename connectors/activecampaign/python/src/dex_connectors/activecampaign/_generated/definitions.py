@@ -26,6 +26,12 @@ LIST_LISTS_OPERATION_ID = "listLists"
 GET_LIST_OPERATION_ID = "getList"
 LIST_DEAL_NOTES_OPERATION_ID = "listDealNotes"
 GET_DEAL_NOTE_OPERATION_ID = "getDealNote"
+LIST_ACCOUNT_CONTACTS_OPERATION_ID = "listAccountContacts"
+GET_ACCOUNT_CONTACT_OPERATION_ID = "getAccountContact"
+LIST_CONTACT_LIST_MEMBERSHIPS_OPERATION_ID = "listContactListMemberships"
+LIST_CONTACT_TAGS_OPERATION_ID = "listContactTags"
+LIST_CONNECTIONS_OPERATION_ID = "listConnections"
+GET_CONNECTION_OPERATION_ID = "getConnection"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
@@ -177,6 +183,99 @@ GET_DEAL_NOTE_DEFINITION = QueryDefinition(
     (
         BranchDefinition(FOUND, "ActiveCampaign completed the note operation.", False),
         BranchDefinition(NOT_FOUND, "The deal or note does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_ACCOUNT_CONTACTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_ACCOUNT_CONTACTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the contact-account link operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_ACCOUNT_CONTACT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_ACCOUNT_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign completed the contact-account link operation.", False),
+        BranchDefinition(NOT_FOUND, "No link exists at the selected ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CONTACT_LIST_MEMBERSHIPS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the list-membership operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CONTACT_TAGS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CONTACT_TAGS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the contact-tag operation.", False),
+        BranchDefinition(NOT_FOUND, "The contact does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CONNECTIONS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CONNECTIONS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the ecommerce connection operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_CONNECTION_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_CONNECTION_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign completed the ecommerce connection operation.", False),
+        BranchDefinition(NOT_FOUND, "No connection exists at the selected ID.", True),
         BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
