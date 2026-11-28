@@ -4,9 +4,50 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-clickhouse",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListDatabasesStep",
+      "kind": "query",
+      "operationId": "listDatabases",
+      "inputType": "ListDatabasesInput",
+      "description": "Return up to 100 sorted database names and indicate whether more exist.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDatabasesInput requests the first bounded metadata page.",
+        "properties": {},
+        "type": "object"
+      }
+    },
     {
       "name": "newListTablesStep",
       "kind": "query",
@@ -52,6 +93,60 @@
         },
         "required": [
           "database"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListColumnsStep",
+      "kind": "query",
+      "operationId": "listColumns",
+      "inputType": "ListColumnsInput",
+      "description": "Return up to 100 ordered column names and types for one table.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListColumnsInput identifies one ClickHouse table without exposing SQL.",
+        "properties": {
+          "database": {
+            "description": "Database is the exact database name shown by SHOW DATABASES.",
+            "type": "string"
+          },
+          "table": {
+            "description": "Table is the exact table name shown by SHOW TABLES.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "database",
+          "table"
         ],
         "type": "object"
       }

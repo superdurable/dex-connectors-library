@@ -15,18 +15,26 @@ from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProv
 
 from dex_connectors.clickhouse import (
     Client,
+    Column,
+    ColumnsPage,
     Config,
     Credentials,
+    DatabasesPage,
+    ListColumnsInput,
+    ListDatabasesInput,
     ListTablesInput,
     TablesPage,
     new_connection,
 )
 
+from .column_inspection import ColumnInspectionFlow
+from .database_directory import DatabaseDirectoryFlow
 from .flow import CONNECTION_NAME, TableInspectionFlow
 
 
 @pytest.mark.asyncio
-async def test_table_inspection_retries_503(tmp_path: Path) -> None:
+@pytest.mark.parametrize("operation", ["listDatabases", "listTables", "listColumns"])
+async def test_metadata_flow_retries_503(tmp_path: Path, operation: str) -> None:
     """Run the checked-in Flow across real Dex retry and persistence boundaries."""
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     requests: list[httpx.Request] = []
@@ -36,17 +44,22 @@ async def test_table_inspection_retries_503(tmp_path: Path) -> None:
         assert request.url.path == "/"
         assert request.headers["X-ClickHouse-User"] == "reader"
         assert request.headers["X-ClickHouse-Key"] == "sample-clickhouse-password"
-        assert request.url.params["param_database"] == "analytics"
-        assert "system.tables" in request.url.params["query"]
+        if operation != "listDatabases":
+            assert request.url.params["param_database"] == "analytics"
+        if operation == "listColumns":
+            assert request.url.params["param_table"] == "events"
+        catalog = {"listDatabases": "databases", "listColumns": "columns", "listTables": "tables"}[operation]
+        assert f"system.{catalog}" in request.url.params["query"]
         if len(requests) == 1:
             return httpx.Response(503)
-        return httpx.Response(
-            200,
-            json={
-                "data": [{"name": "events"}, {"name": "users"}],
-                "rows": 2,
-            },
+        data = (
+            [{"name": "analytics"}]
+            if operation == "listDatabases"
+            else [{"name": "id", "type": "UInt64"}]
+            if operation == "listColumns"
+            else [{"name": "events"}, {"name": "users"}]
         )
+        return httpx.Response(200, json={"data": data, "rows": len(data)})
 
     reference = ConnectionRef("clickhouse", CONNECTION_NAME)
     credentials = Credentials("reader", SecretString("sample-clickhouse-password"))
@@ -57,7 +70,24 @@ async def test_table_inspection_retries_503(tmp_path: Path) -> None:
             http_client,
         )
         connection = new_connection(provider, reference)
-        flow = TableInspectionFlow(connection)
+        if operation == "listDatabases":
+            flow, request, expected = (
+                DatabaseDirectoryFlow(connection),
+                ListDatabasesInput(),
+                DatabasesPage(("analytics",), False),
+            )
+        elif operation == "listColumns":
+            flow, request, expected = (
+                ColumnInspectionFlow(connection),
+                ListColumnsInput("analytics", "events"),
+                ColumnsPage("analytics", "events", (Column("id", "UInt64"),), False),
+            )
+        else:
+            flow, request, expected = (
+                TableInspectionFlow(connection),
+                ListTablesInput("analytics"),
+                TablesPage("analytics", ("events", "users"), False),
+            )
         registry = dex.Registry([flow], allow_async_handlers=True)
         cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
         worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
@@ -66,11 +96,10 @@ async def test_table_inspection_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"clickhouse-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, ListTablesInput(database="analytics"))
+                await client.start_flow(flow, flow_id, request)
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
-                assert result.single_output(TablesPage).database == "analytics"
-                assert result.single_output(TablesPage).names == ("events", "users")
+                assert result.single_output(type(expected)) == expected
                 assert len(requests) == 2
         finally:
             await worker.stop()

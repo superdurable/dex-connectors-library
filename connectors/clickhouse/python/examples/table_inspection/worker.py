@@ -12,6 +12,8 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.clickhouse import new_project_connection
 
+from .column_inspection import ColumnInspectionFlow
+from .database_directory import DatabaseDirectoryFlow
 from .flow import CONNECTION_NAME, TableInspectionFlow
 
 
@@ -22,7 +24,14 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TableInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TableInspectionFlow(connection),
+                DatabaseDirectoryFlow(connection),
+                ColumnInspectionFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-clickhouse-worker-inspection-blobs"),

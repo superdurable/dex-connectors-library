@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: clickhouse
   languages:
+    java: {version: v0.1.0, operations: [listDatabases, listTables, listColumns], triggers: []}
+    rust: {version: v0.1.0, operations: [listDatabases, listTables, listColumns], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-clickhouse
-      operations: [listTables]
+      operations: [listDatabases, listTables, listColumns]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-clickhouse"
-      operations: [listTables]
+      operations: [listDatabases, listTables, listColumns]
       triggers: []
   codegen:
     go:
