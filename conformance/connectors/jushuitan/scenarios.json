@@ -714,6 +714,1803 @@
       },
       "name": "listShops-unauthorized",
       "operation": "listShops"
+    },
+    {
+      "callId": "b9593f6b-cfd1-532c-8fb0-d0b4849f349c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-http-400",
+      "operation": "listShops"
+    },
+    {
+      "callId": "2c638d88-ffa4-575a-94ba-7265d2eb97f4",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-http-401",
+      "operation": "listShops"
+    },
+    {
+      "callId": "0a093f0f-8f84-5afa-8642-a9119cfe829d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-http-403",
+      "operation": "listShops"
+    },
+    {
+      "callId": "21483481-a8eb-5c40-970e-d5fd759c8ddb",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-http-408",
+      "operation": "listShops"
+    },
+    {
+      "callId": "bab1e8d9-1081-5c90-a628-7e292ec26da7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-http-502",
+      "operation": "listShops"
+    },
+    {
+      "callId": "ee02b140-cf41-546d-9304-c67350a99243",
+      "exchanges": [
+        {
+          "body": "{\"code\":100}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-code-100",
+      "operation": "listShops"
+    },
+    {
+      "callId": "2267abe4-42d9-5f6c-b909-dd0bbde88f12",
+      "exchanges": [
+        {
+          "body": "{\"code\":110}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-code-110",
+      "operation": "listShops"
+    },
+    {
+      "callId": "bb6254c8-ad1c-5263-a4df-c115b7299ba7",
+      "exchanges": [
+        {
+          "body": "{\"code\":190}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-code-190",
+      "operation": "listShops"
+    },
+    {
+      "callId": "68743f55-f797-581c-b9c7-3092d3824691",
+      "exchanges": [
+        {
+          "body": "{\"code\":199}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-code-199",
+      "operation": "listShops"
+    },
+    {
+      "callId": "18f987f2-ecc5-5635-a4ab-677aaf540e11",
+      "exchanges": [
+        {
+          "body": "{\"code\":200}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-code-200",
+      "operation": "listShops"
+    },
+    {
+      "callId": "15a5169f-3f38-56a5-b3b7-6041d7759e31",
+      "exchanges": [
+        {
+          "body": "{\"code\":150}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-code-150",
+      "operation": "listShops"
+    },
+    {
+      "callId": "395d5b0c-7dfb-5ab2-81b0-1f07b7acb288",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":0,\"DATA\":{\"PAGE_INDEX\":1,\"PAGE_SIZE\":10,\"HAS_NEXT\":true,\"DATAS\":[{\"SHOP_ID\":10178845,\"SHOP_NAME\":\"Example Shop\",\"SHOP_SITE\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "hasNext": true,
+          "pageIndex": 1,
+          "pageSize": 10,
+          "shops": [
+            {
+              "name": "Example Shop",
+              "shopId": 10178845,
+              "site": "Own store"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-mixed-case",
+      "operation": "listShops"
+    },
+    {
+      "callId": "f5924c01-0450-5035-8b67-f0b5d23257a6",
+      "exchanges": [
+        {
+          "body": "{}{}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-trailing-json",
+      "operation": "listShops"
+    },
+    {
+      "callId": "2a2097bc-1e95-55fc-a838-6e7dce921655",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 101
+      },
+      "name": "listShops-oversize-page",
+      "operation": "listShops"
+    },
+    {
+      "callId": "15b795b7-7915-57ac-905d-15a6ced6f45b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": -1,
+        "pageSize": 10
+      },
+      "name": "listShops-negative-page",
+      "operation": "listShops"
+    },
+    {
+      "callId": "7673ceaf-49de-5a4b-b9c6-93f983eab0d6",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":1,\"page_size\":10,\"has_next\":true,\"datas\":[{\"shop_id\":10178845,\"shop_name\":\"Example Shop\",\"shop_site\":null}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "hasNext": true,
+          "pageIndex": 1,
+          "pageSize": 10,
+          "shops": [
+            {
+              "name": "Example Shop",
+              "shopId": 10178845,
+              "site": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-null-site",
+      "operation": "listShops"
+    },
+    {
+      "callId": "76bb391b-3824-51af-adc5-3ea399e70f38",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":1,\"page_size\":10,\"has_next\":true,\"datas\":[{\"shop_id\":10178845,\"shop_name\":\"\",\"shop_site\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-empty-name",
+      "operation": "listShops"
+    },
+    {
+      "callId": "4940ac86-74ef-577f-961c-20f26ab504bb",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":1,\"page_size\":10,\"has_next\":true,\"datas\":[{\"shop_id\":0,\"shop_name\":\"Example Shop\",\"shop_site\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-zero-id",
+      "operation": "listShops"
+    },
+    {
+      "callId": "a316d859-0182-5610-8bc1-4d7540ca499c",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":1,\"page_size\":10,\"has_next\":true,\"datas\":[{\"shop_id\":10178845,\"shop_name\":12,\"shop_site\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-typed-name",
+      "operation": "listShops"
+    },
+    {
+      "callId": "43ecfb79-c1f8-5bb7-97c1-f1a8eb13d23a",
+      "exchanges": [
+        {
+          "body": "{\"code\":199,\"data\":null}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-null-page",
+      "operation": "listShops"
+    },
+    {
+      "callId": "936a61f8-7dc1-57ed-b4e0-c1e59d368257",
+      "exchanges": [
+        {
+          "body": "{\"code\":199,\"data\":{\"datas\":[{\"shop_id\":\"12\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-malformed-items",
+      "operation": "listShops"
+    },
+    {
+      "callId": "ae21cac7-3345-575d-951b-570d817aa855",
+      "exchanges": [
+        {
+          "body": "{\"code\":199,\"data\":{\"page_size\":\"1\"}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-malformed-size",
+      "operation": "listShops"
+    },
+    {
+      "callId": "f12ca512-868f-52ed-b3c6-dbdd7ce8e281",
+      "exchanges": [
+        {
+          "body": "{\"code\":199,\"data\":{\"has_next\":1}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-malformed-next",
+      "operation": "listShops"
+    },
+    {
+      "callId": "2ff5ccaf-fe84-5ac1-bc50-4b39f298ab43",
+      "exchanges": [
+        {
+          "body": "{\"code\":199,\"data\":{\"datas\":[null]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-null-item",
+      "operation": "listShops"
+    },
+    {
+      "callId": "b9b1b43f-52ff-51df-8faa-5b650b0e7c3e",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":2,\"page_size\":10,\"has_next\":true,\"datas\":[{\"shop_id\":10178845,\"shop_name\":\"Example Shop\",\"shop_site\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-different-page",
+      "operation": "listShops"
+    },
+    {
+      "callId": "57b6d584-3d5c-5a58-964c-6e6cdf2a85ea",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":1,\"page_size\":1,\"has_next\":true,\"datas\":[{\"shop_id\":10178845,\"shop_name\":\"Example Shop\",\"shop_site\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "hasNext": true,
+          "pageIndex": 1,
+          "pageSize": 1,
+          "shops": [
+            {
+              "name": "Example Shop",
+              "shopId": 10178845,
+              "site": "Own store"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-adjusted-page-size",
+      "operation": "listShops"
+    },
+    {
+      "callId": "462e271b-978c-57ca-a75e-341fe17221b9",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":1,\"page_size\":10,\"has_next\":true,\"datas\":[{\"shop_id\":10178845,\"shop_name\":\"Example Shop\",\"shop_site\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "hasNext": false,
+          "pageIndex": 0,
+          "pageSize": 0,
+          "shops": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-403-oversized",
+      "operation": "listShops"
+    },
+    {
+      "callId": "507ddae7-09d4-5694-acf9-68d972e63ca5",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":1,\"page_size\":10,\"has_next\":true,\"datas\":[{\"shop_id\":10178845,\"shop_name\":\"Example Shop\",\"shop_site\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-429-oversized",
+      "operation": "listShops"
+    },
+    {
+      "callId": "a3918b1e-9fd6-5ab2-aca4-6bb7ce3837ac",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"page_index\":1,\"page_size\":10,\"has_next\":true,\"datas\":[{\"shop_id\":10178845,\"shop_name\":\"Example Shop\",\"shop_site\":\"Own store\"}]}}",
+          "form": {
+            "access_token": [
+              "token-123"
+            ],
+            "app_key": [
+              "key-123"
+            ],
+            "biz": [
+              "{\"page_index\":1,\"page_size\":10}"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "sign": [
+              "4f9908a88fd5be8c27dc5a1f78cd3f92"
+            ],
+            "timestamp": [
+              "1767225600"
+            ],
+            "version": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/open/shops/query",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded;charset=UTF-8"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
+      "name": "listShops-503-oversized",
+      "operation": "listShops"
     }
   ],
   "schemaVersion": 1

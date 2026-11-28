@@ -13,3 +13,7 @@ Run the [shop directory example](go/examples/shop-directory/README.md). Its synt
 The [Python shop-directory Flow](python/examples/list_shops/) also runs against a real Dex Worker and Client with a synthetic provider page.
 
 The [TypeScript package](typescript/) implements signed `listShops` and replays Go provider scenarios. Its [runnable Dex Flow](typescript/examples/basic/) persists a bounded shop page through a Worker and Client. Live Wangdian authorization remains unverified.
+
+## Java and Rust
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement `listShops`. Both include a runnable Dex Worker that lists a page from the named `wangdian` connection. Their tests replay signed Go requests and run the retry path against a local provider fixture.

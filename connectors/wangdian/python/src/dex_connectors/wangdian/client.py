@@ -45,8 +45,41 @@ def _credential(value: str) -> bool:
 def _integer_text(value: object) -> str | None:
     if isinstance(value, bool):
         return None
-    text = str(value) if isinstance(value, (int, str)) else ""
+    text = (
+        value.source
+        if isinstance(value, _WireInteger)
+        else str(value)
+        if isinstance(value, (int, str))
+        else ""
+    )
     return text if 0 < len(text) <= 30 and text.isascii() and text.isdecimal() else None
+
+
+def _provider_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {key.lower(): value for key, value in pairs}
+
+
+def _is_int64(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and -(2**63) <= value < 2**63
+
+
+class _WireInteger(int):
+    source: str
+
+    def __new__(cls, source: str) -> "_WireInteger":
+        value = super().__new__(cls, source)
+        value.source = source
+        return value
+
+
+def _valid_shop_fields(item: object) -> bool:
+    if item is None:
+        return True
+    return (
+        isinstance(item, dict)
+        and (item.get("platform_id") is None or _is_int64(item["platform_id"]))
+        and all(item.get(k) is None or isinstance(item[k], str) for k in ("shop_no", "shop_name"))
+    )
 
 
 class Client:
@@ -179,8 +212,12 @@ class ListShopsOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body)
-        except (UnicodeDecodeError, ValueError):
+            wire = json.loads(
+                body.decode("utf-8", errors="replace"),
+                object_pairs_hook=_provider_fields,
+                parse_int=_WireInteger,
+            )
+        except (ValueError, RecursionError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         if (
             not isinstance(wire, dict)
@@ -188,9 +225,17 @@ class ListShopsOperation:
             or isinstance(wire["code"], bool)
         ):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        if not _is_int64(wire["code"]):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        shops_wire, total = wire.get("shoplist"), wire.get("total_count")
+        if total is not None and not _is_int64(total):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        if shops_wire is not None and (
+            not isinstance(shops_wire, list) or any(not _valid_shop_fields(item) for item in shops_wire)
+        ):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
         if wire["code"] != 0:
             return self._provider_code(wire["code"])
-        shops_wire, total = wire.get("shoplist"), wire.get("total_count")
         if (
             not isinstance(shops_wire, list)
             or len(shops_wire) > page_size
@@ -205,15 +250,15 @@ class ListShopsOperation:
                 return self._branch("invalidResponse", FailureKind.PROTOCOL)
             shop_id = _integer_text(item.get("shop_id"))
             state_text = _integer_text(item.get("auth_state"))
-            number, name, platform = item.get("shop_no"), item.get("shop_name"), item.get("platform_id")
+            number, name, platform = item.get("shop_no"), item.get("shop_name"), item.get("platform_id") or 0
             if (
                 shop_id is None
                 or state_text is None
                 or not 0 <= int(state_text) <= 3
                 or not isinstance(number, str)
-                or not 0 < len(number) <= 50
+                or not 0 < len(number.encode("utf-8")) <= 50
                 or not isinstance(name, str)
-                or not 0 < len(name) <= 128
+                or not 0 < len(name.encode("utf-8")) <= 128
                 or not isinstance(platform, int)
                 or isinstance(platform, bool)
                 or platform < 0

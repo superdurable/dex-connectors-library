@@ -1,0 +1,42 @@
+{
+  "listShops": {
+    "branches": [
+      {
+        "description": "Jushuitan returned one page of enabled shops.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Jushuitan rejected the shop-list request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Jushuitan returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local connection credentials or settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "jushuitan",
+      "operationId": "listShops"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

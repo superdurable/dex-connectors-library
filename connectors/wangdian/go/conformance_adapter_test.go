@@ -5,6 +5,7 @@ package wangdian
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -22,7 +23,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		credentials = Credentials{}
 	}
 	configuration := Config{BaseURL: "https://openapi.huice.com"}
-	if scenario.Name == "listShops-oversized" {
+	if strings.HasSuffix(scenario.Name, "-oversized") {
 		configuration.MaxResponseBytes = 16
 	}
 	client, err := New(configuration, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))

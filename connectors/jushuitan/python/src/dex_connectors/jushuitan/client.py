@@ -57,6 +57,24 @@ def _valid_credential(value: str) -> bool:
     )
 
 
+def _provider_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {key.lower(): value for key, value in pairs}
+
+
+def _is_int64(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and -(2**63) <= value < 2**63
+
+
+def _valid_shop_fields(item: object) -> bool:
+    if item is None:
+        return True
+    return (
+        isinstance(item, dict)
+        and (item.get("shop_id") is None or _is_int64(item["shop_id"]))
+        and all(item.get(k) is None or isinstance(item[k], str) for k in ("shop_name", "shop_site"))
+    )
+
+
 class Client:
     """Own Jushuitan settings and resolve credentials for each shop page."""
 
@@ -184,12 +202,31 @@ class ListShopsOperation:
         finally:
             await response.aclose()
         try:
-            wire: Any = json.loads(body)
-        except (ValueError, UnicodeDecodeError):
+            wire: Any = json.loads(body.decode("utf-8", errors="replace"), object_pairs_hook=_provider_fields)
+        except (ValueError, RecursionError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Jushuitan returned invalid shop data")
-        if not isinstance(wire, dict) or type(wire.get("code")) is not int:
+        if not isinstance(wire, dict) or not _is_int64(wire.get("code")):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Jushuitan returned invalid shop data")
         code = wire["code"]
+        data = wire.get("data")
+        if data is not None:
+            if (
+                not isinstance(data, dict)
+                or any(
+                    data.get(k) is not None and not _is_int64(data[k]) for k in ("page_index", "page_size")
+                )
+                or (data.get("has_next") is not None and type(data["has_next"]) is not bool)
+            ):
+                return _branch(
+                    "invalidResponse", FailureKind.PROTOCOL, "Jushuitan returned invalid shop data"
+                )
+            items = data.get("datas")
+            if items is not None and (
+                not isinstance(items, list) or any(not _valid_shop_fields(item) for item in items)
+            ):
+                return _branch(
+                    "invalidResponse", FailureKind.PROTOCOL, "Jushuitan returned invalid shop data"
+                )
         if code in (199, 200):
             return _retry(FailureKind.RATE_LIMIT, "Jushuitan shop listing reached its call limit")
         if code == 150:
@@ -201,7 +238,6 @@ class ListShopsOperation:
             elif code in (110, 190):
                 kind = FailureKind.AUTHORIZATION
             return _branch("providerRejected", kind, f"Jushuitan rejected shop listing with code {code}")
-        data = wire.get("data")
         if (
             not isinstance(data, dict)
             or type(data.get("page_index")) is not int
@@ -222,13 +258,13 @@ class ListShopsOperation:
                 or item["shop_id"] <= 0
                 or not isinstance(item.get("shop_name"), str)
                 or not item["shop_name"]
-                or not isinstance(item.get("shop_site", ""), str)
+                or (item.get("shop_site") is not None and not isinstance(item["shop_site"], str))
             ):
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "Jushuitan returned invalid shop metadata"
                 )
             shops.append(
-                Shop(shop_id=item["shop_id"], name=item["shop_name"], site=item.get("shop_site", ""))
+                Shop(shop_id=item["shop_id"], name=item["shop_name"], site=item.get("shop_site") or "")
             )
         return QueryAttempt.branch_result(
             "found",
