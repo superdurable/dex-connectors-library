@@ -17,12 +17,11 @@ from dex_connectors.qince import (
     Client,
     Config,
     Credentials,
-    ListDepartmentsInput,
     ListDepartmentsOutput,
     new_connection,
 )
 
-from .flow import CONNECTION_NAME, ListDepartmentsFlow
+from .flow import CONNECTION_NAME, DepartmentDirectoryRequest, ListDepartmentsFlow
 
 
 @pytest.mark.asyncio
@@ -37,6 +36,8 @@ async def test_list_departments_retries_503(tmp_path: Path) -> None:
 
     def answer(request: httpx.Request) -> httpx.Response:
         requests.append(request)
+        if len(requests) == 3:
+            return httpx.Response(200, text=response_body.replace("Market", credentials.app_key.reveal()))
         return httpx.Response(503) if len(requests) == 1 else httpx.Response(200, text=response_body)
 
     reference = ConnectionRef("qince", CONNECTION_NAME)
@@ -58,12 +59,20 @@ async def test_list_departments_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"qince-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, ListDepartmentsInput())
+                await client.start_flow(flow, flow_id, DepartmentDirectoryRequest())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ListDepartmentsOutput)
                 assert output != ListDepartmentsOutput()
                 assert len(requests) == 2
+                echoed_key_flow_id = f"qince-private-metadata-{uuid4().hex}"
+                await client.start_flow(flow, echoed_key_flow_id, DepartmentDirectoryRequest())
+                rejected = await asyncio.wait_for(
+                    client.wait_for_flow(echoed_key_flow_id, timedelta(seconds=40)), 45
+                )
+                assert rejected.status == dex.FlowStatus.FAILED
+                assert credentials.app_key.reveal() not in (rejected.error_message or "")
+                assert len(requests) == 3
         finally:
             await worker.stop()
             await worker_task

@@ -135,6 +135,9 @@ func (operation ListDepartmentsOperation) Invoke(call sdkgo.Call, _ ListDepartme
 	}
 	departments := make([]Department, 0, len(records))
 	for _, record := range records {
+		if strings.Contains(record.ID, credentials.AppKey.Reveal()) || strings.Contains(record.Code, credentials.AppKey.Reveal()) || strings.Contains(record.Name, credentials.AppKey.Reveal()) {
+			return departmentCatalogBranch(ListDepartmentsBranchInvalidResponse, sdkgo.FailureProtocol, "Qince returned a credential in department metadata")
+		}
 		if !isSafeMetadata(record.ID, 32) || !isSafeMetadata(record.Code, 100) || !isSafeMetadata(record.Name, 100) || (record.Status != "0" && record.Status != "1") {
 			return departmentCatalogBranch(ListDepartmentsBranchInvalidResponse, sdkgo.FailureProtocol, "Qince returned an invalid department")
 		}

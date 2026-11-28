@@ -8,7 +8,7 @@ import secrets
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import cast
+from typing import Any, cast
 from urllib.parse import urlsplit
 
 import httpx
@@ -184,20 +184,18 @@ class ListDepartmentsOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body)
+            wire = _decode_provider_json(body)
         except (UnicodeDecodeError, ValueError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         if not isinstance(wire, dict) or wire.get("msg_id") != message_id or "return_code" not in wire:
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         code = wire["return_code"]
-        if not isinstance(code, (str, int)) or isinstance(code, bool):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        if str(code) != "0":
+        if code != "0" and code != ("0",):
             return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
         records = wire.get("response_data")
         if isinstance(records, str):
             try:
-                records = json.loads(records)
+                records = _decode_provider_json(records)
             except ValueError:
                 return self._branch("invalidResponse", FailureKind.PROTOCOL)
         if not isinstance(records, list) or len(records) > 10000:
@@ -216,6 +214,8 @@ class ListDepartmentsOperation:
                 (_safe_metadata(department_id, 32), _safe_metadata(code, 100), _safe_metadata(name, 100))
             ) or active not in ("0", "1"):
                 return self._branch("invalidResponse", FailureKind.PROTOCOL)
+            if any(isinstance(value, str) and secret in value for value in (department_id, code, name)):
+                return self._branch("invalidResponse", FailureKind.PROTOCOL)
             departments.append(
                 Department(
                     id=cast(str, department_id),
@@ -225,3 +225,13 @@ class ListDepartmentsOperation:
                 )
             )
         return QueryAttempt.branch_result("listed", ListDepartmentsOutput(tuple(departments)), Receipt())
+
+
+def _decode_provider_json(body: bytes | str) -> Any:
+    # The provider distinguishes the numeric token 0 from 0.0 and quoted department fields.
+    return json.loads(
+        body,
+        parse_int=lambda token: (token,),
+        parse_float=lambda token: (token,),
+        object_pairs_hook=lambda pairs: {name.lower(): value for name, value in pairs},
+    )

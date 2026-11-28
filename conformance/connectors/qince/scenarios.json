@@ -270,6 +270,416 @@
       "input": {},
       "name": "listDepartments-oversized",
       "operation": "listDepartments"
+    },
+    {
+      "callId": "44c26e69-b4d8-5420-9048-afc9278e7156",
+      "exchanges": [
+        {
+          "body": "{\"return_code\":\"0\",\"msg_id\":\"11111111111111111111111111111111\",\"response_data\":\"[{\\\"id\\\": \\\"10\\\", \\\"org_code\\\": \\\"DD001\\\", \\\"org_name\\\": \\\"\\u5e02\\u573a\\u90e8\\\", \\\"org_status\\\": \\\"0\\\"}]\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "departments": [
+            {
+              "active": false,
+              "code": "DD001",
+              "id": "10",
+              "name": "市场部"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-encodedDirectory",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "6a7499d1-cfec-5306-a299-4774eb5550cd",
+      "exchanges": [
+        {
+          "body": "{\"RETURN_CODE\":0,\"MSG_ID\":\"11111111111111111111111111111111\",\"RESPONSE_DATA\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-empty",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "125900bc-63dc-5898-8ac1-e9963c761059",
+      "exchanges": [
+        {
+          "body": "{\"return_code\":\"0\",\"msg_id\":\"22222222222222222222222222222222\",\"response_data\":[{\"id\":\"10\",\"org_code\":\"DD001\",\"org_name\":\"\\u5e02\\u573a\\u90e8\",\"org_status\":\"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-messageMismatch",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "055da01d-c0d3-597f-9e97-55afe69e55b4",
+      "exchanges": [
+        {
+          "body": "{\"return_code\": 0.0, \"msg_id\": \"11111111111111111111111111111111\", \"response_data\": [{\"id\": \"10\", \"org_code\": \"DD001\", \"org_name\": \"\\u5e02\\u573a\\u90e8\", \"org_status\": \"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-decimalCode",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "b3882d0d-ca07-59b3-abb4-6743a56997a3",
+      "exchanges": [
+        {
+          "body": "{\"return_code\": -0, \"msg_id\": \"11111111111111111111111111111111\", \"response_data\": [{\"id\": \"10\", \"org_code\": \"DD001\", \"org_name\": \"\\u5e02\\u573a\\u90e8\", \"org_status\": \"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-negativeZeroCode",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "efd655df-d19a-57df-b6b0-fa17e124f604",
+      "exchanges": [
+        {
+          "body": "{\"return_code\": null, \"msg_id\": \"11111111111111111111111111111111\", \"response_data\": [{\"id\": \"10\", \"org_code\": \"DD001\", \"org_name\": \"\\u5e02\\u573a\\u90e8\", \"org_status\": \"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-nullCode",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "eafb294b-7794-5116-a055-5791527580d4",
+      "exchanges": [
+        {
+          "body": "{\"return_code\":\"0\",\"msg_id\":\"11111111111111111111111111111111\",\"response_data\":[{\"id\":\"10\",\"org_code\":\"DD001\",\"org_name\":\" padded\",\"org_status\":\"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-invalidRecord",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "1cf9bde8-5c3e-5719-9f09-3191997641d5",
+      "exchanges": [
+        {
+          "body": "{\"return_code\":\"0\",\"msg_id\":\"11111111111111111111111111111111\",\"response_data\":[{\"id\":\"10\",\"org_code\":\"DD001\",\"org_name\":\"\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\\u56e2\",\"org_status\":\"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "departments": [
+            {
+              "active": true,
+              "code": "DD001",
+              "id": "10",
+              "name": "团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团团"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-codePointLimit",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "d674342e-cb40-5ad0-954f-5b4dea2883e7",
+      "exchanges": [
+        {
+          "body": "{\"return_code\":\"0\",\"msg_id\":\"11111111111111111111111111111111\",\"response_data\":\"[{\\\"id\\\": \\\"10\\\", \\\"org_code\\\": \\\"2EV5i30kYI6r7Hz81\\\\u0037\\\", \\\"org_name\\\": \\\"\\\\u5e02\\\\u573a\\\\u90e8\\\", \\\"org_status\\\": \\\"1\\\"}]\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-secretInNestedDirectory",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "dade11e4-0287-50c5-a5eb-b276c98d810d",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-denied",
+      "operation": "listDepartments"
+    },
+    {
+      "callId": "117d0c86-f0d8-5457-800b-422731194458",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/organization/v1/queryOrganization/8519670967275282420/1731510000000/44896c68ddd1258091774fb2aac5b701/11111111111111111111111111111111",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "departments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDepartments-unauthorized",
+      "operation": "listDepartments"
     }
   ],
   "schemaVersion": 1

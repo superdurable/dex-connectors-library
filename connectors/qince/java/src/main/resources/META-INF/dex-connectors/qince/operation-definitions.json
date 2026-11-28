@@ -1,0 +1,42 @@
+{
+  "listDepartments": {
+    "branches": [
+      {
+        "description": "Qince returned department metadata.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Qince rejected the signed query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Qince returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local OpenAPI settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "qince",
+      "operationId": "listDepartments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
