@@ -1,0 +1,124 @@
+{
+  "createEvent": {
+    "branches": [
+      {
+        "description": "Klaviyo accepted the deduplicated event for asynchronous processing.",
+        "id": "accepted",
+        "optional": false
+      },
+      {
+        "description": "Klaviyo rejected the event or key.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "klaviyo",
+      "operationId": "createEvent"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getProfile": {
+    "branches": [
+      {
+        "description": "Klaviyo returned the profile.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No profile has that ID.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Klaviyo rejected the request or key.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Klaviyo returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "klaviyo",
+      "operationId": "getProfile"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listProfiles": {
+    "branches": [
+      {
+        "description": "Klaviyo returned a profile page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Klaviyo conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Klaviyo returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "klaviyo",
+      "operationId": "listProfiles"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

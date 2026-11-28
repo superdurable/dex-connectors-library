@@ -23,6 +23,29 @@ The TypeScript package is [`@superdurable/connector-klaviyo`](typescript/README.
 
 The [Python directory Flow](python/examples/profile_directory/flow.py) and [TypeScript directory Flow](typescript/examples/profile-directory/flow.ts) expose `listProfiles` on the static `klaviyo` connection. Their integration tests fetch a second page with the cursor returned by the first.
 
+### Java and Rust
+
+Both packages implement `getProfile`, `listProfiles`, and `createEvent`. The examples use the static `klaviyo` connection. Each profile query requests one profile or page. Event submissions send a stable `unique_id` on every retry of the same Dex call.
+
+| Operation | Java Flow | Rust Worker |
+| --- | --- | --- |
+| `getProfile` | [GetProfileFlow](java/examples/io/superdurable/dexconnectors/klaviyo/GetProfileFlow.java) | [get_profile](rust/examples/get_profile.rs) |
+| `listProfiles` | [ListProfilesFlow](java/examples/io/superdurable/dexconnectors/klaviyo/ListProfilesFlow.java) | [list_profiles](rust/examples/list_profiles.rs) |
+| `createEvent` | [CreateEventFlow](java/examples/io/superdurable/dexconnectors/klaviyo/CreateEventFlow.java) | [create_event](rust/examples/create_event.rs) |
+
+Set `DEX_FLOW_SERVICE_ADDRESS` to the running Dex service. From `java/`, supply `KLAVIYO_PRIVATE_API_KEY` through the Worker environment and run `./gradlew klaviyoWorker` to register all three Flows. Java applications with a loaded Dex project can bind the configuration and call-time credential provider using `KlaviyoClient.fromProject(project, "klaviyo")`. From `rust/`, run `cargo run --example get_profile`, `cargo run --example list_profiles`, or `cargo run --example create_event` with the named Dex project connection configured.
+
+From their respective package directories, `./gradlew test dexDevTest` and `cargo test --locked --all-targets` replay the Go scenarios and run the three examples with a real Dex Worker and a local HTTP fixture. Generate the example FDG 2.0 graphs from this connector directory.
+
+```sh
+for flow in GetProfileFlow ListProfilesFlow CreateEventFlow; do
+  dexcli visualize "java/examples/io/superdurable/dexconnectors/klaviyo/$flow.java" --language java --schema-version 2.0 --lint app --open=false --json --out "/tmp/klaviyo-$flow"
+done
+for flow in get_profile list_profiles create_event; do
+  dexcli visualize "rust/examples/$flow.rs" --language rust --schema-version 2.0 --lint app --open=false --json --out "/tmp/klaviyo-$flow"
+done
+```
+
 ## Authorization
 
 Sign in at [Klaviyo API keys](https://www.klaviyo.com/settings/account/api-keys), open **Settings > API keys**, and select **Create Private API Key**. Name the key, grant `profiles:read` and `events:write`, create it, and copy the `pk_`-prefixed secret once. Paste it into Dex Web Connections' secret `private_api_key` field. Blank prevents requests. The secret travels only in `Authorization: Klaviyo-API-Key`. Leave `baseUrl`, `timeout`, and `maxResponseBytes` blank for their displayed defaults. Override for a compatible gateway, a slower network, or larger profile responses.

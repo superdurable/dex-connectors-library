@@ -207,7 +207,7 @@ export class CreateEventOperation implements Mutation<CreateEventInput, EventAcc
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         if (isRetryStatus(error.status)) return newMutationRetry(failure('createEvent', 'AVAILABILITY', 'Klaviyo event submission is temporarily unavailable'), parseRetryAfter(retryHeader(error.headers ?? {}), this.client.now()));
         if (error.status === 202) return newMutationBranch('accepted', { accepted: true });
-        // An oversized refusal body is not a readable refusal, and the unique_id makes a resend safe.
+        if (definiteRefusalStatuses.has(error.status)) return mutationFailure('providerRejected', rejectionKind(error.status), `Klaviyo rejected event submission with HTTP ${error.status}`);
         return unknownEventOutcome(error.status);
       }
       return newMutationRetry(failure('createEvent', 'TRANSPORT', 'Klaviyo event response is unavailable'));

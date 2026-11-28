@@ -1,0 +1,175 @@
+{
+  "connectorId": "klaviyo",
+  "releaseTag": "connectors/klaviyo/go/v0.3.0",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-klaviyo",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newGetProfileStep",
+      "kind": "query",
+      "operationId": "getProfile",
+      "inputType": "GetProfileInput",
+      "description": "Get one profile by Klaviyo ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProfileInput identifies a Klaviyo profile.",
+        "properties": {
+          "id": {
+            "description": "ID is Klaviyo's opaque profile ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateEventStep",
+      "kind": "mutation",
+      "operationId": "createEvent",
+      "inputType": "CreateEventInput",
+      "description": "Submit a profile event with a unique_id derived from Dex's stable call identity.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateEventInput associates one event with a profile email and metric.",
+        "properties": {
+          "email": {
+            "description": "Email identifies the profile. Klaviyo silently drops some test-domain events after accepting them.",
+            "type": "string"
+          },
+          "metricName": {
+            "description": "MetricName names the event metric.",
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Properties contains optional non-secret string event properties.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "email",
+          "metricName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProfilesStep",
+      "kind": "query",
+      "operationId": "listProfiles",
+      "inputType": "ListProfilesInput",
+      "description": "List one cursor page of profile IDs and email addresses, optionally filtered by exact email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProfilesInput selects one page and optionally an exact email address.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the opaque cursor from the prior page.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email filters by exact address; blank lists every visible profile.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1–100; zero uses 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

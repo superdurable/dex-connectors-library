@@ -74,7 +74,7 @@ it('retries an event answer that is neither acceptance nor a definite refusal', 
     expect(await client.createEvent().invoke(eventCall, { email: 'member@meridian.co', metricName: 'Signed Up' }), String(status)).toMatchObject({ kind: 'branch', branch: 'providerRejected' });
   }
   const oversized = new KlaviyoClient({}, credentialSource, { send: async () => { throw new BodyTooLargeError(400, {}); } });
-  expect(await oversized.createEvent().invoke(eventCall, { email: 'member@meridian.co', metricName: 'Signed Up' })).toMatchObject({ kind: 'retry' });
+  expect(await oversized.createEvent().invoke(eventCall, { email: 'member@meridian.co', metricName: 'Signed Up' })).toMatchObject({ branch: 'providerRejected', failure: { kind: 'PROVIDER_REJECTION' } });
 });
 
 it('retries a refused connection and an oversized 429 response', async () => {
