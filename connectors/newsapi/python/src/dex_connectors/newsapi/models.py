@@ -7,6 +7,10 @@ from dataclasses import dataclass, field
 from ._generated.models import Article as Article
 from ._generated.models import ArticlePage as ArticlePage
 from ._generated.models import ArticleSource as ArticleSource
+from ._generated.models import GetTopHeadlinesInput as GetTopHeadlinesInput
+from ._generated.models import ListSourcesInput as ListSourcesInput
+from ._generated.models import NewsSource as NewsSource
+from ._generated.models import SourcesPage as SourcesPage
 
 
 @dataclass(frozen=True, slots=True)

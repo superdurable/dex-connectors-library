@@ -10,8 +10,9 @@ export async function runCompanyNewsWorker(
   signal: AbortSignal,
   serverAddress: string,
   blobCacheDirectory: string,
+  additionalFlows: Registry["flows"] = [],
 ): Promise<void> {
-  const registry = new Registry([flow]);
+  const registry = new Registry([flow, ...additionalFlows]);
   const blobCache = openBlobCache({ directory: blobCacheDirectory, maxBytes: 1 << 30 });
   try {
     const worker = new Worker(registry, blobCache, { serverAddress });

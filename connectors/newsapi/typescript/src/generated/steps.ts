@@ -5,7 +5,7 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchArticlesInput, ArticlePage } from './models.js';
+import type { SearchArticlesInput, ArticlePage, GetTopHeadlinesInput, ListSourcesInput, SourcesPage } from './models.js';
 
 /** Configuration for the searchArticles connector Step. */
 export interface SearchArticlesStepConfig<StepInput, OperationInput = SearchArticlesInput, OperationOutput = ArticlePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -29,6 +29,62 @@ export function newSearchArticlesStep<StepInput, OperationInput = SearchArticles
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchArticles(), connection: connection.reference, branches: [
     goToBranch("searched", searched),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTopHeadlines connector Step. */
+export interface GetTopHeadlinesStepConfig<StepInput, OperationInput = GetTopHeadlinesInput, OperationOutput = ArticlePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTopHeadlines(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** NewsAPI returned a headline page. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** NewsAPI rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** NewsAPI returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTopHeadlines Step from a named connection. */
+export function newGetTopHeadlinesStep<StepInput, OperationInput = GetTopHeadlinesInput, OperationOutput = ArticlePage>(configuration: GetTopHeadlinesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTopHeadlines(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSources connector Step. */
+export interface ListSourcesStepConfig<StepInput, OperationInput = ListSourcesInput, OperationOutput = SourcesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSources(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** NewsAPI returned available publishers. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** NewsAPI rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** NewsAPI returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSources Step from a named connection. */
+export function newListSourcesStep<StepInput, OperationInput = ListSourcesInput, OperationOutput = SourcesPage>(configuration: ListSourcesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSources(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

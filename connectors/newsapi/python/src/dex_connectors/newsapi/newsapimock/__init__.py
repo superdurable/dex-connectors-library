@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Query
 
+from .._generated.definitions import FOUND, GET_TOP_HEADLINES_DEFINITION, LIST_SOURCES_DEFINITION, LISTED
 from ..client import (
     CONNECTOR_ID,
     DEFECT,
@@ -17,7 +18,16 @@ from ..client import (
     SEARCHED,
 )
 from ..connection import Connection, new_connection_with_operations
-from ..models import Article, ArticlePage, ArticleSource, SearchArticlesInput
+from ..models import (
+    Article,
+    ArticlePage,
+    ArticleSource,
+    GetTopHeadlinesInput,
+    ListSourcesInput,
+    NewsSource,
+    SearchArticlesInput,
+    SourcesPage,
+)
 
 
 def search_articles_searched(value: ArticlePage, failure: Failure | None = None) -> Case[ArticlePage]:
@@ -95,15 +105,38 @@ def search_articles_invalid_key() -> Case[ArticlePage]:
 
 
 class Mock:
-    """Script one NewsAPI Query, defaulting to its manifest answer."""
+    """Script NewsAPI Queries with their manifest defaults."""
 
     def __init__(self, connection_name: str = "newsapi") -> None:
         self.search_articles_script: Query[SearchArticlesInput, ArticlePage] = Query(
             SEARCH_ARTICLES_DEFINITION
         )
         self.search_articles_script.default(search_articles_searched_default_answer())
+        self._headlines: Query[GetTopHeadlinesInput, ArticlePage] = Query(GET_TOP_HEADLINES_DEFINITION)
+        self._headlines.default(Case.branch_result(FOUND, ArticlePage(page=1)))
+        self._sources: Query[ListSourcesInput, SourcesPage] = Query(LIST_SOURCES_DEFINITION)
+        self._sources.default(
+            Case.branch_result(
+                LISTED,
+                SourcesPage(
+                    (
+                        NewsSource(
+                            id="meridian-news",
+                            name="Meridian News",
+                            url="https://news.example.test",
+                            category="technology",
+                            language="en",
+                            country="us",
+                        ),
+                    )
+                ),
+            )
+        )
         self._connection = new_connection_with_operations(
-            self.search_articles_script, ConnectionRef(CONNECTOR_ID, connection_name)
+            self.search_articles_script,
+            ConnectionRef(CONNECTOR_ID, connection_name),
+            get_top_headlines=self._headlines,
+            list_sources=self._sources,
         )
 
     def connection(self) -> Connection:
@@ -113,6 +146,14 @@ class Mock:
     def search_articles(self) -> Query[SearchArticlesInput, ArticlePage]:
         """Return the SDK mock operation for Flow Step registration."""
         return self.search_articles_script
+
+    def get_top_headlines(self) -> Query[GetTopHeadlinesInput, ArticlePage]:
+        """Script headline pages and inspect requests from the consuming Flow."""
+        return self._headlines
+
+    def list_sources(self) -> Query[ListSourcesInput, SourcesPage]:
+        """Script the publisher directory and inspect its filters."""
+        return self._sources
 
 
 __all__ = [

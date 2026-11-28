@@ -9,13 +9,18 @@ to collect the newest headlines that name one company.
 
 Its Go module is `github.com/superdurable/dex-connectors-library/connectors/newsapi/go`.
 The connector ID is `newsapi`.
+Go, Python, and TypeScript implement all three read-only Queries. The publisher headlines
+examples list matching sources, then request a page of headlines using their IDs.
+See the [Python Flow](python/examples/publisher_headlines/flow.py) and the
+[TypeScript Flow](typescript/examples/publisher-headlines/flow.ts).
+
 The Python package is [`dex-connector-newsapi`](python/README.md), imported as
 `dex_connectors.newsapi`.
 
 ## TypeScript
 
-Install `@superdurable/connector-newsapi@0.1.1` for the typed
-`newSearchArticlesStep` Query factory, provider client, and scripted mock.
+Install `@superdurable/connector-newsapi@0.2.0` for the typed
+article, headline, and publisher Query factories, provider client, and scripted mock.
 The runnable [TypeScript company-news Flow](typescript/examples/company-news/README.md)
 uses the static `newsapi` connection and tests the Step through a real Dex
 Worker and Client. See the [TypeScript package README](typescript/README.md)

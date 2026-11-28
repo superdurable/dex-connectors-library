@@ -4,21 +4,29 @@
 import { z } from 'zod';
 import { SecretString, type Call, type ConnectionRef, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition, type QueryResult, type QueryStep, type QueryStepConfig, newQueryBranch, newQueryRetry, defaultConnectorStepExecuteRetryPolicy } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
-import { AddressRefusal, BodyTooLargeError, MaxErrorBodyBytes, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, readErrorTokens, sendProviderRequest, validateBaseURL } from '@superdurable/connectors-sdk/providerhttp';
+import { AddressRefusal, BodyTooLargeError, MaxErrorBodyBytes, isHeaderSafeCredential, parseRetryAfter, readErrorTokens, sendProviderRequest, validateBaseURL } from '@superdurable/connectors-sdk/providerhttp';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { Config, Credentials } from './generated/models.js';
+import type { GetTopHeadlinesInput, ListSourcesInput, SourcesPage, Config, Credentials } from './generated/models.js';
+import { GetTopHeadlinesInputSchema, ListSourcesInputSchema } from './generated/models.js';
 import { Connection as GeneratedConnection } from './generated/connection.js';
-import { newSearchArticlesStep as newGeneratedSearchArticlesStep } from './generated/steps.js';
+import {
+  type GetTopHeadlinesStepConfig as GeneratedHeadlinesConfig, type ListSourcesStepConfig as GeneratedSourcesConfig,
+  newGetTopHeadlinesStep as buildHeadlinesStep, newListSourcesStep as buildSourcesStep,
+  newSearchArticlesStep as newGeneratedSearchArticlesStep,
+} from './generated/steps.js';
 import {
   ConnectorID, SearchArticlesBranchSearched, SearchArticlesBranchProviderRejected,
   SearchArticlesBranchInvalidResponse, SearchArticlesBranchDefect,
+  GetTopHeadlinesDefinition, ListSourcesDefinition, GetTopHeadlinesBranchFound, ListSourcesBranchListed,
   SearchArticlesDefinition as GeneratedSearchArticlesDefinition,
 } from './generated/definitions.js';
 export {
   ConnectorID, SearchArticlesBranchSearched, SearchArticlesBranchProviderRejected,
   SearchArticlesBranchInvalidResponse, SearchArticlesBranchDefect, SearchArticlesMetadata,
+  GetTopHeadlinesDefinition, ListSourcesDefinition, GetTopHeadlinesBranch, ListSourcesBranch,
+  GetTopHeadlinesMetadata, ListSourcesMetadata,
 } from './generated/definitions.js';
-export type { Config, Credentials } from './generated/models.js';
+export type { GetTopHeadlinesInput, ListSourcesInput, SourcesPage, Config, Credentials } from './generated/models.js';
 
 /** Supported NewsAPI article fields. */
 export const SearchInFields = ['title', 'description', 'content'] as const;
@@ -27,7 +35,8 @@ export const Languages = ['ar', 'de', 'en', 'es', 'fr', 'he', 'it', 'nl', 'no', 
 /** Supported result ordering. */
 export const SortOrders = ['publishedAt', 'relevancy', 'popularity'] as const;
 
-export { SearchArticlesInputSchema } from './generated/models.js';
+export type { NewsSource } from './generated/models.js';
+export { SearchArticlesInputSchema, GetTopHeadlinesInputSchema, ListSourcesInputSchema, SourcesPageSchema } from './generated/models.js';
 
 /** One page request to NewsAPI's everything endpoint. */
 export interface SearchArticlesInput {
@@ -94,20 +103,20 @@ const documentedCodes = new Set(['apiKeyExhausted', 'rateLimited', 'unexpectedEr
 const authenticationCodes = new Set(['apiKeyDisabled', 'apiKeyInvalid', 'apiKeyMissing']);
 const parameterCodes = new Set(['parameterInvalid', 'parametersMissing', 'sourcesTooMany', 'sourceDoesNotExist']);
 
-function failure(kind: Failure['kind'], message: string): Failure { return { kind, provider: ConnectorID, operation: 'searchArticles', message }; }
 function receipt(call: Call) { return { callId: call.id, provider: ConnectorID, observedAt: new Date().toISOString() }; }
-function failedBranch(call: Call, branch: string, kind: Failure['kind'], message: string): QueryAttempt<ArticlePage> {
-  return newQueryBranch(branch, emptyPage, receipt(call), failure(kind, message));
-}
-
-/** One read-only NewsAPI operation, bound to immutable settings and a live credential source. */
-export class SearchArticlesOperation implements Query<SearchArticlesInput, ArticlePage> {
+class NewsAPIQuery<Input, Output> implements Query<Input, Output> {
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
   private readonly maxResponseBytes: number;
 
   /** Validate local configuration without making a provider request. */
-  constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>) {
+  constructor(
+    config: Config, private readonly credentials: CredentialProvider<Credentials>,
+    private readonly queryDefinition: QueryDefinition, private readonly path: string,
+    private readonly happyBranch: string, private readonly empty: () => Output,
+    private readonly encode: (input: Input) => URLSearchParams,
+    private readonly decode: (body: Uint8Array, input: Input) => Output,
+  ) {
     if (!credentials) throw new TypeError('NewsAPI credential source is required');
     this.baseUrl = validateBaseURL(config.baseUrl || 'https://newsapi.org/v2');
     this.timeoutMs = config.timeoutMs || 15_000;
@@ -117,38 +126,87 @@ export class SearchArticlesOperation implements Query<SearchArticlesInput, Artic
   }
 
   /** Return stable operation metadata for generated Step factories. */
-  definition(): QueryDefinition { return SearchArticlesDefinition; }
+  definition(): QueryDefinition { return this.queryDefinition; }
 
   /** Validate, send once, and classify one provider attempt. */
-  async invoke(call: Call, input: SearchArticlesInput): Promise<QueryAttempt<ArticlePage>> {
+  async invoke(call: Call, input: Input): Promise<QueryAttempt<Output>> {
     let query: URLSearchParams;
-    try { query = encodeSearchQuery(input); }
-    catch (error) { return failedBranch(call, SearchArticlesBranchDefect, 'VALIDATION', error instanceof Error ? error.message : 'NewsAPI search input is invalid'); }
+    try { query = this.encode(input); }
+    catch (error) { return this.failedBranch(call, SearchArticlesBranchDefect, 'VALIDATION', error instanceof Error ? error.message : 'NewsAPI search input is invalid'); }
     let resolved: Credentials;
     try { resolved = await this.credentials.resolve(call, call.context.cancellationSignal); }
-    catch { return failedBranch(call, SearchArticlesBranchDefect, 'AUTHENTICATION', 'connection credentials are unavailable'); }
+    catch { return this.failedBranch(call, SearchArticlesBranchDefect, 'AUTHENTICATION', 'connection credentials are unavailable'); }
     if (!(resolved.apiKey instanceof SecretString) || !isHeaderSafeCredential(resolved.apiKey.reveal())) {
-      return failedBranch(call, SearchArticlesBranchDefect, 'AUTHENTICATION', 'connection credentials are invalid');
+      return this.failedBranch(call, SearchArticlesBranchDefect, 'AUTHENTICATION', 'connection credentials are invalid');
     }
     try {
       const response = await sendProviderRequest({
-        url: `${this.baseUrl}/everything?${query.toString()}`, method: 'GET',
+        url: `${this.baseUrl}${this.path}${query.size ? '?' + query.toString() : ''}`, method: 'GET',
         headers: { 'X-Api-Key': resolved.apiKey.reveal(), Accept: 'application/json', 'User-Agent': 'superdurable-newsapi/0.21' },
         maxResponseBytes: Math.max(this.maxResponseBytes, MaxErrorBodyBytes), timeoutMs: this.timeoutMs, addressPolicy: 'privateNetworkHTTP',
         signal: call.context.cancellationSignal,
       });
-      if (response.status !== 200) return classifyErrorResponse(call, response.status, response.body, response.headers['retry-after']);
-      if (response.body.length > this.maxResponseBytes) return failedBranch(call, SearchArticlesBranchInvalidResponse, 'RESPONSE_TOO_LARGE', 'NewsAPI response exceeded the configured limit');
-      return decodeArticlePage(call, response.body, input);
+      if (response.status !== 200) return this.classifyErrorResponse(call, response.status, response.body, response.headers['retry-after']);
+      if (response.body.length > this.maxResponseBytes) return this.failedBranch(call, SearchArticlesBranchInvalidResponse, 'RESPONSE_TOO_LARGE', 'NewsAPI response exceeded the configured limit');
+      let page: Output;
+      try { page = this.decode(response.body, input); }
+      catch { return this.failedBranch(call, 'invalidResponse', 'PROTOCOL', 'NewsAPI response was malformed'); }
+      return newQueryBranch(this.happyBranch, page, receipt(call));
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
-        if (error.status !== undefined && error.status !== 200) return classifyErrorResponse(call, error.status, new Uint8Array(), error.headers?.['retry-after']);
-        return failedBranch(call, SearchArticlesBranchInvalidResponse, 'RESPONSE_TOO_LARGE', 'NewsAPI response exceeded the configured limit');
+        if (error.status !== undefined && error.status !== 200) return this.classifyErrorResponse(call, error.status, new Uint8Array(), error.headers?.['retry-after']);
+        return this.failedBranch(call, SearchArticlesBranchInvalidResponse, 'RESPONSE_TOO_LARGE', 'NewsAPI response exceeded the configured limit');
       }
-      if (error instanceof AddressRefusal) return failedBranch(call, SearchArticlesBranchDefect, 'LOCAL_DEFECT', 'NewsAPI request could not be built');
-      if (error instanceof ProviderTransportError) return newQueryRetry(failure('AVAILABILITY', 'NewsAPI request failed'));
-      return newQueryRetry(failure('AVAILABILITY', 'NewsAPI request failed'));
+      if (error instanceof AddressRefusal) return this.failedBranch(call, SearchArticlesBranchDefect, 'LOCAL_DEFECT', 'NewsAPI request could not be built');
+      return newQueryRetry(this.failure('AVAILABILITY', 'NewsAPI request failed'));
     }
+  }
+
+  private failure(kind: Failure['kind'], message: string): Failure {
+    return { kind, provider: ConnectorID, operation: this.queryDefinition.operation.operationId, message };
+  }
+
+  private failedBranch(call: Call, branch: string, kind: Failure['kind'], message: string): QueryAttempt<Output> {
+    return newQueryBranch(branch, this.empty(), receipt(call), this.failure(kind, message));
+  }
+
+  private classifyErrorResponse(call: Call, status: number, body: Uint8Array, retryHeader: string | string[] | undefined): QueryAttempt<Output> {
+    const code = body.length <= MaxErrorBodyBytes ? readErrorTokens(body, ['/code'])[0] ?? '' : '';
+    const describedCode = documentedCodes.has(code) ? code : 'no documented error code';
+    const retryAfterMs = parseRetryAfter(Array.isArray(retryHeader) ? retryHeader[0] ?? '' : retryHeader ?? '');
+    if (code === 'apiKeyExhausted') return this.failedBranch(call, SearchArticlesBranchProviderRejected, 'QUOTA_EXHAUSTED', `NewsAPI reports the API key's request allowance is exhausted (${describedCode})`);
+    if (status === 429) return newQueryRetry(this.failure('RATE_LIMIT', `NewsAPI rate limited the request (${describedCode})`), retryAfterMs);
+    if (status === 408 || status >= 500) return newQueryRetry(this.failure('AVAILABILITY', `NewsAPI is temporarily unavailable (${describedCode})`), retryAfterMs);
+    if (status === 401 || authenticationCodes.has(code)) return this.failedBranch(call, SearchArticlesBranchProviderRejected, 'AUTHENTICATION', `NewsAPI rejected the API key (${describedCode})`);
+    if (status === 426) return this.failedBranch(call, SearchArticlesBranchProviderRejected, 'AUTHORIZATION', `NewsAPI's plan does not permit this request (${describedCode})`);
+    if (parameterCodes.has(code)) return this.failedBranch(call, SearchArticlesBranchProviderRejected, 'VALIDATION', `NewsAPI rejected the request parameters (${describedCode})`);
+    return this.failedBranch(call, SearchArticlesBranchProviderRejected, 'PROVIDER_REJECTION', `NewsAPI rejected the request with HTTP ${status} (${describedCode})`);
+  }
+}
+
+/** Search one page of historical articles. Blank page size uses 100. */
+export class SearchArticlesOperation extends NewsAPIQuery<SearchArticlesInput, ArticlePage> {
+  constructor(config: Config, credentials: CredentialProvider<Credentials>) {
+    super(config, credentials, SearchArticlesDefinition, '/everything', SearchArticlesBranchSearched,
+      () => ({ ...emptyPage, articles: [] }), encodeSearchQuery,
+      (body, input) => decodeArticlePage(body, input.page || 1, input.pageSize || 100));
+  }
+}
+
+/** Query current headlines by country, category, source IDs, or keyword. */
+export class GetTopHeadlinesOperation extends NewsAPIQuery<GetTopHeadlinesInput, ArticlePage> {
+  constructor(config: Config, credentials: CredentialProvider<Credentials>) {
+    super(config, credentials, GetTopHeadlinesDefinition, '/top-headlines', GetTopHeadlinesBranchFound,
+      () => ({ ...emptyPage, articles: [] }), encodeHeadlineQuery,
+      (body, input) => decodeArticlePage(body, input.page || 1, input.pageSize || 20));
+  }
+}
+
+/** List publishers matching any supplied country, category, and language filters. */
+export class ListSourcesOperation extends NewsAPIQuery<ListSourcesInput, SourcesPage> {
+  constructor(config: Config, credentials: CredentialProvider<Credentials>) {
+    super(config, credentials, ListSourcesDefinition, '/top-headlines/sources', ListSourcesBranchListed,
+      () => ({ sources: [] }), encodeSourceQuery, decodeSourcesPage);
   }
 }
 
@@ -157,32 +215,47 @@ export class Client {
   /** Read-only search operation used by generated Step factories. */
   readonly searchArticles: SearchArticlesOperation;
 
+  /** Current headline Query. */ readonly getTopHeadlines: GetTopHeadlinesOperation;
+  /** Publisher directory Query. */ readonly listSources: ListSourcesOperation;
+
   /** Construct without making a provider request. */
   constructor(config: Config, credentials: CredentialProvider<Credentials>) {
     this.searchArticles = new SearchArticlesOperation(config, credentials);
+    this.getTopHeadlines = new GetTopHeadlinesOperation(config, credentials);
+    this.listSources = new ListSourcesOperation(config, credentials);
   }
 }
 
 /** Operations accepted by a connection, including scripted implementations. */
 export interface Operations {
+  /** Optional headline Query for scripted connections. */ getTopHeadlines?: Query<GetTopHeadlinesInput, ArticlePage>;
+  /** Optional directory Query for scripted connections. */ listSources?: Query<ListSourcesInput, SourcesPage>;
   /** Search one NewsAPI article page. */ searchArticles: Query<SearchArticlesInput, ArticlePage>;
 }
+
+type BoundClient = Pick<Client, 'searchArticles'> & Partial<Pick<Client, 'getTopHeadlines' | 'listSources'>>;
 
 /** Bind a real client or scripted operations to a named logical connection. */
 export class Connection {
   /** Search operation invoked by the factory. */ readonly searchArticles: Query<SearchArticlesInput, ArticlePage>;
 
   /** Construct a connection with its client or scripted operation set. */
-  constructor(readonly reference: ConnectionRef, readonly operations: Operations, readonly client?: Client) {
+  constructor(readonly reference: ConnectionRef, readonly operations: Operations, readonly client?: BoundClient) {
     if (reference.provider !== ConnectorID || !reference.name.trim() || !operations?.searchArticles) throw new TypeError('NewsAPI connection is invalid');
+    if (operations.getTopHeadlines && operations.getTopHeadlines.definition().operation.operationId !== GetTopHeadlinesDefinition.operation.operationId) {
+      throw new TypeError('NewsAPI headline operation identity differs');
+    }
+    if (operations.listSources && operations.listSources.definition().operation.operationId !== ListSourcesDefinition.operation.operationId) {
+      throw new TypeError('NewsAPI source operation identity differs');
+    }
     this.searchArticles = operations.searchArticles;
   }
 }
 
 /** Bind a validated NewsAPI client to a named logical connection. */
-export function newConnection(client: Client, reference: ConnectionRef): Connection {
+export function newConnection(client: BoundClient, reference: ConnectionRef): Connection {
   if (!client) throw new TypeError('NewsAPI client is required');
-  return new Connection(reference, { searchArticles: client.searchArticles }, client);
+  return new Connection(reference, client, client);
 }
 
 /** Bind scripted operations to a named logical connection for tests. */
@@ -208,6 +281,30 @@ export function newSearchArticlesStep<StepInput>(configuration: SearchArticlesSt
     searchArticles: () => connection.operations.searchArticles,
   });
   return newGeneratedSearchArticlesStep<StepInput, SearchArticlesInput, ArticlePage>({ ...configuration, connection: generatedConnection });
+}
+
+/** Configure the headline Step and its found route. */
+export type GetTopHeadlinesStepConfig<Input> =
+  Omit<GeneratedHeadlinesConfig<Input, GetTopHeadlinesInput, ArticlePage>, 'connection'> & { connection: Connection };
+
+/** Route one current headline page through the named NewsAPI connection. */
+export function newGetTopHeadlinesStep<Input>(configuration: GetTopHeadlinesStepConfig<Input>): QueryStep<Input, GetTopHeadlinesInput, ArticlePage> {
+  const { reference, operations } = configuration.connection;
+  const headlines = operations.getTopHeadlines;
+  if (!headlines) throw new TypeError('getTopHeadlines is not bound to this NewsAPI connection');
+  return buildHeadlinesStep({ ...configuration, connection: new GeneratedConnection(reference, { getTopHeadlines: () => headlines }) });
+}
+
+/** Configure the publisher directory Step and its listed route. */
+export type ListSourcesStepConfig<Input> =
+  Omit<GeneratedSourcesConfig<Input>, 'connection'> & { connection: Connection };
+
+/** Route the filtered publisher directory through the named NewsAPI connection. */
+export function newListSourcesStep<Input>(configuration: ListSourcesStepConfig<Input>): QueryStep<Input, ListSourcesInput, SourcesPage> {
+  const { reference, operations } = configuration.connection;
+  const sources = operations.listSources;
+  if (!sources) throw new TypeError('listSources is not bound to this NewsAPI connection');
+  return buildSourcesStep({ ...configuration, connection: new GeneratedConnection(reference, { listSources: () => sources }) });
 }
 
 /** Open a declared Dex Web connection; private credentials are resolved at each call. */
@@ -295,34 +392,77 @@ function setTime(query: URLSearchParams, name: string, value: string | undefined
   return timestamp;
 }
 
-function classifyErrorResponse(call: Call, status: number, body: Uint8Array, retryHeader: string | string[] | undefined): QueryAttempt<ArticlePage> {
-  const code = readErrorTokens(body.subarray(0, MaxErrorBodyBytes), ['/code'])[0] ?? '';
-  const describedCode = documentedCodes.has(code) ? code : 'no documented error code';
-  const retryAfterMs = parseRetryAfter(Array.isArray(retryHeader) ? retryHeader[0] ?? '' : retryHeader ?? '');
-  if (code === 'apiKeyExhausted') return failedBranch(call, SearchArticlesBranchProviderRejected, 'QUOTA_EXHAUSTED', `NewsAPI reports the API key's request allowance is exhausted (${describedCode})`);
-  if (status === 429) return newQueryRetry(failure('RATE_LIMIT', `NewsAPI rate limited the request (${describedCode})`), retryAfterMs);
-  if (status === 408 || status >= 500) return newQueryRetry(failure('AVAILABILITY', `NewsAPI is temporarily unavailable (${describedCode})`), retryAfterMs);
-  if (status === 401 || authenticationCodes.has(code)) return failedBranch(call, SearchArticlesBranchProviderRejected, 'AUTHENTICATION', `NewsAPI rejected the API key (${describedCode})`);
-  if (status === 426) return failedBranch(call, SearchArticlesBranchProviderRejected, 'AUTHORIZATION', `NewsAPI's plan does not permit this request (${describedCode})`);
-  if (parameterCodes.has(code)) return failedBranch(call, SearchArticlesBranchProviderRejected, 'VALIDATION', `NewsAPI rejected the search parameters (${describedCode})`);
-  return failedBranch(call, SearchArticlesBranchProviderRejected, 'PROVIDER_REJECTION', `NewsAPI rejected the request with HTTP ${status} (${describedCode})`);
+const headlineCategories = new Set(['business', 'entertainment', 'general', 'health', 'science', 'sports', 'technology']);
+
+function discoveryFilters(country = '', category = ''): URLSearchParams {
+  const parameters = new URLSearchParams();
+  if (country !== '') {
+    if (Buffer.byteLength(country) !== 2 || country.toLowerCase() !== country) throw new TypeError('invalid country');
+    parameters.set('country', country);
+  }
+  if (category !== '') {
+    if (!headlineCategories.has(category)) throw new TypeError('invalid category');
+    parameters.set('category', category);
+  }
+  return parameters;
 }
 
-function decodeArticlePage(call: Call, body: Uint8Array, input: SearchArticlesInput): QueryAttempt<ArticlePage> {
-  let document: unknown;
-  try { document = JSON.parse(Buffer.from(body).toString('utf8')) as unknown; }
-  catch { return failedBranch(call, SearchArticlesBranchInvalidResponse, 'PROTOCOL', 'NewsAPI returned malformed JSON'); }
-  const parsed = z.object({ status: z.literal('ok'), totalResults: z.number().int().nonnegative(), articles: z.array(wireArticleSchema) }).safeParse(document);
-  if (!parsed.success) return failedBranch(call, SearchArticlesBranchInvalidResponse, 'PROTOCOL', 'NewsAPI returned an incomplete article page');
-  const page = input.page || 1;
-  const pageSize = input.pageSize || 100;
-  if (parsed.data.articles.length > pageSize) return failedBranch(call, SearchArticlesBranchInvalidResponse, 'PROTOCOL', 'NewsAPI returned more articles than the page size');
-  const articles: Article[] = parsed.data.articles.map(article => ({
+function encodeSourceQuery(input: ListSourcesInput): URLSearchParams {
+  if (!ListSourcesInputSchema.safeParse(input).success) throw new TypeError('invalid publisher filters');
+  const parameters = discoveryFilters(input.country, input.category);
+  if (input.language) {
+    if (!(Languages as readonly string[]).includes(input.language)) throw new TypeError('invalid language');
+    parameters.set('language', input.language);
+  }
+  return parameters;
+}
+
+function encodeHeadlineQuery(input: GetTopHeadlinesInput): URLSearchParams {
+  if (!GetTopHeadlinesInputSchema.safeParse(input).success) throw new TypeError('invalid headline filters');
+  const parameters = discoveryFilters(input.country, input.category);
+  if (input.sources?.length) {
+    if (parameters.size || input.sources.length > 20) throw new TypeError('sources cannot accompany country or category and accepts at most 20 IDs');
+    if (input.sources.some(source => typeof source !== 'string' || !/^[a-z0-9][a-z0-9-]{0,99}$/.test(source))) throw new TypeError('sources contains an invalid ID');
+    parameters.set('sources', input.sources.join(','));
+  }
+  const query = input.query ?? '';
+  if (Buffer.byteLength(query) > 500) throw new TypeError('query exceeds 500 characters');
+  if (!parameters.size && !query.trim()) throw new TypeError('country, category, sources, or query is required');
+  if (query) parameters.set('q', query);
+  const pageSize = input.pageSize ?? 0;
+  const page = input.page ?? 0;
+  if (!Number.isSafeInteger(pageSize) || pageSize < 0 || pageSize > 100 || !Number.isSafeInteger(page) || page < 0) {
+    throw new TypeError('pageSize must be 1 to 100 and page must be positive');
+  }
+  if (pageSize) parameters.set('pageSize', String(pageSize));
+  if (page) parameters.set('page', String(page));
+  return parameters;
+}
+
+const sourceText = z.string().nullish().transform(value => value ?? '');
+const sourceSchema = z.object({
+  id: sourceText, name: sourceText, description: sourceText, url: sourceText,
+  category: sourceText, language: sourceText, country: sourceText,
+});
+const sourceDirectorySchema = z.object({ status: z.literal('ok'), sources: z.array(z.preprocess(
+  value => value === null ? {} : value, sourceSchema,
+)) });
+
+function decodeSourcesPage(body: Uint8Array): SourcesPage {
+  const { sources } = sourceDirectorySchema.parse(JSON.parse(Buffer.from(body).toString('utf8')));
+  return { sources };
+}
+
+function decodeArticlePage(body: Uint8Array, page: number, pageSize: number): ArticlePage {
+  const document: unknown = JSON.parse(Buffer.from(body).toString('utf8'));
+  const parsed = z.object({ status: z.literal('ok'), totalResults: z.number().int().nonnegative(), articles: z.array(wireArticleSchema) }).parse(document);
+  if (parsed.articles.length > pageSize) throw new TypeError('NewsAPI returned more articles than the page size');
+  const articles: Article[] = parsed.articles.map(article => ({
     source: { id: article.source?.id ?? null, name: article.source?.name ?? '' },
     author: article.author ?? null, title: article.title ?? '', description: article.description ?? null,
     url: article.url ?? '', urlToImage: article.urlToImage ?? null,
     publishedAt: article.publishedAt ? new Date(article.publishedAt).toISOString().replace('.000Z', 'Z') : '0001-01-01T00:00:00Z',
     content: article.content ?? null,
   }));
-  return newQueryBranch(SearchArticlesBranchSearched, { totalResults: parsed.data.totalResults, articles, page, hasMore: page * pageSize < parsed.data.totalResults }, receipt(call));
+  return { totalResults: parsed.totalResults, articles, page, hasMore: page * pageSize < parsed.totalResults };
 }

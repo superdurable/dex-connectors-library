@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { StepRef } from '@superdurable/dex';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createServer, type RequestListener, type Server } from 'node:http';
 import { once } from 'node:events';
 import { SecretString, StaticCredentialProvider, runQuery, type Call, type QueryAttempt } from '@superdurable/connectors-sdk';
 import { ArticlePageSchema, Client, newConnection, SearchArticlesBranchDefect, SearchArticlesBranchInvalidResponse, SearchArticlesBranchProviderRejected, SearchArticlesBranchSearched, SearchArticlesOperation, type ArticlePage } from '../src/index.js';
-import { newProjectConnection } from '../src/index.js';
+import { newListSourcesStep, newProjectConnection } from '../src/index.js';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { Mock, searchArticlesInvalidKey, searchArticlesRetry, searchArticlesSearchedDefaultAnswer } from '../src/newsapimock.js';
 
@@ -228,4 +229,15 @@ describe('NewsAPI searchArticles', () => {
     expect(bound.searchArticles).toBe(client.searchArticles);
     expect(() => newConnection(client, { provider: 'other', name: 'newsapi' })).toThrow();
   });
+});
+
+it('accepts a search-only client and reports an unbound directory when building that Step', () => {
+  const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString(apiKey) }]]);
+  const searchArticles = new SearchArticlesOperation({}, credentials);
+  const bound = newConnection({ searchArticles }, connection);
+  expect(bound.searchArticles).toBe(searchArticles);
+  expect(() => newListSourcesStep({
+    stepType: 'ListSources', annotations: { groupId: 'newsapi', groupLabel: 'NewsAPI', explanation: 'List publishers.' },
+    connection: bound, connectionName: 'newsapi', listed: new StepRef('Done'), mapToOperationInput: () => ({}),
+  })).toThrow(/listSources is not bound/);
 });

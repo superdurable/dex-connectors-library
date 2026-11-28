@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-newsapi",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "NewsAPI connector for Dex TypeScript applications",
   "repository": {
@@ -35,6 +35,7 @@
     "prepack": "npm run build",
     "build": "tsup src/index.ts src/newsapimock.ts --format esm --dts --clean",
     "example:company-news": "tsx examples/company-news/main.ts",
+    "integration:publisher-headlines": "tsx examples/publisher-headlines/integration.ts",
     "integration:company-news": "tsx examples/company-news/integration.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",

@@ -9,26 +9,42 @@ import httpx
 from dex_connectors.sdk import Call, ConnectionRef, Query, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
+from ._generated.definitions import GET_TOP_HEADLINES_DEFINITION, LIST_SOURCES_DEFINITION
 from .client import CONNECTOR_ID, SEARCH_ARTICLES_DEFINITION, Client, Config, Credentials
-from .models import ArticlePage, SearchArticlesInput
+from .models import ArticlePage, GetTopHeadlinesInput, ListSourcesInput, SearchArticlesInput, SourcesPage
 
 
 class Connection:
     """Nonserializable NewsAPI operation binding for a named project connection."""
 
-    __slots__ = ("_operation", "_client", "reference")
+    __slots__ = ("_operation", "_headlines", "_sources", "_client", "reference")
 
     def __init__(
         self,
         reference: ConnectionRef,
         operation: Query[SearchArticlesInput, ArticlePage],
         client: Client | None = None,
+        *,
+        get_top_headlines: Query[GetTopHeadlinesInput, ArticlePage] | None = None,
+        list_sources: Query[ListSourcesInput, SourcesPage] | None = None,
     ) -> None:
         reference.validate()
         if reference.provider != CONNECTOR_ID or operation is None:
             raise ValueError("NewsAPI connection provider and operation are required")
         if operation.definition().operation != SEARCH_ARTICLES_DEFINITION.operation:
             raise ValueError("NewsAPI connection operation identity differs")
+        if (
+            get_top_headlines is not None
+            and get_top_headlines.definition().operation != GET_TOP_HEADLINES_DEFINITION.operation
+        ):
+            raise ValueError("NewsAPI headline operation identity differs")
+        if (
+            list_sources is not None
+            and list_sources.definition().operation != LIST_SOURCES_DEFINITION.operation
+        ):
+            raise ValueError("NewsAPI source operation identity differs")
+        self._headlines = get_top_headlines
+        self._sources = list_sources
         self.reference = reference
         self._operation = operation
         self._client = client
@@ -36,6 +52,18 @@ class Connection:
     def search_articles(self) -> Query[SearchArticlesInput, ArticlePage]:
         """Return the Query operation used by an application Step."""
         return self._operation
+
+    def get_top_headlines(self) -> Query[GetTopHeadlinesInput, ArticlePage]:
+        """Return the configured headlines Query or fail when the Step is built."""
+        if self._headlines is None:
+            raise ValueError("getTopHeadlines is not bound to this NewsAPI connection")
+        return self._headlines
+
+    def list_sources(self) -> Query[ListSourcesInput, SourcesPage]:
+        """Return the configured publisher Query or fail when the Step is built."""
+        if self._sources is None:
+            raise ValueError("listSources is not bound to this NewsAPI connection")
+        return self._sources
 
     async def aclose(self) -> None:
         """Close the owned provider transport after Worker shutdown."""
@@ -55,14 +83,24 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     """Bind a client to an explicit logical connection reference."""
     if client is None:
         raise ValueError("NewsAPI client is required")
-    return Connection(reference, client.search_articles(), client)
+    return Connection(
+        reference,
+        client.search_articles(),
+        client,
+        get_top_headlines=client.get_top_headlines(),
+        list_sources=client.list_sources(),
+    )
 
 
 def new_connection_with_operations(
-    operation: Query[SearchArticlesInput, ArticlePage], reference: ConnectionRef
+    operation: Query[SearchArticlesInput, ArticlePage],
+    reference: ConnectionRef,
+    *,
+    get_top_headlines: Query[GetTopHeadlinesInput, ArticlePage] | None = None,
+    list_sources: Query[ListSourcesInput, SourcesPage] | None = None,
 ) -> Connection:
     """Bind a mock Query to the same connection identity as the real provider."""
-    return Connection(reference, operation)
+    return Connection(reference, operation, get_top_headlines=get_top_headlines, list_sources=list_sources)
 
 
 class _ProjectCredentialSource:
@@ -98,7 +136,7 @@ def new_project_connection(
         raise ValueError("NewsAPI project connection provider differs")
     config = _decode_config(matching[0].configuration)
     client = Client(config, _ProjectCredentialSource(project, key), http_client)
-    return Connection(reference, client.search_articles(), client)
+    return new_connection(client, reference)
 
 
 def _decode_config(value: dict[str, Any]) -> Config:
