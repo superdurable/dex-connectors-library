@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [queryWaybillTrace], triggers: []}
-    typescript: {version: v0.1.0, operations: [queryWaybillTrace], triggers: []}
+    java: {version: v0.1.0, operations: [queryWaybillTrace], triggers: []}
+    rust: {version: v0.1.0, operations: [queryWaybillTrace], triggers: []}
+    python: {version: v0.1.1, operations: [queryWaybillTrace], triggers: []}
+    typescript: {version: v0.1.1, operations: [queryWaybillTrace], triggers: []}
   provider: sto
   codegen:
     go:

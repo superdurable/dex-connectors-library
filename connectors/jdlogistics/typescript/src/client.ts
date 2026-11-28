@@ -48,7 +48,7 @@ export class JDLogisticsClient {
       customerCode = credential.customerCode;
     } catch { return { error: 'credential', retryAfterMs: 0 }; }
     if (![appKey, appSecret, accessToken, customerCode].every(validCredential) || customerCode.length > 32) return { error: 'credential', retryAfterMs: 0 };
-    const body = JSON.stringify([{ waybillCode: input.waybillNo, orderOrigin: 1, customerCode }]);
+    const body = signedJSON([{ waybillCode: input.waybillNo, orderOrigin: 1, customerCode }]);
     const now = new Date(this.now().getTime() + 8 * 3_600_000);
     const timestamp = `${now.toISOString().slice(0, 10)} ${now.toISOString().slice(11, 19)}`;
     const signed = `${appSecret}access_token${accessToken}app_key${appKey}method${queryPath}param_json${body}timestamp${timestamp}v2.0${appSecret}`;
@@ -100,3 +100,8 @@ function header(headers: ProviderResponse['headers'], name: string): string { co
 function failure(kind: Failure['kind']): Failure { return { provider: 'jdlogistics', operation: 'queryWaybillTrace', kind, message: 'JD Logistics waybill query failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<WaybillTrace> { return newQueryBranch(name, { waybillNo: '', events: [] }, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delay = 0): QueryAttempt<WaybillTrace> { return newQueryRetry(failure(kind), delay); }
+
+function signedJSON(value: unknown): string {
+  // Go escapes HTML delimiters before computing the provider signature.
+  return JSON.stringify(value).replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+}

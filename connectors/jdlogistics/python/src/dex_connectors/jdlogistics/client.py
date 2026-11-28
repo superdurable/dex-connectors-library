@@ -120,10 +120,8 @@ class QueryWaybillTraceOperation:
             or not _valid_opaque(customer_code, 32)
         ):
             return _branch(DEFECT, FailureKind.AUTHENTICATION, "JD Logistics credentials invalid")
-        body = json.dumps(
+        body = _signed_json(
             [{"waybillCode": input.waybill_no, "orderOrigin": 1, "customerCode": customer_code}],
-            ensure_ascii=False,
-            separators=(",", ":"),
         )
         timestamp = self.client.clock().astimezone(_CHINA_TIME).strftime("%Y-%m-%d %H:%M:%S")
         signed = (
@@ -256,3 +254,9 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Wa
 
 Config.__doc__ = "JD Logistics API origin, timeout in seconds, and response bound in bytes."
 Credentials.__doc__ = "Merchant application and authorization secrets resolved for each Query."
+
+
+def _signed_json(value: object) -> str:
+    # Go escapes HTML delimiters before computing the provider signature.
+    wire = json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+    return wire.replace("&", r"\u0026").replace("<", r"\u003c").replace(">", r"\u003e")

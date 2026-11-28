@@ -659,6 +659,148 @@
       },
       "name": "queryWaybillTrace-transportFailure",
       "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "7f2b2584-12df-5d3d-a1fc-2345b2ce98c7",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"code\":0,\"data\":{\"traceDetails\":[{\"waybillCode\":\"A\u003c\u0026+\\\"%/\\\\42\",\"state\":\"200001\",\"categoryName\":\"collected\",\"operationTime\":\"2025-01-02 03:04:05\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecap/v1/orders/trace/query",
+          "query": {
+            "LOP-DN": [
+              "ECAP"
+            ],
+            "access_token": [
+              "token123"
+            ],
+            "app_key": [
+              "app123"
+            ],
+            "sign": [
+              "2AC63C8F79F35A9C0E8FB73DCAA41C56"
+            ],
+            "timestamp": [
+              "2025-01-02 03:04:05"
+            ],
+            "v": [
+              "2.0"
+            ]
+          },
+          "requestBody": [
+            {
+              "customerCode": "010K123",
+              "orderOrigin": 1,
+              "waybillCode": "A\u003c\u0026+\"%/\\42"
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "categoryName": "collected",
+              "operationTime": "2025-01-02 03:04:05",
+              "state": "200001"
+            }
+          ],
+          "waybillNo": "A\u003c\u0026+\"%/\\42"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNo": "A\u003c\u0026+\"%/\\42"
+      },
+      "name": "queryWaybillTrace-signedOpaqueIdentifier",
+      "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "97b88f82-3665-5618-bda6-1bec991936c6",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"code\":0,\"data\":{\"traceDetails\":[{\"waybillCode\":\"JDX009866825381\",\"state\":\"200001\",\"categoryName\":\"collected\",\"operationTime\":\"2025-01-02 03:04:05\",\"recipientPhone\":\"fixture-only\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ecap/v1/orders/trace/query",
+          "query": {
+            "LOP-DN": [
+              "ECAP"
+            ],
+            "access_token": [
+              "token123"
+            ],
+            "app_key": [
+              "app123"
+            ],
+            "sign": [
+              "7B4FF493E60C543840164F97AC341AD2"
+            ],
+            "timestamp": [
+              "2025-01-02 03:04:05"
+            ],
+            "v": [
+              "2.0"
+            ]
+          },
+          "requestBody": [
+            {
+              "customerCode": "010K123",
+              "orderOrigin": 1,
+              "waybillCode": "JDX009866825381"
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json;charset=UTF-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "categoryName": "collected",
+              "operationTime": "2025-01-02 03:04:05",
+              "state": "200001"
+            }
+          ],
+          "waybillNo": "JDX009866825381"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "waybillNo": "JDX009866825381"
+      },
+      "name": "queryWaybillTrace-projectedEvent",
+      "operation": "queryWaybillTrace"
     }
   ],
   "schemaVersion": 1

@@ -13,3 +13,35 @@ The [waybill-trace example](go/examples/waybill-trace/README.md) starts `JDLogis
 The [Python package](python/README.md) implements the same Query with Go-recorded conformance and a [runnable Flow](python/examples/waybill_trace/README.md).
 
 The [TypeScript package](typescript/README.md) implements `queryWaybillTrace` and includes a [runnable Dex Flow](typescript/examples/basic/README.md). Local scenarios replay the Go provider contract; live JD Logistics authorization remains unverified.
+
+## Java and Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/jdlogistics/WaybillWorker.java) and
+[Rust Worker](rust/examples/query_waybill_trace.rs) serve the
+`queryWaybillTrace` Flow on connection `jdlogistics`. Start either Flow with
+`{"waybillNo":"JDX009866825381"}`. The `found` branch returns the waybill
+and its tracking events. Each attempt resolves the account credentials and signs a new request.
+
+Java consumers use `io.superdurable:dex-connector-jdlogistics:0.1.0` and
+`WaybillSteps.newQueryWaybillTraceStep`. Bind a loaded project with
+`JDLogisticsClient.fromProject(project, "jdlogistics")`. To run the example, supply
+`JDLOGISTICS_APP_KEY`, `JDLOGISTICS_APP_SECRET`, `JDLOGISTICS_ACCESS_TOKEN`, `JDLOGISTICS_CUSTOMER_CODE` in the Worker environment, set
+`DEX_FLOW_SERVICE_ADDRESS`, and run `./gradlew waybillWorker` from `java/`.
+
+Rust consumers use `dex-connector-jdlogistics` version `0.1.0` and
+`new_query_waybill_trace_step`. Configure the named connection in Dex Web,
+then run `cargo run --example query_waybill_trace` from `rust/` with that
+project's settings and `DEX_FLOW_SERVICE_ADDRESS`.
+
+With a local `dexcli dev -open=false` running, run `./gradlew test dexDevTest`
+from `java/` and `cargo test --all-targets --locked` from `rust/`. Tests
+replay signed Go requests and check the completed Flow output after a simulated
+provider outage. Generate the Flow Definition Graphs from this connector's directory.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/jdlogistics/QueryWaybillTraceFlow.java --language java --schema-version 2.0 --lint app --open=false --json --out /tmp/jdlogistics-java
+dexcli visualize rust/examples/query_waybill_trace.rs --language rust --schema-version 2.0 --lint app --open=false --json --out /tmp/jdlogistics-rust
+```
+
+The visualizer marks the SDK Query Step as external and reports its completion
+Step as unreachable. The Worker tests exercise that branch and verify its output.

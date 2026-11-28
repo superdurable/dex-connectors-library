@@ -385,6 +385,159 @@
       },
       "name": "queryWaybillTrace-defect",
       "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "8681a531-0e5a-541f-9154-c98329a66d84",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"statusCode\":\"SYS000\",\"message\":\"ok\",\"result\":[{\"billCode\":\"A\u003c\u0026+\\\"%/\\\\42\",\"scanType\":\"收件\",\"scanDate\":1676429769000,\"scanSite\":{\"name\":\"金华浦江县\"}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/zto.merchant.waybill.track.query",
+          "requestBody": {
+            "billCode": "A\u003c\u0026+\"%/\\42"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Appkey": [
+              "app123"
+            ],
+            "X-Datadigest": [
+              "+ObxtDln1vOt6IAszVEqew=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "billCode": "A\u003c\u0026+\"%/\\42",
+          "events": [
+            {
+              "scanDate": 1676429769000,
+              "scanSiteName": "金华浦江县",
+              "scanType": "收件"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "billCode": "A\u003c\u0026+\"%/\\42"
+      },
+      "name": "queryWaybillTrace-signedOpaqueIdentifier",
+      "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "a153fa0e-6b51-50e4-8521-cb150175975d",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"statusCode\":\"SYS000\",\"message\":\"ok\",\"result\":[{\"billCode\":\"73100059800035\",\"scanType\":\"收件\",\"scanDate\":1676429769000,\"scanSite\":{\"name\":\"金华浦江县\"},\"recipientPhone\":\"fixture-only\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/zto.merchant.waybill.track.query",
+          "requestBody": {
+            "billCode": "73100059800035"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Appkey": [
+              "app123"
+            ],
+            "X-Datadigest": [
+              "TzhKEP6EgGeAhZkmosT2Mw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "billCode": "73100059800035",
+          "events": [
+            {
+              "scanDate": 1676429769000,
+              "scanSiteName": "金华浦江县",
+              "scanType": "收件"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "billCode": "73100059800035"
+      },
+      "name": "queryWaybillTrace-projectedEvent",
+      "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "18ee397c-91be-5fe4-bc12-e12860b615d2",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"statusCode\":\"SYS000\",\"message\":\"ok\",\"result\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/zto.merchant.waybill.track.query",
+          "requestBody": {
+            "billCode": "73100059800035"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Appkey": [
+              "app123"
+            ],
+            "X-Datadigest": [
+              "TzhKEP6EgGeAhZkmosT2Mw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "billCode": "73100059800035",
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "billCode": "73100059800035"
+      },
+      "name": "queryWaybillTrace-emptyEvents",
+      "operation": "queryWaybillTrace"
     }
   ],
   "schemaVersion": 1

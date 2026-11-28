@@ -901,6 +901,234 @@
       },
       "name": "queryWaybillTrace-transportFailure",
       "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "b59c0bfb-0fe8-5e2c-b709-d1a2cd9463a9",
+      "exchanges": [
+        {
+          "body": "{\"cainiao_waybill_logisticstrace_get_response\":{\"logistics_detail_dto_list\":{\"logistics_detail_dto\":[{\"action\":\"GOT\",\"description\":\"已揽收\",\"time\":\"2016-07-14 17:00:42\"}]}}}",
+          "form": {
+            "app_key": [
+              "123456"
+            ],
+            "cp_code": [
+              "YTO"
+            ],
+            "format": [
+              "json"
+            ],
+            "method": [
+              "cainiao.waybill.logisticstrace.get"
+            ],
+            "session": [
+              "sessionToken"
+            ],
+            "sign": [
+              "5621D1B4DAC528300D8ECB6203C019F6"
+            ],
+            "sign_method": [
+              "hmac"
+            ],
+            "timestamp": [
+              "2026-10-22 15:26:40"
+            ],
+            "v": [
+              "2.0"
+            ],
+            "waybill_code": [
+              "A\u003c\u0026+\"%/\\42"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/router/rest",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "carrierCode": "YTO",
+          "events": [
+            {
+              "action": "GOT",
+              "description": "已揽收",
+              "time": "2016-07-14 17:00:42"
+            }
+          ],
+          "waybillCode": "A\u003c\u0026+\"%/\\42"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "waybillCode": "A\u003c\u0026+\"%/\\42"
+      },
+      "name": "queryWaybillTrace-signedOpaqueIdentifier",
+      "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "8044bb7c-b96a-5739-b435-002d0eb54b0c",
+      "exchanges": [
+        {
+          "body": "{\"cainiao_waybill_logisticstrace_get_response\":{\"logistics_detail_dto_list\":{\"logistics_detail_dto\":[{\"action\":\"GOT\",\"description\":\"已揽收\",\"time\":\"2016-07-14 17:00:42\",\"recipientPhone\":\"fixture-only\"}]}}}",
+          "form": {
+            "app_key": [
+              "123456"
+            ],
+            "cp_code": [
+              "YTO"
+            ],
+            "format": [
+              "json"
+            ],
+            "method": [
+              "cainiao.waybill.logisticstrace.get"
+            ],
+            "session": [
+              "sessionToken"
+            ],
+            "sign": [
+              "D8666C943359C9756A69F6992557452E"
+            ],
+            "sign_method": [
+              "hmac"
+            ],
+            "timestamp": [
+              "2026-10-22 15:26:40"
+            ],
+            "v": [
+              "2.0"
+            ],
+            "waybill_code": [
+              "12345"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/router/rest",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "carrierCode": "YTO",
+          "events": [
+            {
+              "action": "GOT",
+              "description": "已揽收",
+              "time": "2016-07-14 17:00:42"
+            }
+          ],
+          "waybillCode": "12345"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "waybillCode": "12345"
+      },
+      "name": "queryWaybillTrace-projectedEvent",
+      "operation": "queryWaybillTrace"
+    },
+    {
+      "callId": "30ccb42f-6695-577b-a967-3e992280a088",
+      "exchanges": [
+        {
+          "body": "{\"cainiao_waybill_logisticstrace_get_response\":{\"logistics_detail_dto_list\":{\"logistics_detail_dto\":[]}}}",
+          "form": {
+            "app_key": [
+              "123456"
+            ],
+            "cp_code": [
+              "YTO"
+            ],
+            "format": [
+              "json"
+            ],
+            "method": [
+              "cainiao.waybill.logisticstrace.get"
+            ],
+            "session": [
+              "sessionToken"
+            ],
+            "sign": [
+              "D8666C943359C9756A69F6992557452E"
+            ],
+            "sign_method": [
+              "hmac"
+            ],
+            "timestamp": [
+              "2026-10-22 15:26:40"
+            ],
+            "v": [
+              "2.0"
+            ],
+            "waybill_code": [
+              "12345"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/router/rest",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded; charset=utf-8"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "carrierCode": "YTO",
+          "events": [],
+          "waybillCode": "12345"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "carrierCode": "YTO",
+        "waybillCode": "12345"
+      },
+      "name": "queryWaybillTrace-emptyEvents",
+      "operation": "queryWaybillTrace"
     }
   ],
   "schemaVersion": 1
