@@ -20,10 +20,17 @@ ADAPTER = conformance.PythonOperationAdapter(
     "baidu-maps",
     CONNECTION,
     baidu_maps,
-    lambda http_client, _: baidu_maps.Client(
+    lambda http_client, recorder: baidu_maps.Client(
         baidu_maps.Config(base_url="http://127.0.0.1:12345"),
         conformance.static_credentials(
-            CONNECTION, baidu_maps.Credentials(sdk.SecretString("test-baidu-server-ak-123"))
+            CONNECTION,
+            baidu_maps.Credentials(
+                sdk.SecretString(
+                    ""
+                    if recorder.scenario["name"].endswith("-credential-unavailable")
+                    else "test-baidu-server-ak-123"
+                )
+            ),
         ),
         http_client,
     ),

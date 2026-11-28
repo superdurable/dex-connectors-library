@@ -53,6 +53,10 @@ it('retries Amap 503 through a real Dex Worker and persists geocoded locations',
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput<GeocodeAddressOutput>()).toEqual({ locations: [{ formattedAddress: '北京市朝阳区阜通东大街6号', province: '北京市', city: '', district: '朝阳区', adcode: '110105', longitude: 116.481488, latitude: 39.990464, level: '门牌号' }] });
+    const invalidId = `amap-ts-${randomUUID()}`;
+    await client.startFlow(flow, invalidId, {address: '界'.repeat(171), city: ''});
+    const invalid = await client.waitForFlow(invalidId, 60_000);
+    expect(invalid.status).toBe('failed');
     expect(requests).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

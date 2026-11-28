@@ -343,6 +343,1125 @@
       },
       "name": "geocodeAddress-transportFailure",
       "operation": "geocodeAddress"
+    },
+    {
+      "callId": "907a94d3-6a52-50b9-bb1c-2a620530b79d",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界AA"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "locations": [
+            {
+              "adcode": "110105",
+              "city": "",
+              "district": "朝阳区",
+              "formattedAddress": "北京市朝阳区阜通东大街6号",
+              "latitude": 39.990464,
+              "level": "门牌号",
+              "longitude": 116.481488,
+              "province": "北京市"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界AA"
+      },
+      "name": "geocodeAddress-address-byte-limit",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "2b41b81c-e926-5715-9437-1308990fdf33",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "geocodeAddress-address-over-limit",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "87e41d50-a919-5e9c-a50d-5a5a807ae663",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "road",
+        "city": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "geocodeAddress-city-over-limit",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "502ea11e-879c-5013-be5f-36c358e94680",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "中 \u0026 1/2+3?*~"
+            ],
+            "city": [
+              "城 市"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "locations": [
+            {
+              "adcode": "110105",
+              "city": "",
+              "district": "朝阳区",
+              "formattedAddress": "北京市朝阳区阜通东大街6号",
+              "latitude": 39.990464,
+              "level": "门牌号",
+              "longitude": 116.481488,
+              "province": "北京市"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "中 \u0026 1/2+3?*~",
+        "city": "城 市"
+      },
+      "name": "geocodeAddress-encoded-address",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "bb30bd7f-6e91-520b-a59f-12450cf03f66",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-http-timeout",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "5cab9a00-33ba-5d3e-a2f5-ea7915dbb566",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-http-forbidden",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "6551b5da-e8d1-539a-9cac-88df7ba7d375",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"0\",\"infocode\":\"10004\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-infocode-10004",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "95b828dd-03d7-5d4d-8113-307ab19f586e",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"0\",\"infocode\":\"10014\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-infocode-10014",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "640dd52e-f8ac-5ac1-9549-a27aed2a57e4",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"0\",\"infocode\":\"10002\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-infocode-10002",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "86e49cd8-6eea-5727-b497-046335db66d7",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"0\",\"infocode\":\"10003\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "QUOTA_EXHAUSTED",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-infocode-10003",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "67e47f6c-51ce-5a13-9a19-1173ce586b46",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"0\",\"infocode\":\"20000\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-infocode-20000",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "0431bb03-7245-53f0-9a9e-4eba36631518",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"0\",\"infocode\":\"30001\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-infocode-30001",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "c565446b-fc5b-5ed1-94e2-1a581d9d5e83",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10014\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-wrong-success-infocode",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "8d1aa3af-eb07-5620-8b04-705623612ac7",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"+01\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "locations": [
+            {
+              "adcode": "110105",
+              "city": "",
+              "district": "朝阳区",
+              "formattedAddress": "北京市朝阳区阜通东大街6号",
+              "latitude": 39.990464,
+              "level": "门牌号",
+              "longitude": 116.481488,
+              "province": "北京市"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-signed-count",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "7a7051f6-d8fe-5276-adba-98348a230c41",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"2\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-wrong-count",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "99d47703-c441-576c-92ed-92e9d86e7437",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":1,\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-numeric-count",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "a4af94e3-c089-5e65-8dcf-2df8c29ec13a",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"-180,90\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "locations": [
+            {
+              "adcode": "110105",
+              "city": "",
+              "district": "朝阳区",
+              "formattedAddress": "北京市朝阳区阜通东大街6号",
+              "latitude": 90,
+              "level": "门牌号",
+              "longitude": -180,
+              "province": "北京市"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-candidate-boundary",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "64aa6641-1d5a-5dc9-a2fa-a6ed42e858f3",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"location\":\"0,0\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "locations": [
+            {
+              "adcode": "",
+              "city": "",
+              "district": "",
+              "formattedAddress": "",
+              "latitude": 0,
+              "level": "",
+              "longitude": 0,
+              "province": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-missing-optional-text",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "87bbc66e-544c-58e9-8d53-c152f9831872",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"180.00001,90\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-outside-longitude",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "25707950-2b82-5607-af0f-99b02902543b",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"180,-90.00001\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-outside-latitude",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "887c80a6-d16a-56c9-9083-6f7d1272078c",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"1\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":17,\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-strings-only",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "505f8ec9-1f22-567f-b66c-0cbac190d48c",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"1\",\"infocode\":\"10000\",\"count\":\"2\",\"geocodes\":[{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"116.481488,39.990464\",\"level\":\"门牌号\"},{\"formatted_address\":\"北京市朝阳区阜通东大街6号\",\"province\":\"北京市\",\"city\":[],\"district\":\"朝阳区\",\"adcode\":\"110105\",\"location\":\"1.25,2.5\",\"level\":\"门牌号\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/geocode/geo",
+          "query": {
+            "address": [
+              "北京市朝阳区阜通东大街6号"
+            ],
+            "city": [
+              "北京"
+            ],
+            "key": [
+              "test-amap-key-123"
+            ],
+            "output": [
+              "JSON"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "geocoded",
+        "failureKind": "",
+        "output": {
+          "locations": [
+            {
+              "adcode": "110105",
+              "city": "",
+              "district": "朝阳区",
+              "formattedAddress": "北京市朝阳区阜通东大街6号",
+              "latitude": 39.990464,
+              "level": "门牌号",
+              "longitude": 116.481488,
+              "province": "北京市"
+            },
+            {
+              "adcode": "110105",
+              "city": "",
+              "district": "朝阳区",
+              "formattedAddress": "北京市朝阳区阜通东大街6号",
+              "latitude": 2.5,
+              "level": "门牌号",
+              "longitude": 1.25,
+              "province": "北京市"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-two-candidates",
+      "operation": "geocodeAddress"
+    },
+    {
+      "callId": "3620cc6d-bf1b-5510-9917-b121068876de",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "locations": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "address": "北京市朝阳区阜通东大街6号",
+        "city": "北京"
+      },
+      "name": "geocodeAddress-credential-unavailable",
+      "operation": "geocodeAddress"
     }
   ],
   "schemaVersion": 1

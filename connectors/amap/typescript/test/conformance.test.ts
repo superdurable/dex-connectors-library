@@ -15,7 +15,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeAmap(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'geocodeAddress') throw new Error(`unknown Amap operation ${scenario.operation}`);
   return withScenarioHTTPServer(recorder, async baseUrl => {
-    const client = new AmapClient({}, new StaticCredentialProvider([[connection, { apiKey: new SecretString('test-amap-key-123') }]]), {
+    const client = new AmapClient({}, new StaticCredentialProvider([[connection, { apiKey: new SecretString(scenario.name.endsWith('-credential-unavailable') ? '' : 'test-amap-key-123') }]]), {
       send: request => sendProviderRequest({
         ...request, url: `${baseUrl}${new URL(request.url).pathname}${new URL(request.url).search}`, addressPolicy: 'privateNetworkHTTP',
       }),

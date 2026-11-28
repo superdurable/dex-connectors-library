@@ -12,3 +12,5 @@ The [runnable address lookup Flow](examples/address-lookup/README.md) includes W
 npm ci
 npm run check
 ```
+
+The address limit is 512 UTF-8 bytes and the optional city limit is 128 bytes. Oversized input selects `defect` before a provider request.

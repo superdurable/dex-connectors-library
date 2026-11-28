@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: baidu-maps
   languages:
+    java: {version: v0.1.0, operations: [geocodeAddress], triggers: []}
+    rust: {version: v0.1.0, operations: [geocodeAddress], triggers: []}
     python: {version: v0.1.0, operations: [geocodeAddress], triggers: []}
     typescript:
       version: v0.1.0

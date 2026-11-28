@@ -9,9 +9,11 @@ metadata:
   version: v0.1.0
 spec:
   languages:
+    java: {version: v0.1.0, operations: [geocodeAddress], triggers: []}
+    rust: {version: v0.1.0, operations: [geocodeAddress], triggers: []}
     python: {version: v0.1.0, operations: [geocodeAddress], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       operations: [geocodeAddress]
       triggers: []
   provider: amap
