@@ -3112,6 +3112,1080 @@
       },
       "name": "searchDocuments-foreignCursor",
       "operation": "searchDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/v1/documents/%73earch?pageToken=A%2BB+C\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "documents": [
+            {
+              "id": "110808fd-4553-4316-bccf-4f25ff59a532",
+              "title": "Example document"
+            }
+          ],
+          "nextPageToken": "A+B C"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-encodedSearchPath",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?ignored=%ZZ\u0026pageToken=retained\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "documents": [
+            {
+              "id": "110808fd-4553-4316-bccf-4f25ff59a532",
+              "title": "Example document"
+            }
+          ],
+          "nextPageToken": "retained"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-malformedOtherParameter",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?pageToken=%ZZ\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-malformedCursor",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?pageToken=%ff\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-invalidCursorUtf8",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co:443/v1/documents/search?pageToken=bad\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-explicitPort",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/v1/discard/../documents/search?pageToken=bad\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-dotSegment",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://unrelated.example/previous\u003e; rel=prev, \u003chttps://api.lucid.co/v1/documents/search?pageToken=%E6%96%87\u003e; title=\"page\"; rel=\"next\""
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "documents": [
+            {
+              "id": "110808fd-4553-4316-bccf-4f25ff59a532",
+              "title": "Example document"
+            }
+          ],
+          "nextPageToken": "文"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-nonNextThenNext",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?pageToken=\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-emptyToken",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "6e3228dc-4515-5e47-8fb1-9ad20047e1c6",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?pageToken=%0A\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageToken": "cursor-1"
+      },
+      "name": "listDocuments-encodedControl",
+      "operation": "listDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/v1/documents/%73earch?pageToken=A%2BB+C\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "documents": [
+            {
+              "id": "110808fd-4553-4316-bccf-4f25ff59a532",
+              "title": "Example document"
+            }
+          ],
+          "nextPageToken": "A+B C"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-encodedSearchPath",
+      "operation": "searchDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?ignored=%ZZ\u0026pageToken=retained\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "documents": [
+            {
+              "id": "110808fd-4553-4316-bccf-4f25ff59a532",
+              "title": "Example document"
+            }
+          ],
+          "nextPageToken": "retained"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-malformedOtherParameter",
+      "operation": "searchDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?pageToken=%ZZ\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-malformedCursor",
+      "operation": "searchDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?pageToken=%ff\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-invalidCursorUtf8",
+      "operation": "searchDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co:443/v1/documents/search?pageToken=bad\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-explicitPort",
+      "operation": "searchDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/v1/discard/../documents/search?pageToken=bad\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-dotSegment",
+      "operation": "searchDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://unrelated.example/previous\u003e; rel=prev, \u003chttps://api.lucid.co/v1/documents/search?pageToken=%E6%96%87\u003e; title=\"page\"; rel=\"next\""
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "documents": [
+            {
+              "id": "110808fd-4553-4316-bccf-4f25ff59a532",
+              "title": "Example document"
+            }
+          ],
+          "nextPageToken": "文"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-nonNextThenNext",
+      "operation": "searchDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?pageToken=\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-emptyToken",
+      "operation": "searchDocuments"
+    },
+    {
+      "callId": "11111111-1111-5111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"documentId\":\"110808fd-4553-4316-bccf-4f25ff59a532\",\"title\":\"Example document\",\"owner\":{\"name\":\"private\"}}]",
+          "headers": {
+            "Link": "\u003chttps://api.lucid.co/documents/search?pageToken=%0A\u003e; rel=next"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/documents/search",
+          "query": {
+            "pageSize": [
+              "200"
+            ],
+            "pageToken": [
+              "cursor-1"
+            ]
+          },
+          "requestBody": {
+            "excludeTrashed": true,
+            "keywords": "roadmap"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-lucid-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Lucid-Api-Version": [
+              "1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "documents": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keywords": "roadmap",
+        "pageToken": "cursor-1"
+      },
+      "name": "searchDocuments-encodedControl",
+      "operation": "searchDocuments"
     }
   ],
   "schemaVersion": 1

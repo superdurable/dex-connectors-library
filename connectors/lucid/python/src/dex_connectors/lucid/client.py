@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, TypeVar
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import unquote, unquote_plus, urlencode, urlsplit
 
 import httpx
 from dex_connectors.sdk import (
@@ -149,14 +149,23 @@ def _next_page_token(link: str) -> str:
         raw_url = parts[0]
         if not raw_url.startswith("<") or not raw_url.endswith(">"):
             raise ValueError("invalid next URL")
-        parsed = urlparse(raw_url[1:-1])
+        target = raw_url[1:-1]
+        if any(ord(char) < 32 or ord(char) == 127 for char in target):
+            raise ValueError("invalid next URL")
+        parsed = urlsplit(target)
         if (
             parsed.scheme != "https"
-            or parsed.netloc != "api.lucid.co"
-            or parsed.path not in ("/v1/documents/search", "/documents/search")
+            or parsed.netloc.rsplit("@", 1)[-1] != "api.lucid.co"
+            or unquote(parsed.path, errors="strict") not in ("/v1/documents/search", "/documents/search")
         ):
             raise ValueError("invalid next URL")
-        tokens = parse_qs(parsed.query, keep_blank_values=True).get("pageToken", [])
+        tokens = []
+        for pair in parsed.query.split("&"):
+            if ";" in pair or re.search(r"%(?![0-9a-fA-F]{2})", pair):
+                continue
+            key, _, value = pair.partition("=")
+            if unquote_plus(key, errors="replace") == "pageToken":
+                tokens.append(unquote_plus(value, errors="strict"))
         if len(tokens) != 1 or not tokens[0] or not _valid_page_token(tokens[0]):
             raise ValueError("invalid next page token")
         return tokens[0]

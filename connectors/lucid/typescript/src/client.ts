@@ -379,19 +379,25 @@ function nextPageToken(link: string): string | undefined {
     if (!parts.slice(1).some((part) => part === 'rel="next"' || part === 'rel=next')) continue;
     const rawURL = parts[0] ?? '';
     if (!rawURL.startsWith('<') || !rawURL.endsWith('>')) return undefined;
-    let nextURL: URL;
+    const target = rawURL.slice(1, -1);
+    if (Array.from(target).some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127)) return undefined;
+    const partsOfURL = /^https:\/\/([^/?#]+)([^?#]*)(?:\?([^#]*))?(?:#.*)?$/i.exec(target);
+    if (!partsOfURL || partsOfURL[1]!.split('@').pop() !== 'api.lucid.co') return undefined;
+    const tokens: string[] = [];
     try {
-      nextURL = new URL(rawURL.slice(1, -1));
+      if (!['/documents/search', '/v1/documents/search'].includes(decodeURIComponent(partsOfURL[2]!)))
+        return undefined;
+      for (const pair of (partsOfURL[3] ?? '').split('&')) {
+        if (pair.includes(';') || /%(?![0-9a-f]{2})/i.test(pair)) continue;
+        const equals = pair.indexOf('=');
+        const key = equals < 0 ? pair : pair.slice(0, equals);
+        if (new URLSearchParams('key=' + key).get('key') === 'pageToken') {
+          tokens.push(decodeURIComponent((equals < 0 ? '' : pair.slice(equals + 1)).replace(/\+/g, ' ')));
+        }
+      }
     } catch {
       return undefined;
     }
-    if (
-      nextURL.protocol !== 'https:' ||
-      nextURL.host !== 'api.lucid.co' ||
-      !['/v1/documents/search', '/documents/search'].includes(nextURL.pathname)
-    )
-      return undefined;
-    const tokens = nextURL.searchParams.getAll('pageToken');
     if (tokens.length !== 1 || !tokens[0] || !isValidCursor(tokens[0])) return undefined;
     return tokens[0];
   }
