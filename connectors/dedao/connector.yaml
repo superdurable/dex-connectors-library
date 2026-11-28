@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [getNoteTaskStatus], triggers: []}
-    typescript: {version: v0.1.0, package: "@superdurable/connector-dedao", operations: [getNoteTaskStatus], triggers: []}
+    java: {version: v0.1.0, operations: [getNoteTaskStatus], triggers: []}
+    rust: {version: v0.1.0, operations: [getNoteTaskStatus], triggers: []}
+    python: {version: v0.1.1, operations: [getNoteTaskStatus], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-dedao", operations: [getNoteTaskStatus], triggers: []}
   provider: dedao
   codegen:
     go:

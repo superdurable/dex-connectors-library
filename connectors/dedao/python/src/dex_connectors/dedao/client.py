@@ -55,11 +55,13 @@ class Client:
         """Validate settings and own the transport unless one was injected."""
         if config is None or credentials is None:
             raise ValueError("Dedao configuration and credential source are required")
-        if config.timeout_seconds <= 0 or not 0 < config.max_response_bytes <= 16 << 20:
+        if config.timeout_seconds < 0 or not 0 <= config.max_response_bytes <= 16 << 20:
             raise ValueError("Dedao configuration is invalid")
-        self.max_response_bytes = config.max_response_bytes
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
         self.credentials = credentials
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or Config().timeout_seconds
+        )
         self.owns_http_client = http_client is None
 
     def get_note_task_status(self) -> "GetNoteTaskStatusOperation":
@@ -159,7 +161,7 @@ class GetNoteTaskStatusOperation:
                 return _branch(
                     INVALID_RESPONSE, FailureKind.PROTOCOL, "Get Note returned unknown task status"
                 )
-            note_id = data.get("note_id", "")
+            note_id = data.get("note_id") or ""
             if not isinstance(note_id, str) or len(note_id.encode("utf-8")) > 128:
                 return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Get Note returned invalid note ID")
             return QueryAttempt.branch_result(
@@ -177,13 +179,32 @@ def _is_valid_credential(value: object) -> bool:
     return isinstance(value, str) and 0 < len(value) <= 1024 and all(0x21 <= ord(c) <= 0x7E for c in value)
 
 
+def _reject_nonfinite(token: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _lowercase_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {key.lower(): value for key, value in pairs}
+
+
 def _decode_wire(body: bytes) -> dict[str, Any] | None:
     try:
-        wire = json.loads(body.decode("utf-8"))
+        wire = json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=_lowercase_fields,
+            parse_constant=_reject_nonfinite,
+        )
     except (UnicodeDecodeError, ValueError):
         return None
     if not isinstance(wire, dict) or type(wire.get("success")) is not bool:
         return None
+    data = wire.get("data")
+    if data is not None:
+        if not isinstance(data, dict):
+            return None
+        for key in ("status", "note_id"):
+            if data.get(key) is not None and not isinstance(data[key], str):
+                return None
     return wire
 
 

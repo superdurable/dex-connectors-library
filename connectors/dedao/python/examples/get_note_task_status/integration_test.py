@@ -43,8 +43,8 @@ async def test_get_note_task_status_retries_503(tmp_path: Path) -> None:
         return httpx.Response(
             200,
             json={
-                "success": True,
-                "data": {"status": "success", "note_id": "1907975006118548200", "content": "private-content"},
+                "SUCCESS": True,
+                "data": {"status": "success", "NOTE_ID": "1907975006118548200", "content": "private-content"},
             },
         )
 

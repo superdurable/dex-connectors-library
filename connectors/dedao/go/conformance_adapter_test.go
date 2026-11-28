@@ -23,6 +23,9 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, _ string,
 	if scenario.Name == "getNoteTaskStatus-missing-key" {
 		credentials = Credentials{}
 	}
+	if scenario.Name == "getNoteTaskStatus-missing-client-id" {
+		credentials.ClientID = sdkgo.NewSecretString("")
+	}
 	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
