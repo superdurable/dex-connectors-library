@@ -13,7 +13,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeNewsapi(scenario: Scenario, recorder: ExchangeRecorder) {
   return withScenarioHTTPServer(recorder, async baseUrl => {
     const client = new Client(
-      { baseUrl: `${baseUrl}/v2` },
+      { baseUrl: `${baseUrl}/v2`, maxResponseBytes: scenario.name.endsWith('-smallLimit') ? 16 : 2_097_152 },
       new StaticCredentialProvider([[connection, { apiKey: new SecretString('0123456789abcdef0123456789abcdef') }]]),
     );
     const call: Call = {

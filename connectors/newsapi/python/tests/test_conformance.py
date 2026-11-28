@@ -18,8 +18,11 @@ ADAPTER = conformance.PythonOperationAdapter(
     "newsapi",
     CONNECTION,
     newsapi,
-    lambda client, _: newsapi.Client(
-        newsapi.Config(base_url="http://127.0.0.1:8848/v2"),
+    lambda client, recorder: newsapi.Client(
+        newsapi.Config(
+            base_url="http://127.0.0.1:8848/v2",
+            max_response_bytes=16 if recorder.scenario["name"].endswith("-smallLimit") else 2_097_152,
+        ),
         conformance.static_credentials(
             CONNECTION, newsapi.Credentials(sdk.SecretString("0123456789abcdef0123456789abcdef"))
         ),
