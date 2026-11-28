@@ -32,6 +32,15 @@ LIST_CONTACT_LIST_MEMBERSHIPS_OPERATION_ID = "listContactListMemberships"
 LIST_CONTACT_TAGS_OPERATION_ID = "listContactTags"
 LIST_CONNECTIONS_OPERATION_ID = "listConnections"
 GET_CONNECTION_OPERATION_ID = "getConnection"
+LIST_DEALS_OPERATION_ID = "listDeals"
+GET_DEAL_OPERATION_ID = "getDeal"
+LIST_ECOMMERCE_CUSTOMERS_OPERATION_ID = "listEcommerceCustomers"
+GET_ECOMMERCE_CUSTOMER_OPERATION_ID = "getEcommerceCustomer"
+LIST_ECOMMERCE_ORDERS_OPERATION_ID = "listEcommerceOrders"
+GET_ECOMMERCE_ORDER_OPERATION_ID = "getEcommerceOrder"
+LIST_ECOMMERCE_ORDER_PRODUCTS_OPERATION_ID = "listEcommerceOrderProducts"
+GET_ECOMMERCE_ORDER_PRODUCT_OPERATION_ID = "getEcommerceOrderProduct"
+LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_OPERATION_ID = "listProductsForEcommerceOrder"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
@@ -276,6 +285,146 @@ GET_CONNECTION_DEFINITION = QueryDefinition(
     (
         BranchDefinition(FOUND, "ActiveCampaign completed the ecommerce connection operation.", False),
         BranchDefinition(NOT_FOUND, "No connection exists at the selected ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_DEALS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_DEALS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the deal operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_DEAL_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_DEAL_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign completed the deal operation.", False),
+        BranchDefinition(NOT_FOUND, "The deal ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_ECOMMERCE_CUSTOMERS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_ECOMMERCE_CUSTOMERS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign completed the ecommerce customer operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_ECOMMERCE_CUSTOMER_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_ECOMMERCE_CUSTOMER_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign completed the ecommerce customer operation.", False),
+        BranchDefinition(NOT_FOUND, "No customer exists at the selected ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_ECOMMERCE_ORDERS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_ECOMMERCE_ORDERS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign returned the selected ecommerce data.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_ECOMMERCE_ORDER_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_ECOMMERCE_ORDER_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign returned the selected ecommerce data.", False),
+        BranchDefinition(NOT_FOUND, "No matching order or product exists.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_ECOMMERCE_ORDER_PRODUCTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign returned the selected ecommerce data.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_ECOMMERCE_ORDER_PRODUCT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "ActiveCampaign returned the selected ecommerce data.", False),
+        BranchDefinition(NOT_FOUND, "No matching order or product exists.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "ActiveCampaign returned the selected ecommerce data.", False),
+        BranchDefinition(NOT_FOUND, "No matching order or product exists.", True),
         BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),

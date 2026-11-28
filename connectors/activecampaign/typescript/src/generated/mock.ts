@@ -4,11 +4,78 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, ListTagsInput, TagMetadata, TagsPage, GetTagInput, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
-import { ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
-import { ProviderID, ListConnectionsDefinition, GetConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition } from './definitions.js';
+import type { ListEcommerceOrdersInput, EcommerceOrderMetadata, EcommerceOrdersPage, GetEcommerceOrderInput, ListEcommerceOrderProductsInput, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomerMetadata, EcommerceCustomersPage, GetEcommerceCustomerInput, ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, ListDealsInput, DealMetadata, DealsPage, GetDealInput, ListTagsInput, TagMetadata, TagsPage, GetTagInput, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
+import { ListEcommerceOrdersInputSchema, EcommerceOrderMetadataSchema, EcommerceOrdersPageSchema, GetEcommerceOrderInputSchema, ListEcommerceOrderProductsInputSchema, EcommerceOrderProductMetadataSchema, EcommerceOrderProductsPageSchema, GetEcommerceOrderProductInputSchema, ListProductsForEcommerceOrderInputSchema, ListEcommerceCustomersInputSchema, EcommerceCustomerMetadataSchema, EcommerceCustomersPageSchema, GetEcommerceCustomerInputSchema, ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, ListDealsInputSchema, DealMetadataSchema, DealsPageSchema, GetDealInputSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
+import { ProviderID, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListDealsDefinition, GetDealDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListEcommerceOrdersInput in scripted cases. */
+export const emptyListEcommerceOrdersInput: ListEcommerceOrdersInput = ListEcommerceOrdersInputSchema.parse({
+});
+/** Go zero value for EcommerceOrderMetadata in scripted cases. */
+export const emptyEcommerceOrderMetadata: EcommerceOrderMetadata = EcommerceOrderMetadataSchema.parse({
+  "id": '',
+  "connectionId": '',
+  "externalId": '',
+  "customerId": '',
+  "email": '',
+  "currency": '',
+  "totalMinor": 0,
+  "state": 0,
+});
+/** Go zero value for EcommerceOrdersPage in scripted cases. */
+export const emptyEcommerceOrdersPage: EcommerceOrdersPage = EcommerceOrdersPageSchema.parse({
+  "orders": [],
+  "total": 0,
+});
+/** Go zero value for GetEcommerceOrderInput in scripted cases. */
+export const emptyGetEcommerceOrderInput: GetEcommerceOrderInput = GetEcommerceOrderInputSchema.parse({
+  "orderId": '',
+});
+/** Go zero value for ListEcommerceOrderProductsInput in scripted cases. */
+export const emptyListEcommerceOrderProductsInput: ListEcommerceOrderProductsInput = ListEcommerceOrderProductsInputSchema.parse({
+});
+/** Go zero value for EcommerceOrderProductMetadata in scripted cases. */
+export const emptyEcommerceOrderProductMetadata: EcommerceOrderProductMetadata = EcommerceOrderProductMetadataSchema.parse({
+  "id": '',
+  "orderId": '',
+  "externalId": '',
+  "name": '',
+  "priceMinor": 0,
+  "quantity": 0,
+});
+/** Go zero value for EcommerceOrderProductsPage in scripted cases. */
+export const emptyEcommerceOrderProductsPage: EcommerceOrderProductsPage = EcommerceOrderProductsPageSchema.parse({
+  "products": [],
+  "total": 0,
+});
+/** Go zero value for GetEcommerceOrderProductInput in scripted cases. */
+export const emptyGetEcommerceOrderProductInput: GetEcommerceOrderProductInput = GetEcommerceOrderProductInputSchema.parse({
+  "productId": '',
+});
+/** Go zero value for ListProductsForEcommerceOrderInput in scripted cases. */
+export const emptyListProductsForEcommerceOrderInput: ListProductsForEcommerceOrderInput = ListProductsForEcommerceOrderInputSchema.parse({
+  "orderId": '',
+});
+/** Go zero value for ListEcommerceCustomersInput in scripted cases. */
+export const emptyListEcommerceCustomersInput: ListEcommerceCustomersInput = ListEcommerceCustomersInputSchema.parse({
+});
+/** Go zero value for EcommerceCustomerMetadata in scripted cases. */
+export const emptyEcommerceCustomerMetadata: EcommerceCustomerMetadata = EcommerceCustomerMetadataSchema.parse({
+  "id": '',
+  "connectionId": '',
+  "externalId": '',
+  "email": '',
+});
+/** Go zero value for EcommerceCustomersPage in scripted cases. */
+export const emptyEcommerceCustomersPage: EcommerceCustomersPage = EcommerceCustomersPageSchema.parse({
+  "customers": [],
+  "total": 0,
+});
+/** Go zero value for GetEcommerceCustomerInput in scripted cases. */
+export const emptyGetEcommerceCustomerInput: GetEcommerceCustomerInput = GetEcommerceCustomerInputSchema.parse({
+  "customerId": '',
+});
 /** Go zero value for ListConnectionsInput in scripted cases. */
 export const emptyListConnectionsInput: ListConnectionsInput = ListConnectionsInputSchema.parse({
 });
@@ -125,6 +192,30 @@ export const emptyDealNotesPage: DealNotesPage = DealNotesPageSchema.parse({
 export const emptyGetDealNoteInput: GetDealNoteInput = GetDealNoteInputSchema.parse({
   "noteId": '',
 });
+/** Go zero value for ListDealsInput in scripted cases. */
+export const emptyListDealsInput: ListDealsInput = ListDealsInputSchema.parse({
+});
+/** Go zero value for DealMetadata in scripted cases. */
+export const emptyDealMetadata: DealMetadata = DealMetadataSchema.parse({
+  "id": '',
+  "title": '',
+  "contactId": '',
+  "stageId": '',
+  "valueMinor": 0,
+  "currency": '',
+  "status": 0,
+});
+/** Go zero value for DealsPage in scripted cases. */
+export const emptyDealsPage: DealsPage = DealsPageSchema.parse({
+  "deals": [],
+  "offset": 0,
+  "limit": 0,
+  "total": 0,
+});
+/** Go zero value for GetDealInput in scripted cases. */
+export const emptyGetDealInput: GetDealInput = GetDealInputSchema.parse({
+  "dealId": '',
+});
 /** Go zero value for ListTagsInput in scripted cases. */
 export const emptyListTagsInput: ListTagsInput = ListTagsInputSchema.parse({
 });
@@ -188,6 +279,140 @@ export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
 export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
   "contactId": '',
 });
+
+/** Script the listed branch. */
+export function listEcommerceOrdersListed(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEcommerceOrdersProviderRejected(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEcommerceOrdersInvalidResponse(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEcommerceOrdersDefect(value: EcommerceOrdersPage, failure?: Failure): Case<EcommerceOrdersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEcommerceOrders. */
+export function listEcommerceOrdersRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrdersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listEcommerceOrders. */
+export function listEcommerceOrdersListedDefault(): Case<EcommerceOrdersPage> {
+  const value = EcommerceOrdersPageSchema.parse({"orders":[{"connectionId":"3","currency":"USD","customerId":"15","email":"person@example.com","externalId":"store-order-1","id":"1","state":1,"totalMinor":9111}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listEcommerceOrders scenario. */
+export function listEcommerceOrdersDefault(): Case<EcommerceOrdersPage> { return listEcommerceOrdersListedDefault(); }
+
+/** Script the found branch. */
+export function getEcommerceOrderFound(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEcommerceOrderNotFound(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEcommerceOrderProviderRejected(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEcommerceOrderInvalidResponse(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEcommerceOrderDefect(value: EcommerceOrderMetadata, failure?: Failure): Case<EcommerceOrderMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEcommerceOrder. */
+export function getEcommerceOrderRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEcommerceOrder. */
+export function getEcommerceOrderFoundDefault(): Case<EcommerceOrderMetadata> {
+  const value = EcommerceOrderMetadataSchema.parse({"connectionId":"3","currency":"USD","customerId":"15","email":"person@example.com","externalId":"store-order-1","id":"1","state":1,"totalMinor":9111});
+  return branchCase("found", value);
+}
+/** Default getEcommerceOrder scenario. */
+export function getEcommerceOrderDefault(): Case<EcommerceOrderMetadata> { return getEcommerceOrderFoundDefault(); }
+
+/** Script the listed branch. */
+export function listEcommerceOrderProductsListed(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEcommerceOrderProductsProviderRejected(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEcommerceOrderProductsInvalidResponse(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEcommerceOrderProductsDefect(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEcommerceOrderProducts. */
+export function listEcommerceOrderProductsRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderProductsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listEcommerceOrderProducts. */
+export function listEcommerceOrderProductsListedDefault(): Case<EcommerceOrderProductsPage> {
+  const value = EcommerceOrderProductsPageSchema.parse({"products":[{"externalId":"product-1","id":"7","name":"Skateboard","orderId":"1","priceMinor":5000,"quantity":1}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listEcommerceOrderProducts scenario. */
+export function listEcommerceOrderProductsDefault(): Case<EcommerceOrderProductsPage> { return listEcommerceOrderProductsListedDefault(); }
+
+/** Script the found branch. */
+export function getEcommerceOrderProductFound(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEcommerceOrderProductNotFound(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEcommerceOrderProductProviderRejected(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEcommerceOrderProductInvalidResponse(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEcommerceOrderProductDefect(value: EcommerceOrderProductMetadata, failure?: Failure): Case<EcommerceOrderProductMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEcommerceOrderProduct. */
+export function getEcommerceOrderProductRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderProductMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEcommerceOrderProduct. */
+export function getEcommerceOrderProductFoundDefault(): Case<EcommerceOrderProductMetadata> {
+  const value = EcommerceOrderProductMetadataSchema.parse({"externalId":"product-1","id":"7","name":"Skateboard","orderId":"1","priceMinor":5000,"quantity":1});
+  return branchCase("found", value);
+}
+/** Default getEcommerceOrderProduct scenario. */
+export function getEcommerceOrderProductDefault(): Case<EcommerceOrderProductMetadata> { return getEcommerceOrderProductFoundDefault(); }
+
+/** Script the listed branch. */
+export function listProductsForEcommerceOrderListed(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listProductsForEcommerceOrderNotFound(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listProductsForEcommerceOrderProviderRejected(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProductsForEcommerceOrderInvalidResponse(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProductsForEcommerceOrderDefect(value: EcommerceOrderProductsPage, failure?: Failure): Case<EcommerceOrderProductsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProductsForEcommerceOrder. */
+export function listProductsForEcommerceOrderRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceOrderProductsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProductsForEcommerceOrder. */
+export function listProductsForEcommerceOrderListedDefault(): Case<EcommerceOrderProductsPage> {
+  const value = EcommerceOrderProductsPageSchema.parse({"products":[{"externalId":"product-1","id":"7","name":"Skateboard","orderId":"1","priceMinor":5000,"quantity":1}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listProductsForEcommerceOrder scenario. */
+export function listProductsForEcommerceOrderDefault(): Case<EcommerceOrderProductsPage> { return listProductsForEcommerceOrderListedDefault(); }
+
+/** Script the listed branch. */
+export function listEcommerceCustomersListed(value: EcommerceCustomersPage, failure?: Failure): Case<EcommerceCustomersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEcommerceCustomersProviderRejected(value: EcommerceCustomersPage, failure?: Failure): Case<EcommerceCustomersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEcommerceCustomersInvalidResponse(value: EcommerceCustomersPage, failure?: Failure): Case<EcommerceCustomersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEcommerceCustomersDefect(value: EcommerceCustomersPage, failure?: Failure): Case<EcommerceCustomersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEcommerceCustomers. */
+export function listEcommerceCustomersRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceCustomersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listEcommerceCustomers. */
+export function listEcommerceCustomersListedDefault(): Case<EcommerceCustomersPage> {
+  const value = EcommerceCustomersPageSchema.parse({"customers":[{"connectionId":"3","email":"person@example.com","externalId":"store-customer-1","id":"15"}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listEcommerceCustomers scenario. */
+export function listEcommerceCustomersDefault(): Case<EcommerceCustomersPage> { return listEcommerceCustomersListedDefault(); }
+
+/** Script the found branch. */
+export function getEcommerceCustomerFound(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEcommerceCustomerNotFound(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEcommerceCustomerProviderRejected(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEcommerceCustomerInvalidResponse(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEcommerceCustomerDefect(value: EcommerceCustomerMetadata, failure?: Failure): Case<EcommerceCustomerMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEcommerceCustomer. */
+export function getEcommerceCustomerRetry(failure: Failure, retryAfterMs = 0): Case<EcommerceCustomerMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getEcommerceCustomer. */
+export function getEcommerceCustomerFoundDefault(): Case<EcommerceCustomerMetadata> {
+  const value = EcommerceCustomerMetadataSchema.parse({"connectionId":"3","email":"person@example.com","externalId":"store-customer-1","id":"15"});
+  return branchCase("found", value);
+}
+/** Default getEcommerceCustomer scenario. */
+export function getEcommerceCustomerDefault(): Case<EcommerceCustomerMetadata> { return getEcommerceCustomerFoundDefault(); }
 
 /** Script the listed branch. */
 export function listConnectionsListed(value: ConnectionsPage, failure?: Failure): Case<ConnectionsPage> { return branchCase("listed", value, failure); }
@@ -380,6 +605,44 @@ export function getDealNoteFoundDefault(): Case<DealNoteMetadata> {
 export function getDealNoteDefault(): Case<DealNoteMetadata> { return getDealNoteFoundDefault(); }
 
 /** Script the listed branch. */
+export function listDealsListed(value: DealsPage, failure?: Failure): Case<DealsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDealsProviderRejected(value: DealsPage, failure?: Failure): Case<DealsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDealsInvalidResponse(value: DealsPage, failure?: Failure): Case<DealsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDealsDefect(value: DealsPage, failure?: Failure): Case<DealsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDeals. */
+export function listDealsRetry(failure: Failure, retryAfterMs = 0): Case<DealsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDeals. */
+export function listDealsListedDefault(): Case<DealsPage> {
+  const value = DealsPageSchema.parse({"deals":[{"contactId":"68","currency":"USD","id":"46","stageId":"2","status":0,"title":"Renewal","valueMinor":45600}],"limit":20,"offset":0,"total":1});
+  return branchCase("listed", value);
+}
+/** Default listDeals scenario. */
+export function listDealsDefault(): Case<DealsPage> { return listDealsListedDefault(); }
+
+/** Script the found branch. */
+export function getDealFound(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDealNotFound(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDealProviderRejected(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDealInvalidResponse(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDealDefect(value: DealMetadata, failure?: Failure): Case<DealMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDeal. */
+export function getDealRetry(failure: Failure, retryAfterMs = 0): Case<DealMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDeal. */
+export function getDealFoundDefault(): Case<DealMetadata> {
+  const value = DealMetadataSchema.parse({"contactId":"68","currency":"USD","id":"46","stageId":"2","status":0,"title":"Renewal","valueMinor":45600});
+  return branchCase("found", value);
+}
+/** Default getDeal scenario. */
+export function getDealDefault(): Case<DealMetadata> { return getDealFoundDefault(); }
+
+/** Script the listed branch. */
 export function listTagsListed(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
 export function listTagsProviderRejected(value: TagsPage, failure?: Failure): Case<TagsPage> { return branchCase("providerRejected", value, failure); }
@@ -495,6 +758,13 @@ export function getContactDefault(): Case<ContactMetadata> { return getContactFo
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listEcommerceOrders: MockQuery<ListEcommerceOrdersInput, EcommerceOrdersPage>;
+  readonly #getEcommerceOrder: MockQuery<GetEcommerceOrderInput, EcommerceOrderMetadata>;
+  readonly #listEcommerceOrderProducts: MockQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage>;
+  readonly #getEcommerceOrderProduct: MockQuery<GetEcommerceOrderProductInput, EcommerceOrderProductMetadata>;
+  readonly #listProductsForEcommerceOrder: MockQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage>;
+  readonly #listEcommerceCustomers: MockQuery<ListEcommerceCustomersInput, EcommerceCustomersPage>;
+  readonly #getEcommerceCustomer: MockQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata>;
   readonly #listConnections: MockQuery<ListConnectionsInput, ConnectionsPage>;
   readonly #getConnection: MockQuery<GetConnectionInput, ConnectionMetadata>;
   readonly #listAccountContacts: MockQuery<ListAccountContactsInput, AccountContactsPage>;
@@ -505,6 +775,8 @@ export class GeneratedMock implements Operations {
   readonly #listContactTags: MockQuery<ListContactTagsInput, ContactTagAssociations>;
   readonly #listDealNotes: MockQuery<ListDealNotesInput, DealNotesPage>;
   readonly #getDealNote: MockQuery<GetDealNoteInput, DealNoteMetadata>;
+  readonly #listDeals: MockQuery<ListDealsInput, DealsPage>;
+  readonly #getDeal: MockQuery<GetDealInput, DealMetadata>;
   readonly #listTags: MockQuery<ListTagsInput, TagsPage>;
   readonly #getTag: MockQuery<GetTagInput, TagMetadata>;
   readonly #listLists: MockQuery<ListListsInput, ListsPage>;
@@ -514,6 +786,13 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listEcommerceOrders = newQuery<ListEcommerceOrdersInput, EcommerceOrdersPage>(ListEcommerceOrdersDefinition).default(listEcommerceOrdersDefault());
+    this.#getEcommerceOrder = newQuery<GetEcommerceOrderInput, EcommerceOrderMetadata>(GetEcommerceOrderDefinition).default(getEcommerceOrderDefault());
+    this.#listEcommerceOrderProducts = newQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage>(ListEcommerceOrderProductsDefinition).default(listEcommerceOrderProductsDefault());
+    this.#getEcommerceOrderProduct = newQuery<GetEcommerceOrderProductInput, EcommerceOrderProductMetadata>(GetEcommerceOrderProductDefinition).default(getEcommerceOrderProductDefault());
+    this.#listProductsForEcommerceOrder = newQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage>(ListProductsForEcommerceOrderDefinition).default(listProductsForEcommerceOrderDefault());
+    this.#listEcommerceCustomers = newQuery<ListEcommerceCustomersInput, EcommerceCustomersPage>(ListEcommerceCustomersDefinition).default(listEcommerceCustomersDefault());
+    this.#getEcommerceCustomer = newQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata>(GetEcommerceCustomerDefinition).default(getEcommerceCustomerDefault());
     this.#listConnections = newQuery<ListConnectionsInput, ConnectionsPage>(ListConnectionsDefinition).default(listConnectionsDefault());
     this.#getConnection = newQuery<GetConnectionInput, ConnectionMetadata>(GetConnectionDefinition).default(getConnectionDefault());
     this.#listAccountContacts = newQuery<ListAccountContactsInput, AccountContactsPage>(ListAccountContactsDefinition).default(listAccountContactsDefault());
@@ -524,6 +803,8 @@ export class GeneratedMock implements Operations {
     this.#listContactTags = newQuery<ListContactTagsInput, ContactTagAssociations>(ListContactTagsDefinition).default(listContactTagsDefault());
     this.#listDealNotes = newQuery<ListDealNotesInput, DealNotesPage>(ListDealNotesDefinition).default(listDealNotesDefault());
     this.#getDealNote = newQuery<GetDealNoteInput, DealNoteMetadata>(GetDealNoteDefinition).default(getDealNoteDefault());
+    this.#listDeals = newQuery<ListDealsInput, DealsPage>(ListDealsDefinition).default(listDealsDefault());
+    this.#getDeal = newQuery<GetDealInput, DealMetadata>(GetDealDefinition).default(getDealDefault());
     this.#listTags = newQuery<ListTagsInput, TagsPage>(ListTagsDefinition).default(listTagsDefault());
     this.#getTag = newQuery<GetTagInput, TagMetadata>(GetTagDefinition).default(getTagDefault());
     this.#listLists = newQuery<ListListsInput, ListsPage>(ListListsDefinition).default(listListsDefault());
@@ -534,6 +815,13 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  listEcommerceOrders(): MockQuery<ListEcommerceOrdersInput, EcommerceOrdersPage> { return this.#listEcommerceOrders; }
+  getEcommerceOrder(): MockQuery<GetEcommerceOrderInput, EcommerceOrderMetadata> { return this.#getEcommerceOrder; }
+  listEcommerceOrderProducts(): MockQuery<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage> { return this.#listEcommerceOrderProducts; }
+  getEcommerceOrderProduct(): MockQuery<GetEcommerceOrderProductInput, EcommerceOrderProductMetadata> { return this.#getEcommerceOrderProduct; }
+  listProductsForEcommerceOrder(): MockQuery<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage> { return this.#listProductsForEcommerceOrder; }
+  listEcommerceCustomers(): MockQuery<ListEcommerceCustomersInput, EcommerceCustomersPage> { return this.#listEcommerceCustomers; }
+  getEcommerceCustomer(): MockQuery<GetEcommerceCustomerInput, EcommerceCustomerMetadata> { return this.#getEcommerceCustomer; }
   listConnections(): MockQuery<ListConnectionsInput, ConnectionsPage> { return this.#listConnections; }
   getConnection(): MockQuery<GetConnectionInput, ConnectionMetadata> { return this.#getConnection; }
   listAccountContacts(): MockQuery<ListAccountContactsInput, AccountContactsPage> { return this.#listAccountContacts; }
@@ -544,6 +832,8 @@ export class GeneratedMock implements Operations {
   listContactTags(): MockQuery<ListContactTagsInput, ContactTagAssociations> { return this.#listContactTags; }
   listDealNotes(): MockQuery<ListDealNotesInput, DealNotesPage> { return this.#listDealNotes; }
   getDealNote(): MockQuery<GetDealNoteInput, DealNoteMetadata> { return this.#getDealNote; }
+  listDeals(): MockQuery<ListDealsInput, DealsPage> { return this.#listDeals; }
+  getDeal(): MockQuery<GetDealInput, DealMetadata> { return this.#getDeal; }
   listTags(): MockQuery<ListTagsInput, TagsPage> { return this.#listTags; }
   getTag(): MockQuery<GetTagInput, TagMetadata> { return this.#getTag; }
   listLists(): MockQuery<ListListsInput, ListsPage> { return this.#listLists; }
@@ -551,6 +841,13 @@ export class GeneratedMock implements Operations {
   listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
   assertNoFailures(): void {
+    this.#listEcommerceOrders.assertNoFailures();
+    this.#getEcommerceOrder.assertNoFailures();
+    this.#listEcommerceOrderProducts.assertNoFailures();
+    this.#getEcommerceOrderProduct.assertNoFailures();
+    this.#listProductsForEcommerceOrder.assertNoFailures();
+    this.#listEcommerceCustomers.assertNoFailures();
+    this.#getEcommerceCustomer.assertNoFailures();
     this.#listConnections.assertNoFailures();
     this.#getConnection.assertNoFailures();
     this.#listAccountContacts.assertNoFailures();
@@ -561,6 +858,8 @@ export class GeneratedMock implements Operations {
     this.#listContactTags.assertNoFailures();
     this.#listDealNotes.assertNoFailures();
     this.#getDealNote.assertNoFailures();
+    this.#listDeals.assertNoFailures();
+    this.#getDeal.assertNoFailures();
     this.#listTags.assertNoFailures();
     this.#getTag.assertNoFailures();
     this.#listLists.assertNoFailures();

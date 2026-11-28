@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: MIT
 """Replay the Go-recorded ActiveCampaign provider scenarios."""
 
+import json
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 import dex_connectors.sdk as sdk
@@ -29,6 +31,15 @@ SCENARIOS = [
         "getList",
         "listDealNotes",
         "getDealNote",
+        "listDeals",
+        "getDeal",
+        "listEcommerceCustomers",
+        "getEcommerceCustomer",
+        "listEcommerceOrders",
+        "getEcommerceOrder",
+        "listEcommerceOrderProducts",
+        "getEcommerceOrderProduct",
+        "listProductsForEcommerceOrder",
         "listAccountContacts",
         "getAccountContact",
         "listContactListMemberships",
@@ -55,4 +66,16 @@ ADAPTER = conformance.PythonOperationAdapter(
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])
 async def test_connector_conformance(scenario: dict[str, object]) -> None:
     """Compare Python requests, outputs, and decisions with Go recordings."""
+    await conformance.replay(scenario, ADAPTER.invoke, path_prefix="/api/3")
+
+
+@pytest.mark.parametrize("total_minor", [-(1 << 63), (1 << 63) - 1])
+async def test_order_total_preserves_signed_int64(total_minor: int) -> None:
+    """Retain the exact minor units through the provider and Dex output codec."""
+    scenario = deepcopy(next(s for s in SCENARIOS if s["name"] == "getEcommerceOrder-success"))
+    exchange = scenario["exchanges"][0]
+    body = json.loads(exchange["body"])
+    body["ecomOrder"]["totalPrice"] = str(total_minor)
+    exchange["body"] = json.dumps(body)
+    scenario["expected"]["output"]["totalMinor"] = total_minor
     await conformance.replay(scenario, ADAPTER.invoke, path_prefix="/api/3")

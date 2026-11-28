@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { it } from 'vitest';
+import { expect, it } from 'vitest';
 import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { ActiveCampaignClient } from '../src/client.js';
@@ -14,6 +14,15 @@ import {
   GetListInputSchema,
   ListDealNotesInputSchema,
   GetDealNoteInputSchema,
+  ListDealsInputSchema,
+  GetDealInputSchema,
+  ListEcommerceCustomersInputSchema,
+  GetEcommerceCustomerInputSchema,
+  ListEcommerceOrdersInputSchema,
+  GetEcommerceOrderInputSchema,
+  ListEcommerceOrderProductsInputSchema,
+  GetEcommerceOrderProductInputSchema,
+  ListProductsForEcommerceOrderInputSchema,
   ListAccountContactsInputSchema,
   GetAccountContactInputSchema,
   ListContactListMembershipsInputSchema,
@@ -27,7 +36,7 @@ import {
   answerRecordedRequest,
   loadScenarios,
   replay,
-  type ExchangeRecorder,
+  ExchangeRecorder,
   type Scenario,
 } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
@@ -45,6 +54,16 @@ const scenarios = loadScenarios(
     'getList',
     'listDealNotes',
     'getDealNote',
+    'listDeals',
+    'getDeal',
+    'listEcommerceCustomers',
+    'getEcommerceCustomer',
+    'listEcommerceOrders',
+    'getEcommerceOrder',
+    'listEcommerceOrderProducts',
+    'getEcommerceOrderProduct',
+    'listProductsForEcommerceOrder',
+
     'listAccountContacts',
     'getAccountContact',
     'listContactListMemberships',
@@ -114,5 +133,46 @@ async function invokeActiveCampaign(scenario: Scenario, recorder: ExchangeRecord
     return client.listConnections().invoke(call, ListConnectionsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getConnection')
     return client.getConnection().invoke(call, GetConnectionInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listDeals')
+    return client.listDeals().invoke(call, ListDealsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getDeal')
+    return client.getDeal().invoke(call, GetDealInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listEcommerceCustomers')
+    return client
+      .listEcommerceCustomers()
+      .invoke(call, ListEcommerceCustomersInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getEcommerceCustomer')
+    return client.getEcommerceCustomer().invoke(call, GetEcommerceCustomerInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listEcommerceOrders')
+    return client.listEcommerceOrders().invoke(call, ListEcommerceOrdersInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getEcommerceOrder')
+    return client.getEcommerceOrder().invoke(call, GetEcommerceOrderInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listEcommerceOrderProducts')
+    return client
+      .listEcommerceOrderProducts()
+      .invoke(call, ListEcommerceOrderProductsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getEcommerceOrderProduct')
+    return client
+      .getEcommerceOrderProduct()
+      .invoke(call, GetEcommerceOrderProductInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listProductsForEcommerceOrder')
+    return client
+      .listProductsForEcommerceOrder()
+      .invoke(call, ListProductsForEcommerceOrderInputSchema.parse(scenario.input));
   throw new Error(`unknown ActiveCampaign operation ${scenario.operation}`);
 }
+
+it.each(['-9007199254740993', '9007199254740993'])(
+  'rejects an unrepresentable order total %s',
+  async (total) => {
+    const scenario = structuredClone(scenarios.find((s) => s.name === 'getEcommerceOrder-success')!);
+    const exchange = scenario.exchanges[0]!;
+    const body = JSON.parse(exchange.body!) as { ecomOrder: { totalPrice: string } };
+    body.ecomOrder.totalPrice = total;
+    exchange.body = JSON.stringify(body);
+    const recorder = new ExchangeRecorder(scenario, '/api/3');
+    const result = await invokeActiveCampaign(scenario, recorder);
+    expect(result).toMatchObject({ branch: 'invalidResponse', failure: { kind: 'PROTOCOL' } });
+    expect(recorder.mismatches).toEqual([]);
+  },
+);

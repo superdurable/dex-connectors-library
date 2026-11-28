@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { isIP } from 'node:net';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
-import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
+import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListDealsDefinition, GetDealDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
+import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, DealMetadata, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetDealInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListProductsForEcommerceOrderInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
 
 const numericId = /^[0-9]{1,24}$/;
 const countString = /^\+?[0-9]+$/;
@@ -81,6 +82,25 @@ export class ActiveCampaignClient {
   listConnections(): ListConnectionsOperation { return new ListConnectionsOperation(this); }
   /** Bind the getConnection Query. */
   getConnection(): GetConnectionOperation { return new GetConnectionOperation(this); }
+
+  /** Bind the listDeals Query. */
+  listDeals(): ListDealsOperation { return new ListDealsOperation(this); }
+  /** Bind the getDeal Query. */
+  getDeal(): GetDealOperation { return new GetDealOperation(this); }
+  /** Bind the listEcommerceCustomers Query. */
+  listEcommerceCustomers(): ListEcommerceCustomersOperation { return new ListEcommerceCustomersOperation(this); }
+  /** Bind the getEcommerceCustomer Query. */
+  getEcommerceCustomer(): GetEcommerceCustomerOperation { return new GetEcommerceCustomerOperation(this); }
+  /** Bind the listEcommerceOrders Query. */
+  listEcommerceOrders(): ListEcommerceOrdersOperation { return new ListEcommerceOrdersOperation(this); }
+  /** Bind the getEcommerceOrder Query. */
+  getEcommerceOrder(): GetEcommerceOrderOperation { return new GetEcommerceOrderOperation(this); }
+  /** Bind the listEcommerceOrderProducts Query. */
+  listEcommerceOrderProducts(): ListEcommerceOrderProductsOperation { return new ListEcommerceOrderProductsOperation(this); }
+  /** Bind the getEcommerceOrderProduct Query. */
+  getEcommerceOrderProduct(): GetEcommerceOrderProductOperation { return new GetEcommerceOrderProductOperation(this); }
+  /** Bind the listProductsForEcommerceOrder Query. */
+  listProductsForEcommerceOrder(): ListProductsForEcommerceOrderOperation { return new ListProductsForEcommerceOrderOperation(this); }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
@@ -241,13 +261,14 @@ async function getMetadata<Output>(
   field: string,
   project: (row: Record<string, unknown>) => Output,
   empty: Output,
+  decode: (body: Uint8Array) => unknown = parseJSON,
 ): Promise<QueryAttempt<Output>> {
   if (!isNumericId(id)) return terminal(operation, 'defect', 'VALIDATION', 'invalid resource ID', empty);
   const reply = await client.exchange(call, operation, `/${collection}/${id}`, true);
   if (reply.retry) return newQueryRetry(reply.failure!, reply.retryAfterMs);
   if (reply.failure) return newQueryBranch(reply.branch!, empty, {}, reply.failure);
   try {
-    return newQueryBranch('found', project(record(record(parseJSON(reply.body!))[field.toLowerCase()])));
+    return newQueryBranch('found', project(record(record(decode(reply.body!))[field.toLowerCase()])));
   } catch {
     return invalid(operation, empty);
   }
@@ -264,6 +285,8 @@ async function listMetadata<Item, Page>(
   options: {
     filters?: Record<string, string>;
     providerPagination?: boolean;
+    orderId?: string;
+    pageTotal?: (envelope: Record<string, unknown>, size: number) => number;
     emptyPage?: Page;
     decode?: (body: Uint8Array) => unknown;
   } = {},
@@ -278,7 +301,14 @@ async function listMetadata<Item, Page>(
   if (!options.providerPagination || offset) parameters.set('offset', String(offset));
   parameters.sort();
   const query = parameters.toString().replace(/\*/g, '%2A').replace(/%7E/g, '~');
-  const reply = await client.exchange(call, operation, '/' + collection + (query ? '?' + query : ''), false);
+  const resource =
+    options.orderId === undefined ? '/' + collection : `/ecomOrders/${options.orderId}/orderProducts`;
+  const reply = await client.exchange(
+    call,
+    operation,
+    resource + (query ? '?' + query : ''),
+    options.orderId !== undefined,
+  );
   if (reply.retry) return newQueryRetry(reply.failure!, reply.retryAfterMs);
   if (reply.failure) return newQueryBranch(reply.branch!, empty, {}, reply.failure);
   try {
@@ -291,7 +321,9 @@ async function listMetadata<Item, Page>(
         rows.map((row) => project(record(row))),
         offset,
         limit,
-        count(text(record(envelope.meta), 'total')),
+        options.pageTotal
+          ? options.pageTotal(envelope, rows.length)
+          : count(text(record(envelope.meta), 'total')),
       ),
     );
   } catch {
@@ -493,21 +525,7 @@ function validConnectionFilter(value: string): boolean {
   return typeof value === 'string' && Buffer.byteLength(value, 'utf8') <= 250 && !/[\r\n]/.test(value);
 }
 
-function parseMemberships(body: Uint8Array): unknown {
-  // Go checks the status token before coercion, distinguishing 1 from 1.0 and 1e0.
-  return JSON.parse(
-    Buffer.from(body).toString('utf8'),
-    (key: string, value: unknown, context?: { source?: string }) => {
-      if (
-        key.toLowerCase() === 'status' &&
-        typeof value === 'number' &&
-        !/^-?[0-9]+$/.test(context?.source ?? '')
-      )
-        return null;
-      return value;
-    },
-  ) as unknown;
-}
+const parseMemberships = integerDocument('status');
 
 function contactMembership(row: Record<string, unknown>, owner: string): ContactListMembership {
   const status = typeof row.status === 'string' ? count(row.status) : row.status;
@@ -709,6 +727,409 @@ export class GetConnectionOperation implements Query<GetConnectionInput, Connect
       'connection',
       commerceConnection,
       { id: '', service: '', externalId: '', name: '', listId: '' },
+    );
+  }
+}
+
+function integerDocument(...rawFields: string[]): (body: Uint8Array) => unknown {
+  const fields = new Set(rawFields);
+  return (body) =>
+    JSON.parse(
+      Buffer.from(body).toString('utf8'),
+      (key: string, value: unknown, context?: { source?: string }) => {
+        if (!fields.has(key.toLowerCase())) return value;
+        // The provider's Go contract parses these integers directly from their JSON tokens.
+        if (typeof value === 'number' && !/^-?[0-9]+$/.test(context?.source ?? '')) return NaN;
+        if (typeof value === 'string' && context?.source?.includes('\\')) return NaN;
+        return value;
+      },
+    ) as unknown;
+}
+
+const parseDeals = integerDocument('value', 'status', 'total');
+const parseOrders = integerDocument('totalprice', 'state');
+const parseProducts = integerDocument('price', 'quantity');
+
+function providerInteger(
+  value: unknown,
+  minimum = Number.MIN_SAFE_INTEGER,
+  maximum = Number.MAX_SAFE_INTEGER,
+): number {
+  const number = typeof value === 'string' && /^[+-]?[0-9]+$/.test(value) ? Number(value) : value;
+  if (typeof number !== 'number' || !Number.isSafeInteger(number) || number < minimum || number > maximum)
+    throw new TypeError('invalid provider integer');
+  return number || 0;
+}
+
+function dealTotal(envelope: Record<string, unknown>): number {
+  return providerInteger(record(envelope.meta).total, 0);
+}
+
+function productTotal(envelope: Record<string, unknown>, size: number): number {
+  return envelope.meta == null ? size : count(text(record(envelope.meta), 'total'));
+}
+
+function deal(row: Record<string, unknown>): DealMetadata {
+  return {
+    id: identifier(row),
+    title: required(row, 'title'),
+    contactId: text(row, 'contact'),
+    stageId: text(row, 'stage'),
+    currency: text(row, 'currency').toUpperCase(),
+    valueMinor: providerInteger(row.value === undefined ? 0 : row.value),
+    status: providerInteger(row.status === undefined ? 0 : row.status, 0, 2),
+  };
+}
+
+const mailboxSpecials = new Set('()<>[]:;@\\,"');
+
+function emailAtom(part: string): boolean {
+  if (!part || part.startsWith('.') || part.endsWith('.') || part.includes('..')) return false;
+  return [...part].every(
+    (ch) => ch.charCodeAt(0) >= 33 && ch.charCodeAt(0) !== 127 && !mailboxSpecials.has(ch),
+  );
+}
+
+function validCustomerEmail(email: string): boolean {
+  if (typeof email !== 'string' || email.trim() !== email) return false;
+  const parts = email.split('@');
+  if (parts.length !== 2 || !emailAtom(parts[0]!)) return false;
+  const domain = parts[1]!;
+  if (domain.startsWith('[') && domain.endsWith(']')) {
+    const literal = domain.slice(1, -1);
+    return !literal.includes('%') && isIP(literal) !== 0;
+  }
+  return emailAtom(domain);
+}
+
+function customerEmail(row: Record<string, unknown>): string {
+  const email = text(row, 'email');
+  if (!validCustomerEmail(email)) throw new TypeError('invalid buyer email');
+  return email;
+}
+
+function commerceFilters(input: {
+  connectionId?: string;
+  externalId?: string;
+  email?: string;
+}): Record<string, string> | undefined {
+  const { connectionId = '', externalId = '', email = '' } = input;
+  if (
+    (connectionId && !isNumericId(connectionId)) ||
+    !validConnectionFilter(externalId) ||
+    (email && !validCustomerEmail(email))
+  )
+    return undefined;
+  const filters: Record<string, string> = {};
+  if (connectionId) filters['filters[connectionid]'] = connectionId;
+  if (externalId) filters['filters[externalid]'] = externalId;
+  if (email) filters['filters[email]'] = email;
+  return filters;
+}
+
+function customer(row: Record<string, unknown>): EcommerceCustomerMetadata {
+  return {
+    id: identifier(row),
+    connectionId: identifier(row, 'connectionid'),
+    externalId: required(row, 'externalid'),
+    email: customerEmail(row),
+  };
+}
+
+function ecommerceOrder(row: Record<string, unknown>): EcommerceOrderMetadata {
+  const currency = text(row, 'currency');
+  if (Buffer.byteLength(currency, 'utf8') !== 3) throw new TypeError('invalid currency');
+  return {
+    id: identifier(row),
+    connectionId: identifier(row, 'connectionid'),
+    externalId: required(row, 'externalid'),
+    customerId: identifier(row, 'customerid'),
+    email: customerEmail(row),
+    currency,
+    totalMinor: providerInteger(row.totalprice),
+    state: providerInteger(row.state, 0, 9),
+  };
+}
+
+function orderProduct(row: Record<string, unknown>): EcommerceOrderProductMetadata {
+  return {
+    id: identifier(row),
+    orderId: identifier(row, 'orderid'),
+    externalId: required(row, 'externalid'),
+    name: required(row, 'name'),
+    priceMinor: providerInteger(row.price),
+    quantity: providerInteger(row.quantity, 0),
+  };
+}
+
+/** Read listDeals metadata through the bound ActiveCampaign connection. */
+export class ListDealsOperation implements Query<ListDealsInput, DealsPage> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return ListDealsDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(call: Call, input: ListDealsInput): Promise<QueryAttempt<DealsPage>> {
+    return listMetadata(
+      this.client,
+      call,
+      'listDeals',
+      'deals',
+      input,
+      deal,
+      (deals, offset, limit, total) => ({ deals, offset, limit, total }),
+      { decode: parseDeals, pageTotal: dealTotal },
+    );
+  }
+}
+
+/** Read getDeal metadata through the bound ActiveCampaign connection. */
+export class GetDealOperation implements Query<GetDealInput, DealMetadata> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return GetDealDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(call: Call, input: GetDealInput): Promise<QueryAttempt<DealMetadata>> {
+    return getMetadata(
+      this.client,
+      call,
+      'getDeal',
+      'deals',
+      input.dealId,
+      'deal',
+      deal,
+      { id: '', title: '', contactId: '', stageId: '', currency: '', valueMinor: 0, status: 0 },
+      parseDeals,
+    );
+  }
+}
+
+/** Read listEcommerceCustomers metadata through the bound ActiveCampaign connection. */
+export class ListEcommerceCustomersOperation implements Query<
+  ListEcommerceCustomersInput,
+  EcommerceCustomersPage
+> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return ListEcommerceCustomersDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(
+    call: Call,
+    input: ListEcommerceCustomersInput,
+  ): Promise<QueryAttempt<EcommerceCustomersPage>> {
+    const filters = commerceFilters(input);
+    if (!filters)
+      return terminal(
+        'listEcommerceCustomers',
+        'defect',
+        'VALIDATION',
+        'invalid connection, external ID or buyer email',
+        { customers: [], total: 0 },
+      );
+    return listMetadata(
+      this.client,
+      call,
+      'listEcommerceCustomers',
+      'ecomCustomers',
+      input,
+      customer,
+      (customers, _offset, _limit, total) => ({ customers, total }),
+      { filters, providerPagination: true },
+    );
+  }
+}
+
+/** Read getEcommerceCustomer metadata through the bound ActiveCampaign connection. */
+export class GetEcommerceCustomerOperation implements Query<
+  GetEcommerceCustomerInput,
+  EcommerceCustomerMetadata
+> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return GetEcommerceCustomerDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(
+    call: Call,
+    input: GetEcommerceCustomerInput,
+  ): Promise<QueryAttempt<EcommerceCustomerMetadata>> {
+    return getMetadata(
+      this.client,
+      call,
+      'getEcommerceCustomer',
+      'ecomCustomers',
+      input.customerId,
+      'ecomCustomer',
+      customer,
+      { id: '', connectionId: '', externalId: '', email: '' },
+    );
+  }
+}
+
+/** Read listEcommerceOrders metadata through the bound ActiveCampaign connection. */
+export class ListEcommerceOrdersOperation implements Query<ListEcommerceOrdersInput, EcommerceOrdersPage> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return ListEcommerceOrdersDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(call: Call, input: ListEcommerceOrdersInput): Promise<QueryAttempt<EcommerceOrdersPage>> {
+    const filters = commerceFilters(input);
+    if (!filters)
+      return terminal(
+        'listEcommerceOrders',
+        'defect',
+        'VALIDATION',
+        'invalid connection, external ID or buyer email',
+        { orders: [], total: 0 },
+      );
+    return listMetadata(
+      this.client,
+      call,
+      'listEcommerceOrders',
+      'ecomOrders',
+      input,
+      ecommerceOrder,
+      (orders, _offset, _limit, total) => ({ orders, total }),
+      { filters, providerPagination: true, decode: parseOrders },
+    );
+  }
+}
+
+/** Read getEcommerceOrder metadata through the bound ActiveCampaign connection. */
+export class GetEcommerceOrderOperation implements Query<GetEcommerceOrderInput, EcommerceOrderMetadata> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return GetEcommerceOrderDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(call: Call, input: GetEcommerceOrderInput): Promise<QueryAttempt<EcommerceOrderMetadata>> {
+    return getMetadata(
+      this.client,
+      call,
+      'getEcommerceOrder',
+      'ecomOrders',
+      input.orderId,
+      'ecomOrder',
+      ecommerceOrder,
+      {
+        id: '',
+        connectionId: '',
+        externalId: '',
+        customerId: '',
+        email: '',
+        currency: '',
+        totalMinor: 0,
+        state: 0,
+      },
+      parseOrders,
+    );
+  }
+}
+
+/** Read listEcommerceOrderProducts metadata through the bound ActiveCampaign connection. */
+export class ListEcommerceOrderProductsOperation implements Query<
+  ListEcommerceOrderProductsInput,
+  EcommerceOrderProductsPage
+> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return ListEcommerceOrderProductsDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(
+    call: Call,
+    input: ListEcommerceOrderProductsInput,
+  ): Promise<QueryAttempt<EcommerceOrderProductsPage>> {
+    return listMetadata(
+      this.client,
+      call,
+      'listEcommerceOrderProducts',
+      'ecomOrderProducts',
+      input,
+      orderProduct,
+      (products, _offset, _limit, total) => ({ products, total }),
+      { providerPagination: true, decode: parseProducts, pageTotal: productTotal },
+    );
+  }
+}
+
+/** Read getEcommerceOrderProduct metadata through the bound ActiveCampaign connection. */
+export class GetEcommerceOrderProductOperation implements Query<
+  GetEcommerceOrderProductInput,
+  EcommerceOrderProductMetadata
+> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return GetEcommerceOrderProductDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(
+    call: Call,
+    input: GetEcommerceOrderProductInput,
+  ): Promise<QueryAttempt<EcommerceOrderProductMetadata>> {
+    return getMetadata(
+      this.client,
+      call,
+      'getEcommerceOrderProduct',
+      'ecomOrderProducts',
+      input.productId,
+      'ecomOrderProduct',
+      orderProduct,
+      { id: '', orderId: '', externalId: '', name: '', priceMinor: 0, quantity: 0 },
+      parseProducts,
+    );
+  }
+}
+
+/** Read listProductsForEcommerceOrder metadata through the bound ActiveCampaign connection. */
+export class ListProductsForEcommerceOrderOperation implements Query<
+  ListProductsForEcommerceOrderInput,
+  EcommerceOrderProductsPage
+> {
+  /** Bind the provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the manifest-generated Query contract. */
+  definition(): QueryDefinition {
+    return ListProductsForEcommerceOrderDefinition;
+  }
+  /** Validate the selection and project the provider response. */
+  async invoke(
+    call: Call,
+    input: ListProductsForEcommerceOrderInput,
+  ): Promise<QueryAttempt<EcommerceOrderProductsPage>> {
+    if (!isNumericId(input.orderId))
+      return terminal('listProductsForEcommerceOrder', 'defect', 'VALIDATION', 'invalid order ID', {
+        products: [],
+        total: 0,
+      });
+    return listMetadata(
+      this.client,
+      call,
+      'listProductsForEcommerceOrder',
+      'ecomOrderProducts',
+      input,
+      orderProduct,
+      (products, _offset, _limit, total) => ({ products, total }),
+      { providerPagination: true, decode: parseProducts, pageTotal: productTotal, orderId: input.orderId },
     );
   }
 }

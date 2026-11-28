@@ -18,6 +18,10 @@ import { ConnectionName, ContactInspectionFlow } from '../../examples/contact-in
 import { ContactAudienceFlow } from '../../examples/contact-inspection/contact-audience.js';
 import { AccountContactInspectionFlow } from '../../examples/contact-inspection/account-contact-inspection.js';
 import { CommerceConnectionInspectionFlow } from '../../examples/contact-inspection/commerce-connection-inspection.js';
+import { DealInspectionFlow } from '../../examples/contact-inspection/deal-inspection.js';
+import { EcommerceCustomerInspectionFlow } from '../../examples/contact-inspection/ecommerce-customer-inspection.js';
+import { EcommerceOrderInspectionFlow } from '../../examples/contact-inspection/ecommerce-order-inspection.js';
+import { EcommerceOrderProductInspectionFlow } from '../../examples/contact-inspection/ecommerce-order-product-inspection.js';
 import { AccountInspectionFlow } from '../../examples/contact-inspection/account-inspection.js';
 import { TagInspectionFlow } from '../../examples/contact-inspection/tag-inspection.js';
 import { ListInspectionFlow } from '../../examples/contact-inspection/list-inspection.js';
@@ -98,6 +102,11 @@ it.each([
   { resource: 'ContactAudience', Flow: ContactAudienceFlow },
   { resource: 'AccountContact', Flow: AccountContactInspectionFlow },
   { resource: 'Connection', Flow: CommerceConnectionInspectionFlow },
+  { resource: 'Deal', Flow: DealInspectionFlow },
+  { resource: 'EcommerceCustomer', Flow: EcommerceCustomerInspectionFlow },
+  { resource: 'EcommerceOrder', Flow: EcommerceOrderInspectionFlow },
+  { resource: 'EcommerceOrderProduct', Flow: EcommerceOrderProductInspectionFlow },
+  { resource: 'OrderLines', Flow: EcommerceOrderProductInspectionFlow },
   { resource: 'Account', Flow: AccountInspectionFlow },
   { resource: 'Tag', Flow: TagInspectionFlow },
   { resource: 'List', Flow: ListInspectionFlow },
@@ -107,11 +116,23 @@ it.each([
   async ({ resource, Flow }) => {
     const isAudience = resource === 'ContactAudience';
     const pageScenario = recordings.find(
-      (s) => s.name === (isAudience ? 'listContactListMemberships-success' : `list${resource}s-success`),
+      (s) =>
+        s.name ===
+        (isAudience
+          ? 'listContactListMemberships-success'
+          : resource === 'OrderLines'
+            ? 'listProductsForEcommerceOrder-success'
+            : `list${resource}s-success`),
     )!;
     const page = pageScenario.exchanges[0]!;
     const detail = recordings.find(
-      (s) => s.name === (isAudience ? 'listContactTags-success' : `get${resource}-success`),
+      (s) =>
+        s.name ===
+        (isAudience
+          ? 'listContactTags-success'
+          : resource === 'OrderLines'
+            ? 'getEcommerceOrderProduct-success'
+            : `get${resource}-success`),
     )!;
     const detailExchange = detail.exchanges[0]!;
     const calls: string[] = [];
@@ -132,7 +153,7 @@ it.each([
           return;
         }
         const body = JSON.parse(page.body) as Record<string, unknown>;
-        if (emptyPage) body[page.path.slice(1)] = [];
+        if (emptyPage) body[resource === 'OrderLines' ? 'ecomOrderProducts' : page.path.slice(1)] = [];
         response.writeHead(200).end(JSON.stringify(body));
       } else if (url.pathname === '/api/3' + detailExchange.path) {
         response.writeHead(calls.length === 2 ? 503 : 200).end(detailExchange.body);
@@ -161,8 +182,24 @@ it.each([
       for (emptyPage of [false, true]) {
         calls.length = 0;
         const flowId = `activecampaign-${randomUUID()}`;
-        if (flow instanceof ContactAudienceFlow)
+        if (flow instanceof EcommerceOrderProductInspectionFlow && resource === 'OrderLines')
+          await client.startFlow(flow, flowId, { orderId: '1', offset: 2, limit: 3 });
+        else if (flow instanceof ContactAudienceFlow)
           await client.startFlow(flow, flowId, { contactId: '68', offset: 2, limit: 3 });
+        else if (flow instanceof EcommerceCustomerInspectionFlow)
+          await client.startFlow(flow, flowId, {
+            connectionId: '3',
+            email: 'person@example.com',
+            externalId: 'store-customer-1',
+          });
+        else if (flow instanceof EcommerceOrderInspectionFlow)
+          await client.startFlow(flow, flowId, {
+            connectionId: '3',
+            email: 'person@example.com',
+            externalId: 'store-order-1',
+            limit: 3,
+            offset: 2,
+          });
         else if (flow instanceof DealNoteInspectionFlow)
           await client.startFlow(flow, flowId, { offset: 2, limit: 3, dealId: '46' });
         else if (flow instanceof AccountContactInspectionFlow)

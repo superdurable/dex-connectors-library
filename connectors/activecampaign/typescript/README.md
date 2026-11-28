@@ -1,7 +1,9 @@
 # ActiveCampaign TypeScript connector
 
-The package supports the listing and lookup queries for contacts, accounts, contact tags, mailing lists, and deal notes. It also reads account-contact associations, a contact’s list memberships and applied tags, and Deep Data commerce connections. Each port replays its provider requests, retry decisions, branches, and projected metadata against the Go recordings. TypeScript accepts counts within the safe integer range.
+The package supports the listing and lookup queries for contacts, accounts, contact tags, mailing lists, and deal notes. It also reads account-contact associations, a contact’s list memberships and applied tags, and Deep Data commerce connections. It implements all 25 queries declared by the Go connector, including CRM deals and Deep Data customers, orders and line items. Each port replays its provider requests, retry decisions, branches, and projected metadata against the Go recordings. TypeScript accepts counts within the safe integer range.
 
 Sign in to [ActiveCampaign](https://www.activecampaign.com/login), open Settings > Developer, and copy the account API URL into `baseUrl` and the API Key into the Dex Web connection secret. The package sends the key only in the `Api-Token` header. The [connector README](../README.md) describes operation inputs and defaults; [contact inspection](examples/contact-inspection/README.md) is the runnable example.
 
 Live ActiveCampaign authorization and responses have not been verified locally. Package release is independent of the Go and Python releases.
+
+Monetary values are signed integer minor units. Counts, quantities and monetary values must fit JavaScript’s safe integer range. The connector selects `invalidResponse` when it cannot represent the provider value exactly.

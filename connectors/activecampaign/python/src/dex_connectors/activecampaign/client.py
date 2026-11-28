@@ -7,6 +7,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from ipaddress import ip_address
 from typing import Any, Protocol, TypeGuard, TypeVar
 from urllib.parse import urlencode
 
@@ -38,7 +39,11 @@ from ._generated.definitions import (
     GET_ACCOUNT_DEFINITION,
     GET_CONNECTION_DEFINITION,
     GET_CONTACT_DEFINITION,
+    GET_DEAL_DEFINITION,
     GET_DEAL_NOTE_DEFINITION,
+    GET_ECOMMERCE_CUSTOMER_DEFINITION,
+    GET_ECOMMERCE_ORDER_DEFINITION,
+    GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION,
     GET_LIST_DEFINITION,
     GET_TAG_DEFINITION,
     LIST_ACCOUNT_CONTACTS_DEFINITION,
@@ -48,7 +53,12 @@ from ._generated.definitions import (
     LIST_CONTACT_TAGS_DEFINITION,
     LIST_CONTACTS_DEFINITION,
     LIST_DEAL_NOTES_DEFINITION,
+    LIST_DEALS_DEFINITION,
+    LIST_ECOMMERCE_CUSTOMERS_DEFINITION,
+    LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION,
+    LIST_ECOMMERCE_ORDERS_DEFINITION,
     LIST_LISTS_DEFINITION,
+    LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION,
     LIST_TAGS_DEFINITION,
 )
 from .models import (
@@ -64,13 +74,25 @@ from .models import (
     ContactsPage,
     ContactTagAssociation,
     ContactTagAssociations,
+    DealMetadata,
     DealNoteMetadata,
     DealNotesPage,
+    DealsPage,
+    EcommerceCustomerMetadata,
+    EcommerceCustomersPage,
+    EcommerceOrderMetadata,
+    EcommerceOrderProductMetadata,
+    EcommerceOrderProductsPage,
+    EcommerceOrdersPage,
     GetAccountContactInput,
     GetAccountInput,
     GetConnectionInput,
     GetContactInput,
+    GetDealInput,
     GetDealNoteInput,
+    GetEcommerceCustomerInput,
+    GetEcommerceOrderInput,
+    GetEcommerceOrderProductInput,
     GetListInput,
     GetTagInput,
     ListAccountContactsInput,
@@ -80,8 +102,13 @@ from .models import (
     ListContactsInput,
     ListContactTagsInput,
     ListDealNotesInput,
+    ListDealsInput,
+    ListEcommerceCustomersInput,
+    ListEcommerceOrderProductsInput,
+    ListEcommerceOrdersInput,
     ListListsInput,
     ListMetadata,
+    ListProductsForEcommerceOrderInput,
     ListsPage,
     ListTagsInput,
     TagMetadata,
@@ -141,6 +168,26 @@ def _offset_and_limit(input: _Pagination) -> tuple[int, int] | None:
     if input.offset < 0 or input.limit < 0 or input.limit > 100:
         return None
     return input.offset, input.limit or 20
+
+
+_JSON_STRING_TOKEN = r'"(?:[^"\\]|\\.)*"'
+_JSON_STRING_PAIR = re.compile(rf"(?P<key>{_JSON_STRING_TOKEN})(?:\s*:\s*(?P<value>{_JSON_STRING_TOKEN}))?")
+
+
+def _decode_document(body: bytes, integer_fields: frozenset[str]) -> Any:
+    document = body.decode("utf-8", errors="replace")
+    if integer_fields and "\\" in document:
+
+        def preserve_integer_spelling(match: re.Match[str]) -> str:
+            value = match["value"]
+            if value and "\\" in value and json.loads(match["key"]).lower() in integer_fields:
+                # Go parses these fields as raw tokens, so escaped digits are invalid.
+                start = match.start("value") - match.start() + 1
+                return match[0][:start] + "!" + match[0][start:]
+            return match[0]
+
+        document = _JSON_STRING_PAIR.sub(preserve_integer_spelling, document)
+    return json.loads(document, parse_constant=_reject_non_json_number)
 
 
 class Client:
@@ -228,12 +275,55 @@ class Client:
         """Bind the getConnection Query."""
         return GetConnectionOperation(self)
 
+    def list_deals(self) -> "ListDealsOperation":
+        """Bind the listDeals Query."""
+        return ListDealsOperation(self)
+
+    def get_deal(self) -> "GetDealOperation":
+        """Bind the getDeal Query."""
+        return GetDealOperation(self)
+
+    def list_ecommerce_customers(self) -> "ListEcommerceCustomersOperation":
+        """Bind the listEcommerceCustomers Query."""
+        return ListEcommerceCustomersOperation(self)
+
+    def get_ecommerce_customer(self) -> "GetEcommerceCustomerOperation":
+        """Bind the getEcommerceCustomer Query."""
+        return GetEcommerceCustomerOperation(self)
+
+    def list_ecommerce_orders(self) -> "ListEcommerceOrdersOperation":
+        """Bind the listEcommerceOrders Query."""
+        return ListEcommerceOrdersOperation(self)
+
+    def get_ecommerce_order(self) -> "GetEcommerceOrderOperation":
+        """Bind the getEcommerceOrder Query."""
+        return GetEcommerceOrderOperation(self)
+
+    def list_ecommerce_order_products(self) -> "ListEcommerceOrderProductsOperation":
+        """Bind the listEcommerceOrderProducts Query."""
+        return ListEcommerceOrderProductsOperation(self)
+
+    def get_ecommerce_order_product(self) -> "GetEcommerceOrderProductOperation":
+        """Bind the getEcommerceOrderProduct Query."""
+        return GetEcommerceOrderProductOperation(self)
+
+    def list_products_for_ecommerce_order(self) -> "ListProductsForEcommerceOrderOperation":
+        """Bind the listProductsForEcommerceOrder Query."""
+        return ListProductsForEcommerceOrderOperation(self)
+
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
+    async def get(
+        self,
+        call: Call,
+        operation: str,
+        path: str,
+        has_not_found: bool,
+        integer_fields: frozenset[str] = frozenset(),
+    ) -> Any:
         """Fetch JSON or return a classified failure without exposing provider data."""
         try:
             credential = await self.credentials.resolve(call)
@@ -326,9 +416,7 @@ class Client:
                     True,
                 )
             try:
-                return json.loads(
-                    body.decode("utf-8", errors="replace"), parse_constant=_reject_non_json_number
-                )
+                return _decode_document(body, integer_fields)
             except (ValueError, UnicodeDecodeError):
                 return _failure(
                     operation, "invalidResponse", FailureKind.PROTOCOL, "ActiveCampaign returned invalid JSON"
@@ -508,10 +596,12 @@ async def _get_metadata(
     field: str,
     project: Callable[[dict[str, Any]], Output],
     empty: Output,
+    *,
+    integer_fields: frozenset[str] = frozenset(),
 ) -> QueryAttempt[Output]:
     if not _is_numeric_id(identifier):
         return _failure(operation, "defect", FailureKind.VALIDATION, "invalid resource ID").with_empty(empty)
-    reply = await client.get(call, operation, f"/{path}/{identifier}", True)
+    reply = await client.get(call, operation, f"/{path}/{identifier}", True, integer_fields)
     if isinstance(reply, _Outcome):
         return reply.with_empty(empty)
     try:
@@ -533,6 +623,9 @@ async def _list_metadata(
     *,
     filters: dict[str, str] | None = None,
     provider_pagination: bool = False,
+    integer_fields: frozenset[str] = frozenset(),
+    order_id: str | None = None,
+    page_total: Callable[[dict[str, Any], int], int] | None = None,
 ) -> QueryAttempt[Output]:
     bounds = _offset_and_limit(pagination)
     if bounds is None:
@@ -546,8 +639,9 @@ async def _list_metadata(
     if not provider_pagination or offset:
         parameters["offset"] = str(offset)
     query = urlencode(sorted(parameters.items()))
-    path = f"/{collection}" + (f"?{query}" if query else "")
-    reply = await client.get(call, operation, path, False)
+    resource = f"/{collection}" if order_id is None else f"/ecomOrders/{order_id}/orderProducts"
+    path = resource + (f"?{query}" if query else "")
+    reply = await client.get(call, operation, path, order_id is not None, integer_fields)
     if isinstance(reply, _Outcome):
         return reply.with_empty(empty)
     try:
@@ -555,7 +649,11 @@ async def _list_metadata(
         rows = envelope.get(collection.lower())
         if not isinstance(rows, list):
             raise ValueError("missing collection")
-        total = _count(_text(_record(envelope.get("meta")), "total"))
+        total = (
+            page_total(envelope, len(rows))
+            if page_total
+            else _count(_text(_record(envelope.get("meta")), "total"))
+        )
         value = page(tuple(project(_record(row)) for row in rows), offset, limit, total)
     except ValueError:
         return _invalid(operation, empty)
@@ -867,6 +965,7 @@ class ListContactListMembershipsOperation:
             ),
             empty,
             filters={"contact": input.contact_id},
+            integer_fields=frozenset({"status"}),
         )
 
 
@@ -961,4 +1060,401 @@ class GetConnectionOperation:
             "connection",
             _commerce_connection,
             ConnectionMetadata(),
+        )
+
+
+def _provider_integer(value: object, minimum: int = -(1 << 63), maximum: int = (1 << 63) - 1) -> int:
+    if type(value) is int:
+        number = value
+    elif isinstance(value, str) and re.fullmatch(r"[+-]?[0-9]+", value):
+        digits = value.lstrip("+-").lstrip("0") or "0"
+        if len(digits) > 19:
+            raise ValueError("integer out of range")
+        number = -int(digits) if value.startswith("-") else int(digits)
+    else:
+        raise ValueError("expected an integer")
+    if not minimum <= number <= maximum:
+        raise ValueError("integer out of range")
+    return number
+
+
+def _deal_total(envelope: dict[str, Any], size: int) -> int:
+    return _provider_integer(_record(envelope.get("meta")).get("total"), 0)
+
+
+def _product_total(envelope: dict[str, Any], size: int) -> int:
+    if envelope.get("meta") is None:
+        return size
+    return _count(_text(_record(envelope["meta"]), "total"))
+
+
+def _deal(row: dict[str, Any]) -> DealMetadata:
+    return DealMetadata(
+        id=_identifier(row),
+        title=_required(row, "title"),
+        contact_id=_text(row, "contact"),
+        stage_id=_text(row, "stage"),
+        currency=_text(row, "currency").upper(),
+        value_minor=_provider_integer(row.get("value", 0)),
+        status=_provider_integer(row.get("status", 0), 0, 2),
+    )
+
+
+_EMAIL_SPECIALS = frozenset('()<>[]:;@\\,"')
+
+
+def _email_atom(part: str) -> bool:
+    return (
+        bool(part)
+        and not part.startswith(".")
+        and not part.endswith(".")
+        and ".." not in part
+        and all(ord(ch) >= 33 and ord(ch) != 127 and ch not in _EMAIL_SPECIALS for ch in part)
+    )
+
+
+def _valid_customer_email(email: str) -> bool:
+    if not isinstance(email, str) or email.strip() != email or email.count("@") != 1:
+        return False
+    local, domain = email.split("@")
+    if not _email_atom(local):
+        return False
+    if domain.startswith("[") and domain.endswith("]"):
+        literal = domain[1:-1]
+        if "%" in literal:
+            return False
+        try:
+            ip_address(literal)
+        except ValueError:
+            return False
+        return True
+    return _email_atom(domain)
+
+
+def _customer_email(row: dict[str, Any]) -> str:
+    email = _text(row, "email")
+    if not _valid_customer_email(email):
+        raise ValueError("invalid customer email")
+    return email
+
+
+def _commerce_filters(connection_id: str, external_id: str, email: str) -> dict[str, str] | None:
+    if (
+        (connection_id and not _is_numeric_id(connection_id))
+        or not _valid_connection_filter(external_id)
+        or (email and not _valid_customer_email(email))
+    ):
+        return None
+    return {
+        key: value
+        for key, value in (
+            ("filters[connectionid]", connection_id),
+            ("filters[externalid]", external_id),
+            ("filters[email]", email),
+        )
+        if value
+    }
+
+
+def _customer(row: dict[str, Any]) -> EcommerceCustomerMetadata:
+    return EcommerceCustomerMetadata(
+        id=_identifier(row),
+        connection_id=_identifier(row, "connectionid"),
+        external_id=_required(row, "externalid"),
+        email=_customer_email(row),
+    )
+
+
+def _order(row: dict[str, Any]) -> EcommerceOrderMetadata:
+    currency = _text(row, "currency")
+    if len(currency.encode("utf-8")) != 3:
+        raise ValueError("invalid order currency")
+    return EcommerceOrderMetadata(
+        id=_identifier(row),
+        connection_id=_identifier(row, "connectionid"),
+        external_id=_required(row, "externalid"),
+        customer_id=_identifier(row, "customerid"),
+        email=_customer_email(row),
+        currency=currency,
+        total_minor=_provider_integer(row.get("totalprice")),
+        state=_provider_integer(row.get("state"), 0, 9),
+    )
+
+
+def _product(row: dict[str, Any]) -> EcommerceOrderProductMetadata:
+    return EcommerceOrderProductMetadata(
+        id=_identifier(row),
+        order_id=_identifier(row, "orderid"),
+        external_id=_required(row, "externalid"),
+        name=_required(row, "name"),
+        price_minor=_provider_integer(row.get("price")),
+        quantity=_provider_integer(row.get("quantity"), 0),
+    )
+
+
+_DEAL_INTEGERS = frozenset({"value", "status", "total"})
+_ORDER_INTEGERS = frozenset({"totalprice", "state"})
+_PRODUCT_INTEGERS = frozenset({"price", "quantity"})
+
+
+class ListDealsOperation:
+    """Read listDeals metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return LIST_DEALS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListDealsInput) -> QueryAttempt[DealsPage]:
+        """Validate the selection and project the provider response."""
+        return await _list_metadata(
+            self.client,
+            call,
+            "listDeals",
+            "deals",
+            input,
+            _deal,
+            DealsPage,
+            DealsPage(),
+            page_total=_deal_total,
+            integer_fields=_DEAL_INTEGERS,
+        )
+
+
+class GetDealOperation:
+    """Read getDeal metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return GET_DEAL_DEFINITION
+
+    async def invoke(self, call: Call, input: GetDealInput) -> QueryAttempt[DealMetadata]:
+        """Validate the selection and project the provider response."""
+        return await _get_metadata(
+            self.client,
+            call,
+            "getDeal",
+            "deals",
+            input.deal_id,
+            "deal",
+            _deal,
+            DealMetadata(),
+            integer_fields=_DEAL_INTEGERS,
+        )
+
+
+class ListEcommerceCustomersOperation:
+    """Read listEcommerceCustomers metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return LIST_ECOMMERCE_CUSTOMERS_DEFINITION
+
+    async def invoke(
+        self, call: Call, input: ListEcommerceCustomersInput
+    ) -> QueryAttempt[EcommerceCustomersPage]:
+        """Validate the selection and project the provider response."""
+        filters = _commerce_filters(input.connection_id, input.external_id, input.email)
+        if filters is None:
+            return _failure(
+                "listEcommerceCustomers",
+                "defect",
+                FailureKind.VALIDATION,
+                "invalid connection, external ID or buyer email",
+            ).with_empty(EcommerceCustomersPage())
+        return await _list_metadata(
+            self.client,
+            call,
+            "listEcommerceCustomers",
+            "ecomCustomers",
+            input,
+            _customer,
+            lambda rows, offset, limit, total: EcommerceCustomersPage(rows, total),
+            EcommerceCustomersPage(),
+            provider_pagination=True,
+            filters=filters,
+        )
+
+
+class GetEcommerceCustomerOperation:
+    """Read getEcommerceCustomer metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return GET_ECOMMERCE_CUSTOMER_DEFINITION
+
+    async def invoke(
+        self, call: Call, input: GetEcommerceCustomerInput
+    ) -> QueryAttempt[EcommerceCustomerMetadata]:
+        """Validate the selection and project the provider response."""
+        return await _get_metadata(
+            self.client,
+            call,
+            "getEcommerceCustomer",
+            "ecomCustomers",
+            input.customer_id,
+            "ecomCustomer",
+            _customer,
+            EcommerceCustomerMetadata(),
+        )
+
+
+class ListEcommerceOrdersOperation:
+    """Read listEcommerceOrders metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return LIST_ECOMMERCE_ORDERS_DEFINITION
+
+    async def invoke(self, call: Call, input: ListEcommerceOrdersInput) -> QueryAttempt[EcommerceOrdersPage]:
+        """Validate the selection and project the provider response."""
+        filters = _commerce_filters(input.connection_id, input.external_id, input.email)
+        if filters is None:
+            return _failure(
+                "listEcommerceOrders",
+                "defect",
+                FailureKind.VALIDATION,
+                "invalid connection, external ID or buyer email",
+            ).with_empty(EcommerceOrdersPage())
+        return await _list_metadata(
+            self.client,
+            call,
+            "listEcommerceOrders",
+            "ecomOrders",
+            input,
+            _order,
+            lambda rows, offset, limit, total: EcommerceOrdersPage(rows, total),
+            EcommerceOrdersPage(),
+            provider_pagination=True,
+            filters=filters,
+            integer_fields=_ORDER_INTEGERS,
+        )
+
+
+class GetEcommerceOrderOperation:
+    """Read getEcommerceOrder metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return GET_ECOMMERCE_ORDER_DEFINITION
+
+    async def invoke(self, call: Call, input: GetEcommerceOrderInput) -> QueryAttempt[EcommerceOrderMetadata]:
+        """Validate the selection and project the provider response."""
+        return await _get_metadata(
+            self.client,
+            call,
+            "getEcommerceOrder",
+            "ecomOrders",
+            input.order_id,
+            "ecomOrder",
+            _order,
+            EcommerceOrderMetadata(),
+            integer_fields=_ORDER_INTEGERS,
+        )
+
+
+class ListEcommerceOrderProductsOperation:
+    """Read listEcommerceOrderProducts metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION
+
+    async def invoke(
+        self, call: Call, input: ListEcommerceOrderProductsInput
+    ) -> QueryAttempt[EcommerceOrderProductsPage]:
+        """Validate the selection and project the provider response."""
+        return await _list_metadata(
+            self.client,
+            call,
+            "listEcommerceOrderProducts",
+            "ecomOrderProducts",
+            input,
+            _product,
+            lambda rows, offset, limit, total: EcommerceOrderProductsPage(rows, total),
+            EcommerceOrderProductsPage(),
+            provider_pagination=True,
+            page_total=_product_total,
+            integer_fields=_PRODUCT_INTEGERS,
+        )
+
+
+class GetEcommerceOrderProductOperation:
+    """Read getEcommerceOrderProduct metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION
+
+    async def invoke(
+        self, call: Call, input: GetEcommerceOrderProductInput
+    ) -> QueryAttempt[EcommerceOrderProductMetadata]:
+        """Validate the selection and project the provider response."""
+        return await _get_metadata(
+            self.client,
+            call,
+            "getEcommerceOrderProduct",
+            "ecomOrderProducts",
+            input.product_id,
+            "ecomOrderProduct",
+            _product,
+            EcommerceOrderProductMetadata(),
+            integer_fields=_PRODUCT_INTEGERS,
+        )
+
+
+class ListProductsForEcommerceOrderOperation:
+    """Read listProductsForEcommerceOrder metadata through the bound ActiveCampaign connection."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated Query contract."""
+        return LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION
+
+    async def invoke(
+        self, call: Call, input: ListProductsForEcommerceOrderInput
+    ) -> QueryAttempt[EcommerceOrderProductsPage]:
+        """Validate the selection and project the provider response."""
+        if not _is_numeric_id(input.order_id):
+            return _failure(
+                "listProductsForEcommerceOrder", "defect", FailureKind.VALIDATION, "invalid order ID"
+            ).with_empty(EcommerceOrderProductsPage())
+        return await _list_metadata(
+            self.client,
+            call,
+            "listProductsForEcommerceOrder",
+            "ecomOrderProducts",
+            input,
+            _product,
+            lambda rows, offset, limit, total: EcommerceOrderProductsPage(rows, total),
+            EcommerceOrderProductsPage(),
+            provider_pagination=True,
+            page_total=_product_total,
+            order_id=input.order_id,
+            integer_fields=_PRODUCT_INTEGERS,
         )

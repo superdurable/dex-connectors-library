@@ -20199,6 +20199,2989 @@
       },
       "name": "listContactListMemberships-fractional-status",
       "operation": "listContactListMemberships"
+    },
+    {
+      "callId": "51c1177a-5312-5664-9cff-363116a4eb82",
+      "exchanges": [
+        {
+          "body": "{\"deals\": [], \"meta\": {\"total\": \"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals",
+          "query": {
+            "limit": [
+              "20"
+            ],
+            "offset": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "deals": [],
+          "limit": 20,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeals-empty-first-page",
+      "operation": "listDeals"
+    },
+    {
+      "callId": "d5e0d35f-ed0e-5c12-a9d0-9db98f53c5db",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deals": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listDeals-invalid-limit",
+      "operation": "listDeals"
+    },
+    {
+      "callId": "906b8dc5-ace4-55a4-b296-fed64a20e243",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "17/1"
+      },
+      "name": "getDeal-invalid-id",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "53e4f56e-f174-5a6a-b0a6-b35eee2f1bb7",
+      "exchanges": [
+        {
+          "body": "{\"DEAL\": {\"ID\": \"46\", \"TITLE\": \"Renewal\", \"CONTACT\": \"68\", \"STAGE\": \"2\", \"VALUE\": \"45600\", \"CURRENCY\": \"usd\", \"STATUS\": \"0\", \"GROUP\": \"1\", \"links\": {\"internal\": \"unused-provider-value\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "currency": "USD",
+          "id": "46",
+          "stageId": "2",
+          "status": 0,
+          "title": "Renewal",
+          "valueMinor": 45600
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-case-and-extra-fields",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "60ce5422-c727-5319-9661-17a77323c6fb",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomers\": [], \"meta\": {\"total\": \"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomCustomers",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "customers": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listEcommerceCustomers-empty-first-page",
+      "operation": "listEcommerceCustomers"
+    },
+    {
+      "callId": "bf0225dc-537d-50ae-9950-25b437bc6f70",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "customers": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listEcommerceCustomers-invalid-limit",
+      "operation": "listEcommerceCustomers"
+    },
+    {
+      "callId": "36508c4f-6d99-5b7b-b7a1-816ec74ec9d0",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "externalId": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "17/1"
+      },
+      "name": "getEcommerceCustomer-invalid-id",
+      "operation": "getEcommerceCustomer"
+    },
+    {
+      "callId": "68f1c8d2-e1ba-5e1f-855a-a892aec207ec",
+      "exchanges": [
+        {
+          "body": "{\"ECOMCUSTOMER\": {\"ID\": \"15\", \"CONNECTIONID\": \"3\", \"EXTERNALID\": \"store-customer-1\", \"EMAIL\": \"person@example.com\", \"links\": {\"internal\": \"unused-provider-value\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "externalId": "store-customer-1",
+          "id": "15"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "15"
+      },
+      "name": "getEcommerceCustomer-case-and-extra-fields",
+      "operation": "getEcommerceCustomer"
+    },
+    {
+      "callId": "e7c6a205-d20b-5fe0-8158-cca0ffd3d9cd",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrders\": [], \"meta\": {\"total\": \"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "orders": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listEcommerceOrders-empty-first-page",
+      "operation": "listEcommerceOrders"
+    },
+    {
+      "callId": "f709dc01-0ed1-55e5-9d2f-8655f371c33f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "orders": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listEcommerceOrders-invalid-limit",
+      "operation": "listEcommerceOrders"
+    },
+    {
+      "callId": "218e10b1-ea46-591f-8489-0d38b5cd7bdb",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "17/1"
+      },
+      "name": "getEcommerceOrder-invalid-id",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "7ecb31e6-94be-586f-8190-78e1bfd76076",
+      "exchanges": [
+        {
+          "body": "{\"ECOMORDER\": {\"ID\": \"1\", \"CONNECTIONID\": \"3\", \"EXTERNALID\": \"store-order-1\", \"CUSTOMERID\": \"15\", \"EMAIL\": \"person@example.com\", \"CURRENCY\": \"USD\", \"TOTALPRICE\": 9111, \"STATE\": 1, \"links\": {\"internal\": \"unused-provider-value\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "currency": "USD",
+          "customerId": "15",
+          "email": "person@example.com",
+          "externalId": "store-order-1",
+          "id": "1",
+          "state": 1,
+          "totalMinor": 9111
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-case-and-extra-fields",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "24164fef-318a-574b-9548-5e56b920e837",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": [], \"meta\": {\"total\": \"0\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listEcommerceOrderProducts-empty-first-page",
+      "operation": "listEcommerceOrderProducts"
+    },
+    {
+      "callId": "e7e3318c-77bc-5061-8255-aab57b1dd87e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 101
+      },
+      "name": "listEcommerceOrderProducts-invalid-limit",
+      "operation": "listEcommerceOrderProducts"
+    },
+    {
+      "callId": "446ed4a0-f820-5807-b6fd-e78089e8b319",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "name": "",
+          "orderId": "",
+          "priceMinor": 0,
+          "quantity": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "17/1"
+      },
+      "name": "getEcommerceOrderProduct-invalid-id",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "e8a9e7b6-400a-51bc-97a5-7515f9c33b81",
+      "exchanges": [
+        {
+          "body": "{\"ECOMORDERPRODUCT\": {\"ID\": \"7\", \"ORDERID\": \"1\", \"EXTERNALID\": \"product-1\", \"NAME\": \"Skateboard\", \"PRICE\": \"5000\", \"QUANTITY\": \"1\", \"links\": {\"internal\": \"unused-provider-value\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "externalId": "product-1",
+          "id": "7",
+          "name": "Skateboard",
+          "orderId": "1",
+          "priceMinor": 5000,
+          "quantity": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-case-and-extra-fields",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "7b369b34-9e75-5845-860f-c418bbe96de2",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomers\":[{\"id\":\"15\",\"connectionid\":\"3\",\"externalid\":\"store-customer-1\",\"email\":\"person@example.com\"}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomCustomers",
+          "query": {
+            "filters[email]": [
+              "adé+orders@例子.example"
+            ],
+            "filters[externalid]": [
+              "store +/漢~*"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "customers": [
+            {
+              "connectionId": "3",
+              "email": "person@example.com",
+              "externalId": "store-customer-1",
+              "id": "15"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "adé+orders@例子.example",
+        "externalId": "store +/漢~*"
+      },
+      "name": "listEcommerceCustomers-bare-unicode-address",
+      "operation": "listEcommerceCustomers"
+    },
+    {
+      "callId": "56c7210b-85b7-52b3-b710-4979292da58c",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomers\":[{\"id\":\"15\",\"connectionid\":\"3\",\"externalid\":\"store-customer-1\",\"email\":\"person@example.com\"}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomCustomers",
+          "query": {
+            "filters[email]": [
+              "shop@[2001:db8::1]"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "customers": [
+            {
+              "connectionId": "3",
+              "email": "person@example.com",
+              "externalId": "store-customer-1",
+              "id": "15"
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "shop@[2001:db8::1]"
+      },
+      "name": "listEcommerceCustomers-ip-literal-filter",
+      "operation": "listEcommerceCustomers"
+    },
+    {
+      "callId": "31ff6359-86ec-5779-8886-22553959ed36",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "customers": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "Shop \u003cshop@example.com\u003e"
+      },
+      "name": "listEcommerceCustomers-display-name-filter",
+      "operation": "listEcommerceCustomers"
+    },
+    {
+      "callId": "358d00b9-b316-598b-b3db-42c90dc8d960",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "customers": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "buyer..2@example.com"
+      },
+      "name": "listEcommerceCustomers-double-dot-mailbox",
+      "operation": "listEcommerceCustomers"
+    },
+    {
+      "callId": "69727165-51d9-5257-970e-eaa8654ae410",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "customers": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "externalId": "庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫"
+      },
+      "name": "listEcommerceCustomers-overlong-store-id",
+      "operation": "listEcommerceCustomers"
+    },
+    {
+      "callId": "5d8b0c73-4eb7-5fd1-8cac-a7221631f7dd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "customers": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "connectionId": "abc"
+      },
+      "name": "listEcommerceCustomers-invalid-connection",
+      "operation": "listEcommerceCustomers"
+    },
+    {
+      "callId": "d5b7236e-64a8-535f-b0eb-44f59edb2d9a",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrders\":[{\"id\":\"1\",\"connectionid\":\"3\",\"externalid\":\"store-order-1\",\"customerid\":\"15\",\"email\":\"person@example.com\",\"currency\":\"USD\",\"totalPrice\":9111,\"state\":1}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders",
+          "query": {
+            "filters[email]": [
+              "adé+orders@例子.example"
+            ],
+            "filters[externalid]": [
+              "store +/漢~*"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "orders": [
+            {
+              "connectionId": "3",
+              "currency": "USD",
+              "customerId": "15",
+              "email": "person@example.com",
+              "externalId": "store-order-1",
+              "id": "1",
+              "state": 1,
+              "totalMinor": 9111
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "adé+orders@例子.example",
+        "externalId": "store +/漢~*"
+      },
+      "name": "listEcommerceOrders-bare-unicode-address",
+      "operation": "listEcommerceOrders"
+    },
+    {
+      "callId": "fbcb3f7b-0c77-5f04-84ce-2c53716075df",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrders\":[{\"id\":\"1\",\"connectionid\":\"3\",\"externalid\":\"store-order-1\",\"customerid\":\"15\",\"email\":\"person@example.com\",\"currency\":\"USD\",\"totalPrice\":9111,\"state\":1}],\"meta\":{\"total\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders",
+          "query": {
+            "filters[email]": [
+              "shop@[2001:db8::1]"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "orders": [
+            {
+              "connectionId": "3",
+              "currency": "USD",
+              "customerId": "15",
+              "email": "person@example.com",
+              "externalId": "store-order-1",
+              "id": "1",
+              "state": 1,
+              "totalMinor": 9111
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "shop@[2001:db8::1]"
+      },
+      "name": "listEcommerceOrders-ip-literal-filter",
+      "operation": "listEcommerceOrders"
+    },
+    {
+      "callId": "b1a63e7c-baf0-5360-a697-6ba2d640e64e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "orders": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "Shop \u003cshop@example.com\u003e"
+      },
+      "name": "listEcommerceOrders-display-name-filter",
+      "operation": "listEcommerceOrders"
+    },
+    {
+      "callId": "f99fba30-9afe-5fd7-8323-f93f716244c3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "orders": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "buyer..2@example.com"
+      },
+      "name": "listEcommerceOrders-double-dot-mailbox",
+      "operation": "listEcommerceOrders"
+    },
+    {
+      "callId": "101a6cbc-2d9b-52d5-bd71-25af44877e91",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "orders": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "externalId": "庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫庫"
+      },
+      "name": "listEcommerceOrders-overlong-store-id",
+      "operation": "listEcommerceOrders"
+    },
+    {
+      "callId": "326a0005-33b2-5726-b60b-180db83529e1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "orders": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "connectionId": "abc"
+      },
+      "name": "listEcommerceOrders-invalid-connection",
+      "operation": "listEcommerceOrders"
+    },
+    {
+      "callId": "17a016d3-737f-54c8-9102-7a237e74c264",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": [{\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"1\"}, {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "externalId": "product-1",
+              "id": "7",
+              "name": "Skateboard",
+              "orderId": "1",
+              "priceMinor": 5000,
+              "quantity": 1
+            },
+            {
+              "externalId": "product-1",
+              "id": "7",
+              "name": "Skateboard",
+              "orderId": "1",
+              "priceMinor": 5000,
+              "quantity": 1
+            }
+          ],
+          "total": 2
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listEcommerceOrderProducts-page-count-without-meta",
+      "operation": "listEcommerceOrderProducts"
+    },
+    {
+      "callId": "b8c231bf-0699-50fd-b642-3a3f023ddea2",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": [{\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"1\"}], \"meta\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "externalId": "product-1",
+              "id": "7",
+              "name": "Skateboard",
+              "orderId": "1",
+              "priceMinor": 5000,
+              "quantity": 1
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listEcommerceOrderProducts-null-meta",
+      "operation": "listEcommerceOrderProducts"
+    },
+    {
+      "callId": "ee4c6d2b-e760-5553-b550-9a3d81aa9922",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": [{\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"1\"}], \"meta\": {}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listEcommerceOrderProducts-meta-missing-total",
+      "operation": "listEcommerceOrderProducts"
+    },
+    {
+      "callId": "b79c3de3-6e42-53ac-a9f9-9365e0aa26c9",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listEcommerceOrderProducts-null-rows",
+      "operation": "listEcommerceOrderProducts"
+    },
+    {
+      "callId": "cf27f418-3f53-5e31-99b4-d1eddbcc46ff",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": [{\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"1\"}, {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"1\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1/orderProducts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "externalId": "product-1",
+              "id": "7",
+              "name": "Skateboard",
+              "orderId": "1",
+              "priceMinor": 5000,
+              "quantity": 1
+            },
+            {
+              "externalId": "product-1",
+              "id": "7",
+              "name": "Skateboard",
+              "orderId": "1",
+              "priceMinor": 5000,
+              "quantity": 1
+            }
+          ],
+          "total": 2
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2,
+        "orderId": "1"
+      },
+      "name": "listProductsForEcommerceOrder-page-count-without-meta",
+      "operation": "listProductsForEcommerceOrder"
+    },
+    {
+      "callId": "9b88e5e5-9215-5bd0-84b7-f3d160bf02e2",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": [{\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"1\"}], \"meta\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1/orderProducts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [
+            {
+              "externalId": "product-1",
+              "id": "7",
+              "name": "Skateboard",
+              "orderId": "1",
+              "priceMinor": 5000,
+              "quantity": 1
+            }
+          ],
+          "total": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2,
+        "orderId": "1"
+      },
+      "name": "listProductsForEcommerceOrder-null-meta",
+      "operation": "listProductsForEcommerceOrder"
+    },
+    {
+      "callId": "a22362b5-b987-5afc-b27c-46c54c269f06",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": [{\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"1\"}], \"meta\": {}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1/orderProducts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2,
+        "orderId": "1"
+      },
+      "name": "listProductsForEcommerceOrder-meta-missing-total",
+      "operation": "listProductsForEcommerceOrder"
+    },
+    {
+      "callId": "82534794-43fa-5c28-b859-b2e955a6eeaf",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1/orderProducts",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2,
+        "orderId": "1"
+      },
+      "name": "listProductsForEcommerceOrder-null-rows",
+      "operation": "listProductsForEcommerceOrder"
+    },
+    {
+      "callId": "4a3f9976-0d1b-5449-8d25-91aebe1a6ac7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1/2"
+      },
+      "name": "listProductsForEcommerceOrder-invalid-order-id",
+      "operation": "listProductsForEcommerceOrder"
+    },
+    {
+      "callId": "e4ca862c-18ed-5ee4-93fe-e044d137fba2",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProducts\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1/orderProducts",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "listProductsForEcommerceOrder-provider-default-page",
+      "operation": "listProductsForEcommerceOrder"
+    },
+    {
+      "callId": "32f3c010-8d6e-5dd9-bdd4-1a969104612d",
+      "exchanges": [
+        {
+          "body": "{\"deals\": [], \"meta\": {\"total\": 0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "deals": [],
+          "limit": 3,
+          "offset": 2,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listDeals-numeric-total",
+      "operation": "listDeals"
+    },
+    {
+      "callId": "6fc6f381-7560-5cae-b637-65223856e2b7",
+      "exchanges": [
+        {
+          "body": "{\"deals\":[],\"meta\":{\"total\":2e0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals",
+          "query": {
+            "limit": [
+              "3"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deals": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listDeals-fractional-total",
+      "operation": "listDeals"
+    },
+    {
+      "callId": "99731320-90cb-5ef5-94b8-49614523bd49",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"46\", \"title\": \"Renewal\", \"contact\": \"68\", \"stage\": \"2\", \"value\": \"-4294967296\", \"currency\": \"usd\", \"status\": \"0\", \"group\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "currency": "USD",
+          "id": "46",
+          "stageId": "2",
+          "status": 0,
+          "title": "Renewal",
+          "valueMinor": -4294967296
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-negative-minor",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "7bb50853-a89c-5c32-bbec-1fa578f639bd",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"46\", \"title\": \"Renewal\", \"contact\": \"68\", \"stage\": \"2\", \"value\": \"+00019\", \"currency\": \"usd\", \"status\": \"0\", \"group\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "currency": "USD",
+          "id": "46",
+          "stageId": "2",
+          "status": 0,
+          "title": "Renewal",
+          "valueMinor": 19
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-positive-padded",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "a06aa60f-ba2b-5114-8d1b-69e046edb2de",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"46\", \"title\": \"Renewal\", \"contact\": \"68\", \"stage\": \"2\", \"value\": 9223372036854775808, \"currency\": \"usd\", \"status\": \"0\", \"group\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-over-int64",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "f7d7a6be-9130-57e5-9095-e03d94eca688",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"46\", \"title\": \"Renewal\", \"contact\": \"68\", \"stage\": \"2\", \"value\": null, \"currency\": \"usd\", \"status\": \"0\", \"group\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-null-integer",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "90b37117-090c-58dd-9382-9db5920b221a",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"46\", \"title\": \"Renewal\", \"contact\": \"68\", \"stage\": \"2\", \"value\": true, \"currency\": \"usd\", \"status\": \"0\", \"group\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-boolean-integer",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "0912b507-af00-50e0-a869-6058e6efeb2c",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"46\", \"title\": \"Renewal\", \"contact\": \"68\", \"stage\": \"2\", \"value\": 1.0, \"currency\": \"usd\", \"status\": \"0\", \"group\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-fractional-literal",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "b2b402ef-6bf0-5854-8a10-2e1b08f96534",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"46\", \"title\": \"Renewal\", \"contact\": \"68\", \"stage\": \"2\", \"value\": 3e0, \"currency\": \"usd\", \"status\": \"0\", \"group\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-exponent-literal",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "56e73930-427e-5d17-a524-912fda074fc6",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"46\", \"title\": \"Renewal\", \"contact\": \"68\", \"stage\": \"2\", \"value\": \"\\u0031\", \"currency\": \"usd\", \"status\": \"0\", \"group\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-escaped-digit",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "785f793c-8350-5f96-b828-88d693eba4e4",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": \"-4294967296\", \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "currency": "USD",
+          "customerId": "15",
+          "email": "person@example.com",
+          "externalId": "store-order-1",
+          "id": "1",
+          "state": 1,
+          "totalMinor": -4294967296
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-negative-minor",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "a57a1774-1705-56e4-907e-781a45c6bb09",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": \"+00019\", \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "currency": "USD",
+          "customerId": "15",
+          "email": "person@example.com",
+          "externalId": "store-order-1",
+          "id": "1",
+          "state": 1,
+          "totalMinor": 19
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-positive-padded",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "129055ba-7a34-5bdf-b351-ab75a1633c48",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": 9223372036854775808, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-over-int64",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "8574ec37-7628-5d53-b784-8c2b7ee09d73",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": null, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-null-integer",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "d999f640-edb5-5bfd-9554-8322d22fe046",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": true, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-boolean-integer",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "91ba4013-226d-5fd1-af06-2ae09c07fe09",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": 1.0, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-fractional-literal",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "67ca6106-2690-518f-a30b-53b73f043340",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": 3e0, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-exponent-literal",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "e8932932-c5bd-5d20-9c12-23f67d337b01",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": \"\\u0031\", \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-escaped-digit",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "a7b3b172-4337-504d-93e0-d248965f31e1",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"-4294967296\", \"quantity\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "externalId": "product-1",
+          "id": "7",
+          "name": "Skateboard",
+          "orderId": "1",
+          "priceMinor": -4294967296,
+          "quantity": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-negative-minor",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "7dce5bed-4d2d-50fe-98f0-ef068099455e",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"+00019\", \"quantity\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "externalId": "product-1",
+          "id": "7",
+          "name": "Skateboard",
+          "orderId": "1",
+          "priceMinor": 19,
+          "quantity": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-positive-padded",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "f25fa8b3-fa87-5eb0-9348-540045bb7849",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": 9223372036854775808, \"quantity\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "name": "",
+          "orderId": "",
+          "priceMinor": 0,
+          "quantity": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-over-int64",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "2d8eeb74-2aa5-5a85-8b18-8fbeae0dcc0b",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": null, \"quantity\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "name": "",
+          "orderId": "",
+          "priceMinor": 0,
+          "quantity": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-null-integer",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "6aba4a21-e32d-5892-83b1-da0574a526f2",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": true, \"quantity\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "name": "",
+          "orderId": "",
+          "priceMinor": 0,
+          "quantity": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-boolean-integer",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "826adb2d-245f-59aa-bef9-46e08fb1150b",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": 1.0, \"quantity\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "name": "",
+          "orderId": "",
+          "priceMinor": 0,
+          "quantity": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-fractional-literal",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "a1f595ac-dc04-544e-811f-5851e43e0d7b",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": 3e0, \"quantity\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "name": "",
+          "orderId": "",
+          "priceMinor": 0,
+          "quantity": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-exponent-literal",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "3be92f39-b533-5124-adf6-46ec6005723f",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"\\u0031\", \"quantity\": \"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "name": "",
+          "orderId": "",
+          "priceMinor": 0,
+          "quantity": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-escaped-digit",
+      "operation": "getEcommerceOrderProduct"
+    },
+    {
+      "callId": "e9e33400-d851-5421-be05-482dbfc8e01f",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"17\", \"title\": \"Pending\", \"currency\": \"eur\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "contactId": "",
+          "currency": "EUR",
+          "id": "17",
+          "stageId": "",
+          "status": 0,
+          "title": "Pending",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-missing-optional-numbers",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "3ee03e96-fb68-5a8d-ac07-be825f8d48a1",
+      "exchanges": [
+        {
+          "body": "{\"deal\": {\"id\": \"17\", \"title\": \"Pending\", \"status\": 3}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/deals/46",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dealId": "46"
+      },
+      "name": "getDeal-invalid-deal-status",
+      "operation": "getDeal"
+    },
+    {
+      "callId": "506ef635-8448-5523-9467-0b20fbf6bb31",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomer\": {\"id\": \"15\", \"connectionid\": \"3\", \"externalid\": \"store-customer-1\", \"email\": \"buyer(comment)@example.org\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "externalId": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "15"
+      },
+      "name": "getEcommerceCustomer-invalid-buyer-email",
+      "operation": "getEcommerceCustomer"
+    },
+    {
+      "callId": "d717f6f9-d9c0-5d76-b80c-a6f279c23f5d",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomer\": {\"id\": \"15\", \"connectionid\": \"3\", \"externalid\": \"store-customer-1\", \"email\": \"\\\"buyer\\\"@example.org\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "externalId": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "15"
+      },
+      "name": "getEcommerceCustomer-quoted-local-part",
+      "operation": "getEcommerceCustomer"
+    },
+    {
+      "callId": "914380b7-29c4-5d4c-88ef-261908fb5c4d",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomer\": {\"id\": \"15\", \"connectionid\": \"3\", \"externalid\": \"store-customer-1\", \"email\": \"buyer@[127.0.0.1]\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomCustomers/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "buyer@[127.0.0.1]",
+          "externalId": "store-customer-1",
+          "id": "15"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "customerId": "15"
+      },
+      "name": "getEcommerceCustomer-ipv4-address-literal",
+      "operation": "getEcommerceCustomer"
+    },
+    {
+      "callId": "6f4a9a90-ed4b-5ac3-b1eb-96a35a5486f6",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"buyer(comment)@example.org\", \"currency\": \"USD\", \"totalPrice\": 9111, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-invalid-buyer-email",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "7ad9270f-9e36-5139-9acd-6429b0a9acdf",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"\\\"buyer\\\"@example.org\", \"currency\": \"USD\", \"totalPrice\": 9111, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-quoted-local-part",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "064d9a34-32e8-53ec-bc92-b4d4d230414d",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"buyer@[127.0.0.1]\", \"currency\": \"USD\", \"totalPrice\": 9111, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "currency": "USD",
+          "customerId": "15",
+          "email": "buyer@[127.0.0.1]",
+          "externalId": "store-order-1",
+          "id": "1",
+          "state": 1,
+          "totalMinor": 9111
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-ipv4-address-literal",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "273b477c-2d67-5c1c-aa19-e9dd89be9cd1",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"USD\", \"totalPrice\": 9111, \"state\": \"10\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-invalid-order-state",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "07fc78d2-f6dc-5616-a933-a4d117260507",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrder\": {\"id\": \"1\", \"connectionid\": \"3\", \"externalid\": \"store-order-1\", \"customerid\": \"15\", \"email\": \"person@example.com\", \"currency\": \"EURO\", \"totalPrice\": 9111, \"state\": 1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrders/1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "connectionId": "",
+          "currency": "",
+          "customerId": "",
+          "email": "",
+          "externalId": "",
+          "id": "",
+          "state": 0,
+          "totalMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "orderId": "1"
+      },
+      "name": "getEcommerceOrder-invalid-currency-length",
+      "operation": "getEcommerceOrder"
+    },
+    {
+      "callId": "34c0fd07-c2ca-58a6-affd-7e720e11faa6",
+      "exchanges": [
+        {
+          "body": "{\"ecomOrderProduct\": {\"id\": \"7\", \"orderid\": \"1\", \"externalid\": \"product-1\", \"name\": \"Skateboard\", \"price\": \"5000\", \"quantity\": \"-1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/ecomOrderProducts/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "name": "",
+          "orderId": "",
+          "priceMinor": 0,
+          "quantity": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": "7"
+      },
+      "name": "getEcommerceOrderProduct-negative-quantity",
+      "operation": "getEcommerceOrderProduct"
     }
   ],
   "schemaVersion": 1

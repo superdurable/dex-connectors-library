@@ -16,6 +16,15 @@ export {
   GetListOperation,
   ListDealNotesOperation,
   GetDealNoteOperation,
+  ListDealsOperation,
+  GetDealOperation,
+  ListEcommerceCustomersOperation,
+  GetEcommerceCustomerOperation,
+  ListEcommerceOrdersOperation,
+  GetEcommerceOrderOperation,
+  ListEcommerceOrderProductsOperation,
+  GetEcommerceOrderProductOperation,
+  ListProductsForEcommerceOrderOperation,
   ListAccountContactsOperation,
   GetAccountContactOperation,
   ListContactListMembershipsOperation,
@@ -62,7 +71,16 @@ export function newConnectionWithOperations(
     operations.listContactListMemberships &&
     operations.listContactTags &&
     operations.listConnections &&
-    operations.getConnection
+    operations.getConnection &&
+    operations.listDeals &&
+    operations.getDeal &&
+    operations.listEcommerceCustomers &&
+    operations.getEcommerceCustomer &&
+    operations.listEcommerceOrders &&
+    operations.getEcommerceOrder &&
+    operations.listEcommerceOrderProducts &&
+    operations.getEcommerceOrderProduct &&
+    operations.listProductsForEcommerceOrder
   )
     return new Connection(reference, operations as Operations);
   return new Connection(reference, {
@@ -130,6 +148,50 @@ export function newConnectionWithOperations(
       if (!operations.getConnection)
         throw new TypeError('getConnection is not bound to this ActiveCampaign connection');
       return operations.getConnection();
+    },
+    listDeals: () => {
+      if (!operations.listDeals)
+        throw new TypeError('listDeals is not bound to this ActiveCampaign connection');
+      return operations.listDeals();
+    },
+    getDeal: () => {
+      if (!operations.getDeal) throw new TypeError('getDeal is not bound to this ActiveCampaign connection');
+      return operations.getDeal();
+    },
+    listEcommerceCustomers: () => {
+      if (!operations.listEcommerceCustomers)
+        throw new TypeError('listEcommerceCustomers is not bound to this ActiveCampaign connection');
+      return operations.listEcommerceCustomers();
+    },
+    getEcommerceCustomer: () => {
+      if (!operations.getEcommerceCustomer)
+        throw new TypeError('getEcommerceCustomer is not bound to this ActiveCampaign connection');
+      return operations.getEcommerceCustomer();
+    },
+    listEcommerceOrders: () => {
+      if (!operations.listEcommerceOrders)
+        throw new TypeError('listEcommerceOrders is not bound to this ActiveCampaign connection');
+      return operations.listEcommerceOrders();
+    },
+    getEcommerceOrder: () => {
+      if (!operations.getEcommerceOrder)
+        throw new TypeError('getEcommerceOrder is not bound to this ActiveCampaign connection');
+      return operations.getEcommerceOrder();
+    },
+    listEcommerceOrderProducts: () => {
+      if (!operations.listEcommerceOrderProducts)
+        throw new TypeError('listEcommerceOrderProducts is not bound to this ActiveCampaign connection');
+      return operations.listEcommerceOrderProducts();
+    },
+    getEcommerceOrderProduct: () => {
+      if (!operations.getEcommerceOrderProduct)
+        throw new TypeError('getEcommerceOrderProduct is not bound to this ActiveCampaign connection');
+      return operations.getEcommerceOrderProduct();
+    },
+    listProductsForEcommerceOrder: () => {
+      if (!operations.listProductsForEcommerceOrder)
+        throw new TypeError('listProductsForEcommerceOrder is not bound to this ActiveCampaign connection');
+      return operations.listProductsForEcommerceOrder();
     },
     getDealNote: () => {
       if (!operations.getDealNote)

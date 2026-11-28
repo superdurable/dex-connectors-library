@@ -8,6 +8,404 @@
   },
   "factories": [
     {
+      "name": "newListEcommerceOrdersStep",
+      "kind": "query",
+      "operationId": "listEcommerceOrders",
+      "inputType": "ListEcommerceOrdersInput",
+      "description": "List Deep Data ecommerce orders.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEcommerceOrdersInput filters Deep Data orders.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID optionally filters by numeric ecommerce connection ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email optionally filters by buyer email address.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID optionally filters by store order ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the returned orders; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many orders.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEcommerceOrderStep",
+      "kind": "query",
+      "operationId": "getEcommerceOrder",
+      "inputType": "GetEcommerceOrderInput",
+      "description": "Read one Deep Data ecommerce order.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEcommerceOrderInput selects one order by numeric provider ID.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the numeric Deep Data order ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEcommerceOrderProductsStep",
+      "kind": "query",
+      "operationId": "listEcommerceOrderProducts",
+      "inputType": "ListEcommerceOrderProductsInput",
+      "description": "List Deep Data order products.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEcommerceOrderProductsInput selects one page of Deep Data order products.",
+        "properties": {
+          "limit": {
+            "description": "Limit caps the returned products; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many order products.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEcommerceOrderProductStep",
+      "kind": "query",
+      "operationId": "getEcommerceOrderProduct",
+      "inputType": "GetEcommerceOrderProductInput",
+      "description": "Read one Deep Data order product.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEcommerceOrderProductInput selects one line item by numeric provider ID.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is the numeric Deep Data order-product ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProductsForEcommerceOrderStep",
+      "kind": "query",
+      "operationId": "listProductsForEcommerceOrder",
+      "inputType": "ListProductsForEcommerceOrderInput",
+      "description": "List products belonging to one Deep Data order.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProductsForEcommerceOrderInput selects one order's line items.",
+        "properties": {
+          "limit": {
+            "description": "Limit caps the returned products; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many products for the selected order.",
+            "type": "integer"
+          },
+          "orderId": {
+            "description": "OrderID is the numeric Deep Data order ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEcommerceCustomersStep",
+      "kind": "query",
+      "operationId": "listEcommerceCustomers",
+      "inputType": "ListEcommerceCustomersInput",
+      "description": "List Deep Data ecommerce customers.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEcommerceCustomersInput filters Deep Data customers.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID optionally filters by numeric ecommerce connection ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email optionally filters by customer email address.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID optionally filters by store customer ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the returned customers; zero uses the provider default, at most 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset skips this many customers.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEcommerceCustomerStep",
+      "kind": "query",
+      "operationId": "getEcommerceCustomer",
+      "inputType": "GetEcommerceCustomerInput",
+      "description": "Read one Deep Data ecommerce customer.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEcommerceCustomerInput selects one customer by numeric provider ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the numeric Deep Data customer ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListConnectionsStep",
       "kind": "query",
       "operationId": "listConnections",
@@ -553,6 +951,110 @@
         },
         "required": [
           "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDealsStep",
+      "kind": "query",
+      "operationId": "listDeals",
+      "inputType": "ListDealsInput",
+      "description": "List one page of deals and their basic metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDealsInput selects one offset-based page of deals.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the requested page size; zero uses the provider's default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based number of deals to skip.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetDealStep",
+      "kind": "query",
+      "operationId": "getDeal",
+      "inputType": "GetDealInput",
+      "description": "Read one deal by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDealInput selects one numeric ActiveCampaign deal ID.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the provider ID from a Deals page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId"
         ],
         "type": "object"
       }

@@ -9,6 +9,225 @@ export const ConnectorID = "activecampaign";
 /** Provider identity for named connections. */
 export const ProviderID = "activecampaign";
 
+/** Branch IDs for listEcommerceOrders. */
+export const ListEcommerceOrdersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign returned the selected ecommerce data. */
+export const ListEcommerceOrdersBranchListed = ListEcommerceOrdersBranch.Listed;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListEcommerceOrdersBranchProviderRejected = ListEcommerceOrdersBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListEcommerceOrdersBranchInvalidResponse = ListEcommerceOrdersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListEcommerceOrdersBranchDefect = ListEcommerceOrdersBranch.Defect;
+/** Manifest definition for listEcommerceOrders. */
+export const ListEcommerceOrdersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEcommerceOrders" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign returned the selected ecommerce data." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEcommerceOrders. */
+export const ListEcommerceOrdersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getEcommerceOrder. */
+export const GetEcommerceOrderBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign returned the selected ecommerce data. */
+export const GetEcommerceOrderBranchFound = GetEcommerceOrderBranch.Found;
+/** No matching order or product exists. */
+export const GetEcommerceOrderBranchNotFound = GetEcommerceOrderBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const GetEcommerceOrderBranchProviderRejected = GetEcommerceOrderBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const GetEcommerceOrderBranchInvalidResponse = GetEcommerceOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetEcommerceOrderBranchDefect = GetEcommerceOrderBranch.Defect;
+/** Manifest definition for getEcommerceOrder. */
+export const GetEcommerceOrderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEcommerceOrder" },
+  branches: [
+    { id: "found", description: "ActiveCampaign returned the selected ecommerce data." },
+    { id: "notFound", description: "No matching order or product exists.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEcommerceOrder. */
+export const GetEcommerceOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listEcommerceOrderProducts. */
+export const ListEcommerceOrderProductsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign returned the selected ecommerce data. */
+export const ListEcommerceOrderProductsBranchListed = ListEcommerceOrderProductsBranch.Listed;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListEcommerceOrderProductsBranchProviderRejected = ListEcommerceOrderProductsBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListEcommerceOrderProductsBranchInvalidResponse = ListEcommerceOrderProductsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListEcommerceOrderProductsBranchDefect = ListEcommerceOrderProductsBranch.Defect;
+/** Manifest definition for listEcommerceOrderProducts. */
+export const ListEcommerceOrderProductsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEcommerceOrderProducts" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign returned the selected ecommerce data." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEcommerceOrderProducts. */
+export const ListEcommerceOrderProductsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getEcommerceOrderProduct. */
+export const GetEcommerceOrderProductBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign returned the selected ecommerce data. */
+export const GetEcommerceOrderProductBranchFound = GetEcommerceOrderProductBranch.Found;
+/** No matching order or product exists. */
+export const GetEcommerceOrderProductBranchNotFound = GetEcommerceOrderProductBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const GetEcommerceOrderProductBranchProviderRejected = GetEcommerceOrderProductBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const GetEcommerceOrderProductBranchInvalidResponse = GetEcommerceOrderProductBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetEcommerceOrderProductBranchDefect = GetEcommerceOrderProductBranch.Defect;
+/** Manifest definition for getEcommerceOrderProduct. */
+export const GetEcommerceOrderProductDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEcommerceOrderProduct" },
+  branches: [
+    { id: "found", description: "ActiveCampaign returned the selected ecommerce data." },
+    { id: "notFound", description: "No matching order or product exists.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEcommerceOrderProduct. */
+export const GetEcommerceOrderProductMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProductsForEcommerceOrder. */
+export const ListProductsForEcommerceOrderBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign returned the selected ecommerce data. */
+export const ListProductsForEcommerceOrderBranchListed = ListProductsForEcommerceOrderBranch.Listed;
+/** No matching order or product exists. */
+export const ListProductsForEcommerceOrderBranchNotFound = ListProductsForEcommerceOrderBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListProductsForEcommerceOrderBranchProviderRejected = ListProductsForEcommerceOrderBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListProductsForEcommerceOrderBranchInvalidResponse = ListProductsForEcommerceOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListProductsForEcommerceOrderBranchDefect = ListProductsForEcommerceOrderBranch.Defect;
+/** Manifest definition for listProductsForEcommerceOrder. */
+export const ListProductsForEcommerceOrderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProductsForEcommerceOrder" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign returned the selected ecommerce data." },
+    { id: "notFound", description: "No matching order or product exists.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProductsForEcommerceOrder. */
+export const ListProductsForEcommerceOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listEcommerceCustomers. */
+export const ListEcommerceCustomersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the ecommerce customer operation. */
+export const ListEcommerceCustomersBranchListed = ListEcommerceCustomersBranch.Listed;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListEcommerceCustomersBranchProviderRejected = ListEcommerceCustomersBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListEcommerceCustomersBranchInvalidResponse = ListEcommerceCustomersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListEcommerceCustomersBranchDefect = ListEcommerceCustomersBranch.Defect;
+/** Manifest definition for listEcommerceCustomers. */
+export const ListEcommerceCustomersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEcommerceCustomers" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign completed the ecommerce customer operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEcommerceCustomers. */
+export const ListEcommerceCustomersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getEcommerceCustomer. */
+export const GetEcommerceCustomerBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the ecommerce customer operation. */
+export const GetEcommerceCustomerBranchFound = GetEcommerceCustomerBranch.Found;
+/** No customer exists at the selected ID. */
+export const GetEcommerceCustomerBranchNotFound = GetEcommerceCustomerBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const GetEcommerceCustomerBranchProviderRejected = GetEcommerceCustomerBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const GetEcommerceCustomerBranchInvalidResponse = GetEcommerceCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetEcommerceCustomerBranchDefect = GetEcommerceCustomerBranch.Defect;
+/** Manifest definition for getEcommerceCustomer. */
+export const GetEcommerceCustomerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEcommerceCustomer" },
+  branches: [
+    { id: "found", description: "ActiveCampaign completed the ecommerce customer operation." },
+    { id: "notFound", description: "No customer exists at the selected ID.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEcommerceCustomer. */
+export const GetEcommerceCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listConnections. */
 export const ListConnectionsBranch = {
   Listed: "listed",
@@ -318,6 +537,68 @@ export const GetDealNoteDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getDealNote. */
 export const GetDealNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listDeals. */
+export const ListDealsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the deal operation. */
+export const ListDealsBranchListed = ListDealsBranch.Listed;
+/** ActiveCampaign conclusively rejected the request. */
+export const ListDealsBranchProviderRejected = ListDealsBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ListDealsBranchInvalidResponse = ListDealsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListDealsBranchDefect = ListDealsBranch.Defect;
+/** Manifest definition for listDeals. */
+export const ListDealsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDeals" },
+  branches: [
+    { id: "listed", description: "ActiveCampaign completed the deal operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDeals. */
+export const ListDealsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDeal. */
+export const GetDealBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the deal operation. */
+export const GetDealBranchFound = GetDealBranch.Found;
+/** The deal ID does not exist. */
+export const GetDealBranchNotFound = GetDealBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const GetDealBranchProviderRejected = GetDealBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const GetDealBranchInvalidResponse = GetDealBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetDealBranchDefect = GetDealBranch.Defect;
+/** Manifest definition for getDeal. */
+export const GetDealDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDeal" },
+  branches: [
+    { id: "found", description: "ActiveCampaign completed the deal operation." },
+    { id: "notFound", description: "The deal ID does not exist.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDeal. */
+export const GetDealMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for listTags. */
 export const ListTagsBranch = {

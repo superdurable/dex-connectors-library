@@ -36,3 +36,16 @@ uv run dexcli visualize examples/contact_inspection/account_inspection.py --lang
 | `ActiveCampaignAccountContactInspectionPython` · [AccountContactInspection](account_contact_inspection.py) | Supply optional numeric `accountId` and `contactId` filters, plus `offset` and `limit`. Returns the first association’s ID, account, contact and job title, or a null record for an empty page. |
 | `ActiveCampaignCommerceConnectionInspectionPython` · [CommerceConnectionInspection](commerce_connection_inspection.py) | Supply optional `service` and `externalId` filters of up to 250 UTF-8 bytes. Omitted or zero `offset` and `limit` use provider defaults. Returns the first matching integration’s metadata or a null record. |
 | `ActiveCampaignContactAudiencePython` · [ContactAudience](contact_audience.py) | Supply a numeric `contactId` and optional membership `offset` and `limit`. The Flow saves the membership page and retrieves all applied tag IDs, including when the selected membership page is empty. |
+
+## Inspect deals and Deep Data records
+
+These Flows use the same Worker and named connection. Each selects the first record on the requested page and reads its detail by provider ID. An empty page completes with a null record.
+
+| Flow | Selection |
+| --- | --- |
+| [ActiveCampaignDealInspectionPython](deal_inspection.py) | Optional zero-based offset and limit. A zero limit requests 20 deals. |
+| [ActiveCampaignEcommerceCustomerInspectionPython](ecommerce_customer_inspection.py) | Optional `connectionId`, external store customer ID in `externalId`, buyer `email`, `offset` and `limit`. |
+| [ActiveCampaignEcommerceOrderInspectionPython](ecommerce_order_inspection.py) | Optional `connectionId`, store order ID in `externalId`, buyer `email`, `offset` and `limit`. |
+| [ActiveCampaignEcommerceOrderProductInspectionPython](ecommerce_order_product_inspection.py) | Optional numeric `orderId` selects order-specific line items. Leave it empty for the global product collection. Both accept optional `offset` and `limit`. |
+
+For Deep Data reads, omitted or zero pagination values use the provider defaults. Limits above 100 select the validation branch. Order and deal monetary amounts stay in minor currency units. Product quantities are nonnegative integers.

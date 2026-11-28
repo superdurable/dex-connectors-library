@@ -16,7 +16,11 @@ from .account_contact_inspection import AccountContactInspectionFlow
 from .account_inspection import AccountInspectionFlow
 from .commerce_connection_inspection import CommerceConnectionInspectionFlow
 from .contact_audience import ContactAudienceFlow
+from .deal_inspection import DealInspectionFlow
 from .deal_note_inspection import DealNoteInspectionFlow
+from .ecommerce_customer_inspection import EcommerceCustomerInspectionFlow
+from .ecommerce_order_inspection import EcommerceOrderInspectionFlow
+from .ecommerce_order_product_inspection import EcommerceOrderProductInspectionFlow
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 from .list_inspection import ListInspectionFlow
 from .tag_inspection import TagInspectionFlow
@@ -35,6 +39,10 @@ async def run_worker() -> None:
                 AccountContactInspectionFlow(connection),
                 CommerceConnectionInspectionFlow(connection),
                 ContactAudienceFlow(connection),
+                DealInspectionFlow(connection),
+                EcommerceCustomerInspectionFlow(connection),
+                EcommerceOrderInspectionFlow(connection),
+                EcommerceOrderProductInspectionFlow(connection),
                 AccountInspectionFlow(connection),
                 TagInspectionFlow(connection),
                 ListInspectionFlow(connection),

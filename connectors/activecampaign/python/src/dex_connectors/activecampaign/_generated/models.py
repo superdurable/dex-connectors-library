@@ -522,3 +522,271 @@ class GetConnectionInput:
 
 
 setattr(GetConnectionInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListDealsInput selects one offset-based page of deals.
+@dataclass(frozen=True, slots=True)
+class ListDealsInput:
+    # Offset is the zero-based number of deals to skip.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Limit is the requested page size; zero uses the provider's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListDealsInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DealMetadata contains selected deal fields without embedded contacts or links.
+@dataclass(frozen=True, slots=True)
+class DealMetadata:
+    # ID is the stable provider deal ID.
+    id: str = ''
+    # Title is the deal's display title.
+    title: str = ''
+    # ContactID is the primary contact's numeric ID, when visible.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # StageID is the deal stage's numeric ID, when visible.
+    stage_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'stageId'})
+    # ValueMinor is the deal value in the currency's minor unit, when visible.
+    value_minor: int = _dataclass_field(default=0, metadata={'dex_json_name': 'valueMinor'})
+    # Currency is the ISO currency code, when visible.
+    currency: str = ''
+    # Status is 0 for open, 1 for won, and 2 for lost.
+    status: int = 0
+
+
+setattr(DealMetadata, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# DealsPage is one offset-based page of deal metadata.
+@dataclass(frozen=True, slots=True)
+class DealsPage:
+    # Deals contains the selected deal records.
+    deals: tuple[DealMetadata, ...] = ()
+    # Offset is the requested zero-based offset.
+    offset: int = 0
+    # Limit is the requested page size.
+    limit: int = 0
+    # Total is the provider's matching deal count.
+    total: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'deals', _replace_nil_slices(self.deals, 1))
+
+
+DealsPage.__annotations__['deals'] = tuple[DealMetadata, ...] | None
+DealsPage.__dataclass_fields__['deals'].type = tuple[DealMetadata, ...] | None
+setattr(DealsPage, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# GetDealInput selects one numeric ActiveCampaign deal ID.
+@dataclass(frozen=True, slots=True)
+class GetDealInput:
+    # DealID is the provider ID from a Deals page or API.
+    deal_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'dealId'})
+
+
+setattr(GetDealInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListEcommerceCustomersInput filters Deep Data customers.
+@dataclass(frozen=True, slots=True)
+class ListEcommerceCustomersInput:
+    # ConnectionID optionally filters by numeric ecommerce connection ID.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId', 'dex_json_omit_default': True})
+    # ExternalID optionally filters by store customer ID.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+    # Email optionally filters by customer email address.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Offset skips this many customers.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Limit caps the returned customers; zero uses the provider default, at most 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListEcommerceCustomersInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceCustomerMetadata identifies one store customer without aggregate or provider links.
+@dataclass(frozen=True, slots=True)
+class EcommerceCustomerMetadata:
+    # ID is the numeric provider customer ID.
+    id: str = ''
+    # ConnectionID is the owning ecommerce connection.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+    # ExternalID is the store's customer identifier.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    # Email is the customer's email address.
+    email: str = ''
+
+
+setattr(EcommerceCustomerMetadata, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceCustomersPage contains customers matching the requested filters.
+@dataclass(frozen=True, slots=True)
+class EcommerceCustomersPage:
+    # Customers contains the matching customer identities.
+    customers: tuple[EcommerceCustomerMetadata, ...] = ()
+    # Total is the provider's matching customer count.
+    total: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'customers', _replace_nil_slices(self.customers, 1))
+
+
+EcommerceCustomersPage.__annotations__['customers'] = tuple[EcommerceCustomerMetadata, ...] | None
+EcommerceCustomersPage.__dataclass_fields__['customers'].type = tuple[EcommerceCustomerMetadata, ...] | None
+setattr(EcommerceCustomersPage, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# GetEcommerceCustomerInput selects one customer by numeric provider ID.
+@dataclass(frozen=True, slots=True)
+class GetEcommerceCustomerInput:
+    # CustomerID is the numeric Deep Data customer ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+
+
+setattr(GetEcommerceCustomerInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListEcommerceOrdersInput filters Deep Data orders.
+@dataclass(frozen=True, slots=True)
+class ListEcommerceOrdersInput:
+    # ConnectionID optionally filters by numeric ecommerce connection ID.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId', 'dex_json_omit_default': True})
+    # ExternalID optionally filters by store order ID.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+    # Email optionally filters by buyer email address.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Offset skips this many orders.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Limit caps the returned orders; zero uses the provider default, at most 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListEcommerceOrdersInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceOrderMetadata contains a bounded order summary without addresses or links.
+@dataclass(frozen=True, slots=True)
+class EcommerceOrderMetadata:
+    # ID is the numeric provider order ID.
+    id: str = ''
+    # ConnectionID is the owning ecommerce integration.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+    # ExternalID is the store order ID.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    # CustomerID is the associated Deep Data customer ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # Email is the buyer email address.
+    email: str = ''
+    # Currency is the three-letter ISO currency code.
+    currency: str = ''
+    # TotalMinor is the order total in minor currency units.
+    total_minor: int = _dataclass_field(default=0, metadata={'dex_json_name': 'totalMinor'})
+    # State is the provider order state code.
+    state: int = 0
+
+
+setattr(EcommerceOrderMetadata, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceOrdersPage contains orders matching the requested filters.
+@dataclass(frozen=True, slots=True)
+class EcommerceOrdersPage:
+    # Orders contains the selected order summaries.
+    orders: tuple[EcommerceOrderMetadata, ...] = ()
+    # Total is the provider's matching order count.
+    total: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'orders', _replace_nil_slices(self.orders, 1))
+
+
+EcommerceOrdersPage.__annotations__['orders'] = tuple[EcommerceOrderMetadata, ...] | None
+EcommerceOrdersPage.__dataclass_fields__['orders'].type = tuple[EcommerceOrderMetadata, ...] | None
+setattr(EcommerceOrdersPage, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# GetEcommerceOrderInput selects one order by numeric provider ID.
+@dataclass(frozen=True, slots=True)
+class GetEcommerceOrderInput:
+    # OrderID is the numeric Deep Data order ID.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId'})
+
+
+setattr(GetEcommerceOrderInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListEcommerceOrderProductsInput selects one page of Deep Data order products.
+@dataclass(frozen=True, slots=True)
+class ListEcommerceOrderProductsInput:
+    # Offset skips this many order products.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Limit caps the returned products; zero uses the provider default, at most 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListEcommerceOrderProductsInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceOrderProductMetadata summarizes one order line item without provider links.
+@dataclass(frozen=True, slots=True)
+class EcommerceOrderProductMetadata:
+    # ID is the numeric order-product ID.
+    id: str = ''
+    # OrderID is the associated Deep Data order ID.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId'})
+    # ExternalID is the store product identifier.
+    external_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalId'})
+    # Name is the product display name.
+    name: str = ''
+    # PriceMinor is this line's price in minor currency units.
+    price_minor: int = _dataclass_field(default=0, metadata={'dex_json_name': 'priceMinor'})
+    # Quantity is the number of units on this line.
+    quantity: int = 0
+
+
+setattr(EcommerceOrderProductMetadata, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# EcommerceOrderProductsPage contains one order-product collection.
+@dataclass(frozen=True, slots=True)
+class EcommerceOrderProductsPage:
+    # Products contains the selected line items.
+    products: tuple[EcommerceOrderProductMetadata, ...] = ()
+    # Total is the provider's matching item count, or the returned count if absent.
+    total: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'products', _replace_nil_slices(self.products, 1))
+
+
+EcommerceOrderProductsPage.__annotations__['products'] = tuple[EcommerceOrderProductMetadata, ...] | None
+EcommerceOrderProductsPage.__dataclass_fields__['products'].type = tuple[EcommerceOrderProductMetadata, ...] | None
+setattr(EcommerceOrderProductsPage, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# GetEcommerceOrderProductInput selects one line item by numeric provider ID.
+@dataclass(frozen=True, slots=True)
+class GetEcommerceOrderProductInput:
+    # ProductID is the numeric Deep Data order-product ID.
+    product_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'productId'})
+
+
+setattr(GetEcommerceOrderProductInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ListProductsForEcommerceOrderInput selects one order's line items.
+@dataclass(frozen=True, slots=True)
+class ListProductsForEcommerceOrderInput:
+    # OrderID is the numeric Deep Data order ID.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId'})
+    # Offset skips this many products for the selected order.
+    offset: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # Limit caps the returned products; zero uses the provider default, at most 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+
+
+setattr(ListProductsForEcommerceOrderInput, '__module__', 'dex_connectors.activecampaign.models')

@@ -4,11 +4,25 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, ListContactListMembershipsInput, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociations, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListTagsInput, TagsPage, GetTagInput, TagMetadata, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, ListContactListMembershipsInput, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociations, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, ListDealsInput, DealsPage, GetDealInput, DealMetadata, ListTagsInput, TagsPage, GetTagInput, TagMetadata, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listEcommerceOrders through this connection. */
+  listEcommerceOrders(): Query<ListEcommerceOrdersInput, EcommerceOrdersPage>;
+  /** Invoke getEcommerceOrder through this connection. */
+  getEcommerceOrder(): Query<GetEcommerceOrderInput, EcommerceOrderMetadata>;
+  /** Invoke listEcommerceOrderProducts through this connection. */
+  listEcommerceOrderProducts(): Query<ListEcommerceOrderProductsInput, EcommerceOrderProductsPage>;
+  /** Invoke getEcommerceOrderProduct through this connection. */
+  getEcommerceOrderProduct(): Query<GetEcommerceOrderProductInput, EcommerceOrderProductMetadata>;
+  /** Invoke listProductsForEcommerceOrder through this connection. */
+  listProductsForEcommerceOrder(): Query<ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage>;
+  /** Invoke listEcommerceCustomers through this connection. */
+  listEcommerceCustomers(): Query<ListEcommerceCustomersInput, EcommerceCustomersPage>;
+  /** Invoke getEcommerceCustomer through this connection. */
+  getEcommerceCustomer(): Query<GetEcommerceCustomerInput, EcommerceCustomerMetadata>;
   /** Invoke listConnections through this connection. */
   listConnections(): Query<ListConnectionsInput, ConnectionsPage>;
   /** Invoke getConnection through this connection. */
@@ -29,6 +43,10 @@ export interface Operations {
   listDealNotes(): Query<ListDealNotesInput, DealNotesPage>;
   /** Invoke getDealNote through this connection. */
   getDealNote(): Query<GetDealNoteInput, DealNoteMetadata>;
+  /** Invoke listDeals through this connection. */
+  listDeals(): Query<ListDealsInput, DealsPage>;
+  /** Invoke getDeal through this connection. */
+  getDeal(): Query<GetDealInput, DealMetadata>;
   /** Invoke listTags through this connection. */
   listTags(): Query<ListTagsInput, TagsPage>;
   /** Invoke getTag through this connection. */

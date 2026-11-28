@@ -12,12 +12,12 @@ spec:
   languages:
     python:
       version: v0.3.0
-      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection]
+      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection, listDeals, getDeal, listEcommerceCustomers, getEcommerceCustomer, listEcommerceOrders, getEcommerceOrder, listEcommerceOrderProducts, getEcommerceOrderProduct, listProductsForEcommerceOrder]
       triggers: []
     typescript:
       version: v0.3.0
       package: '@superdurable/connector-activecampaign'
-      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection]
+      operations: [listContacts, getContact, listAccounts, getAccount, listTags, getTag, listLists, getList, listDealNotes, getDealNote, listAccountContacts, getAccountContact, listContactListMemberships, listContactTags, listConnections, getConnection, listDeals, getDeal, listEcommerceCustomers, getEcommerceCustomer, listEcommerceOrders, getEcommerceOrder, listEcommerceOrderProducts, getEcommerceOrderProduct, listProductsForEcommerceOrder]
       triggers: []
   codegen:
     go:

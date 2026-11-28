@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AccountContactAssociation, AccountContactsPage, AccountMetadata, AccountsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactsPage, DealNoteMetadata, DealNotesPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealNoteInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListListsInput, ListMetadata, ListTagsInput, ListsPage, TagMetadata, TagsPage
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_LISTS_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
+from ..models import AccountContactAssociation, AccountContactsPage, AccountMetadata, AccountsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactsPage, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, TagMetadata, TagsPage
+from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
 
 def list_contacts_listed(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -531,6 +531,301 @@ def get_connection_found_default() -> Case[ConnectionMetadata]:
 
 setattr(get_connection_found_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
 
+def list_deals_listed(value: DealsPage, failure: Failure | None = None) -> Case[DealsPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_deals_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_deals_provider_rejected(value: DealsPage, failure: Failure | None = None) -> Case[DealsPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_deals_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_deals_invalid_response(value: DealsPage, failure: Failure | None = None) -> Case[DealsPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_deals_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_deals_defect(value: DealsPage, failure: Failure | None = None) -> Case[DealsPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_deals_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_deals_retry(failure: Failure, after_seconds: float = 0) -> Case[DealsPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_deals_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_deals_listed_default() -> Case[DealsPage]:
+    return Case.branch_result(LISTED, DealsPage(deals=(DealMetadata(id='46', title='Renewal', contact_id='68', stage_id='2', value_minor=45600, currency='USD', status=0),), offset=0, limit=20, total=1))
+
+setattr(list_deals_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_deal_found(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_deal_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_deal_not_found(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_deal_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_deal_provider_rejected(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_deal_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_deal_invalid_response(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_deal_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_deal_defect(value: DealMetadata, failure: Failure | None = None) -> Case[DealMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_deal_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_deal_retry(failure: Failure, after_seconds: float = 0) -> Case[DealMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_deal_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_deal_found_default() -> Case[DealMetadata]:
+    return Case.branch_result(FOUND, DealMetadata(id='46', title='Renewal', contact_id='68', stage_id='2', value_minor=45600, currency='USD', status=0))
+
+setattr(get_deal_found_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_customers_listed(value: EcommerceCustomersPage, failure: Failure | None = None) -> Case[EcommerceCustomersPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_ecommerce_customers_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_customers_provider_rejected(value: EcommerceCustomersPage, failure: Failure | None = None) -> Case[EcommerceCustomersPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_ecommerce_customers_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_customers_invalid_response(value: EcommerceCustomersPage, failure: Failure | None = None) -> Case[EcommerceCustomersPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_ecommerce_customers_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_customers_defect(value: EcommerceCustomersPage, failure: Failure | None = None) -> Case[EcommerceCustomersPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_ecommerce_customers_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_customers_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceCustomersPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_ecommerce_customers_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_customers_listed_default() -> Case[EcommerceCustomersPage]:
+    return Case.branch_result(LISTED, EcommerceCustomersPage(customers=(EcommerceCustomerMetadata(id='15', connection_id='3', external_id='store-customer-1', email='person@example.com'),), total=1))
+
+setattr(list_ecommerce_customers_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_customer_found(value: EcommerceCustomerMetadata, failure: Failure | None = None) -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_ecommerce_customer_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_customer_not_found(value: EcommerceCustomerMetadata, failure: Failure | None = None) -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_ecommerce_customer_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_customer_provider_rejected(value: EcommerceCustomerMetadata, failure: Failure | None = None) -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_ecommerce_customer_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_customer_invalid_response(value: EcommerceCustomerMetadata, failure: Failure | None = None) -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_ecommerce_customer_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_customer_defect(value: EcommerceCustomerMetadata, failure: Failure | None = None) -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_ecommerce_customer_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_customer_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceCustomerMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_ecommerce_customer_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_customer_found_default() -> Case[EcommerceCustomerMetadata]:
+    return Case.branch_result(FOUND, EcommerceCustomerMetadata(id='15', connection_id='3', external_id='store-customer-1', email='person@example.com'))
+
+setattr(get_ecommerce_customer_found_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_orders_listed(value: EcommerceOrdersPage, failure: Failure | None = None) -> Case[EcommerceOrdersPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_ecommerce_orders_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_orders_provider_rejected(value: EcommerceOrdersPage, failure: Failure | None = None) -> Case[EcommerceOrdersPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_ecommerce_orders_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_orders_invalid_response(value: EcommerceOrdersPage, failure: Failure | None = None) -> Case[EcommerceOrdersPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_ecommerce_orders_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_orders_defect(value: EcommerceOrdersPage, failure: Failure | None = None) -> Case[EcommerceOrdersPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_ecommerce_orders_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_orders_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceOrdersPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_ecommerce_orders_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_orders_listed_default() -> Case[EcommerceOrdersPage]:
+    return Case.branch_result(LISTED, EcommerceOrdersPage(orders=(EcommerceOrderMetadata(id='1', connection_id='3', external_id='store-order-1', customer_id='15', email='person@example.com', currency='USD', total_minor=9111, state=1),), total=1))
+
+setattr(list_ecommerce_orders_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_found(value: EcommerceOrderMetadata, failure: Failure | None = None) -> Case[EcommerceOrderMetadata]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_ecommerce_order_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_not_found(value: EcommerceOrderMetadata, failure: Failure | None = None) -> Case[EcommerceOrderMetadata]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_ecommerce_order_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_provider_rejected(value: EcommerceOrderMetadata, failure: Failure | None = None) -> Case[EcommerceOrderMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_ecommerce_order_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_invalid_response(value: EcommerceOrderMetadata, failure: Failure | None = None) -> Case[EcommerceOrderMetadata]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_ecommerce_order_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_defect(value: EcommerceOrderMetadata, failure: Failure | None = None) -> Case[EcommerceOrderMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_ecommerce_order_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceOrderMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_ecommerce_order_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_found_default() -> Case[EcommerceOrderMetadata]:
+    return Case.branch_result(FOUND, EcommerceOrderMetadata(id='1', connection_id='3', external_id='store-order-1', customer_id='15', email='person@example.com', currency='USD', total_minor=9111, state=1))
+
+setattr(get_ecommerce_order_found_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_order_products_listed(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_ecommerce_order_products_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_order_products_provider_rejected(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_ecommerce_order_products_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_order_products_invalid_response(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_ecommerce_order_products_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_order_products_defect(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_ecommerce_order_products_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_order_products_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceOrderProductsPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_ecommerce_order_products_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_ecommerce_order_products_listed_default() -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(LISTED, EcommerceOrderProductsPage(products=(EcommerceOrderProductMetadata(id='7', order_id='1', external_id='product-1', name='Skateboard', price_minor=5000, quantity=1),), total=1))
+
+setattr(list_ecommerce_order_products_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_product_found(value: EcommerceOrderProductMetadata, failure: Failure | None = None) -> Case[EcommerceOrderProductMetadata]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_ecommerce_order_product_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_product_not_found(value: EcommerceOrderProductMetadata, failure: Failure | None = None) -> Case[EcommerceOrderProductMetadata]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_ecommerce_order_product_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_product_provider_rejected(value: EcommerceOrderProductMetadata, failure: Failure | None = None) -> Case[EcommerceOrderProductMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_ecommerce_order_product_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_product_invalid_response(value: EcommerceOrderProductMetadata, failure: Failure | None = None) -> Case[EcommerceOrderProductMetadata]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_ecommerce_order_product_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_product_defect(value: EcommerceOrderProductMetadata, failure: Failure | None = None) -> Case[EcommerceOrderProductMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_ecommerce_order_product_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_product_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceOrderProductMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_ecommerce_order_product_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def get_ecommerce_order_product_found_default() -> Case[EcommerceOrderProductMetadata]:
+    return Case.branch_result(FOUND, EcommerceOrderProductMetadata(id='7', order_id='1', external_id='product-1', name='Skateboard', price_minor=5000, quantity=1))
+
+setattr(get_ecommerce_order_product_found_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_products_for_ecommerce_order_listed(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_products_for_ecommerce_order_listed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_products_for_ecommerce_order_not_found(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_products_for_ecommerce_order_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_products_for_ecommerce_order_provider_rejected(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_products_for_ecommerce_order_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_products_for_ecommerce_order_invalid_response(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_products_for_ecommerce_order_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_products_for_ecommerce_order_defect(value: EcommerceOrderProductsPage, failure: Failure | None = None) -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_products_for_ecommerce_order_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_products_for_ecommerce_order_retry(failure: Failure, after_seconds: float = 0) -> Case[EcommerceOrderProductsPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_products_for_ecommerce_order_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def list_products_for_ecommerce_order_listed_default() -> Case[EcommerceOrderProductsPage]:
+    return Case.branch_result(LISTED, EcommerceOrderProductsPage(products=(EcommerceOrderProductMetadata(id='7', order_id='1', external_id='product-1', name='Skateboard', price_minor=5000, quantity=1),), total=1))
+
+setattr(list_products_for_ecommerce_order_listed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
 
 class Mock:
 
@@ -567,6 +862,24 @@ class Mock:
         self.list_connections_script.default(list_connections_listed_default())
         self.get_connection_script: Query[GetConnectionInput, ConnectionMetadata] = Query(GET_CONNECTION_DEFINITION)
         self.get_connection_script.default(get_connection_found_default())
+        self.list_deals_script: Query[ListDealsInput, DealsPage] = Query(LIST_DEALS_DEFINITION)
+        self.list_deals_script.default(list_deals_listed_default())
+        self.get_deal_script: Query[GetDealInput, DealMetadata] = Query(GET_DEAL_DEFINITION)
+        self.get_deal_script.default(get_deal_found_default())
+        self.list_ecommerce_customers_script: Query[ListEcommerceCustomersInput, EcommerceCustomersPage] = Query(LIST_ECOMMERCE_CUSTOMERS_DEFINITION)
+        self.list_ecommerce_customers_script.default(list_ecommerce_customers_listed_default())
+        self.get_ecommerce_customer_script: Query[GetEcommerceCustomerInput, EcommerceCustomerMetadata] = Query(GET_ECOMMERCE_CUSTOMER_DEFINITION)
+        self.get_ecommerce_customer_script.default(get_ecommerce_customer_found_default())
+        self.list_ecommerce_orders_script: Query[ListEcommerceOrdersInput, EcommerceOrdersPage] = Query(LIST_ECOMMERCE_ORDERS_DEFINITION)
+        self.list_ecommerce_orders_script.default(list_ecommerce_orders_listed_default())
+        self.get_ecommerce_order_script: Query[GetEcommerceOrderInput, EcommerceOrderMetadata] = Query(GET_ECOMMERCE_ORDER_DEFINITION)
+        self.get_ecommerce_order_script.default(get_ecommerce_order_found_default())
+        self.list_ecommerce_order_products_script: Query[ListEcommerceOrderProductsInput, EcommerceOrderProductsPage] = Query(LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION)
+        self.list_ecommerce_order_products_script.default(list_ecommerce_order_products_listed_default())
+        self.get_ecommerce_order_product_script: Query[GetEcommerceOrderProductInput, EcommerceOrderProductMetadata] = Query(GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION)
+        self.get_ecommerce_order_product_script.default(get_ecommerce_order_product_found_default())
+        self.list_products_for_ecommerce_order_script: Query[ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage] = Query(LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION)
+        self.list_products_for_ecommerce_order_script.default(list_products_for_ecommerce_order_listed_default())
         self._connection = new_connection_with_operations(
             list_contacts=self.list_contacts_script,
             get_contact=self.get_contact_script,
@@ -584,6 +897,15 @@ class Mock:
             list_contact_tags=self.list_contact_tags_script,
             list_connections=self.list_connections_script,
             get_connection=self.get_connection_script,
+            list_deals=self.list_deals_script,
+            get_deal=self.get_deal_script,
+            list_ecommerce_customers=self.list_ecommerce_customers_script,
+            get_ecommerce_customer=self.get_ecommerce_customer_script,
+            list_ecommerce_orders=self.list_ecommerce_orders_script,
+            get_ecommerce_order=self.get_ecommerce_order_script,
+            list_ecommerce_order_products=self.list_ecommerce_order_products_script,
+            get_ecommerce_order_product=self.get_ecommerce_order_product_script,
+            list_products_for_ecommerce_order=self.list_products_for_ecommerce_order_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -698,4 +1020,63 @@ __all__ = [
     "get_connection_defect",
     "get_connection_retry",
     "get_connection_found_default",
+    "list_deals_listed",
+    "list_deals_provider_rejected",
+    "list_deals_invalid_response",
+    "list_deals_defect",
+    "list_deals_retry",
+    "list_deals_listed_default",
+    "get_deal_found",
+    "get_deal_not_found",
+    "get_deal_provider_rejected",
+    "get_deal_invalid_response",
+    "get_deal_defect",
+    "get_deal_retry",
+    "get_deal_found_default",
+    "list_ecommerce_customers_listed",
+    "list_ecommerce_customers_provider_rejected",
+    "list_ecommerce_customers_invalid_response",
+    "list_ecommerce_customers_defect",
+    "list_ecommerce_customers_retry",
+    "list_ecommerce_customers_listed_default",
+    "get_ecommerce_customer_found",
+    "get_ecommerce_customer_not_found",
+    "get_ecommerce_customer_provider_rejected",
+    "get_ecommerce_customer_invalid_response",
+    "get_ecommerce_customer_defect",
+    "get_ecommerce_customer_retry",
+    "get_ecommerce_customer_found_default",
+    "list_ecommerce_orders_listed",
+    "list_ecommerce_orders_provider_rejected",
+    "list_ecommerce_orders_invalid_response",
+    "list_ecommerce_orders_defect",
+    "list_ecommerce_orders_retry",
+    "list_ecommerce_orders_listed_default",
+    "get_ecommerce_order_found",
+    "get_ecommerce_order_not_found",
+    "get_ecommerce_order_provider_rejected",
+    "get_ecommerce_order_invalid_response",
+    "get_ecommerce_order_defect",
+    "get_ecommerce_order_retry",
+    "get_ecommerce_order_found_default",
+    "list_ecommerce_order_products_listed",
+    "list_ecommerce_order_products_provider_rejected",
+    "list_ecommerce_order_products_invalid_response",
+    "list_ecommerce_order_products_defect",
+    "list_ecommerce_order_products_retry",
+    "list_ecommerce_order_products_listed_default",
+    "get_ecommerce_order_product_found",
+    "get_ecommerce_order_product_not_found",
+    "get_ecommerce_order_product_provider_rejected",
+    "get_ecommerce_order_product_invalid_response",
+    "get_ecommerce_order_product_defect",
+    "get_ecommerce_order_product_retry",
+    "get_ecommerce_order_product_found_default",
+    "list_products_for_ecommerce_order_listed",
+    "list_products_for_ecommerce_order_not_found",
+    "list_products_for_ecommerce_order_provider_rejected",
+    "list_products_for_ecommerce_order_invalid_response",
+    "list_products_for_ecommerce_order_defect",
+    "list_products_for_ecommerce_order_retry",
+    "list_products_for_ecommerce_order_listed_default",
 ]

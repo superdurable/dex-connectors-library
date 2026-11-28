@@ -64,6 +64,129 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListEcommerceOrdersInput filters Deep Data orders. */
+export interface ListEcommerceOrdersInput {
+  /** ConnectionID optionally filters by numeric ecommerce connection ID. */
+  "connectionId"?: string | undefined;
+  /** ExternalID optionally filters by store order ID. */
+  "externalId"?: string | undefined;
+  /** Email optionally filters by buyer email address. */
+  "email"?: string | undefined;
+  /** Offset skips this many orders. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned orders; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** EcommerceOrderMetadata contains a bounded order summary without addresses or links. */
+export interface EcommerceOrderMetadata {
+  /** ID is the numeric provider order ID. */
+  "id": string;
+  /** ConnectionID is the owning ecommerce integration. */
+  "connectionId": string;
+  /** ExternalID is the store order ID. */
+  "externalId": string;
+  /** CustomerID is the associated Deep Data customer ID. */
+  "customerId": string;
+  /** Email is the buyer email address. */
+  "email": string;
+  /** Currency is the three-letter ISO currency code. */
+  "currency": string;
+  /** TotalMinor is the order total in minor currency units. */
+  "totalMinor": number;
+  /** State is the provider order state code. */
+  "state": number;
+}
+/** EcommerceOrdersPage contains orders matching the requested filters. */
+export interface EcommerceOrdersPage {
+  /** Orders contains the selected order summaries. */
+  "orders": Array<EcommerceOrderMetadata> | null;
+  /** Total is the provider's matching order count. */
+  "total": number;
+}
+/** GetEcommerceOrderInput selects one order by numeric provider ID. */
+export interface GetEcommerceOrderInput {
+  /** OrderID is the numeric Deep Data order ID. */
+  "orderId": string;
+}
+/** ListEcommerceOrderProductsInput selects one page of Deep Data order products. */
+export interface ListEcommerceOrderProductsInput {
+  /** Offset skips this many order products. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned products; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** EcommerceOrderProductMetadata summarizes one order line item without provider links. */
+export interface EcommerceOrderProductMetadata {
+  /** ID is the numeric order-product ID. */
+  "id": string;
+  /** OrderID is the associated Deep Data order ID. */
+  "orderId": string;
+  /** ExternalID is the store product identifier. */
+  "externalId": string;
+  /** Name is the product display name. */
+  "name": string;
+  /** PriceMinor is this line's price in minor currency units. */
+  "priceMinor": number;
+  /** Quantity is the number of units on this line. */
+  "quantity": number;
+}
+/** EcommerceOrderProductsPage contains one order-product collection. */
+export interface EcommerceOrderProductsPage {
+  /** Products contains the selected line items. */
+  "products": Array<EcommerceOrderProductMetadata> | null;
+  /** Total is the provider's matching item count, or the returned count if absent. */
+  "total": number;
+}
+/** GetEcommerceOrderProductInput selects one line item by numeric provider ID. */
+export interface GetEcommerceOrderProductInput {
+  /** ProductID is the numeric Deep Data order-product ID. */
+  "productId": string;
+}
+/** ListProductsForEcommerceOrderInput selects one order's line items. */
+export interface ListProductsForEcommerceOrderInput {
+  /** OrderID is the numeric Deep Data order ID. */
+  "orderId": string;
+  /** Offset skips this many products for the selected order. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned products; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** ListEcommerceCustomersInput filters Deep Data customers. */
+export interface ListEcommerceCustomersInput {
+  /** ConnectionID optionally filters by numeric ecommerce connection ID. */
+  "connectionId"?: string | undefined;
+  /** ExternalID optionally filters by store customer ID. */
+  "externalId"?: string | undefined;
+  /** Email optionally filters by customer email address. */
+  "email"?: string | undefined;
+  /** Offset skips this many customers. */
+  "offset"?: number | undefined;
+  /** Limit caps the returned customers; zero uses the provider default, at most 100. */
+  "limit"?: number | undefined;
+}
+/** EcommerceCustomerMetadata identifies one store customer without aggregate or provider links. */
+export interface EcommerceCustomerMetadata {
+  /** ID is the numeric provider customer ID. */
+  "id": string;
+  /** ConnectionID is the owning ecommerce connection. */
+  "connectionId": string;
+  /** ExternalID is the store's customer identifier. */
+  "externalId": string;
+  /** Email is the customer's email address. */
+  "email": string;
+}
+/** EcommerceCustomersPage contains customers matching the requested filters. */
+export interface EcommerceCustomersPage {
+  /** Customers contains the matching customer identities. */
+  "customers": Array<EcommerceCustomerMetadata> | null;
+  /** Total is the provider's matching customer count. */
+  "total": number;
+}
+/** GetEcommerceCustomerInput selects one customer by numeric provider ID. */
+export interface GetEcommerceCustomerInput {
+  /** CustomerID is the numeric Deep Data customer ID. */
+  "customerId": string;
+}
 /** ListConnectionsInput filters Deep Data ecommerce integrations. */
 export interface ListConnectionsInput {
   /** Service optionally filters by the integration's service name. */
@@ -258,6 +381,46 @@ export interface GetDealNoteInput {
   /** NoteID is the provider note ID. */
   "noteId": string;
 }
+/** ListDealsInput selects one offset-based page of deals. */
+export interface ListDealsInput {
+  /** Offset is the zero-based number of deals to skip. */
+  "offset"?: number | undefined;
+  /** Limit is the requested page size; zero uses the provider's default. */
+  "limit"?: number | undefined;
+}
+/** DealMetadata contains selected deal fields without embedded contacts or links. */
+export interface DealMetadata {
+  /** ID is the stable provider deal ID. */
+  "id": string;
+  /** Title is the deal's display title. */
+  "title": string;
+  /** ContactID is the primary contact's numeric ID, when visible. */
+  "contactId": string;
+  /** StageID is the deal stage's numeric ID, when visible. */
+  "stageId": string;
+  /** ValueMinor is the deal value in the currency's minor unit, when visible. */
+  "valueMinor": number;
+  /** Currency is the ISO currency code, when visible. */
+  "currency": string;
+  /** Status is 0 for open, 1 for won, and 2 for lost. */
+  "status": number;
+}
+/** DealsPage is one offset-based page of deal metadata. */
+export interface DealsPage {
+  /** Deals contains the selected deal records. */
+  "deals": Array<DealMetadata> | null;
+  /** Offset is the requested zero-based offset. */
+  "offset": number;
+  /** Limit is the requested page size. */
+  "limit": number;
+  /** Total is the provider's matching deal count. */
+  "total": number;
+}
+/** GetDealInput selects one numeric ActiveCampaign deal ID. */
+export interface GetDealInput {
+  /** DealID is the provider ID from a Deals page or API. */
+  "dealId": string;
+}
 /** ListTagsInput selects one page of contact tag definitions. */
 export interface ListTagsInput {
   /** Offset is the zero-based number of tags to skip. */
@@ -360,6 +523,100 @@ export interface GetContactInput {
   /** ContactID is the numeric ID from the Contacts page or API. */
   "contactId": string;
 }
+
+/** Runtime validator for ListEcommerceOrdersInput. */
+export const ListEcommerceOrdersInputSchema = z.strictObject({
+  "connectionId": z.string().optional(),
+  "externalId": z.string().optional(),
+  "email": z.string().optional(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListEcommerceOrdersInput>;
+
+/** Runtime validator for EcommerceOrderMetadata. */
+export const EcommerceOrderMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "connectionId": z.string(),
+  "externalId": z.string(),
+  "customerId": z.string(),
+  "email": z.string(),
+  "currency": z.string(),
+  "totalMinor": z.number().int(),
+  "state": z.number().int(),
+}) satisfies z.ZodType<EcommerceOrderMetadata>;
+
+/** Runtime validator for EcommerceOrdersPage. */
+export const EcommerceOrdersPageSchema = z.strictObject({
+  "orders": z.array(EcommerceOrderMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<EcommerceOrdersPage>;
+
+/** Runtime validator for GetEcommerceOrderInput. */
+export const GetEcommerceOrderInputSchema = z.strictObject({
+  "orderId": z.string(),
+}) satisfies z.ZodType<GetEcommerceOrderInput>;
+
+/** Runtime validator for ListEcommerceOrderProductsInput. */
+export const ListEcommerceOrderProductsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListEcommerceOrderProductsInput>;
+
+/** Runtime validator for EcommerceOrderProductMetadata. */
+export const EcommerceOrderProductMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "orderId": z.string(),
+  "externalId": z.string(),
+  "name": z.string(),
+  "priceMinor": z.number().int(),
+  "quantity": z.number().int(),
+}) satisfies z.ZodType<EcommerceOrderProductMetadata>;
+
+/** Runtime validator for EcommerceOrderProductsPage. */
+export const EcommerceOrderProductsPageSchema = z.strictObject({
+  "products": z.array(EcommerceOrderProductMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<EcommerceOrderProductsPage>;
+
+/** Runtime validator for GetEcommerceOrderProductInput. */
+export const GetEcommerceOrderProductInputSchema = z.strictObject({
+  "productId": z.string(),
+}) satisfies z.ZodType<GetEcommerceOrderProductInput>;
+
+/** Runtime validator for ListProductsForEcommerceOrderInput. */
+export const ListProductsForEcommerceOrderInputSchema = z.strictObject({
+  "orderId": z.string(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListProductsForEcommerceOrderInput>;
+
+/** Runtime validator for ListEcommerceCustomersInput. */
+export const ListEcommerceCustomersInputSchema = z.strictObject({
+  "connectionId": z.string().optional(),
+  "externalId": z.string().optional(),
+  "email": z.string().optional(),
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListEcommerceCustomersInput>;
+
+/** Runtime validator for EcommerceCustomerMetadata. */
+export const EcommerceCustomerMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "connectionId": z.string(),
+  "externalId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<EcommerceCustomerMetadata>;
+
+/** Runtime validator for EcommerceCustomersPage. */
+export const EcommerceCustomersPageSchema = z.strictObject({
+  "customers": z.array(EcommerceCustomerMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<EcommerceCustomersPage>;
+
+/** Runtime validator for GetEcommerceCustomerInput. */
+export const GetEcommerceCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<GetEcommerceCustomerInput>;
 
 /** Runtime validator for ListConnectionsInput. */
 export const ListConnectionsInputSchema = z.strictObject({
@@ -512,6 +769,36 @@ export const DealNotesPageSchema = z.strictObject({
 export const GetDealNoteInputSchema = z.strictObject({
   "noteId": z.string(),
 }) satisfies z.ZodType<GetDealNoteInput>;
+
+/** Runtime validator for ListDealsInput. */
+export const ListDealsInputSchema = z.strictObject({
+  "offset": z.number().int().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListDealsInput>;
+
+/** Runtime validator for DealMetadata. */
+export const DealMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "contactId": z.string(),
+  "stageId": z.string(),
+  "valueMinor": z.number().int(),
+  "currency": z.string(),
+  "status": z.number().int(),
+}) satisfies z.ZodType<DealMetadata>;
+
+/** Runtime validator for DealsPage. */
+export const DealsPageSchema = z.strictObject({
+  "deals": z.array(DealMetadataSchema).nullable(),
+  "offset": z.number().int(),
+  "limit": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<DealsPage>;
+
+/** Runtime validator for GetDealInput. */
+export const GetDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+}) satisfies z.ZodType<GetDealInput>;
 
 /** Runtime validator for ListTagsInput. */
 export const ListTagsInputSchema = z.strictObject({

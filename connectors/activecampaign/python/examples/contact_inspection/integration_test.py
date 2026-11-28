@@ -35,7 +35,23 @@ from .commerce_connection_inspection import (
     CommerceConnectionPageSelection,
 )
 from .contact_audience import AudienceSelection, ContactAudience, ContactAudienceFlow
+from .deal_inspection import DealInspection, DealInspectionFlow, DealPageSelection
 from .deal_note_inspection import DealNoteInspection, DealNoteInspectionFlow, DealNotePageSelection
+from .ecommerce_customer_inspection import (
+    EcommerceCustomerInspection,
+    EcommerceCustomerInspectionFlow,
+    EcommerceCustomerPageSelection,
+)
+from .ecommerce_order_inspection import (
+    EcommerceOrderInspection,
+    EcommerceOrderInspectionFlow,
+    EcommerceOrderPageSelection,
+)
+from .ecommerce_order_product_inspection import (
+    EcommerceOrderProductInspection,
+    EcommerceOrderProductInspectionFlow,
+    EcommerceOrderProductPageSelection,
+)
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 from .list_inspection import ListInspection, ListInspectionFlow, ListPageSelection
 from .tag_inspection import TagInspection, TagInspectionFlow, TagPageSelection
@@ -113,6 +129,35 @@ async def test_contact_inspection_retries_503(tmp_path: Path) -> None:
             CommerceConnectionPageSelection(service="fooCommerce", external_id="store-1"),
             CommerceConnectionInspection,
         ),
+        ("Deal", DealInspectionFlow, DealPageSelection(limit=3, offset=2), DealInspection),
+        (
+            "EcommerceCustomer",
+            EcommerceCustomerInspectionFlow,
+            EcommerceCustomerPageSelection(
+                connection_id="3", email="person@example.com", external_id="store-customer-1"
+            ),
+            EcommerceCustomerInspection,
+        ),
+        (
+            "EcommerceOrder",
+            EcommerceOrderInspectionFlow,
+            EcommerceOrderPageSelection(
+                connection_id="3", email="person@example.com", external_id="store-order-1", limit=3, offset=2
+            ),
+            EcommerceOrderInspection,
+        ),
+        (
+            "EcommerceOrderProduct",
+            EcommerceOrderProductInspectionFlow,
+            EcommerceOrderProductPageSelection(limit=3, offset=2),
+            EcommerceOrderProductInspection,
+        ),
+        (
+            "OrderLines",
+            EcommerceOrderProductInspectionFlow,
+            EcommerceOrderProductPageSelection(limit=3, offset=2, order_id="1"),
+            EcommerceOrderProductInspection,
+        ),
         ("Account", AccountInspectionFlow, AccountPageSelection(offset=2, limit=3), AccountInspection),
         ("Tag", TagInspectionFlow, TagPageSelection(offset=2, limit=3), TagInspection),
         ("List", ListInspectionFlow, ListPageSelection(offset=2, limit=3), ListInspection),
@@ -135,10 +180,20 @@ async def test_page_and_detail_through_dex(tmp_path, resource, flow_type, select
     recordings = {s["name"]: s for s in json.loads(fixture.read_text())["scenarios"]}
     is_audience = resource == "ContactAudience"
     page_scenario = recordings[
-        "listContactListMemberships-success" if is_audience else f"list{resource}s-success"
+        "listContactListMemberships-success"
+        if is_audience
+        else "listProductsForEcommerceOrder-success"
+        if resource == "OrderLines"
+        else f"list{resource}s-success"
     ]
     page = page_scenario["exchanges"][0]
-    detail = recordings["listContactTags-success" if is_audience else f"get{resource}-success"]
+    detail = recordings[
+        "listContactTags-success"
+        if is_audience
+        else "getEcommerceOrderProduct-success"
+        if resource == "OrderLines"
+        else f"get{resource}-success"
+    ]
     calls = []
     empty_page = False
 
@@ -149,7 +204,7 @@ async def test_page_and_detail_through_dex(tmp_path, resource, flow_type, select
             assert dict(request.url.params) == {k: v[0] for k, v in page["query"].items()}
             body = json.loads(page["body"])
             if empty_page:
-                body[page["path"].lstrip("/")] = []
+                body["ecomOrderProducts" if resource == "OrderLines" else page["path"].lstrip("/")] = []
             return httpx.Response(200, json=body)
         assert request.url.path == "/api/3" + detail["exchanges"][0]["path"]
         return httpx.Response(503 if len(calls) == 2 else 200, content=detail["exchanges"][0]["body"])

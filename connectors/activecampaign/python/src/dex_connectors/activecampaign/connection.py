@@ -13,7 +13,11 @@ from ._generated.definitions import (
     GET_ACCOUNT_DEFINITION,
     GET_CONNECTION_DEFINITION,
     GET_CONTACT_DEFINITION,
+    GET_DEAL_DEFINITION,
     GET_DEAL_NOTE_DEFINITION,
+    GET_ECOMMERCE_CUSTOMER_DEFINITION,
+    GET_ECOMMERCE_ORDER_DEFINITION,
+    GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION,
     GET_LIST_DEFINITION,
     GET_TAG_DEFINITION,
     LIST_ACCOUNT_CONTACTS_DEFINITION,
@@ -23,7 +27,12 @@ from ._generated.definitions import (
     LIST_CONTACT_TAGS_DEFINITION,
     LIST_CONTACTS_DEFINITION,
     LIST_DEAL_NOTES_DEFINITION,
+    LIST_DEALS_DEFINITION,
+    LIST_ECOMMERCE_CUSTOMERS_DEFINITION,
+    LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION,
+    LIST_ECOMMERCE_ORDERS_DEFINITION,
     LIST_LISTS_DEFINITION,
+    LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION,
     LIST_TAGS_DEFINITION,
 )
 from .client import Client
@@ -38,13 +47,25 @@ from .models import (
     ContactMetadata,
     ContactsPage,
     ContactTagAssociations,
+    DealMetadata,
     DealNoteMetadata,
     DealNotesPage,
+    DealsPage,
+    EcommerceCustomerMetadata,
+    EcommerceCustomersPage,
+    EcommerceOrderMetadata,
+    EcommerceOrderProductMetadata,
+    EcommerceOrderProductsPage,
+    EcommerceOrdersPage,
     GetAccountContactInput,
     GetAccountInput,
     GetConnectionInput,
     GetContactInput,
+    GetDealInput,
     GetDealNoteInput,
+    GetEcommerceCustomerInput,
+    GetEcommerceOrderInput,
+    GetEcommerceOrderProductInput,
     GetListInput,
     GetTagInput,
     ListAccountContactsInput,
@@ -54,8 +75,13 @@ from .models import (
     ListContactsInput,
     ListContactTagsInput,
     ListDealNotesInput,
+    ListDealsInput,
+    ListEcommerceCustomersInput,
+    ListEcommerceOrderProductsInput,
+    ListEcommerceOrdersInput,
     ListListsInput,
     ListMetadata,
+    ListProductsForEcommerceOrderInput,
     ListsPage,
     ListTagsInput,
     TagMetadata,
@@ -79,6 +105,15 @@ class Connection:
         "_get_list",
         "_list_deal_notes",
         "_get_deal_note",
+        "_list_deals",
+        "_get_deal",
+        "_list_ecommerce_customers",
+        "_get_ecommerce_customer",
+        "_list_ecommerce_orders",
+        "_get_ecommerce_order",
+        "_list_ecommerce_order_products",
+        "_get_ecommerce_order_product",
+        "_list_products_for_ecommerce_order",
         "_list_account_contacts",
         "_get_account_contact",
         "_list_contact_list_memberships",
@@ -102,6 +137,20 @@ class Connection:
         get_list: Query[GetListInput, ListMetadata] | None = None,
         list_deal_notes: Query[ListDealNotesInput, DealNotesPage] | None = None,
         get_deal_note: Query[GetDealNoteInput, DealNoteMetadata] | None = None,
+        list_deals: Query[ListDealsInput, DealsPage] | None = None,
+        get_deal: Query[GetDealInput, DealMetadata] | None = None,
+        list_ecommerce_customers: Query[ListEcommerceCustomersInput, EcommerceCustomersPage] | None = None,
+        get_ecommerce_customer: Query[GetEcommerceCustomerInput, EcommerceCustomerMetadata] | None = None,
+        list_ecommerce_orders: Query[ListEcommerceOrdersInput, EcommerceOrdersPage] | None = None,
+        get_ecommerce_order: Query[GetEcommerceOrderInput, EcommerceOrderMetadata] | None = None,
+        list_ecommerce_order_products: Query[ListEcommerceOrderProductsInput, EcommerceOrderProductsPage]
+        | None = None,
+        get_ecommerce_order_product: Query[GetEcommerceOrderProductInput, EcommerceOrderProductMetadata]
+        | None = None,
+        list_products_for_ecommerce_order: Query[
+            ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage
+        ]
+        | None = None,
         list_account_contacts: Query[ListAccountContactsInput, AccountContactsPage] | None = None,
         get_account_contact: Query[GetAccountContactInput, AccountContactAssociation] | None = None,
         list_contact_list_memberships: Query[ListContactListMembershipsInput, ContactListMembershipsPage]
@@ -124,6 +173,15 @@ class Connection:
             (get_list, GET_LIST_DEFINITION),
             (list_deal_notes, LIST_DEAL_NOTES_DEFINITION),
             (get_deal_note, GET_DEAL_NOTE_DEFINITION),
+            (list_deals, LIST_DEALS_DEFINITION),
+            (get_deal, GET_DEAL_DEFINITION),
+            (list_ecommerce_customers, LIST_ECOMMERCE_CUSTOMERS_DEFINITION),
+            (get_ecommerce_customer, GET_ECOMMERCE_CUSTOMER_DEFINITION),
+            (list_ecommerce_orders, LIST_ECOMMERCE_ORDERS_DEFINITION),
+            (get_ecommerce_order, GET_ECOMMERCE_ORDER_DEFINITION),
+            (list_ecommerce_order_products, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION),
+            (get_ecommerce_order_product, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION),
+            (list_products_for_ecommerce_order, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION),
             (list_account_contacts, LIST_ACCOUNT_CONTACTS_DEFINITION),
             (get_account_contact, GET_ACCOUNT_CONTACT_DEFINITION),
             (list_contact_list_memberships, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION),
@@ -145,6 +203,15 @@ class Connection:
         self._get_list = get_list
         self._list_deal_notes = list_deal_notes
         self._get_deal_note = get_deal_note
+        self._list_deals = list_deals
+        self._get_deal = get_deal
+        self._list_ecommerce_customers = list_ecommerce_customers
+        self._get_ecommerce_customer = get_ecommerce_customer
+        self._list_ecommerce_orders = list_ecommerce_orders
+        self._get_ecommerce_order = get_ecommerce_order
+        self._list_ecommerce_order_products = list_ecommerce_order_products
+        self._get_ecommerce_order_product = get_ecommerce_order_product
+        self._list_products_for_ecommerce_order = list_products_for_ecommerce_order
         self._list_account_contacts = list_account_contacts
         self._get_account_contact = get_account_contact
         self._list_contact_list_memberships = list_contact_list_memberships
@@ -246,6 +313,66 @@ class Connection:
             raise ValueError("getConnection is not bound to this ActiveCampaign connection")
         return self._get_connection
 
+    def list_deals(self) -> Query[ListDealsInput, DealsPage]:
+        """Return the listDeals Query bound to this connection."""
+        if self._list_deals is None:
+            raise ValueError("listDeals is not bound to this ActiveCampaign connection")
+        return self._list_deals
+
+    def get_deal(self) -> Query[GetDealInput, DealMetadata]:
+        """Return the getDeal Query bound to this connection."""
+        if self._get_deal is None:
+            raise ValueError("getDeal is not bound to this ActiveCampaign connection")
+        return self._get_deal
+
+    def list_ecommerce_customers(self) -> Query[ListEcommerceCustomersInput, EcommerceCustomersPage]:
+        """Return the listEcommerceCustomers Query bound to this connection."""
+        if self._list_ecommerce_customers is None:
+            raise ValueError("listEcommerceCustomers is not bound to this ActiveCampaign connection")
+        return self._list_ecommerce_customers
+
+    def get_ecommerce_customer(self) -> Query[GetEcommerceCustomerInput, EcommerceCustomerMetadata]:
+        """Return the getEcommerceCustomer Query bound to this connection."""
+        if self._get_ecommerce_customer is None:
+            raise ValueError("getEcommerceCustomer is not bound to this ActiveCampaign connection")
+        return self._get_ecommerce_customer
+
+    def list_ecommerce_orders(self) -> Query[ListEcommerceOrdersInput, EcommerceOrdersPage]:
+        """Return the listEcommerceOrders Query bound to this connection."""
+        if self._list_ecommerce_orders is None:
+            raise ValueError("listEcommerceOrders is not bound to this ActiveCampaign connection")
+        return self._list_ecommerce_orders
+
+    def get_ecommerce_order(self) -> Query[GetEcommerceOrderInput, EcommerceOrderMetadata]:
+        """Return the getEcommerceOrder Query bound to this connection."""
+        if self._get_ecommerce_order is None:
+            raise ValueError("getEcommerceOrder is not bound to this ActiveCampaign connection")
+        return self._get_ecommerce_order
+
+    def list_ecommerce_order_products(
+        self,
+    ) -> Query[ListEcommerceOrderProductsInput, EcommerceOrderProductsPage]:
+        """Return the listEcommerceOrderProducts Query bound to this connection."""
+        if self._list_ecommerce_order_products is None:
+            raise ValueError("listEcommerceOrderProducts is not bound to this ActiveCampaign connection")
+        return self._list_ecommerce_order_products
+
+    def get_ecommerce_order_product(
+        self,
+    ) -> Query[GetEcommerceOrderProductInput, EcommerceOrderProductMetadata]:
+        """Return the getEcommerceOrderProduct Query bound to this connection."""
+        if self._get_ecommerce_order_product is None:
+            raise ValueError("getEcommerceOrderProduct is not bound to this ActiveCampaign connection")
+        return self._get_ecommerce_order_product
+
+    def list_products_for_ecommerce_order(
+        self,
+    ) -> Query[ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage]:
+        """Return the listProductsForEcommerceOrder Query bound to this connection."""
+        if self._list_products_for_ecommerce_order is None:
+            raise ValueError("listProductsForEcommerceOrder is not bound to this ActiveCampaign connection")
+        return self._list_products_for_ecommerce_order
+
     async def aclose(self) -> None:
         """Close the owned HTTP transport, if this binding has one."""
         if self._client is not None:
@@ -275,6 +402,15 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         get_list=client.get_list(),
         list_deal_notes=client.list_deal_notes(),
         get_deal_note=client.get_deal_note(),
+        list_deals=client.list_deals(),
+        get_deal=client.get_deal(),
+        list_ecommerce_customers=client.list_ecommerce_customers(),
+        get_ecommerce_customer=client.get_ecommerce_customer(),
+        list_ecommerce_orders=client.list_ecommerce_orders(),
+        get_ecommerce_order=client.get_ecommerce_order(),
+        list_ecommerce_order_products=client.list_ecommerce_order_products(),
+        get_ecommerce_order_product=client.get_ecommerce_order_product(),
+        list_products_for_ecommerce_order=client.list_products_for_ecommerce_order(),
         list_account_contacts=client.list_account_contacts(),
         get_account_contact=client.get_account_contact(),
         list_contact_list_memberships=client.list_contact_list_memberships(),
@@ -297,6 +433,18 @@ def new_connection_with_operations(
     get_list: Query[GetListInput, ListMetadata] | None = None,
     list_deal_notes: Query[ListDealNotesInput, DealNotesPage] | None = None,
     get_deal_note: Query[GetDealNoteInput, DealNoteMetadata] | None = None,
+    list_deals: Query[ListDealsInput, DealsPage] | None = None,
+    get_deal: Query[GetDealInput, DealMetadata] | None = None,
+    list_ecommerce_customers: Query[ListEcommerceCustomersInput, EcommerceCustomersPage] | None = None,
+    get_ecommerce_customer: Query[GetEcommerceCustomerInput, EcommerceCustomerMetadata] | None = None,
+    list_ecommerce_orders: Query[ListEcommerceOrdersInput, EcommerceOrdersPage] | None = None,
+    get_ecommerce_order: Query[GetEcommerceOrderInput, EcommerceOrderMetadata] | None = None,
+    list_ecommerce_order_products: Query[ListEcommerceOrderProductsInput, EcommerceOrderProductsPage]
+    | None = None,
+    get_ecommerce_order_product: Query[GetEcommerceOrderProductInput, EcommerceOrderProductMetadata]
+    | None = None,
+    list_products_for_ecommerce_order: Query[ListProductsForEcommerceOrderInput, EcommerceOrderProductsPage]
+    | None = None,
     list_account_contacts: Query[ListAccountContactsInput, AccountContactsPage] | None = None,
     get_account_contact: Query[GetAccountContactInput, AccountContactAssociation] | None = None,
     list_contact_list_memberships: Query[ListContactListMembershipsInput, ContactListMembershipsPage]
@@ -318,6 +466,15 @@ def new_connection_with_operations(
         get_list=get_list,
         list_deal_notes=list_deal_notes,
         get_deal_note=get_deal_note,
+        list_deals=list_deals,
+        get_deal=get_deal,
+        list_ecommerce_customers=list_ecommerce_customers,
+        get_ecommerce_customer=get_ecommerce_customer,
+        list_ecommerce_orders=list_ecommerce_orders,
+        get_ecommerce_order=get_ecommerce_order,
+        list_ecommerce_order_products=list_ecommerce_order_products,
+        get_ecommerce_order_product=get_ecommerce_order_product,
+        list_products_for_ecommerce_order=list_products_for_ecommerce_order,
         list_account_contacts=list_account_contacts,
         get_account_contact=get_account_contact,
         list_contact_list_memberships=list_contact_list_memberships,
@@ -345,6 +502,15 @@ def new_project_connection(
         get_list=binding.get_list(),
         list_deal_notes=binding.list_deal_notes(),
         get_deal_note=binding.get_deal_note(),
+        list_deals=binding.list_deals(),
+        get_deal=binding.get_deal(),
+        list_ecommerce_customers=binding.list_ecommerce_customers(),
+        get_ecommerce_customer=binding.get_ecommerce_customer(),
+        list_ecommerce_orders=binding.list_ecommerce_orders(),
+        get_ecommerce_order=binding.get_ecommerce_order(),
+        list_ecommerce_order_products=binding.list_ecommerce_order_products(),
+        get_ecommerce_order_product=binding.get_ecommerce_order_product(),
+        list_products_for_ecommerce_order=binding.list_products_for_ecommerce_order(),
         list_account_contacts=binding.list_account_contacts(),
         get_account_contact=binding.get_account_contact(),
         list_contact_list_memberships=binding.list_contact_list_memberships(),
