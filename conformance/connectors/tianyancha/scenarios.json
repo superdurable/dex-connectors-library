@@ -333,6 +333,1361 @@
       },
       "name": "getCompanyProfile-defect",
       "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300000}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300000",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300001}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300001",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300002}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300002",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300003}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300003",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300004}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300004",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300005}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300005",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300006}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300006",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300009}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300009",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300011}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300011",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300012}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-provider-code-300012",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-http-302",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-http-401",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-http-403",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-http-408",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-http-502",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-malformed",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"200\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-invalid-provider-code",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0,\"result\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-wrong-profile-type",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-absent-profile",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":300000,\"result\":{\"name\":31}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-invalid-nested-refusal",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0,\"reason\":\"ok\",\"result\":{\"id\":199557844,\"name\":\"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\",\"regStatus\":\"存续\",\"creditCode\":\"91440300192185379H\",\"industry\":\"货币金融服务\",\"regCapital\":\"1142489.4787万人民币\",\"companyOrgType\":\"股份有限公司(上市)\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-byte-limit",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0,\"reason\":\"ok\",\"result\":{\"id\":199557844,\"name\":\"平安银行股份有限公司\",\"regStatus\":null,\"creditCode\":\"91440300192185379H\",\"industry\":\"货币金融服务\",\"regCapital\":\"1142489.4787万人民币\",\"companyOrgType\":\"股份有限公司(上市)\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "companyID": 199557844,
+          "companyType": "股份有限公司(上市)",
+          "creditCode": "91440300192185379H",
+          "industry": "货币金融服务",
+          "name": "平安银行股份有限公司",
+          "registeredCapital": "1142489.4787万人民币",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-optional-null",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0,\"reason\":\"ok\",\"result\":{\"id\":199557844,\"name\":\"平安银行股份有限公司\",\"regStatus\":\"存续\",\"creditCode\":\"91440300192185379H\",\"industry\":\"货币金融服务\",\"regCapital\":\"1142489.4787万人民币\",\"companyOrgType\":\"股份有限公司(上市)\",\"legalPersonName\":\"omitted-example\",\"phoneNumber\":\"private-example\",\"法定代表人\":\"样例\",\"联系方式\":\"example\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "companyID": 199557844,
+          "companyType": "股份有限公司(上市)",
+          "creditCode": "91440300192185379H",
+          "industry": "货币金融服务",
+          "name": "平安银行股份有限公司",
+          "registeredCapital": "1142489.4787万人民币",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-filtered-fields",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"ERROR_CODE\":0,\"RESULT\":{\"ID\":199557844,\"NAME\":\"平安银行股份有限公司\",\"REGSTATUS\":\"存续\",\"CREDITCODE\":\"91440300192185379H\",\"INDUSTRY\":\"货币金融服务\",\"REGCAPITAL\":\"1142489.4787万人民币\",\"COMPANYORGTYPE\":\"股份有限公司(上市)\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "companyID": 199557844,
+          "companyType": "股份有限公司(上市)",
+          "creditCode": "91440300192185379H",
+          "industry": "货币金融服务",
+          "name": "平安银行股份有限公司",
+          "registeredCapital": "1142489.4787万人民币",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-mixed-case",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0,\"result\":{\"id\":123,\"name\":\"示例\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "companyID": 123,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "示例",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-missing-optional",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"reason\":\"long intentionally ignored diagnostic\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-auth-http-oversized",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "getCompanyProfile-unicode-keyword-too-long",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0,\"reason\":\"ok\",\"result\":{\"id\":199557844,\"name\":\"平安银行股份有限公司\",\"regStatus\":\"存续\",\"creditCode\":\"91440300192185379H\",\"industry\":\"货币金融服务\",\"regCapital\":\"1142489.4787万人民币\",\"companyOrgType\":\"股份有限公司(上市)\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "平安银行股份有限公司"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "companyID": 0,
+          "companyType": "",
+          "creditCode": "",
+          "industry": "",
+          "name": "",
+          "registeredCapital": "",
+          "registrationStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "平安银行股份有限公司"
+      },
+      "name": "getCompanyProfile-oversized",
+      "operation": "getCompanyProfile"
+    },
+    {
+      "callId": "9be45fe4-e2c2-5a9f-aac2-1fc5e91c3bc8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0,\"reason\":\"ok\",\"result\":{\"id\":199557844,\"name\":\"平安银行股份有限公司\",\"regStatus\":\"存续\",\"creditCode\":\"91440300192185379H\",\"industry\":\"货币金融服务\",\"regCapital\":\"1142489.4787万人民币\",\"companyOrgType\":\"股份有限公司(上市)\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/v4/open/baseinfoV3",
+          "query": {
+            "keyword": [
+              "企 +/\u0026 A~*"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "companyID": 199557844,
+          "companyType": "股份有限公司(上市)",
+          "creditCode": "91440300192185379H",
+          "industry": "货币金融服务",
+          "name": "平安银行股份有限公司",
+          "registeredCapital": "1142489.4787万人民币",
+          "registrationStatus": "存续"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "keyword": "企 +/\u0026 A~*"
+      },
+      "name": "getCompanyProfile-encoded-keyword",
+      "operation": "getCompanyProfile"
     }
   ],
   "schemaVersion": 1

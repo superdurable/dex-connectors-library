@@ -1,0 +1,47 @@
+{
+  "getCompanyProfile": {
+    "branches": [
+      {
+        "description": "Tianyancha returned one company profile.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Tianyancha found no matching company.",
+        "id": "noData",
+        "optional": true
+      },
+      {
+        "description": "Tianyancha rejected the token, permission, or query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Tianyancha returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local token or company keyword is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tianyancha",
+      "operationId": "getCompanyProfile"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

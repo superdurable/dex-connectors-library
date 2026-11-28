@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end("{\"error_code\":0,\"reason\":\"ok\",\"result\":{\"id\":199557844,\"name\":\"平安银行股份有限公司\",\"regStatus\":\"存续\",\"creditCode\":\"91440300192185379H\",\"industry\":\"货币金融服务\",\"regCapital\":\"1142489.4787万人民币\",\"companyOrgType\":\"股份有限公司(上市)\"}}");
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end("{\"ERROR_CODE\":0,\"reason\":\"ok\",\"result\":{\"id\":199557844,\"name\":\"平安银行股份有限公司\",\"regStatus\":\"存续\",\"creditCode\":\"91440300192185379H\",\"industry\":\"货币金融服务\",\"regCapital\":\"1142489.4787万人民币\",\"companyOrgType\":\"股份有限公司(上市)\"}}");
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');

@@ -31,7 +31,9 @@ async def test_get_company_profile_retries_503(tmp_path: Path) -> None:
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     requests: list[httpx.Request] = []
     response_body = (
-        '{"code":200,"data":{"企业ID":"sample-id","企业名称":"示例企业有限公司","统一社会信用代码":"91110108MA0074PN30","经营状态":"存续","行业":"商务服务业","企业类型":"有限责任公司"}}'
+        '{"CODE":200,"data":{"企业ID":"sample-id","企业名称":"示例企业有限公司",'
+        '"统一社会信用代码":"91110108MA0074PN30","经营状态":"存续","行业":"商务服务业",'
+        '"企业类型":"有限责任公司"}}'
     )
 
     def answer(request: httpx.Request) -> httpx.Response:
@@ -58,7 +60,14 @@ async def test_get_company_profile_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetCompanyProfileOutput)
-                assert output != GetCompanyProfileOutput()
+                assert output == GetCompanyProfileOutput(
+                    name="示例企业有限公司",
+                    company_id="sample-id",
+                    registration_status="存续",
+                    credit_code="91110108MA0074PN30",
+                    industry="商务服务业",
+                    company_type="有限责任公司",
+                )
                 assert len(requests) == 2
         finally:
             await worker.stop()

@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: tianyancha
   languages:
-    python: {version: v0.1.0, operations: [getCompanyProfile], triggers: []}
-    typescript: {version: v0.1.0, operations: [getCompanyProfile], triggers: []}
+    java: {version: v0.1.0, operations: [getCompanyProfile], triggers: []}
+    rust: {version: v0.1.0, operations: [getCompanyProfile], triggers: []}
+    python: {version: v0.1.1, operations: [getCompanyProfile], triggers: []}
+    typescript: {version: v0.1.1, operations: [getCompanyProfile], triggers: []}
   codegen:
     go:
       package: tianyancha

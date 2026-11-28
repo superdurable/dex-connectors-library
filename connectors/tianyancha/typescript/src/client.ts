@@ -27,22 +27,24 @@ export class TianyanchaClient {
   /** Bind the read-only provider Query. */ getCompanyProfile(): GetCompanyProfileOperation { return new GetCompanyProfileOperation(this); }
   /** Dispatch one bounded provider request. */
   async request(call: Call, input: GetCompanyProfileInput): Promise<{ response?: ProviderResponse; error?: 'credential' | 'transport' | 'tooLarge' | 'input'; retryAfterMs: number }> {
+    const keyword = input?.keyword;
+    if (typeof keyword !== 'string' || !keyword || /^\p{White_Space}|\p{White_Space}$/u.test(keyword) || Buffer.byteLength(keyword, 'utf8') > 255 || /[\r\n\0]/.test(keyword)) return { error: 'input', retryAfterMs: 0 };
     let credentials: Credentials;
     try { credentials = await this.credentials.resolve(call, call.context.cancellationSignal); }
     catch { return { error: 'credential', retryAfterMs: 0 }; }
-    const keyword = input?.keyword;
-    if (typeof keyword !== 'string' || !keyword || keyword.trim() !== keyword || Buffer.byteLength(keyword, 'utf8') > 255 || /[\r\n\0]/.test(keyword)) return { error: 'input', retryAfterMs: 0 };
     const key = credentials.apiKey instanceof SecretString ? credentials.apiKey.reveal() : '';
     if (!key || key.length > 1024 || !/^[!-~]+$/.test(key)) return { error: 'credential', retryAfterMs: 0 };
     const request: ProviderRequest = { url: `${this.baseUrl}/services/v4/open/baseinfoV3?${new URLSearchParams({ keyword }).toString()}`,  method: 'GET', headers: { Accept: 'application/json', Authorization: key }, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
+    let tooLarge = false;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
-      return { error: 'transport', retryAfterMs: 0 };
+      if (!(error instanceof BodyTooLargeError) || error.status === undefined) return { error: 'transport', retryAfterMs: 0 };
+      response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+      tooLarge = true;
     }
     const retryAfterValue = Object.entries(response.headers).find(([key]) => key.toLowerCase() === 'retry-after')?.[1];
-    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(Array.isArray(retryAfterValue) ? retryAfterValue[0] ?? '' : retryAfterValue ?? '') };
+    return { response, error: tooLarge || response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(Array.isArray(retryAfterValue) ? retryAfterValue[0] ?? '' : retryAfterValue ?? '') };
   }
 }
 /** Classify the provider response without storing credentials in Dex state. */
@@ -58,22 +60,46 @@ export class GetCompanyProfileOperation implements Query<GetCompanyProfileInput,
     const { status, body } = exchange.response;
     if (status === 429) return retry('RATE_LIMIT', exchange.retryAfterMs);
     if (status === 408 || status >= 500) return retry('AVAILABILITY', exchange.retryAfterMs);
-    if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
-    let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(document) || typeof document.error_code !== 'number' || !Number.isInteger(document.error_code)) return branch('invalidResponse', 'PROTOCOL');
-    if (document.error_code === 300000) return branch('noData', 'NOT_FOUND');
-    if (document.error_code === 300004) return retry('RATE_LIMIT', exchange.retryAfterMs);
-    if (document.error_code === 300001 || document.error_code === 300012) return retry('AVAILABILITY', exchange.retryAfterMs);
-    if (document.error_code !== 0) return branch('providerRejected', [300002,300003,300009].includes(document.error_code) ? 'AUTHENTICATION' : [300005,300011].includes(document.error_code) ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
-    const profile = document.result;
-    if (!isRecord(profile) || typeof profile.id !== 'number' || !Number.isSafeInteger(profile.id) || profile.id <= 0 || typeof profile.name !== 'string' || !profile.name || Buffer.byteLength(profile.name, 'utf8') > 255) return branch('invalidResponse', 'PROTOCOL');
-    const fields = ['regStatus', 'creditCode', 'industry', 'regCapital', 'companyOrgType'] as const;
-    const maximumLengths = [100, 100, 255, 100, 255];
-    for (let index = 0; index < fields.length; index++) { const value = profile[fields[index]!]; if (value !== undefined && (typeof value !== 'string' || Buffer.byteLength(value, 'utf8') > maximumLengths[index]!)) return branch('invalidResponse', 'PROTOCOL'); }
-    return newQueryBranch('found', { companyID: profile.id, name: profile.name, registrationStatus: typeof profile.regStatus === 'string' ? profile.regStatus : '', creditCode: typeof profile.creditCode === 'string' ? profile.creditCode : '', industry: typeof profile.industry === 'string' ? profile.industry : '', registeredCapital: typeof profile.regCapital === 'string' ? profile.regCapital : '', companyType: typeof profile.companyOrgType === 'string' ? profile.companyOrgType : '' });
+    if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
+    try {
+      const document: unknown = JSON.parse(new TextDecoder().decode(body), (_key, value: unknown) =>
+        isRecord(value) ? Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field])) : value);
+      if (!isRecord(document) || typeof document.error_code !== 'number' || !Number.isSafeInteger(document.error_code)) return branch('invalidResponse', 'PROTOCOL');
+      const code = document.error_code;
+      const data = document.result;
+      if (data != null && !isRecord(data)) return branch('invalidResponse', 'PROTOCOL');
+      const id = data?.id ?? 0;
+      if (typeof id !== 'number' || !Number.isSafeInteger(id)) return branch('invalidResponse', 'PROTOCOL');
+      const profile: GetCompanyProfileOutput | undefined = data == null ? undefined : {
+        companyID: id,
+        name: textField(data, 'name'),
+        creditCode: textField(data, 'creditcode'),
+        registrationStatus: textField(data, 'regstatus'),
+        industry: textField(data, 'industry'),
+        companyType: textField(data, 'companyorgtype'),
+        registeredCapital: textField(data, 'regcapital'),
+      };
+      if (code === 300000) return branch('noData', 'NOT_FOUND');
+      if (code === 300004) return retry('RATE_LIMIT', exchange.retryAfterMs);
+      if (code === 300001 || code === 300012) return retry('AVAILABILITY', exchange.retryAfterMs);
+      if (code !== 0) return branch('providerRejected', [300002,300003,300009].includes(code) ? 'AUTHENTICATION' : [300005,300011].includes(code) ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
+      if (!profile || !profile.name || profile.companyID <= 0 ||
+          Buffer.byteLength(profile.name) > 255 ||
+          Buffer.byteLength(profile.creditCode) > 100 ||
+          Buffer.byteLength(profile.registrationStatus) > 100 ||
+          Buffer.byteLength(profile.industry) > 255 ||
+          Buffer.byteLength(profile.companyType) > 255 ||
+          Buffer.byteLength(profile.registeredCapital) > 100) return branch('invalidResponse', 'PROTOCOL');
+      return newQueryBranch('found', profile);
+    } catch { return branch('invalidResponse', 'PROTOCOL'); }
   }
+}
+function textField(fields: Record<string, unknown>, name: string): string {
+  const value = fields[name];
+  if (value == null) return '';
+  if (typeof value !== 'string') throw new TypeError('Invalid company registration field');
+  return value;
 }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function failure(kind: Failure['kind']): Failure { return { provider: 'tianyancha', operation: 'getCompanyProfile', kind, message: 'Tianyancha provider request failed' }; }

@@ -15,7 +15,7 @@ async function invokeTianyancha(scenario: Scenario, recorder: ExchangeRecorder) 
   if (scenario.operation !== 'getCompanyProfile') throw new Error(`unknown Tianyancha operation ${scenario.operation}`);
   const isDefect = scenario.name.endsWith('-defect');
   const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString(isDefect ? '' : 'test-secret') }]]);
-  const client = new TianyanchaClient({}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const client = new TianyanchaClient(scenario.name.endsWith('-oversized') ? { maxResponseBytes: 16 } : {}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'tianyancha-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
     id: scenario.callId, connection, operation: { connectorId: 'tianyancha', operationId: scenario.operation },

@@ -15,3 +15,5 @@ The [Python package](python/) exposes the same Query and branch contract as Go. 
 ## TypeScript
 
 `@superdurable/connector-tianyancha` provides the `getCompanyProfile` Query and a [runnable TypeScript Dex example](typescript/examples/basic/README.md). The package replays Go-recorded provider scenarios with `npm run check`, and `npm run test:integration` verifies retry and persistence against `dexcli dev -open=false`. Real provider credentials and live API behavior have not been verified.
+
+The [Java](java/README.md) and [Rust](rust/README.md) examples query company registration facts through the static `tianyancha` connection and return only the selected public fields.

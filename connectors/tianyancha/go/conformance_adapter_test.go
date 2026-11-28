@@ -5,6 +5,7 @@ package tianyancha
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -20,7 +21,11 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	if scenario.Name == "getCompanyProfile-defect" {
 		credentials.APIKey = sdkgo.NewSecretString("")
 	}
-	client, err := New(Config{}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	configuration := Config{}
+	if strings.HasSuffix(scenario.Name, "-oversized") {
+		configuration.MaxResponseBytes = 16
+	}
+	client, err := New(configuration, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getCompanyProfile": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetCompanyProfile(), testConnection),
