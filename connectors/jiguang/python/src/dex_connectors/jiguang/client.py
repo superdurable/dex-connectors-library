@@ -4,6 +4,7 @@
 
 import base64
 import json
+import re
 from datetime import UTC, datetime
 
 import httpx
@@ -122,8 +123,9 @@ class ListApplicationTagsOperation:
             delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
             if delay == 0 and response.status_code == 429:
                 reset = response.headers.get("X-Rate-Limit-Reset", "")
-                if reset.isdecimal() and 0 < int(reset) <= 3600:
-                    delay = float(reset)
+                seconds = reset.removeprefix("+").lstrip("0")
+                if re.fullmatch(r"[0-9]{1,4}", seconds) and int(seconds) <= 3600:
+                    delay = float(seconds)
             if response.status_code == 429:
                 return _retry(FailureKind.RATE_LIMIT, "JPush rate limited the request", delay)
             if response.status_code == 408 or response.status_code >= 500:
@@ -142,6 +144,8 @@ class ListApplicationTagsOperation:
                 )
             try:
                 document = json.loads(body.decode("utf-8"), parse_constant=_invalid_constant)
+                if isinstance(document, dict):
+                    document = {name.lower(): value for name, value in document.items()}
                 if not isinstance(document, dict) or "tags" not in document:
                     raise ValueError("missing tags")
                 tags = document["tags"]

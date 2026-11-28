@@ -33,14 +33,18 @@ export class PingPPClient {
     let key = '';
     try { const fields = await this.credentials.resolve(call, call.context.cancellationSignal); key = fields.apiKey instanceof SecretString ? fields.apiKey.reveal() : ''; }
     catch { return { error: 'credential', retryAfterMs: 0 }; }
-    if (!key || key.length > 512 || key.split('').some(character => character.charCodeAt(0) <= 32 || character.charCodeAt(0) === 127)) return { error: 'credential', retryAfterMs: 0 };
+    if (!key || key.length > 512 || key.split('').some(character => character.charCodeAt(0) <= 32 || character.charCodeAt(0) >= 127)) return { error: 'credential', retryAfterMs: 0 };
     const url = `${this.baseURL}/v1/charges/${input.chargeId}`;
     const method = 'GET'; const headers = { Accept: 'application/json', Authorization: `Basic ${Buffer.from(`${key}:`).toString('base64')}` }; const body = undefined;
-    const providerRequest: ProviderRequest = { url, method, headers, body, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
+    const providerRequest: ProviderRequest = { url, method, headers, body, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
     try { response = await this.send(providerRequest); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        const headers = error.headers ?? {};
+        const retryAfterMs = parseRetryAfter(header(headers, 'retry-after'));
+        return { response: { status: error.status, headers, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs };
+      }
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -63,11 +67,12 @@ export class GetChargeStatusOperation implements Query<GetChargeStatusInput, Get
     const { status, body } = exchange.response; const retryAfterMs = exchange.retryAfterMs;
     if (status === 429 || status === 403) return retry('RATE_LIMIT', retryAfterMs);
     if (status === 408 || status >= 500) return retry('AVAILABILITY', retryAfterMs);
+    if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status === 404) return branch('notFound', 'PROVIDER_REJECTION');
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 400 ? 'VALIDATION' : 'PROVIDER_REJECTION');
-    if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     let wire: unknown;
     try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return bad(); }
+    if (isRecord(wire)) wire = Object.fromEntries(Object.entries(wire).map(([key, value]) => [key.toLowerCase(), value]));
     if (!isRecord(wire) || wire.id !== input.chargeId || wire.object !== 'charge' || typeof wire.paid !== 'boolean' || typeof wire.refunded !== 'boolean' || typeof wire.reversed !== 'boolean' || typeof wire.livemode !== 'boolean') return bad();
     return newQueryBranch('fetched', { chargeId: wire.id, paid: wire.paid, refunded: wire.refunded, reversed: wire.reversed, liveMode: wire.livemode });
   }

@@ -12,8 +12,8 @@ const connection = { provider: 'pingpp', name: 'pingpp' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokePingPP, ''));
 
 async function invokePingPP(scenario: Scenario, recorder: ExchangeRecorder) {
-  const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString('sk_test_sampleSecret') }]]);
-  const client = new PingPPClient({}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString(scenario.name.endsWith('-credential-unavailable') ? '' : 'sk_test_sampleSecret') }]]);
+  const client = new PingPPClient({ maxResponseBytes: scenario.name.endsWith('-oversize') ? 16 : 262144 }, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'pingpp-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
     id: scenario.callId, connection, operation: { connectorId: 'pingpp', operationId: scenario.operation },

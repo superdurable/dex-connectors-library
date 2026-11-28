@@ -20,9 +20,9 @@ CONNECTION = sdk.ConnectionRef("pingpp", "pingpp")
 
 def make_client(client: object, recorder: conformance.ExchangeRecorder) -> provider.Client:
     """Build the provider client from synthetic Go scenario settings."""
-    key = "" if recorder.scenario["name"].endswith("-defect") else "sk_test_sampleSecret"
+    key = "" if recorder.scenario["name"].endswith("-credential-unavailable") else "sk_test_sampleSecret"
     return provider.Client(
-        provider.Config(),
+        provider.Config(max_response_bytes=16 if recorder.scenario["name"].endswith("-oversize") else 262144),
         conformance.static_credentials(CONNECTION, provider.Credentials(sdk.SecretString(key))),
         client,
     )

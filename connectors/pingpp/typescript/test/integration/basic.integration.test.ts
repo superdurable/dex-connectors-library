@@ -20,8 +20,13 @@ it('retries one 503 and persists the provider result through real Dex', async ()
   let requests = 0;
   const bodies = [{"id": "ch_sample123", "object": "charge", "paid": true, "refunded": false, "reversed": false, "livemode": false, "client_ip": "private", "order_no": "private", "credential": {"secret": "private"}, "metadata": {"secret": "private"}, "transaction_no": "private"}];
   const server = createServer((request, response) => {
+    if (request.method !== 'GET' || request.url !== '/v1/charges/ch_sample123'
+      || request.headers.authorization !== 'Basic ' + Buffer.from('sk_test_sampleSecret:').toString('base64')) {
+      response.writeHead(400).end();
+      return;
+    }
     requests++;
-    if (requests === 1) { response.writeHead(503).end(); return; }
+    if (requests === 1) { response.writeHead(503, { 'Retry-After': '1' }).end('x'.repeat(1024)); return; }
     const selected = bodies[0];
     response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(selected));
   });
@@ -31,13 +36,10 @@ it('retries one 503 and persists the provider result through real Dex', async ()
   if (!address || typeof address === 'string') throw new Error('PingPP fixture port unavailable');
   const directory = await mkdtemp(join(tmpdir(), 'dex-pingpp-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-  const provider = new PingPPClient({}, { resolve: async () => ({ apiKey: new SecretString('sk_test_sampleSecret') }) }, {
-
-    send: async request => {
-      const reply = await fetch(`http://127.0.0.1:${address.port}${new URL(request.url).pathname}`, { method: request.method, headers: request.headers, body: request.body ? Buffer.from(request.body) : undefined });
-      return { status: reply.status, headers: Object.fromEntries(reply.headers), body: new Uint8Array(await reply.arrayBuffer()) };
-    },
-  });
+  const provider = new PingPPClient(
+    { baseUrl: `http://127.0.0.1:${address.port}`, maxResponseBytes: 512 },
+    { resolve: async () => ({ apiKey: new SecretString('sk_test_sampleSecret') }) },
+  );
   const connection = newConnection(provider, { provider: 'pingpp', name: ConnectionName });
   const flow = new PingPPInspectionFlow(connection);
   const registry = new Registry([flow]);

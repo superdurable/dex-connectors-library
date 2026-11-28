@@ -288,6 +288,652 @@
       },
       "name": "getChargeStatus-transport",
       "operation": "getChargeStatus"
+    },
+    {
+      "callId": "b240496c-e394-53ea-909a-ed9762df6f94",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-credential-unavailable",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "c4885492-efc5-5631-87f1-16eb3b2d181e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_bad/other"
+      },
+      "name": "getChargeStatus-malformed-charge-id",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "df15d02c-061b-5e05-abc4-2b6211c48a6e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-concurrency-limit",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "498e1fc6-9564-56d8-b318-2265a834accf",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-authentication",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "27b69a05-77ba-531c-a0b5-f9db2bc352f5",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-http-timeout",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "11884834-035f-51d7-8912-2c0738cb7a3e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_different\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-wrong-charge",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "cfa661ae-4018-55b7-848b-6b98ba86cc63",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"refund\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-wrong-object",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "da20eaf0-801c-5af3-bdfb-76656666bef0",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-missing-paid",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "8baad4e0-d26d-5129-b552-099d41bbcf1a",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-missing-refunded",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "38814024-ed9c-50b8-a5c3-45aaeb49ed49",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-missing-reversed",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "fcdc05ae-2d4d-51d7-a11b-e352ca177c64",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-missing-livemode",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "ec933133-706b-5144-800f-c39bef305717",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":false,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "chargeId": "ch_sample123",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-all-false",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "33cad03f-1c80-5529-bf0f-69dc6152fed1",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":1,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-non-boolean",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "90e3cafc-6d8b-5362-bfa3-b8c7fffc53bd",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"ch_sample123\",\"OBJECT\":\"charge\",\"PAID\":true,\"REFUNDED\":false,\"REVERSED\":false,\"LIVEMODE\":false,\"CLIENT_IP\":\"private\",\"ORDER_NO\":\"private\",\"CREDENTIAL\":{\"secret\":\"private\"},\"METADATA\":{\"secret\":\"private\"},\"TRANSACTION_NO\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "chargeId": "ch_sample123",
+          "liveMode": false,
+          "paid": true,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-case-insensitive",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "2ac0149a-9c0a-505c-824e-c8eb6bcb8e7c",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-success-oversize",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "19b0f12c-47fe-5edb-b5dc-03dd65aec319",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "chargeId": "",
+          "liveMode": false,
+          "paid": false,
+          "refunded": false,
+          "reversed": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-missing-oversize",
+      "operation": "getChargeStatus"
+    },
+    {
+      "callId": "cf20f471-e826-5789-b780-7f99a943da02",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"ch_sample123\",\"object\":\"charge\",\"paid\":true,\"refunded\":false,\"reversed\":false,\"livemode\":false,\"client_ip\":\"private\",\"order_no\":\"private\",\"credential\":{\"secret\":\"private\"},\"metadata\":{\"secret\":\"private\"},\"transaction_no\":\"private\"}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/charges/ch_sample123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2tfdGVzdF9zYW1wbGVTZWNyZXQ6"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "input": {
+        "chargeId": "ch_sample123"
+      },
+      "name": "getChargeStatus-busy-oversize",
+      "operation": "getChargeStatus"
     }
   ],
   "schemaVersion": 1

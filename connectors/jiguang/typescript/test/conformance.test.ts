@@ -15,7 +15,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeJiguang(scenario: Scenario, recorder: ExchangeRecorder) {
   const appKey = scenario.name.endsWith('invalid-credentials') ? 'bad key' : '7d431e42dfa6a6d693ac2d04';
   const credentials: Array<[typeof connection, { appKey: string; masterSecret: SecretString }]> = [[connection, { appKey, masterSecret: new SecretString('5e987ac6d2e04d95a9d8f0d1') }]];
-  const client = new JiguangClient({ baseUrl: 'http://127.0.0.1:12345', maxResponseBytes: scenario.name.endsWith('oversize') ? 8 : 65536 }, new StaticCredentialProvider(credentials), {
+  const client = new JiguangClient({ baseUrl: 'http://127.0.0.1:12345', maxResponseBytes: scenario.name.endsWith('oversize') ? 5 : 65536 }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {
