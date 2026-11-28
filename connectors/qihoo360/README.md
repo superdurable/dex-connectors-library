@@ -15,3 +15,9 @@ No live API key is bundled. The local integration test uses the manifest's sampl
 ## Python
 
 The [Python package](python/) implements `generateText` with the same branches and Go-recorded provider scenarios. Its checked-in Flow runs against a real Dex Worker and Client with synthetic provider responses. Real API key authorization and model generation remain unverified.
+
+## Java and Rust
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) run the
+`generateText` Query on the static `qihoo360` connection. The `generated`
+branch returns the text, model, response ID, finish reason, and reported token counts.

@@ -180,21 +180,28 @@ class GenerateTextOperation:
         ):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         choice = wire["choices"][0]
-        usage = wire.get("usage", {})
+        usage = wire.get("usage")
+        if usage is None:
+            usage = {}
         if not isinstance(usage, dict):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        counts = [usage.get(field) for field in ("prompt_tokens", "completion_tokens", "total_tokens")]
         if (
             not isinstance(choice, dict)
             or not isinstance(choice.get("message"), dict)
             or choice["message"].get("role") != "assistant"
             or choice["message"].get("tool_calls") is not None
             or any(
-                type(usage.get(name, 0)) is not int or usage.get(name, 0) < 0
-                for name in ("prompt_tokens", "completion_tokens", "total_tokens")
+                value is not None and (type(value) is not int or not 0 <= value <= 2**63 - 1)
+                for value in counts
             )
         ):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
         reason = choice.get("finish_reason")
+        if reason is None:
+            reason = ""
+        if not isinstance(reason, str):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
         content = choice["message"].get("content")
         if content is not None and not isinstance(content, str):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
@@ -202,11 +209,11 @@ class GenerateTextOperation:
             text=content or "",
             model=wire["model"],
             response_id=wire["id"],
-            finish_reason=reason if isinstance(reason, str) else "",
+            finish_reason=reason,
             usage=TokenUsage(
-                prompt_tokens=usage.get("prompt_tokens", 0),
-                completion_tokens=usage.get("completion_tokens", 0),
-                total_tokens=usage.get("total_tokens", 0),
+                prompt_tokens=counts[0] or 0,
+                completion_tokens=counts[1] or 0,
+                total_tokens=counts[2] or 0,
             ),
         )
         if reason in ("stop", "") and output.text:

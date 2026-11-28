@@ -45,11 +45,13 @@ export class Qihoo360Client {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        const headers = error.headers ?? {};
+        return { response: { status: error.status, headers, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: responseRetryDelay(headers) };
+      }
       return { error: 'transport', retryAfterMs: 0 };
     }
-    const retryAfterHeader = Object.entries(response.headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
-    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(Array.isArray(retryAfterHeader) ? retryAfterHeader[0] ?? '' : retryAfterHeader ?? '') };
+    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: responseRetryDelay(response.headers) };
   }
 }
 /** Classify Qihoo360 completions without persisting credentials or raw provider payloads. */
@@ -78,13 +80,19 @@ export class GenerateTextOperation implements Query<GenerateTextInput, GenerateT
     if (!isRecord(data) || typeof data.id !== 'string' || !data.id || typeof data.model !== 'string' || !data.model || !Array.isArray(data.choices) || data.choices.length !== 1 || !isRecord(data.choices[0]) || !isRecord(data.choices[0].message)) return branch('invalidResponse', 'PROTOCOL');
     const choice = data.choices[0];
     const message = choice.message as Record<string, unknown>;
-    const usage = isRecord(data.usage) ? data.usage : { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
-    if (message.role !== 'assistant' || message.tool_calls !== undefined && message.tool_calls !== null || ![usage.prompt_tokens, usage.completion_tokens, usage.total_tokens].every(value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)) return branch('invalidResponse', 'PROTOCOL');
+    const usage = data.usage ?? {};
+    if (!isRecord(usage)) return branch('invalidResponse', 'PROTOCOL');
+    const promptTokens = usage.prompt_tokens ?? 0;
+    const completionTokens = usage.completion_tokens ?? 0;
+    const totalTokens = usage.total_tokens ?? 0;
+    if (message.role !== 'assistant' || message.tool_calls != null ||
+        ![promptTokens, completionTokens, totalTokens].every(value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)) return branch('invalidResponse', 'PROTOCOL');
+    if (choice.finish_reason != null && typeof choice.finish_reason !== 'string') return branch('invalidResponse', 'PROTOCOL');
     if (message.content !== undefined && message.content !== null && typeof message.content !== 'string') return branch('invalidResponse', 'PROTOCOL');
     const finishReason = typeof choice.finish_reason === 'string' ? choice.finish_reason : '';
     const text = typeof message.content === 'string' ? message.content : '';
     if (!['stop', '', 'length', 'sensitive', 'content_filter'].includes(finishReason) || (finishReason === 'stop' || finishReason === '') && !text) return branch('invalidResponse', 'PROTOCOL');
-    const output: GenerateTextOutput = { text, model: data.model, responseId: data.id, finishReason, usage: { promptTokens: usage.prompt_tokens as number, completionTokens: usage.completion_tokens as number, totalTokens: usage.total_tokens as number } };
+    const output: GenerateTextOutput = { text, model: data.model, responseId: data.id, finishReason, usage: { promptTokens: promptTokens as number, completionTokens: completionTokens as number, totalTokens: totalTokens as number } };
     if (finishReason === 'sensitive' || finishReason === 'content_filter') return newQueryBranch('blocked', output, {}, failure('PROVIDER_REJECTION'));
     return newQueryBranch(finishReason === 'length' ? 'truncated' : 'generated', output);
   }
@@ -93,3 +101,8 @@ function isRecord(value: unknown): value is Record<string, unknown> { return typ
 function failure(kind: Failure['kind']): Failure { return { provider: 'qihoo360', operation: 'generateText', kind, message: 'Qihoo360 text generation failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<GenerateTextOutput> { return newQueryBranch(name, emptyOutput, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delay = 0): QueryAttempt<GenerateTextOutput> { return newQueryRetry(failure(kind), delay); }
+
+function responseRetryDelay(headers: ProviderResponse['headers']): number {
+  const value = Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
+  return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? '');
+}

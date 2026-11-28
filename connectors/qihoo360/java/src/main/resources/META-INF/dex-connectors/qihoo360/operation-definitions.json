@@ -1,0 +1,52 @@
+{
+  "generateText": {
+    "branches": [
+      {
+        "description": "The model returned a complete text response.",
+        "id": "generated",
+        "optional": false
+      },
+      {
+        "description": "The model stopped at the token limit and returned partial text.",
+        "id": "truncated",
+        "optional": true
+      },
+      {
+        "description": "The model refused or content filtering prevented a text answer.",
+        "id": "blocked",
+        "optional": true
+      },
+      {
+        "description": "Qihoo360 rejected the key, quota, model, or request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Qihoo360 returned malformed, oversized, or unsupported content.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local request or connection settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "qihoo360",
+      "operationId": "generateText"
+    },
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 180000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

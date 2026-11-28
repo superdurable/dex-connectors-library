@@ -624,6 +624,1688 @@
       },
       "name": "generateText-defect",
       "operation": "generateText"
+    },
+    {
+      "callId": "2ec3bfd9-67ea-5d40-bfa1-13e2f57dac60",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-forbidden",
+      "operation": "generateText"
+    },
+    {
+      "callId": "24c254fb-2ccc-5ffe-a029-7860797f2cd2",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-auth-failure",
+      "operation": "generateText"
+    },
+    {
+      "callId": "e723fb05-7e0d-5b34-bacf-1b23eb679444",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-http-timeout",
+      "operation": "generateText"
+    },
+    {
+      "callId": "1f9d22ca-025c-52f0-a2e4-45f11789af4f",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-unexpected-status",
+      "operation": "generateText"
+    },
+    {
+      "callId": "b25e67e0-233e-55d2-8900-e27c87763d32",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 1024,
+            "messages": [
+              {
+                "content": "Explain \"checkpoint\" \u0026 摘要.\n",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "glm-4.7-flash",
+          "responseId": "chat-1",
+          "text": "world",
+          "usage": {
+            "completionTokens": 3,
+            "promptTokens": 2,
+            "totalTokens": 5
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "prompt": "Explain \"checkpoint\" \u0026 摘要.\n"
+      },
+      "name": "generateText-default-output-limit",
+      "operation": "generateText"
+    },
+    {
+      "callId": "08b21494-cafe-531a-8bd8-8785a2c29c7e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 4096,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "glm-4.7-flash",
+          "responseId": "chat-1",
+          "text": "world",
+          "usage": {
+            "completionTokens": 3,
+            "promptTokens": 2,
+            "totalTokens": 5
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 4096,
+        "prompt": "hello"
+      },
+      "name": "generateText-max-output-limit",
+      "operation": "generateText"
+    },
+    {
+      "callId": "cad3d04d-af66-5f5d-b468-6ab667598076",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 4097,
+        "prompt": "hello"
+      },
+      "name": "generateText-invalid-token-limit",
+      "operation": "generateText"
+    },
+    {
+      "callId": "de02059e-c3e7-5d05-a505-3f062e4892fb",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "prompt": " \t\n"
+      },
+      "name": "generateText-blank-prompt",
+      "operation": "generateText"
+    },
+    {
+      "callId": "482b0b91-a0cc-5838-b39a-9d42c988d6e2",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "glm-4.7-flash",
+          "responseId": "chat-1",
+          "text": "world",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 5
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-partial-usage",
+      "operation": "generateText"
+    },
+    {
+      "callId": "92922ebf-d8ed-5a89-9f90-bb63219cdf45",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "glm-4.7-flash",
+          "responseId": "chat-1",
+          "text": "world",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-null-token-counts",
+      "operation": "generateText"
+    },
+    {
+      "callId": "00dac0bc-5c8c-5858-9682-d1011dbbe0c7",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "glm-4.7-flash",
+          "responseId": "chat-1",
+          "text": "world",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-null-usage",
+      "operation": "generateText"
+    },
+    {
+      "callId": "1f5cdc59-6379-5eb2-91e9-285bf314916b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-usage-not-object",
+      "operation": "generateText"
+    },
+    {
+      "callId": "710f8968-919c-50c0-8f9e-64f060981d7a",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":-1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-negative-usage",
+      "operation": "generateText"
+    },
+    {
+      "callId": "4ad49540-9d6c-5da9-86bd-74d8e762fc73",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"total_tokens\":0.5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-fractional-count",
+      "operation": "generateText"
+    },
+    {
+      "callId": "65504caf-7b29-5849-96f5-e7f96f3a1203",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"answer\"},\"finish_reason\":\"\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-empty-finish",
+      "operation": "generateText"
+    },
+    {
+      "callId": "67199e23-bd4b-5b5a-9ec0-5b2d1fcd31af",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"answer\"}}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-missing-finish",
+      "operation": "generateText"
+    },
+    {
+      "callId": "18aee395-1e09-5afa-862a-a11529b22c46",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"answer\"},\"finish_reason\":false}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-bad-finish-type",
+      "operation": "generateText"
+    },
+    {
+      "callId": "f2a46794-0f02-51b8-b63c-c5014694cbb7",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"answer\"},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-unsupported-finish",
+      "operation": "generateText"
+    },
+    {
+      "callId": "ddcc184a-c924-5fde-8170-ebc13cd46722",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":\"length\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "truncated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "length",
+          "model": "glm-4.7-flash",
+          "responseId": "chat-1",
+          "text": "",
+          "usage": {
+            "completionTokens": 3,
+            "promptTokens": 2,
+            "totalTokens": 5
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-length-no-content",
+      "operation": "generateText"
+    },
+    {
+      "callId": "56bb4e60-216e-5957-aa74-20f3483acfa6",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"partial\"},\"finish_reason\":\"content_filter\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "blocked",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "content_filter",
+          "model": "glm-4.7-flash",
+          "responseId": "chat-1",
+          "text": "partial",
+          "usage": {
+            "completionTokens": 3,
+            "promptTokens": 2,
+            "totalTokens": 5
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-blocked-partial",
+      "operation": "generateText"
+    },
+    {
+      "callId": "d5856174-b634-53bb-9971-ed247d7cefae",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-empty-stop",
+      "operation": "generateText"
+    },
+    {
+      "callId": "e59241a2-9956-5653-ac25-d24209528528",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\"}]},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-bad-content",
+      "operation": "generateText"
+    },
+    {
+      "callId": "3e6f3d54-b053-5e5b-973b-46a0bd659fc0",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"},{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-two-choices",
+      "operation": "generateText"
+    },
+    {
+      "callId": "32f5cdb4-bf6c-5975-8fcb-a8aa0de0d8e2",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\",\"tool_calls\":[]},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-tool-array",
+      "operation": "generateText"
+    },
+    {
+      "callId": "cfb84a11-3c04-5fce-94a4-913c55e349ec",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\",\"tool_calls\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "generated",
+        "failureKind": "",
+        "output": {
+          "finishReason": "stop",
+          "model": "glm-4.7-flash",
+          "responseId": "chat-1",
+          "text": "world",
+          "usage": {
+            "completionTokens": 3,
+            "promptTokens": 2,
+            "totalTokens": 5
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-tool-null",
+      "operation": "generateText"
+    },
+    {
+      "callId": "40ddba68-b782-5db6-95c2-6919e37d506e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"user\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-wrong-role",
+      "operation": "generateText"
+    },
+    {
+      "callId": "aa82e4f0-f4c4-58d9-ba3f-a52d317d0848",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 5000,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-busy-oversized",
+      "operation": "generateText"
+    },
+    {
+      "callId": "4a1518f0-660c-52e0-bcee-be831f844643",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"model\":\"glm-4.7-flash\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":3,\"total_tokens\":5}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/paas/v4/chat/completions",
+          "requestBody": {
+            "max_tokens": 64,
+            "messages": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "model": "glm-4.7-flash",
+            "response_format": {
+              "type": "text"
+            },
+            "stream": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer REDACTED_ZHIPU_API_KEY"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "finishReason": "",
+          "model": "",
+          "responseId": "",
+          "text": "",
+          "usage": {
+            "completionTokens": 0,
+            "promptTokens": 0,
+            "totalTokens": 0
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxOutputTokens": 64,
+        "prompt": "hello"
+      },
+      "name": "generateText-rejected-oversized",
+      "operation": "generateText"
     }
   ],
   "schemaVersion": 1
