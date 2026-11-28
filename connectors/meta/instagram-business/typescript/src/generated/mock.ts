@@ -4,14 +4,24 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListMediaInput, InstagramMedia, MediaListPage } from './models.js';
-import { ListMediaInputSchema, InstagramMediaSchema, MediaListPageSchema } from './models.js';
-import { ProviderID, ListMediaDefinition } from './definitions.js';
+import type { GetAccountInput, InstagramAccount, GetMediaInput, InstagramMedia, ListMediaInput, MediaListPage } from './models.js';
+import { GetAccountInputSchema, InstagramAccountSchema, GetMediaInputSchema, InstagramMediaSchema, ListMediaInputSchema, MediaListPageSchema } from './models.js';
+import { ProviderID, GetAccountDefinition, GetMediaDefinition, ListMediaDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListMediaInput in scripted cases. */
-export const emptyListMediaInput: ListMediaInput = ListMediaInputSchema.parse({
+/** Go zero value for GetAccountInput in scripted cases. */
+export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
   "igUserId": '',
+});
+/** Go zero value for InstagramAccount in scripted cases. */
+export const emptyInstagramAccount: InstagramAccount = InstagramAccountSchema.parse({
+  "id": '',
+  "username": '',
+  "mediaCount": 0,
+});
+/** Go zero value for GetMediaInput in scripted cases. */
+export const emptyGetMediaInput: GetMediaInput = GetMediaInputSchema.parse({
+  "mediaId": '',
 });
 /** Go zero value for InstagramMedia in scripted cases. */
 export const emptyInstagramMedia: InstagramMedia = InstagramMediaSchema.parse({
@@ -21,11 +31,55 @@ export const emptyInstagramMedia: InstagramMedia = InstagramMediaSchema.parse({
   "permalink": '',
   "mediaType": '',
 });
+/** Go zero value for ListMediaInput in scripted cases. */
+export const emptyListMediaInput: ListMediaInput = ListMediaInputSchema.parse({
+  "igUserId": '',
+});
 /** Go zero value for MediaListPage in scripted cases. */
 export const emptyMediaListPage: MediaListPage = MediaListPageSchema.parse({
   "media": [],
   "nextCursor": '',
 });
+
+/** Script the found branch. */
+export function getAccountFound(value: InstagramAccount, failure?: Failure): Case<InstagramAccount> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAccountNotFound(value: InstagramAccount, failure?: Failure): Case<InstagramAccount> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAccountProviderRejected(value: InstagramAccount, failure?: Failure): Case<InstagramAccount> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAccountInvalidResponse(value: InstagramAccount, failure?: Failure): Case<InstagramAccount> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAccountDefect(value: InstagramAccount, failure?: Failure): Case<InstagramAccount> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAccount. */
+export function getAccountRetry(failure: Failure, retryAfterMs = 0): Case<InstagramAccount> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAccount. */
+export function getAccountFoundDefault(): Case<InstagramAccount> {
+  const value = InstagramAccountSchema.parse({"id":"17800000000000001","mediaCount":1,"username":"example_business"});
+  return branchCase("found", value);
+}
+/** Default getAccount scenario. */
+export function getAccountDefault(): Case<InstagramAccount> { return getAccountFoundDefault(); }
+
+/** Script the found branch. */
+export function getMediaFound(value: InstagramMedia, failure?: Failure): Case<InstagramMedia> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getMediaNotFound(value: InstagramMedia, failure?: Failure): Case<InstagramMedia> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getMediaProviderRejected(value: InstagramMedia, failure?: Failure): Case<InstagramMedia> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getMediaInvalidResponse(value: InstagramMedia, failure?: Failure): Case<InstagramMedia> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getMediaDefect(value: InstagramMedia, failure?: Failure): Case<InstagramMedia> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getMedia. */
+export function getMediaRetry(failure: Failure, retryAfterMs = 0): Case<InstagramMedia> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getMedia. */
+export function getMediaFoundDefault(): Case<InstagramMedia> {
+  const value = InstagramMediaSchema.parse({"caption":"Hello","id":"17900000000000001","mediaType":"IMAGE","permalink":"https://www.instagram.com/p/example/","timestamp":"2026-11-08T10:00:00+0000"});
+  return branchCase("found", value);
+}
+/** Default getMedia scenario. */
+export function getMediaDefault(): Case<InstagramMedia> { return getMediaFoundDefault(); }
 
 /** Script the listed branch. */
 export function listMediaListed(value: MediaListPage, failure?: Failure): Case<MediaListPage> { return branchCase("listed", value, failure); }
@@ -49,17 +103,25 @@ export function listMediaDefault(): Case<MediaListPage> { return listMediaListed
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getAccount: MockQuery<GetAccountInput, InstagramAccount>;
+  readonly #getMedia: MockQuery<GetMediaInput, InstagramMedia>;
   readonly #listMedia: MockQuery<ListMediaInput, MediaListPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getAccount = newQuery<GetAccountInput, InstagramAccount>(GetAccountDefinition).default(getAccountDefault());
+    this.#getMedia = newQuery<GetMediaInput, InstagramMedia>(GetMediaDefinition).default(getMediaDefault());
     this.#listMedia = newQuery<ListMediaInput, MediaListPage>(ListMediaDefinition).default(listMediaDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getAccount(): MockQuery<GetAccountInput, InstagramAccount> { return this.#getAccount; }
+  getMedia(): MockQuery<GetMediaInput, InstagramMedia> { return this.#getMedia; }
   listMedia(): MockQuery<ListMediaInput, MediaListPage> { return this.#listMedia; }
   assertNoFailures(): void {
+    this.#getAccount.assertNoFailures();
+    this.#getMedia.assertNoFailures();
     this.#listMedia.assertNoFailures();
   }
 }

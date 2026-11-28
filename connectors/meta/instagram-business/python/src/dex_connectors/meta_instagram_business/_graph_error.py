@@ -4,6 +4,7 @@
 
 import json
 from dataclasses import dataclass
+from typing import Any
 
 _THROTTLE_CODES = frozenset({4, 17, 32, 341, 613})
 
@@ -21,21 +22,37 @@ class GraphError:
         return self.code in _THROTTLE_CODES or 80000 <= self.code <= 80014
 
 
+def _reject_nonfinite(token: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def decode_graph_json(body: bytes) -> Any:
+    """Decode a bounded UTF-8 Graph response, including Go-compatible replacement of invalid bytes."""
+    return json.loads(body.decode("utf-8", errors="replace"), parse_constant=_reject_nonfinite)
+
+
+def graph_fields(value: object) -> dict[str, Any] | None:
+    """Match the case-insensitive field names accepted by the Graph wire structs."""
+    if not isinstance(value, dict):
+        return None
+    return {key.lower(): field for key, field in value.items()}
+
+
 def decode_graph_error(body: bytes) -> GraphError | None:
     """Return None when the body is not a Graph API error envelope."""
     try:
-        document = json.loads(body)
+        document = graph_fields(decode_graph_json(body))
     except (ValueError, UnicodeDecodeError):
         return None
     if not isinstance(document, dict):
         return None
-    error = document.get("error")
+    error = graph_fields(document.get("error"))
     if not isinstance(error, dict):
         return None
     code = error.get("code")
     is_transient = error.get("is_transient")
     code = 0 if code is None else code
     is_transient = False if is_transient is None else is_transient
-    if type(code) is not int or type(is_transient) is not bool:
+    if type(code) is not int or not -(1 << 63) <= code < (1 << 63) or type(is_transient) is not bool:
         return None
     return GraphError(code, is_transient)
