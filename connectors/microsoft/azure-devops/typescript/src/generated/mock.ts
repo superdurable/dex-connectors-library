@@ -4,11 +4,21 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListProjectsInput, ProjectMetadata, Projects, GetWorkItemInput, WorkItemMetadata } from './models.js';
-import { ListProjectsInputSchema, ProjectMetadataSchema, ProjectsSchema, GetWorkItemInputSchema, WorkItemMetadataSchema } from './models.js';
-import { ProviderID, ListProjectsDefinition, GetWorkItemDefinition } from './definitions.js';
+import type { QueryWorkItemsInput, WorkItemIDs, ListProjectsInput, ProjectMetadata, Projects, GetWorkItemInput, WorkItemMetadata } from './models.js';
+import { QueryWorkItemsInputSchema, WorkItemIDsSchema, ListProjectsInputSchema, ProjectMetadataSchema, ProjectsSchema, GetWorkItemInputSchema, WorkItemMetadataSchema } from './models.js';
+import { ProviderID, QueryWorkItemsDefinition, ListProjectsDefinition, GetWorkItemDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for QueryWorkItemsInput in scripted cases. */
+export const emptyQueryWorkItemsInput: QueryWorkItemsInput = QueryWorkItemsInputSchema.parse({
+  "project": '',
+  "wiql": '',
+  "top": 0,
+});
+/** Go zero value for WorkItemIDs in scripted cases. */
+export const emptyWorkItemIDs: WorkItemIDs = WorkItemIDsSchema.parse({
+  "ids": [],
+});
 /** Go zero value for ListProjectsInput in scripted cases. */
 export const emptyListProjectsInput: ListProjectsInput = ListProjectsInputSchema.parse({
   "top": 0,
@@ -36,6 +46,24 @@ export const emptyWorkItemMetadata: WorkItemMetadata = WorkItemMetadataSchema.pa
   "state": '',
   "workItemType": '',
 });
+
+/** Script the listed branch. */
+export function queryWorkItemsListed(value: WorkItemIDs, failure?: Failure): Case<WorkItemIDs> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function queryWorkItemsProviderRejected(value: WorkItemIDs, failure?: Failure): Case<WorkItemIDs> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function queryWorkItemsInvalidResponse(value: WorkItemIDs, failure?: Failure): Case<WorkItemIDs> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function queryWorkItemsDefect(value: WorkItemIDs, failure?: Failure): Case<WorkItemIDs> { return branchCase("defect", value, failure); }
+/** Script a safe retry of queryWorkItems. */
+export function queryWorkItemsRetry(failure: Failure, retryAfterMs = 0): Case<WorkItemIDs> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for queryWorkItems. */
+export function queryWorkItemsListedDefault(): Case<WorkItemIDs> {
+  const value = WorkItemIDsSchema.parse({"ids":[144]});
+  return branchCase("listed", value);
+}
+/** Default queryWorkItems scenario. */
+export function queryWorkItemsDefault(): Case<WorkItemIDs> { return queryWorkItemsListedDefault(); }
 
 /** Script the listed branch. */
 export function listProjectsListed(value: Projects, failure?: Failure): Case<Projects> { return branchCase("listed", value, failure); }
@@ -77,20 +105,24 @@ export function getWorkItemDefault(): Case<WorkItemMetadata> { return getWorkIte
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #queryWorkItems: MockQuery<QueryWorkItemsInput, WorkItemIDs>;
   readonly #listProjects: MockQuery<ListProjectsInput, Projects>;
   readonly #getWorkItem: MockQuery<GetWorkItemInput, WorkItemMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#queryWorkItems = newQuery<QueryWorkItemsInput, WorkItemIDs>(QueryWorkItemsDefinition).default(queryWorkItemsDefault());
     this.#listProjects = newQuery<ListProjectsInput, Projects>(ListProjectsDefinition).default(listProjectsDefault());
     this.#getWorkItem = newQuery<GetWorkItemInput, WorkItemMetadata>(GetWorkItemDefinition).default(getWorkItemDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  queryWorkItems(): MockQuery<QueryWorkItemsInput, WorkItemIDs> { return this.#queryWorkItems; }
   listProjects(): MockQuery<ListProjectsInput, Projects> { return this.#listProjects; }
   getWorkItem(): MockQuery<GetWorkItemInput, WorkItemMetadata> { return this.#getWorkItem; }
   assertNoFailures(): void {
+    this.#queryWorkItems.assertNoFailures();
     this.#listProjects.assertNoFailures();
     this.#getWorkItem.assertNoFailures();
   }

@@ -5,7 +5,35 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListProjectsInput, Projects, GetWorkItemInput, WorkItemMetadata } from './models.js';
+import type { QueryWorkItemsInput, WorkItemIDs, ListProjectsInput, Projects, GetWorkItemInput, WorkItemMetadata } from './models.js';
+
+/** Configuration for the queryWorkItems connector Step. */
+export interface QueryWorkItemsStepConfig<StepInput, OperationInput = QueryWorkItemsInput, OperationOutput = WorkItemIDs> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ queryWorkItems(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Azure DevOps returned matching work item IDs. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Azure DevOps rejected the query. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Azure DevOps returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The project, WIQL, page size, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the queryWorkItems Step from a named connection. */
+export function newQueryWorkItemsStep<StepInput, OperationInput = QueryWorkItemsInput, OperationOutput = WorkItemIDs>(configuration: QueryWorkItemsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.queryWorkItems(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listProjects connector Step. */
 export interface ListProjectsStepConfig<StepInput, OperationInput = ListProjectsInput, OperationOutput = Projects> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

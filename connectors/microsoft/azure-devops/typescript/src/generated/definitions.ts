@@ -9,6 +9,35 @@ export const ConnectorID = "azure-devops";
 /** Provider identity for named connections. */
 export const ProviderID = "azure-devops";
 
+/** Branch IDs for queryWorkItems. */
+export const QueryWorkItemsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Azure DevOps returned matching work item IDs. */
+export const QueryWorkItemsBranchListed = QueryWorkItemsBranch.Listed;
+/** Azure DevOps rejected the query. */
+export const QueryWorkItemsBranchProviderRejected = QueryWorkItemsBranch.ProviderRejected;
+/** Azure DevOps returned malformed or oversized JSON. */
+export const QueryWorkItemsBranchInvalidResponse = QueryWorkItemsBranch.InvalidResponse;
+/** The project, WIQL, page size, or credentials are invalid. */
+export const QueryWorkItemsBranchDefect = QueryWorkItemsBranch.Defect;
+/** Manifest definition for queryWorkItems. */
+export const QueryWorkItemsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "queryWorkItems" },
+  branches: [
+    { id: "listed", description: "Azure DevOps returned matching work item IDs." },
+    { id: "providerRejected", description: "Azure DevOps rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Azure DevOps returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The project, WIQL, page size, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for queryWorkItems. */
+export const QueryWorkItemsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listProjects. */
 export const ListProjectsBranch = {
   Listed: "listed",

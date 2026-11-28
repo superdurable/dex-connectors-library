@@ -9,29 +9,33 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_LEAD_DEFINITION, LIST_LEAD_FORMS_DEFINITION
-from ..models import GetLeadInput, LeadFormsPage, LeadMetadata, ListLeadFormsInput
+from .definitions import CONNECTOR_ID, GET_LEAD_DEFINITION, LIST_LEADS_DEFINITION, LIST_LEAD_FORMS_DEFINITION
+from ..models import GetLeadInput, LeadFormsPage, LeadMetadata, LeadsPage, ListLeadFormsInput, ListLeadsInput
 
 class Connection:
 
-    __slots__ = ('_list_lead_forms', '_get_lead', '_client', 'reference')
+    __slots__ = ('_list_lead_forms', '_get_lead', '_list_leads', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_lead_forms: Query[ListLeadFormsInput, LeadFormsPage],
         get_lead: Query[GetLeadInput, LeadMetadata],
+        list_leads: Query[ListLeadsInput, LeadsPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_lead_forms is None or get_lead is None:
+        if reference.provider != CONNECTOR_ID or list_lead_forms is None or get_lead is None or list_leads is None:
             raise ValueError("Facebook Lead Ads connection provider and operations are required")
         if list_lead_forms.definition().operation != LIST_LEAD_FORMS_DEFINITION.operation:
             raise ValueError("Facebook Lead Ads connection operation identity differs")
         if get_lead.definition().operation != GET_LEAD_DEFINITION.operation:
             raise ValueError("Facebook Lead Ads connection operation identity differs")
+        if list_leads.definition().operation != LIST_LEADS_DEFINITION.operation:
+            raise ValueError("Facebook Lead Ads connection operation identity differs")
         self.reference = reference
         self._list_lead_forms = list_lead_forms
         self._get_lead = get_lead
+        self._list_leads = list_leads
         self._client = client
 
     def list_lead_forms(self) -> Query[ListLeadFormsInput, LeadFormsPage]:
@@ -39,6 +43,9 @@ class Connection:
 
     def get_lead(self) -> Query[GetLeadInput, LeadMetadata]:
         return self._get_lead
+
+    def list_leads(self) -> Query[ListLeadsInput, LeadsPage]:
+        return self._list_leads
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +63,7 @@ setattr(Connection, '__module__', 'dex_connectors.meta_facebook_lead_ads.connect
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Facebook Lead Ads client is required")
-    return Connection(reference, client.list_lead_forms(), client.get_lead(), client)
+    return Connection(reference, client.list_lead_forms(), client.get_lead(), client.list_leads(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.meta_facebook_lead_ads.connection')
 
@@ -64,9 +71,10 @@ setattr(new_connection, '__module__', 'dex_connectors.meta_facebook_lead_ads.con
 def new_connection_with_operations(
     list_lead_forms: Query[ListLeadFormsInput, LeadFormsPage],
     get_lead: Query[GetLeadInput, LeadMetadata],
+    list_leads: Query[ListLeadsInput, LeadsPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_lead_forms, get_lead)
+    return Connection(reference, list_lead_forms, get_lead, list_leads)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.meta_facebook_lead_ads.connection')
 

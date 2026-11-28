@@ -6,17 +6,17 @@ metadata:
   description: List Page lead forms and lead identities through Meta Graph API.
   company: Meta
   categories: [marketing, social-media]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: facebook-lead-ads
   languages:
     python:
-      version: v0.1.0
-      operations: [listLeadForms, getLead]
+      version: v0.2.0
+      operations: [listLeadForms, getLead, listLeads]
       triggers: []
     typescript:
-      version: v0.1.0
-      operations: [listLeadForms, getLead]
+      version: v0.2.0
+      operations: [listLeadForms, getLead, listLeads]
       triggers: []
   codegen:
     go:

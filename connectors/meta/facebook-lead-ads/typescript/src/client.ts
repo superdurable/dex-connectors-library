@@ -3,12 +3,12 @@
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { GetLeadDefinition, ListLeadFormsDefinition } from './generated/definitions.js';
-import type { Config, Credentials, GetLeadInput, LeadFormMetadata, LeadFormsPage, LeadMetadata, ListLeadFormsInput } from './generated/models.js';
+import { GetLeadDefinition, ListLeadFormsDefinition, ListLeadsDefinition } from './generated/definitions.js';
+import type { Config, Credentials, GetLeadInput, LeadFormMetadata, LeadFormsPage, LeadMetadata, ListLeadFormsInput, ListLeadsInput, LeadsPage } from './generated/models.js';
 
 const emptyPage = (): LeadFormsPage => ({ forms: [], nextCursor: '' });
 const emptyLead = (): LeadMetadata => ({ id: '', formId: '', adId: '', createdTime: '' });
-const numericID = /^[0-9]{1,40}$/;
+const numericID = /^[0-9]{1,40}(?![\s\S])/;
 
 /** Optional provider transport for local tests and examples. */
 export interface FacebookLeadAdsClientOptions {
@@ -41,6 +41,9 @@ export class FacebookLeadAdsClient {
     this.sendRequest = options.send ?? sendProviderRequest;
   }
 
+  /** Bind the listLeads Query. */
+  listLeads(): ListLeadsOperation { return new ListLeadsOperation(this); }
+
   /** Bind the Page form Query. */ listLeadForms(): ListLeadFormsOperation { return new ListLeadFormsOperation(this); }
   /** Bind the lead identity Query. */ getLead(): GetLeadOperation { return new GetLeadOperation(this); }
 
@@ -69,7 +72,7 @@ export class FacebookLeadAdsClient {
     }
     const status = response.status;
     const retryAfter = parseRetryAfter(headerValue(response.headers['retry-after']));
-    if (Buffer.from(response.body).includes(accessToken)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    if (containsAccessToken(response.body, accessToken)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
     if (status === 429) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'RATE_LIMIT', 'Meta rate limited the request') };
     if (status === 408 || status >= 500) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'AVAILABILITY', 'Meta is temporarily unavailable') };
     const graphError = status >= 400 ? decodeGraphError(response.body) : undefined;
@@ -130,6 +133,43 @@ export class GetLeadOperation implements Query<GetLeadInput, LeadMetadata> {
   }
 }
 
+/** Read one page of lead identities from a single Meta form. */
+export class ListLeadsOperation implements Query<ListLeadsInput, LeadsPage> {
+  /** Bind the authenticated Graph API client. */
+  constructor(private readonly client: FacebookLeadAdsClient) {}
+  /** Return the manifest-generated listLeads contract. */
+  definition(): QueryDefinition { return ListLeadsDefinition; }
+  /** Fetch identity fields and return the opaque continuation cursor. */
+  async invoke(call: Call, input: ListLeadsInput): Promise<QueryAttempt<LeadsPage>> {
+    const empty: LeadsPage = { leads: [], nextCursor: '' };
+    const after = input?.after ?? '';
+    if (!input || typeof input.formId !== 'string' || !numericID.test(input.formId)
+        || typeof after !== 'string' || Buffer.byteLength(after) > 4096 || /[\r\n\0]/.test(after))
+      return terminal('listLeads', 'defect', 'VALIDATION', 'form ID or cursor is invalid', empty);
+    const query = new URLSearchParams({ fields: 'id,created_time,form_id,ad_id', limit: '100' });
+    if (after) query.set('after', after);
+    const result = await this.client.exchange(call, 'listLeads', `/${input.formId}/leads?${query}`);
+    if (result.retry) return newQueryRetry(result.failure!, result.retryAfterMs);
+    if (result.failure) return newQueryBranch(result.branch!, empty, {}, result.failure);
+    const page = parseJSON(result.body!);
+    if (!isObject(page) || !Array.isArray(page.data) || page.data.length > 100) return invalid('listLeads', empty);
+    if (page.paging != null && !isObject(page.paging)) return invalid('listLeads', empty);
+    const cursors = page.paging?.cursors;
+    if (cursors != null && !isObject(cursors)) return invalid('listLeads', empty);
+    const nextCursor = cursors?.after ?? '';
+    if (typeof nextCursor !== 'string' || Buffer.byteLength(nextCursor) > 4096) return invalid('listLeads', empty);
+    const leads: LeadMetadata[] = [];
+    for (const row of page.data) {
+      if (!isObject(row) || typeof row.id !== 'string' || !numericID.test(row.id) || row.form_id !== input.formId
+          || typeof row.created_time !== 'string' || !row.created_time) return invalid('listLeads', empty);
+      const adId = row.ad_id ?? '';
+      if (typeof adId !== 'string' || (adId && !numericID.test(adId))) return invalid('listLeads', empty);
+      leads.push({ id: row.id, formId: input.formId, adId, createdTime: row.created_time });
+    }
+    return newQueryBranch('listed', { leads, nextCursor });
+  }
+}
+
 function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { provider: 'facebook-lead-ads', operation, kind, message }; }
 function terminal<Output>(operation: string, branch: string, kind: Failure['kind'], message: string, empty: Output): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
 function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output> { return terminal(operation, 'invalidResponse', 'PROTOCOL', 'Meta returned invalid JSON', empty); }
@@ -146,5 +186,27 @@ function decodeGraphError(body: Uint8Array): { isThrottled: boolean; isTransient
   return { isThrottled, isTransient };
 }
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
+function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8'), (_name, value: unknown) => isObject(value)
+    ? Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field])) : value) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+function containsAccessToken(body: Uint8Array, token: string): boolean {
+  const bytes = Buffer.from(body);
+  if (bytes.includes(token)) return true;
+  if (!bytes.includes(0x5c)) return false;
+  let document: unknown;
+  try { document = JSON.parse(bytes.toString('utf8')); }
+  catch { return false; }
+  const pending: unknown[] = [document];
+  while (pending.length) {
+    const value = pending.pop();
+    if (typeof value === 'string' && value.includes(token)) return true;
+    if (value !== null && typeof value === 'object') {
+      for (const [name, field] of Object.entries(value)) {
+        if (name.includes(token)) return true;
+        pending.push(field);
+      }
+    }
+  }
+  return false;
+}

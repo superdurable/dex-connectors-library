@@ -10,12 +10,12 @@ metadata:
 spec:
   languages:
     python:
-      version: v0.2.0
-      operations: [listProjects, getWorkItem]
+      version: v0.3.0
+      operations: [listProjects, getWorkItem, queryWorkItems]
       triggers: []
     typescript:
-      version: v0.2.0
-      operations: [listProjects, getWorkItem]
+      version: v0.3.0
+      operations: [listProjects, getWorkItem, queryWorkItems]
       triggers: []
   provider: azure-devops
   codegen:

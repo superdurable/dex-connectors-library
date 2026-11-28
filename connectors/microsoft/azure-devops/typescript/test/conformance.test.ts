@@ -5,11 +5,10 @@ import { it } from 'vitest';
 import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { AzureDevOpsClient } from '../src/client.js';
-import { GetWorkItemInputSchema, ListProjectsInputSchema } from '../src/generated/models.js';
+import { GetWorkItemInputSchema, ListProjectsInputSchema, QueryWorkItemsInputSchema } from '../src/generated/models.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/microsoft/azure-devops/scenarios.json', import.meta.url))
-  .filter(scenario => scenario.operation === 'listProjects' || scenario.operation === 'getWorkItem');
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/microsoft/azure-devops/scenarios.json', import.meta.url));
 const connection = { provider: 'azure-devops', name: 'azure-devops' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeAzureDevOps, '/example'));
 
@@ -25,5 +24,6 @@ async function invokeAzureDevOps(scenario: Scenario, recorder: ExchangeRecorder)
   };
   if (scenario.operation === 'listProjects') return client.listProjects().invoke(call, ListProjectsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getWorkItem') return client.getWorkItem().invoke(call, GetWorkItemInputSchema.parse(scenario.input));
+  if (scenario.operation === 'queryWorkItems') return client.queryWorkItems().invoke(call, QueryWorkItemsInputSchema.parse(scenario.input));
   throw new Error(`unknown AzureDevOps operation ${scenario.operation}`);
 }
