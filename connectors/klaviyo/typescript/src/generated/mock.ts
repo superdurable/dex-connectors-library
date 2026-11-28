@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetProfileInput, Profile, CreateEventInput, EventAcceptance } from './models.js';
-import { GetProfileInputSchema, ProfileSchema, CreateEventInputSchema, EventAcceptanceSchema } from './models.js';
-import { ProviderID, GetProfileDefinition, CreateEventDefinition } from './definitions.js';
+import type { GetProfileInput, Profile, CreateEventInput, EventAcceptance, ListProfilesInput, ProfilesPage } from './models.js';
+import { GetProfileInputSchema, ProfileSchema, CreateEventInputSchema, EventAcceptanceSchema, ListProfilesInputSchema, ProfilesPageSchema } from './models.js';
+import { ProviderID, GetProfileDefinition, CreateEventDefinition, ListProfilesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetProfileInput in scripted cases. */
@@ -25,6 +25,14 @@ export const emptyCreateEventInput: CreateEventInput = CreateEventInputSchema.pa
 /** Go zero value for EventAcceptance in scripted cases. */
 export const emptyEventAcceptance: EventAcceptance = EventAcceptanceSchema.parse({
   "accepted": false,
+});
+/** Go zero value for ListProfilesInput in scripted cases. */
+export const emptyListProfilesInput: ListProfilesInput = ListProfilesInputSchema.parse({
+});
+/** Go zero value for ProfilesPage in scripted cases. */
+export const emptyProfilesPage: ProfilesPage = ProfilesPageSchema.parse({
+  "profiles": [],
+  "nextCursor": '',
 });
 
 /** Script the found branch. */
@@ -63,23 +71,45 @@ export function createEventAcceptedDefaultEvent(): Case<EventAcceptance> {
 /** Default createEvent scenario. */
 export function createEventDefault(): Case<EventAcceptance> { return createEventAcceptedDefaultEvent(); }
 
+/** Script the listed branch. */
+export function listProfilesListed(value: ProfilesPage, failure?: Failure): Case<ProfilesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProfilesProviderRejected(value: ProfilesPage, failure?: Failure): Case<ProfilesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProfilesInvalidResponse(value: ProfilesPage, failure?: Failure): Case<ProfilesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProfilesDefect(value: ProfilesPage, failure?: Failure): Case<ProfilesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProfiles. */
+export function listProfilesRetry(failure: Failure, retryAfterMs = 0): Case<ProfilesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProfiles. */
+export function listProfilesListedDefault(): Case<ProfilesPage> {
+  const value = ProfilesPageSchema.parse({"nextCursor":"","profiles":[{"email":"member@meridian.co","id":"profile-meridian-1"}]});
+  return branchCase("listed", value);
+}
+/** Default listProfiles scenario. */
+export function listProfilesDefault(): Case<ProfilesPage> { return listProfilesListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getProfile: MockQuery<GetProfileInput, Profile>;
   readonly #createEvent: MockMutation<CreateEventInput, EventAcceptance>;
+  readonly #listProfiles: MockQuery<ListProfilesInput, ProfilesPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getProfile = newQuery<GetProfileInput, Profile>(GetProfileDefinition).default(getProfileDefault());
     this.#createEvent = newMutation<CreateEventInput, EventAcceptance>(CreateEventDefinition).default(createEventDefault());
+    this.#listProfiles = newQuery<ListProfilesInput, ProfilesPage>(ListProfilesDefinition).default(listProfilesDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getProfile(): MockQuery<GetProfileInput, Profile> { return this.#getProfile; }
   createEvent(): MockMutation<CreateEventInput, EventAcceptance> { return this.#createEvent; }
+  listProfiles(): MockQuery<ListProfilesInput, ProfilesPage> { return this.#listProfiles; }
   assertNoFailures(): void {
     this.#getProfile.assertNoFailures();
     this.#createEvent.assertNoFailures();
+    this.#listProfiles.assertNoFailures();
   }
 }

@@ -90,6 +90,22 @@ export interface EventAcceptance {
   /** Accepted means Klaviyo returned HTTP 202. */
   "accepted": boolean;
 }
+/** ListProfilesInput selects one page and optionally an exact email address. */
+export interface ListProfilesInput {
+  /** PageSize is 1–100; zero uses 20. */
+  "pageSize"?: number | undefined;
+  /** Cursor is the opaque cursor from the prior page. */
+  "cursor"?: string | undefined;
+  /** Email filters by exact address; blank lists every visible profile. */
+  "email"?: string | undefined;
+}
+/** ProfilesPage contains profile identities and a possible continuation cursor. */
+export interface ProfilesPage {
+  /** Profiles are the returned profile IDs and email addresses. */
+  "profiles": Array<Profile> | null;
+  /** NextCursor selects the following page when nonempty. */
+  "nextCursor": string;
+}
 
 /** Runtime validator for GetProfileInput. */
 export const GetProfileInputSchema = z.strictObject({
@@ -113,3 +129,16 @@ export const CreateEventInputSchema = z.strictObject({
 export const EventAcceptanceSchema = z.strictObject({
   "accepted": z.boolean(),
 }) satisfies z.ZodType<EventAcceptance>;
+
+/** Runtime validator for ListProfilesInput. */
+export const ListProfilesInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "cursor": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<ListProfilesInput>;
+
+/** Runtime validator for ProfilesPage. */
+export const ProfilesPageSchema = z.strictObject({
+  "profiles": z.array(ProfileSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ProfilesPage>;

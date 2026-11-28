@@ -24,6 +24,7 @@ from ._generated.steps import (
 from ._generated.steps import (
     new_get_profile_step as new_get_profile_step,
 )
+from ._generated.steps import new_list_profiles_step as new_list_profiles_step
 from .connection import Connection as Connection
 from .models import CreateEventInput as CreateEventInput
 from .models import EventAcceptance as EventAcceptance

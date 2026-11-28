@@ -1194,6 +1194,1425 @@
       },
       "name": "listProfiles-transportFailure",
       "operation": "listProfiles"
+    },
+    {
+      "callId": "5b239a13-4f1d-5062-a5b3-db08bff2eef6",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "page[size]": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listProfiles-defaults",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "e295c46d-6107-5902-ba81-e89afb6efdd5",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[{\"TYPE\":\"profile\",\"ID\":\"p\",\"ATTRIBUTES\":{\"Email\":null,\"phone\":\"omit\"},\"private\":\"omit\"}],\"links\":{\"next\":\"https://elsewhere.invalid/page?page%5Bcursor%5D=a%2Bb%2F%3D\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"test+qa@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "x+\u0026/%"
+            ],
+            "page[size]": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "a+b/=",
+          "profiles": [
+            {
+              "id": "p"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "x+\u0026/%",
+        "email": "test+qa@meridian.co",
+        "pageSize": 100
+      },
+      "name": "listProfiles-privateProjection",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "87a9f225-2f17-50fa-95da-51e31d5d4f77",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"用户@例子.公司\")"
+            ],
+            "page[size]": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "用户@例子.公司"
+      },
+      "name": "listProfiles-unicodeEmail",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "d3edbc19-8e76-5462-b4a7-81af2e58b7d2",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"user@[::1]\")"
+            ],
+            "page[size]": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "user@[::1]"
+      },
+      "name": "listProfiles-literalEmail",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "cee9c0c6-15ac-55c4-94af-70719b5e9c14",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "bad..address@example.com"
+      },
+      "name": "listProfiles-doubleDot",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "91a3bb31-c79e-5e7d-a25b-5b6fd5d11ca5",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "listProfiles-cursorByteLength",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "43938d06-3120-5483-9918-2341c41d7ef8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "one\r\ntwo"
+      },
+      "name": "listProfiles-cursorControl",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "8b389fda-b37b-5df8-bf7b-d9e98f0d0b29",
+      "exchanges": [
+        {
+          "body": "{\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-nullData",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "602da0ce-74a0-5dcf-b4b6-caf561bfa522",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"type\":\"profile\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-noProfileId",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "137e9c5e-5d3d-518b-9f69-2720b5ea5973",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"type\":\"profile\",\"id\":\"p\",\"attributes\":{\"email\":4}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-invalidEmail",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "d9b0beec-4478-5fa2-9ab1-db9dcf36683c",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"type\":\"profile\",\"id\":\"p\",\"attributes\":[]}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-invalidAttributes",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "ee73ae14-9170-5742-abe0-64756bee4596",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"links\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-invalidLinks",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "0a8106d1-b7d9-57a7-abd7-8b4ad7e519cd",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"links\":{\"next\":\"/profiles?page[cursor]=one\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-relativeNext",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "3d1c51b0-e92d-5353-bde9-e19ae72382ed",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"links\":{\"next\":\"https://example.invalid/page?other=a\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-missingCursor",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "8bbfe407-4a48-52e3-8541-b847fde2f0e7",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"private\":\"over the limit\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-oversized-smallLimit",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "28295a2b-b211-52dd-a8ec-5df9254ade0d",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"untrusted failure body\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-http401-smallLimit",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "2cf901c0-a809-50e7-a9dd-039da4eac6fe",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"untrusted failure body\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-http403-smallLimit",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "a431b54b-a4a1-5d59-a6c2-ac160b687be9",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"untrusted failure body\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-http404-smallLimit",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "584b9440-5059-5921-b588-ba9a0d023516",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"untrusted failure body\"}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-http408-smallLimit",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "93e1f32a-f4e2-59a7-b9b5-2bce2412a6bd",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"untrusted failure body\"}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-http409-smallLimit",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "962e8d60-7f9c-55a7-94da-503daa3ce8db",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"untrusted failure body\"}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-http429-smallLimit",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "01b60f25-3e84-5215-b717-c7d252a5d228",
+      "exchanges": [
+        {
+          "body": "{\"detail\":\"untrusted failure body\"}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-http503-smallLimit",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "dab95c7f-9662-57da-8dfe-9560c3b97efd",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"private\":NaN}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-invalidExtraNumber",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "8a546abf-1f82-5c4e-9c9c-896dab2a6767",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"links\":{\"next\":\"https://invalid host.invalid/profiles?page[cursor]=one\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-invalidHost",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "cb39cf06-dd09-5c01-9ce9-bccdbd4cba84",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"links\":{\"next\":\"https://example.invalid:no/profiles?page[cursor]=one\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextCursor": "",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-invalidPort",
+      "operation": "listProfiles"
+    },
+    {
+      "callId": "89e30e3b-f4c8-56b8-a617-ddd3f93766d6",
+      "exchanges": [
+        {
+          "body": "{\"data\":[],\"links\":{\"next\":\"https://example.invalid/path?page[cursor]=bad%GG\u0026page[cursor]=valid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/profiles",
+          "query": {
+            "fields[profile]": [
+              "email"
+            ],
+            "filter": [
+              "equals(email,\"member@meridian.co\")"
+            ],
+            "page[cursor]": [
+              "cursor-a"
+            ],
+            "page[size]": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.api+json"
+            ],
+            "Authorization": [
+              "Klaviyo-API-Key pk_test_key"
+            ],
+            "Content-Type": [
+              "application/vnd.api+json"
+            ],
+            "Revision": [
+              "2026-10-15"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextCursor": "valid",
+          "profiles": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "cursor-a",
+        "email": "member@meridian.co",
+        "pageSize": 2
+      },
+      "name": "listProfiles-malformedFirstCursor",
+      "operation": "listProfiles"
     }
   ],
   "schemaVersion": 1

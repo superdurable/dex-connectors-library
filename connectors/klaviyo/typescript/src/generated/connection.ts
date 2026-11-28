@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetProfileInput, Profile, CreateEventInput, EventAcceptance } from './models.js';
+import type { GetProfileInput, Profile, CreateEventInput, EventAcceptance, ListProfilesInput, ProfilesPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,8 @@ export interface Operations {
   getProfile(): Query<GetProfileInput, Profile>;
   /** Invoke createEvent through this connection. */
   createEvent(): Mutation<CreateEventInput, EventAcceptance>;
+  /** Invoke listProfiles through this connection. */
+  listProfiles(): Query<ListProfilesInput, ProfilesPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetProfileInput, Profile, CreateEventInput, EventAcceptance } from './models.js';
+import type { GetProfileInput, Profile, CreateEventInput, EventAcceptance, ListProfilesInput, ProfilesPage } from './models.js';
 
 /** Configuration for the getProfile connector Step. */
 export interface GetProfileStepConfig<StepInput, OperationInput = GetProfileInput, OperationOutput = Profile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -59,6 +59,34 @@ export function newCreateEventStep<StepInput, OperationInput = CreateEventInput,
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.createEvent(), connection: connection.reference, branches: [
     goToBranch("accepted", accepted),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listProfiles connector Step. */
+export interface ListProfilesStepConfig<StepInput, OperationInput = ListProfilesInput, OperationOutput = ProfilesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listProfiles(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Klaviyo returned a profile page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Klaviyo conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Klaviyo returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listProfiles Step from a named connection. */
+export function newListProfilesStep<StepInput, OperationInput = ListProfilesInput, OperationOutput = ProfilesPage>(configuration: ListProfilesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listProfiles(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

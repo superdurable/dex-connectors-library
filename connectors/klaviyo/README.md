@@ -19,7 +19,9 @@ Klaviyo profile lookup, listing, and deduplicated event submission for Dex. The 
 The Python package is [`dex-connector-klaviyo`](python/README.md), imported as
 `dex_connectors.klaviyo`.
 
-The TypeScript package is [`@superdurable/connector-klaviyo`](typescript/README.md). Its [profile event example](typescript/examples/profile-event/README.md) runs both operations through a real Dex Worker and Client.
+The TypeScript package is [`@superdurable/connector-klaviyo`](typescript/README.md). Its [profile event example](typescript/examples/profile-event/README.md) looks up one profile and submits an event through a real Dex Worker and Client.
+
+The [Python directory Flow](python/examples/profile_directory/flow.py) and [TypeScript directory Flow](typescript/examples/profile-directory/flow.ts) expose `listProfiles` on the static `klaviyo` connection. Their integration tests fetch a second page with the cursor returned by the first.
 
 ## Authorization
 

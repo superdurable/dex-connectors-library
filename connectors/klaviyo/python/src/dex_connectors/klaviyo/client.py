@@ -8,8 +8,9 @@ import re
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
+from ipaddress import ip_address
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
 import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
@@ -79,13 +80,21 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     INVALID_RESPONSE as INVALID_RESPONSE,
 )
+from ._generated.definitions import LIST_PROFILES_DEFINITION, LIST_PROFILES_OPERATION_ID, LISTED
 from ._generated.definitions import (
     NOT_FOUND as NOT_FOUND,
 )
 from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
-from .models import CreateEventInput, EventAcceptance, GetProfileInput, Profile
+from .models import (
+    CreateEventInput,
+    EventAcceptance,
+    GetProfileInput,
+    ListProfilesInput,
+    Profile,
+    ProfilesPage,
+)
 
 API_REVISION = "2026-10-15"
 _DEFAULT_BASE_URL = "https://a.klaviyo.com/api"
@@ -120,6 +129,10 @@ class Client:
     def get_profile(self) -> "GetProfileOperation":
         """Bind the profile Query to this client."""
         return GetProfileOperation(self)
+
+    def list_profiles(self) -> "ListProfilesOperation":
+        """Bind the paginated profile Query."""
+        return ListProfilesOperation(self)
 
     def create_event(self) -> "CreateEventOperation":
         """Bind the deduplicated event Mutation to this client."""
@@ -241,6 +254,155 @@ class GetProfileOperation:
             return QueryAttempt.branch_result(FOUND, profile, Receipt())
         finally:
             await response.aclose()
+
+
+class ListProfilesOperation:
+    """Read one bounded page of profile IDs and optional email addresses."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest's listProfiles definition."""
+        return LIST_PROFILES_DEFINITION
+
+    async def invoke(self, call: Call, input: ListProfilesInput) -> QueryAttempt[ProfilesPage]:
+        """Filter by exact email and return only the opaque continuation cursor."""
+        operation = LIST_PROFILES_OPERATION_ID
+        if (
+            type(input.page_size) is not int
+            or not 0 <= input.page_size <= 100
+            or not isinstance(input.cursor, str)
+            or len(input.cursor.encode()) > 2048
+            or any(char in input.cursor for char in "\x00\r\n")
+            or not isinstance(input.email, str)
+            or input.email
+            and (len(input.email.encode()) > 320 or not _is_profile_email(input.email))
+        ):
+            return _page_failure(DEFECT, FailureKind.VALIDATION, "profile page or email filter is invalid")
+        query = {"fields[profile]": "email", "page[size]": str(input.page_size or 20)}
+        if input.cursor:
+            query["page[cursor]"] = input.cursor
+        if input.email:
+            quoted = "".join(
+                char
+                if char.isprintable()
+                else f"\\u{ord(char):04x}"
+                if ord(char) <= 0xFFFF
+                else f"\\U{ord(char):08x}"
+                for char in input.email
+            )
+            query["filter"] = f'equals(email,"{quoted}")'
+        request = await self.client.build_request(
+            call, operation, "GET", "/profiles?" + urlencode(query), None
+        )
+        if isinstance(request, Failure):
+            return QueryAttempt.branch_result(DEFECT, ProfilesPage(), Receipt(), request)
+        try:
+            response, _ = await send_traced(self.client.http_client, request)
+        except ProviderTransportError:
+            return QueryAttempt.retry(_failure(operation, FailureKind.TRANSPORT, "profile list unavailable"))
+        try:
+            if _is_retry_status(response.status_code):
+                return QueryAttempt.retry(
+                    _failure(operation, FailureKind.AVAILABILITY, "profile list temporarily unavailable"),
+                    _retry_after_seconds(response),
+                )
+            if response.status_code != 200:
+                return _page_failure(
+                    PROVIDER_REJECTED,
+                    _rejection_kind(response.status_code),
+                    f"Klaviyo rejected profile list with HTTP {response.status_code}",
+                )
+            try:
+                body = await read_bounded_body(response, self.client.max_response_bytes)
+                page = _decode_profiles_page(body)
+            except BodyTooLargeError:
+                return _page_failure(
+                    INVALID_RESPONSE, FailureKind.RESPONSE_TOO_LARGE, "profile list too large"
+                )
+            except ProviderTransportError:
+                return QueryAttempt.retry(
+                    _failure(operation, FailureKind.TRANSPORT, "profile list interrupted")
+                )
+            except (ValueError, TypeError, UnicodeError):
+                return _page_failure(INVALID_RESPONSE, FailureKind.PROTOCOL, "invalid Klaviyo profile list")
+            return QueryAttempt.branch_result(LISTED, page, Receipt())
+        finally:
+            await response.aclose()
+
+
+def _is_profile_email(value: str) -> bool:
+    local, separator, domain = value.partition("@")
+    atom = r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~\-\u0080-\U0010ffff]+"
+    dot_atom = rf"{atom}(?:\.{atom})*"
+    if not separator or not re.fullmatch(dot_atom, local):
+        return False
+    if domain.startswith("[") and domain.endswith("]") and "%" not in domain:
+        try:
+            ip_address(domain[1:-1])
+            return True
+        except ValueError:
+            return False
+    return re.fullmatch(dot_atom, domain) is not None
+
+
+def _page_failure(branch: str, kind: FailureKind, message: str) -> QueryAttempt[ProfilesPage]:
+    return QueryAttempt.branch_result(
+        branch, ProfilesPage(), Receipt(), _failure(LIST_PROFILES_OPERATION_ID, kind, message)
+    )
+
+
+def _decode_profiles_page(body: bytes) -> ProfilesPage:
+    def invalid_constant(_: str) -> None:
+        raise ValueError("invalid JSON number")
+
+    document = _object(
+        json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
+            parse_constant=invalid_constant,
+        )
+    )
+    rows = document.get("data")
+    if not isinstance(rows, list):
+        raise ValueError("profile list missing")
+    profiles = []
+    for row in rows:
+        profile = _object(row)
+        if profile.get("attributes") is not None:
+            _object(profile["attributes"])
+        profiles.append(_decode_profile({"data": profile}))
+    links = document.get("links")
+    next_link = None if links is None else _object(links).get("next")
+    if next_link is None or next_link == "":
+        return ProfilesPage(tuple(profiles))
+    if not isinstance(next_link, str) or re.search(r"[\x00-\x1f\x7f]", next_link):
+        raise ValueError("invalid pagination link")
+    url = urlsplit(next_link)
+    authority = url.netloc.rsplit("@", 1)[-1]
+    port = authority.rsplit("]", 1)[-1].partition(":")[2]
+    if (
+        url.scheme not in ("http", "https")
+        or not url.hostname
+        or " " in authority
+        or (port and not re.fullmatch(r"[0-9]+", port))
+        or re.search(r"%(?![a-fA-F0-9]{2})", url.path)
+    ):
+        raise ValueError("invalid pagination link")
+    cursor = next(
+        (
+            value
+            for part in url.query.split("&")
+            if ";" not in part and not re.search(r"%(?![a-fA-F0-9]{2})", part)
+            for key, value in parse_qsl(part, keep_blank_values=True)
+            if key == "page[cursor]"
+        ),
+        "",
+    )
+    if not cursor or len(cursor.encode()) > 2048:
+        raise ValueError("pagination cursor missing")
+    return ProfilesPage(tuple(profiles), cursor)
 
 
 class CreateEventOperation:

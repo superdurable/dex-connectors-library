@@ -4,10 +4,13 @@
 package klaviyo
 
 import (
-	"github.com/stretchr/testify/require"
-	"github.com/superdurable/dex-connectors-library/sdkgo"
 	"net/http"
+	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/superdurable/dex-connectors-library/sdkgo"
 )
 
 const conformanceEndpointPath = "/api"
@@ -15,7 +18,11 @@ const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
+	config := Config{BaseURL: endpoint}
+	if strings.HasSuffix(scenario.Name, "-smallLimit") {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
 		testConnection: {PrivateAPIKey: sdkgo.NewSecretString("pk_test_key")},
 	})
 	require.NoError(t, err)

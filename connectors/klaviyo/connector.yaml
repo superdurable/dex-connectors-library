@@ -11,13 +11,13 @@ spec:
   provider: klaviyo
   languages:
     python:
-      version: v0.1.1
-      operations: [createEvent, getProfile]
+      version: v0.2.0
+      operations: [createEvent, getProfile, listProfiles]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: "@superdurable/connector-klaviyo"
-      operations: [createEvent, getProfile]
+      operations: [createEvent, getProfile, listProfiles]
       triggers: []
   codegen:
     go:

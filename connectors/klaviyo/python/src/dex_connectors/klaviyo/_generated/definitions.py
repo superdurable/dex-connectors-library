@@ -18,10 +18,12 @@ CONNECTOR_ID = "klaviyo"
 PROVIDER = "klaviyo"
 CREATE_EVENT_OPERATION_ID = "createEvent"
 GET_PROFILE_OPERATION_ID = "getProfile"
+LIST_PROFILES_OPERATION_ID = "listProfiles"
 ACCEPTED = "accepted"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
+LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 
@@ -46,6 +48,21 @@ GET_PROFILE_DEFINITION = QueryDefinition(
         BranchDefinition(NOT_FOUND, "No profile has that ID.", True),
         BranchDefinition(PROVIDER_REJECTED, "Klaviyo rejected the request or key.", True),
         BranchDefinition(INVALID_RESPONSE, "Klaviyo returned malformed or oversized data.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_PROFILES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_PROFILES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Klaviyo returned a profile page.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Klaviyo conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Klaviyo returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(

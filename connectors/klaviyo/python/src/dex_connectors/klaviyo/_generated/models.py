@@ -3,6 +3,15 @@
 # ruff: noqa
 
 from dataclasses import dataclass, field as _dataclass_field
+from typing import Any
+
+def _replace_nil_slices(value: Any, depth: int) -> Any:
+    if value is None:
+        return ()
+    if depth == 1:
+        return tuple(value)
+    return tuple(_replace_nil_slices(item, depth - 1) for item in value)
+
 
 # CreateEventInput associates one event with a profile email and metric.
 @dataclass(frozen=True, slots=True)
@@ -48,3 +57,34 @@ class Profile:
 
 
 setattr(Profile, '__module__', 'dex_connectors.klaviyo.models')
+
+
+# ListProfilesInput selects one page and optionally an exact email address.
+@dataclass(frozen=True, slots=True)
+class ListProfilesInput:
+    # PageSize is 1–100; zero uses 20.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Cursor is the opaque cursor from the prior page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Email filters by exact address; blank lists every visible profile.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListProfilesInput, '__module__', 'dex_connectors.klaviyo.models')
+
+
+# ProfilesPage contains profile identities and a possible continuation cursor.
+@dataclass(frozen=True, slots=True)
+class ProfilesPage:
+    # Profiles are the returned profile IDs and email addresses.
+    profiles: tuple[Profile, ...] = ()
+    # NextCursor selects the following page when nonempty.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'profiles', _replace_nil_slices(self.profiles, 1))
+
+
+ProfilesPage.__annotations__['profiles'] = tuple[Profile, ...] | None
+ProfilesPage.__dataclass_fields__['profiles'].type = tuple[Profile, ...] | None
+setattr(ProfilesPage, '__module__', 'dex_connectors.klaviyo.models')
