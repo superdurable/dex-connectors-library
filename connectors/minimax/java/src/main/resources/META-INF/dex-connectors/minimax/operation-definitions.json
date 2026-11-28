@@ -1,0 +1,42 @@
+{
+  "getTokenPlanRemains": {
+    "branches": [
+      {
+        "description": "MiniMax returned Token Plan usage for zero or more model groups.",
+        "id": "fetched",
+        "optional": false
+      },
+      {
+        "description": "MiniMax rejected the key or plan state.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "MiniMax returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Connection configuration or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "minimax",
+      "operationId": "getTokenPlanRemains"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

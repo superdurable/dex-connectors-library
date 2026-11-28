@@ -12,3 +12,5 @@ The [runnable Dex Flow](go/examples/quota-list/README.md) shows connection setup
 The first Python package implements the read-only `listQuotas` operation and replays all Go-recorded outcomes. See the [Python package](python/README.md) and its [runnable Flow](python/examples/quota_list/README.md). Live provider authorization and responses remain unverified.
 
 The [TypeScript package](typescript/) (v0.1.0) includes a [runnable Dex Flow](typescript/examples/basic/) and Go conformance replay.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) expose the same `listQuotas` query. Their examples preserve the order of API allocations and support signed 64-bit quota counters. The TypeScript package exposes counters as JavaScript numbers and accepts nonnegative safe integers through `Number.MAX_SAFE_INTEGER`.

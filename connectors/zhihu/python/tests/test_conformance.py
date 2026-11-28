@@ -3,7 +3,7 @@
 """Replay Go-recorded Zhihu provider scenarios."""
 
 import sys
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
 import dex_connectors.sdk as sdk
@@ -26,11 +26,13 @@ def make_client(client: httpx.AsyncClient, recorder: conformance.ExchangeRecorde
     return provider.Client(
         provider.Config(
             base_url="https://zhihu.example",
-            max_response_bytes=5 if recorder.scenario["name"].endswith("-oversized") else 1048576,
+            max_response_bytes=16
+            if recorder.scenario["name"].endswith(("-oversized", "-smallLimit"))
+            else 1048576,
         ),
         conformance.static_credentials(CONNECTION, provider.Credentials(sdk.SecretString(token))),
         client,
-        clock=lambda: datetime.fromtimestamp(1767323045, UTC),
+        clock=lambda: datetime.fromisoformat(recorder.scenario["fixedClock"]),
     )
 
 

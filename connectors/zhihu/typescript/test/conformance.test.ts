@@ -12,7 +12,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeZhihu(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'listQuotas') throw new Error(`unknown operation ${scenario.operation}`);
   const credentials = new StaticCredentialProvider([[connection, { accessSecret: new SecretString(scenario.name.endsWith('-defect') ? '' : 'secretTestToken') }]]);
-  const client = new ZhihuClient(scenario.name === 'listQuotas-oversized' ? { maxResponseBytes: 16, ...(scenario.name.includes('oversized') && ['zadig','zentao'].includes('zhihu') ? { baseUrl: 'http://127.0.0.1:1' } : {}) } : {}, credentials, { now: () => new Date(scenario.fixedClock ?? '2026-01-02T03:04:05Z'), send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const client = new ZhihuClient(/-(?:oversized|smallLimit)$/.test(scenario.name) ? { maxResponseBytes: 16 } : {}, credentials, { now: () => new Date(scenario.fixedClock ?? '2026-01-02T03:04:05Z'), send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = { context: { flowId: 'zhihu-conformance', cancellationSignal: new AbortController().signal } as Call['context'], id: scenario.callId, connection, operation: { connectorId: 'zhihu', operationId: scenario.operation }, reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false };
   return client.listQuotas().invoke(call, scenario.input as unknown as Parameters<ReturnType<ZhihuClient['listQuotas']>['invoke']>[1]);
 }

@@ -21,7 +21,11 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	if scenario.Name == "getTokenPlanRemains-defect" {
 		credentials = Credentials{APIKey: sdkgo.NewSecretString(strings.Repeat("x", 513))}
 	}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	config := Config{BaseURL: endpoint}
+	if strings.HasSuffix(scenario.Name, "-smallLimit") {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getTokenPlanRemains": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetTokenPlanRemains(), testConnection),

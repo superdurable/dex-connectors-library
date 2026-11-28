@@ -261,6 +261,1079 @@
       "input": {},
       "name": "getTokenPlanRemains-transport",
       "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "bc89a6e7-ce98-54c2-9ecf-e4a2d0c6cb0b",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "modelGroups": [
+            {
+              "intervalResetAtMillis": 0,
+              "modelName": "Text",
+              "weeklyResetAtMillis": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-missingResets",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "57c1d91c-64f9-539e-b334-893e8ba1efcd",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\",\"end_time\":null,\"weekly_end_time\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "modelGroups": [
+            {
+              "intervalResetAtMillis": 0,
+              "modelName": "Text",
+              "weeklyResetAtMillis": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-nullResets",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "91a0bc8f-9f66-5084-84f5-1bcc6bcd166d",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Z\"},{\"model_name\":\"Text\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "modelGroups": [
+            {
+              "intervalResetAtMillis": 0,
+              "modelName": "Z",
+              "weeklyResetAtMillis": 0
+            },
+            {
+              "intervalResetAtMillis": 0,
+              "modelName": "Text",
+              "weeklyResetAtMillis": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-order",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "eab17887-64ba-5db3-b026-23036607821e",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\"},{\"model_name\":\"Text\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-duplicate",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "483c003d-a7a3-56bc-8af0-e702e935c1a6",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-longName",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "7e2d5d50-9995-5f12-b52e-bc83c6f88009",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49\\u6c49x\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "modelGroups": [
+            {
+              "intervalResetAtMillis": 0,
+              "modelName": "汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉汉x",
+              "weeklyResetAtMillis": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-byteLimit",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "1d895ea4-0bcd-5381-9cf7-057e9ef92e96",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\",\"current_interval_remaining_percent\":0,\"current_weekly_status\":0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "modelGroups": [
+            {
+              "intervalRemainingPercent": 0,
+              "intervalResetAtMillis": 0,
+              "modelName": "Text",
+              "weeklyResetAtMillis": 0,
+              "weeklyStatus": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-optionalZero",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "ffbcf773-1b66-5893-9484-83f4af586dd1",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\",\"current_weekly_remaining_percent\":1000,\"current_interval_remaining_percent\":1.125}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "modelGroups": [
+            {
+              "intervalRemainingPercent": 1.125,
+              "intervalResetAtMillis": 0,
+              "modelName": "Text",
+              "weeklyRemainingPercent": 1000,
+              "weeklyResetAtMillis": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-pctBoundary",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "2210f28d-1e99-502a-834f-d62668a6b2a8",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\",\"current_interval_status\":-1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "modelGroups": [
+            {
+              "intervalResetAtMillis": 0,
+              "intervalStatus": -1,
+              "modelName": "Text",
+              "weeklyResetAtMillis": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-negativeStatus",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "2c87db81-fe0a-5951-92c3-61fa5de79c56",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\",\"end_time\":-1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-negativeTime",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "c1a3fb49-7a98-5ae1-87ff-a8edfce372cc",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\",\"current_weekly_remaining_percent\":1000.1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-badPercentage",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "f12fdb04-212f-5845-93b8-4aad3021bff6",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\",\"end_time\":9223372036854775808}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-overflow",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "342b7ad4-cf2c-505e-93ce-989a492a5553",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-nullEntry",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "ecf1c6ca-6a2a-5f75-bb39-4aa44fca78cf",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-noGroups",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "89528bd6-6e23-54da-a82a-27bc9d7cd65a",
+      "exchanges": [
+        {
+          "body": "{\"BASE_RESP\":{\"STATUS_CODE\":0},\"MODEL_REMAINS\":[{\"MODEL_NAME\":\"Audio\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "modelGroups": [
+            {
+              "intervalResetAtMillis": 0,
+              "modelName": "Audio",
+              "weeklyResetAtMillis": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-caseFolded",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "30829053-bd05-5819-b674-64ad21ce4b0e",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":1008},\"model_remains\":null}",
+          "headers": {
+            "Retry-After": "17"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "QUOTA_EXHAUSTED",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-planExpired",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "ff0e6227-22dd-5cb6-97e3-8d86a0223893",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":1004},\"model_remains\":null}",
+          "headers": {
+            "Retry-After": "17"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-invalidKey",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "6b61cf31-3ec6-5942-bf28-df5ef0b93c7f",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":1002},\"model_remains\":null}",
+          "headers": {
+            "Retry-After": "17"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 17000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-rate",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "e4bdc6a7-79f6-5d25-96ad-f9da165fea28",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":1039},\"model_remains\":null}",
+          "headers": {
+            "Retry-After": "17"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 17000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-rateAlternate",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "728e3dca-36c1-58a8-abe7-1453d7a29eef",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":2999},\"model_remains\":null}",
+          "headers": {
+            "Retry-After": "17"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-other",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "8fa454e2-b252-5b9b-aa5c-02dc3a0355d4",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":1002},\"model_remains\":[{\"model_name\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-malformedError",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "a056d39a-f65f-520a-ada4-85adaf2ec149",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":1002},\"model_remains\":[null]}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-nullItemOnError",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "d6ce5412-c6e3-527c-87c0-e5d30f9189e1",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Q\",\"end_time\":1.0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-decimalTime",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "596afd21-2655-554a-8ce8-f5c9c0f0d924",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\"}]}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-timeout",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "13f60e5a-7a0d-5881-a174-5198a9b7755e",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-badRequest",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "fd740deb-1f79-56b3-8cbd-f1b6023e9061",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-forbidden-smallLimit",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "662fa8a5-7f36-58c6-98ff-b9ba0023471c",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\"}]}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-rate-smallLimit",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "3320f820-a50f-587b-b7f3-dabfa58f5df2",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\"}]}",
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 5000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-unavailable-smallLimit",
+      "operation": "getTokenPlanRemains"
+    },
+    {
+      "callId": "ec8a59c1-8f63-50e5-ac86-188d89666d51",
+      "exchanges": [
+        {
+          "body": "{\"base_resp\":{\"status_code\":0},\"model_remains\":[{\"model_name\":\"Text\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/token_plan/remains",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-cp-test-minimax-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "modelGroups": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getTokenPlanRemains-success-smallLimit",
+      "operation": "getTokenPlanRemains"
     }
   ],
   "schemaVersion": 1

@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: minimax
   languages:
-    python: {version: v0.1.0, operations: [getTokenPlanRemains], triggers: []}
-    typescript: {version: v0.1.0, operations: [getTokenPlanRemains], triggers: []}
+    java: {version: v0.1.0, operations: [getTokenPlanRemains], triggers: []}
+    rust: {version: v0.1.0, operations: [getTokenPlanRemains], triggers: []}
+    python: {version: v0.1.1, operations: [getTokenPlanRemains], triggers: []}
+    typescript: {version: v0.1.1, operations: [getTokenPlanRemains], triggers: []}
   codegen:
     go:
       package: minimax

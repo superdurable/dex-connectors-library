@@ -3,7 +3,6 @@
 """Verify zhihu retry through a real Dex Worker and Client."""
 
 import asyncio
-import json
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -14,30 +13,48 @@ import httpx
 import pytest
 from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProvider
 
-from dex_connectors.zhihu import Client, Config, Credentials, ListQuotasInput, QuotaPage, new_connection
+from dex_connectors.zhihu import (
+    Client,
+    Config,
+    Credentials,
+    ListQuotasInput,
+    Quota,
+    QuotaPage,
+    new_connection,
+)
 
 from .flow import CONNECTION_NAME, ListQuotasFlow
 
 
 @pytest.mark.asyncio
 async def test_provider_query_retries_503(tmp_path: Path) -> None:
-    """Persist the Go-recorded result after one provider availability retry."""
+    """Persist the complete quota page after one provider availability retry."""
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
-    scenarios = json.loads(
-        (Path(__file__).parents[5] / "conformance/connectors/zhihu/scenarios.json").read_text()
-    )["scenarios"]
-    success = scenarios[0]
-    exchanges = success["exchanges"]
     requests: list[httpx.Request] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
         requests.append(request)
         if len(requests) == 1:
             return httpx.Response(503)
-        exchange = exchanges[len(requests) - 2]
-        assert request.method == exchange["method"]
-        assert request.url.path == exchange["path"]
-        return httpx.Response(exchange["status"], content=exchange["body"])
+        assert request.method == "GET"
+        assert request.url.path == "/api/v1/quota"
+        assert request.headers["Authorization"] == "Bearer private-test-key"
+        assert request.headers["X-Request-Timestamp"].isdigit()
+        return httpx.Response(
+            200,
+            json={
+                "code": 0,
+                "data": [
+                    {
+                        "apiid": "knowledge",
+                        "apiname": "Knowledge Base",
+                        "totalquota": (1 << 63) - 1,
+                        "totalused": 12,
+                        "remainingquota": 488,
+                    }
+                ],
+            },
+        )
 
     reference = ConnectionRef("zhihu", CONNECTION_NAME)
     credentials = Credentials(SecretString("private-test-key"))
@@ -61,8 +78,8 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 35)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(QuotaPage)
-                assert len(output.quotas) == len(success["expected"]["output"]["quotas"])
-                assert len(requests) == len(exchanges) + 1
+                assert output == QuotaPage((Quota("knowledge", "Knowledge Base", (1 << 63) - 1, 12, 488),))
+                assert len(requests) == 2
         finally:
             await worker.stop()
             await worker_task

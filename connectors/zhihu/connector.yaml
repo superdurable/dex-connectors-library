@@ -9,12 +9,14 @@ metadata:
   version: v0.1.0
 spec:
   languages:
+    java: {version: v0.1.0, operations: [listQuotas], triggers: []}
+    rust: {version: v0.1.0, operations: [listQuotas], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-zhihu"
       operations: [listQuotas]
       triggers: []
-    python: {version: v0.1.0, operations: [listQuotas], triggers: []}
+    python: {version: v0.1.1, operations: [listQuotas], triggers: []}
   provider: zhihu
   codegen:
     go:

@@ -5,6 +5,7 @@ package zhihu
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -21,7 +22,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		credentials = Credentials{AccessSecret: sdkgo.NewSecretString("Bearer bad")}
 	}
 	configuration := Config{BaseURL: endpoint}
-	if scenario.Name == "listQuotas-oversized" {
+	if scenario.Name == "listQuotas-oversized" || strings.HasSuffix(scenario.Name, "-smallLimit") {
 		configuration.MaxResponseBytes = 16
 	}
 	client, err := New(configuration, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport), clockOption{now: conformanceFixedClock(t, scenario)})
