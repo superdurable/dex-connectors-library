@@ -7,4 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { MongoDBClient, type MongoDBClientOptions } from './client.js';
-export { FindDocumentsOperation } from './operations.js';
+export { AggregateDocumentsOperation, FindDocumentsOperation } from './operations.js';

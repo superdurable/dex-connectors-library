@@ -10,7 +10,7 @@ import pytest
 from dex_connectors.sdk import Call, CallID, ConnectionRef, IdempotencyKey, OperationRef, SecretString
 from pymongo import AsyncMongoClient
 
-from dex_connectors.mongodb import Client, Config, Credentials, FindDocumentsInput
+from dex_connectors.mongodb import AggregateDocumentsInput, Client, Config, Credentials, FindDocumentsInput
 
 
 class CredentialSource:
@@ -20,10 +20,10 @@ class CredentialSource:
         return Credentials(SecretString(os.environ["MONGODB_CONNECTOR_TEST_URI"]))
 
 
-def _call() -> Call:
+def _call(operation: str = "findDocuments") -> Call:
     reference = ConnectionRef("mongodb", "native-test")
     call_id = CallID(uuid4().hex)
-    return Call(call_id, reference, OperationRef("mongodb", "findDocuments"), IdempotencyKey(call_id))
+    return Call(call_id, reference, OperationRef("mongodb", operation), IdempotencyKey(call_id))
 
 
 @pytest.mark.asyncio
@@ -36,7 +36,12 @@ async def test_real_document_read_and_count_limit() -> None:
     native_client: AsyncMongoClient[dict[str, Any]] = AsyncMongoClient(uri)
     async with native_client as provider_client:
         collection = provider_client["connector_test"][collection_name]
-        await collection.insert_many([{"status": "active", "count": 3}, {"status": "active", "count": 4}])
+        await collection.insert_many(
+            [
+                {"status": "active", "count": 3, "2": 0, "10": 1},
+                {"status": "active", "count": 4, "2": 1, "10": 0},
+            ]
+        )
         try:
             connector = Client(Config(database="connector_test", max_documents=1), CredentialSource())
             outcome = await connector.find_documents().invoke(
@@ -51,5 +56,24 @@ async def test_real_document_read_and_count_limit() -> None:
             )
             assert empty.branch == "found"
             assert empty.value is not None and empty.value.documents == ()
+            aggregate = connector.aggregate_documents()
+            grouped = await aggregate.invoke(
+                _call("aggregateDocuments"),
+                AggregateDocumentsInput(
+                    collection_name,
+                    ({"$match": {"status": "active"}}, {"$group": {"_id": "$status", "n": {"$sum": 1}}}),
+                ),
+            )
+            assert grouped.branch == "aggregated" and grouped.value is not None
+            assert grouped.value.documents == ({"_id": "active", "n": {"$numberInt": "2"}},)
+            prefix = await aggregate.invoke(
+                _call("aggregateDocuments"),
+                AggregateDocumentsInput(
+                    collection_name,
+                    ({"$sort": {"2": 1, "10": 1}}, {"$project": {"_id": 0, "count": 1}}),
+                ),
+            )
+            assert prefix.branch == "truncated" and prefix.value is not None
+            assert prefix.value.documents == ({"count": {"$numberInt": "4"}},)
         finally:
             await collection.drop()

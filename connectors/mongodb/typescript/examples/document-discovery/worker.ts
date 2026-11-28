@@ -6,13 +6,14 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import { StatusCountFlow } from './status-count.js';
 import { ConnectionName, DocumentDiscoveryFlow } from './flow.js';
 
 /** Run document discovery with its static Dex Web project connection. */
 export async function runDocumentDiscoveryWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new DocumentDiscoveryFlow(connection)]);
+  const registry = new Registry([new DocumentDiscoveryFlow(connection), new StatusCountFlow(connection)]);
   const cache = openBlobCache({
     directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-mongodb-ts-blobs'),
     maxBytes: 1 << 30,

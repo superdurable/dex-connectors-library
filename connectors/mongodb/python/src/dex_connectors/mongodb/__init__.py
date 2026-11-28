@@ -4,12 +4,23 @@
 
 from .client import Client, Config, Credentials
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import DocumentSet, FindDocumentsInput
-from .operations import FindDocumentsOperation
-from .steps import new_find_documents_step
+from .models import AggregateDocumentsInput, DocumentSet, FindDocumentsInput
+from .operations import AggregateDocumentsOperation, FindDocumentsOperation
+from .steps import new_aggregate_documents_step, new_find_documents_step
 
 __all__ = [
-    "Client", "Config", "Connection", "Credentials", "DocumentSet", "FindDocumentsInput",
-    "FindDocumentsOperation", "new_connection", "new_connection_with_operations",
-    "new_find_documents_step", "new_project_connection",
+    "Client",
+    "Config",
+    "Connection",
+    "Credentials",
+    "AggregateDocumentsInput",
+    "DocumentSet",
+    "FindDocumentsInput",
+    "AggregateDocumentsOperation",
+    "FindDocumentsOperation",
+    "new_connection",
+    "new_connection_with_operations",
+    "new_aggregate_documents_step",
+    "new_find_documents_step",
+    "new_project_connection",
 ]

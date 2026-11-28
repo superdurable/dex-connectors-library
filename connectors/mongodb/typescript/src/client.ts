@@ -4,7 +4,7 @@
 import { MongoClient, type MongoClientOptions } from 'mongodb';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
 import type { Config, Credentials } from './generated/models.js';
-import { FindDocumentsOperation } from './operations.js';
+import { AggregateDocumentsOperation, FindDocumentsOperation } from './operations.js';
 
 /** Native driver factory for deterministic provider tests. */
 export interface MongoDBClientOptions {
@@ -39,4 +39,7 @@ export class MongoDBClient {
 
   /** Bind the read-only document Query. */
   findDocuments(): FindDocumentsOperation { return new FindDocumentsOperation(this); }
+
+  /** Bind the bounded read-only aggregation Query. */
+  aggregateDocuments(): AggregateDocumentsOperation { return new AggregateDocumentsOperation(this); }
 }

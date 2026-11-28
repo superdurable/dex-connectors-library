@@ -13,6 +13,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.mongodb import new_project_connection
 
 from .flow import CONNECTION_NAME, DocumentDiscoveryFlow
+from .status_count import StatusCountFlow
 
 
 async def run_worker() -> None:
@@ -22,14 +23,17 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([DocumentDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [DocumentDiscoveryFlow(connection), StatusCountFlow(connection)], allow_async_handlers=True
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-mongodb-python-documents-blobs"),
         )
         cache = dex.open_blob_cache(dex.BlobCacheConfig(cache_directory, 1 << 30))
         worker = dex.AsyncWorker(
-            registry, cache,
+            registry,
+            cache,
             dex.WorkerOptions(server_address=os.environ.get("DEX_FLOW_SERVICE_ADDRESS", "localhost:8801")),
         )
         async with worker:

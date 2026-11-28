@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { FindDocumentsInput, DocumentSet } from './models.js';
-import { FindDocumentsInputSchema, DocumentSetSchema } from './models.js';
-import { ProviderID, FindDocumentsDefinition } from './definitions.js';
+import type { FindDocumentsInput, DocumentSet, AggregateDocumentsInput } from './models.js';
+import { FindDocumentsInputSchema, DocumentSetSchema, AggregateDocumentsInputSchema } from './models.js';
+import { ProviderID, FindDocumentsDefinition, AggregateDocumentsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for FindDocumentsInput in scripted cases. */
@@ -17,6 +17,11 @@ export const emptyFindDocumentsInput: FindDocumentsInput = FindDocumentsInputSch
 /** Go zero value for DocumentSet in scripted cases. */
 export const emptyDocumentSet: DocumentSet = DocumentSetSchema.parse({
   "documents": [],
+});
+/** Go zero value for AggregateDocumentsInput in scripted cases. */
+export const emptyAggregateDocumentsInput: AggregateDocumentsInput = AggregateDocumentsInputSchema.parse({
+  "collection": '',
+  "pipeline": [],
 });
 
 /** Script the found branch. */
@@ -39,19 +44,43 @@ export function findDocumentsFoundDefault(): Case<DocumentSet> {
 /** Default findDocuments scenario. */
 export function findDocumentsDefault(): Case<DocumentSet> { return findDocumentsFoundDefault(); }
 
+/** Script the aggregated branch. */
+export function aggregateDocumentsAggregated(value: DocumentSet, failure?: Failure): Case<DocumentSet> { return branchCase("aggregated", value, failure); }
+/** Script the truncated branch. */
+export function aggregateDocumentsTruncated(value: DocumentSet, failure?: Failure): Case<DocumentSet> { return branchCase("truncated", value, failure); }
+/** Script the providerRejected branch. */
+export function aggregateDocumentsProviderRejected(value: DocumentSet, failure?: Failure): Case<DocumentSet> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function aggregateDocumentsInvalidResponse(value: DocumentSet, failure?: Failure): Case<DocumentSet> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function aggregateDocumentsDefect(value: DocumentSet, failure?: Failure): Case<DocumentSet> { return branchCase("defect", value, failure); }
+/** Script a safe retry of aggregateDocuments. */
+export function aggregateDocumentsRetry(failure: Failure, retryAfterMs = 0): Case<DocumentSet> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario aggregatedDefault for aggregateDocuments. */
+export function aggregateDocumentsAggregatedDefault(): Case<DocumentSet> {
+  const value = DocumentSetSchema.parse({"documents":[{"count":3,"status":"active"}]});
+  return branchCase("aggregated", value);
+}
+/** Default aggregateDocuments scenario. */
+export function aggregateDocumentsDefault(): Case<DocumentSet> { return aggregateDocumentsAggregatedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #findDocuments: MockQuery<FindDocumentsInput, DocumentSet>;
+  readonly #aggregateDocuments: MockQuery<AggregateDocumentsInput, DocumentSet>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#findDocuments = newQuery<FindDocumentsInput, DocumentSet>(FindDocumentsDefinition).default(findDocumentsDefault());
+    this.#aggregateDocuments = newQuery<AggregateDocumentsInput, DocumentSet>(AggregateDocumentsDefinition).default(aggregateDocumentsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   findDocuments(): MockQuery<FindDocumentsInput, DocumentSet> { return this.#findDocuments; }
+  aggregateDocuments(): MockQuery<AggregateDocumentsInput, DocumentSet> { return this.#aggregateDocuments; }
   assertNoFailures(): void {
     this.#findDocuments.assertNoFailures();
+    this.#aggregateDocuments.assertNoFailures();
   }
 }
