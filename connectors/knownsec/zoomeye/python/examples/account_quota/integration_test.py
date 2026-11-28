@@ -38,8 +38,8 @@ async def test_account_quota_retries_503(tmp_path: Path) -> None:
         return httpx.Response(
             200,
             json={
-                "code": 60000,
-                "data": {"subscription": {"plan": "Premium", "points": "100", "zoomeye_points": "200"}},
+                "CODE": 60000,
+                "data": {"subscription": {"plan": "Premium", "points": "00001", "zoomeye_points": "200"}},
             },
         )
 
@@ -61,7 +61,9 @@ async def test_account_quota_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetAccountQuotaOutput)
-                assert output.general_points == "100"
+                assert output == GetAccountQuotaOutput(
+                    plan="Premium", general_points="00001", zoomeye_points="200"
+                )
                 assert len(requests) == 2
         finally:
             await worker.stop()

@@ -42,13 +42,21 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Ge
     return QueryAttempt.retry(Failure(kind, "zoomeye", "getAccountQuota", message), delay)
 
 
-def _ascii_value(value: str, limit: int, allow_empty: bool = False) -> bool:
+def _is_valid_key(value: str, limit: int) -> bool:
     return (
         isinstance(value, str)
-        and (allow_empty or bool(value))
-        and len(value.encode()) <= limit
+        and bool(value)
+        and len(value) <= limit
         and all(0x20 < ord(c) < 0x7F for c in value)
     )
+
+
+def _provider_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    return {name.lower(): value for name, value in pairs}
+
+
+def _reject_nonfinite(token: str) -> None:
+    raise ValueError("invalid JSON number")
 
 
 class Client:
@@ -62,12 +70,14 @@ class Client:
     ) -> None:
         if config is None or credentials is None:
             raise ValueError("ZoomEye configuration and credentials are required")
-        if config.timeout_seconds <= 0 or not 0 < config.max_response_bytes <= 16 << 20:
+        if config.timeout_seconds < 0 or config.max_response_bytes < 0:
             raise ValueError("ZoomEye timeout or response limit is invalid")
-        self.base_url = validate_base_url(config.base_url)
+        self.base_url = validate_base_url(config.base_url or "https://api.zoomeye.ai")
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or Config().timeout_seconds
+        )
         self._owns_client = http_client is None
 
     def get_account_quota(self) -> "GetAccountQuotaOperation":
@@ -97,7 +107,7 @@ class GetAccountQuotaOperation:
         try:
             credentials = await self.client.credentials.resolve(call)
             key = credentials.api_key.reveal()
-            if not _ascii_value(key, 512):
+            if not _is_valid_key(key, 512):
                 return _branch(
                     "defect", FailureKind.AUTHENTICATION, "connection credentials are unavailable or invalid"
                 )
@@ -140,17 +150,33 @@ class GetAccountQuotaOperation:
                 kind = FailureKind.AUTHORIZATION
             return _branch("providerRejected", kind, f"ZoomEye rejected request with HTTP {status}")
         try:
-            document: Any = json.loads(body)
+            document: Any = json.loads(
+                body.decode("utf-8", errors="replace"),
+                object_pairs_hook=_provider_fields,
+                parse_constant=_reject_nonfinite,
+            )
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "ZoomEye returned invalid JSON")
         if not isinstance(document, dict) or type(document.get("code")) is not int:
             return _branch("invalidResponse", FailureKind.PROTOCOL, "ZoomEye returned an invalid response")
+        if not -(1 << 63) <= document["code"] < (1 << 63):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid ZoomEye response code")
+        data = document.get("data")
+        if data is not None and not isinstance(data, dict):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid ZoomEye account data")
+        subscription = data.get("subscription") if isinstance(data, dict) else None
+        if subscription is not None and (
+            not isinstance(subscription, dict)
+            or any(
+                subscription.get(key) is not None and not isinstance(subscription[key], str)
+                for key in ("plan", "points", "zoomeye_points")
+            )
+        ):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Invalid ZoomEye subscription")
         if document["code"] != 60000:
             return _branch(
                 "providerRejected", FailureKind.PROVIDER_REJECTION, "ZoomEye rejected the account request"
             )
-        data = document.get("data")
-        subscription = data.get("subscription") if isinstance(data, dict) else None
         if (
             not isinstance(subscription, dict)
             or not isinstance(subscription.get("plan"), str)

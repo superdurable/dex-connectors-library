@@ -22,7 +22,9 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     connector,
     lambda http_client, recorder: connector.Client(
-        connector.Config(),
+        connector.Config(max_response_bytes=16)
+        if recorder.scenario["name"].endswith("-smallLimit")
+        else connector.Config(),
         conformance.static_credentials(
             CONNECTION,
             connector.Credentials(
