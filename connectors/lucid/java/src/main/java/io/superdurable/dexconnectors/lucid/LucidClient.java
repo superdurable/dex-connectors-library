@@ -29,7 +29,7 @@ public final class LucidClient {
         this(DEFAULT_BASE_URL, credentials);
     }
 
-    private LucidClient(String baseUrl, CredentialProvider<SecretString> credentials) {
+    LucidClient(String baseUrl, CredentialProvider<SecretString> credentials) {
         this(
                 credentials,
                 baseUrl,

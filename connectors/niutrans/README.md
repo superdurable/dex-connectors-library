@@ -8,3 +8,5 @@ NiuTrans bills one point per 2000 source characters, with free daily points and 
 
 The [Python package](python/README.md) implements the same Query with a checked-in Dex Worker and Client example. Its Go-recorded provider scenarios and local Dex retry path are verified; live provider authorization remains unverified.
 The [TypeScript package](typescript/README.md) exposes `translateText` and includes a runnable Dex Flow, Go scenario replay, and a local provider integration test.
+
+The [Java](java/README.md) and [Rust](rust/README.md) packages also implement `translateText`. All four language ports replay Go-recorded forms, provider responses, and retry decisions.

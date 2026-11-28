@@ -8,7 +8,7 @@ The three Queries run with the caller's `lucid` connection. List and search retu
 | [JavaLucidGetDocument](examples/io/superdurable/dexconnectors/lucid/GetDocumentFlow.java) | Document UUID in `id` | `DocumentDetails` |
 | [JavaLucidSearchDocuments](examples/io/superdurable/dexconnectors/lucid/SearchDocumentsFlow.java) | `keywords` and optional `pageToken` | `DocumentsPage` |
 
-Configure a personal API key with the `DocumentReadonly` grant in the [Lucid connector authorization guide](../README.md). The Worker resolves the key for each call. Set `DEX_FLOW_SERVICE_ADDRESS` to your Dex service and load the project connection into the Worker environment. Run these commands from this package directory.
+Configure a personal API key with the `DocumentReadonly` grant in the [Lucid connector authorization guide](../README.md). The example Worker reads `LUCID_API_KEY` and optional `LUCID_BASE_URL` from its environment. Applications with a loaded project can use `LucidClient.fromProject(project, "lucid")`. Set `DEX_FLOW_SERVICE_ADDRESS` to your Dex service. Run these commands from this package directory.
 
 ```sh
 ./gradlew --include-build "$(cd ../../../sdkjava && pwd -P)" lucidWorker

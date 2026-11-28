@@ -13,7 +13,8 @@ const empty: TranslateTextOutput = { translatedText: '' };
 export class NiutransClient {
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
-  private readonly maxResponseBytes: number;
+  /** Maximum bytes accepted in the HTTP response and its decoded translation. */
+  readonly maxResponseBytes: number;
   private readonly send: (request: ProviderRequest) => Promise<ProviderResponse>;
   /** Validate settings without contacting NiuTrans. */
   constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>, options: NiutransClientOptions = {}) {
@@ -37,7 +38,7 @@ export class NiutransClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')) };
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -49,7 +50,7 @@ export class TranslateTextOperation implements Query<TranslateTextInput, Transla
   /** Return the generated Query definition. */ definition(): QueryDefinition { return TranslateTextDefinition; }
   /** Classify the provider response using the Go contract. */
   async invoke(call: Call, input: TranslateTextInput): Promise<QueryAttempt<TranslateTextOutput>> {
-    if (typeof input?.text !== 'string' || !input.text.trim() || [...input.text].length > 1000 || typeof input.from !== 'string' || !/^[A-Za-z][A-Za-z-]{1,11}$/.test(input.from) || typeof input.to !== 'string' || !/^[A-Za-z][A-Za-z-]{1,11}$/.test(input.to) || input.from === input.to) return branch('defect', 'VALIDATION');
+    if (typeof input?.text !== 'string' || /^\p{White_Space}*$/u.test(input.text) || /[\uD800-\uDFFF]/u.test(input.text) || [...input.text].length > 1000 || typeof input.from !== 'string' || !/^[A-Za-z][A-Za-z-]{1,11}$/.test(input.from) || typeof input.to !== 'string' || !/^[A-Za-z][A-Za-z-]{1,11}$/.test(input.to) || input.from === input.to) return branch('defect', 'VALIDATION');
     const exchange = await this.client.request(call, input);
     if (exchange.error === 'credential') return branch('defect', 'AUTHENTICATION');
     if (exchange.error === 'transport' || !exchange.response) return retry('AVAILABILITY');
@@ -59,15 +60,21 @@ export class TranslateTextOperation implements Query<TranslateTextInput, Transla
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status !== 200) return branch('providerRejected', status === 401 || status === 403 ? 'AUTHENTICATION' : status === 400 ? 'VALIDATION' : 'PROVIDER_REJECTION');
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
+    try { wire = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
     if (!wire || typeof wire !== 'object' || Array.isArray(wire)) return branch('invalidResponse', 'PROTOCOL');
-    const record = wire as Record<string, unknown>;
-    if (record.error_code !== undefined && record.error_code !== '') {
+    const record: Record<string, unknown> = Object.fromEntries(
+      Object.entries(wire).map(([key, value]) => [key.toLowerCase(), value]),
+    );
+    if (
+      (record.error_code != null && typeof record.error_code !== 'string') ||
+      (record.tgt_text != null && typeof record.tgt_text !== 'string')
+    ) return branch('invalidResponse', 'PROTOCOL');
+    if (record.error_code != null && record.error_code !== '') {
       if (record.error_code === '10001') return retry('RATE_LIMIT');
       if (record.error_code === '13008') return retry('AVAILABILITY');
       return branch('providerRejected', 'PROVIDER_REJECTION');
     }
-    if (typeof record.tgt_text !== 'string' || !record.tgt_text || new TextEncoder().encode(record.tgt_text).length > 65_536) return branch('invalidResponse', 'PROTOCOL');
+    if (typeof record.tgt_text !== 'string' || !record.tgt_text || new TextEncoder().encode(record.tgt_text).length > this.client.maxResponseBytes) return branch('invalidResponse', 'PROTOCOL');
     return newQueryBranch('translated', { translatedText: record.tgt_text });
   }
 }

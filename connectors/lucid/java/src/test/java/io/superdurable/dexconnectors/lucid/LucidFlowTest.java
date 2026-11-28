@@ -26,9 +26,10 @@ class LucidFlowTest {
 
     @TempDir Path directory;
 
-    @Test
-    void retriesListDocuments() throws Exception {
-        try (Fixture api = new Fixture("listDocuments")) {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void retriesListDocuments(boolean useWorkerEnvironment) throws Exception {
+        try (Fixture api = new Fixture("listDocuments", useWorkerEnvironment)) {
             DocumentsPage page =
                     read(
                             new ListDocumentsFlow(api.client.listDocuments()),
@@ -44,7 +45,7 @@ class LucidFlowTest {
 
     @Test
     void retriesGetDocument() throws Exception {
-        try (Fixture api = new Fixture("getDocument")) {
+        try (Fixture api = new Fixture("getDocument", false)) {
             DocumentDetails page =
                     read(
                             new GetDocumentFlow(api.client.getDocument()),
@@ -60,7 +61,7 @@ class LucidFlowTest {
 
     @Test
     void retriesSearchDocuments() throws Exception {
-        try (Fixture api = new Fixture("searchDocuments")) {
+        try (Fixture api = new Fixture("searchDocuments", false)) {
             DocumentsPage page =
                     read(
                             new SearchDocumentsFlow(api.client.searchDocuments()),
@@ -116,7 +117,7 @@ class LucidFlowTest {
 
         final JsonNode scenario;
 
-        Fixture(String operation) throws Exception {
+        Fixture(String operation, boolean useWorkerEnvironment) throws Exception {
             String path =
                     System.getenv()
                             .getOrDefault(
@@ -140,7 +141,14 @@ class LucidFlowTest {
                     com.sun.net.httpserver.HttpServer.create(
                             new java.net.InetSocketAddress("127.0.0.1", 0), 0);
             String origin = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
-            client = LucidClient.fromProject(exampleProject(origin), "lucid");
+            if (useWorkerEnvironment) {
+                Map<String, String> environment = new HashMap<>();
+                environment.put("LUCID_BASE_URL", origin);
+                environment.put("LUCID_API_KEY", "sample-lucid-key");
+                client = LucidWorker.clientFromEnvironment(environment);
+            } else {
+                client = LucidClient.fromProject(exampleProject(origin), "lucid");
+            }
             server.createContext("/", this::answer);
             server.start();
         }

@@ -8,6 +8,7 @@ import io.superdurable.dexconnectors.sdk.SecretString;
 
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
 
 /** Serve the Lucid document queries on the named lucid connection. */
@@ -17,12 +18,7 @@ public final class LucidWorker {
     /** Start a Worker with the provider connection supplied through its environment. */
     public static void main(String[] args) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
-        SecretString key =
-                new SecretString(
-                        Objects.requireNonNull(
-                                System.getenv("INSTAGRAM_USER_ACCESS_TOKEN"),
-                                "INSTAGRAM_USER_ACCESS_TOKEN is required"));
-        LucidClient client = new LucidClient(call -> key);
+        LucidClient client = clientFromEnvironment(System.getenv());
         Registry registry =
                 new Registry(
                         Arrays.<Flow<?>>asList(
@@ -41,5 +37,16 @@ public final class LucidWorker {
                                 WorkerOptions.newBuilder().serverAddress(address).build())) {
             worker.start();
         }
+    }
+
+    static LucidClient clientFromEnvironment(Map<String, String> environment) {
+        String endpoint = environment.getOrDefault("LUCID_BASE_URL", "");
+        return new LucidClient(
+                endpoint,
+                call ->
+                        new SecretString(
+                                Objects.requireNonNull(
+                                        environment.get("LUCID_API_KEY"),
+                                        "LUCID_API_KEY is required")));
     }
 }

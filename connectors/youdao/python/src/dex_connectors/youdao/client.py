@@ -18,7 +18,14 @@ from dex_connectors.sdk import (
     QueryDefinition,
     Receipt,
 )
-from dex_connectors.sdk.providerhttp import new_provider_http_client, parse_retry_after
+from dex_connectors.sdk.providerhttp import (
+    BodyTooLargeError,
+    ProviderTransportError,
+    new_provider_http_client,
+    parse_retry_after,
+    read_bounded_body,
+    send_traced,
+)
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
@@ -99,7 +106,8 @@ class TranslateTextOperation:
         """Send one signed request and classify provider outcome."""
         if (
             not isinstance(input.text, str)
-            or not input.text.strip()
+            or not any(not ch.isspace() or "\x1c" <= ch <= "\x1f" for ch in input.text)
+            or any(0xD800 <= ord(ch) <= 0xDFFF for ch in input.text)
             or len(input.text) > 5000
             or not _valid_language(input.source_language)
             or not _valid_language(input.target_language)
@@ -138,17 +146,18 @@ class TranslateTextOperation:
             "sign": digest,
         }
         try:
-            response = await self.client.http_client.post(
+            request = self.client.http_client.build_request(
+                "POST",
                 self.client.config.base_url.rstrip("/") + "/api",
                 data=form,
                 headers={"Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded"},
             )
-        except httpx.HTTPError:
+            response, _ = await send_traced(self.client.http_client, request)
+        except (httpx.HTTPError, ProviderTransportError):
             return self._failure("retry", FailureKind.TRANSPORT)
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-            body = await response.aread()
             if status == 429:
                 return QueryAttempt.retry(
                     Failure(
@@ -161,27 +170,39 @@ class TranslateTextOperation:
                     Failure(FailureKind.AVAILABILITY, "youdao", "translateText", "Youdao unavailable"),
                     retry_after,
                 )
-            if len(body) > self.client.config.max_response_bytes:
-                return self._failure("invalidResponse", FailureKind.RESPONSE_TOO_LARGE)
-        except httpx.HTTPError:
+            body = await read_bounded_body(response, self.client.config.max_response_bytes)
+        except BodyTooLargeError:
+            return self._failure("invalidResponse", FailureKind.RESPONSE_TOO_LARGE)
+        except (httpx.HTTPError, ProviderTransportError):
             return self._failure("retry", FailureKind.TRANSPORT)
         finally:
             await response.aclose()
         if status != 200:
             return self._failure("providerRejected", FailureKind.PROVIDER_REJECTION)
         try:
-            wire = json.loads(body.decode("utf-8"))
+            wire = json.loads(
+                body.decode("utf-8"),
+                object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
+            )
         except (UnicodeError, ValueError):
             return self._failure("invalidResponse", FailureKind.PROTOCOL)
-        if not isinstance(wire, dict) or not isinstance(wire.get("errorCode"), str) or not wire["errorCode"]:
+        if not isinstance(wire, dict) or not isinstance(wire.get("errorcode"), str) or not wire["errorcode"]:
             return self._failure("invalidResponse", FailureKind.PROTOCOL)
-        code = wire["errorCode"]
+        code = wire["errorcode"]
+        translation = wire.get("translation")
+        if translation is not None and (
+            not isinstance(translation, list)
+            or any(value is not None and not isinstance(value, str) for value in translation)
+        ):
+            return self._failure("invalidResponse", FailureKind.PROTOCOL)
         if code == "0":
-            translation = wire.get("translation")
             if (
                 not isinstance(translation, list)
                 or not 1 <= len(translation) <= 10
-                or any(not isinstance(value, str) or not value or len(value) > 65536 for value in translation)
+                or any(
+                    not isinstance(value, str) or not value or len(value.encode("utf-8")) > 65536
+                    for value in translation
+                )
             ):
                 return self._failure("invalidResponse", FailureKind.PROTOCOL)
             return QueryAttempt.branch_result(

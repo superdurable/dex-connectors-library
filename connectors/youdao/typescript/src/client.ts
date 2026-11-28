@@ -39,7 +39,7 @@ export class YoudaoClient {
   /** Sign and send one bounded text translation. */
   async request(call: Call, input: TranslateTextInput): Promise<QueryAttempt<TextTranslation>> {
     const characters = typeof input?.text === 'string' ? [...input.text] : [];
-    if (!input || typeof input.text !== 'string' || !input.text.trim() || characters.length > 5000 || !validLanguage(input.sourceLanguage) || !validLanguage(input.targetLanguage) || input.targetLanguage === 'auto') return branch('defect', 'VALIDATION');
+    if (!input || typeof input.text !== 'string' || /^\p{White_Space}*$/u.test(input.text) || /[\uD800-\uDFFF]/u.test(input.text) || characters.length > 5000 || !validLanguage(input.sourceLanguage) || !validLanguage(input.targetLanguage) || input.targetLanguage === 'auto') return branch('defect', 'VALIDATION');
     let credentials: Credentials;
     try { credentials = await this.credentials.resolve(call, call.context.cancellationSignal); }
     catch { return branch('defect', 'AUTHENTICATION'); }
@@ -57,28 +57,38 @@ export class YoudaoClient {
     const form = new URLSearchParams({ q: input.text, from: input.sourceLanguage, to: input.targetLanguage, appKey, salt, curtime, signType: 'v3', sign });
     const request: ProviderRequest = { url: `${this.baseUrl}/api`, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: Buffer.from(form.toString()), timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
+    let tooLarge = false;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status === 200) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
-      return retry('TRANSPORT');
+      if (!(error instanceof BodyTooLargeError) || error.status === undefined) return retry('TRANSPORT');
+      tooLarge = true;
+      response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
     }
     const retryAfter = Object.entries(response.headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
     const delay = parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '');
     if (response.status === 429) return retry('RATE_LIMIT', delay);
     if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', delay);
-    if (response.body.length > this.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
+    if (tooLarge || response.body.length > this.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (response.status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
     let data: unknown;
     try { data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
     catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(data) || typeof data.errorCode !== 'string' || !data.errorCode) return branch('invalidResponse', 'PROTOCOL');
-    if (data.errorCode === '0') {
-      if (!Array.isArray(data.translation) || data.translation.length < 1 || data.translation.length > 10 || data.translation.some(value => typeof value !== 'string' || !value || Buffer.byteLength(value, 'utf8') > 65_536)) return branch('invalidResponse', 'PROTOCOL');
-      return newQueryBranch('translated', { translation: data.translation as string[], sourceLanguage: input.sourceLanguage, targetLanguage: input.targetLanguage });
+    if (!isRecord(data)) return branch('invalidResponse', 'PROTOCOL');
+    const fields: Record<string, unknown> = Object.fromEntries(
+      Object.entries(data).map(([key, value]) => [key.toLowerCase(), value]),
+    );
+    if (
+      fields.translation != null &&
+      (!Array.isArray(fields.translation) || fields.translation.some(value => value !== null && typeof value !== 'string'))
+    ) return branch('invalidResponse', 'PROTOCOL');
+    if (typeof fields.errorcode !== 'string' || !fields.errorcode) return branch('invalidResponse', 'PROTOCOL');
+    if (fields.errorcode === '0') {
+      if (!Array.isArray(fields.translation) || fields.translation.length < 1 || fields.translation.length > 10 || fields.translation.some(value => typeof value !== 'string' || !value || Buffer.byteLength(value, 'utf8') > 65_536)) return branch('invalidResponse', 'PROTOCOL');
+      return newQueryBranch('translated', { translation: fields.translation as string[], sourceLanguage: input.sourceLanguage, targetLanguage: input.targetLanguage });
     }
-    if (data.errorCode === '411' || data.errorCode === '412') return retry('RATE_LIMIT', delay);
-    if (['302', '303', '304'].includes(data.errorCode)) return retry('AVAILABILITY', delay);
-    return branch('providerRejected', ['108', '111', '202', '203', '206', '401'].includes(data.errorCode) ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
+    if (fields.errorcode === '411' || fields.errorcode === '412') return retry('RATE_LIMIT', delay);
+    if (['302', '303', '304'].includes(fields.errorcode)) return retry('AVAILABILITY', delay);
+    return branch('providerRejected', ['108', '111', '202', '203', '206', '401'].includes(fields.errorcode) ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
   }
 }
 /** Translate text to the requested target language. */
