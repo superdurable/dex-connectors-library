@@ -6,19 +6,19 @@ metadata:
   description: Inspect queues and publish messages through the RabbitMQ Management HTTP API.
   company: RabbitMQ
   categories: [developer-tools]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: rabbitmq
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-rabbitmq
-      operations: [getQueueMetrics]
+      operations: [publishMessage, getQueueMetrics]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-rabbitmq'
-      operations: [getQueueMetrics]
+      operations: [publishMessage, getQueueMetrics]
       triggers: []
   codegen:
     go:
@@ -38,7 +38,7 @@ spec:
       - name: maxResponseBytes
         goName: MaxResponseBytes
         type: integer
-        description: Maximum complete queue-metrics response in bytes as a positive integer. Blank uses the displayed default; increase only for a larger response.
+        description: Maximum complete Management API response in bytes as a positive integer. Blank uses the displayed default; increase only for a larger response.
         default: 1048576
   auth:
     type: apiKey
@@ -48,7 +48,7 @@ spec:
         goName: Username
         type: string
         required: true
-        description: Non-secret RabbitMQ username from your Management UI at the managementUrl > Admin > Users. Select a user with permission to inspect the chosen virtual host; enter its exact username. Blank prevents requests.
+        description: Non-secret RabbitMQ username from your Management UI at the managementUrl > Admin > Users. Select a user with permission to inspect the chosen queue or publish to the target exchange; enter its exact username. Blank prevents requests.
       - name: password
         goName: Password
         type: secretString
@@ -58,7 +58,7 @@ spec:
       startURL: https://www.rabbitmq.com/docs/management
       steps:
         - Ask your RabbitMQ administrator for the TLS Management UI URL and confirm the rabbitmq_management plugin is enabled. Enter the URL origin as managementUrl without /api; blank prevents connection creation.
-        - In that Management UI open Admin > Users. Create or select a user with read permission for the target virtual host, and enter its exact username and secret password. Blank credentials prevent requests; do not use the default guest account remotely.
+        - In that Management UI open Admin > Users. Create or select a user with a management tag and read permission for queue inspection or write permission for the target exchange, and enter its exact username and secret password. Blank credentials prevent requests; do not use the default guest account remotely.
         - Leave timeout and maxResponseBytes blank for the displayed defaults. The same URL and credentials must reach the Management HTTP API from the Dex Worker.
   operations:
     - name: publishMessage

@@ -14,22 +14,21 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/rabbitmq/scenarios.json")
-    if scenario["operation"] == "getQueueMetrics"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/rabbitmq/scenarios.json")
 CONNECTION = sdk.ConnectionRef("rabbitmq", "rabbitmq")
 TEST_CREDENTIALS = rabbitmq.Credentials("observer", sdk.SecretString("sample-password"))
 ADAPTER = conformance.PythonOperationAdapter(
     "rabbitmq",
     CONNECTION,
     rabbitmq,
-    lambda http_client, _recorder: rabbitmq.Client(
+    lambda http_client, recorder: rabbitmq.Client(
         rabbitmq.Config(management_url="http://127.0.0.1:8848"),
-        conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
+        sdk.StaticCredentialProvider({})
+        if recorder.scenario["name"].endswith("-credentials-unavailable")
+        else conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
 )
 
 

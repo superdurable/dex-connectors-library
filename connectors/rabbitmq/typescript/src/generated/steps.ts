@@ -2,10 +2,41 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetQueueMetricsInput, QueueMetrics } from './models.js';
+import type { PublishMessageInput, PublishedMessage, GetQueueMetricsInput, QueueMetrics } from './models.js';
+
+/** Configuration for the publishMessage connector Step. */
+export interface PublishMessageStepConfig<StepInput, OperationInput = PublishMessageInput, OperationOutput = PublishedMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ publishMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** RabbitMQ routed the message to at least one queue. */
+  published: StepTarget<MutationResult<OperationOutput>>;
+  /** RabbitMQ accepted the message but routed it to no queue. */
+  unroutable?: StepTarget<MutationResult<OperationOutput>>;
+  /** RabbitMQ conclusively rejected the publish request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The publish outcome could not be confirmed within the send limit. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The publish input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the publishMessage Step from a named connection. */
+export function newPublishMessageStep<StepInput, OperationInput = PublishMessageInput, OperationOutput = PublishedMessage>(configuration: PublishMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, published, unroutable, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.publishMessage(), connection: connection.reference, branches: [
+    goToBranch("published", published),
+    ...(unroutable ? [goToBranch("unroutable", unroutable)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getQueueMetrics connector Step. */
 export interface GetQueueMetricsStepConfig<StepInput, OperationInput = GetQueueMetricsInput, OperationOutput = QueueMetrics> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

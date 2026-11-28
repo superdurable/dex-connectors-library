@@ -5,30 +5,37 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_QUEUE_METRICS_DEFINITION
-from ..models import GetQueueMetricsInput, QueueMetrics
+from .definitions import CONNECTOR_ID, GET_QUEUE_METRICS_DEFINITION, PUBLISH_MESSAGE_DEFINITION
+from ..models import GetQueueMetricsInput, PublishMessageInput, PublishedMessage, QueueMetrics
 
 class Connection:
 
-    __slots__ = ('_get_queue_metrics', '_client', 'reference')
+    __slots__ = ('_publish_message', '_get_queue_metrics', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        publish_message: Mutation[PublishMessageInput, PublishedMessage],
         get_queue_metrics: Query[GetQueueMetricsInput, QueueMetrics],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_queue_metrics is None:
+        if reference.provider != CONNECTOR_ID or publish_message is None or get_queue_metrics is None:
             raise ValueError("RabbitMQ connection provider and operations are required")
+        if publish_message.definition().operation != PUBLISH_MESSAGE_DEFINITION.operation:
+            raise ValueError("RabbitMQ connection operation identity differs")
         if get_queue_metrics.definition().operation != GET_QUEUE_METRICS_DEFINITION.operation:
             raise ValueError("RabbitMQ connection operation identity differs")
         self.reference = reference
+        self._publish_message = publish_message
         self._get_queue_metrics = get_queue_metrics
         self._client = client
+
+    def publish_message(self) -> Mutation[PublishMessageInput, PublishedMessage]:
+        return self._publish_message
 
     def get_queue_metrics(self) -> Query[GetQueueMetricsInput, QueueMetrics]:
         return self._get_queue_metrics
@@ -49,16 +56,17 @@ setattr(Connection, '__module__', 'dex_connectors.rabbitmq.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("RabbitMQ client is required")
-    return Connection(reference, client.get_queue_metrics(), client)
+    return Connection(reference, client.publish_message(), client.get_queue_metrics(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.rabbitmq.connection')
 
 
 def new_connection_with_operations(
+    publish_message: Mutation[PublishMessageInput, PublishedMessage],
     get_queue_metrics: Query[GetQueueMetricsInput, QueueMetrics],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_queue_metrics)
+    return Connection(reference, publish_message, get_queue_metrics)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.rabbitmq.connection')
 

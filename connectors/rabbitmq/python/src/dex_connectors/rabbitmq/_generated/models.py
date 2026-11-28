@@ -4,6 +4,32 @@
 
 from dataclasses import dataclass, field as _dataclass_field
 
+# PublishMessageInput identifies an exchange and supplies one UTF-8 message.
+@dataclass(frozen=True, slots=True)
+class PublishMessageInput:
+    # VirtualHost is the exact virtual host, commonly /.
+    virtual_host: str = _dataclass_field(default='', metadata={'dex_json_name': 'virtualHost'})
+    # Exchange is the exchange name; an empty name selects the default exchange.
+    exchange: str = ''
+    # RoutingKey selects the destination binding or queue for the default exchange.
+    routing_key: str = _dataclass_field(default='', metadata={'dex_json_name': 'routingKey'})
+    # Payload is the UTF-8 message body.
+    payload: str = ''
+
+
+setattr(PublishMessageInput, '__module__', 'dex_connectors.rabbitmq.models')
+
+
+# PublishedMessage reports whether the message reached at least one queue.
+@dataclass(frozen=True, slots=True)
+class PublishedMessage:
+    # Routed is true when RabbitMQ routed the message to a queue.
+    routed: bool = False
+
+
+setattr(PublishedMessage, '__module__', 'dex_connectors.rabbitmq.models')
+
+
 # GetQueueMetricsInput identifies one queue within one virtual host.
 @dataclass(frozen=True, slots=True)
 class GetQueueMetricsInput:

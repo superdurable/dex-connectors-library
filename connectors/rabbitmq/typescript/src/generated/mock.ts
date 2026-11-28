@@ -2,13 +2,24 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetQueueMetricsInput, QueueMetrics } from './models.js';
-import { GetQueueMetricsInputSchema, QueueMetricsSchema } from './models.js';
-import { ProviderID, GetQueueMetricsDefinition } from './definitions.js';
+import type { PublishMessageInput, PublishedMessage, GetQueueMetricsInput, QueueMetrics } from './models.js';
+import { PublishMessageInputSchema, PublishedMessageSchema, GetQueueMetricsInputSchema, QueueMetricsSchema } from './models.js';
+import { ProviderID, PublishMessageDefinition, GetQueueMetricsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for PublishMessageInput in scripted cases. */
+export const emptyPublishMessageInput: PublishMessageInput = PublishMessageInputSchema.parse({
+  "virtualHost": '',
+  "exchange": '',
+  "routingKey": '',
+  "payload": '',
+});
+/** Go zero value for PublishedMessage in scripted cases. */
+export const emptyPublishedMessage: PublishedMessage = PublishedMessageSchema.parse({
+  "routed": false,
+});
 /** Go zero value for GetQueueMetricsInput in scripted cases. */
 export const emptyGetQueueMetricsInput: GetQueueMetricsInput = GetQueueMetricsInputSchema.parse({
   "virtualHost": '',
@@ -22,6 +33,26 @@ export const emptyQueueMetrics: QueueMetrics = QueueMetricsSchema.parse({
   "consumers": 0,
   "state": '',
 });
+
+/** Script the published branch. */
+export function publishMessagePublished(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("published", value, failure); }
+/** Script the unroutable branch. */
+export function publishMessageUnroutable(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("unroutable", value, failure); }
+/** Script the providerRejected branch. */
+export function publishMessageProviderRejected(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function publishMessageDefect(value: PublishedMessage, failure?: Failure): Case<PublishedMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of publishMessage. */
+export function publishMessageRetry(failure: Failure, retryAfterMs = 0): Case<PublishedMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain publishMessage attempt. */
+export function publishMessageUncertain(value: PublishedMessage, failure: Failure): Case<PublishedMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario publishedDefault for publishMessage. */
+export function publishMessagePublishedDefault(): Case<PublishedMessage> {
+  const value = PublishedMessageSchema.parse({"routed":true});
+  return branchCase("published", value);
+}
+/** Default publishMessage scenario. */
+export function publishMessageDefault(): Case<PublishedMessage> { return publishMessagePublishedDefault(); }
 
 /** Script the found branch. */
 export function getQueueMetricsFound(value: QueueMetrics, failure?: Failure): Case<QueueMetrics> { return branchCase("found", value, failure); }
@@ -45,17 +76,21 @@ export function getQueueMetricsDefault(): Case<QueueMetrics> { return getQueueMe
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #publishMessage: MockMutation<PublishMessageInput, PublishedMessage>;
   readonly #getQueueMetrics: MockQuery<GetQueueMetricsInput, QueueMetrics>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#publishMessage = newMutation<PublishMessageInput, PublishedMessage>(PublishMessageDefinition).default(publishMessageDefault());
     this.#getQueueMetrics = newQuery<GetQueueMetricsInput, QueueMetrics>(GetQueueMetricsDefinition).default(getQueueMetricsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  publishMessage(): MockMutation<PublishMessageInput, PublishedMessage> { return this.#publishMessage; }
   getQueueMetrics(): MockQuery<GetQueueMetricsInput, QueueMetrics> { return this.#getQueueMetrics; }
   assertNoFailures(): void {
+    this.#publishMessage.assertNoFailures();
     this.#getQueueMetrics.assertNoFailures();
   }
 }

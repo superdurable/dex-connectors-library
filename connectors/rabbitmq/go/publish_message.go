@@ -83,7 +83,7 @@ func (operation PublishMessageOperation) Invoke(call sdkgo.Call, input PublishMe
 		return publishBranch(PublishMessageBranchDefect, sdkgo.FailureLocalDefect, "RabbitMQ publish payload could not be encoded")
 	}
 	endpoint := operation.client.managementURL + "/api/exchanges/" + url.PathEscape(input.VirtualHost) + "/" + url.PathEscape(input.Exchange) + "/publish"
-	request, err := http.NewRequestWithContext(call.Context, http.MethodPut, endpoint, bytes.NewReader(payload))
+	request, err := http.NewRequestWithContext(call.Context, http.MethodPost, endpoint, bytes.NewReader(payload))
 	if err != nil {
 		return publishBranch(PublishMessageBranchDefect, sdkgo.FailureLocalDefect, "RabbitMQ publish request could not be built")
 	}

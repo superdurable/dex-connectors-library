@@ -1,3 +1,5 @@
 # RabbitMQ TypeScript connector
 
-Implements `getQueueMetrics`, returning a queue's current message and consumer counts. Go-recorded conformance checks exact requests, branches, retries, and outputs. Configure the Management API URL, username, and secret password using the [connection guide](../README.md). See the [runnable Dex Flow](examples/queue-inspection/README.md). Live broker authorization remains unverified.
+`getQueueMetrics` reads a queue's message and consumer counts. `publishMessage` publishes a UTF-8 payload to an exchange and reports whether RabbitMQ routed it. The default send limit is three. A retry after a lost confirmation can produce a duplicate.
+
+Configure the Management API origin, username, and password in Dex Web Connections. [Connection guide](../README.md) · [Runnable query and publish Flows](examples/queue-inspection/README.md)
