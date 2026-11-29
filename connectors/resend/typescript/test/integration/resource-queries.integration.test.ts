@@ -1,0 +1,146 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Client, Registry, Worker, openBlobCache, type Flow } from '@superdurable/dex';
+import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
+import { it, expect } from 'vitest';
+import { newProjectConnection } from '@superdurable/connector-resend';
+import * as models from '@superdurable/connector-resend';
+import { resourceFlows } from '../../examples/resource-queries/flows.js';
+
+interface RecordedRead {
+  name: string;
+  operation: string;
+  input: unknown;
+  expected: { output: unknown };
+  exchanges: { path: string; query?: Record<string, string[]>; body: string }[];
+}
+function key(path: string, pairs: Iterable<[string, string]>): string {
+  return JSON.stringify([
+    path,
+    [...pairs].sort(([a, x], [b, y]) => a.localeCompare(b) || x.localeCompare(y)),
+  ]);
+}
+it('retries every resource query over HTTP and returns its recorded Go output through Dex', async () => {
+  const fixture =
+    process.env.CONNECTOR_CONFORMANCE_FIXTURE ??
+    new URL('../../../../../conformance/connectors/resend/scenarios.json', import.meta.url);
+  const rows = (JSON.parse(await readFile(fixture, 'utf8')) as { scenarios: RecordedRead[] }).scenarios;
+  const cases = new Map(
+    rows.filter((row) => row.name === row.operation + '-success').map((row) => [row.operation, row]),
+  );
+  const replies = new Map<string, string>();
+  const attempts = new Map<string, number>();
+  const server = createServer((request, response) => {
+    const uri = new URL(request.url ?? '/', 'http://localhost');
+    const route = key(decodeURIComponent(uri.pathname), uri.searchParams);
+    const reply = replies.get(route);
+    if (!reply || request.method !== 'GET' || request.headers.authorization !== 'Bearer test-secret-token') {
+      response.writeHead(400).end();
+      return;
+    }
+    const count = (attempts.get(route) ?? 0) + 1;
+    attempts.set(route, count);
+    response.writeHead(count === 1 ? 503 : 200, { 'content-type': 'application/json' }).end(reply);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (typeof address !== 'object' || !address) throw new Error('missing provider address');
+  const directory = await mkdtemp(join(tmpdir(), 'resend-ts-'));
+  const settings = join(directory, 'connections.json');
+  await writeFile(
+    settings,
+    JSON.stringify({
+      schemaVersion: 'connectors.dex.dev/local-connections/v1alpha1',
+      connections: [
+        {
+          connectorId: 'resend',
+          provider: 'resend',
+          connectionName: 'resend',
+          modulePath: 'github.com/superdurable/dex-connectors-library/connectors/resend/go',
+          configuration: { baseUrl: 'http://127.0.0.1:' + address.port },
+          credentials: { api_key: 'test-secret-token' },
+        },
+      ],
+    }),
+    { mode: 0o600 },
+  );
+  const project = await loadFromEnvironment({ DEX_CONNECTOR_CONFIG_FILE: settings });
+  const connection = newProjectConnection(project, 'resend');
+  const flows = resourceFlows(connection);
+  for (const op of Object.keys(flows)) {
+    const exchange = cases.get(op)?.exchanges[0];
+    if (!exchange) throw new Error('missing ' + op);
+    const path = key(
+      exchange.path,
+      Object.entries(exchange.query ?? {}).flatMap(([k, values]) =>
+        values.map((v) => [k, v] as [string, string]),
+      ),
+    );
+    expect(replies.has(path)).toBe(false);
+    replies.set(path, exchange.body);
+  }
+  const cache = openBlobCache({ directory, maxBytes: 1 << 24 });
+  const registry = new Registry(Object.values(flows));
+  const options = { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS ?? '127.0.0.1:8801' };
+  const worker = new Worker(registry, cache, options);
+  const client = new Client(registry, cache, options);
+  try {
+    await worker.start();
+    await worker.waitPullRegistered({ timeoutMs: 30_000 });
+    async function verify<I>(op: string, flow: Flow<I>, schema: { parse(value: unknown): I }): Promise<void> {
+      const row = cases.get(op);
+      if (!row) throw new Error('missing ' + op);
+      const id = 'resend-typescript-' + op + '-' + randomUUID();
+      await client.startFlow(flow, id, schema.parse(row.input));
+      const result = await client.waitForFlow(id, 30_000);
+      expect(result.status, op + ': ' + result.errorMessage).toBe('completed');
+      expect(result.singleOutput()).toEqual(row.expected.output);
+    }
+    await verify('getEmail', flows.getEmail, models.GetEmailInputSchema);
+    await verify('listEmails', flows.listEmails, models.ListEmailsInputSchema);
+    await verify('getTopic', flows.getTopic, models.GetTopicInputSchema);
+    await verify('listTopics', flows.listTopics, models.ListTopicsInputSchema);
+    await verify('getSegment', flows.getSegment, models.GetSegmentInputSchema);
+    await verify('listSegments', flows.listSegments, models.ListSegmentsInputSchema);
+    await verify('listSegmentContacts', flows.listSegmentContacts, models.ListSegmentContactsInputSchema);
+    await verify('listContactSegments', flows.listContactSegments, models.ListContactSegmentsInputSchema);
+    await verify('getContactTopics', flows.getContactTopics, models.GetContactTopicsInputSchema);
+    await verify('getBroadcast', flows.getBroadcast, models.GetBroadcastInputSchema);
+    await verify('listBroadcasts', flows.listBroadcasts, models.ListBroadcastsInputSchema);
+    await verify('getContact', flows.getContact, models.GetContactInputSchema);
+    await verify('listContacts', flows.listContacts, models.ListContactsInputSchema);
+    await verify('getDomain', flows.getDomain, models.GetDomainInputSchema);
+    await verify('listDomains', flows.listDomains, models.ListDomainsInputSchema);
+    await verify('getTemplate', flows.getTemplate, models.GetTemplateInputSchema);
+    await verify('listTemplates', flows.listTemplates, models.ListTemplatesInputSchema);
+    await verify('listSuppressions', flows.listSuppressions, models.ListSuppressionsInputSchema);
+    await verify('getSuppression', flows.getSuppression, models.GetSuppressionInputSchema);
+    await verify('getWebhook', flows.getWebhook, models.GetWebhookInputSchema);
+    await verify('listWebhooks', flows.listWebhooks, models.ListWebhooksInputSchema);
+    await verify('listWebhookEvents', flows.listWebhookEvents, models.ListWebhookEventsInputSchema);
+    await verify('getWebhookEvent', flows.getWebhookEvent, models.GetWebhookEventInputSchema);
+    await verify('getAutomation', flows.getAutomation, models.GetAutomationInputSchema);
+    await verify('listAutomations', flows.listAutomations, models.ListAutomationsInputSchema);
+    await verify('listAutomationRuns', flows.listAutomationRuns, models.ListAutomationRunsInputSchema);
+    await verify('getAutomationRun', flows.getAutomationRun, models.GetAutomationRunInputSchema);
+    await verify('getInboxAgent', flows.getInboxAgent, models.GetInboxAgentInputSchema);
+    await verify('listInboxLabels', flows.listInboxLabels, models.ListInboxLabelsInputSchema);
+    await verify('getInboxThread', flows.getInboxThread, models.GetInboxThreadInputSchema);
+    await verify('getDomainClaim', flows.getDomainClaim, models.GetDomainClaimInputSchema);
+    expect(attempts).toEqual(new Map([...replies.keys()].map((k) => [k, 2])));
+  } finally {
+    await client.close();
+    await worker.close();
+    cache.close();
+    await rm(directory, { recursive: true, force: true });
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}, 240_000);

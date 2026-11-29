@@ -1,11 +1,10 @@
 # Resend connector for Python
 
-Install with `pip install dex-connector-resend==0.2.0`. The package requires
-`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest operations `sendEmail` (Mutation) and `getEmail` (Query) with the same
-branches, defaults, and failure classification as the Go module.
+Install with `pip install dex-connector-resend==0.3.0`. The package requires
+`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements
+the `sendEmail` Mutation and 45 resource Queries. The [operation list](../README.md#resource-queries-by-language) names each supported Query.
 
-## Operations
+## Sending and reading one email
 
 | Operation | Factory | Happy branch | Optional branches |
 | --- | --- | --- | --- |
@@ -35,6 +34,12 @@ Worker with `uv run python -m examples.welcome_email.worker` after
 
 ## Tests
 
-`resendmock.Mock` scripts both operations and defaults to the manifest mock
-answers. Run `uv run pytest tests` for provider parity and manifest contract
+`resendmock.Mock` exposes a script for every supported operation and uses each
+manifest mock as its default response. Run `uv run pytest tests` for provider parity and manifest contract
 checks.
+
+## Resource queries
+
+The [resource query Worker](examples/resource_queries/worker.py) registers 45 Flows against the Dex Web connection named `resend`. Run `uv run python -m examples.resource_queries.worker` from this directory. For example, `PythonResendGetContact` accepts a contact ID or email in `idOrEmail`; `PythonResendListEmailAttachments` accepts `emailId` and optional pagination. Successful Flows return the projected resource or page.
+
+With a local Dex service available at `DEX_FLOW_SERVICE_ADDRESS`, run `uv run pytest examples/resource_queries/integration_test.py` to test every query over HTTP through a provider retry. To inspect a graph from the checkout, run `dexcli visualize examples/resource_queries/get_contact.py --python .venv/bin/python --language python --schema-version 2.0 --lint app --open=false`.

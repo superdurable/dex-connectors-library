@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SendEmailInput, SentEmail, GetEmailInput, Email } from './models.js';
+import type { SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, ListSegmentContactsInput, ContactPage, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabelList, GetInboxThreadInput, InboxThreadReference, GetDomainClaimInput, DomainClaim } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,66 @@ export interface Operations {
   sendEmail(): Mutation<SendEmailInput, SentEmail>;
   /** Invoke getEmail through this connection. */
   getEmail(): Query<GetEmailInput, Email>;
+  /** Invoke listEmails through this connection. */
+  listEmails(): Query<ListEmailsInput, EmailPage>;
+  /** Invoke getTopic through this connection. */
+  getTopic(): Query<GetTopicInput, Topic>;
+  /** Invoke listTopics through this connection. */
+  listTopics(): Query<ListTopicsInput, TopicPage>;
+  /** Invoke getSegment through this connection. */
+  getSegment(): Query<GetSegmentInput, Segment>;
+  /** Invoke listSegments through this connection. */
+  listSegments(): Query<ListSegmentsInput, SegmentPage>;
+  /** Invoke listSegmentContacts through this connection. */
+  listSegmentContacts(): Query<ListSegmentContactsInput, ContactPage>;
+  /** Invoke listContactSegments through this connection. */
+  listContactSegments(): Query<ListContactSegmentsInput, SegmentPage>;
+  /** Invoke getContactTopics through this connection. */
+  getContactTopics(): Query<GetContactTopicsInput, ContactTopicPage>;
+  /** Invoke getBroadcast through this connection. */
+  getBroadcast(): Query<GetBroadcastInput, Broadcast>;
+  /** Invoke listBroadcasts through this connection. */
+  listBroadcasts(): Query<ListBroadcastsInput, BroadcastPage>;
+  /** Invoke getContact through this connection. */
+  getContact(): Query<GetContactInput, Contact>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactPage>;
+  /** Invoke getDomain through this connection. */
+  getDomain(): Query<GetDomainInput, Domain>;
+  /** Invoke listDomains through this connection. */
+  listDomains(): Query<ListDomainsInput, DomainPage>;
+  /** Invoke getTemplate through this connection. */
+  getTemplate(): Query<GetTemplateInput, Template>;
+  /** Invoke listTemplates through this connection. */
+  listTemplates(): Query<ListTemplatesInput, TemplatePage>;
+  /** Invoke listSuppressions through this connection. */
+  listSuppressions(): Query<ListSuppressionsInput, SuppressionPage>;
+  /** Invoke getSuppression through this connection. */
+  getSuppression(): Query<GetSuppressionInput, Suppression>;
+  /** Invoke getWebhook through this connection. */
+  getWebhook(): Query<GetWebhookInput, Webhook>;
+  /** Invoke listWebhooks through this connection. */
+  listWebhooks(): Query<ListWebhooksInput, WebhookPage>;
+  /** Invoke listWebhookEvents through this connection. */
+  listWebhookEvents(): Query<ListWebhookEventsInput, WebhookEventPage>;
+  /** Invoke getWebhookEvent through this connection. */
+  getWebhookEvent(): Query<GetWebhookEventInput, WebhookEvent>;
+  /** Invoke getAutomation through this connection. */
+  getAutomation(): Query<GetAutomationInput, Automation>;
+  /** Invoke listAutomations through this connection. */
+  listAutomations(): Query<ListAutomationsInput, AutomationPage>;
+  /** Invoke listAutomationRuns through this connection. */
+  listAutomationRuns(): Query<ListAutomationRunsInput, AutomationRunPage>;
+  /** Invoke getAutomationRun through this connection. */
+  getAutomationRun(): Query<GetAutomationRunInput, AutomationRun>;
+  /** Invoke getInboxAgent through this connection. */
+  getInboxAgent(): Query<GetInboxAgentInput, InboxAgentSettings>;
+  /** Invoke listInboxLabels through this connection. */
+  listInboxLabels(): Query<ListInboxLabelsInput, InboxLabelList>;
+  /** Invoke getInboxThread through this connection. */
+  getInboxThread(): Query<GetInboxThreadInput, InboxThreadReference>;
+  /** Invoke getDomainClaim through this connection. */
+  getDomainClaim(): Query<GetDomainClaimInput, DomainClaim>;
 }
 
 /** Named connector connection kept outside Flow state. */

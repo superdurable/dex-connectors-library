@@ -3,11 +3,11 @@
 """Resend provider calls and Go-compatible branch classification."""
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
-from urllib.parse import quote
+from typing import Any, Generic, TypeVar
 
 import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
@@ -20,6 +20,7 @@ from dex_connectors.sdk import (
     IdempotencyKey,
     MutationAttempt,
     MutationDefinition,
+    Query,
     QueryAttempt,
     QueryDefinition,
     ReauthorizationRequiredError,
@@ -44,6 +45,8 @@ from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
 
+from . import _resource_fields, _resource_paths, models
+from ._generated import definitions
 from ._generated.config import (
     Config as Config,
 )
@@ -91,6 +94,7 @@ _DEFAULT_MAX_RESPONSE_BYTES = 2_097_152
 # A resolve failure outside the terminal SDK credential errors; a later attempt may clear it.
 _CREDENTIALS_TEMPORARILY_UNAVAILABLE = "connection credentials are temporarily unavailable; nothing was sent"
 
+Input = TypeVar("Input")
 Output = TypeVar("Output")
 
 
@@ -123,6 +127,561 @@ class Client:
     def get_email(self) -> "GetEmailOperation":
         """Bind the email lookup Query to this client."""
         return GetEmailOperation(self)
+
+    def list_emails(self) -> Query[models.ListEmailsInput, models.EmailPage]:
+        """Bind the listEmails query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_EMAILS_DEFINITION,
+            models.ListEmailsInput,
+            models.EmailPage,
+            _resource_paths.list_emails,
+            _resource_fields.decode_email_page,
+            "listed",
+        )
+
+    def get_topic(self) -> Query[models.GetTopicInput, models.Topic]:
+        """Bind the getTopic query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_TOPIC_DEFINITION,
+            models.GetTopicInput,
+            models.Topic,
+            _resource_paths.get_topic,
+            _resource_fields.decode_topic,
+            "found",
+            ("id", "name"),
+        )
+
+    def list_topics(self) -> Query[models.ListTopicsInput, models.TopicPage]:
+        """Bind the listTopics query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_TOPICS_DEFINITION,
+            models.ListTopicsInput,
+            models.TopicPage,
+            _resource_paths.list_topics,
+            _resource_fields.decode_topic_page,
+            "listed",
+        )
+
+    def list_email_attachments(self) -> Query[models.ListEmailAttachmentsInput, models.EmailAttachmentPage]:
+        """Bind the listEmailAttachments query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_EMAIL_ATTACHMENTS_DEFINITION,
+            models.ListEmailAttachmentsInput,
+            models.EmailAttachmentPage,
+            _resource_paths.list_email_attachments,
+            _resource_fields.decode_email_attachment_page,
+            "listed",
+        )
+
+    def get_email_attachment(self) -> Query[models.GetEmailAttachmentInput, models.EmailAttachment]:
+        """Bind the getEmailAttachment query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_EMAIL_ATTACHMENT_DEFINITION,
+            models.GetEmailAttachmentInput,
+            models.EmailAttachment,
+            _resource_paths.get_email_attachment,
+            _resource_fields.decode_email_attachment,
+            "found",
+            ("id",),
+        )
+
+    def list_received_emails(self) -> Query[models.ListReceivedEmailsInput, models.ReceivedEmailPage]:
+        """Bind the listReceivedEmails query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_RECEIVED_EMAILS_DEFINITION,
+            models.ListReceivedEmailsInput,
+            models.ReceivedEmailPage,
+            _resource_paths.list_received_emails,
+            _resource_fields.decode_received_email_page,
+            "listed",
+        )
+
+    def get_received_email(self) -> Query[models.GetReceivedEmailInput, models.ReceivedEmail]:
+        """Bind the getReceivedEmail query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_RECEIVED_EMAIL_DEFINITION,
+            models.GetReceivedEmailInput,
+            models.ReceivedEmail,
+            _resource_paths.get_received_email,
+            _resource_fields.decode_received_email,
+            "found",
+            ("id", "from_"),
+        )
+
+    def list_received_email_attachments(
+        self,
+    ) -> Query[models.ListReceivedEmailAttachmentsInput, models.EmailAttachmentPage]:
+        """Bind the listReceivedEmailAttachments query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION,
+            models.ListReceivedEmailAttachmentsInput,
+            models.EmailAttachmentPage,
+            _resource_paths.list_received_email_attachments,
+            _resource_fields.decode_email_attachment_page,
+            "listed",
+        )
+
+    def get_received_email_attachment(
+        self,
+    ) -> Query[models.GetReceivedEmailAttachmentInput, models.EmailAttachment]:
+        """Bind the getReceivedEmailAttachment query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION,
+            models.GetReceivedEmailAttachmentInput,
+            models.EmailAttachment,
+            _resource_paths.get_received_email_attachment,
+            _resource_fields.decode_email_attachment,
+            "found",
+            ("id",),
+        )
+
+    def get_segment(self) -> Query[models.GetSegmentInput, models.Segment]:
+        """Bind the getSegment query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_SEGMENT_DEFINITION,
+            models.GetSegmentInput,
+            models.Segment,
+            _resource_paths.get_segment,
+            _resource_fields.decode_segment,
+            "found",
+            ("id", "name"),
+        )
+
+    def list_segments(self) -> Query[models.ListSegmentsInput, models.SegmentPage]:
+        """Bind the listSegments query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_SEGMENTS_DEFINITION,
+            models.ListSegmentsInput,
+            models.SegmentPage,
+            _resource_paths.list_segments,
+            _resource_fields.decode_segment_page,
+            "listed",
+        )
+
+    def list_segment_contacts(self) -> Query[models.ListSegmentContactsInput, models.ContactPage]:
+        """Bind the listSegmentContacts query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_SEGMENT_CONTACTS_DEFINITION,
+            models.ListSegmentContactsInput,
+            models.ContactPage,
+            _resource_paths.list_segment_contacts,
+            _resource_fields.decode_contact_page,
+            "listed",
+        )
+
+    def list_contact_segments(self) -> Query[models.ListContactSegmentsInput, models.SegmentPage]:
+        """Bind the listContactSegments query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_CONTACT_SEGMENTS_DEFINITION,
+            models.ListContactSegmentsInput,
+            models.SegmentPage,
+            _resource_paths.list_contact_segments,
+            _resource_fields.decode_segment_page,
+            "listed",
+        )
+
+    def get_contact_topics(self) -> Query[models.GetContactTopicsInput, models.ContactTopicPage]:
+        """Bind the getContactTopics query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_CONTACT_TOPICS_DEFINITION,
+            models.GetContactTopicsInput,
+            models.ContactTopicPage,
+            _resource_paths.get_contact_topics,
+            _resource_fields.decode_contact_topic_page,
+            "found",
+        )
+
+    def list_contact_imports(self) -> Query[models.ListContactImportsInput, models.ContactImportPage]:
+        """Bind the listContactImports query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_CONTACT_IMPORTS_DEFINITION,
+            models.ListContactImportsInput,
+            models.ContactImportPage,
+            _resource_paths.list_contact_imports,
+            _resource_fields.decode_contact_import_page,
+            "listed",
+        )
+
+    def get_contact_import(self) -> Query[models.GetContactImportInput, models.ContactImport]:
+        """Bind the getContactImport query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_CONTACT_IMPORT_DEFINITION,
+            models.GetContactImportInput,
+            models.ContactImport,
+            _resource_paths.get_contact_import,
+            _resource_fields.decode_contact_import,
+            "found",
+            ("id", "status"),
+        )
+
+    def get_broadcast(self) -> Query[models.GetBroadcastInput, models.Broadcast]:
+        """Bind the getBroadcast query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_BROADCAST_DEFINITION,
+            models.GetBroadcastInput,
+            models.Broadcast,
+            _resource_paths.get_broadcast,
+            _resource_fields.decode_broadcast,
+            "found",
+            ("id",),
+        )
+
+    def list_broadcasts(self) -> Query[models.ListBroadcastsInput, models.BroadcastPage]:
+        """Bind the listBroadcasts query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_BROADCASTS_DEFINITION,
+            models.ListBroadcastsInput,
+            models.BroadcastPage,
+            _resource_paths.list_broadcasts,
+            _resource_fields.decode_broadcast_page,
+            "listed",
+        )
+
+    def list_broadcast_clicked_links(
+        self,
+    ) -> Query[models.ListBroadcastClickedLinksInput, models.BroadcastClickedLinkPage]:
+        """Bind the listBroadcastClickedLinks query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_BROADCAST_CLICKED_LINKS_DEFINITION,
+            models.ListBroadcastClickedLinksInput,
+            models.BroadcastClickedLinkPage,
+            _resource_paths.list_broadcast_clicked_links,
+            _resource_fields.decode_broadcast_clicked_link_page,
+            "listed",
+        )
+
+    def get_contact(self) -> Query[models.GetContactInput, models.Contact]:
+        """Bind the getContact query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_CONTACT_DEFINITION,
+            models.GetContactInput,
+            models.Contact,
+            _resource_paths.get_contact,
+            _resource_fields.decode_contact,
+            "found",
+            ("id", "email"),
+        )
+
+    def list_contacts(self) -> Query[models.ListContactsInput, models.ContactPage]:
+        """Bind the listContacts query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_CONTACTS_DEFINITION,
+            models.ListContactsInput,
+            models.ContactPage,
+            _resource_paths.list_contacts,
+            _resource_fields.decode_contact_page,
+            "listed",
+        )
+
+    def get_domain(self) -> Query[models.GetDomainInput, models.Domain]:
+        """Bind the getDomain query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_DOMAIN_DEFINITION,
+            models.GetDomainInput,
+            models.Domain,
+            _resource_paths.get_domain,
+            _resource_fields.decode_domain,
+            "found",
+            ("id", "name"),
+        )
+
+    def list_domains(self) -> Query[models.ListDomainsInput, models.DomainPage]:
+        """Bind the listDomains query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_DOMAINS_DEFINITION,
+            models.ListDomainsInput,
+            models.DomainPage,
+            _resource_paths.list_domains,
+            _resource_fields.decode_domain_page,
+            "listed",
+        )
+
+    def list_logs(self) -> Query[models.ListLogsInput, models.RequestLogPage]:
+        """Bind the listLogs query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_LOGS_DEFINITION,
+            models.ListLogsInput,
+            models.RequestLogPage,
+            _resource_paths.list_logs,
+            _resource_fields.decode_request_log_page,
+            "listed",
+        )
+
+    def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
+        """Bind the getLog query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_LOG_DEFINITION,
+            models.GetLogInput,
+            models.RequestLog,
+            _resource_paths.get_log,
+            _resource_fields.decode_request_log,
+            "found",
+            ("id",),
+        )
+
+    def get_template(self) -> Query[models.GetTemplateInput, models.Template]:
+        """Bind the getTemplate query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_TEMPLATE_DEFINITION,
+            models.GetTemplateInput,
+            models.Template,
+            _resource_paths.get_template,
+            _resource_fields.decode_template,
+            "found",
+            ("id",),
+        )
+
+    def list_templates(self) -> Query[models.ListTemplatesInput, models.TemplatePage]:
+        """Bind the listTemplates query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_TEMPLATES_DEFINITION,
+            models.ListTemplatesInput,
+            models.TemplatePage,
+            _resource_paths.list_templates,
+            _resource_fields.decode_template_page,
+            "listed",
+        )
+
+    def list_suppressions(self) -> Query[models.ListSuppressionsInput, models.SuppressionPage]:
+        """Bind the listSuppressions query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_SUPPRESSIONS_DEFINITION,
+            models.ListSuppressionsInput,
+            models.SuppressionPage,
+            _resource_paths.list_suppressions,
+            _resource_fields.decode_suppression_page,
+            "listed",
+        )
+
+    def get_suppression(self) -> Query[models.GetSuppressionInput, models.Suppression]:
+        """Bind the getSuppression query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_SUPPRESSION_DEFINITION,
+            models.GetSuppressionInput,
+            models.Suppression,
+            _resource_paths.get_suppression,
+            _resource_fields.decode_suppression,
+            "found",
+            ("id", "email"),
+        )
+
+    def get_webhook(self) -> Query[models.GetWebhookInput, models.Webhook]:
+        """Bind the getWebhook query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_WEBHOOK_DEFINITION,
+            models.GetWebhookInput,
+            models.Webhook,
+            _resource_paths.get_webhook,
+            _resource_fields.decode_webhook,
+            "found",
+            ("id",),
+        )
+
+    def list_webhooks(self) -> Query[models.ListWebhooksInput, models.WebhookPage]:
+        """Bind the listWebhooks query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_WEBHOOKS_DEFINITION,
+            models.ListWebhooksInput,
+            models.WebhookPage,
+            _resource_paths.list_webhooks,
+            _resource_fields.decode_webhook_page,
+            "listed",
+        )
+
+    def list_webhook_events(self) -> Query[models.ListWebhookEventsInput, models.WebhookEventPage]:
+        """Bind the listWebhookEvents query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_WEBHOOK_EVENTS_DEFINITION,
+            models.ListWebhookEventsInput,
+            models.WebhookEventPage,
+            _resource_paths.list_webhook_events,
+            _resource_fields.decode_webhook_event_page,
+            "listed",
+        )
+
+    def get_webhook_event(self) -> Query[models.GetWebhookEventInput, models.WebhookEvent]:
+        """Bind the getWebhookEvent query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_WEBHOOK_EVENT_DEFINITION,
+            models.GetWebhookEventInput,
+            models.WebhookEvent,
+            _resource_paths.get_webhook_event,
+            _resource_fields.decode_webhook_event,
+            "found",
+            ("id",),
+        )
+
+    def list_webhook_event_attempts(
+        self,
+    ) -> Query[models.ListWebhookEventAttemptsInput, models.WebhookEventAttemptPage]:
+        """Bind the listWebhookEventAttempts query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION,
+            models.ListWebhookEventAttemptsInput,
+            models.WebhookEventAttemptPage,
+            _resource_paths.list_webhook_event_attempts,
+            _resource_fields.decode_webhook_event_attempt_page,
+            "listed",
+        )
+
+    def get_automation(self) -> Query[models.GetAutomationInput, models.Automation]:
+        """Bind the getAutomation query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_AUTOMATION_DEFINITION,
+            models.GetAutomationInput,
+            models.Automation,
+            _resource_paths.get_automation,
+            _resource_fields.decode_automation,
+            "found",
+            ("id",),
+        )
+
+    def list_automations(self) -> Query[models.ListAutomationsInput, models.AutomationPage]:
+        """Bind the listAutomations query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_AUTOMATIONS_DEFINITION,
+            models.ListAutomationsInput,
+            models.AutomationPage,
+            _resource_paths.list_automations,
+            _resource_fields.decode_automation_page,
+            "listed",
+        )
+
+    def list_automation_runs(self) -> Query[models.ListAutomationRunsInput, models.AutomationRunPage]:
+        """Bind the listAutomationRuns query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_AUTOMATION_RUNS_DEFINITION,
+            models.ListAutomationRunsInput,
+            models.AutomationRunPage,
+            _resource_paths.list_automation_runs,
+            _resource_fields.decode_automation_run_page,
+            "listed",
+        )
+
+    def get_automation_run(self) -> Query[models.GetAutomationRunInput, models.AutomationRun]:
+        """Bind the getAutomationRun query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_AUTOMATION_RUN_DEFINITION,
+            models.GetAutomationRunInput,
+            models.AutomationRun,
+            _resource_paths.get_automation_run,
+            _resource_fields.decode_automation_run,
+            "found",
+            ("id",),
+        )
+
+    def get_inbox(self) -> Query[models.GetInboxInput, models.Inbox]:
+        """Bind the getInbox query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_INBOX_DEFINITION,
+            models.GetInboxInput,
+            models.Inbox,
+            _resource_paths.get_inbox,
+            _resource_fields.decode_inbox,
+            "found",
+            ("id", "email_address"),
+        )
+
+    def list_inboxes(self) -> Query[models.ListInboxesInput, models.InboxPage]:
+        """Bind the listInboxes query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_INBOXES_DEFINITION,
+            models.ListInboxesInput,
+            models.InboxPage,
+            _resource_paths.list_inboxes,
+            _resource_fields.decode_inbox_page,
+            "listed",
+        )
+
+    def get_inbox_agent(self) -> Query[models.GetInboxAgentInput, models.InboxAgentSettings]:
+        """Bind the getInboxAgent query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_INBOX_AGENT_DEFINITION,
+            models.GetInboxAgentInput,
+            models.InboxAgentSettings,
+            _resource_paths.get_inbox_agent,
+            _resource_fields.decode_inbox_agent_settings,
+            "found",
+        )
+
+    def list_inbox_labels(self) -> Query[models.ListInboxLabelsInput, models.InboxLabelList]:
+        """Bind the listInboxLabels query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_INBOX_LABELS_DEFINITION,
+            models.ListInboxLabelsInput,
+            models.InboxLabelList,
+            _resource_paths.list_inbox_labels,
+            _resource_fields.decode_inbox_label_list,
+            "listed",
+        )
+
+    def get_inbox_thread(self) -> Query[models.GetInboxThreadInput, models.InboxThreadReference]:
+        """Bind the getInboxThread query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_INBOX_THREAD_DEFINITION,
+            models.GetInboxThreadInput,
+            models.InboxThreadReference,
+            _resource_paths.get_inbox_thread,
+            _resource_fields.decode_inbox_thread_reference,
+            "found",
+            ("id",),
+        )
+
+    def get_domain_claim(self) -> Query[models.GetDomainClaimInput, models.DomainClaim]:
+        """Bind the getDomainClaim query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_DOMAIN_CLAIM_DEFINITION,
+            models.GetDomainClaimInput,
+            models.DomainClaim,
+            _resource_paths.get_domain_claim,
+            _resource_fields.decode_domain_claim,
+            "found",
+            ("id", "name"),
+        )
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -259,26 +818,47 @@ class SendEmailOperation:
             await response.aclose()
 
 
-class GetEmailOperation:
-    """Read one stored Resend email by identifier."""
-
-    def __init__(self, client: Client) -> None:
+class _ResourceQuery(Generic[Input, Output]):
+    def __init__(
+        self,
+        client: Client,
+        definition: QueryDefinition,
+        input_type: type[Input],
+        empty: Callable[[], Output],
+        path: Callable[[Input], str],
+        decode: Callable[[object], Output],
+        success: str,
+        required: tuple[str, ...] = (),
+    ) -> None:
         if client is None:
             raise ValueError("Resend client is required")
         self.client = client
+        self._definition = definition
+        self._input_type = input_type
+        self._empty = empty
+        self._path = path
+        self._decode = decode
+        self._success = success
+        self._required = required
 
     def definition(self) -> QueryDefinition:
-        """Return manifest identity, branches, and retry defaults."""
-        return GET_EMAIL_DEFINITION
+        """Return this query's manifest identity, branches, and retry defaults."""
+        return self._definition
 
-    async def invoke(self, call: Call, input: GetEmailInput) -> QueryAttempt[Email]:
-        """Validate, read once, then select a branch or safe Query retry."""
-        operation = GET_EMAIL_OPERATION_ID
-        empty = Email()
-        if not isinstance(input, GetEmailInput) or not isinstance(input.id, str) or not input.id:
-            return _query_branch(operation, DEFECT, empty, FailureKind.VALIDATION, "email ID is required")
+    async def invoke(self, call: Call, input: Input) -> QueryAttempt[Output]:
+        """Read once and classify the provider outcome for Dex."""
+        operation = self._definition.operation.operation_id
+        empty = self._empty()
         try:
-            response = await self.client._send(call, "GET", "/emails/" + quote(input.id, safe=""), None, {})
+            if not isinstance(input, self._input_type):
+                raise ValueError("invalid Resend query input")
+            path = self._path(input)
+        except (ValueError, TypeError):
+            return _query_branch(
+                operation, DEFECT, empty, FailureKind.VALIDATION, "invalid Resend query input"
+            )
+        try:
+            response = await self.client._send(call, "GET", path, None, {})
         except ProviderTransportError:
             return QueryAttempt.retry(
                 _failure(operation, FailureKind.AVAILABILITY, "provider request failed")
@@ -294,7 +874,7 @@ class GetEmailOperation:
                 return QueryAttempt.retry(
                     _failure(operation, kind, _retry_message(status)), _retry_after_seconds(response)
                 )
-            if status == 404:
+            if status == 404 and any(branch.id == NOT_FOUND for branch in (self._definition.branches or ())):
                 return _query_branch(
                     operation, NOT_FOUND, empty, FailureKind.NOT_FOUND, "provider resource was not found"
                 )
@@ -314,7 +894,16 @@ class GetEmailOperation:
                     )
                 return _query_branch(operation, INVALID_RESPONSE, empty, content, _invalid_message(content))
             try:
-                email = _decode_email(_decode_object(content))
+                document = json.loads(
+                    content,
+                    object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
+                    parse_constant=_reject_json_constant,
+                )
+                if not isinstance(document, dict):
+                    raise ValueError("invalid Resend resource")
+                result = self._decode(document)
+                if any(not getattr(result, field) for field in self._required):
+                    raise ValueError("incomplete Resend resource")
             except (ValueError, TypeError, UnicodeDecodeError):
                 return _query_branch(
                     operation,
@@ -323,9 +912,29 @@ class GetEmailOperation:
                     FailureKind.PROTOCOL,
                     _invalid_message(FailureKind.PROTOCOL),
                 )
-            return QueryAttempt.branch_result(FOUND, email, Receipt())
+            return QueryAttempt.branch_result(self._success, result, Receipt())
         finally:
             await response.aclose()
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError("invalid Resend JSON number")
+
+
+class GetEmailOperation(_ResourceQuery[GetEmailInput, Email]):
+    """Read a stored email and return its public metadata."""
+
+    def __init__(self, client: Client) -> None:
+        super().__init__(
+            client,
+            GET_EMAIL_DEFINITION,
+            GetEmailInput,
+            Email,
+            _resource_paths.get_email,
+            _resource_fields.decode_email,
+            FOUND,
+            ("id",),
+        )
 
 
 async def _read_success_body(client: Client, response: httpx.Response) -> bytes | FailureKind:
@@ -393,21 +1002,6 @@ def _decode_object(content: bytes) -> dict[str, Any]:
     if not isinstance(document, dict):
         raise ValueError
     return document
-
-
-def _decode_email(document: dict[str, Any]) -> Email:
-    recipients = document.get("to")
-    if recipients is None:
-        recipients = []
-    if not isinstance(recipients, list) or any(not isinstance(value, str) for value in recipients):
-        raise ValueError
-    return Email(
-        _required_string(document, "id"),
-        _optional_string(document, "from"),
-        tuple(recipients),
-        _optional_string(document, "subject"),
-        _optional_string(document, "created_at"),
-    )
 
 
 def _required_string(document: dict[str, Any], name: str) -> str:

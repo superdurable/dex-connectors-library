@@ -5,6 +5,7 @@
 import json
 from uuid import uuid4
 
+import dex
 import httpx
 import pytest
 from dex_connectors.sdk import (
@@ -38,10 +39,15 @@ from dex_connectors.resend import (
     Client,
     Config,
     Credentials,
+    Email,
+    EmailPage,
     GetEmailInput,
+    GetTemplateInput,
     SendEmailInput,
+    new_connection_with_operations,
 )
 from dex_connectors.resend._generated.connection import CredentialMaterialError
+from dex_connectors.resend.resendmock import Mock, list_emails_default
 
 CONNECTION = ConnectionRef("resend", "resend")
 KEY = "re_test_0123456789abcdef"
@@ -164,7 +170,7 @@ async def test_send_email_classifies_credential_resolve_failures(
 ) -> None:
     client = Client(
         Config(base_url="http://localhost:8848"),
-        _FailingCredentials(error),  # type: ignore[arg-type]
+        _FailingCredentials(error),
         httpx.AsyncClient(transport=httpx.MockTransport(lambda request: pytest.fail("sent"))),
     )
     if is_transient:
@@ -278,3 +284,30 @@ async def test_get_email_branches() -> None:
     assert blank.branch == DEFECT
     with pytest.raises(RetryError):
         await run_query(make_client(httpx.Response(502)).get_email(), get_call(), GetEmailInput(EMAIL_ID))
+
+
+async def test_custom_connection_retains_original_email_pair_and_accepts_query_overrides() -> None:
+    mock = Mock()
+    email_only = new_connection_with_operations(mock.send_email_script, mock.get_email_script, CONNECTION)
+    assert email_only.get_email() is mock.get_email_script
+    assert email_only.send_email() is mock.send_email_script
+    with pytest.raises(ValueError, match="getTemplate was not bound"):
+        await email_only.get_template().invoke(get_call(), GetTemplateInput(id="template"))
+    with_template = new_connection_with_operations(
+        mock.send_email_script, mock.get_email_script, CONNECTION, get_template=mock.get_template_script
+    )
+    assert with_template.get_template() is mock.get_template_script
+    assert mock.connection().get_template() is mock.get_template_script
+
+
+def test_email_pages_use_the_public_record_in_mocks_and_dex_decoding() -> None:
+    page = list_emails_default().value
+    assert page is not None
+    email = page.data[0]
+    assert type(email) is Email
+    legacy = Email(email.id, email.from_address, email.to, email.subject, email.created_at)
+    assert email == legacy
+    codec = dex.CodecRegistry().resolve(EmailPage)
+    decoded = codec.decode(codec.encode(page))
+    assert type(decoded.data[0]) is Email
+    assert decoded.data[0].from_address == legacy.from_address

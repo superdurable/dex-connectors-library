@@ -1,32 +1,145 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { it } from 'vitest';
-import { RetryError, runMutation, SecretString, type Call, type Mutation } from '@superdurable/connectors-sdk';
+import { readFileSync } from 'node:fs';
+import * as models from '../src/generated/models.js';
+import { expect, it } from 'vitest';
+import {
+  RetryError,
+  runMutation,
+  SecretString,
+  type Call,
+  type Mutation,
+} from '@superdurable/connectors-sdk';
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
-import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import {
+  answerRecordedRequest,
+  ExchangeRecorder,
+  invokeProductionMutation,
+  loadScenarios,
+  replay,
+  scenarioCall,
+  type Scenario,
+} from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { ResendClient } from '../src/client.js';
 import { GetEmailInputSchema, SendEmailInputSchema, type SendEmailInput } from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/resend/scenarios.json', import.meta.url))
-  .filter(scenario => scenario.operation === 'sendEmail' || scenario.operation === 'getEmail');
-const noProgress = { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false };
+const manifest = JSON.parse(readFileSync(new URL('../dex-connector.json', import.meta.url), 'utf8')) as {
+  factories: { operationId: string }[];
+};
+const declared = new Set(manifest.factories.map((factory) => factory.operationId));
+const scenarios = loadScenarios(
+  new URL('../../../../conformance/connectors/resend/scenarios.json', import.meta.url),
+).filter((scenario) => declared.has(scenario.operation));
+it('replays every declared factory', () =>
+  expect(new Set(scenarios.map((scenario) => scenario.operation))).toEqual(declared));
+const noProgress = {
+  reportProgress() {},
+  writeText() {},
+  hasProgressStream: () => false,
+  hasTextStream: () => false,
+};
 
-it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeResend));
+it.each(scenarios)('matches Go conformance: $name', (scenario) => replay(scenario, invokeResend));
 
 async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
-  const sender = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
-  const client = new ResendClient({ baseUrl: 'http://127.0.0.1' }, {
-    resolve: async () => ({ apiKey: new SecretString('test-secret-token') }),
-  }, { send: sender });
-  const call = scenarioCall(scenario, { provider: 'resend', name: 'resend' }, 'resend',
-    { flowId: 'provider-test', cancellationSignal: new AbortController().signal }, noProgress) as Call;
+  const sender = (request: ProviderRequest) =>
+    answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before));
+  const client = new ResendClient(
+    { baseUrl: 'http://127.0.0.1', maxResponseBytes: scenario.name.endsWith('-smallLimit') ? 16 : 0 },
+    {
+      resolve: async () => ({ apiKey: new SecretString('test-secret-token') }),
+    },
+    { send: sender },
+  );
+  const call = scenarioCall(
+    scenario,
+    { provider: 'resend', name: 'resend' },
+    'resend',
+    { flowId: 'provider-test', cancellationSignal: new AbortController().signal },
+    noProgress,
+  ) as Call;
   if (scenario.operation === 'sendEmail') {
     const operation = client.sendEmail() as Mutation<SendEmailInput, { id: string }>;
-    return invokeProductionMutation(operation, scenario.idempotencyKey!,
-      recording => runMutation(recording as Mutation<SendEmailInput, { id: string }>, call, SendEmailInputSchema.parse(scenario.input)),
-      error => error instanceof RetryError);
+    return invokeProductionMutation(
+      operation,
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(
+          recording as Mutation<SendEmailInput, { id: string }>,
+          call,
+          SendEmailInputSchema.parse(scenario.input),
+        ),
+      (error) => error instanceof RetryError,
+    );
   }
-  if (scenario.operation === 'getEmail') return client.getEmail().invoke(call, GetEmailInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getEmail')
+    return client.getEmail().invoke(call, GetEmailInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listEmails')
+    return client.listEmails().invoke(call, models.ListEmailsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getTopic')
+    return client.getTopic().invoke(call, models.GetTopicInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listTopics')
+    return client.listTopics().invoke(call, models.ListTopicsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getSegment')
+    return client.getSegment().invoke(call, models.GetSegmentInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listSegments')
+    return client.listSegments().invoke(call, models.ListSegmentsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listSegmentContacts')
+    return client
+      .listSegmentContacts()
+      .invoke(call, models.ListSegmentContactsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listContactSegments')
+    return client
+      .listContactSegments()
+      .invoke(call, models.ListContactSegmentsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getContactTopics')
+    return client.getContactTopics().invoke(call, models.GetContactTopicsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getBroadcast')
+    return client.getBroadcast().invoke(call, models.GetBroadcastInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listBroadcasts')
+    return client.listBroadcasts().invoke(call, models.ListBroadcastsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getContact')
+    return client.getContact().invoke(call, models.GetContactInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listContacts')
+    return client.listContacts().invoke(call, models.ListContactsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getDomain')
+    return client.getDomain().invoke(call, models.GetDomainInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listDomains')
+    return client.listDomains().invoke(call, models.ListDomainsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getTemplate')
+    return client.getTemplate().invoke(call, models.GetTemplateInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listTemplates')
+    return client.listTemplates().invoke(call, models.ListTemplatesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listSuppressions')
+    return client.listSuppressions().invoke(call, models.ListSuppressionsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getSuppression')
+    return client.getSuppression().invoke(call, models.GetSuppressionInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getWebhook')
+    return client.getWebhook().invoke(call, models.GetWebhookInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listWebhooks')
+    return client.listWebhooks().invoke(call, models.ListWebhooksInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listWebhookEvents')
+    return client.listWebhookEvents().invoke(call, models.ListWebhookEventsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getWebhookEvent')
+    return client.getWebhookEvent().invoke(call, models.GetWebhookEventInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getAutomation')
+    return client.getAutomation().invoke(call, models.GetAutomationInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listAutomations')
+    return client.listAutomations().invoke(call, models.ListAutomationsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listAutomationRuns')
+    return client
+      .listAutomationRuns()
+      .invoke(call, models.ListAutomationRunsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getAutomationRun')
+    return client.getAutomationRun().invoke(call, models.GetAutomationRunInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getInboxAgent')
+    return client.getInboxAgent().invoke(call, models.GetInboxAgentInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listInboxLabels')
+    return client.listInboxLabels().invoke(call, models.ListInboxLabelsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getInboxThread')
+    return client.getInboxThread().invoke(call, models.GetInboxThreadInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getDomainClaim')
+    return client.getDomainClaim().invoke(call, models.GetDomainClaimInputSchema.parse(scenario.input));
   throw new Error(`unknown Resend operation ${scenario.operation}`);
 }

@@ -46,6 +46,7 @@ connection_definitions = "CONNECTOR_ID, PROVIDER" if connection_provider == "PRO
 package_name = payload["packageName"]
 mock_package_name = payload["mockPackageName"]
 model_aliases = payload.get("modelAliases") or {}
+compatibility_models = set(payload.get("compatibilityModels") or ())
 triggers = payload.get("triggers") or []
 # Resolved Mutation tiers, present only when the package's SDK floor carries them.
 repeat_on_unknown_tiers = payload.get("repeatOnUnknownTiers") or {}
@@ -142,11 +143,13 @@ def python_type(
     kind = type_info["Kind"]
     if kind == "ref":
         name = type_info["Ref"]
-        annotation = name if name in defined_models else quoted(name)
+        constructor = f"_Public{name}" if name in compatibility_models else name
+        available = name in defined_models or name in compatibility_models
+        annotation = constructor if available else quoted(name)
         if name in required_models:
             default = None
-        elif name in defined_models:
-            default = f"_dataclass_field(default_factory={name})"
+        elif available:
+            default = f"_dataclass_field(default_factory={constructor})"
         else:
             default = f"_dataclass_field(default_factory=lambda: {name}())"
     elif kind == "list":
@@ -184,7 +187,7 @@ def python_type(
         or (optional and kind in ("enum", "ref"))
     ):
         if kind != "unknown":
-            if kind == "ref" and type_info["Ref"] not in defined_models:
+            if kind == "ref" and type_info["Ref"] not in defined_models | compatibility_models:
                 annotation = f"Optional[{annotation}]"
             else:
                 annotation += " | None"
@@ -381,6 +384,9 @@ def render_models():
     typing_imports = [name for name in ("Any", "Literal", "Optional") if name in body]
     if typing_imports:
         header.append("from typing import " + ", ".join(typing_imports))
+    for name in sorted(compatibility_models):
+        if re.search(rf"\b_Public{re.escape(name)}\b", body):
+            header += [f"from .._compatibility_models import {name} as _Public{name}"]
     if "SecretString" in body:
         header += ["", "from dex_connectors.sdk import SecretString"]
     if nanosecond_timestamps and "format_rfc3339_nano(" in body:

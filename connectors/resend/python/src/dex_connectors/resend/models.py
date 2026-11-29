@@ -4,8 +4,99 @@
 
 from dataclasses import dataclass, field
 
+from ._compatibility_models import Email as Email
+from ._generated.models import Automation as Automation
+from ._generated.models import AutomationPage as AutomationPage
+from ._generated.models import AutomationRun as AutomationRun
+from ._generated.models import AutomationRunPage as AutomationRunPage
+from ._generated.models import Broadcast as Broadcast
+from ._generated.models import BroadcastClickedLink as BroadcastClickedLink
+from ._generated.models import BroadcastClickedLinkPage as BroadcastClickedLinkPage
+from ._generated.models import BroadcastPage as BroadcastPage
+from ._generated.models import Contact as Contact
+from ._generated.models import ContactImport as ContactImport
+from ._generated.models import ContactImportCounts as ContactImportCounts
+from ._generated.models import ContactImportPage as ContactImportPage
+from ._generated.models import ContactPage as ContactPage
+from ._generated.models import ContactTopic as ContactTopic
+from ._generated.models import ContactTopicPage as ContactTopicPage
+from ._generated.models import Domain as Domain
+from ._generated.models import DomainClaim as DomainClaim
+from ._generated.models import DomainClaimRecord as DomainClaimRecord
+from ._generated.models import DomainPage as DomainPage
+from ._generated.models import EmailAttachment as EmailAttachment
+from ._generated.models import EmailAttachmentPage as EmailAttachmentPage
+from ._generated.models import EmailPage as EmailPage
+from ._generated.models import GetAutomationInput as GetAutomationInput
+from ._generated.models import GetAutomationRunInput as GetAutomationRunInput
+from ._generated.models import GetBroadcastInput as GetBroadcastInput
+from ._generated.models import GetContactImportInput as GetContactImportInput
+from ._generated.models import GetContactInput as GetContactInput
+from ._generated.models import GetContactTopicsInput as GetContactTopicsInput
+from ._generated.models import GetDomainClaimInput as GetDomainClaimInput
+from ._generated.models import GetDomainInput as GetDomainInput
+from ._generated.models import GetEmailAttachmentInput as GetEmailAttachmentInput
 from ._generated.models import GetEmailInput as GetEmailInput
+from ._generated.models import GetInboxAgentInput as GetInboxAgentInput
+from ._generated.models import GetInboxInput as GetInboxInput
+from ._generated.models import GetInboxThreadInput as GetInboxThreadInput
+from ._generated.models import GetLogInput as GetLogInput
+from ._generated.models import GetReceivedEmailAttachmentInput as GetReceivedEmailAttachmentInput
+from ._generated.models import GetReceivedEmailInput as GetReceivedEmailInput
+from ._generated.models import GetSegmentInput as GetSegmentInput
+from ._generated.models import GetSuppressionInput as GetSuppressionInput
+from ._generated.models import GetTemplateInput as GetTemplateInput
+from ._generated.models import GetTopicInput as GetTopicInput
+from ._generated.models import GetWebhookEventInput as GetWebhookEventInput
+from ._generated.models import GetWebhookInput as GetWebhookInput
+from ._generated.models import Inbox as Inbox
+from ._generated.models import InboxAgentSettings as InboxAgentSettings
+from ._generated.models import InboxLabel as InboxLabel
+from ._generated.models import InboxLabelList as InboxLabelList
+from ._generated.models import InboxPage as InboxPage
+from ._generated.models import InboxThreadReference as InboxThreadReference
+from ._generated.models import ListAutomationRunsInput as ListAutomationRunsInput
+from ._generated.models import ListAutomationsInput as ListAutomationsInput
+from ._generated.models import ListBroadcastClickedLinksInput as ListBroadcastClickedLinksInput
+from ._generated.models import ListBroadcastsInput as ListBroadcastsInput
+from ._generated.models import ListContactImportsInput as ListContactImportsInput
+from ._generated.models import ListContactSegmentsInput as ListContactSegmentsInput
+from ._generated.models import ListContactsInput as ListContactsInput
+from ._generated.models import ListDomainsInput as ListDomainsInput
+from ._generated.models import ListEmailAttachmentsInput as ListEmailAttachmentsInput
+from ._generated.models import ListEmailsInput as ListEmailsInput
+from ._generated.models import ListInboxesInput as ListInboxesInput
+from ._generated.models import ListInboxLabelsInput as ListInboxLabelsInput
+from ._generated.models import ListLogsInput as ListLogsInput
+from ._generated.models import ListReceivedEmailAttachmentsInput as ListReceivedEmailAttachmentsInput
+from ._generated.models import ListReceivedEmailsInput as ListReceivedEmailsInput
+from ._generated.models import ListSegmentContactsInput as ListSegmentContactsInput
+from ._generated.models import ListSegmentsInput as ListSegmentsInput
+from ._generated.models import ListSuppressionsInput as ListSuppressionsInput
+from ._generated.models import ListTemplatesInput as ListTemplatesInput
+from ._generated.models import ListTopicsInput as ListTopicsInput
+from ._generated.models import ListWebhookEventAttemptsInput as ListWebhookEventAttemptsInput
+from ._generated.models import ListWebhookEventsInput as ListWebhookEventsInput
+from ._generated.models import ListWebhooksInput as ListWebhooksInput
+from ._generated.models import ReceivedEmail as ReceivedEmail
+from ._generated.models import ReceivedEmailPage as ReceivedEmailPage
+from ._generated.models import RequestLog as RequestLog
+from ._generated.models import RequestLogPage as RequestLogPage
+from ._generated.models import Segment as Segment
+from ._generated.models import SegmentPage as SegmentPage
 from ._generated.models import SentEmail as SentEmail
+from ._generated.models import Suppression as Suppression
+from ._generated.models import SuppressionPage as SuppressionPage
+from ._generated.models import Template as Template
+from ._generated.models import TemplatePage as TemplatePage
+from ._generated.models import Topic as Topic
+from ._generated.models import TopicPage as TopicPage
+from ._generated.models import Webhook as Webhook
+from ._generated.models import WebhookEvent as WebhookEvent
+from ._generated.models import WebhookEventAttempt as WebhookEventAttempt
+from ._generated.models import WebhookEventAttemptPage as WebhookEventAttemptPage
+from ._generated.models import WebhookEventPage as WebhookEventPage
+from ._generated.models import WebhookPage as WebhookPage
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,15 +109,7 @@ class SendEmailInput:
     html: str = ""
 
 
-@dataclass(frozen=True, slots=True)
-class Email:
-    """Stored Resend email summary; created_at is Resend's timestamp text."""
-
-    id: str = ""
-    from_address: str = field(default="", metadata={"dex_json_name": "from"})
-    to: tuple[str, ...] = ()
-    subject: str = ""
-    created_at: str = ""
+Email.__module__ = __name__
 
 
 SentEmail.__doc__ = "Resend's identifier for an accepted email."

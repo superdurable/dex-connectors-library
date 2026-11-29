@@ -4,6 +4,7 @@
 
 from dataclasses import dataclass, field as _dataclass_field
 from typing import Any
+from .._compatibility_models import Email as _PublicEmail
 
 def _replace_nil_slices(value: Any, depth: int) -> Any:
     if value is None:
@@ -75,3 +76,1362 @@ class Email:
 Email.__annotations__['to'] = tuple[str, ...] | None
 Email.__dataclass_fields__['to'].type = tuple[str, ...] | None
 setattr(Email, '__module__', 'dex_connectors.resend.models')
+
+
+# ListEmailsInput selects a bounded sent-email page. Zero Limit uses Resend's default.
+@dataclass(frozen=True, slots=True)
+class ListEmailsInput:
+    # Limit is the number of emails, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive email ID cursor; blank starts at the newest email.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListEmailsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# EmailPage contains one sent-email page and its continuation indicator.
+@dataclass(frozen=True, slots=True)
+class EmailPage:
+    # Data contains the sent email references.
+    data: tuple[_PublicEmail, ...] = ()
+    # HasMore reports whether another page is available.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+EmailPage.__annotations__['data'] = tuple[_PublicEmail, ...] | None
+EmailPage.__dataclass_fields__['data'].type = tuple[_PublicEmail, ...] | None
+setattr(EmailPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetTopicInput selects a topic by provider ID.
+@dataclass(frozen=True, slots=True)
+class GetTopicInput:
+    # ID is the topic ID from Resend's Topics page.
+    id: str = ''
+
+
+setattr(GetTopicInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Topic contains selected topic fields.
+@dataclass(frozen=True, slots=True)
+class Topic:
+    # ID is the stable provider topic ID.
+    id: str = ''
+    # Name is the topic name.
+    name: str = ''
+    # Description is optional text.
+    description: str = ''
+    # DefaultSubscription is opt_in or opt_out.
+    default_subscription: str = ''
+    # Visibility is public or private.
+    visibility: str = ''
+
+
+setattr(Topic, '__module__', 'dex_connectors.resend.models')
+
+
+# ListTopicsInput selects a bounded topic page.
+@dataclass(frozen=True, slots=True)
+class ListTopicsInput:
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is an exclusive topic ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListTopicsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# TopicPage contains one page of topics.
+@dataclass(frozen=True, slots=True)
+class TopicPage:
+    # Data contains topic summaries.
+    data: tuple[Topic, ...] = ()
+    # HasMore indicates that another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+TopicPage.__annotations__['data'] = tuple[Topic, ...] | None
+TopicPage.__dataclass_fields__['data'].type = tuple[Topic, ...] | None
+setattr(TopicPage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListEmailAttachmentsInput selects a page of sent-email attachments.
+@dataclass(frozen=True, slots=True)
+class ListEmailAttachmentsInput:
+    # EmailID is the sent email ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive attachment ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListEmailAttachmentsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# EmailAttachment contains metadata but omits Resend's signed download URL.
+@dataclass(frozen=True, slots=True)
+class EmailAttachment:
+    # ID is the attachment ID.
+    id: str = ''
+    # Filename is the optional original filename.
+    filename: str = ''
+    # ContentType is the MIME content type.
+    content_type: str = ''
+    # ContentID identifies an inline attachment.
+    content_id: str = ''
+    # ContentDisposition is inline or attachment.
+    content_disposition: str = ''
+    # Size is the attachment size in bytes.
+    size: int = 0
+
+
+setattr(EmailAttachment, '__module__', 'dex_connectors.resend.models')
+
+
+# EmailAttachmentPage contains attachment metadata and a continuation flag.
+@dataclass(frozen=True, slots=True)
+class EmailAttachmentPage:
+    # Data contains attachment metadata without signed download URLs.
+    data: tuple[EmailAttachment, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+EmailAttachmentPage.__annotations__['data'] = tuple[EmailAttachment, ...] | None
+EmailAttachmentPage.__dataclass_fields__['data'].type = tuple[EmailAttachment, ...] | None
+setattr(EmailAttachmentPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetEmailAttachmentInput selects a sent-email attachment.
+@dataclass(frozen=True, slots=True)
+class GetEmailAttachmentInput:
+    # EmailID is the sent email ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+    # AttachmentID is the attachment ID.
+    attachment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'attachmentId'})
+
+
+setattr(GetEmailAttachmentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ListReceivedEmailsInput selects a received-email page.
+@dataclass(frozen=True, slots=True)
+class ListReceivedEmailsInput:
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive received-email ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListReceivedEmailsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ReceivedEmail contains safe metadata for a received email.
+@dataclass(frozen=True, slots=True)
+class ReceivedEmail:
+    # ID is the received email ID.
+    id: str = ''
+    # From is the sender address.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from'})
+    # To contains recipient addresses.
+    to: tuple[str, ...] = ()
+    # Subject is the email subject.
+    subject: str = ''
+    # MessageID is the original email Message-ID header.
+    message_id: str = ''
+    # CreatedAt is the provider receive timestamp.
+    created_at: str = ''
+    # Attachments contains safe attachment metadata.
+    attachments: tuple[EmailAttachment, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'to', _replace_nil_slices(self.to, 1))
+        object.__setattr__(self, 'attachments', _replace_nil_slices(self.attachments, 1))
+
+
+ReceivedEmail.__annotations__['to'] = tuple[str, ...] | None
+ReceivedEmail.__dataclass_fields__['to'].type = tuple[str, ...] | None
+ReceivedEmail.__annotations__['attachments'] = tuple[EmailAttachment, ...] | None
+ReceivedEmail.__dataclass_fields__['attachments'].type = tuple[EmailAttachment, ...] | None
+setattr(ReceivedEmail, '__module__', 'dex_connectors.resend.models')
+
+
+# ReceivedEmailPage contains one received-email page.
+@dataclass(frozen=True, slots=True)
+class ReceivedEmailPage:
+    # Data contains received-email metadata.
+    data: tuple[ReceivedEmail, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+ReceivedEmailPage.__annotations__['data'] = tuple[ReceivedEmail, ...] | None
+ReceivedEmailPage.__dataclass_fields__['data'].type = tuple[ReceivedEmail, ...] | None
+setattr(ReceivedEmailPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetReceivedEmailInput selects a received email.
+@dataclass(frozen=True, slots=True)
+class GetReceivedEmailInput:
+    # ID is the received email ID.
+    id: str = ''
+
+
+setattr(GetReceivedEmailInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ListReceivedEmailAttachmentsInput selects a page of received-email attachments.
+@dataclass(frozen=True, slots=True)
+class ListReceivedEmailAttachmentsInput:
+    # EmailID is the received email ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive attachment ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListReceivedEmailAttachmentsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# GetReceivedEmailAttachmentInput selects a received-email attachment.
+@dataclass(frozen=True, slots=True)
+class GetReceivedEmailAttachmentInput:
+    # EmailID is the received email ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+    # AttachmentID is the attachment ID.
+    attachment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'attachmentId'})
+
+
+setattr(GetReceivedEmailAttachmentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# GetSegmentInput selects a segment.
+@dataclass(frozen=True, slots=True)
+class GetSegmentInput:
+    # ID is the segment ID.
+    id: str = ''
+
+
+setattr(GetSegmentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Segment contains selected segment fields.
+@dataclass(frozen=True, slots=True)
+class Segment:
+    # ID is the stable provider segment ID.
+    id: str = ''
+    # Name is the segment name.
+    name: str = ''
+
+
+setattr(Segment, '__module__', 'dex_connectors.resend.models')
+
+
+# ListSegmentsInput selects a bounded segment page.
+@dataclass(frozen=True, slots=True)
+class ListSegmentsInput:
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive segment ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListSegmentsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SegmentPage contains one segment page.
+@dataclass(frozen=True, slots=True)
+class SegmentPage:
+    # Data contains segment summaries.
+    data: tuple[Segment, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+SegmentPage.__annotations__['data'] = tuple[Segment, ...] | None
+SegmentPage.__dataclass_fields__['data'].type = tuple[Segment, ...] | None
+setattr(SegmentPage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListSegmentContactsInput selects contacts belonging to a segment.
+@dataclass(frozen=True, slots=True)
+class ListSegmentContactsInput:
+    # SegmentID is the segment ID.
+    segment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'segmentId'})
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive contact ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListSegmentContactsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Contact contains selected global contact fields.
+@dataclass(frozen=True, slots=True)
+class Contact:
+    # ID is the stable Resend contact ID.
+    id: str = ''
+    # Email is the contact's email address.
+    email: str = ''
+    # FirstName is the optional given name.
+    first_name: str = ''
+    # LastName is the optional family name.
+    last_name: str = ''
+    # Unsubscribed reports the contact's subscription state.
+    unsubscribed: bool = False
+
+
+setattr(Contact, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactPage contains one contact page and its continuation indicator.
+@dataclass(frozen=True, slots=True)
+class ContactPage:
+    # Data contains the contacts.
+    data: tuple[Contact, ...] = ()
+    # HasMore reports whether another page is available.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+ContactPage.__annotations__['data'] = tuple[Contact, ...] | None
+ContactPage.__dataclass_fields__['data'].type = tuple[Contact, ...] | None
+setattr(ContactPage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListContactSegmentsInput selects a contact's segment page.
+@dataclass(frozen=True, slots=True)
+class ListContactSegmentsInput:
+    # ContactID is the contact ID or email address.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive segment ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListContactSegmentsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# GetContactTopicsInput selects a contact's topic subscriptions.
+@dataclass(frozen=True, slots=True)
+class GetContactTopicsInput:
+    # ContactID is the contact ID or email address.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive topic ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(GetContactTopicsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactTopic contains a topic's name and a contact's subscription choice.
+@dataclass(frozen=True, slots=True)
+class ContactTopic:
+    # ID is the topic ID.
+    id: str = ''
+    # Name is the topic name.
+    name: str = ''
+    # Description is optional topic text.
+    description: str = ''
+    # Subscription is opt_in or opt_out.
+    subscription: str = ''
+
+
+setattr(ContactTopic, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactTopicPage contains one page of a contact's topic subscriptions.
+@dataclass(frozen=True, slots=True)
+class ContactTopicPage:
+    # Data contains topic subscription entries.
+    data: tuple[ContactTopic, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+ContactTopicPage.__annotations__['data'] = tuple[ContactTopic, ...] | None
+ContactTopicPage.__dataclass_fields__['data'].type = tuple[ContactTopic, ...] | None
+setattr(ContactTopicPage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListContactImportsInput filters a contact-import page.
+@dataclass(frozen=True, slots=True)
+class ListContactImportsInput:
+    # Status is queued, in_progress, completed, or failed; blank includes all.
+    status: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive import ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListContactImportsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactImportCounts reports import row results.
+@dataclass(frozen=True, slots=True)
+class ContactImportCounts:
+    # Total is the number of rows.
+    total: int = 0
+    # Created is the number of new contacts.
+    created: int = 0
+    # Updated is the number of changed contacts.
+    updated: int = 0
+    # Skipped is the number of ignored rows.
+    skipped: int = 0
+    # Failed is the number of failed rows.
+    failed: int = 0
+
+
+setattr(ContactImportCounts, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactImport describes a queued or completed contact import.
+@dataclass(frozen=True, slots=True)
+class ContactImport:
+    # ID is the import ID.
+    id: str = ''
+    # Status is queued, in_progress, completed, or failed.
+    status: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+    # CompletedAt is the optional completion timestamp.
+    completed_at: str = ''
+    # Counts reports imported row outcomes.
+    counts: ContactImportCounts = _dataclass_field(default_factory=ContactImportCounts)
+
+
+setattr(ContactImport, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactImportPage contains one import page.
+@dataclass(frozen=True, slots=True)
+class ContactImportPage:
+    # Data contains contact import summaries.
+    data: tuple[ContactImport, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+ContactImportPage.__annotations__['data'] = tuple[ContactImport, ...] | None
+ContactImportPage.__dataclass_fields__['data'].type = tuple[ContactImport, ...] | None
+setattr(ContactImportPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetContactImportInput selects a contact import.
+@dataclass(frozen=True, slots=True)
+class GetContactImportInput:
+    # ID is the import ID.
+    id: str = ''
+
+
+setattr(GetContactImportInput, '__module__', 'dex_connectors.resend.models')
+
+
+# GetBroadcastInput selects a broadcast.
+@dataclass(frozen=True, slots=True)
+class GetBroadcastInput:
+    # ID is the broadcast ID.
+    id: str = ''
+
+
+setattr(GetBroadcastInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Broadcast contains safe broadcast metadata without message content.
+@dataclass(frozen=True, slots=True)
+class Broadcast:
+    # ID is the broadcast ID.
+    id: str = ''
+    # Name is the draft name.
+    name: str = ''
+    # SegmentID is the target segment ID.
+    segment_id: str = ''
+    # From is the verified sender.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from'})
+    # Subject is the email subject.
+    subject: str = ''
+    # Status is draft, scheduled, queued, sent, or canceled.
+    status: str = ''
+    # TopicID is the optional topic scope.
+    topic_id: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+    # ScheduledAt is the optional scheduled delivery timestamp.
+    scheduled_at: str = ''
+    # SentAt is the optional send timestamp.
+    sent_at: str = ''
+
+
+setattr(Broadcast, '__module__', 'dex_connectors.resend.models')
+
+
+# ListBroadcastsInput selects a broadcast page.
+@dataclass(frozen=True, slots=True)
+class ListBroadcastsInput:
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive broadcast ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListBroadcastsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# BroadcastPage contains one broadcast page.
+@dataclass(frozen=True, slots=True)
+class BroadcastPage:
+    # Data contains broadcast summaries.
+    data: tuple[Broadcast, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+BroadcastPage.__annotations__['data'] = tuple[Broadcast, ...] | None
+BroadcastPage.__dataclass_fields__['data'].type = tuple[Broadcast, ...] | None
+setattr(BroadcastPage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListBroadcastClickedLinksInput selects a clicked-link page.
+@dataclass(frozen=True, slots=True)
+class ListBroadcastClickedLinksInput:
+    # ID is the broadcast ID.
+    id: str = ''
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive opaque clicked-link cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListBroadcastClickedLinksInput, '__module__', 'dex_connectors.resend.models')
+
+
+# BroadcastClickedLink counts clicks on one URL.
+@dataclass(frozen=True, slots=True)
+class BroadcastClickedLink:
+    # ID is an opaque pagination cursor.
+    id: str = ''
+    # URL is the clicked destination.
+    url: str = ''
+    # Clicks is the total click count.
+    clicks: int = 0
+    # UniqueClicks is the distinct recipient click count.
+    unique_clicks: int = 0
+
+
+setattr(BroadcastClickedLink, '__module__', 'dex_connectors.resend.models')
+
+
+# BroadcastClickedLinkPage contains one clicked-link page.
+@dataclass(frozen=True, slots=True)
+class BroadcastClickedLinkPage:
+    # Data contains clicked-link counts.
+    data: tuple[BroadcastClickedLink, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+BroadcastClickedLinkPage.__annotations__['data'] = tuple[BroadcastClickedLink, ...] | None
+BroadcastClickedLinkPage.__dataclass_fields__['data'].type = tuple[BroadcastClickedLink, ...] | None
+setattr(BroadcastClickedLinkPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetContactInput selects one global contact by ID or email address.
+@dataclass(frozen=True, slots=True)
+class GetContactInput:
+    # IDOrEmail is a contact ID or email address; blank is invalid.
+    id_or_email: str = _dataclass_field(default='', metadata={'dex_json_name': 'idOrEmail'})
+
+
+setattr(GetContactInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ListContactsInput selects a bounded global-contact page.
+@dataclass(frozen=True, slots=True)
+class ListContactsInput:
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive contact ID cursor; blank starts at the first page.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListContactsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# GetDomainInput selects one sending domain by its Resend ID.
+@dataclass(frozen=True, slots=True)
+class GetDomainInput:
+    # ID is the domain ID; blank is invalid.
+    id: str = ''
+
+
+setattr(GetDomainInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Domain contains selected sending-domain fields.
+@dataclass(frozen=True, slots=True)
+class Domain:
+    # ID is the stable Resend domain ID.
+    id: str = ''
+    # Name is the DNS domain name.
+    name: str = ''
+    # Status is Resend's verification state.
+    status: str = ''
+
+
+setattr(Domain, '__module__', 'dex_connectors.resend.models')
+
+
+# ListDomainsInput selects a bounded domain page.
+@dataclass(frozen=True, slots=True)
+class ListDomainsInput:
+    # Limit is the page size from 1 through 100; zero retrieves all domains.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive domain ID cursor; it requires a nonzero Limit.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListDomainsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DomainPage contains one sending-domain page and its continuation indicator.
+@dataclass(frozen=True, slots=True)
+class DomainPage:
+    # Data contains the domains.
+    data: tuple[Domain, ...] = ()
+    # HasMore reports whether another page is available.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+DomainPage.__annotations__['data'] = tuple[Domain, ...] | None
+DomainPage.__dataclass_fields__['data'].type = tuple[Domain, ...] | None
+setattr(DomainPage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListLogsInput selects one page of API request logs.
+@dataclass(frozen=True, slots=True)
+class ListLogsInput:
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive log cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListLogsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# RequestLog contains non-sensitive API request metadata only.
+@dataclass(frozen=True, slots=True)
+class RequestLog:
+    # ID is the log ID.
+    id: str = ''
+    # CreatedAt is the request timestamp.
+    created_at: str = ''
+    # Endpoint is the called API endpoint.
+    endpoint: str = ''
+    # Method is the HTTP verb.
+    method: str = ''
+    # ResponseStatus is the HTTP status code.
+    response_status: int = 0
+    # UserAgent identifies the requesting client when available.
+    user_agent: str | None = None
+
+
+setattr(RequestLog, '__module__', 'dex_connectors.resend.models')
+
+
+# RequestLogPage contains one log page.
+@dataclass(frozen=True, slots=True)
+class RequestLogPage:
+    # Data contains safe request metadata.
+    data: tuple[RequestLog, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+RequestLogPage.__annotations__['data'] = tuple[RequestLog, ...] | None
+RequestLogPage.__dataclass_fields__['data'].type = tuple[RequestLog, ...] | None
+setattr(RequestLogPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetLogInput selects one API request log.
+@dataclass(frozen=True, slots=True)
+class GetLogInput:
+    # ID is the log ID.
+    id: str = ''
+
+
+setattr(GetLogInput, '__module__', 'dex_connectors.resend.models')
+
+
+# GetTemplateInput selects a template by ID or alias.
+@dataclass(frozen=True, slots=True)
+class GetTemplateInput:
+    # ID is the template ID or alias.
+    id: str = ''
+
+
+setattr(GetTemplateInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Template contains safe template metadata without message bodies or fallbacks.
+@dataclass(frozen=True, slots=True)
+class Template:
+    # ID is the template ID.
+    id: str = ''
+    # Name is the template name.
+    name: str = ''
+    # Alias is the optional lookup alias.
+    alias: str = ''
+    # From is the optional verified sender.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from'})
+    # Subject is the optional subject.
+    subject: str = ''
+    # Status is draft or published.
+    status: str = ''
+    # CurrentVersionID is the active version ID.
+    current_version_id: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+    # UpdatedAt is the most recent update timestamp.
+    updated_at: str = ''
+    # PublishedAt is the optional publication timestamp.
+    published_at: str = ''
+    # HasUnpublishedVersions reports whether a draft differs from the published version.
+    has_unpublished_versions: bool = False
+
+
+setattr(Template, '__module__', 'dex_connectors.resend.models')
+
+
+# ListTemplatesInput selects one template page.
+@dataclass(frozen=True, slots=True)
+class ListTemplatesInput:
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive template cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListTemplatesInput, '__module__', 'dex_connectors.resend.models')
+
+
+# TemplatePage contains one template page.
+@dataclass(frozen=True, slots=True)
+class TemplatePage:
+    # Data contains safe template metadata.
+    data: tuple[Template, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+TemplatePage.__annotations__['data'] = tuple[Template, ...] | None
+TemplatePage.__dataclass_fields__['data'].type = tuple[Template, ...] | None
+setattr(TemplatePage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListSuppressionsInput selects one page, optionally filtered by origin.
+@dataclass(frozen=True, slots=True)
+class ListSuppressionsInput:
+    # Origin is bounce, complaint, or manual; blank includes all.
+    origin: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive suppression cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListSuppressionsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Suppression contains suppression metadata.
+@dataclass(frozen=True, slots=True)
+class Suppression:
+    # ID is the provider suppression ID.
+    id: str = ''
+    # Email is the suppressed address.
+    email: str = ''
+    # Origin is bounce, complaint, or manual.
+    origin: str = ''
+    # SourceID is the event or email that caused suppression, when present.
+    source_id: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+
+
+setattr(Suppression, '__module__', 'dex_connectors.resend.models')
+
+
+# SuppressionPage contains one page of suppressions.
+@dataclass(frozen=True, slots=True)
+class SuppressionPage:
+    # Data contains suppression metadata.
+    data: tuple[Suppression, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+SuppressionPage.__annotations__['data'] = tuple[Suppression, ...] | None
+SuppressionPage.__dataclass_fields__['data'].type = tuple[Suppression, ...] | None
+setattr(SuppressionPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetSuppressionInput selects a suppression by ID or email.
+@dataclass(frozen=True, slots=True)
+class GetSuppressionInput:
+    # Suppression is the ID or email address.
+    suppression: str = ''
+
+
+setattr(GetSuppressionInput, '__module__', 'dex_connectors.resend.models')
+
+
+# GetWebhookInput selects one webhook.
+@dataclass(frozen=True, slots=True)
+class GetWebhookInput:
+    # ID is the webhook ID.
+    id: str = ''
+
+
+setattr(GetWebhookInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Webhook contains subscription metadata and excludes its signing secret.
+@dataclass(frozen=True, slots=True)
+class Webhook:
+    # ID is the webhook ID.
+    id: str = ''
+    # Endpoint is the HTTPS receiver URL.
+    endpoint: str = ''
+    # Events contains subscribed provider event types.
+    events: tuple[str, ...] = ()
+    # Status is enabled or disabled.
+    status: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'events', _replace_nil_slices(self.events, 1))
+
+
+Webhook.__annotations__['events'] = tuple[str, ...] | None
+Webhook.__dataclass_fields__['events'].type = tuple[str, ...] | None
+setattr(Webhook, '__module__', 'dex_connectors.resend.models')
+
+
+# ListWebhooksInput selects a webhook page.
+@dataclass(frozen=True, slots=True)
+class ListWebhooksInput:
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive webhook cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListWebhooksInput, '__module__', 'dex_connectors.resend.models')
+
+
+# WebhookPage contains one webhook page.
+@dataclass(frozen=True, slots=True)
+class WebhookPage:
+    # Data contains webhook metadata.
+    data: tuple[Webhook, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+WebhookPage.__annotations__['data'] = tuple[Webhook, ...] | None
+WebhookPage.__dataclass_fields__['data'].type = tuple[Webhook, ...] | None
+setattr(WebhookPage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListWebhookEventsInput selects one delivery event page.
+@dataclass(frozen=True, slots=True)
+class ListWebhookEventsInput:
+    # WebhookID is the subscription ID.
+    webhook_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'webhookId'})
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive event cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListWebhookEventsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# WebhookEvent contains delivery metadata without the payload.
+@dataclass(frozen=True, slots=True)
+class WebhookEvent:
+    # ID is the event ID.
+    id: str = ''
+    # Type is the provider event type.
+    type: str = ''
+    # CreatedAt is the event timestamp.
+    created_at: str = ''
+    # Status is pending, attempting, success, or failed.
+    status: str = ''
+    # NextAttemptAt is the next scheduled attempt timestamp, when present.
+    next_attempt_at: str = ''
+
+
+setattr(WebhookEvent, '__module__', 'dex_connectors.resend.models')
+
+
+# WebhookEventPage contains one delivery event page.
+@dataclass(frozen=True, slots=True)
+class WebhookEventPage:
+    # Data contains delivery event metadata.
+    data: tuple[WebhookEvent, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+WebhookEventPage.__annotations__['data'] = tuple[WebhookEvent, ...] | None
+WebhookEventPage.__dataclass_fields__['data'].type = tuple[WebhookEvent, ...] | None
+setattr(WebhookEventPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetWebhookEventInput selects one delivery event.
+@dataclass(frozen=True, slots=True)
+class GetWebhookEventInput:
+    # WebhookID is the subscription ID.
+    webhook_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'webhookId'})
+    # EventID is the delivery event ID.
+    event_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'eventId'})
+
+
+setattr(GetWebhookEventInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ListWebhookEventAttemptsInput selects one delivery attempt page.
+@dataclass(frozen=True, slots=True)
+class ListWebhookEventAttemptsInput:
+    # WebhookID is the subscription ID.
+    webhook_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'webhookId'})
+    # EventID is the delivery event ID.
+    event_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'eventId'})
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive attempt cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListWebhookEventAttemptsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# WebhookEventAttempt contains delivery status without receiver response data.
+@dataclass(frozen=True, slots=True)
+class WebhookEventAttempt:
+    # ID is the attempt ID.
+    id: str = ''
+    # HTTPStatusCode is the receiver response status.
+    http_status_code: int = 0
+    # SentAt is the delivery timestamp.
+    sent_at: str = ''
+
+
+setattr(WebhookEventAttempt, '__module__', 'dex_connectors.resend.models')
+
+
+# WebhookEventAttemptPage contains one delivery attempt page.
+@dataclass(frozen=True, slots=True)
+class WebhookEventAttemptPage:
+    # Data contains delivery status metadata.
+    data: tuple[WebhookEventAttempt, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+WebhookEventAttemptPage.__annotations__['data'] = tuple[WebhookEventAttempt, ...] | None
+WebhookEventAttemptPage.__dataclass_fields__['data'].type = tuple[WebhookEventAttempt, ...] | None
+setattr(WebhookEventAttemptPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetAutomationInput selects an automation.
+@dataclass(frozen=True, slots=True)
+class GetAutomationInput:
+    # ID is the automation ID.
+    id: str = ''
+
+
+setattr(GetAutomationInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Automation contains safe metadata without step configurations.
+@dataclass(frozen=True, slots=True)
+class Automation:
+    # ID is the automation ID.
+    id: str = ''
+    # Name is the automation name.
+    name: str = ''
+    # Status is enabled or disabled.
+    status: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+    # UpdatedAt is the update timestamp.
+    updated_at: str = ''
+
+
+setattr(Automation, '__module__', 'dex_connectors.resend.models')
+
+
+# ListAutomationsInput selects a page, optionally by status.
+@dataclass(frozen=True, slots=True)
+class ListAutomationsInput:
+    # Status is enabled or disabled; blank includes both.
+    status: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive automation cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListAutomationsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# AutomationPage contains one automation page.
+@dataclass(frozen=True, slots=True)
+class AutomationPage:
+    # Data contains safe automation metadata.
+    data: tuple[Automation, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+AutomationPage.__annotations__['data'] = tuple[Automation, ...] | None
+AutomationPage.__dataclass_fields__['data'].type = tuple[Automation, ...] | None
+setattr(AutomationPage, '__module__', 'dex_connectors.resend.models')
+
+
+# ListAutomationRunsInput selects a run page.
+@dataclass(frozen=True, slots=True)
+class ListAutomationRunsInput:
+    # AutomationID is the automation ID.
+    automation_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'automationId'})
+    # Status filters by a comma-separated list of running, completed, failed, cancelled.
+    status: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive run cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListAutomationRunsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# AutomationRun contains run status without step outputs or errors.
+@dataclass(frozen=True, slots=True)
+class AutomationRun:
+    # ID is the run ID.
+    id: str = ''
+    # Status is running, completed, failed, or cancelled.
+    status: str = ''
+    # StartedAt is the optional start timestamp.
+    started_at: str = ''
+    # CompletedAt is the optional completion timestamp.
+    completed_at: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+
+
+setattr(AutomationRun, '__module__', 'dex_connectors.resend.models')
+
+
+# AutomationRunPage contains one run page.
+@dataclass(frozen=True, slots=True)
+class AutomationRunPage:
+    # Data contains safe run status metadata.
+    data: tuple[AutomationRun, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+AutomationRunPage.__annotations__['data'] = tuple[AutomationRun, ...] | None
+AutomationRunPage.__dataclass_fields__['data'].type = tuple[AutomationRun, ...] | None
+setattr(AutomationRunPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetAutomationRunInput selects one run.
+@dataclass(frozen=True, slots=True)
+class GetAutomationRunInput:
+    # AutomationID is the automation ID.
+    automation_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'automationId'})
+    # RunID is the run ID.
+    run_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'runId'})
+
+
+setattr(GetAutomationRunInput, '__module__', 'dex_connectors.resend.models')
+
+
+# GetInboxInput selects an inbox by ID or email address.
+@dataclass(frozen=True, slots=True)
+class GetInboxInput:
+    # ID is the inbox ID or email address.
+    id: str = ''
+
+
+setattr(GetInboxInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Inbox contains safe inbox metadata.
+@dataclass(frozen=True, slots=True)
+class Inbox:
+    # ID is the inbox ID.
+    id: str = ''
+    # Name is the internal display name.
+    name: str = ''
+    # EmailAddress is the inbox address.
+    email_address: str = ''
+    # DomainID is the sending domain ID.
+    domain_id: str = ''
+    # ReceivingAddress is the optional forwarding destination.
+    receiving_address: str = ''
+    # FromName is the recipient-visible sender name.
+    from_name: str = ''
+    # Unread counts unread threads in the inbox folder.
+    unread: int = 0
+    # Drafts counts unsent drafts.
+    drafts: int = 0
+    # LastReceived is the newest received email timestamp.
+    last_received: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+    # UpdatedAt is the update timestamp.
+    updated_at: str = ''
+
+
+setattr(Inbox, '__module__', 'dex_connectors.resend.models')
+
+
+# ListInboxesInput selects one inbox page.
+@dataclass(frozen=True, slots=True)
+class ListInboxesInput:
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive inbox ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListInboxesInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxPage contains one inbox page.
+@dataclass(frozen=True, slots=True)
+class InboxPage:
+    # Data contains safe inbox metadata.
+    data: tuple[Inbox, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+InboxPage.__annotations__['data'] = tuple[Inbox, ...] | None
+InboxPage.__dataclass_fields__['data'].type = tuple[Inbox, ...] | None
+setattr(InboxPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetInboxAgentInput selects one inbox's agent settings.
+@dataclass(frozen=True, slots=True)
+class GetInboxAgentInput:
+    # InboxID is the inbox ID or email address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+
+
+setattr(GetInboxAgentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxAgentSettings exposes agent tone and actions without instructions.
+@dataclass(frozen=True, slots=True)
+class InboxAgentSettings:
+    # Tone is concise_professional, concise_casual, expanded_professional, or expanded_casual.
+    tone: str = ''
+    # Actions contains enabled provider action names.
+    actions: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'actions', _replace_nil_slices(self.actions, 1))
+
+
+InboxAgentSettings.__annotations__['actions'] = tuple[str, ...] | None
+InboxAgentSettings.__dataclass_fields__['actions'].type = tuple[str, ...] | None
+setattr(InboxAgentSettings, '__module__', 'dex_connectors.resend.models')
+
+
+# ListInboxLabelsInput selects all labels on one inbox.
+@dataclass(frozen=True, slots=True)
+class ListInboxLabelsInput:
+    # InboxID is the inbox ID or email address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+
+
+setattr(ListInboxLabelsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxLabel contains label metadata.
+@dataclass(frozen=True, slots=True)
+class InboxLabel:
+    # ID is the label ID.
+    id: str = ''
+    # Name is the label name.
+    name: str = ''
+    # Color is the uppercase #RRGGBB color.
+    color: str = ''
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+
+
+setattr(InboxLabel, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxLabelList contains all labels on one inbox.
+@dataclass(frozen=True, slots=True)
+class InboxLabelList:
+    # Data contains the labels.
+    data: tuple[InboxLabel, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+InboxLabelList.__annotations__['data'] = tuple[InboxLabel, ...] | None
+InboxLabelList.__dataclass_fields__['data'].type = tuple[InboxLabel, ...] | None
+setattr(InboxLabelList, '__module__', 'dex_connectors.resend.models')
+
+
+# GetInboxThreadInput identifies an inbox thread.
+@dataclass(frozen=True, slots=True)
+class GetInboxThreadInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+
+
+setattr(GetInboxThreadInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxThreadReference identifies a changed thread.
+@dataclass(frozen=True, slots=True)
+class InboxThreadReference:
+    # ID is the thread ID.
+    id: str = ''
+    # Folder is the thread folder after a change.
+    folder: str = ''
+    # Read reports whether all messages are read after a change.
+    read: bool = False
+
+
+setattr(InboxThreadReference, '__module__', 'dex_connectors.resend.models')
+
+
+# GetDomainClaimInput selects a placeholder domain's latest claim.
+@dataclass(frozen=True, slots=True)
+class GetDomainClaimInput:
+    # DomainID is the placeholder domain ID.
+    domain_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'domainId'})
+
+
+setattr(GetDomainClaimInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DomainClaimRecord is the public DNS TXT challenge to publish.
+@dataclass(frozen=True, slots=True)
+class DomainClaimRecord:
+    # Type is TXT.
+    type: str = ''
+    # Name is the DNS record name.
+    name: str = ''
+    # Value is the publicly published DNS challenge value.
+    value: str = ''
+    # TTL is the DNS time-to-live suggestion.
+    ttl: str = ''
+
+
+setattr(DomainClaimRecord, '__module__', 'dex_connectors.resend.models')
+
+
+# DomainClaim describes an ownership claim and public DNS challenge.
+@dataclass(frozen=True, slots=True)
+class DomainClaim:
+    # ID is the provider claim ID.
+    id: str = ''
+    # Name is the claimed DNS domain.
+    name: str = ''
+    # Status is the provider claim status.
+    status: str = ''
+    # DomainID is the placeholder domain ID.
+    domain_id: str = ''
+    # Region is the sending region.
+    region: str = ''
+    # Record is the public DNS TXT challenge.
+    record: DomainClaimRecord = _dataclass_field(default_factory=DomainClaimRecord)
+
+
+setattr(DomainClaim, '__module__', 'dex_connectors.resend.models')

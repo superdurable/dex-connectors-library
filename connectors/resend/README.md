@@ -26,24 +26,24 @@ For limited Go creates without a provider idempotency key, read-back can detect
 absence or a conflict. Matching user-supplied fields cannot prove which call
 created a resource, so an ambiguous matching result selects `uncertain`.
 
-## Java and Rust queries
+## Resource queries by language
 
-The Java and Rust packages implement the following read-only operations on the static `resend` connection.
+Java, Rust and Python implement all 45 queries below on the static `resend` connection. The TypeScript column lists its 31 queries. Python and TypeScript also implement `sendEmail`.
 
-| Resource | Operations |
-| --- | --- |
-| Sent and received email | `getEmail`, `listEmails`, `getReceivedEmail`, `listReceivedEmails` |
-| Email attachments | `getEmailAttachment`, `listEmailAttachments`, `getReceivedEmailAttachment`, `listReceivedEmailAttachments` |
-| Contacts and segments | `getContact`, `listContacts`, `getSegment`, `listSegments`, `listContactSegments`, `listSegmentContacts` |
-| Contact imports and suppressions | `getContactImport`, `listContactImports`, `getSuppression`, `listSuppressions` |
-| Sending domains | `getDomain`, `listDomains`, `getDomainClaim` |
-| Subscription topics | `getTopic`, `listTopics`, `getContactTopics` |
-| Broadcasts | `getBroadcast`, `listBroadcasts`, `listBroadcastClickedLinks` |
-| Templates | `getTemplate`, `listTemplates` |
-| Webhooks and deliveries | `getWebhook`, `listWebhooks`, `getWebhookEvent`, `listWebhookEvents`, `listWebhookEventAttempts` |
-| Inboxes | `getInbox`, `listInboxes`, `getInboxThread`, `listInboxLabels`, `getInboxAgent` |
-| Automations | `getAutomation`, `listAutomations`, `getAutomationRun`, `listAutomationRuns` |
-| API request logs | `getLog`, `listLogs` |
+| Resource | Java, Rust and Python | TypeScript |
+| --- | --- | --- |
+| Sent and received email | `getEmail`, `listEmails`, `getReceivedEmail`, `listReceivedEmails` | `getEmail`, `listEmails` |
+| Email attachments | `getEmailAttachment`, `listEmailAttachments`, `getReceivedEmailAttachment`, `listReceivedEmailAttachments` | — |
+| Contacts and segments | `getContact`, `listContacts`, `getSegment`, `listSegments`, `listContactSegments`, `listSegmentContacts` | All listed |
+| Contact imports and suppressions | `getContactImport`, `listContactImports`, `getSuppression`, `listSuppressions` | `getSuppression`, `listSuppressions` |
+| Sending domains | `getDomain`, `listDomains`, `getDomainClaim` | All listed |
+| Subscription topics | `getTopic`, `listTopics`, `getContactTopics` | All listed |
+| Broadcasts | `getBroadcast`, `listBroadcasts`, `listBroadcastClickedLinks` | `getBroadcast`, `listBroadcasts` |
+| Templates | `getTemplate`, `listTemplates` | All listed |
+| Webhooks and deliveries | `getWebhook`, `listWebhooks`, `getWebhookEvent`, `listWebhookEvents`, `listWebhookEventAttempts` | `getWebhook`, `listWebhooks`, `getWebhookEvent`, `listWebhookEvents` |
+| Inboxes | `getInbox`, `listInboxes`, `getInboxThread`, `listInboxLabels`, `getInboxAgent` | `getInboxThread`, `listInboxLabels`, `getInboxAgent` |
+| Automations | `getAutomation`, `listAutomations`, `getAutomationRun`, `listAutomationRuns` | All listed |
+| API request logs | `getLog`, `listLogs` | — |
 
 Each example accepts its typed operation input, including the parent resource identifiers for nested lookups. For example, the attachment Flow takes `emailId` and `attachmentId`, and `getContact` takes an ID or email in `idOrEmail`. Paged queries accept an optional `limit` and exclusive `after` cursor. A domain cursor requires a positive limit. Inbox labels return a single list. Automation and contact-import pages accept an optional `status`, automation runs also accept comma-separated statuses, and suppression pages accept an optional `origin`. The connection needs read access to the selected resource.
 
@@ -211,7 +211,7 @@ The five new Go queries use the `safe` repeat tier and bounded HTTP responses.
 List inputs accept a 1–100 item `limit`; zero uses Resend's default for emails
 and contacts, or retrieves all domains. `after` is an exclusive ID cursor;
 domain pages require `limit` when using it. Java and Rust also implement
-these five queries. Python and TypeScript expose `getEmail` and `sendEmail`.
+these five queries, as do Python and TypeScript.
 
 The five new Go writes use `safe` repeat semantics: contact fields and delivery
 time are absolute replacements; deletion and cancellation converge on one

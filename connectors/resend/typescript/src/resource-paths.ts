@@ -1,0 +1,208 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+import type * as Models from './generated/models.js';
+
+function escape(value: string, query: boolean): string {
+  let result = '';
+  for (const byte of Buffer.from(value, 'utf8')) {
+    const char = String.fromCharCode(byte);
+    if (/[A-Za-z0-9_.~-]/.test(char) || (!query && '$&+:=@'.includes(char))) result += char;
+    else if (query && byte === 32) result += '+';
+    else result += `%${byte.toString(16).toUpperCase().padStart(2, '0')}`;
+  }
+  return result;
+}
+function segment(value: string, allowWhitespace = false): string {
+  if (typeof value !== 'string' || !value || (!allowWhitespace && /^\p{White_Space}*$/u.test(value)))
+    throw new TypeError('missing Resend identifier');
+  return escape(value, false);
+}
+function page(
+  limit = 0,
+  after = '',
+  cursorNeedsLimit = false,
+  filter?: readonly [string, string | undefined],
+): string {
+  if (
+    !Number.isInteger(limit) ||
+    limit < 0 ||
+    limit > 100 ||
+    typeof after !== 'string' ||
+    (filter !== undefined && filter[1] !== undefined && typeof filter[1] !== 'string') ||
+    (cursorNeedsLimit && after && limit === 0)
+  )
+    throw new TypeError('invalid Resend pagination');
+  const parts: string[] = [];
+  if (after) parts.push('after=' + escape(after, true));
+  if (limit) parts.push('limit=' + limit);
+  if (filter && filter[1]) parts.push(filter[0] + '=' + escape(filter[1], true));
+  return parts.length ? '?' + parts.join('&') : '';
+}
+
+/** Build the getEmail provider route. */
+export function getEmail(input: Models.GetEmailInput): string {
+  return `/emails/${segment(input.id, true)}`;
+}
+
+/** Build the listEmails provider route. */
+export function listEmails(input: Models.ListEmailsInput): string {
+  return `/emails` + page(input.limit, input.after);
+}
+
+/** Build the getTopic provider route. */
+export function getTopic(input: Models.GetTopicInput): string {
+  return `/topics/${segment(input.id)}`;
+}
+
+/** Build the listTopics provider route. */
+export function listTopics(input: Models.ListTopicsInput): string {
+  return `/topics` + page(input.limit, input.after);
+}
+
+/** Build the getSegment provider route. */
+export function getSegment(input: Models.GetSegmentInput): string {
+  return `/segments/${segment(input.id)}`;
+}
+
+/** Build the listSegments provider route. */
+export function listSegments(input: Models.ListSegmentsInput): string {
+  return `/segments` + page(input.limit, input.after);
+}
+
+/** Build the listSegmentContacts provider route. */
+export function listSegmentContacts(input: Models.ListSegmentContactsInput): string {
+  return `/segments/${segment(input.segmentId)}/contacts` + page(input.limit, input.after);
+}
+
+/** Build the listContactSegments provider route. */
+export function listContactSegments(input: Models.ListContactSegmentsInput): string {
+  return `/contacts/${segment(input.contactId)}/segments` + page(input.limit, input.after);
+}
+
+/** Build the getContactTopics provider route. */
+export function getContactTopics(input: Models.GetContactTopicsInput): string {
+  return `/contacts/${segment(input.contactId)}/topics` + page(input.limit, input.after);
+}
+
+/** Build the getBroadcast provider route. */
+export function getBroadcast(input: Models.GetBroadcastInput): string {
+  return `/broadcasts/${segment(input.id)}`;
+}
+
+/** Build the listBroadcasts provider route. */
+export function listBroadcasts(input: Models.ListBroadcastsInput): string {
+  return `/broadcasts` + page(input.limit, input.after);
+}
+
+/** Build the getContact provider route. */
+export function getContact(input: Models.GetContactInput): string {
+  return `/contacts/${segment(input.idOrEmail)}`;
+}
+
+/** Build the listContacts provider route. */
+export function listContacts(input: Models.ListContactsInput): string {
+  return `/contacts` + page(input.limit, input.after);
+}
+
+/** Build the getDomain provider route. */
+export function getDomain(input: Models.GetDomainInput): string {
+  return `/domains/${segment(input.id)}`;
+}
+
+/** Build the listDomains provider route. */
+export function listDomains(input: Models.ListDomainsInput): string {
+  return `/domains` + page(input.limit, input.after, true);
+}
+
+/** Build the getTemplate provider route. */
+export function getTemplate(input: Models.GetTemplateInput): string {
+  return `/templates/${segment(input.id)}`;
+}
+
+/** Build the listTemplates provider route. */
+export function listTemplates(input: Models.ListTemplatesInput): string {
+  return `/templates` + page(input.limit, input.after);
+}
+
+/** Build the listSuppressions provider route. */
+export function listSuppressions(input: Models.ListSuppressionsInput): string {
+  if (input.origin && !['bounce', 'complaint', 'manual'].includes(input.origin))
+    throw new TypeError('invalid Resend origin');
+  return `/suppressions` + page(input.limit, input.after, false, ['origin', input.origin]);
+}
+
+/** Build the getSuppression provider route. */
+export function getSuppression(input: Models.GetSuppressionInput): string {
+  return `/suppressions/${segment(input.suppression)}`;
+}
+
+/** Build the getWebhook provider route. */
+export function getWebhook(input: Models.GetWebhookInput): string {
+  return `/webhooks/${segment(input.id)}`;
+}
+
+/** Build the listWebhooks provider route. */
+export function listWebhooks(input: Models.ListWebhooksInput): string {
+  return `/webhooks` + page(input.limit, input.after);
+}
+
+/** Build the listWebhookEvents provider route. */
+export function listWebhookEvents(input: Models.ListWebhookEventsInput): string {
+  return `/webhooks/${segment(input.webhookId)}/events` + page(input.limit, input.after);
+}
+
+/** Build the getWebhookEvent provider route. */
+export function getWebhookEvent(input: Models.GetWebhookEventInput): string {
+  return `/webhooks/${segment(input.webhookId)}/events/${segment(input.eventId)}`;
+}
+
+/** Build the getAutomation provider route. */
+export function getAutomation(input: Models.GetAutomationInput): string {
+  return `/automations/${segment(input.id)}`;
+}
+
+/** Build the listAutomations provider route. */
+export function listAutomations(input: Models.ListAutomationsInput): string {
+  if (input.status && !['enabled', 'disabled'].includes(input.status))
+    throw new TypeError('invalid Resend status');
+  return `/automations` + page(input.limit, input.after, false, ['status', input.status]);
+}
+
+/** Build the listAutomationRuns provider route. */
+export function listAutomationRuns(input: Models.ListAutomationRunsInput): string {
+  if (
+    input.status &&
+    !input.status.split(',').every((value) => ['running', 'completed', 'failed', 'cancelled'].includes(value))
+  )
+    throw new TypeError('invalid Resend status');
+  return (
+    `/automations/${segment(input.automationId)}/runs` +
+    page(input.limit, input.after, false, ['status', input.status])
+  );
+}
+
+/** Build the getAutomationRun provider route. */
+export function getAutomationRun(input: Models.GetAutomationRunInput): string {
+  return `/automations/${segment(input.automationId)}/runs/${segment(input.runId)}`;
+}
+
+/** Build the getInboxAgent provider route. */
+export function getInboxAgent(input: Models.GetInboxAgentInput): string {
+  return `/inboxes/${segment(input.inboxId)}/agent`;
+}
+
+/** Build the listInboxLabels provider route. */
+export function listInboxLabels(input: Models.ListInboxLabelsInput): string {
+  return `/inboxes/${segment(input.inboxId)}/labels`;
+}
+
+/** Build the getInboxThread provider route. */
+export function getInboxThread(input: Models.GetInboxThreadInput): string {
+  return `/inboxes/${segment(input.inboxId)}/threads/${segment(input.threadId)}`;
+}
+
+/** Build the getDomainClaim provider route. */
+export function getDomainClaim(input: Models.GetDomainClaimInput): string {
+  return `/domains/${segment(input.domainId)}/claim`;
+}

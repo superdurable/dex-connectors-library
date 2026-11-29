@@ -1,0 +1,129 @@
+# Copyright (c) 2026 Super Durable
+# SPDX-License-Identifier: MIT
+"""Exercise every Resend Query through real Dex and a retrying HTTP provider."""
+
+import asyncio
+import json
+import os
+from datetime import timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from typing import Any, cast
+from urllib.parse import parse_qsl, unquote, urlsplit
+from uuid import uuid4
+
+import dex
+import pytest
+from dex_connectors.sdk.projectconfig import load_from_environment
+
+import dex_connectors.resend as resend
+
+from .flows import resource_flows
+
+Key = tuple[str, tuple[tuple[str, str], ...]]
+
+
+class _RecordedProvider(ThreadingHTTPServer):
+    def __init__(self) -> None:
+        super().__init__(("127.0.0.1", 0), _Request)
+        self.replies: dict[Key, bytes] = {}
+        self.attempts: dict[Key, int] = {}
+
+
+class _Request(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        provider = cast(_RecordedProvider, self.server)
+        uri = urlsplit(self.path)
+        key = (unquote(uri.path), tuple(sorted(parse_qsl(uri.query, keep_blank_values=True))))
+        body = provider.replies.get(key)
+        if self.headers.get("Authorization") != "Bearer test-secret-token" or body is None:
+            self.send_error(400)
+            return
+        count = provider.attempts.get(key, 0) + 1
+        provider.attempts[key] = count
+        self.send_response(503 if count == 1 else 200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+@pytest.mark.asyncio
+async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> None:
+    """Assert decoded results and request counts for every registered Query Flow."""
+    address = os.environ.get("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801")
+    fixture = Path(
+        os.environ.get(
+            "CONNECTOR_CONFORMANCE_FIXTURE",
+            Path(__file__).resolve().parents[5] / "conformance/connectors/resend/scenarios.json",
+        )
+    )
+    scenarios = {
+        row["operation"]: row
+        for row in json.loads(fixture.read_text())["scenarios"]
+        if row["name"] == row["operation"] + "-success"
+    }
+    provider = _RecordedProvider()
+    thread = Thread(target=provider.serve_forever, daemon=True)
+    thread.start()
+    settings = tmp_path / "connections.json"
+    project_settings = {
+        "schemaVersion": "connectors.dex.dev/local-connections/v1alpha1",
+        "connections": [
+            {
+                "connectorId": "resend",
+                "provider": "resend",
+                "connectionName": "resend",
+                "modulePath": "github.com/superdurable/dex-connectors-library/connectors/resend/go",
+                "configuration": {"baseUrl": f"http://127.0.0.1:{provider.server_port}"},
+                "credentials": {"api_key": "test-secret-token"},
+            }
+        ],
+    }
+    with open(settings, "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as output:
+        json.dump(project_settings, output)
+    project = await load_from_environment({"DEX_CONNECTOR_CONFIG_FILE": str(settings)})
+    connection = resend.new_project_connection(project, "resend")
+    flows = resource_flows(connection)
+    registry = dex.Registry(list(flows.values()), allow_async_handlers=True)
+    cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
+    worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
+    serving = asyncio.create_task(worker.start())
+    try:
+        for operation in flows:
+            exchange = scenarios[operation]["exchanges"][0]
+            query = tuple(
+                sorted((key, value) for key, values in exchange.get("query", {}).items() for value in values)
+            )
+            key = (exchange["path"], query)
+            assert key not in provider.replies
+            provider.replies[key] = exchange["body"].encode()
+        await worker.wait_pull_registered(timeout=30)
+        async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
+            for operation, flow in flows.items():
+                row = scenarios[operation]
+                input_type = getattr(resend, operation[:1].upper() + operation[1:] + "Input")
+                payload = (
+                    dex.CodecRegistry()
+                    .resolve(input_type)
+                    .decode(dex.Value(dex.WireKind.JSON, json.dumps(row["input"])))
+                )
+                flow_id = f"resend-{operation}-{uuid4().hex}"
+                await client.start_flow(flow, flow_id, payload)
+                result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 35)
+                assert result.status == dex.FlowStatus.COMPLETED, (operation, result.error_message)
+                assert result.single_output(dict[str, Any]) == row["expected"]["output"], operation
+        assert provider.attempts == dict.fromkeys(provider.replies, 2)
+    finally:
+        await worker.stop()
+        await serving
+        cache.close()
+        await connection.aclose()
+        await project.close()
+        provider.shutdown()
+        provider.server_close()
+        thread.join()

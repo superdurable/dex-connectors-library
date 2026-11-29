@@ -1,0 +1,72 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+import type { Connection } from '@superdurable/connector-resend';
+import { GetEmailFlow } from './get-email.js';
+import { ListEmailsFlow } from './list-emails.js';
+import { GetTopicFlow } from './get-topic.js';
+import { ListTopicsFlow } from './list-topics.js';
+import { GetSegmentFlow } from './get-segment.js';
+import { ListSegmentsFlow } from './list-segments.js';
+import { ListSegmentContactsFlow } from './list-segment-contacts.js';
+import { ListContactSegmentsFlow } from './list-contact-segments.js';
+import { GetContactTopicsFlow } from './get-contact-topics.js';
+import { GetBroadcastFlow } from './get-broadcast.js';
+import { ListBroadcastsFlow } from './list-broadcasts.js';
+import { GetContactFlow } from './get-contact.js';
+import { ListContactsFlow } from './list-contacts.js';
+import { GetDomainFlow } from './get-domain.js';
+import { ListDomainsFlow } from './list-domains.js';
+import { GetTemplateFlow } from './get-template.js';
+import { ListTemplatesFlow } from './list-templates.js';
+import { ListSuppressionsFlow } from './list-suppressions.js';
+import { GetSuppressionFlow } from './get-suppression.js';
+import { GetWebhookFlow } from './get-webhook.js';
+import { ListWebhooksFlow } from './list-webhooks.js';
+import { ListWebhookEventsFlow } from './list-webhook-events.js';
+import { GetWebhookEventFlow } from './get-webhook-event.js';
+import { GetAutomationFlow } from './get-automation.js';
+import { ListAutomationsFlow } from './list-automations.js';
+import { ListAutomationRunsFlow } from './list-automation-runs.js';
+import { GetAutomationRunFlow } from './get-automation-run.js';
+import { GetInboxAgentFlow } from './get-inbox-agent.js';
+import { ListInboxLabelsFlow } from './list-inbox-labels.js';
+import { GetInboxThreadFlow } from './get-inbox-thread.js';
+import { GetDomainClaimFlow } from './get-domain-claim.js';
+
+/** Bind the runnable resource Flows to a named Resend connection. */
+export function resourceFlows(connection: Connection) {
+  return {
+    getEmail: new GetEmailFlow(connection),
+    listEmails: new ListEmailsFlow(connection),
+    getTopic: new GetTopicFlow(connection),
+    listTopics: new ListTopicsFlow(connection),
+    getSegment: new GetSegmentFlow(connection),
+    listSegments: new ListSegmentsFlow(connection),
+    listSegmentContacts: new ListSegmentContactsFlow(connection),
+    listContactSegments: new ListContactSegmentsFlow(connection),
+    getContactTopics: new GetContactTopicsFlow(connection),
+    getBroadcast: new GetBroadcastFlow(connection),
+    listBroadcasts: new ListBroadcastsFlow(connection),
+    getContact: new GetContactFlow(connection),
+    listContacts: new ListContactsFlow(connection),
+    getDomain: new GetDomainFlow(connection),
+    listDomains: new ListDomainsFlow(connection),
+    getTemplate: new GetTemplateFlow(connection),
+    listTemplates: new ListTemplatesFlow(connection),
+    listSuppressions: new ListSuppressionsFlow(connection),
+    getSuppression: new GetSuppressionFlow(connection),
+    getWebhook: new GetWebhookFlow(connection),
+    listWebhooks: new ListWebhooksFlow(connection),
+    listWebhookEvents: new ListWebhookEventsFlow(connection),
+    getWebhookEvent: new GetWebhookEventFlow(connection),
+    getAutomation: new GetAutomationFlow(connection),
+    listAutomations: new ListAutomationsFlow(connection),
+    listAutomationRuns: new ListAutomationRunsFlow(connection),
+    getAutomationRun: new GetAutomationRunFlow(connection),
+    getInboxAgent: new GetInboxAgentFlow(connection),
+    listInboxLabels: new ListInboxLabelsFlow(connection),
+    getInboxThread: new GetInboxThreadFlow(connection),
+    getDomainClaim: new GetDomainClaimFlow(connection),
+  };
+}

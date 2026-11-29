@@ -110,6 +110,11 @@ fails. Generated mock packages use the Go package name with a `mock` suffix. If
 a historical public model name differs from a Go inline model, add
 `# connectorctl: model-alias GoName=PublicName`
 to the hand-written `models.py` facade so generated mocks use the public name.
+When a generated result contains a historical public model, define that class
+in `_compatibility_models.py` and re-export it from `models.py`. Generated
+containers then use the same record type for annotations and Dex decoding.
+Keep the compatibility module independent of generated models to avoid a
+circular import.
 
 Runtime arguments such as `connection`, `map_to_operation_input`/
 `mapToOperationInput`, and `step_options_override`/`stepOptionsOverride`

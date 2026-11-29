@@ -1,0 +1,1961 @@
+# Copyright (c) 2026 Super Durable
+# SPDX-License-Identifier: MIT
+# ruff: noqa
+
+from datetime import datetime
+
+from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
+
+from ..connection import Connection, new_connection_with_operations
+from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactTopic, ContactTopicPage, Domain, DomainClaim, DomainClaimRecord, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetInboxAgentInput, GetInboxInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxLabel, InboxLabelList, InboxPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastsInput, ListContactImportsInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListInboxLabelsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
+from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SEND_EMAIL_DEFINITION, SENT
+
+def send_email_sent(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(send_email_sent, '__module__', "dex_connectors.resend.resendmock")
+
+def send_email_provider_rejected(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(send_email_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def send_email_invalid_response(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(send_email_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def send_email_defect(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(send_email_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def send_email_retry(failure: Failure, after_seconds: float = 0) -> Case[SentEmail]:
+    return Case.retry(failure, after_seconds)
+
+setattr(send_email_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def send_email_default() -> Case[SentEmail]:
+    return Case.branch_result(SENT, SentEmail(id='5f9f777d-04e0-482a-bb65-088bb5bd44a4'))
+
+setattr(send_email_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_found(value: Email, failure: Failure | None = None) -> Case[Email]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_email_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_not_found(value: Email, failure: Failure | None = None) -> Case[Email]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_email_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_provider_rejected(value: Email, failure: Failure | None = None) -> Case[Email]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_email_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_invalid_response(value: Email, failure: Failure | None = None) -> Case[Email]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_email_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_defect(value: Email, failure: Failure | None = None) -> Case[Email]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_email_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_retry(failure: Failure, after_seconds: float = 0) -> Case[Email]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_email_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_default() -> Case[Email]:
+    return Case.branch_result(FOUND, Email(id='5f9f777d-04e0-482a-bb65-088bb5bd44a4', from_='Acme <hello@example.test>', to=('reader@example.test',), subject='Welcome', created_at='2026-10-26T12:00:00Z'))
+
+setattr(get_email_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_emails_listed(value: EmailPage, failure: Failure | None = None) -> Case[EmailPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_emails_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_emails_provider_rejected(value: EmailPage, failure: Failure | None = None) -> Case[EmailPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_emails_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_emails_invalid_response(value: EmailPage, failure: Failure | None = None) -> Case[EmailPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_emails_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_emails_defect(value: EmailPage, failure: Failure | None = None) -> Case[EmailPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_emails_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_emails_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_emails_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_emails_default() -> Case[EmailPage]:
+    return Case.branch_result(LISTED, EmailPage(data=(Email(id='5f9f777d-04e0-482a-bb65-088bb5bd44a4', from_='Acme <hello@example.test>', to=('reader@example.test',), subject='Welcome', created_at='2026-10-26T12:00:00Z'),), has_more=False))
+
+setattr(list_emails_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_topic_found(value: Topic, failure: Failure | None = None) -> Case[Topic]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_topic_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_topic_not_found(value: Topic, failure: Failure | None = None) -> Case[Topic]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_topic_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_topic_provider_rejected(value: Topic, failure: Failure | None = None) -> Case[Topic]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_topic_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_topic_invalid_response(value: Topic, failure: Failure | None = None) -> Case[Topic]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_topic_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_topic_defect(value: Topic, failure: Failure | None = None) -> Case[Topic]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_topic_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_topic_retry(failure: Failure, after_seconds: float = 0) -> Case[Topic]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_topic_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_topic_default() -> Case[Topic]:
+    return Case.branch_result(FOUND, Topic(id='topic-1', name='News', default_subscription='opt_in', visibility='public'))
+
+setattr(get_topic_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_topics_listed(value: TopicPage, failure: Failure | None = None) -> Case[TopicPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_topics_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_topics_provider_rejected(value: TopicPage, failure: Failure | None = None) -> Case[TopicPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_topics_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_topics_invalid_response(value: TopicPage, failure: Failure | None = None) -> Case[TopicPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_topics_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_topics_defect(value: TopicPage, failure: Failure | None = None) -> Case[TopicPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_topics_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_topics_retry(failure: Failure, after_seconds: float = 0) -> Case[TopicPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_topics_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_topics_default() -> Case[TopicPage]:
+    return Case.branch_result(LISTED, TopicPage(data=(Topic(id='topic-1', name='News', default_subscription='opt_in', visibility='public'),), has_more=False))
+
+setattr(list_topics_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_email_attachments_listed(value: EmailAttachmentPage, failure: Failure | None = None) -> Case[EmailAttachmentPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_email_attachments_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_email_attachments_provider_rejected(value: EmailAttachmentPage, failure: Failure | None = None) -> Case[EmailAttachmentPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_email_attachments_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_email_attachments_invalid_response(value: EmailAttachmentPage, failure: Failure | None = None) -> Case[EmailAttachmentPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_email_attachments_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_email_attachments_defect(value: EmailAttachmentPage, failure: Failure | None = None) -> Case[EmailAttachmentPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_email_attachments_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_email_attachments_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailAttachmentPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_email_attachments_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_email_attachments_default() -> Case[EmailAttachmentPage]:
+    return Case.branch_result(LISTED, EmailAttachmentPage(data=(EmailAttachment(id='attachment-1', filename='invoice.pdf', content_type='application/pdf', size=1024),), has_more=False))
+
+setattr(list_email_attachments_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_attachment_found(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_email_attachment_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_attachment_not_found(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_email_attachment_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_attachment_provider_rejected(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_email_attachment_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_attachment_invalid_response(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_email_attachment_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_attachment_defect(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_email_attachment_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_attachment_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailAttachment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_email_attachment_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_attachment_default() -> Case[EmailAttachment]:
+    return Case.branch_result(FOUND, EmailAttachment(id='attachment-1', filename='invoice.pdf', content_type='application/pdf', size=1024))
+
+setattr(get_email_attachment_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_emails_listed(value: ReceivedEmailPage, failure: Failure | None = None) -> Case[ReceivedEmailPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_received_emails_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_emails_provider_rejected(value: ReceivedEmailPage, failure: Failure | None = None) -> Case[ReceivedEmailPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_received_emails_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_emails_invalid_response(value: ReceivedEmailPage, failure: Failure | None = None) -> Case[ReceivedEmailPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_received_emails_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_emails_defect(value: ReceivedEmailPage, failure: Failure | None = None) -> Case[ReceivedEmailPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_received_emails_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_emails_retry(failure: Failure, after_seconds: float = 0) -> Case[ReceivedEmailPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_received_emails_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_emails_default() -> Case[ReceivedEmailPage]:
+    return Case.branch_result(LISTED, ReceivedEmailPage(data=(ReceivedEmail(id='received-1', from_='sender@example.test', to=('inbox@example.test',), subject='Hello'),), has_more=False))
+
+setattr(list_received_emails_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_found(value: ReceivedEmail, failure: Failure | None = None) -> Case[ReceivedEmail]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_received_email_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_not_found(value: ReceivedEmail, failure: Failure | None = None) -> Case[ReceivedEmail]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_received_email_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_provider_rejected(value: ReceivedEmail, failure: Failure | None = None) -> Case[ReceivedEmail]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_received_email_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_invalid_response(value: ReceivedEmail, failure: Failure | None = None) -> Case[ReceivedEmail]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_received_email_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_defect(value: ReceivedEmail, failure: Failure | None = None) -> Case[ReceivedEmail]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_received_email_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_retry(failure: Failure, after_seconds: float = 0) -> Case[ReceivedEmail]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_received_email_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_default() -> Case[ReceivedEmail]:
+    return Case.branch_result(FOUND, ReceivedEmail(id='received-1', from_='sender@example.test', to=('inbox@example.test',), subject='Hello'))
+
+setattr(get_received_email_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_email_attachments_listed(value: EmailAttachmentPage, failure: Failure | None = None) -> Case[EmailAttachmentPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_received_email_attachments_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_email_attachments_provider_rejected(value: EmailAttachmentPage, failure: Failure | None = None) -> Case[EmailAttachmentPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_received_email_attachments_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_email_attachments_invalid_response(value: EmailAttachmentPage, failure: Failure | None = None) -> Case[EmailAttachmentPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_received_email_attachments_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_email_attachments_defect(value: EmailAttachmentPage, failure: Failure | None = None) -> Case[EmailAttachmentPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_received_email_attachments_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_email_attachments_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailAttachmentPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_received_email_attachments_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_received_email_attachments_default() -> Case[EmailAttachmentPage]:
+    return Case.branch_result(LISTED, EmailAttachmentPage(data=(EmailAttachment(id='attachment-1', filename='invoice.pdf', content_type='application/pdf', size=1024),), has_more=False))
+
+setattr(list_received_email_attachments_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_attachment_found(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_received_email_attachment_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_attachment_not_found(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_received_email_attachment_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_attachment_provider_rejected(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_received_email_attachment_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_attachment_invalid_response(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_received_email_attachment_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_attachment_defect(value: EmailAttachment, failure: Failure | None = None) -> Case[EmailAttachment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_received_email_attachment_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_attachment_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailAttachment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_received_email_attachment_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_received_email_attachment_default() -> Case[EmailAttachment]:
+    return Case.branch_result(FOUND, EmailAttachment(id='attachment-1', filename='invoice.pdf', content_type='application/pdf', size=1024))
+
+setattr(get_received_email_attachment_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_segment_found(value: Segment, failure: Failure | None = None) -> Case[Segment]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_segment_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_segment_not_found(value: Segment, failure: Failure | None = None) -> Case[Segment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_segment_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_segment_provider_rejected(value: Segment, failure: Failure | None = None) -> Case[Segment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_segment_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_segment_invalid_response(value: Segment, failure: Failure | None = None) -> Case[Segment]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_segment_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_segment_defect(value: Segment, failure: Failure | None = None) -> Case[Segment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_segment_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_segment_retry(failure: Failure, after_seconds: float = 0) -> Case[Segment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_segment_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_segment_default() -> Case[Segment]:
+    return Case.branch_result(FOUND, Segment(id='segment-1', name='Active Users'))
+
+setattr(get_segment_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segments_listed(value: SegmentPage, failure: Failure | None = None) -> Case[SegmentPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_segments_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segments_provider_rejected(value: SegmentPage, failure: Failure | None = None) -> Case[SegmentPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_segments_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segments_invalid_response(value: SegmentPage, failure: Failure | None = None) -> Case[SegmentPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_segments_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segments_defect(value: SegmentPage, failure: Failure | None = None) -> Case[SegmentPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_segments_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segments_retry(failure: Failure, after_seconds: float = 0) -> Case[SegmentPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_segments_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segments_default() -> Case[SegmentPage]:
+    return Case.branch_result(LISTED, SegmentPage(data=(Segment(id='segment-1', name='Active Users'),), has_more=False))
+
+setattr(list_segments_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segment_contacts_listed(value: ContactPage, failure: Failure | None = None) -> Case[ContactPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_segment_contacts_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segment_contacts_provider_rejected(value: ContactPage, failure: Failure | None = None) -> Case[ContactPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_segment_contacts_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segment_contacts_invalid_response(value: ContactPage, failure: Failure | None = None) -> Case[ContactPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_segment_contacts_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segment_contacts_defect(value: ContactPage, failure: Failure | None = None) -> Case[ContactPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_segment_contacts_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segment_contacts_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_segment_contacts_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_segment_contacts_default() -> Case[ContactPage]:
+    return Case.branch_result(LISTED, ContactPage(data=(Contact(id='contact-1', email='reader@example.test'),), has_more=False))
+
+setattr(list_segment_contacts_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_segments_listed(value: SegmentPage, failure: Failure | None = None) -> Case[SegmentPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_contact_segments_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_segments_provider_rejected(value: SegmentPage, failure: Failure | None = None) -> Case[SegmentPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_contact_segments_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_segments_invalid_response(value: SegmentPage, failure: Failure | None = None) -> Case[SegmentPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_contact_segments_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_segments_defect(value: SegmentPage, failure: Failure | None = None) -> Case[SegmentPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_contact_segments_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_segments_retry(failure: Failure, after_seconds: float = 0) -> Case[SegmentPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_contact_segments_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_segments_default() -> Case[SegmentPage]:
+    return Case.branch_result(LISTED, SegmentPage(data=(Segment(id='segment-1', name='Active Users'),), has_more=False))
+
+setattr(list_contact_segments_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_topics_found(value: ContactTopicPage, failure: Failure | None = None) -> Case[ContactTopicPage]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_contact_topics_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_topics_not_found(value: ContactTopicPage, failure: Failure | None = None) -> Case[ContactTopicPage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_contact_topics_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_topics_provider_rejected(value: ContactTopicPage, failure: Failure | None = None) -> Case[ContactTopicPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_contact_topics_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_topics_invalid_response(value: ContactTopicPage, failure: Failure | None = None) -> Case[ContactTopicPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_contact_topics_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_topics_defect(value: ContactTopicPage, failure: Failure | None = None) -> Case[ContactTopicPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_contact_topics_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_topics_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactTopicPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_contact_topics_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_topics_default() -> Case[ContactTopicPage]:
+    return Case.branch_result(FOUND, ContactTopicPage(data=(ContactTopic(id='topic-1', name='News', subscription='opt_in'),), has_more=False))
+
+setattr(get_contact_topics_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_imports_listed(value: ContactImportPage, failure: Failure | None = None) -> Case[ContactImportPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_contact_imports_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_imports_provider_rejected(value: ContactImportPage, failure: Failure | None = None) -> Case[ContactImportPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_contact_imports_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_imports_invalid_response(value: ContactImportPage, failure: Failure | None = None) -> Case[ContactImportPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_contact_imports_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_imports_defect(value: ContactImportPage, failure: Failure | None = None) -> Case[ContactImportPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_contact_imports_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_imports_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactImportPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_contact_imports_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_imports_default() -> Case[ContactImportPage]:
+    return Case.branch_result(LISTED, ContactImportPage(data=(ContactImport(id='import-1', status='completed', created_at='2026-11-01T00:00:00Z', counts=ContactImportCounts()),), has_more=False))
+
+setattr(list_contact_imports_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_import_found(value: ContactImport, failure: Failure | None = None) -> Case[ContactImport]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_contact_import_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_import_not_found(value: ContactImport, failure: Failure | None = None) -> Case[ContactImport]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_contact_import_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_import_provider_rejected(value: ContactImport, failure: Failure | None = None) -> Case[ContactImport]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_contact_import_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_import_invalid_response(value: ContactImport, failure: Failure | None = None) -> Case[ContactImport]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_contact_import_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_import_defect(value: ContactImport, failure: Failure | None = None) -> Case[ContactImport]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_contact_import_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_import_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactImport]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_contact_import_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_import_default() -> Case[ContactImport]:
+    return Case.branch_result(FOUND, ContactImport(id='import-1', status='completed', created_at='2026-11-01T00:00:00Z', counts=ContactImportCounts()))
+
+setattr(get_contact_import_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_broadcast_found(value: Broadcast, failure: Failure | None = None) -> Case[Broadcast]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_broadcast_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_broadcast_not_found(value: Broadcast, failure: Failure | None = None) -> Case[Broadcast]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_broadcast_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_broadcast_provider_rejected(value: Broadcast, failure: Failure | None = None) -> Case[Broadcast]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_broadcast_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_broadcast_invalid_response(value: Broadcast, failure: Failure | None = None) -> Case[Broadcast]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_broadcast_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_broadcast_defect(value: Broadcast, failure: Failure | None = None) -> Case[Broadcast]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_broadcast_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_broadcast_retry(failure: Failure, after_seconds: float = 0) -> Case[Broadcast]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_broadcast_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_broadcast_default() -> Case[Broadcast]:
+    return Case.branch_result(FOUND, Broadcast(id='broadcast-1', name='Newsletter', segment_id='segment-1', from_='news@example.test', subject='Hello', status='draft'))
+
+setattr(get_broadcast_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcasts_listed(value: BroadcastPage, failure: Failure | None = None) -> Case[BroadcastPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_broadcasts_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcasts_provider_rejected(value: BroadcastPage, failure: Failure | None = None) -> Case[BroadcastPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_broadcasts_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcasts_invalid_response(value: BroadcastPage, failure: Failure | None = None) -> Case[BroadcastPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_broadcasts_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcasts_defect(value: BroadcastPage, failure: Failure | None = None) -> Case[BroadcastPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_broadcasts_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcasts_retry(failure: Failure, after_seconds: float = 0) -> Case[BroadcastPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_broadcasts_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcasts_default() -> Case[BroadcastPage]:
+    return Case.branch_result(LISTED, BroadcastPage(data=(Broadcast(id='broadcast-1', name='Newsletter', segment_id='segment-1', status='draft'),), has_more=False))
+
+setattr(list_broadcasts_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_clicked_links_listed(value: BroadcastClickedLinkPage, failure: Failure | None = None) -> Case[BroadcastClickedLinkPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_broadcast_clicked_links_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_clicked_links_provider_rejected(value: BroadcastClickedLinkPage, failure: Failure | None = None) -> Case[BroadcastClickedLinkPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_broadcast_clicked_links_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_clicked_links_invalid_response(value: BroadcastClickedLinkPage, failure: Failure | None = None) -> Case[BroadcastClickedLinkPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_broadcast_clicked_links_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_clicked_links_defect(value: BroadcastClickedLinkPage, failure: Failure | None = None) -> Case[BroadcastClickedLinkPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_broadcast_clicked_links_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_clicked_links_retry(failure: Failure, after_seconds: float = 0) -> Case[BroadcastClickedLinkPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_broadcast_clicked_links_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_clicked_links_default() -> Case[BroadcastClickedLinkPage]:
+    return Case.branch_result(LISTED, BroadcastClickedLinkPage(data=(BroadcastClickedLink(id='link-1', url='https://example.test', clicks=2, unique_clicks=1),), has_more=False))
+
+setattr(list_broadcast_clicked_links_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_found(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_contact_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_not_found(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_contact_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_provider_rejected(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_contact_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_invalid_response(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_contact_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_defect(value: Contact, failure: Failure | None = None) -> Case[Contact]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_contact_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_retry(failure: Failure, after_seconds: float = 0) -> Case[Contact]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_contact_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_default() -> Case[Contact]:
+    return Case.branch_result(FOUND, Contact(id='contact-1', email='reader@example.test', unsubscribed=False))
+
+setattr(get_contact_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contacts_listed(value: ContactPage, failure: Failure | None = None) -> Case[ContactPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_contacts_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contacts_provider_rejected(value: ContactPage, failure: Failure | None = None) -> Case[ContactPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_contacts_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contacts_invalid_response(value: ContactPage, failure: Failure | None = None) -> Case[ContactPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_contacts_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contacts_defect(value: ContactPage, failure: Failure | None = None) -> Case[ContactPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_contacts_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contacts_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_contacts_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contacts_default() -> Case[ContactPage]:
+    return Case.branch_result(LISTED, ContactPage(data=(Contact(id='contact-1', email='reader@example.test', unsubscribed=False),), has_more=False))
+
+setattr(list_contacts_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_found(value: Domain, failure: Failure | None = None) -> Case[Domain]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_domain_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_not_found(value: Domain, failure: Failure | None = None) -> Case[Domain]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_domain_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_provider_rejected(value: Domain, failure: Failure | None = None) -> Case[Domain]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_domain_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_invalid_response(value: Domain, failure: Failure | None = None) -> Case[Domain]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_domain_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_defect(value: Domain, failure: Failure | None = None) -> Case[Domain]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_domain_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_retry(failure: Failure, after_seconds: float = 0) -> Case[Domain]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_domain_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_default() -> Case[Domain]:
+    return Case.branch_result(FOUND, Domain(id='domain-1', name='example.test', status='verified'))
+
+setattr(get_domain_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_domains_listed(value: DomainPage, failure: Failure | None = None) -> Case[DomainPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_domains_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_domains_provider_rejected(value: DomainPage, failure: Failure | None = None) -> Case[DomainPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_domains_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_domains_invalid_response(value: DomainPage, failure: Failure | None = None) -> Case[DomainPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_domains_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_domains_defect(value: DomainPage, failure: Failure | None = None) -> Case[DomainPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_domains_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_domains_retry(failure: Failure, after_seconds: float = 0) -> Case[DomainPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_domains_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_domains_default() -> Case[DomainPage]:
+    return Case.branch_result(LISTED, DomainPage(data=(Domain(id='domain-1', name='example.test', status='verified'),), has_more=False))
+
+setattr(list_domains_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_logs_listed(value: RequestLogPage, failure: Failure | None = None) -> Case[RequestLogPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_logs_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_logs_provider_rejected(value: RequestLogPage, failure: Failure | None = None) -> Case[RequestLogPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_logs_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_logs_invalid_response(value: RequestLogPage, failure: Failure | None = None) -> Case[RequestLogPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_logs_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_logs_defect(value: RequestLogPage, failure: Failure | None = None) -> Case[RequestLogPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_logs_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_logs_retry(failure: Failure, after_seconds: float = 0) -> Case[RequestLogPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_logs_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_logs_default() -> Case[RequestLogPage]:
+    return Case.branch_result(LISTED, RequestLogPage(data=(RequestLog(id='00000000-0000-0000-0000-000000000001', endpoint='/emails', method='POST', response_status=200),), has_more=False))
+
+setattr(list_logs_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_log_found(value: RequestLog, failure: Failure | None = None) -> Case[RequestLog]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_log_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_log_not_found(value: RequestLog, failure: Failure | None = None) -> Case[RequestLog]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_log_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_log_provider_rejected(value: RequestLog, failure: Failure | None = None) -> Case[RequestLog]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_log_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_log_invalid_response(value: RequestLog, failure: Failure | None = None) -> Case[RequestLog]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_log_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_log_defect(value: RequestLog, failure: Failure | None = None) -> Case[RequestLog]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_log_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_log_retry(failure: Failure, after_seconds: float = 0) -> Case[RequestLog]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_log_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_log_default() -> Case[RequestLog]:
+    return Case.branch_result(FOUND, RequestLog(id='00000000-0000-0000-0000-000000000001', endpoint='/emails', method='POST', response_status=200))
+
+setattr(get_log_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_template_found(value: Template, failure: Failure | None = None) -> Case[Template]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_template_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_template_not_found(value: Template, failure: Failure | None = None) -> Case[Template]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_template_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_template_provider_rejected(value: Template, failure: Failure | None = None) -> Case[Template]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_template_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_template_invalid_response(value: Template, failure: Failure | None = None) -> Case[Template]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_template_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_template_defect(value: Template, failure: Failure | None = None) -> Case[Template]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_template_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_template_retry(failure: Failure, after_seconds: float = 0) -> Case[Template]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_template_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_template_default() -> Case[Template]:
+    return Case.branch_result(FOUND, Template(id='template-1', name='Welcome', status='draft'))
+
+setattr(get_template_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_templates_listed(value: TemplatePage, failure: Failure | None = None) -> Case[TemplatePage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_templates_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_templates_provider_rejected(value: TemplatePage, failure: Failure | None = None) -> Case[TemplatePage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_templates_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_templates_invalid_response(value: TemplatePage, failure: Failure | None = None) -> Case[TemplatePage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_templates_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_templates_defect(value: TemplatePage, failure: Failure | None = None) -> Case[TemplatePage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_templates_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_templates_retry(failure: Failure, after_seconds: float = 0) -> Case[TemplatePage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_templates_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_templates_default() -> Case[TemplatePage]:
+    return Case.branch_result(LISTED, TemplatePage(data=(Template(id='template-1', name='Welcome', status='draft'),), has_more=False))
+
+setattr(list_templates_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_suppressions_listed(value: SuppressionPage, failure: Failure | None = None) -> Case[SuppressionPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_suppressions_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_suppressions_provider_rejected(value: SuppressionPage, failure: Failure | None = None) -> Case[SuppressionPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_suppressions_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_suppressions_invalid_response(value: SuppressionPage, failure: Failure | None = None) -> Case[SuppressionPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_suppressions_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_suppressions_defect(value: SuppressionPage, failure: Failure | None = None) -> Case[SuppressionPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_suppressions_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_suppressions_retry(failure: Failure, after_seconds: float = 0) -> Case[SuppressionPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_suppressions_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_suppressions_default() -> Case[SuppressionPage]:
+    return Case.branch_result(LISTED, SuppressionPage(data=(Suppression(id='suppression-1', email='blocked@example.test', origin='manual'),), has_more=False))
+
+setattr(list_suppressions_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_suppression_found(value: Suppression, failure: Failure | None = None) -> Case[Suppression]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_suppression_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_suppression_not_found(value: Suppression, failure: Failure | None = None) -> Case[Suppression]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_suppression_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_suppression_provider_rejected(value: Suppression, failure: Failure | None = None) -> Case[Suppression]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_suppression_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_suppression_invalid_response(value: Suppression, failure: Failure | None = None) -> Case[Suppression]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_suppression_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_suppression_defect(value: Suppression, failure: Failure | None = None) -> Case[Suppression]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_suppression_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_suppression_retry(failure: Failure, after_seconds: float = 0) -> Case[Suppression]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_suppression_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_suppression_default() -> Case[Suppression]:
+    return Case.branch_result(FOUND, Suppression(id='suppression-1', email='blocked@example.test', origin='manual'))
+
+setattr(get_suppression_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_found(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_webhook_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_not_found(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_webhook_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_provider_rejected(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_webhook_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_invalid_response(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_webhook_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_defect(value: Webhook, failure: Failure | None = None) -> Case[Webhook]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_webhook_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_retry(failure: Failure, after_seconds: float = 0) -> Case[Webhook]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_webhook_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_default() -> Case[Webhook]:
+    return Case.branch_result(FOUND, Webhook(id='webhook-1', endpoint='https://hooks.example.test/resend', events=('email.sent',), status='enabled'))
+
+setattr(get_webhook_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhooks_listed(value: WebhookPage, failure: Failure | None = None) -> Case[WebhookPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_webhooks_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhooks_provider_rejected(value: WebhookPage, failure: Failure | None = None) -> Case[WebhookPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_webhooks_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhooks_invalid_response(value: WebhookPage, failure: Failure | None = None) -> Case[WebhookPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_webhooks_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhooks_defect(value: WebhookPage, failure: Failure | None = None) -> Case[WebhookPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_webhooks_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhooks_retry(failure: Failure, after_seconds: float = 0) -> Case[WebhookPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_webhooks_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhooks_default() -> Case[WebhookPage]:
+    return Case.branch_result(LISTED, WebhookPage(data=(Webhook(id='webhook-1', endpoint='https://hooks.example.test/resend', events=('email.sent',), status='enabled'),), has_more=False))
+
+setattr(list_webhooks_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_events_listed(value: WebhookEventPage, failure: Failure | None = None) -> Case[WebhookEventPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_webhook_events_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_events_provider_rejected(value: WebhookEventPage, failure: Failure | None = None) -> Case[WebhookEventPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_webhook_events_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_events_invalid_response(value: WebhookEventPage, failure: Failure | None = None) -> Case[WebhookEventPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_webhook_events_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_events_defect(value: WebhookEventPage, failure: Failure | None = None) -> Case[WebhookEventPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_webhook_events_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_events_retry(failure: Failure, after_seconds: float = 0) -> Case[WebhookEventPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_webhook_events_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_events_default() -> Case[WebhookEventPage]:
+    return Case.branch_result(LISTED, WebhookEventPage(data=(WebhookEvent(id='event-1', type='email.sent', status='success'),), has_more=False))
+
+setattr(list_webhook_events_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_event_found(value: WebhookEvent, failure: Failure | None = None) -> Case[WebhookEvent]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_webhook_event_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_event_not_found(value: WebhookEvent, failure: Failure | None = None) -> Case[WebhookEvent]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_webhook_event_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_event_provider_rejected(value: WebhookEvent, failure: Failure | None = None) -> Case[WebhookEvent]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_webhook_event_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_event_invalid_response(value: WebhookEvent, failure: Failure | None = None) -> Case[WebhookEvent]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_webhook_event_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_event_defect(value: WebhookEvent, failure: Failure | None = None) -> Case[WebhookEvent]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_webhook_event_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_event_retry(failure: Failure, after_seconds: float = 0) -> Case[WebhookEvent]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_webhook_event_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_webhook_event_default() -> Case[WebhookEvent]:
+    return Case.branch_result(FOUND, WebhookEvent(id='event-1', type='email.sent', status='success'))
+
+setattr(get_webhook_event_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_event_attempts_listed(value: WebhookEventAttemptPage, failure: Failure | None = None) -> Case[WebhookEventAttemptPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_webhook_event_attempts_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_event_attempts_provider_rejected(value: WebhookEventAttemptPage, failure: Failure | None = None) -> Case[WebhookEventAttemptPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_webhook_event_attempts_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_event_attempts_invalid_response(value: WebhookEventAttemptPage, failure: Failure | None = None) -> Case[WebhookEventAttemptPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_webhook_event_attempts_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_event_attempts_defect(value: WebhookEventAttemptPage, failure: Failure | None = None) -> Case[WebhookEventAttemptPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_webhook_event_attempts_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_event_attempts_retry(failure: Failure, after_seconds: float = 0) -> Case[WebhookEventAttemptPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_webhook_event_attempts_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_webhook_event_attempts_default() -> Case[WebhookEventAttemptPage]:
+    return Case.branch_result(LISTED, WebhookEventAttemptPage(data=(WebhookEventAttempt(id='attempt-1', http_status_code=200),), has_more=False))
+
+setattr(list_webhook_event_attempts_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_found(value: Automation, failure: Failure | None = None) -> Case[Automation]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_automation_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_not_found(value: Automation, failure: Failure | None = None) -> Case[Automation]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_automation_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_provider_rejected(value: Automation, failure: Failure | None = None) -> Case[Automation]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_automation_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_invalid_response(value: Automation, failure: Failure | None = None) -> Case[Automation]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_automation_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_defect(value: Automation, failure: Failure | None = None) -> Case[Automation]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_automation_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_retry(failure: Failure, after_seconds: float = 0) -> Case[Automation]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_automation_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_default() -> Case[Automation]:
+    return Case.branch_result(FOUND, Automation(id='automation-1', name='Welcome', status='disabled'))
+
+setattr(get_automation_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automations_listed(value: AutomationPage, failure: Failure | None = None) -> Case[AutomationPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_automations_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automations_provider_rejected(value: AutomationPage, failure: Failure | None = None) -> Case[AutomationPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_automations_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automations_invalid_response(value: AutomationPage, failure: Failure | None = None) -> Case[AutomationPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_automations_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automations_defect(value: AutomationPage, failure: Failure | None = None) -> Case[AutomationPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_automations_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automations_retry(failure: Failure, after_seconds: float = 0) -> Case[AutomationPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_automations_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automations_default() -> Case[AutomationPage]:
+    return Case.branch_result(LISTED, AutomationPage(data=(Automation(id='automation-1', name='Welcome', status='disabled'),), has_more=False))
+
+setattr(list_automations_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automation_runs_listed(value: AutomationRunPage, failure: Failure | None = None) -> Case[AutomationRunPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_automation_runs_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automation_runs_provider_rejected(value: AutomationRunPage, failure: Failure | None = None) -> Case[AutomationRunPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_automation_runs_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automation_runs_invalid_response(value: AutomationRunPage, failure: Failure | None = None) -> Case[AutomationRunPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_automation_runs_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automation_runs_defect(value: AutomationRunPage, failure: Failure | None = None) -> Case[AutomationRunPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_automation_runs_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automation_runs_retry(failure: Failure, after_seconds: float = 0) -> Case[AutomationRunPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_automation_runs_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_automation_runs_default() -> Case[AutomationRunPage]:
+    return Case.branch_result(LISTED, AutomationRunPage(data=(AutomationRun(id='run-1', status='completed'),), has_more=False))
+
+setattr(list_automation_runs_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_run_found(value: AutomationRun, failure: Failure | None = None) -> Case[AutomationRun]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_automation_run_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_run_not_found(value: AutomationRun, failure: Failure | None = None) -> Case[AutomationRun]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_automation_run_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_run_provider_rejected(value: AutomationRun, failure: Failure | None = None) -> Case[AutomationRun]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_automation_run_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_run_invalid_response(value: AutomationRun, failure: Failure | None = None) -> Case[AutomationRun]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_automation_run_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_run_defect(value: AutomationRun, failure: Failure | None = None) -> Case[AutomationRun]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_automation_run_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_run_retry(failure: Failure, after_seconds: float = 0) -> Case[AutomationRun]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_automation_run_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_automation_run_default() -> Case[AutomationRun]:
+    return Case.branch_result(FOUND, AutomationRun(id='run-1', status='completed'))
+
+setattr(get_automation_run_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_found(value: Inbox, failure: Failure | None = None) -> Case[Inbox]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_inbox_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_not_found(value: Inbox, failure: Failure | None = None) -> Case[Inbox]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_inbox_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_provider_rejected(value: Inbox, failure: Failure | None = None) -> Case[Inbox]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_inbox_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_invalid_response(value: Inbox, failure: Failure | None = None) -> Case[Inbox]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_inbox_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_defect(value: Inbox, failure: Failure | None = None) -> Case[Inbox]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_inbox_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_retry(failure: Failure, after_seconds: float = 0) -> Case[Inbox]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_inbox_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_default() -> Case[Inbox]:
+    return Case.branch_result(FOUND, Inbox(id='inbox-1', name='Support', email_address='support@example.test'))
+
+setattr(get_inbox_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inboxes_listed(value: InboxPage, failure: Failure | None = None) -> Case[InboxPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_inboxes_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inboxes_provider_rejected(value: InboxPage, failure: Failure | None = None) -> Case[InboxPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_inboxes_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inboxes_invalid_response(value: InboxPage, failure: Failure | None = None) -> Case[InboxPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_inboxes_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inboxes_defect(value: InboxPage, failure: Failure | None = None) -> Case[InboxPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_inboxes_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inboxes_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_inboxes_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inboxes_default() -> Case[InboxPage]:
+    return Case.branch_result(LISTED, InboxPage(data=(Inbox(id='inbox-1', name='Support', email_address='support@example.test'),), has_more=False))
+
+setattr(list_inboxes_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_agent_found(value: InboxAgentSettings, failure: Failure | None = None) -> Case[InboxAgentSettings]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_inbox_agent_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_agent_not_found(value: InboxAgentSettings, failure: Failure | None = None) -> Case[InboxAgentSettings]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_inbox_agent_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_agent_provider_rejected(value: InboxAgentSettings, failure: Failure | None = None) -> Case[InboxAgentSettings]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_inbox_agent_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_agent_invalid_response(value: InboxAgentSettings, failure: Failure | None = None) -> Case[InboxAgentSettings]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_inbox_agent_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_agent_defect(value: InboxAgentSettings, failure: Failure | None = None) -> Case[InboxAgentSettings]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_inbox_agent_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_agent_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxAgentSettings]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_inbox_agent_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_agent_default() -> Case[InboxAgentSettings]:
+    return Case.branch_result(FOUND, InboxAgentSettings(tone='concise_professional', actions=('draft_reply',)))
+
+setattr(get_inbox_agent_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_labels_listed(value: InboxLabelList, failure: Failure | None = None) -> Case[InboxLabelList]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_inbox_labels_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_labels_not_found(value: InboxLabelList, failure: Failure | None = None) -> Case[InboxLabelList]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_inbox_labels_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_labels_provider_rejected(value: InboxLabelList, failure: Failure | None = None) -> Case[InboxLabelList]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_inbox_labels_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_labels_invalid_response(value: InboxLabelList, failure: Failure | None = None) -> Case[InboxLabelList]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_inbox_labels_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_labels_defect(value: InboxLabelList, failure: Failure | None = None) -> Case[InboxLabelList]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_inbox_labels_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_labels_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxLabelList]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_inbox_labels_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_labels_default() -> Case[InboxLabelList]:
+    return Case.branch_result(LISTED, InboxLabelList(data=(InboxLabel(id='label-1', name='Support', color='#D4A6FF'),)))
+
+setattr(list_inbox_labels_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_found(value: InboxThreadReference, failure: Failure | None = None) -> Case[InboxThreadReference]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_inbox_thread_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_not_found(value: InboxThreadReference, failure: Failure | None = None) -> Case[InboxThreadReference]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_inbox_thread_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_provider_rejected(value: InboxThreadReference, failure: Failure | None = None) -> Case[InboxThreadReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_inbox_thread_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_invalid_response(value: InboxThreadReference, failure: Failure | None = None) -> Case[InboxThreadReference]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_inbox_thread_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_defect(value: InboxThreadReference, failure: Failure | None = None) -> Case[InboxThreadReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_inbox_thread_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxThreadReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_inbox_thread_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_default() -> Case[InboxThreadReference]:
+    return Case.branch_result(FOUND, InboxThreadReference(id='thread-1', folder='inbox', read=False))
+
+setattr(get_inbox_thread_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_claim_found(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_domain_claim_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_claim_not_found(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_domain_claim_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_claim_provider_rejected(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_domain_claim_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_claim_invalid_response(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_domain_claim_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_claim_defect(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_domain_claim_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_claim_retry(failure: Failure, after_seconds: float = 0) -> Case[DomainClaim]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_domain_claim_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_domain_claim_default() -> Case[DomainClaim]:
+    return Case.branch_result(FOUND, DomainClaim(id='claim-1', name='example.test', status='pending', domain_id='domain-1', region='us-east-1', record=DomainClaimRecord(type='TXT', name='example.test', value='resend-domain-verification=example', ttl='Auto')))
+
+setattr(get_domain_claim_default, '__module__', "dex_connectors.resend.resendmock")
+
+
+class Mock:
+
+    def __init__(self, connection_name: str = "resend") -> None:
+        self.send_email_script: Mutation[SendEmailInput, SentEmail] = Mutation(SEND_EMAIL_DEFINITION)
+        self.send_email_script.default(send_email_default())
+        self.get_email_script: Query[GetEmailInput, Email] = Query(GET_EMAIL_DEFINITION)
+        self.get_email_script.default(get_email_default())
+        self.list_emails_script: Query[ListEmailsInput, EmailPage] = Query(LIST_EMAILS_DEFINITION)
+        self.list_emails_script.default(list_emails_default())
+        self.get_topic_script: Query[GetTopicInput, Topic] = Query(GET_TOPIC_DEFINITION)
+        self.get_topic_script.default(get_topic_default())
+        self.list_topics_script: Query[ListTopicsInput, TopicPage] = Query(LIST_TOPICS_DEFINITION)
+        self.list_topics_script.default(list_topics_default())
+        self.list_email_attachments_script: Query[ListEmailAttachmentsInput, EmailAttachmentPage] = Query(LIST_EMAIL_ATTACHMENTS_DEFINITION)
+        self.list_email_attachments_script.default(list_email_attachments_default())
+        self.get_email_attachment_script: Query[GetEmailAttachmentInput, EmailAttachment] = Query(GET_EMAIL_ATTACHMENT_DEFINITION)
+        self.get_email_attachment_script.default(get_email_attachment_default())
+        self.list_received_emails_script: Query[ListReceivedEmailsInput, ReceivedEmailPage] = Query(LIST_RECEIVED_EMAILS_DEFINITION)
+        self.list_received_emails_script.default(list_received_emails_default())
+        self.get_received_email_script: Query[GetReceivedEmailInput, ReceivedEmail] = Query(GET_RECEIVED_EMAIL_DEFINITION)
+        self.get_received_email_script.default(get_received_email_default())
+        self.list_received_email_attachments_script: Query[ListReceivedEmailAttachmentsInput, EmailAttachmentPage] = Query(LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION)
+        self.list_received_email_attachments_script.default(list_received_email_attachments_default())
+        self.get_received_email_attachment_script: Query[GetReceivedEmailAttachmentInput, EmailAttachment] = Query(GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION)
+        self.get_received_email_attachment_script.default(get_received_email_attachment_default())
+        self.get_segment_script: Query[GetSegmentInput, Segment] = Query(GET_SEGMENT_DEFINITION)
+        self.get_segment_script.default(get_segment_default())
+        self.list_segments_script: Query[ListSegmentsInput, SegmentPage] = Query(LIST_SEGMENTS_DEFINITION)
+        self.list_segments_script.default(list_segments_default())
+        self.list_segment_contacts_script: Query[ListSegmentContactsInput, ContactPage] = Query(LIST_SEGMENT_CONTACTS_DEFINITION)
+        self.list_segment_contacts_script.default(list_segment_contacts_default())
+        self.list_contact_segments_script: Query[ListContactSegmentsInput, SegmentPage] = Query(LIST_CONTACT_SEGMENTS_DEFINITION)
+        self.list_contact_segments_script.default(list_contact_segments_default())
+        self.get_contact_topics_script: Query[GetContactTopicsInput, ContactTopicPage] = Query(GET_CONTACT_TOPICS_DEFINITION)
+        self.get_contact_topics_script.default(get_contact_topics_default())
+        self.list_contact_imports_script: Query[ListContactImportsInput, ContactImportPage] = Query(LIST_CONTACT_IMPORTS_DEFINITION)
+        self.list_contact_imports_script.default(list_contact_imports_default())
+        self.get_contact_import_script: Query[GetContactImportInput, ContactImport] = Query(GET_CONTACT_IMPORT_DEFINITION)
+        self.get_contact_import_script.default(get_contact_import_default())
+        self.get_broadcast_script: Query[GetBroadcastInput, Broadcast] = Query(GET_BROADCAST_DEFINITION)
+        self.get_broadcast_script.default(get_broadcast_default())
+        self.list_broadcasts_script: Query[ListBroadcastsInput, BroadcastPage] = Query(LIST_BROADCASTS_DEFINITION)
+        self.list_broadcasts_script.default(list_broadcasts_default())
+        self.list_broadcast_clicked_links_script: Query[ListBroadcastClickedLinksInput, BroadcastClickedLinkPage] = Query(LIST_BROADCAST_CLICKED_LINKS_DEFINITION)
+        self.list_broadcast_clicked_links_script.default(list_broadcast_clicked_links_default())
+        self.get_contact_script: Query[GetContactInput, Contact] = Query(GET_CONTACT_DEFINITION)
+        self.get_contact_script.default(get_contact_default())
+        self.list_contacts_script: Query[ListContactsInput, ContactPage] = Query(LIST_CONTACTS_DEFINITION)
+        self.list_contacts_script.default(list_contacts_default())
+        self.get_domain_script: Query[GetDomainInput, Domain] = Query(GET_DOMAIN_DEFINITION)
+        self.get_domain_script.default(get_domain_default())
+        self.list_domains_script: Query[ListDomainsInput, DomainPage] = Query(LIST_DOMAINS_DEFINITION)
+        self.list_domains_script.default(list_domains_default())
+        self.list_logs_script: Query[ListLogsInput, RequestLogPage] = Query(LIST_LOGS_DEFINITION)
+        self.list_logs_script.default(list_logs_default())
+        self.get_log_script: Query[GetLogInput, RequestLog] = Query(GET_LOG_DEFINITION)
+        self.get_log_script.default(get_log_default())
+        self.get_template_script: Query[GetTemplateInput, Template] = Query(GET_TEMPLATE_DEFINITION)
+        self.get_template_script.default(get_template_default())
+        self.list_templates_script: Query[ListTemplatesInput, TemplatePage] = Query(LIST_TEMPLATES_DEFINITION)
+        self.list_templates_script.default(list_templates_default())
+        self.list_suppressions_script: Query[ListSuppressionsInput, SuppressionPage] = Query(LIST_SUPPRESSIONS_DEFINITION)
+        self.list_suppressions_script.default(list_suppressions_default())
+        self.get_suppression_script: Query[GetSuppressionInput, Suppression] = Query(GET_SUPPRESSION_DEFINITION)
+        self.get_suppression_script.default(get_suppression_default())
+        self.get_webhook_script: Query[GetWebhookInput, Webhook] = Query(GET_WEBHOOK_DEFINITION)
+        self.get_webhook_script.default(get_webhook_default())
+        self.list_webhooks_script: Query[ListWebhooksInput, WebhookPage] = Query(LIST_WEBHOOKS_DEFINITION)
+        self.list_webhooks_script.default(list_webhooks_default())
+        self.list_webhook_events_script: Query[ListWebhookEventsInput, WebhookEventPage] = Query(LIST_WEBHOOK_EVENTS_DEFINITION)
+        self.list_webhook_events_script.default(list_webhook_events_default())
+        self.get_webhook_event_script: Query[GetWebhookEventInput, WebhookEvent] = Query(GET_WEBHOOK_EVENT_DEFINITION)
+        self.get_webhook_event_script.default(get_webhook_event_default())
+        self.list_webhook_event_attempts_script: Query[ListWebhookEventAttemptsInput, WebhookEventAttemptPage] = Query(LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION)
+        self.list_webhook_event_attempts_script.default(list_webhook_event_attempts_default())
+        self.get_automation_script: Query[GetAutomationInput, Automation] = Query(GET_AUTOMATION_DEFINITION)
+        self.get_automation_script.default(get_automation_default())
+        self.list_automations_script: Query[ListAutomationsInput, AutomationPage] = Query(LIST_AUTOMATIONS_DEFINITION)
+        self.list_automations_script.default(list_automations_default())
+        self.list_automation_runs_script: Query[ListAutomationRunsInput, AutomationRunPage] = Query(LIST_AUTOMATION_RUNS_DEFINITION)
+        self.list_automation_runs_script.default(list_automation_runs_default())
+        self.get_automation_run_script: Query[GetAutomationRunInput, AutomationRun] = Query(GET_AUTOMATION_RUN_DEFINITION)
+        self.get_automation_run_script.default(get_automation_run_default())
+        self.get_inbox_script: Query[GetInboxInput, Inbox] = Query(GET_INBOX_DEFINITION)
+        self.get_inbox_script.default(get_inbox_default())
+        self.list_inboxes_script: Query[ListInboxesInput, InboxPage] = Query(LIST_INBOXES_DEFINITION)
+        self.list_inboxes_script.default(list_inboxes_default())
+        self.get_inbox_agent_script: Query[GetInboxAgentInput, InboxAgentSettings] = Query(GET_INBOX_AGENT_DEFINITION)
+        self.get_inbox_agent_script.default(get_inbox_agent_default())
+        self.list_inbox_labels_script: Query[ListInboxLabelsInput, InboxLabelList] = Query(LIST_INBOX_LABELS_DEFINITION)
+        self.list_inbox_labels_script.default(list_inbox_labels_default())
+        self.get_inbox_thread_script: Query[GetInboxThreadInput, InboxThreadReference] = Query(GET_INBOX_THREAD_DEFINITION)
+        self.get_inbox_thread_script.default(get_inbox_thread_default())
+        self.get_domain_claim_script: Query[GetDomainClaimInput, DomainClaim] = Query(GET_DOMAIN_CLAIM_DEFINITION)
+        self.get_domain_claim_script.default(get_domain_claim_default())
+        self._connection = new_connection_with_operations(
+            send_email=self.send_email_script,
+            get_email=self.get_email_script,
+            list_emails=self.list_emails_script,
+            get_topic=self.get_topic_script,
+            list_topics=self.list_topics_script,
+            list_email_attachments=self.list_email_attachments_script,
+            get_email_attachment=self.get_email_attachment_script,
+            list_received_emails=self.list_received_emails_script,
+            get_received_email=self.get_received_email_script,
+            list_received_email_attachments=self.list_received_email_attachments_script,
+            get_received_email_attachment=self.get_received_email_attachment_script,
+            get_segment=self.get_segment_script,
+            list_segments=self.list_segments_script,
+            list_segment_contacts=self.list_segment_contacts_script,
+            list_contact_segments=self.list_contact_segments_script,
+            get_contact_topics=self.get_contact_topics_script,
+            list_contact_imports=self.list_contact_imports_script,
+            get_contact_import=self.get_contact_import_script,
+            get_broadcast=self.get_broadcast_script,
+            list_broadcasts=self.list_broadcasts_script,
+            list_broadcast_clicked_links=self.list_broadcast_clicked_links_script,
+            get_contact=self.get_contact_script,
+            list_contacts=self.list_contacts_script,
+            get_domain=self.get_domain_script,
+            list_domains=self.list_domains_script,
+            list_logs=self.list_logs_script,
+            get_log=self.get_log_script,
+            get_template=self.get_template_script,
+            list_templates=self.list_templates_script,
+            list_suppressions=self.list_suppressions_script,
+            get_suppression=self.get_suppression_script,
+            get_webhook=self.get_webhook_script,
+            list_webhooks=self.list_webhooks_script,
+            list_webhook_events=self.list_webhook_events_script,
+            get_webhook_event=self.get_webhook_event_script,
+            list_webhook_event_attempts=self.list_webhook_event_attempts_script,
+            get_automation=self.get_automation_script,
+            list_automations=self.list_automations_script,
+            list_automation_runs=self.list_automation_runs_script,
+            get_automation_run=self.get_automation_run_script,
+            get_inbox=self.get_inbox_script,
+            list_inboxes=self.list_inboxes_script,
+            get_inbox_agent=self.get_inbox_agent_script,
+            list_inbox_labels=self.list_inbox_labels_script,
+            get_inbox_thread=self.get_inbox_thread_script,
+            get_domain_claim=self.get_domain_claim_script,
+            reference=ConnectionRef(CONNECTOR_ID, connection_name),
+        )
+
+    def connection(self) -> Connection:
+        return self._connection
+
+setattr(Mock, '__module__', "dex_connectors.resend.resendmock")
+
+__all__ = [
+    "Mock",
+    "send_email_sent",
+    "send_email_provider_rejected",
+    "send_email_invalid_response",
+    "send_email_defect",
+    "send_email_retry",
+    "send_email_default",
+    "get_email_found",
+    "get_email_not_found",
+    "get_email_provider_rejected",
+    "get_email_invalid_response",
+    "get_email_defect",
+    "get_email_retry",
+    "get_email_default",
+    "list_emails_listed",
+    "list_emails_provider_rejected",
+    "list_emails_invalid_response",
+    "list_emails_defect",
+    "list_emails_retry",
+    "list_emails_default",
+    "get_topic_found",
+    "get_topic_not_found",
+    "get_topic_provider_rejected",
+    "get_topic_invalid_response",
+    "get_topic_defect",
+    "get_topic_retry",
+    "get_topic_default",
+    "list_topics_listed",
+    "list_topics_provider_rejected",
+    "list_topics_invalid_response",
+    "list_topics_defect",
+    "list_topics_retry",
+    "list_topics_default",
+    "list_email_attachments_listed",
+    "list_email_attachments_provider_rejected",
+    "list_email_attachments_invalid_response",
+    "list_email_attachments_defect",
+    "list_email_attachments_retry",
+    "list_email_attachments_default",
+    "get_email_attachment_found",
+    "get_email_attachment_not_found",
+    "get_email_attachment_provider_rejected",
+    "get_email_attachment_invalid_response",
+    "get_email_attachment_defect",
+    "get_email_attachment_retry",
+    "get_email_attachment_default",
+    "list_received_emails_listed",
+    "list_received_emails_provider_rejected",
+    "list_received_emails_invalid_response",
+    "list_received_emails_defect",
+    "list_received_emails_retry",
+    "list_received_emails_default",
+    "get_received_email_found",
+    "get_received_email_not_found",
+    "get_received_email_provider_rejected",
+    "get_received_email_invalid_response",
+    "get_received_email_defect",
+    "get_received_email_retry",
+    "get_received_email_default",
+    "list_received_email_attachments_listed",
+    "list_received_email_attachments_provider_rejected",
+    "list_received_email_attachments_invalid_response",
+    "list_received_email_attachments_defect",
+    "list_received_email_attachments_retry",
+    "list_received_email_attachments_default",
+    "get_received_email_attachment_found",
+    "get_received_email_attachment_not_found",
+    "get_received_email_attachment_provider_rejected",
+    "get_received_email_attachment_invalid_response",
+    "get_received_email_attachment_defect",
+    "get_received_email_attachment_retry",
+    "get_received_email_attachment_default",
+    "get_segment_found",
+    "get_segment_not_found",
+    "get_segment_provider_rejected",
+    "get_segment_invalid_response",
+    "get_segment_defect",
+    "get_segment_retry",
+    "get_segment_default",
+    "list_segments_listed",
+    "list_segments_provider_rejected",
+    "list_segments_invalid_response",
+    "list_segments_defect",
+    "list_segments_retry",
+    "list_segments_default",
+    "list_segment_contacts_listed",
+    "list_segment_contacts_provider_rejected",
+    "list_segment_contacts_invalid_response",
+    "list_segment_contacts_defect",
+    "list_segment_contacts_retry",
+    "list_segment_contacts_default",
+    "list_contact_segments_listed",
+    "list_contact_segments_provider_rejected",
+    "list_contact_segments_invalid_response",
+    "list_contact_segments_defect",
+    "list_contact_segments_retry",
+    "list_contact_segments_default",
+    "get_contact_topics_found",
+    "get_contact_topics_not_found",
+    "get_contact_topics_provider_rejected",
+    "get_contact_topics_invalid_response",
+    "get_contact_topics_defect",
+    "get_contact_topics_retry",
+    "get_contact_topics_default",
+    "list_contact_imports_listed",
+    "list_contact_imports_provider_rejected",
+    "list_contact_imports_invalid_response",
+    "list_contact_imports_defect",
+    "list_contact_imports_retry",
+    "list_contact_imports_default",
+    "get_contact_import_found",
+    "get_contact_import_not_found",
+    "get_contact_import_provider_rejected",
+    "get_contact_import_invalid_response",
+    "get_contact_import_defect",
+    "get_contact_import_retry",
+    "get_contact_import_default",
+    "get_broadcast_found",
+    "get_broadcast_not_found",
+    "get_broadcast_provider_rejected",
+    "get_broadcast_invalid_response",
+    "get_broadcast_defect",
+    "get_broadcast_retry",
+    "get_broadcast_default",
+    "list_broadcasts_listed",
+    "list_broadcasts_provider_rejected",
+    "list_broadcasts_invalid_response",
+    "list_broadcasts_defect",
+    "list_broadcasts_retry",
+    "list_broadcasts_default",
+    "list_broadcast_clicked_links_listed",
+    "list_broadcast_clicked_links_provider_rejected",
+    "list_broadcast_clicked_links_invalid_response",
+    "list_broadcast_clicked_links_defect",
+    "list_broadcast_clicked_links_retry",
+    "list_broadcast_clicked_links_default",
+    "get_contact_found",
+    "get_contact_not_found",
+    "get_contact_provider_rejected",
+    "get_contact_invalid_response",
+    "get_contact_defect",
+    "get_contact_retry",
+    "get_contact_default",
+    "list_contacts_listed",
+    "list_contacts_provider_rejected",
+    "list_contacts_invalid_response",
+    "list_contacts_defect",
+    "list_contacts_retry",
+    "list_contacts_default",
+    "get_domain_found",
+    "get_domain_not_found",
+    "get_domain_provider_rejected",
+    "get_domain_invalid_response",
+    "get_domain_defect",
+    "get_domain_retry",
+    "get_domain_default",
+    "list_domains_listed",
+    "list_domains_provider_rejected",
+    "list_domains_invalid_response",
+    "list_domains_defect",
+    "list_domains_retry",
+    "list_domains_default",
+    "list_logs_listed",
+    "list_logs_provider_rejected",
+    "list_logs_invalid_response",
+    "list_logs_defect",
+    "list_logs_retry",
+    "list_logs_default",
+    "get_log_found",
+    "get_log_not_found",
+    "get_log_provider_rejected",
+    "get_log_invalid_response",
+    "get_log_defect",
+    "get_log_retry",
+    "get_log_default",
+    "get_template_found",
+    "get_template_not_found",
+    "get_template_provider_rejected",
+    "get_template_invalid_response",
+    "get_template_defect",
+    "get_template_retry",
+    "get_template_default",
+    "list_templates_listed",
+    "list_templates_provider_rejected",
+    "list_templates_invalid_response",
+    "list_templates_defect",
+    "list_templates_retry",
+    "list_templates_default",
+    "list_suppressions_listed",
+    "list_suppressions_provider_rejected",
+    "list_suppressions_invalid_response",
+    "list_suppressions_defect",
+    "list_suppressions_retry",
+    "list_suppressions_default",
+    "get_suppression_found",
+    "get_suppression_not_found",
+    "get_suppression_provider_rejected",
+    "get_suppression_invalid_response",
+    "get_suppression_defect",
+    "get_suppression_retry",
+    "get_suppression_default",
+    "get_webhook_found",
+    "get_webhook_not_found",
+    "get_webhook_provider_rejected",
+    "get_webhook_invalid_response",
+    "get_webhook_defect",
+    "get_webhook_retry",
+    "get_webhook_default",
+    "list_webhooks_listed",
+    "list_webhooks_provider_rejected",
+    "list_webhooks_invalid_response",
+    "list_webhooks_defect",
+    "list_webhooks_retry",
+    "list_webhooks_default",
+    "list_webhook_events_listed",
+    "list_webhook_events_provider_rejected",
+    "list_webhook_events_invalid_response",
+    "list_webhook_events_defect",
+    "list_webhook_events_retry",
+    "list_webhook_events_default",
+    "get_webhook_event_found",
+    "get_webhook_event_not_found",
+    "get_webhook_event_provider_rejected",
+    "get_webhook_event_invalid_response",
+    "get_webhook_event_defect",
+    "get_webhook_event_retry",
+    "get_webhook_event_default",
+    "list_webhook_event_attempts_listed",
+    "list_webhook_event_attempts_provider_rejected",
+    "list_webhook_event_attempts_invalid_response",
+    "list_webhook_event_attempts_defect",
+    "list_webhook_event_attempts_retry",
+    "list_webhook_event_attempts_default",
+    "get_automation_found",
+    "get_automation_not_found",
+    "get_automation_provider_rejected",
+    "get_automation_invalid_response",
+    "get_automation_defect",
+    "get_automation_retry",
+    "get_automation_default",
+    "list_automations_listed",
+    "list_automations_provider_rejected",
+    "list_automations_invalid_response",
+    "list_automations_defect",
+    "list_automations_retry",
+    "list_automations_default",
+    "list_automation_runs_listed",
+    "list_automation_runs_provider_rejected",
+    "list_automation_runs_invalid_response",
+    "list_automation_runs_defect",
+    "list_automation_runs_retry",
+    "list_automation_runs_default",
+    "get_automation_run_found",
+    "get_automation_run_not_found",
+    "get_automation_run_provider_rejected",
+    "get_automation_run_invalid_response",
+    "get_automation_run_defect",
+    "get_automation_run_retry",
+    "get_automation_run_default",
+    "get_inbox_found",
+    "get_inbox_not_found",
+    "get_inbox_provider_rejected",
+    "get_inbox_invalid_response",
+    "get_inbox_defect",
+    "get_inbox_retry",
+    "get_inbox_default",
+    "list_inboxes_listed",
+    "list_inboxes_provider_rejected",
+    "list_inboxes_invalid_response",
+    "list_inboxes_defect",
+    "list_inboxes_retry",
+    "list_inboxes_default",
+    "get_inbox_agent_found",
+    "get_inbox_agent_not_found",
+    "get_inbox_agent_provider_rejected",
+    "get_inbox_agent_invalid_response",
+    "get_inbox_agent_defect",
+    "get_inbox_agent_retry",
+    "get_inbox_agent_default",
+    "list_inbox_labels_listed",
+    "list_inbox_labels_not_found",
+    "list_inbox_labels_provider_rejected",
+    "list_inbox_labels_invalid_response",
+    "list_inbox_labels_defect",
+    "list_inbox_labels_retry",
+    "list_inbox_labels_default",
+    "get_inbox_thread_found",
+    "get_inbox_thread_not_found",
+    "get_inbox_thread_provider_rejected",
+    "get_inbox_thread_invalid_response",
+    "get_inbox_thread_defect",
+    "get_inbox_thread_retry",
+    "get_inbox_thread_default",
+    "get_domain_claim_found",
+    "get_domain_claim_not_found",
+    "get_domain_claim_provider_rejected",
+    "get_domain_claim_invalid_response",
+    "get_domain_claim_defect",
+    "get_domain_claim_retry",
+    "get_domain_claim_default",
+]

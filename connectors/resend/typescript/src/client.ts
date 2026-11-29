@@ -1,12 +1,34 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { BodyTooLargeError, isHeaderSafeCredential, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider } from '@superdurable/connectors-sdk';
-import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
+import {
+  BodyTooLargeError,
+  isHeaderSafeCredential,
+  sendProviderRequest,
+  validateBaseURL,
+  type ProviderRequest,
+  type ProviderResponse,
+} from '@superdurable/connectors-sdk/providerhttp';
+import {
+  ReauthorizationRequiredError,
+  SecretString,
+  type Call,
+  type CredentialProvider,
+} from '@superdurable/connectors-sdk';
+import {
+  ConnectionNotSelectedError,
+  CredentialBrokerRejectedError,
+  ObjectNotFoundError,
+} from '@superdurable/connectors-sdk/projectconfig';
 import { z } from 'zod';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
-import { GetEmailOperation, SendEmailOperation } from './operations.js';
+import { ResendResourceQuery, GetEmailOperation, SendEmailOperation } from './operations.js';
+
+import type * as Models from './generated/models.js';
+import * as definitions from './generated/definitions.js';
+import * as routes from './resource-paths.js';
+import * as records from './resource-fields.js';
+import type { Query } from '@superdurable/connectors-sdk';
 
 const publicEndpoint = 'https://api.resend.com';
 
@@ -34,22 +56,348 @@ export class ResendClient {
   private readonly send: ResendRequestSender;
 
   /** Validate local configuration without calling Resend. */
-  constructor(config: Config, credentials: CredentialProvider<Credentials>, options: ResendClientOptions = {}) {
+  constructor(
+    config: Config,
+    credentials: CredentialProvider<Credentials>,
+    options: ResendClientOptions = {},
+  ) {
     if (!config || !credentials) throw new TypeError('Resend configuration and credentials are required');
     this.endpoint = validateBaseURL(config.baseUrl || publicEndpoint);
     this.timeoutMs = config.timeoutMs || 15_000;
     this.maxResponseBytes = config.maxResponseBytes || 2_097_152;
-    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs < 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes < 0) {
+    if (
+      !Number.isSafeInteger(this.timeoutMs) ||
+      this.timeoutMs < 0 ||
+      !Number.isSafeInteger(this.maxResponseBytes) ||
+      this.maxResponseBytes < 0
+    ) {
       throw new TypeError('Resend timeout and response limit must be nonnegative integers');
     }
     this.credentials = credentials;
     this.send = options.send ?? sendProviderRequest;
   }
 
+  /** Bind the listEmails query to this client. */
+  listEmails(): Query<Models.ListEmailsInput, Models.EmailPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListEmailsDefinition,
+      'listed',
+      routes.listEmails,
+      records.decodeEmailPage,
+    );
+  }
+  /** Bind the getTopic query to this client. */
+  getTopic(): Query<Models.GetTopicInput, Models.Topic> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetTopicDefinition,
+      'found',
+      routes.getTopic,
+      records.decodeTopic,
+      ['id', 'name'],
+    );
+  }
+  /** Bind the listTopics query to this client. */
+  listTopics(): Query<Models.ListTopicsInput, Models.TopicPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListTopicsDefinition,
+      'listed',
+      routes.listTopics,
+      records.decodeTopicPage,
+    );
+  }
+  /** Bind the getSegment query to this client. */
+  getSegment(): Query<Models.GetSegmentInput, Models.Segment> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetSegmentDefinition,
+      'found',
+      routes.getSegment,
+      records.decodeSegment,
+      ['id', 'name'],
+    );
+  }
+  /** Bind the listSegments query to this client. */
+  listSegments(): Query<Models.ListSegmentsInput, Models.SegmentPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListSegmentsDefinition,
+      'listed',
+      routes.listSegments,
+      records.decodeSegmentPage,
+    );
+  }
+  /** Bind the listSegmentContacts query to this client. */
+  listSegmentContacts(): Query<Models.ListSegmentContactsInput, Models.ContactPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListSegmentContactsDefinition,
+      'listed',
+      routes.listSegmentContacts,
+      records.decodeContactPage,
+    );
+  }
+  /** Bind the listContactSegments query to this client. */
+  listContactSegments(): Query<Models.ListContactSegmentsInput, Models.SegmentPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListContactSegmentsDefinition,
+      'listed',
+      routes.listContactSegments,
+      records.decodeSegmentPage,
+    );
+  }
+  /** Bind the getContactTopics query to this client. */
+  getContactTopics(): Query<Models.GetContactTopicsInput, Models.ContactTopicPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetContactTopicsDefinition,
+      'found',
+      routes.getContactTopics,
+      records.decodeContactTopicPage,
+    );
+  }
+  /** Bind the getBroadcast query to this client. */
+  getBroadcast(): Query<Models.GetBroadcastInput, Models.Broadcast> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetBroadcastDefinition,
+      'found',
+      routes.getBroadcast,
+      records.decodeBroadcast,
+      ['id'],
+    );
+  }
+  /** Bind the listBroadcasts query to this client. */
+  listBroadcasts(): Query<Models.ListBroadcastsInput, Models.BroadcastPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListBroadcastsDefinition,
+      'listed',
+      routes.listBroadcasts,
+      records.decodeBroadcastPage,
+    );
+  }
+  /** Bind the getContact query to this client. */
+  getContact(): Query<Models.GetContactInput, Models.Contact> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetContactDefinition,
+      'found',
+      routes.getContact,
+      records.decodeContact,
+      ['id', 'email'],
+    );
+  }
+  /** Bind the listContacts query to this client. */
+  listContacts(): Query<Models.ListContactsInput, Models.ContactPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListContactsDefinition,
+      'listed',
+      routes.listContacts,
+      records.decodeContactPage,
+    );
+  }
+  /** Bind the getDomain query to this client. */
+  getDomain(): Query<Models.GetDomainInput, Models.Domain> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetDomainDefinition,
+      'found',
+      routes.getDomain,
+      records.decodeDomain,
+      ['id', 'name'],
+    );
+  }
+  /** Bind the listDomains query to this client. */
+  listDomains(): Query<Models.ListDomainsInput, Models.DomainPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListDomainsDefinition,
+      'listed',
+      routes.listDomains,
+      records.decodeDomainPage,
+    );
+  }
+  /** Bind the getTemplate query to this client. */
+  getTemplate(): Query<Models.GetTemplateInput, Models.Template> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetTemplateDefinition,
+      'found',
+      routes.getTemplate,
+      records.decodeTemplate,
+      ['id'],
+    );
+  }
+  /** Bind the listTemplates query to this client. */
+  listTemplates(): Query<Models.ListTemplatesInput, Models.TemplatePage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListTemplatesDefinition,
+      'listed',
+      routes.listTemplates,
+      records.decodeTemplatePage,
+    );
+  }
+  /** Bind the listSuppressions query to this client. */
+  listSuppressions(): Query<Models.ListSuppressionsInput, Models.SuppressionPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListSuppressionsDefinition,
+      'listed',
+      routes.listSuppressions,
+      records.decodeSuppressionPage,
+    );
+  }
+  /** Bind the getSuppression query to this client. */
+  getSuppression(): Query<Models.GetSuppressionInput, Models.Suppression> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetSuppressionDefinition,
+      'found',
+      routes.getSuppression,
+      records.decodeSuppression,
+      ['id', 'email'],
+    );
+  }
+  /** Bind the getWebhook query to this client. */
+  getWebhook(): Query<Models.GetWebhookInput, Models.Webhook> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetWebhookDefinition,
+      'found',
+      routes.getWebhook,
+      records.decodeWebhook,
+      ['id'],
+    );
+  }
+  /** Bind the listWebhooks query to this client. */
+  listWebhooks(): Query<Models.ListWebhooksInput, Models.WebhookPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListWebhooksDefinition,
+      'listed',
+      routes.listWebhooks,
+      records.decodeWebhookPage,
+    );
+  }
+  /** Bind the listWebhookEvents query to this client. */
+  listWebhookEvents(): Query<Models.ListWebhookEventsInput, Models.WebhookEventPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListWebhookEventsDefinition,
+      'listed',
+      routes.listWebhookEvents,
+      records.decodeWebhookEventPage,
+    );
+  }
+  /** Bind the getWebhookEvent query to this client. */
+  getWebhookEvent(): Query<Models.GetWebhookEventInput, Models.WebhookEvent> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetWebhookEventDefinition,
+      'found',
+      routes.getWebhookEvent,
+      records.decodeWebhookEvent,
+      ['id'],
+    );
+  }
+  /** Bind the getAutomation query to this client. */
+  getAutomation(): Query<Models.GetAutomationInput, Models.Automation> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetAutomationDefinition,
+      'found',
+      routes.getAutomation,
+      records.decodeAutomation,
+      ['id'],
+    );
+  }
+  /** Bind the listAutomations query to this client. */
+  listAutomations(): Query<Models.ListAutomationsInput, Models.AutomationPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListAutomationsDefinition,
+      'listed',
+      routes.listAutomations,
+      records.decodeAutomationPage,
+    );
+  }
+  /** Bind the listAutomationRuns query to this client. */
+  listAutomationRuns(): Query<Models.ListAutomationRunsInput, Models.AutomationRunPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListAutomationRunsDefinition,
+      'listed',
+      routes.listAutomationRuns,
+      records.decodeAutomationRunPage,
+    );
+  }
+  /** Bind the getAutomationRun query to this client. */
+  getAutomationRun(): Query<Models.GetAutomationRunInput, Models.AutomationRun> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetAutomationRunDefinition,
+      'found',
+      routes.getAutomationRun,
+      records.decodeAutomationRun,
+      ['id'],
+    );
+  }
+  /** Bind the getInboxAgent query to this client. */
+  getInboxAgent(): Query<Models.GetInboxAgentInput, Models.InboxAgentSettings> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetInboxAgentDefinition,
+      'found',
+      routes.getInboxAgent,
+      records.decodeInboxAgentSettings,
+    );
+  }
+  /** Bind the listInboxLabels query to this client. */
+  listInboxLabels(): Query<Models.ListInboxLabelsInput, Models.InboxLabelList> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListInboxLabelsDefinition,
+      'listed',
+      routes.listInboxLabels,
+      records.decodeInboxLabelList,
+    );
+  }
+  /** Bind the getInboxThread query to this client. */
+  getInboxThread(): Query<Models.GetInboxThreadInput, Models.InboxThreadReference> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetInboxThreadDefinition,
+      'found',
+      routes.getInboxThread,
+      records.decodeInboxThreadReference,
+      ['id'],
+    );
+  }
+  /** Bind the getDomainClaim query to this client. */
+  getDomainClaim(): Query<Models.GetDomainClaimInput, Models.DomainClaim> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetDomainClaimDefinition,
+      'found',
+      routes.getDomainClaim,
+      records.decodeDomainClaim,
+      ['id', 'name'],
+    );
+  }
   /** Bind the keyed send mutation. */
-  sendEmail(): SendEmailOperation { return new SendEmailOperation(this); }
+  sendEmail(): SendEmailOperation {
+    return new SendEmailOperation(this);
+  }
   /** Bind the email lookup query. */
-  getEmail(): GetEmailOperation { return new GetEmailOperation(this); }
+  getEmail(): GetEmailOperation {
+    return new GetEmailOperation(this);
+  }
 
   /** Resolve a safe API key; invalid and unavailable credentials are terminal. */
   async resolveAPIKey(call: Call): Promise<string | undefined> {
@@ -62,26 +410,49 @@ export class ResendClient {
    */
   async resolveAPIKeyResolution(call: Call): Promise<{ apiKey?: string; isTransient: boolean }> {
     let credentials: Credentials;
-    try { credentials = await this.credentials.resolve(call, call.context.cancellationSignal); }
-    catch (error) { return { isTransient: !isTerminalCredentialError(error) }; }
+    try {
+      credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+    } catch (error) {
+      return { isTransient: !isTerminalCredentialError(error) };
+    }
     if (!(credentials?.apiKey instanceof SecretString)) return { isTransient: false };
     const key = credentials.apiKey.reveal();
-    return key.trim() && isHeaderSafeCredential(key) ? { apiKey: key, isTransient: false } : { isTransient: false };
+    return key.trim() && isHeaderSafeCredential(key)
+      ? { apiKey: key, isTransient: false }
+      : { isTransient: false };
   }
 
   /** Send one no-redirect request with Resend's authentication and content headers. */
-  async exchange(call: Call, apiKey: string, method: 'GET' | 'POST', path: string, body?: Uint8Array): Promise<ResendResponse> {
-    const headers: Record<string, string> = { Authorization: `Bearer ${apiKey}`, Accept: 'application/json', 'User-Agent': 'superdurable-resend/0.1' };
+  async exchange(
+    call: Call,
+    apiKey: string,
+    method: 'GET' | 'POST',
+    path: string,
+    body?: Uint8Array,
+  ): Promise<ResendResponse> {
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${apiKey}`,
+      Accept: 'application/json',
+      'User-Agent': 'superdurable-resend/0.1',
+    };
     if (body) headers['Content-Type'] = 'application/json';
     if (method === 'POST') headers['Idempotency-Key'] = call.idempotencyKey ?? '';
     const request: ProviderRequest = {
-      url: this.endpoint + path, method, headers, maxResponseBytes: this.maxResponseBytes,
+      url: this.endpoint + path,
+      method,
+      headers,
+      maxResponseBytes: this.maxResponseBytes,
       addressPolicy: this.endpoint === publicEndpoint ? 'publicHTTPS' : 'privateNetworkHTTP',
-      timeoutMs: this.timeoutMs, signal: call.context.cancellationSignal,
+      timeoutMs: this.timeoutMs,
+      signal: call.context.cancellationSignal,
       ...(body ? { body } : {}),
     };
-    try { return { ...await this.send(request), isTooLarge: false }; }
-    catch (error) {
+    try {
+      const response = await this.send(request);
+      if (response.body.byteLength > this.maxResponseBytes)
+        return { ...response, body: new Uint8Array(), isTooLarge: true };
+      return { ...response, isTooLarge: false };
+    } catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined && error.headers !== undefined) {
         return { status: error.status, headers: error.headers, body: new Uint8Array(), isTooLarge: true };
       }
@@ -92,7 +463,12 @@ export class ResendClient {
 
 /** Report a resolve failure no later attempt clears; a ZodError is stored material the decoder rejected. */
 function isTerminalCredentialError(error: unknown): boolean {
-  return error instanceof ReauthorizationRequiredError || error instanceof ObjectNotFoundError
-    || error instanceof ConnectionNotSelectedError || error instanceof CredentialBrokerRejectedError
-    || error instanceof z.ZodError || isCredentialMaterialError(error);
+  return (
+    error instanceof ReauthorizationRequiredError ||
+    error instanceof ObjectNotFoundError ||
+    error instanceof ConnectionNotSelectedError ||
+    error instanceof CredentialBrokerRejectedError ||
+    error instanceof z.ZodError ||
+    isCredentialMaterialError(error)
+  );
 }

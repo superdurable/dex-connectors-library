@@ -18,9 +18,55 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_get_automation_run_step as new_get_automation_run_step
+from ._generated.steps import new_get_automation_step as new_get_automation_step
+from ._generated.steps import new_get_broadcast_step as new_get_broadcast_step
+from ._generated.steps import new_get_contact_import_step as new_get_contact_import_step
+from ._generated.steps import new_get_contact_step as new_get_contact_step
+from ._generated.steps import new_get_contact_topics_step as new_get_contact_topics_step
+from ._generated.steps import new_get_domain_claim_step as new_get_domain_claim_step
+from ._generated.steps import new_get_domain_step as new_get_domain_step
+from ._generated.steps import new_get_email_attachment_step as new_get_email_attachment_step
 from ._generated.steps import (
     new_get_email_step as new_get_email_step,
 )
+from ._generated.steps import new_get_inbox_agent_step as new_get_inbox_agent_step
+from ._generated.steps import new_get_inbox_step as new_get_inbox_step
+from ._generated.steps import new_get_inbox_thread_step as new_get_inbox_thread_step
+from ._generated.steps import new_get_log_step as new_get_log_step
+from ._generated.steps import new_get_received_email_attachment_step as new_get_received_email_attachment_step
+from ._generated.steps import new_get_received_email_step as new_get_received_email_step
+from ._generated.steps import new_get_segment_step as new_get_segment_step
+from ._generated.steps import new_get_suppression_step as new_get_suppression_step
+from ._generated.steps import new_get_template_step as new_get_template_step
+from ._generated.steps import new_get_topic_step as new_get_topic_step
+from ._generated.steps import new_get_webhook_event_step as new_get_webhook_event_step
+from ._generated.steps import new_get_webhook_step as new_get_webhook_step
+from ._generated.steps import new_list_automation_runs_step as new_list_automation_runs_step
+from ._generated.steps import new_list_automations_step as new_list_automations_step
+from ._generated.steps import new_list_broadcast_clicked_links_step as new_list_broadcast_clicked_links_step
+from ._generated.steps import new_list_broadcasts_step as new_list_broadcasts_step
+from ._generated.steps import new_list_contact_imports_step as new_list_contact_imports_step
+from ._generated.steps import new_list_contact_segments_step as new_list_contact_segments_step
+from ._generated.steps import new_list_contacts_step as new_list_contacts_step
+from ._generated.steps import new_list_domains_step as new_list_domains_step
+from ._generated.steps import new_list_email_attachments_step as new_list_email_attachments_step
+from ._generated.steps import new_list_emails_step as new_list_emails_step
+from ._generated.steps import new_list_inbox_labels_step as new_list_inbox_labels_step
+from ._generated.steps import new_list_inboxes_step as new_list_inboxes_step
+from ._generated.steps import new_list_logs_step as new_list_logs_step
+from ._generated.steps import (
+    new_list_received_email_attachments_step as new_list_received_email_attachments_step,
+)
+from ._generated.steps import new_list_received_emails_step as new_list_received_emails_step
+from ._generated.steps import new_list_segment_contacts_step as new_list_segment_contacts_step
+from ._generated.steps import new_list_segments_step as new_list_segments_step
+from ._generated.steps import new_list_suppressions_step as new_list_suppressions_step
+from ._generated.steps import new_list_templates_step as new_list_templates_step
+from ._generated.steps import new_list_topics_step as new_list_topics_step
+from ._generated.steps import new_list_webhook_event_attempts_step as new_list_webhook_event_attempts_step
+from ._generated.steps import new_list_webhook_events_step as new_list_webhook_events_step
+from ._generated.steps import new_list_webhooks_step as new_list_webhooks_step
 from ._generated.steps import (
     new_send_email_step as new_send_email_step,
 )

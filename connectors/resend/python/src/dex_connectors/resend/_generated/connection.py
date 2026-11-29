@@ -9,29 +9,205 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_EMAIL_DEFINITION, SEND_EMAIL_DEFINITION
-from ..models import Email, GetEmailInput, SendEmailInput, SentEmail
+from .definitions import CONNECTOR_ID, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, SEND_EMAIL_DEFINITION
+from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLinkPage, BroadcastPage, Contact, ContactImport, ContactImportPage, ContactPage, ContactTopicPage, Domain, DomainClaim, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetInboxAgentInput, GetInboxInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxLabelList, InboxPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastsInput, ListContactImportsInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListInboxLabelsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
 
 class Connection:
 
-    __slots__ = ('_send_email', '_get_email', '_client', 'reference')
+    __slots__ = ('_send_email', '_get_email', '_list_emails', '_get_topic', '_list_topics', '_list_email_attachments', '_get_email_attachment', '_list_received_emails', '_get_received_email', '_list_received_email_attachments', '_get_received_email_attachment', '_get_segment', '_list_segments', '_list_segment_contacts', '_list_contact_segments', '_get_contact_topics', '_list_contact_imports', '_get_contact_import', '_get_broadcast', '_list_broadcasts', '_list_broadcast_clicked_links', '_get_contact', '_list_contacts', '_get_domain', '_list_domains', '_list_logs', '_get_log', '_get_template', '_list_templates', '_list_suppressions', '_get_suppression', '_get_webhook', '_list_webhooks', '_list_webhook_events', '_get_webhook_event', '_list_webhook_event_attempts', '_get_automation', '_list_automations', '_list_automation_runs', '_get_automation_run', '_get_inbox', '_list_inboxes', '_get_inbox_agent', '_list_inbox_labels', '_get_inbox_thread', '_get_domain_claim', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         send_email: Mutation[SendEmailInput, SentEmail],
         get_email: Query[GetEmailInput, Email],
+        list_emails: Query[ListEmailsInput, EmailPage],
+        get_topic: Query[GetTopicInput, Topic],
+        list_topics: Query[ListTopicsInput, TopicPage],
+        list_email_attachments: Query[ListEmailAttachmentsInput, EmailAttachmentPage],
+        get_email_attachment: Query[GetEmailAttachmentInput, EmailAttachment],
+        list_received_emails: Query[ListReceivedEmailsInput, ReceivedEmailPage],
+        get_received_email: Query[GetReceivedEmailInput, ReceivedEmail],
+        list_received_email_attachments: Query[ListReceivedEmailAttachmentsInput, EmailAttachmentPage],
+        get_received_email_attachment: Query[GetReceivedEmailAttachmentInput, EmailAttachment],
+        get_segment: Query[GetSegmentInput, Segment],
+        list_segments: Query[ListSegmentsInput, SegmentPage],
+        list_segment_contacts: Query[ListSegmentContactsInput, ContactPage],
+        list_contact_segments: Query[ListContactSegmentsInput, SegmentPage],
+        get_contact_topics: Query[GetContactTopicsInput, ContactTopicPage],
+        list_contact_imports: Query[ListContactImportsInput, ContactImportPage],
+        get_contact_import: Query[GetContactImportInput, ContactImport],
+        get_broadcast: Query[GetBroadcastInput, Broadcast],
+        list_broadcasts: Query[ListBroadcastsInput, BroadcastPage],
+        list_broadcast_clicked_links: Query[ListBroadcastClickedLinksInput, BroadcastClickedLinkPage],
+        get_contact: Query[GetContactInput, Contact],
+        list_contacts: Query[ListContactsInput, ContactPage],
+        get_domain: Query[GetDomainInput, Domain],
+        list_domains: Query[ListDomainsInput, DomainPage],
+        list_logs: Query[ListLogsInput, RequestLogPage],
+        get_log: Query[GetLogInput, RequestLog],
+        get_template: Query[GetTemplateInput, Template],
+        list_templates: Query[ListTemplatesInput, TemplatePage],
+        list_suppressions: Query[ListSuppressionsInput, SuppressionPage],
+        get_suppression: Query[GetSuppressionInput, Suppression],
+        get_webhook: Query[GetWebhookInput, Webhook],
+        list_webhooks: Query[ListWebhooksInput, WebhookPage],
+        list_webhook_events: Query[ListWebhookEventsInput, WebhookEventPage],
+        get_webhook_event: Query[GetWebhookEventInput, WebhookEvent],
+        list_webhook_event_attempts: Query[ListWebhookEventAttemptsInput, WebhookEventAttemptPage],
+        get_automation: Query[GetAutomationInput, Automation],
+        list_automations: Query[ListAutomationsInput, AutomationPage],
+        list_automation_runs: Query[ListAutomationRunsInput, AutomationRunPage],
+        get_automation_run: Query[GetAutomationRunInput, AutomationRun],
+        get_inbox: Query[GetInboxInput, Inbox],
+        list_inboxes: Query[ListInboxesInput, InboxPage],
+        get_inbox_agent: Query[GetInboxAgentInput, InboxAgentSettings],
+        list_inbox_labels: Query[ListInboxLabelsInput, InboxLabelList],
+        get_inbox_thread: Query[GetInboxThreadInput, InboxThreadReference],
+        get_domain_claim: Query[GetDomainClaimInput, DomainClaim],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or send_email is None or get_email is None:
+        if reference.provider != CONNECTOR_ID or send_email is None or get_email is None or list_emails is None or get_topic is None or list_topics is None or list_email_attachments is None or get_email_attachment is None or list_received_emails is None or get_received_email is None or list_received_email_attachments is None or get_received_email_attachment is None or get_segment is None or list_segments is None or list_segment_contacts is None or list_contact_segments is None or get_contact_topics is None or list_contact_imports is None or get_contact_import is None or get_broadcast is None or list_broadcasts is None or list_broadcast_clicked_links is None or get_contact is None or list_contacts is None or get_domain is None or list_domains is None or list_logs is None or get_log is None or get_template is None or list_templates is None or list_suppressions is None or get_suppression is None or get_webhook is None or list_webhooks is None or list_webhook_events is None or get_webhook_event is None or list_webhook_event_attempts is None or get_automation is None or list_automations is None or list_automation_runs is None or get_automation_run is None or get_inbox is None or list_inboxes is None or get_inbox_agent is None or list_inbox_labels is None or get_inbox_thread is None or get_domain_claim is None:
             raise ValueError("Resend connection provider and operations are required")
         if send_email.definition().operation != SEND_EMAIL_DEFINITION.operation:
             raise ValueError("Resend connection operation identity differs")
         if get_email.definition().operation != GET_EMAIL_DEFINITION.operation:
             raise ValueError("Resend connection operation identity differs")
+        if list_emails.definition().operation != LIST_EMAILS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_topic.definition().operation != GET_TOPIC_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_topics.definition().operation != LIST_TOPICS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_email_attachments.definition().operation != LIST_EMAIL_ATTACHMENTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_email_attachment.definition().operation != GET_EMAIL_ATTACHMENT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_received_emails.definition().operation != LIST_RECEIVED_EMAILS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_received_email.definition().operation != GET_RECEIVED_EMAIL_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_received_email_attachments.definition().operation != LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_received_email_attachment.definition().operation != GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_segment.definition().operation != GET_SEGMENT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_segments.definition().operation != LIST_SEGMENTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_segment_contacts.definition().operation != LIST_SEGMENT_CONTACTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_contact_segments.definition().operation != LIST_CONTACT_SEGMENTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_contact_topics.definition().operation != GET_CONTACT_TOPICS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_contact_imports.definition().operation != LIST_CONTACT_IMPORTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_contact_import.definition().operation != GET_CONTACT_IMPORT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_broadcast.definition().operation != GET_BROADCAST_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_broadcasts.definition().operation != LIST_BROADCASTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_broadcast_clicked_links.definition().operation != LIST_BROADCAST_CLICKED_LINKS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_domain.definition().operation != GET_DOMAIN_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_domains.definition().operation != LIST_DOMAINS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_logs.definition().operation != LIST_LOGS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_log.definition().operation != GET_LOG_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_template.definition().operation != GET_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_templates.definition().operation != LIST_TEMPLATES_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_suppressions.definition().operation != LIST_SUPPRESSIONS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_suppression.definition().operation != GET_SUPPRESSION_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_webhook.definition().operation != GET_WEBHOOK_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_webhooks.definition().operation != LIST_WEBHOOKS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_webhook_events.definition().operation != LIST_WEBHOOK_EVENTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_webhook_event.definition().operation != GET_WEBHOOK_EVENT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_webhook_event_attempts.definition().operation != LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_automation.definition().operation != GET_AUTOMATION_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_automations.definition().operation != LIST_AUTOMATIONS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_automation_runs.definition().operation != LIST_AUTOMATION_RUNS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_automation_run.definition().operation != GET_AUTOMATION_RUN_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_inbox.definition().operation != GET_INBOX_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_inboxes.definition().operation != LIST_INBOXES_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_inbox_agent.definition().operation != GET_INBOX_AGENT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if list_inbox_labels.definition().operation != LIST_INBOX_LABELS_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_inbox_thread.definition().operation != GET_INBOX_THREAD_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if get_domain_claim.definition().operation != GET_DOMAIN_CLAIM_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
         self.reference = reference
         self._send_email = send_email
         self._get_email = get_email
+        self._list_emails = list_emails
+        self._get_topic = get_topic
+        self._list_topics = list_topics
+        self._list_email_attachments = list_email_attachments
+        self._get_email_attachment = get_email_attachment
+        self._list_received_emails = list_received_emails
+        self._get_received_email = get_received_email
+        self._list_received_email_attachments = list_received_email_attachments
+        self._get_received_email_attachment = get_received_email_attachment
+        self._get_segment = get_segment
+        self._list_segments = list_segments
+        self._list_segment_contacts = list_segment_contacts
+        self._list_contact_segments = list_contact_segments
+        self._get_contact_topics = get_contact_topics
+        self._list_contact_imports = list_contact_imports
+        self._get_contact_import = get_contact_import
+        self._get_broadcast = get_broadcast
+        self._list_broadcasts = list_broadcasts
+        self._list_broadcast_clicked_links = list_broadcast_clicked_links
+        self._get_contact = get_contact
+        self._list_contacts = list_contacts
+        self._get_domain = get_domain
+        self._list_domains = list_domains
+        self._list_logs = list_logs
+        self._get_log = get_log
+        self._get_template = get_template
+        self._list_templates = list_templates
+        self._list_suppressions = list_suppressions
+        self._get_suppression = get_suppression
+        self._get_webhook = get_webhook
+        self._list_webhooks = list_webhooks
+        self._list_webhook_events = list_webhook_events
+        self._get_webhook_event = get_webhook_event
+        self._list_webhook_event_attempts = list_webhook_event_attempts
+        self._get_automation = get_automation
+        self._list_automations = list_automations
+        self._list_automation_runs = list_automation_runs
+        self._get_automation_run = get_automation_run
+        self._get_inbox = get_inbox
+        self._list_inboxes = list_inboxes
+        self._get_inbox_agent = get_inbox_agent
+        self._list_inbox_labels = list_inbox_labels
+        self._get_inbox_thread = get_inbox_thread
+        self._get_domain_claim = get_domain_claim
         self._client = client
 
     def send_email(self) -> Mutation[SendEmailInput, SentEmail]:
@@ -39,6 +215,138 @@ class Connection:
 
     def get_email(self) -> Query[GetEmailInput, Email]:
         return self._get_email
+
+    def list_emails(self) -> Query[ListEmailsInput, EmailPage]:
+        return self._list_emails
+
+    def get_topic(self) -> Query[GetTopicInput, Topic]:
+        return self._get_topic
+
+    def list_topics(self) -> Query[ListTopicsInput, TopicPage]:
+        return self._list_topics
+
+    def list_email_attachments(self) -> Query[ListEmailAttachmentsInput, EmailAttachmentPage]:
+        return self._list_email_attachments
+
+    def get_email_attachment(self) -> Query[GetEmailAttachmentInput, EmailAttachment]:
+        return self._get_email_attachment
+
+    def list_received_emails(self) -> Query[ListReceivedEmailsInput, ReceivedEmailPage]:
+        return self._list_received_emails
+
+    def get_received_email(self) -> Query[GetReceivedEmailInput, ReceivedEmail]:
+        return self._get_received_email
+
+    def list_received_email_attachments(self) -> Query[ListReceivedEmailAttachmentsInput, EmailAttachmentPage]:
+        return self._list_received_email_attachments
+
+    def get_received_email_attachment(self) -> Query[GetReceivedEmailAttachmentInput, EmailAttachment]:
+        return self._get_received_email_attachment
+
+    def get_segment(self) -> Query[GetSegmentInput, Segment]:
+        return self._get_segment
+
+    def list_segments(self) -> Query[ListSegmentsInput, SegmentPage]:
+        return self._list_segments
+
+    def list_segment_contacts(self) -> Query[ListSegmentContactsInput, ContactPage]:
+        return self._list_segment_contacts
+
+    def list_contact_segments(self) -> Query[ListContactSegmentsInput, SegmentPage]:
+        return self._list_contact_segments
+
+    def get_contact_topics(self) -> Query[GetContactTopicsInput, ContactTopicPage]:
+        return self._get_contact_topics
+
+    def list_contact_imports(self) -> Query[ListContactImportsInput, ContactImportPage]:
+        return self._list_contact_imports
+
+    def get_contact_import(self) -> Query[GetContactImportInput, ContactImport]:
+        return self._get_contact_import
+
+    def get_broadcast(self) -> Query[GetBroadcastInput, Broadcast]:
+        return self._get_broadcast
+
+    def list_broadcasts(self) -> Query[ListBroadcastsInput, BroadcastPage]:
+        return self._list_broadcasts
+
+    def list_broadcast_clicked_links(self) -> Query[ListBroadcastClickedLinksInput, BroadcastClickedLinkPage]:
+        return self._list_broadcast_clicked_links
+
+    def get_contact(self) -> Query[GetContactInput, Contact]:
+        return self._get_contact
+
+    def list_contacts(self) -> Query[ListContactsInput, ContactPage]:
+        return self._list_contacts
+
+    def get_domain(self) -> Query[GetDomainInput, Domain]:
+        return self._get_domain
+
+    def list_domains(self) -> Query[ListDomainsInput, DomainPage]:
+        return self._list_domains
+
+    def list_logs(self) -> Query[ListLogsInput, RequestLogPage]:
+        return self._list_logs
+
+    def get_log(self) -> Query[GetLogInput, RequestLog]:
+        return self._get_log
+
+    def get_template(self) -> Query[GetTemplateInput, Template]:
+        return self._get_template
+
+    def list_templates(self) -> Query[ListTemplatesInput, TemplatePage]:
+        return self._list_templates
+
+    def list_suppressions(self) -> Query[ListSuppressionsInput, SuppressionPage]:
+        return self._list_suppressions
+
+    def get_suppression(self) -> Query[GetSuppressionInput, Suppression]:
+        return self._get_suppression
+
+    def get_webhook(self) -> Query[GetWebhookInput, Webhook]:
+        return self._get_webhook
+
+    def list_webhooks(self) -> Query[ListWebhooksInput, WebhookPage]:
+        return self._list_webhooks
+
+    def list_webhook_events(self) -> Query[ListWebhookEventsInput, WebhookEventPage]:
+        return self._list_webhook_events
+
+    def get_webhook_event(self) -> Query[GetWebhookEventInput, WebhookEvent]:
+        return self._get_webhook_event
+
+    def list_webhook_event_attempts(self) -> Query[ListWebhookEventAttemptsInput, WebhookEventAttemptPage]:
+        return self._list_webhook_event_attempts
+
+    def get_automation(self) -> Query[GetAutomationInput, Automation]:
+        return self._get_automation
+
+    def list_automations(self) -> Query[ListAutomationsInput, AutomationPage]:
+        return self._list_automations
+
+    def list_automation_runs(self) -> Query[ListAutomationRunsInput, AutomationRunPage]:
+        return self._list_automation_runs
+
+    def get_automation_run(self) -> Query[GetAutomationRunInput, AutomationRun]:
+        return self._get_automation_run
+
+    def get_inbox(self) -> Query[GetInboxInput, Inbox]:
+        return self._get_inbox
+
+    def list_inboxes(self) -> Query[ListInboxesInput, InboxPage]:
+        return self._list_inboxes
+
+    def get_inbox_agent(self) -> Query[GetInboxAgentInput, InboxAgentSettings]:
+        return self._get_inbox_agent
+
+    def list_inbox_labels(self) -> Query[ListInboxLabelsInput, InboxLabelList]:
+        return self._list_inbox_labels
+
+    def get_inbox_thread(self) -> Query[GetInboxThreadInput, InboxThreadReference]:
+        return self._get_inbox_thread
+
+    def get_domain_claim(self) -> Query[GetDomainClaimInput, DomainClaim]:
+        return self._get_domain_claim
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +364,7 @@ setattr(Connection, '__module__', 'dex_connectors.resend.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Resend client is required")
-    return Connection(reference, client.send_email(), client.get_email(), client)
+    return Connection(reference, client.send_email(), client.get_email(), client.list_emails(), client.get_topic(), client.list_topics(), client.list_email_attachments(), client.get_email_attachment(), client.list_received_emails(), client.get_received_email(), client.list_received_email_attachments(), client.get_received_email_attachment(), client.get_segment(), client.list_segments(), client.list_segment_contacts(), client.list_contact_segments(), client.get_contact_topics(), client.list_contact_imports(), client.get_contact_import(), client.get_broadcast(), client.list_broadcasts(), client.list_broadcast_clicked_links(), client.get_contact(), client.list_contacts(), client.get_domain(), client.list_domains(), client.list_logs(), client.get_log(), client.get_template(), client.list_templates(), client.list_suppressions(), client.get_suppression(), client.get_webhook(), client.list_webhooks(), client.list_webhook_events(), client.get_webhook_event(), client.list_webhook_event_attempts(), client.get_automation(), client.list_automations(), client.list_automation_runs(), client.get_automation_run(), client.get_inbox(), client.list_inboxes(), client.get_inbox_agent(), client.list_inbox_labels(), client.get_inbox_thread(), client.get_domain_claim(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.resend.connection')
 
@@ -64,9 +372,53 @@ setattr(new_connection, '__module__', 'dex_connectors.resend.connection')
 def new_connection_with_operations(
     send_email: Mutation[SendEmailInput, SentEmail],
     get_email: Query[GetEmailInput, Email],
+    list_emails: Query[ListEmailsInput, EmailPage],
+    get_topic: Query[GetTopicInput, Topic],
+    list_topics: Query[ListTopicsInput, TopicPage],
+    list_email_attachments: Query[ListEmailAttachmentsInput, EmailAttachmentPage],
+    get_email_attachment: Query[GetEmailAttachmentInput, EmailAttachment],
+    list_received_emails: Query[ListReceivedEmailsInput, ReceivedEmailPage],
+    get_received_email: Query[GetReceivedEmailInput, ReceivedEmail],
+    list_received_email_attachments: Query[ListReceivedEmailAttachmentsInput, EmailAttachmentPage],
+    get_received_email_attachment: Query[GetReceivedEmailAttachmentInput, EmailAttachment],
+    get_segment: Query[GetSegmentInput, Segment],
+    list_segments: Query[ListSegmentsInput, SegmentPage],
+    list_segment_contacts: Query[ListSegmentContactsInput, ContactPage],
+    list_contact_segments: Query[ListContactSegmentsInput, SegmentPage],
+    get_contact_topics: Query[GetContactTopicsInput, ContactTopicPage],
+    list_contact_imports: Query[ListContactImportsInput, ContactImportPage],
+    get_contact_import: Query[GetContactImportInput, ContactImport],
+    get_broadcast: Query[GetBroadcastInput, Broadcast],
+    list_broadcasts: Query[ListBroadcastsInput, BroadcastPage],
+    list_broadcast_clicked_links: Query[ListBroadcastClickedLinksInput, BroadcastClickedLinkPage],
+    get_contact: Query[GetContactInput, Contact],
+    list_contacts: Query[ListContactsInput, ContactPage],
+    get_domain: Query[GetDomainInput, Domain],
+    list_domains: Query[ListDomainsInput, DomainPage],
+    list_logs: Query[ListLogsInput, RequestLogPage],
+    get_log: Query[GetLogInput, RequestLog],
+    get_template: Query[GetTemplateInput, Template],
+    list_templates: Query[ListTemplatesInput, TemplatePage],
+    list_suppressions: Query[ListSuppressionsInput, SuppressionPage],
+    get_suppression: Query[GetSuppressionInput, Suppression],
+    get_webhook: Query[GetWebhookInput, Webhook],
+    list_webhooks: Query[ListWebhooksInput, WebhookPage],
+    list_webhook_events: Query[ListWebhookEventsInput, WebhookEventPage],
+    get_webhook_event: Query[GetWebhookEventInput, WebhookEvent],
+    list_webhook_event_attempts: Query[ListWebhookEventAttemptsInput, WebhookEventAttemptPage],
+    get_automation: Query[GetAutomationInput, Automation],
+    list_automations: Query[ListAutomationsInput, AutomationPage],
+    list_automation_runs: Query[ListAutomationRunsInput, AutomationRunPage],
+    get_automation_run: Query[GetAutomationRunInput, AutomationRun],
+    get_inbox: Query[GetInboxInput, Inbox],
+    list_inboxes: Query[ListInboxesInput, InboxPage],
+    get_inbox_agent: Query[GetInboxAgentInput, InboxAgentSettings],
+    list_inbox_labels: Query[ListInboxLabelsInput, InboxLabelList],
+    get_inbox_thread: Query[GetInboxThreadInput, InboxThreadReference],
+    get_domain_claim: Query[GetDomainClaimInput, DomainClaim],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, send_email, get_email)
+    return Connection(reference, send_email, get_email, list_emails, get_topic, list_topics, list_email_attachments, get_email_attachment, list_received_emails, get_received_email, list_received_email_attachments, get_received_email_attachment, get_segment, list_segments, list_segment_contacts, list_contact_segments, get_contact_topics, list_contact_imports, get_contact_import, get_broadcast, list_broadcasts, list_broadcast_clicked_links, get_contact, list_contacts, get_domain, list_domains, list_logs, get_log, get_template, list_templates, list_suppressions, get_suppression, get_webhook, list_webhooks, list_webhook_events, get_webhook_event, list_webhook_event_attempts, get_automation, list_automations, list_automation_runs, get_automation_run, get_inbox, list_inboxes, get_inbox_agent, list_inbox_labels, get_inbox_thread, get_domain_claim)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.resend.connection')
 

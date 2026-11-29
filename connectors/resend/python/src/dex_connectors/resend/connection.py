@@ -2,29 +2,24 @@
 # SPDX-License-Identifier: MIT
 """Resend connection and project credential binding."""
 
+from collections.abc import Callable
 from typing import Any as Any
+from typing import Generic, TypedDict, TypeVar, Unpack
 
 import httpx as httpx
 from dex_connectors.sdk import Call as Call
 from dex_connectors.sdk import ConnectionRef as ConnectionRef
 from dex_connectors.sdk import Mutation as Mutation
 from dex_connectors.sdk import Query as Query
+from dex_connectors.sdk import QueryAttempt, QueryDefinition
 from dex_connectors.sdk import SecretString as SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey as ConnectionKey
 from dex_connectors.sdk.projectconfig import LoadedProject as LoadedProject
 
-from ._generated.connection import (
-    Connection as Connection,
-)
-from ._generated.connection import (
-    new_connection as new_connection,
-)
-from ._generated.connection import (
-    new_connection_with_operations as new_connection_with_operations,
-)
-from ._generated.connection import (
-    new_project_connection as new_project_connection,
-)
+from . import models
+from ._generated import definitions
+from ._generated.connection import Connection as _GeneratedConnection
+from ._generated.connection import _decode_config, _ProjectCredentialSource
 from .client import CONNECTOR_ID as CONNECTOR_ID
 from .client import GET_EMAIL_DEFINITION as GET_EMAIL_DEFINITION
 from .client import SEND_EMAIL_DEFINITION as SEND_EMAIL_DEFINITION
@@ -36,12 +31,365 @@ from .models import GetEmailInput as GetEmailInput
 from .models import SendEmailInput as SendEmailInput
 from .models import SentEmail as SentEmail
 
-Connection.__doc__ = "Nonserializable Resend operation bindings for a named project connection."
+Input = TypeVar("Input")
+Output = TypeVar("Output")
 
-new_connection.__doc__ = "Bind a client to an explicit logical connection reference."
-new_connection_with_operations.__doc__ = (
-    "Bind mock operations to the same connection identity as the real provider."
-)
-new_project_connection.__doc__ = (
-    "Open declared ordinary settings and resolve the current private key per call."
-)
+
+class _QueryBindings(TypedDict, total=False):
+    list_emails: Query[models.ListEmailsInput, models.EmailPage]
+    get_topic: Query[models.GetTopicInput, models.Topic]
+    list_topics: Query[models.ListTopicsInput, models.TopicPage]
+    list_email_attachments: Query[models.ListEmailAttachmentsInput, models.EmailAttachmentPage]
+    get_email_attachment: Query[models.GetEmailAttachmentInput, models.EmailAttachment]
+    list_received_emails: Query[models.ListReceivedEmailsInput, models.ReceivedEmailPage]
+    get_received_email: Query[models.GetReceivedEmailInput, models.ReceivedEmail]
+    list_received_email_attachments: Query[
+        models.ListReceivedEmailAttachmentsInput, models.EmailAttachmentPage
+    ]
+    get_received_email_attachment: Query[models.GetReceivedEmailAttachmentInput, models.EmailAttachment]
+    get_segment: Query[models.GetSegmentInput, models.Segment]
+    list_segments: Query[models.ListSegmentsInput, models.SegmentPage]
+    list_segment_contacts: Query[models.ListSegmentContactsInput, models.ContactPage]
+    list_contact_segments: Query[models.ListContactSegmentsInput, models.SegmentPage]
+    get_contact_topics: Query[models.GetContactTopicsInput, models.ContactTopicPage]
+    list_contact_imports: Query[models.ListContactImportsInput, models.ContactImportPage]
+    get_contact_import: Query[models.GetContactImportInput, models.ContactImport]
+    get_broadcast: Query[models.GetBroadcastInput, models.Broadcast]
+    list_broadcasts: Query[models.ListBroadcastsInput, models.BroadcastPage]
+    list_broadcast_clicked_links: Query[
+        models.ListBroadcastClickedLinksInput, models.BroadcastClickedLinkPage
+    ]
+    get_contact: Query[models.GetContactInput, models.Contact]
+    list_contacts: Query[models.ListContactsInput, models.ContactPage]
+    get_domain: Query[models.GetDomainInput, models.Domain]
+    list_domains: Query[models.ListDomainsInput, models.DomainPage]
+    list_logs: Query[models.ListLogsInput, models.RequestLogPage]
+    get_log: Query[models.GetLogInput, models.RequestLog]
+    get_template: Query[models.GetTemplateInput, models.Template]
+    list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
+    list_suppressions: Query[models.ListSuppressionsInput, models.SuppressionPage]
+    get_suppression: Query[models.GetSuppressionInput, models.Suppression]
+    get_webhook: Query[models.GetWebhookInput, models.Webhook]
+    list_webhooks: Query[models.ListWebhooksInput, models.WebhookPage]
+    list_webhook_events: Query[models.ListWebhookEventsInput, models.WebhookEventPage]
+    get_webhook_event: Query[models.GetWebhookEventInput, models.WebhookEvent]
+    list_webhook_event_attempts: Query[models.ListWebhookEventAttemptsInput, models.WebhookEventAttemptPage]
+    get_automation: Query[models.GetAutomationInput, models.Automation]
+    list_automations: Query[models.ListAutomationsInput, models.AutomationPage]
+    list_automation_runs: Query[models.ListAutomationRunsInput, models.AutomationRunPage]
+    get_automation_run: Query[models.GetAutomationRunInput, models.AutomationRun]
+    get_inbox: Query[models.GetInboxInput, models.Inbox]
+    list_inboxes: Query[models.ListInboxesInput, models.InboxPage]
+    get_inbox_agent: Query[models.GetInboxAgentInput, models.InboxAgentSettings]
+    list_inbox_labels: Query[models.ListInboxLabelsInput, models.InboxLabelList]
+    get_inbox_thread: Query[models.GetInboxThreadInput, models.InboxThreadReference]
+    get_domain_claim: Query[models.GetDomainClaimInput, models.DomainClaim]
+
+
+class _UnboundQuery(Generic[Input, Output]):
+    def __init__(self, definition: QueryDefinition) -> None:
+        self._definition = definition
+
+    def definition(self) -> QueryDefinition:
+        return self._definition
+
+    async def invoke(self, call: Call, input: Input) -> QueryAttempt[Output]:
+        raise ValueError(f"Resend query {self._definition.operation.operation_id} was not bound")
+
+
+def _query(
+    override: Query[Input, Output] | None,
+    client: Client | None,
+    factory: Callable[[Client], Query[Input, Output]],
+    definition: QueryDefinition,
+) -> Query[Input, Output]:
+    if override is not None:
+        return override
+    if client is not None:
+        return factory(client)
+    return _UnboundQuery(definition)
+
+
+class Connection(_GeneratedConnection):
+    """Named Resend operations. Explicit overrides take precedence over the client's queries."""
+
+    __slots__ = ()
+
+    def __init__(
+        self,
+        reference: ConnectionRef,
+        send_email: Mutation[SendEmailInput, SentEmail],
+        get_email: Query[GetEmailInput, Email],
+        client: Client | None = None,
+        **queries: Unpack[_QueryBindings],
+    ) -> None:
+        """Bind email operations and query overrides. A client supplies the remaining queries."""
+        super().__init__(
+            reference,
+            send_email,
+            get_email,
+            list_emails=_query(
+                queries.get("list_emails"), client, Client.list_emails, definitions.LIST_EMAILS_DEFINITION
+            ),
+            get_topic=_query(
+                queries.get("get_topic"), client, Client.get_topic, definitions.GET_TOPIC_DEFINITION
+            ),
+            list_topics=_query(
+                queries.get("list_topics"), client, Client.list_topics, definitions.LIST_TOPICS_DEFINITION
+            ),
+            list_email_attachments=_query(
+                queries.get("list_email_attachments"),
+                client,
+                Client.list_email_attachments,
+                definitions.LIST_EMAIL_ATTACHMENTS_DEFINITION,
+            ),
+            get_email_attachment=_query(
+                queries.get("get_email_attachment"),
+                client,
+                Client.get_email_attachment,
+                definitions.GET_EMAIL_ATTACHMENT_DEFINITION,
+            ),
+            list_received_emails=_query(
+                queries.get("list_received_emails"),
+                client,
+                Client.list_received_emails,
+                definitions.LIST_RECEIVED_EMAILS_DEFINITION,
+            ),
+            get_received_email=_query(
+                queries.get("get_received_email"),
+                client,
+                Client.get_received_email,
+                definitions.GET_RECEIVED_EMAIL_DEFINITION,
+            ),
+            list_received_email_attachments=_query(
+                queries.get("list_received_email_attachments"),
+                client,
+                Client.list_received_email_attachments,
+                definitions.LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION,
+            ),
+            get_received_email_attachment=_query(
+                queries.get("get_received_email_attachment"),
+                client,
+                Client.get_received_email_attachment,
+                definitions.GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION,
+            ),
+            get_segment=_query(
+                queries.get("get_segment"), client, Client.get_segment, definitions.GET_SEGMENT_DEFINITION
+            ),
+            list_segments=_query(
+                queries.get("list_segments"),
+                client,
+                Client.list_segments,
+                definitions.LIST_SEGMENTS_DEFINITION,
+            ),
+            list_segment_contacts=_query(
+                queries.get("list_segment_contacts"),
+                client,
+                Client.list_segment_contacts,
+                definitions.LIST_SEGMENT_CONTACTS_DEFINITION,
+            ),
+            list_contact_segments=_query(
+                queries.get("list_contact_segments"),
+                client,
+                Client.list_contact_segments,
+                definitions.LIST_CONTACT_SEGMENTS_DEFINITION,
+            ),
+            get_contact_topics=_query(
+                queries.get("get_contact_topics"),
+                client,
+                Client.get_contact_topics,
+                definitions.GET_CONTACT_TOPICS_DEFINITION,
+            ),
+            list_contact_imports=_query(
+                queries.get("list_contact_imports"),
+                client,
+                Client.list_contact_imports,
+                definitions.LIST_CONTACT_IMPORTS_DEFINITION,
+            ),
+            get_contact_import=_query(
+                queries.get("get_contact_import"),
+                client,
+                Client.get_contact_import,
+                definitions.GET_CONTACT_IMPORT_DEFINITION,
+            ),
+            get_broadcast=_query(
+                queries.get("get_broadcast"),
+                client,
+                Client.get_broadcast,
+                definitions.GET_BROADCAST_DEFINITION,
+            ),
+            list_broadcasts=_query(
+                queries.get("list_broadcasts"),
+                client,
+                Client.list_broadcasts,
+                definitions.LIST_BROADCASTS_DEFINITION,
+            ),
+            list_broadcast_clicked_links=_query(
+                queries.get("list_broadcast_clicked_links"),
+                client,
+                Client.list_broadcast_clicked_links,
+                definitions.LIST_BROADCAST_CLICKED_LINKS_DEFINITION,
+            ),
+            get_contact=_query(
+                queries.get("get_contact"), client, Client.get_contact, definitions.GET_CONTACT_DEFINITION
+            ),
+            list_contacts=_query(
+                queries.get("list_contacts"),
+                client,
+                Client.list_contacts,
+                definitions.LIST_CONTACTS_DEFINITION,
+            ),
+            get_domain=_query(
+                queries.get("get_domain"), client, Client.get_domain, definitions.GET_DOMAIN_DEFINITION
+            ),
+            list_domains=_query(
+                queries.get("list_domains"), client, Client.list_domains, definitions.LIST_DOMAINS_DEFINITION
+            ),
+            list_logs=_query(
+                queries.get("list_logs"), client, Client.list_logs, definitions.LIST_LOGS_DEFINITION
+            ),
+            get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
+            get_template=_query(
+                queries.get("get_template"), client, Client.get_template, definitions.GET_TEMPLATE_DEFINITION
+            ),
+            list_templates=_query(
+                queries.get("list_templates"),
+                client,
+                Client.list_templates,
+                definitions.LIST_TEMPLATES_DEFINITION,
+            ),
+            list_suppressions=_query(
+                queries.get("list_suppressions"),
+                client,
+                Client.list_suppressions,
+                definitions.LIST_SUPPRESSIONS_DEFINITION,
+            ),
+            get_suppression=_query(
+                queries.get("get_suppression"),
+                client,
+                Client.get_suppression,
+                definitions.GET_SUPPRESSION_DEFINITION,
+            ),
+            get_webhook=_query(
+                queries.get("get_webhook"), client, Client.get_webhook, definitions.GET_WEBHOOK_DEFINITION
+            ),
+            list_webhooks=_query(
+                queries.get("list_webhooks"),
+                client,
+                Client.list_webhooks,
+                definitions.LIST_WEBHOOKS_DEFINITION,
+            ),
+            list_webhook_events=_query(
+                queries.get("list_webhook_events"),
+                client,
+                Client.list_webhook_events,
+                definitions.LIST_WEBHOOK_EVENTS_DEFINITION,
+            ),
+            get_webhook_event=_query(
+                queries.get("get_webhook_event"),
+                client,
+                Client.get_webhook_event,
+                definitions.GET_WEBHOOK_EVENT_DEFINITION,
+            ),
+            list_webhook_event_attempts=_query(
+                queries.get("list_webhook_event_attempts"),
+                client,
+                Client.list_webhook_event_attempts,
+                definitions.LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION,
+            ),
+            get_automation=_query(
+                queries.get("get_automation"),
+                client,
+                Client.get_automation,
+                definitions.GET_AUTOMATION_DEFINITION,
+            ),
+            list_automations=_query(
+                queries.get("list_automations"),
+                client,
+                Client.list_automations,
+                definitions.LIST_AUTOMATIONS_DEFINITION,
+            ),
+            list_automation_runs=_query(
+                queries.get("list_automation_runs"),
+                client,
+                Client.list_automation_runs,
+                definitions.LIST_AUTOMATION_RUNS_DEFINITION,
+            ),
+            get_automation_run=_query(
+                queries.get("get_automation_run"),
+                client,
+                Client.get_automation_run,
+                definitions.GET_AUTOMATION_RUN_DEFINITION,
+            ),
+            get_inbox=_query(
+                queries.get("get_inbox"), client, Client.get_inbox, definitions.GET_INBOX_DEFINITION
+            ),
+            list_inboxes=_query(
+                queries.get("list_inboxes"), client, Client.list_inboxes, definitions.LIST_INBOXES_DEFINITION
+            ),
+            get_inbox_agent=_query(
+                queries.get("get_inbox_agent"),
+                client,
+                Client.get_inbox_agent,
+                definitions.GET_INBOX_AGENT_DEFINITION,
+            ),
+            list_inbox_labels=_query(
+                queries.get("list_inbox_labels"),
+                client,
+                Client.list_inbox_labels,
+                definitions.LIST_INBOX_LABELS_DEFINITION,
+            ),
+            get_inbox_thread=_query(
+                queries.get("get_inbox_thread"),
+                client,
+                Client.get_inbox_thread,
+                definitions.GET_INBOX_THREAD_DEFINITION,
+            ),
+            get_domain_claim=_query(
+                queries.get("get_domain_claim"),
+                client,
+                Client.get_domain_claim,
+                definitions.GET_DOMAIN_CLAIM_DEFINITION,
+            ),
+            client=client,
+        )
+
+
+def new_connection(client: Client, reference: ConnectionRef) -> Connection:
+    """Bind all Resend operations and close the owned client when the connection closes."""
+    if client is None:
+        raise ValueError("Resend client is required")
+    return Connection(reference, client.send_email(), client.get_email(), client)
+
+
+def new_connection_with_operations(
+    send_email: Mutation[SendEmailInput, SentEmail],
+    get_email: Query[GetEmailInput, Email],
+    reference: ConnectionRef,
+    **queries: Unpack[_QueryBindings],
+) -> Connection:
+    """Bind supplied operations to a connection. Pass additional query bindings by their Python names."""
+    return Connection(reference, send_email, get_email, **queries)
+
+
+def new_project_connection(
+    project: LoadedProject, connection_name: str, http_client: httpx.AsyncClient | None = None
+) -> Connection:
+    """Bind project configuration and resolve credentials on every provider attempt."""
+    if project is None:
+        raise ValueError("Resend connection requires loaded project configuration")
+    reference = ConnectionRef(CONNECTOR_ID, connection_name)
+    reference.validate()
+    key = ConnectionKey(CONNECTOR_ID, connection_name)
+    matching = [
+        entry
+        for entry in project.configuration.connections
+        if entry.connector_id == CONNECTOR_ID and entry.connection_name == connection_name
+    ]
+    if len(matching) != 1:
+        raise ValueError("Resend project connection is missing or duplicated")
+    if matching[0].provider != CONNECTOR_ID:
+        raise ValueError("Resend project connection provider differs")
+    config = _decode_config(matching[0].configuration)
+    client = Client(config, _ProjectCredentialSource(project, key), http_client)
+    return new_connection(client, reference)

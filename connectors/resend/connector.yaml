@@ -19,13 +19,13 @@ spec:
       operations: [getEmail, listEmails, getContact, listContacts, getDomain, listDomains, getSegment, listSegments, getTopic, listTopics, getBroadcast, listBroadcasts, getTemplate, listTemplates, getWebhook, listWebhooks, getWebhookEvent, listWebhookEvents, listWebhookEventAttempts, getInbox, listInboxes, getInboxThread, listInboxLabels, getInboxAgent, getAutomation, listAutomations, getAutomationRun, listAutomationRuns, getContactImport, listContactImports, listContactSegments, listSegmentContacts, getContactTopics, getSuppression, listSuppressions, getReceivedEmail, listReceivedEmails, getEmailAttachment, listEmailAttachments, getReceivedEmailAttachment, listReceivedEmailAttachments, getDomainClaim, getLog, listLogs, listBroadcastClickedLinks]
       triggers: []
     python:
-      version: v0.2.0
-      operations: [sendEmail, getEmail]
+      version: v0.3.0
+      operations: [sendEmail, getEmail, listEmails, getTopic, listTopics, listEmailAttachments, getEmailAttachment, listReceivedEmails, getReceivedEmail, listReceivedEmailAttachments, getReceivedEmailAttachment, getSegment, listSegments, listSegmentContacts, listContactSegments, getContactTopics, listContactImports, getContactImport, getBroadcast, listBroadcasts, listBroadcastClickedLinks, getContact, listContacts, getDomain, listDomains, listLogs, getLog, getTemplate, listTemplates, listSuppressions, getSuppression, getWebhook, listWebhooks, listWebhookEvents, getWebhookEvent, listWebhookEventAttempts, getAutomation, listAutomations, listAutomationRuns, getAutomationRun, getInbox, listInboxes, getInboxAgent, listInboxLabels, getInboxThread, getDomainClaim]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-resend'
-      operations: [sendEmail, getEmail]
+      operations: [sendEmail, getEmail, listEmails, getTopic, listTopics, getSegment, listSegments, listSegmentContacts, listContactSegments, getContactTopics, getBroadcast, listBroadcasts, getContact, listContacts, getDomain, listDomains, getTemplate, listTemplates, listSuppressions, getSuppression, getWebhook, listWebhooks, listWebhookEvents, getWebhookEvent, getAutomation, listAutomations, listAutomationRuns, getAutomationRun, getInboxAgent, listInboxLabels, getInboxThread, getDomainClaim]
       triggers: []
   codegen:
     go:

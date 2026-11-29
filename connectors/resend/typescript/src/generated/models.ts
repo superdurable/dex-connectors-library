@@ -98,6 +98,523 @@ export interface Email {
   /** CreatedAt is the provider's creation timestamp. */
   "created_at": string;
 }
+/** ListEmailsInput selects a bounded sent-email page. Zero Limit uses Resend's default. */
+export interface ListEmailsInput {
+  /** Limit is the number of emails, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive email ID cursor; blank starts at the newest email. */
+  "after"?: string | undefined;
+}
+/** EmailPage contains one sent-email page and its continuation indicator. */
+export interface EmailPage {
+  /** Data contains the sent email references. */
+  "data": Array<Email> | null;
+  /** HasMore reports whether another page is available. */
+  "has_more": boolean;
+}
+/** GetTopicInput selects a topic by provider ID. */
+export interface GetTopicInput {
+  /** ID is the topic ID from Resend's Topics page. */
+  "id": string;
+}
+/** Topic contains selected topic fields. */
+export interface Topic {
+  /** ID is the stable provider topic ID. */
+  "id": string;
+  /** Name is the topic name. */
+  "name": string;
+  /** Description is optional text. */
+  "description": string;
+  /** DefaultSubscription is opt_in or opt_out. */
+  "default_subscription": string;
+  /** Visibility is public or private. */
+  "visibility": string;
+}
+/** ListTopicsInput selects a bounded topic page. */
+export interface ListTopicsInput {
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is an exclusive topic ID cursor. */
+  "after"?: string | undefined;
+}
+/** TopicPage contains one page of topics. */
+export interface TopicPage {
+  /** Data contains topic summaries. */
+  "data": Array<Topic> | null;
+  /** HasMore indicates that another page exists. */
+  "has_more": boolean;
+}
+/** GetSegmentInput selects a segment. */
+export interface GetSegmentInput {
+  /** ID is the segment ID. */
+  "id": string;
+}
+/** Segment contains selected segment fields. */
+export interface Segment {
+  /** ID is the stable provider segment ID. */
+  "id": string;
+  /** Name is the segment name. */
+  "name": string;
+}
+/** ListSegmentsInput selects a bounded segment page. */
+export interface ListSegmentsInput {
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive segment ID cursor. */
+  "after"?: string | undefined;
+}
+/** SegmentPage contains one segment page. */
+export interface SegmentPage {
+  /** Data contains segment summaries. */
+  "data": Array<Segment> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** ListSegmentContactsInput selects contacts belonging to a segment. */
+export interface ListSegmentContactsInput {
+  /** SegmentID is the segment ID. */
+  "segmentId": string;
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive contact ID cursor. */
+  "after"?: string | undefined;
+}
+/** Contact contains selected global contact fields. */
+export interface Contact {
+  /** ID is the stable Resend contact ID. */
+  "id": string;
+  /** Email is the contact's email address. */
+  "email": string;
+  /** FirstName is the optional given name. */
+  "first_name": string;
+  /** LastName is the optional family name. */
+  "last_name": string;
+  /** Unsubscribed reports the contact's subscription state. */
+  "unsubscribed": boolean;
+}
+/** ContactPage contains one contact page and its continuation indicator. */
+export interface ContactPage {
+  /** Data contains the contacts. */
+  "data": Array<Contact> | null;
+  /** HasMore reports whether another page is available. */
+  "has_more": boolean;
+}
+/** ListContactSegmentsInput selects a contact's segment page. */
+export interface ListContactSegmentsInput {
+  /** ContactID is the contact ID or email address. */
+  "contactId": string;
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive segment ID cursor. */
+  "after"?: string | undefined;
+}
+/** GetContactTopicsInput selects a contact's topic subscriptions. */
+export interface GetContactTopicsInput {
+  /** ContactID is the contact ID or email address. */
+  "contactId": string;
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive topic ID cursor. */
+  "after"?: string | undefined;
+}
+/** ContactTopic contains a topic's name and a contact's subscription choice. */
+export interface ContactTopic {
+  /** ID is the topic ID. */
+  "id": string;
+  /** Name is the topic name. */
+  "name": string;
+  /** Description is optional topic text. */
+  "description": string;
+  /** Subscription is opt_in or opt_out. */
+  "subscription": string;
+}
+/** ContactTopicPage contains one page of a contact's topic subscriptions. */
+export interface ContactTopicPage {
+  /** Data contains topic subscription entries. */
+  "data": Array<ContactTopic> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetBroadcastInput selects a broadcast. */
+export interface GetBroadcastInput {
+  /** ID is the broadcast ID. */
+  "id": string;
+}
+/** Broadcast contains safe broadcast metadata without message content. */
+export interface Broadcast {
+  /** ID is the broadcast ID. */
+  "id": string;
+  /** Name is the draft name. */
+  "name": string;
+  /** SegmentID is the target segment ID. */
+  "segment_id": string;
+  /** From is the verified sender. */
+  "from": string;
+  /** Subject is the email subject. */
+  "subject": string;
+  /** Status is draft, scheduled, queued, sent, or canceled. */
+  "status": string;
+  /** TopicID is the optional topic scope. */
+  "topic_id": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+  /** ScheduledAt is the optional scheduled delivery timestamp. */
+  "scheduled_at": string;
+  /** SentAt is the optional send timestamp. */
+  "sent_at": string;
+}
+/** ListBroadcastsInput selects a broadcast page. */
+export interface ListBroadcastsInput {
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive broadcast ID cursor. */
+  "after"?: string | undefined;
+}
+/** BroadcastPage contains one broadcast page. */
+export interface BroadcastPage {
+  /** Data contains broadcast summaries. */
+  "data": Array<Broadcast> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetContactInput selects one global contact by ID or email address. */
+export interface GetContactInput {
+  /** IDOrEmail is a contact ID or email address; blank is invalid. */
+  "idOrEmail": string;
+}
+/** ListContactsInput selects a bounded global-contact page. */
+export interface ListContactsInput {
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive contact ID cursor; blank starts at the first page. */
+  "after"?: string | undefined;
+}
+/** GetDomainInput selects one sending domain by its Resend ID. */
+export interface GetDomainInput {
+  /** ID is the domain ID; blank is invalid. */
+  "id": string;
+}
+/** Domain contains selected sending-domain fields. */
+export interface Domain {
+  /** ID is the stable Resend domain ID. */
+  "id": string;
+  /** Name is the DNS domain name. */
+  "name": string;
+  /** Status is Resend's verification state. */
+  "status": string;
+}
+/** ListDomainsInput selects a bounded domain page. */
+export interface ListDomainsInput {
+  /** Limit is the page size from 1 through 100; zero retrieves all domains. */
+  "limit"?: number | undefined;
+  /** After is the exclusive domain ID cursor; it requires a nonzero Limit. */
+  "after"?: string | undefined;
+}
+/** DomainPage contains one sending-domain page and its continuation indicator. */
+export interface DomainPage {
+  /** Data contains the domains. */
+  "data": Array<Domain> | null;
+  /** HasMore reports whether another page is available. */
+  "has_more": boolean;
+}
+/** GetTemplateInput selects a template by ID or alias. */
+export interface GetTemplateInput {
+  /** ID is the template ID or alias. */
+  "id": string;
+}
+/** Template contains safe template metadata without message bodies or fallbacks. */
+export interface Template {
+  /** ID is the template ID. */
+  "id": string;
+  /** Name is the template name. */
+  "name": string;
+  /** Alias is the optional lookup alias. */
+  "alias": string;
+  /** From is the optional verified sender. */
+  "from": string;
+  /** Subject is the optional subject. */
+  "subject": string;
+  /** Status is draft or published. */
+  "status": string;
+  /** CurrentVersionID is the active version ID. */
+  "current_version_id": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+  /** UpdatedAt is the most recent update timestamp. */
+  "updated_at": string;
+  /** PublishedAt is the optional publication timestamp. */
+  "published_at": string;
+  /** HasUnpublishedVersions reports whether a draft differs from the published version. */
+  "has_unpublished_versions": boolean;
+}
+/** ListTemplatesInput selects one template page. */
+export interface ListTemplatesInput {
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive template cursor. */
+  "after"?: string | undefined;
+}
+/** TemplatePage contains one template page. */
+export interface TemplatePage {
+  /** Data contains safe template metadata. */
+  "data": Array<Template> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** ListSuppressionsInput selects one page, optionally filtered by origin. */
+export interface ListSuppressionsInput {
+  /** Origin is bounce, complaint, or manual; blank includes all. */
+  "origin"?: string | undefined;
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive suppression cursor. */
+  "after"?: string | undefined;
+}
+/** Suppression contains suppression metadata. */
+export interface Suppression {
+  /** ID is the provider suppression ID. */
+  "id": string;
+  /** Email is the suppressed address. */
+  "email": string;
+  /** Origin is bounce, complaint, or manual. */
+  "origin": string;
+  /** SourceID is the event or email that caused suppression, when present. */
+  "source_id": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+}
+/** SuppressionPage contains one page of suppressions. */
+export interface SuppressionPage {
+  /** Data contains suppression metadata. */
+  "data": Array<Suppression> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetSuppressionInput selects a suppression by ID or email. */
+export interface GetSuppressionInput {
+  /** Suppression is the ID or email address. */
+  "suppression": string;
+}
+/** GetWebhookInput selects one webhook. */
+export interface GetWebhookInput {
+  /** ID is the webhook ID. */
+  "id": string;
+}
+/** Webhook contains subscription metadata and excludes its signing secret. */
+export interface Webhook {
+  /** ID is the webhook ID. */
+  "id": string;
+  /** Endpoint is the HTTPS receiver URL. */
+  "endpoint": string;
+  /** Events contains subscribed provider event types. */
+  "events": Array<string> | null;
+  /** Status is enabled or disabled. */
+  "status": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+}
+/** ListWebhooksInput selects a webhook page. */
+export interface ListWebhooksInput {
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive webhook cursor. */
+  "after"?: string | undefined;
+}
+/** WebhookPage contains one webhook page. */
+export interface WebhookPage {
+  /** Data contains webhook metadata. */
+  "data": Array<Webhook> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** ListWebhookEventsInput selects one delivery event page. */
+export interface ListWebhookEventsInput {
+  /** WebhookID is the subscription ID. */
+  "webhookId": string;
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive event cursor. */
+  "after"?: string | undefined;
+}
+/** WebhookEvent contains delivery metadata without the payload. */
+export interface WebhookEvent {
+  /** ID is the event ID. */
+  "id": string;
+  /** Type is the provider event type. */
+  "type": string;
+  /** CreatedAt is the event timestamp. */
+  "created_at": string;
+  /** Status is pending, attempting, success, or failed. */
+  "status": string;
+  /** NextAttemptAt is the next scheduled attempt timestamp, when present. */
+  "next_attempt_at": string;
+}
+/** WebhookEventPage contains one delivery event page. */
+export interface WebhookEventPage {
+  /** Data contains delivery event metadata. */
+  "data": Array<WebhookEvent> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetWebhookEventInput selects one delivery event. */
+export interface GetWebhookEventInput {
+  /** WebhookID is the subscription ID. */
+  "webhookId": string;
+  /** EventID is the delivery event ID. */
+  "eventId": string;
+}
+/** GetAutomationInput selects an automation. */
+export interface GetAutomationInput {
+  /** ID is the automation ID. */
+  "id": string;
+}
+/** Automation contains safe metadata without step configurations. */
+export interface Automation {
+  /** ID is the automation ID. */
+  "id": string;
+  /** Name is the automation name. */
+  "name": string;
+  /** Status is enabled or disabled. */
+  "status": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+  /** UpdatedAt is the update timestamp. */
+  "updated_at": string;
+}
+/** ListAutomationsInput selects a page, optionally by status. */
+export interface ListAutomationsInput {
+  /** Status is enabled or disabled; blank includes both. */
+  "status"?: string | undefined;
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive automation cursor. */
+  "after"?: string | undefined;
+}
+/** AutomationPage contains one automation page. */
+export interface AutomationPage {
+  /** Data contains safe automation metadata. */
+  "data": Array<Automation> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** ListAutomationRunsInput selects a run page. */
+export interface ListAutomationRunsInput {
+  /** AutomationID is the automation ID. */
+  "automationId": string;
+  /** Status filters by a comma-separated list of running, completed, failed, cancelled. */
+  "status"?: string | undefined;
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive run cursor. */
+  "after"?: string | undefined;
+}
+/** AutomationRun contains run status without step outputs or errors. */
+export interface AutomationRun {
+  /** ID is the run ID. */
+  "id": string;
+  /** Status is running, completed, failed, or cancelled. */
+  "status": string;
+  /** StartedAt is the optional start timestamp. */
+  "started_at": string;
+  /** CompletedAt is the optional completion timestamp. */
+  "completed_at": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+}
+/** AutomationRunPage contains one run page. */
+export interface AutomationRunPage {
+  /** Data contains safe run status metadata. */
+  "data": Array<AutomationRun> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetAutomationRunInput selects one run. */
+export interface GetAutomationRunInput {
+  /** AutomationID is the automation ID. */
+  "automationId": string;
+  /** RunID is the run ID. */
+  "runId": string;
+}
+/** GetInboxAgentInput selects one inbox's agent settings. */
+export interface GetInboxAgentInput {
+  /** InboxID is the inbox ID or email address. */
+  "inboxId": string;
+}
+/** InboxAgentSettings exposes agent tone and actions without instructions. */
+export interface InboxAgentSettings {
+  /** Tone is concise_professional, concise_casual, expanded_professional, or expanded_casual. */
+  "tone": string;
+  /** Actions contains enabled provider action names. */
+  "actions": Array<string> | null;
+}
+/** ListInboxLabelsInput selects all labels on one inbox. */
+export interface ListInboxLabelsInput {
+  /** InboxID is the inbox ID or email address. */
+  "inboxId": string;
+}
+/** InboxLabel contains label metadata. */
+export interface InboxLabel {
+  /** ID is the label ID. */
+  "id": string;
+  /** Name is the label name. */
+  "name": string;
+  /** Color is the uppercase #RRGGBB color. */
+  "color": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+}
+/** InboxLabelList contains all labels on one inbox. */
+export interface InboxLabelList {
+  /** Data contains the labels. */
+  "data": Array<InboxLabel> | null;
+}
+/** GetInboxThreadInput identifies an inbox thread. */
+export interface GetInboxThreadInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+}
+/** InboxThreadReference identifies a changed thread. */
+export interface InboxThreadReference {
+  /** ID is the thread ID. */
+  "id": string;
+  /** Folder is the thread folder after a change. */
+  "folder": string;
+  /** Read reports whether all messages are read after a change. */
+  "read": boolean;
+}
+/** GetDomainClaimInput selects a placeholder domain's latest claim. */
+export interface GetDomainClaimInput {
+  /** DomainID is the placeholder domain ID. */
+  "domainId": string;
+}
+/** DomainClaimRecord is the public DNS TXT challenge to publish. */
+export interface DomainClaimRecord {
+  /** Type is TXT. */
+  "type": string;
+  /** Name is the DNS record name. */
+  "name": string;
+  /** Value is the publicly published DNS challenge value. */
+  "value": string;
+  /** TTL is the DNS time-to-live suggestion. */
+  "ttl": string;
+}
+/** DomainClaim describes an ownership claim and public DNS challenge. */
+export interface DomainClaim {
+  /** ID is the provider claim ID. */
+  "id": string;
+  /** Name is the claimed DNS domain. */
+  "name": string;
+  /** Status is the provider claim status. */
+  "status": string;
+  /** DomainID is the placeholder domain ID. */
+  "domain_id": string;
+  /** Region is the sending region. */
+  "region": string;
+  /** Record is the public DNS TXT challenge. */
+  "record": DomainClaimRecord;
+}
 
 /** Runtime validator for SendEmailInput. */
 export const SendEmailInputSchema = z.strictObject({
@@ -125,3 +642,414 @@ export const EmailSchema = z.strictObject({
   "subject": z.string(),
   "created_at": z.string(),
 }) satisfies z.ZodType<Email>;
+
+/** Runtime validator for ListEmailsInput. */
+export const ListEmailsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListEmailsInput>;
+
+/** Runtime validator for EmailPage. */
+export const EmailPageSchema = z.strictObject({
+  "data": z.array(EmailSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<EmailPage>;
+
+/** Runtime validator for GetTopicInput. */
+export const GetTopicInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetTopicInput>;
+
+/** Runtime validator for Topic. */
+export const TopicSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+  "default_subscription": z.string(),
+  "visibility": z.string(),
+}) satisfies z.ZodType<Topic>;
+
+/** Runtime validator for ListTopicsInput. */
+export const ListTopicsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListTopicsInput>;
+
+/** Runtime validator for TopicPage. */
+export const TopicPageSchema = z.strictObject({
+  "data": z.array(TopicSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<TopicPage>;
+
+/** Runtime validator for GetSegmentInput. */
+export const GetSegmentInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetSegmentInput>;
+
+/** Runtime validator for Segment. */
+export const SegmentSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<Segment>;
+
+/** Runtime validator for ListSegmentsInput. */
+export const ListSegmentsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListSegmentsInput>;
+
+/** Runtime validator for SegmentPage. */
+export const SegmentPageSchema = z.strictObject({
+  "data": z.array(SegmentSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<SegmentPage>;
+
+/** Runtime validator for ListSegmentContactsInput. */
+export const ListSegmentContactsInputSchema = z.strictObject({
+  "segmentId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListSegmentContactsInput>;
+
+/** Runtime validator for Contact. */
+export const ContactSchema = z.strictObject({
+  "id": z.string(),
+  "email": z.string(),
+  "first_name": z.string(),
+  "last_name": z.string(),
+  "unsubscribed": z.boolean(),
+}) satisfies z.ZodType<Contact>;
+
+/** Runtime validator for ContactPage. */
+export const ContactPageSchema = z.strictObject({
+  "data": z.array(ContactSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<ContactPage>;
+
+/** Runtime validator for ListContactSegmentsInput. */
+export const ListContactSegmentsInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListContactSegmentsInput>;
+
+/** Runtime validator for GetContactTopicsInput. */
+export const GetContactTopicsInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<GetContactTopicsInput>;
+
+/** Runtime validator for ContactTopic. */
+export const ContactTopicSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+  "subscription": z.string(),
+}) satisfies z.ZodType<ContactTopic>;
+
+/** Runtime validator for ContactTopicPage. */
+export const ContactTopicPageSchema = z.strictObject({
+  "data": z.array(ContactTopicSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<ContactTopicPage>;
+
+/** Runtime validator for GetBroadcastInput. */
+export const GetBroadcastInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetBroadcastInput>;
+
+/** Runtime validator for Broadcast. */
+export const BroadcastSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "segment_id": z.string(),
+  "from": z.string(),
+  "subject": z.string(),
+  "status": z.string(),
+  "topic_id": z.string(),
+  "created_at": z.string(),
+  "scheduled_at": z.string(),
+  "sent_at": z.string(),
+}) satisfies z.ZodType<Broadcast>;
+
+/** Runtime validator for ListBroadcastsInput. */
+export const ListBroadcastsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListBroadcastsInput>;
+
+/** Runtime validator for BroadcastPage. */
+export const BroadcastPageSchema = z.strictObject({
+  "data": z.array(BroadcastSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<BroadcastPage>;
+
+/** Runtime validator for GetContactInput. */
+export const GetContactInputSchema = z.strictObject({
+  "idOrEmail": z.string(),
+}) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for GetDomainInput. */
+export const GetDomainInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetDomainInput>;
+
+/** Runtime validator for Domain. */
+export const DomainSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<Domain>;
+
+/** Runtime validator for ListDomainsInput. */
+export const ListDomainsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListDomainsInput>;
+
+/** Runtime validator for DomainPage. */
+export const DomainPageSchema = z.strictObject({
+  "data": z.array(DomainSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<DomainPage>;
+
+/** Runtime validator for GetTemplateInput. */
+export const GetTemplateInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetTemplateInput>;
+
+/** Runtime validator for Template. */
+export const TemplateSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "alias": z.string(),
+  "from": z.string(),
+  "subject": z.string(),
+  "status": z.string(),
+  "current_version_id": z.string(),
+  "created_at": z.string(),
+  "updated_at": z.string(),
+  "published_at": z.string(),
+  "has_unpublished_versions": z.boolean(),
+}) satisfies z.ZodType<Template>;
+
+/** Runtime validator for ListTemplatesInput. */
+export const ListTemplatesInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListTemplatesInput>;
+
+/** Runtime validator for TemplatePage. */
+export const TemplatePageSchema = z.strictObject({
+  "data": z.array(TemplateSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<TemplatePage>;
+
+/** Runtime validator for ListSuppressionsInput. */
+export const ListSuppressionsInputSchema = z.strictObject({
+  "origin": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListSuppressionsInput>;
+
+/** Runtime validator for Suppression. */
+export const SuppressionSchema = z.strictObject({
+  "id": z.string(),
+  "email": z.string(),
+  "origin": z.string(),
+  "source_id": z.string(),
+  "created_at": z.string(),
+}) satisfies z.ZodType<Suppression>;
+
+/** Runtime validator for SuppressionPage. */
+export const SuppressionPageSchema = z.strictObject({
+  "data": z.array(SuppressionSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<SuppressionPage>;
+
+/** Runtime validator for GetSuppressionInput. */
+export const GetSuppressionInputSchema = z.strictObject({
+  "suppression": z.string(),
+}) satisfies z.ZodType<GetSuppressionInput>;
+
+/** Runtime validator for GetWebhookInput. */
+export const GetWebhookInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetWebhookInput>;
+
+/** Runtime validator for Webhook. */
+export const WebhookSchema = z.strictObject({
+  "id": z.string(),
+  "endpoint": z.string(),
+  "events": z.array(z.string()).nullable(),
+  "status": z.string(),
+  "created_at": z.string(),
+}) satisfies z.ZodType<Webhook>;
+
+/** Runtime validator for ListWebhooksInput. */
+export const ListWebhooksInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListWebhooksInput>;
+
+/** Runtime validator for WebhookPage. */
+export const WebhookPageSchema = z.strictObject({
+  "data": z.array(WebhookSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<WebhookPage>;
+
+/** Runtime validator for ListWebhookEventsInput. */
+export const ListWebhookEventsInputSchema = z.strictObject({
+  "webhookId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListWebhookEventsInput>;
+
+/** Runtime validator for WebhookEvent. */
+export const WebhookEventSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "created_at": z.string(),
+  "status": z.string(),
+  "next_attempt_at": z.string(),
+}) satisfies z.ZodType<WebhookEvent>;
+
+/** Runtime validator for WebhookEventPage. */
+export const WebhookEventPageSchema = z.strictObject({
+  "data": z.array(WebhookEventSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<WebhookEventPage>;
+
+/** Runtime validator for GetWebhookEventInput. */
+export const GetWebhookEventInputSchema = z.strictObject({
+  "webhookId": z.string(),
+  "eventId": z.string(),
+}) satisfies z.ZodType<GetWebhookEventInput>;
+
+/** Runtime validator for GetAutomationInput. */
+export const GetAutomationInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetAutomationInput>;
+
+/** Runtime validator for Automation. */
+export const AutomationSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+  "created_at": z.string(),
+  "updated_at": z.string(),
+}) satisfies z.ZodType<Automation>;
+
+/** Runtime validator for ListAutomationsInput. */
+export const ListAutomationsInputSchema = z.strictObject({
+  "status": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListAutomationsInput>;
+
+/** Runtime validator for AutomationPage. */
+export const AutomationPageSchema = z.strictObject({
+  "data": z.array(AutomationSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<AutomationPage>;
+
+/** Runtime validator for ListAutomationRunsInput. */
+export const ListAutomationRunsInputSchema = z.strictObject({
+  "automationId": z.string(),
+  "status": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListAutomationRunsInput>;
+
+/** Runtime validator for AutomationRun. */
+export const AutomationRunSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "started_at": z.string(),
+  "completed_at": z.string(),
+  "created_at": z.string(),
+}) satisfies z.ZodType<AutomationRun>;
+
+/** Runtime validator for AutomationRunPage. */
+export const AutomationRunPageSchema = z.strictObject({
+  "data": z.array(AutomationRunSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<AutomationRunPage>;
+
+/** Runtime validator for GetAutomationRunInput. */
+export const GetAutomationRunInputSchema = z.strictObject({
+  "automationId": z.string(),
+  "runId": z.string(),
+}) satisfies z.ZodType<GetAutomationRunInput>;
+
+/** Runtime validator for GetInboxAgentInput. */
+export const GetInboxAgentInputSchema = z.strictObject({
+  "inboxId": z.string(),
+}) satisfies z.ZodType<GetInboxAgentInput>;
+
+/** Runtime validator for InboxAgentSettings. */
+export const InboxAgentSettingsSchema = z.strictObject({
+  "tone": z.string(),
+  "actions": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<InboxAgentSettings>;
+
+/** Runtime validator for ListInboxLabelsInput. */
+export const ListInboxLabelsInputSchema = z.strictObject({
+  "inboxId": z.string(),
+}) satisfies z.ZodType<ListInboxLabelsInput>;
+
+/** Runtime validator for InboxLabel. */
+export const InboxLabelSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "color": z.string(),
+  "created_at": z.string(),
+}) satisfies z.ZodType<InboxLabel>;
+
+/** Runtime validator for InboxLabelList. */
+export const InboxLabelListSchema = z.strictObject({
+  "data": z.array(InboxLabelSchema).nullable(),
+}) satisfies z.ZodType<InboxLabelList>;
+
+/** Runtime validator for GetInboxThreadInput. */
+export const GetInboxThreadInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+}) satisfies z.ZodType<GetInboxThreadInput>;
+
+/** Runtime validator for InboxThreadReference. */
+export const InboxThreadReferenceSchema = z.strictObject({
+  "id": z.string(),
+  "folder": z.string(),
+  "read": z.boolean(),
+}) satisfies z.ZodType<InboxThreadReference>;
+
+/** Runtime validator for GetDomainClaimInput. */
+export const GetDomainClaimInputSchema = z.strictObject({
+  "domainId": z.string(),
+}) satisfies z.ZodType<GetDomainClaimInput>;
+
+/** Runtime validator for DomainClaimRecord. */
+export const DomainClaimRecordSchema = z.strictObject({
+  "type": z.string(),
+  "name": z.string(),
+  "value": z.string(),
+  "ttl": z.string(),
+}) satisfies z.ZodType<DomainClaimRecord>;
+
+/** Runtime validator for DomainClaim. */
+export const DomainClaimSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+  "domain_id": z.string(),
+  "region": z.string(),
+  "record": DomainClaimRecordSchema,
+}) satisfies z.ZodType<DomainClaim>;

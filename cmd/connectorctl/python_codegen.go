@@ -31,6 +31,7 @@ type pythonCodegenInput struct {
 	PackageName            string                 `json:"packageName"`
 	MockPackageName        string                 `json:"mockPackageName"`
 	ModelAliases           map[string]string      `json:"modelAliases"`
+	CompatibilityModels    []string               `json:"compatibilityModels,omitempty"`
 	SharedRequiredFields   map[string][]string    `json:"sharedRequiredFields"`
 	HasDeclaredTokenGrants bool                   `json:"hasDeclaredTokenGrants"`
 	TimestampSource        string                 `json:"timestampSource"`
@@ -124,7 +125,11 @@ func generatedPythonFiles(manifestPath string, manifest schema.Manifest, goPacka
 	if len(mockFacades) == 1 {
 		mockPackageName = filepath.Base(filepath.Dir(mockFacades[0]))
 	}
-	input := pythonCodegenInput{Manifest: manifest, Models: models.Models, PackageName: packageName, MockPackageName: mockPackageName, ModelAliases: modelAliases, HasDeclaredTokenGrants: codegen.HasDeclaredTokenGrants(manifest)}
+	compatibilityModels, err := publishedPythonModelNames(filepath.Join(packageDirectory, "_compatibility_models.py"))
+	if err != nil {
+		return nil, err
+	}
+	input := pythonCodegenInput{CompatibilityModels: compatibilityModels, Manifest: manifest, Models: models.Models, PackageName: packageName, MockPackageName: mockPackageName, ModelAliases: modelAliases, HasDeclaredTokenGrants: codegen.HasDeclaredTokenGrants(manifest)}
 	hasSendCaps, err := hasPythonRepeatOnUnknownSendCaps(manifestPath)
 	if err != nil {
 		return nil, err

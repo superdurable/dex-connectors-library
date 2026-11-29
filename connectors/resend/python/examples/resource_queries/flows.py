@@ -1,0 +1,106 @@
+# Copyright (c) 2026 Super Durable
+# SPDX-License-Identifier: MIT
+"""Register the operation-specific Resend Flows under stable names."""
+
+from typing import Any
+
+import dex
+
+from dex_connectors.resend import Connection
+
+from .get_automation import GetAutomationFlow
+from .get_automation_run import GetAutomationRunFlow
+from .get_broadcast import GetBroadcastFlow
+from .get_contact import GetContactFlow
+from .get_contact_import import GetContactImportFlow
+from .get_contact_topics import GetContactTopicsFlow
+from .get_domain import GetDomainFlow
+from .get_domain_claim import GetDomainClaimFlow
+from .get_email import GetEmailFlow
+from .get_email_attachment import GetEmailAttachmentFlow
+from .get_inbox import GetInboxFlow
+from .get_inbox_agent import GetInboxAgentFlow
+from .get_inbox_thread import GetInboxThreadFlow
+from .get_log import GetLogFlow
+from .get_received_email import GetReceivedEmailFlow
+from .get_received_email_attachment import GetReceivedEmailAttachmentFlow
+from .get_segment import GetSegmentFlow
+from .get_suppression import GetSuppressionFlow
+from .get_template import GetTemplateFlow
+from .get_topic import GetTopicFlow
+from .get_webhook import GetWebhookFlow
+from .get_webhook_event import GetWebhookEventFlow
+from .list_automation_runs import ListAutomationRunsFlow
+from .list_automations import ListAutomationsFlow
+from .list_broadcast_clicked_links import ListBroadcastClickedLinksFlow
+from .list_broadcasts import ListBroadcastsFlow
+from .list_contact_imports import ListContactImportsFlow
+from .list_contact_segments import ListContactSegmentsFlow
+from .list_contacts import ListContactsFlow
+from .list_domains import ListDomainsFlow
+from .list_email_attachments import ListEmailAttachmentsFlow
+from .list_emails import ListEmailsFlow
+from .list_inbox_labels import ListInboxLabelsFlow
+from .list_inboxes import ListInboxesFlow
+from .list_logs import ListLogsFlow
+from .list_received_email_attachments import ListReceivedEmailAttachmentsFlow
+from .list_received_emails import ListReceivedEmailsFlow
+from .list_segment_contacts import ListSegmentContactsFlow
+from .list_segments import ListSegmentsFlow
+from .list_suppressions import ListSuppressionsFlow
+from .list_templates import ListTemplatesFlow
+from .list_topics import ListTopicsFlow
+from .list_webhook_event_attempts import ListWebhookEventAttemptsFlow
+from .list_webhook_events import ListWebhookEventsFlow
+from .list_webhooks import ListWebhooksFlow
+
+
+def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
+    """Bind the available resource Flows to the named Resend connection."""
+    return {
+        "getEmail": GetEmailFlow(connection),
+        "listEmails": ListEmailsFlow(connection),
+        "getTopic": GetTopicFlow(connection),
+        "listTopics": ListTopicsFlow(connection),
+        "listEmailAttachments": ListEmailAttachmentsFlow(connection),
+        "getEmailAttachment": GetEmailAttachmentFlow(connection),
+        "listReceivedEmails": ListReceivedEmailsFlow(connection),
+        "getReceivedEmail": GetReceivedEmailFlow(connection),
+        "listReceivedEmailAttachments": ListReceivedEmailAttachmentsFlow(connection),
+        "getReceivedEmailAttachment": GetReceivedEmailAttachmentFlow(connection),
+        "getSegment": GetSegmentFlow(connection),
+        "listSegments": ListSegmentsFlow(connection),
+        "listSegmentContacts": ListSegmentContactsFlow(connection),
+        "listContactSegments": ListContactSegmentsFlow(connection),
+        "getContactTopics": GetContactTopicsFlow(connection),
+        "listContactImports": ListContactImportsFlow(connection),
+        "getContactImport": GetContactImportFlow(connection),
+        "getBroadcast": GetBroadcastFlow(connection),
+        "listBroadcasts": ListBroadcastsFlow(connection),
+        "listBroadcastClickedLinks": ListBroadcastClickedLinksFlow(connection),
+        "getContact": GetContactFlow(connection),
+        "listContacts": ListContactsFlow(connection),
+        "getDomain": GetDomainFlow(connection),
+        "listDomains": ListDomainsFlow(connection),
+        "listLogs": ListLogsFlow(connection),
+        "getLog": GetLogFlow(connection),
+        "getTemplate": GetTemplateFlow(connection),
+        "listTemplates": ListTemplatesFlow(connection),
+        "listSuppressions": ListSuppressionsFlow(connection),
+        "getSuppression": GetSuppressionFlow(connection),
+        "getWebhook": GetWebhookFlow(connection),
+        "listWebhooks": ListWebhooksFlow(connection),
+        "listWebhookEvents": ListWebhookEventsFlow(connection),
+        "getWebhookEvent": GetWebhookEventFlow(connection),
+        "listWebhookEventAttempts": ListWebhookEventAttemptsFlow(connection),
+        "getAutomation": GetAutomationFlow(connection),
+        "listAutomations": ListAutomationsFlow(connection),
+        "listAutomationRuns": ListAutomationRunsFlow(connection),
+        "getAutomationRun": GetAutomationRunFlow(connection),
+        "getInbox": GetInboxFlow(connection),
+        "listInboxes": ListInboxesFlow(connection),
+        "getInboxAgent": GetInboxAgentFlow(connection),
+        "listInboxLabels": ListInboxLabelsFlow(connection),
+        "getInboxThread": GetInboxThreadFlow(connection),
+        "getDomainClaim": GetDomainClaimFlow(connection),
+    }

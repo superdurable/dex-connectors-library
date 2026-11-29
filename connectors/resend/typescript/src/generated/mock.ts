@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SendEmailInput, SentEmail, GetEmailInput, Email } from './models.js';
-import { SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema } from './models.js';
-import { ProviderID, SendEmailDefinition, GetEmailDefinition } from './definitions.js';
+import type { SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, ListSegmentContactsInput, Contact, ContactPage, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, GetInboxThreadInput, InboxThreadReference, GetDomainClaimInput, DomainClaimRecord, DomainClaim } from './models.js';
+import { SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema } from './models.js';
+import { ProviderID, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, GetSegmentDefinition, ListSegmentsDefinition, ListSegmentContactsDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, GetTemplateDefinition, ListTemplatesDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, GetAutomationDefinition, ListAutomationsDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, GetInboxThreadDefinition, GetDomainClaimDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SendEmailInput in scripted cases. */
@@ -31,6 +31,323 @@ export const emptyEmail: Email = EmailSchema.parse({
   "to": [],
   "subject": '',
   "created_at": '',
+});
+/** Go zero value for ListEmailsInput in scripted cases. */
+export const emptyListEmailsInput: ListEmailsInput = ListEmailsInputSchema.parse({
+});
+/** Go zero value for EmailPage in scripted cases. */
+export const emptyEmailPage: EmailPage = EmailPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetTopicInput in scripted cases. */
+export const emptyGetTopicInput: GetTopicInput = GetTopicInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Topic in scripted cases. */
+export const emptyTopic: Topic = TopicSchema.parse({
+  "id": '',
+  "name": '',
+  "description": '',
+  "default_subscription": '',
+  "visibility": '',
+});
+/** Go zero value for ListTopicsInput in scripted cases. */
+export const emptyListTopicsInput: ListTopicsInput = ListTopicsInputSchema.parse({
+});
+/** Go zero value for TopicPage in scripted cases. */
+export const emptyTopicPage: TopicPage = TopicPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetSegmentInput in scripted cases. */
+export const emptyGetSegmentInput: GetSegmentInput = GetSegmentInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Segment in scripted cases. */
+export const emptySegment: Segment = SegmentSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for ListSegmentsInput in scripted cases. */
+export const emptyListSegmentsInput: ListSegmentsInput = ListSegmentsInputSchema.parse({
+});
+/** Go zero value for SegmentPage in scripted cases. */
+export const emptySegmentPage: SegmentPage = SegmentPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for ListSegmentContactsInput in scripted cases. */
+export const emptyListSegmentContactsInput: ListSegmentContactsInput = ListSegmentContactsInputSchema.parse({
+  "segmentId": '',
+});
+/** Go zero value for Contact in scripted cases. */
+export const emptyContact: Contact = ContactSchema.parse({
+  "id": '',
+  "email": '',
+  "first_name": '',
+  "last_name": '',
+  "unsubscribed": false,
+});
+/** Go zero value for ContactPage in scripted cases. */
+export const emptyContactPage: ContactPage = ContactPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for ListContactSegmentsInput in scripted cases. */
+export const emptyListContactSegmentsInput: ListContactSegmentsInput = ListContactSegmentsInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for GetContactTopicsInput in scripted cases. */
+export const emptyGetContactTopicsInput: GetContactTopicsInput = GetContactTopicsInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for ContactTopic in scripted cases. */
+export const emptyContactTopic: ContactTopic = ContactTopicSchema.parse({
+  "id": '',
+  "name": '',
+  "description": '',
+  "subscription": '',
+});
+/** Go zero value for ContactTopicPage in scripted cases. */
+export const emptyContactTopicPage: ContactTopicPage = ContactTopicPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetBroadcastInput in scripted cases. */
+export const emptyGetBroadcastInput: GetBroadcastInput = GetBroadcastInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Broadcast in scripted cases. */
+export const emptyBroadcast: Broadcast = BroadcastSchema.parse({
+  "id": '',
+  "name": '',
+  "segment_id": '',
+  "from": '',
+  "subject": '',
+  "status": '',
+  "topic_id": '',
+  "created_at": '',
+  "scheduled_at": '',
+  "sent_at": '',
+});
+/** Go zero value for ListBroadcastsInput in scripted cases. */
+export const emptyListBroadcastsInput: ListBroadcastsInput = ListBroadcastsInputSchema.parse({
+});
+/** Go zero value for BroadcastPage in scripted cases. */
+export const emptyBroadcastPage: BroadcastPage = BroadcastPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetContactInput in scripted cases. */
+export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
+  "idOrEmail": '',
+});
+/** Go zero value for ListContactsInput in scripted cases. */
+export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
+});
+/** Go zero value for GetDomainInput in scripted cases. */
+export const emptyGetDomainInput: GetDomainInput = GetDomainInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Domain in scripted cases. */
+export const emptyDomain: Domain = DomainSchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for ListDomainsInput in scripted cases. */
+export const emptyListDomainsInput: ListDomainsInput = ListDomainsInputSchema.parse({
+});
+/** Go zero value for DomainPage in scripted cases. */
+export const emptyDomainPage: DomainPage = DomainPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetTemplateInput in scripted cases. */
+export const emptyGetTemplateInput: GetTemplateInput = GetTemplateInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Template in scripted cases. */
+export const emptyTemplate: Template = TemplateSchema.parse({
+  "id": '',
+  "name": '',
+  "alias": '',
+  "from": '',
+  "subject": '',
+  "status": '',
+  "current_version_id": '',
+  "created_at": '',
+  "updated_at": '',
+  "published_at": '',
+  "has_unpublished_versions": false,
+});
+/** Go zero value for ListTemplatesInput in scripted cases. */
+export const emptyListTemplatesInput: ListTemplatesInput = ListTemplatesInputSchema.parse({
+});
+/** Go zero value for TemplatePage in scripted cases. */
+export const emptyTemplatePage: TemplatePage = TemplatePageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for ListSuppressionsInput in scripted cases. */
+export const emptyListSuppressionsInput: ListSuppressionsInput = ListSuppressionsInputSchema.parse({
+});
+/** Go zero value for Suppression in scripted cases. */
+export const emptySuppression: Suppression = SuppressionSchema.parse({
+  "id": '',
+  "email": '',
+  "origin": '',
+  "source_id": '',
+  "created_at": '',
+});
+/** Go zero value for SuppressionPage in scripted cases. */
+export const emptySuppressionPage: SuppressionPage = SuppressionPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetSuppressionInput in scripted cases. */
+export const emptyGetSuppressionInput: GetSuppressionInput = GetSuppressionInputSchema.parse({
+  "suppression": '',
+});
+/** Go zero value for GetWebhookInput in scripted cases. */
+export const emptyGetWebhookInput: GetWebhookInput = GetWebhookInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Webhook in scripted cases. */
+export const emptyWebhook: Webhook = WebhookSchema.parse({
+  "id": '',
+  "endpoint": '',
+  "events": [],
+  "status": '',
+  "created_at": '',
+});
+/** Go zero value for ListWebhooksInput in scripted cases. */
+export const emptyListWebhooksInput: ListWebhooksInput = ListWebhooksInputSchema.parse({
+});
+/** Go zero value for WebhookPage in scripted cases. */
+export const emptyWebhookPage: WebhookPage = WebhookPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for ListWebhookEventsInput in scripted cases. */
+export const emptyListWebhookEventsInput: ListWebhookEventsInput = ListWebhookEventsInputSchema.parse({
+  "webhookId": '',
+});
+/** Go zero value for WebhookEvent in scripted cases. */
+export const emptyWebhookEvent: WebhookEvent = WebhookEventSchema.parse({
+  "id": '',
+  "type": '',
+  "created_at": '',
+  "status": '',
+  "next_attempt_at": '',
+});
+/** Go zero value for WebhookEventPage in scripted cases. */
+export const emptyWebhookEventPage: WebhookEventPage = WebhookEventPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetWebhookEventInput in scripted cases. */
+export const emptyGetWebhookEventInput: GetWebhookEventInput = GetWebhookEventInputSchema.parse({
+  "webhookId": '',
+  "eventId": '',
+});
+/** Go zero value for GetAutomationInput in scripted cases. */
+export const emptyGetAutomationInput: GetAutomationInput = GetAutomationInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Automation in scripted cases. */
+export const emptyAutomation: Automation = AutomationSchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+  "created_at": '',
+  "updated_at": '',
+});
+/** Go zero value for ListAutomationsInput in scripted cases. */
+export const emptyListAutomationsInput: ListAutomationsInput = ListAutomationsInputSchema.parse({
+});
+/** Go zero value for AutomationPage in scripted cases. */
+export const emptyAutomationPage: AutomationPage = AutomationPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for ListAutomationRunsInput in scripted cases. */
+export const emptyListAutomationRunsInput: ListAutomationRunsInput = ListAutomationRunsInputSchema.parse({
+  "automationId": '',
+});
+/** Go zero value for AutomationRun in scripted cases. */
+export const emptyAutomationRun: AutomationRun = AutomationRunSchema.parse({
+  "id": '',
+  "status": '',
+  "started_at": '',
+  "completed_at": '',
+  "created_at": '',
+});
+/** Go zero value for AutomationRunPage in scripted cases. */
+export const emptyAutomationRunPage: AutomationRunPage = AutomationRunPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetAutomationRunInput in scripted cases. */
+export const emptyGetAutomationRunInput: GetAutomationRunInput = GetAutomationRunInputSchema.parse({
+  "automationId": '',
+  "runId": '',
+});
+/** Go zero value for GetInboxAgentInput in scripted cases. */
+export const emptyGetInboxAgentInput: GetInboxAgentInput = GetInboxAgentInputSchema.parse({
+  "inboxId": '',
+});
+/** Go zero value for InboxAgentSettings in scripted cases. */
+export const emptyInboxAgentSettings: InboxAgentSettings = InboxAgentSettingsSchema.parse({
+  "tone": '',
+  "actions": [],
+});
+/** Go zero value for ListInboxLabelsInput in scripted cases. */
+export const emptyListInboxLabelsInput: ListInboxLabelsInput = ListInboxLabelsInputSchema.parse({
+  "inboxId": '',
+});
+/** Go zero value for InboxLabel in scripted cases. */
+export const emptyInboxLabel: InboxLabel = InboxLabelSchema.parse({
+  "id": '',
+  "name": '',
+  "color": '',
+  "created_at": '',
+});
+/** Go zero value for InboxLabelList in scripted cases. */
+export const emptyInboxLabelList: InboxLabelList = InboxLabelListSchema.parse({
+  "data": [],
+});
+/** Go zero value for GetInboxThreadInput in scripted cases. */
+export const emptyGetInboxThreadInput: GetInboxThreadInput = GetInboxThreadInputSchema.parse({
+  "inboxId": '',
+  "threadId": '',
+});
+/** Go zero value for InboxThreadReference in scripted cases. */
+export const emptyInboxThreadReference: InboxThreadReference = InboxThreadReferenceSchema.parse({
+  "id": '',
+  "folder": '',
+  "read": false,
+});
+/** Go zero value for GetDomainClaimInput in scripted cases. */
+export const emptyGetDomainClaimInput: GetDomainClaimInput = GetDomainClaimInputSchema.parse({
+  "domainId": '',
+});
+/** Go zero value for DomainClaimRecord in scripted cases. */
+export const emptyDomainClaimRecord: DomainClaimRecord = DomainClaimRecordSchema.parse({
+  "type": '',
+  "name": '',
+  "value": '',
+  "ttl": '',
+});
+/** Go zero value for DomainClaim in scripted cases. */
+export const emptyDomainClaim: DomainClaim = DomainClaimSchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+  "domain_id": '',
+  "region": '',
+  "record": emptyDomainClaimRecord,
 });
 
 /** Script the sent branch. */
@@ -71,23 +388,715 @@ export function getEmailGetEmailDefault(): Case<Email> {
 /** Default getEmail scenario. */
 export function getEmailDefault(): Case<Email> { return getEmailGetEmailDefault(); }
 
+/** Script the listed branch. */
+export function listEmailsListed(value: EmailPage, failure?: Failure): Case<EmailPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEmailsProviderRejected(value: EmailPage, failure?: Failure): Case<EmailPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEmailsInvalidResponse(value: EmailPage, failure?: Failure): Case<EmailPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEmailsDefect(value: EmailPage, failure?: Failure): Case<EmailPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEmails. */
+export function listEmailsRetry(failure: Failure, retryAfterMs = 0): Case<EmailPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listEmailsDefault for listEmails. */
+export function listEmailsListEmailsDefault(): Case<EmailPage> {
+  const value = EmailPageSchema.parse({"data":[{"created_at":"2026-10-26T12:00:00Z","from":"Acme \u003chello@example.test\u003e","id":"5f9f777d-04e0-482a-bb65-088bb5bd44a4","subject":"Welcome","to":["reader@example.test"]}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listEmails scenario. */
+export function listEmailsDefault(): Case<EmailPage> { return listEmailsListEmailsDefault(); }
+
+/** Script the found branch. */
+export function getTopicFound(value: Topic, failure?: Failure): Case<Topic> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTopicNotFound(value: Topic, failure?: Failure): Case<Topic> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTopicProviderRejected(value: Topic, failure?: Failure): Case<Topic> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTopicInvalidResponse(value: Topic, failure?: Failure): Case<Topic> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTopicDefect(value: Topic, failure?: Failure): Case<Topic> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTopic. */
+export function getTopicRetry(failure: Failure, retryAfterMs = 0): Case<Topic> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getTopicDefault for getTopic. */
+export function getTopicGetTopicDefault(): Case<Topic> {
+  const value = TopicSchema.parse({"default_subscription":"opt_in","description":"","id":"topic-1","name":"News","visibility":"public"});
+  return branchCase("found", value);
+}
+/** Default getTopic scenario. */
+export function getTopicDefault(): Case<Topic> { return getTopicGetTopicDefault(); }
+
+/** Script the listed branch. */
+export function listTopicsListed(value: TopicPage, failure?: Failure): Case<TopicPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTopicsProviderRejected(value: TopicPage, failure?: Failure): Case<TopicPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTopicsInvalidResponse(value: TopicPage, failure?: Failure): Case<TopicPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTopicsDefect(value: TopicPage, failure?: Failure): Case<TopicPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTopics. */
+export function listTopicsRetry(failure: Failure, retryAfterMs = 0): Case<TopicPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listTopicsDefault for listTopics. */
+export function listTopicsListTopicsDefault(): Case<TopicPage> {
+  const value = TopicPageSchema.parse({"data":[{"default_subscription":"opt_in","description":"","id":"topic-1","name":"News","visibility":"public"}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listTopics scenario. */
+export function listTopicsDefault(): Case<TopicPage> { return listTopicsListTopicsDefault(); }
+
+/** Script the found branch. */
+export function getSegmentFound(value: Segment, failure?: Failure): Case<Segment> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSegmentNotFound(value: Segment, failure?: Failure): Case<Segment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSegmentProviderRejected(value: Segment, failure?: Failure): Case<Segment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSegmentInvalidResponse(value: Segment, failure?: Failure): Case<Segment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSegmentDefect(value: Segment, failure?: Failure): Case<Segment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSegment. */
+export function getSegmentRetry(failure: Failure, retryAfterMs = 0): Case<Segment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getSegmentDefault for getSegment. */
+export function getSegmentGetSegmentDefault(): Case<Segment> {
+  const value = SegmentSchema.parse({"id":"segment-1","name":"Active Users"});
+  return branchCase("found", value);
+}
+/** Default getSegment scenario. */
+export function getSegmentDefault(): Case<Segment> { return getSegmentGetSegmentDefault(); }
+
+/** Script the listed branch. */
+export function listSegmentsListed(value: SegmentPage, failure?: Failure): Case<SegmentPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSegmentsProviderRejected(value: SegmentPage, failure?: Failure): Case<SegmentPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSegmentsInvalidResponse(value: SegmentPage, failure?: Failure): Case<SegmentPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSegmentsDefect(value: SegmentPage, failure?: Failure): Case<SegmentPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSegments. */
+export function listSegmentsRetry(failure: Failure, retryAfterMs = 0): Case<SegmentPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listSegmentsDefault for listSegments. */
+export function listSegmentsListSegmentsDefault(): Case<SegmentPage> {
+  const value = SegmentPageSchema.parse({"data":[{"id":"segment-1","name":"Active Users"}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listSegments scenario. */
+export function listSegmentsDefault(): Case<SegmentPage> { return listSegmentsListSegmentsDefault(); }
+
+/** Script the listed branch. */
+export function listSegmentContactsListed(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSegmentContactsProviderRejected(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSegmentContactsInvalidResponse(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSegmentContactsDefect(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSegmentContacts. */
+export function listSegmentContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listSegmentContactsDefault for listSegmentContacts. */
+export function listSegmentContactsListSegmentContactsDefault(): Case<ContactPage> {
+  const value = ContactPageSchema.parse({"data":[{"email":"reader@example.test","first_name":"","id":"contact-1","last_name":"","unsubscribed":false}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listSegmentContacts scenario. */
+export function listSegmentContactsDefault(): Case<ContactPage> { return listSegmentContactsListSegmentContactsDefault(); }
+
+/** Script the listed branch. */
+export function listContactSegmentsListed(value: SegmentPage, failure?: Failure): Case<SegmentPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactSegmentsProviderRejected(value: SegmentPage, failure?: Failure): Case<SegmentPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactSegmentsInvalidResponse(value: SegmentPage, failure?: Failure): Case<SegmentPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactSegmentsDefect(value: SegmentPage, failure?: Failure): Case<SegmentPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContactSegments. */
+export function listContactSegmentsRetry(failure: Failure, retryAfterMs = 0): Case<SegmentPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listContactSegmentsDefault for listContactSegments. */
+export function listContactSegmentsListContactSegmentsDefault(): Case<SegmentPage> {
+  const value = SegmentPageSchema.parse({"data":[{"id":"segment-1","name":"Active Users"}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listContactSegments scenario. */
+export function listContactSegmentsDefault(): Case<SegmentPage> { return listContactSegmentsListContactSegmentsDefault(); }
+
+/** Script the found branch. */
+export function getContactTopicsFound(value: ContactTopicPage, failure?: Failure): Case<ContactTopicPage> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContactTopicsNotFound(value: ContactTopicPage, failure?: Failure): Case<ContactTopicPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContactTopicsProviderRejected(value: ContactTopicPage, failure?: Failure): Case<ContactTopicPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContactTopicsInvalidResponse(value: ContactTopicPage, failure?: Failure): Case<ContactTopicPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContactTopicsDefect(value: ContactTopicPage, failure?: Failure): Case<ContactTopicPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContactTopics. */
+export function getContactTopicsRetry(failure: Failure, retryAfterMs = 0): Case<ContactTopicPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getContactTopicsDefault for getContactTopics. */
+export function getContactTopicsGetContactTopicsDefault(): Case<ContactTopicPage> {
+  const value = ContactTopicPageSchema.parse({"data":[{"description":"","id":"topic-1","name":"News","subscription":"opt_in"}],"has_more":false});
+  return branchCase("found", value);
+}
+/** Default getContactTopics scenario. */
+export function getContactTopicsDefault(): Case<ContactTopicPage> { return getContactTopicsGetContactTopicsDefault(); }
+
+/** Script the found branch. */
+export function getBroadcastFound(value: Broadcast, failure?: Failure): Case<Broadcast> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getBroadcastNotFound(value: Broadcast, failure?: Failure): Case<Broadcast> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getBroadcastProviderRejected(value: Broadcast, failure?: Failure): Case<Broadcast> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getBroadcastInvalidResponse(value: Broadcast, failure?: Failure): Case<Broadcast> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getBroadcastDefect(value: Broadcast, failure?: Failure): Case<Broadcast> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getBroadcast. */
+export function getBroadcastRetry(failure: Failure, retryAfterMs = 0): Case<Broadcast> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getBroadcastDefault for getBroadcast. */
+export function getBroadcastGetBroadcastDefault(): Case<Broadcast> {
+  const value = BroadcastSchema.parse({"created_at":"","from":"news@example.test","id":"broadcast-1","name":"Newsletter","scheduled_at":"","segment_id":"segment-1","sent_at":"","status":"draft","subject":"Hello","topic_id":""});
+  return branchCase("found", value);
+}
+/** Default getBroadcast scenario. */
+export function getBroadcastDefault(): Case<Broadcast> { return getBroadcastGetBroadcastDefault(); }
+
+/** Script the listed branch. */
+export function listBroadcastsListed(value: BroadcastPage, failure?: Failure): Case<BroadcastPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBroadcastsProviderRejected(value: BroadcastPage, failure?: Failure): Case<BroadcastPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBroadcastsInvalidResponse(value: BroadcastPage, failure?: Failure): Case<BroadcastPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBroadcastsDefect(value: BroadcastPage, failure?: Failure): Case<BroadcastPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBroadcasts. */
+export function listBroadcastsRetry(failure: Failure, retryAfterMs = 0): Case<BroadcastPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listBroadcastsDefault for listBroadcasts. */
+export function listBroadcastsListBroadcastsDefault(): Case<BroadcastPage> {
+  const value = BroadcastPageSchema.parse({"data":[{"created_at":"","from":"","id":"broadcast-1","name":"Newsletter","scheduled_at":"","segment_id":"segment-1","sent_at":"","status":"draft","subject":"","topic_id":""}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listBroadcasts scenario. */
+export function listBroadcastsDefault(): Case<BroadcastPage> { return listBroadcastsListBroadcastsDefault(); }
+
+/** Script the found branch. */
+export function getContactFound(value: Contact, failure?: Failure): Case<Contact> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContactNotFound(value: Contact, failure?: Failure): Case<Contact> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContactProviderRejected(value: Contact, failure?: Failure): Case<Contact> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContactInvalidResponse(value: Contact, failure?: Failure): Case<Contact> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContactDefect(value: Contact, failure?: Failure): Case<Contact> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContact. */
+export function getContactRetry(failure: Failure, retryAfterMs = 0): Case<Contact> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getContactDefault for getContact. */
+export function getContactGetContactDefault(): Case<Contact> {
+  const value = ContactSchema.parse({"email":"reader@example.test","first_name":"","id":"contact-1","last_name":"","unsubscribed":false});
+  return branchCase("found", value);
+}
+/** Default getContact scenario. */
+export function getContactDefault(): Case<Contact> { return getContactGetContactDefault(); }
+
+/** Script the listed branch. */
+export function listContactsListed(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactsProviderRejected(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactsInvalidResponse(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactsDefect(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContacts. */
+export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listContactsDefault for listContacts. */
+export function listContactsListContactsDefault(): Case<ContactPage> {
+  const value = ContactPageSchema.parse({"data":[{"email":"reader@example.test","first_name":"","id":"contact-1","last_name":"","unsubscribed":false}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listContacts scenario. */
+export function listContactsDefault(): Case<ContactPage> { return listContactsListContactsDefault(); }
+
+/** Script the found branch. */
+export function getDomainFound(value: Domain, failure?: Failure): Case<Domain> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDomainNotFound(value: Domain, failure?: Failure): Case<Domain> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDomainProviderRejected(value: Domain, failure?: Failure): Case<Domain> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDomainInvalidResponse(value: Domain, failure?: Failure): Case<Domain> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDomainDefect(value: Domain, failure?: Failure): Case<Domain> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDomain. */
+export function getDomainRetry(failure: Failure, retryAfterMs = 0): Case<Domain> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getDomainDefault for getDomain. */
+export function getDomainGetDomainDefault(): Case<Domain> {
+  const value = DomainSchema.parse({"id":"domain-1","name":"example.test","status":"verified"});
+  return branchCase("found", value);
+}
+/** Default getDomain scenario. */
+export function getDomainDefault(): Case<Domain> { return getDomainGetDomainDefault(); }
+
+/** Script the listed branch. */
+export function listDomainsListed(value: DomainPage, failure?: Failure): Case<DomainPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDomainsProviderRejected(value: DomainPage, failure?: Failure): Case<DomainPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDomainsInvalidResponse(value: DomainPage, failure?: Failure): Case<DomainPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDomainsDefect(value: DomainPage, failure?: Failure): Case<DomainPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDomains. */
+export function listDomainsRetry(failure: Failure, retryAfterMs = 0): Case<DomainPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listDomainsDefault for listDomains. */
+export function listDomainsListDomainsDefault(): Case<DomainPage> {
+  const value = DomainPageSchema.parse({"data":[{"id":"domain-1","name":"example.test","status":"verified"}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listDomains scenario. */
+export function listDomainsDefault(): Case<DomainPage> { return listDomainsListDomainsDefault(); }
+
+/** Script the found branch. */
+export function getTemplateFound(value: Template, failure?: Failure): Case<Template> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTemplateNotFound(value: Template, failure?: Failure): Case<Template> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTemplateProviderRejected(value: Template, failure?: Failure): Case<Template> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTemplateInvalidResponse(value: Template, failure?: Failure): Case<Template> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTemplateDefect(value: Template, failure?: Failure): Case<Template> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTemplate. */
+export function getTemplateRetry(failure: Failure, retryAfterMs = 0): Case<Template> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getTemplateDefault for getTemplate. */
+export function getTemplateGetTemplateDefault(): Case<Template> {
+  const value = TemplateSchema.parse({"alias":"","created_at":"","current_version_id":"","from":"","has_unpublished_versions":false,"id":"template-1","name":"Welcome","published_at":"","status":"draft","subject":"","updated_at":""});
+  return branchCase("found", value);
+}
+/** Default getTemplate scenario. */
+export function getTemplateDefault(): Case<Template> { return getTemplateGetTemplateDefault(); }
+
+/** Script the listed branch. */
+export function listTemplatesListed(value: TemplatePage, failure?: Failure): Case<TemplatePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTemplatesProviderRejected(value: TemplatePage, failure?: Failure): Case<TemplatePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTemplatesInvalidResponse(value: TemplatePage, failure?: Failure): Case<TemplatePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTemplatesDefect(value: TemplatePage, failure?: Failure): Case<TemplatePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTemplates. */
+export function listTemplatesRetry(failure: Failure, retryAfterMs = 0): Case<TemplatePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listTemplatesDefault for listTemplates. */
+export function listTemplatesListTemplatesDefault(): Case<TemplatePage> {
+  const value = TemplatePageSchema.parse({"data":[{"alias":"","created_at":"","current_version_id":"","from":"","has_unpublished_versions":false,"id":"template-1","name":"Welcome","published_at":"","status":"draft","subject":"","updated_at":""}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listTemplates scenario. */
+export function listTemplatesDefault(): Case<TemplatePage> { return listTemplatesListTemplatesDefault(); }
+
+/** Script the listed branch. */
+export function listSuppressionsListed(value: SuppressionPage, failure?: Failure): Case<SuppressionPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSuppressionsProviderRejected(value: SuppressionPage, failure?: Failure): Case<SuppressionPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSuppressionsInvalidResponse(value: SuppressionPage, failure?: Failure): Case<SuppressionPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSuppressionsDefect(value: SuppressionPage, failure?: Failure): Case<SuppressionPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSuppressions. */
+export function listSuppressionsRetry(failure: Failure, retryAfterMs = 0): Case<SuppressionPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listSuppressionsDefault for listSuppressions. */
+export function listSuppressionsListSuppressionsDefault(): Case<SuppressionPage> {
+  const value = SuppressionPageSchema.parse({"data":[{"created_at":"","email":"blocked@example.test","id":"suppression-1","origin":"manual","source_id":""}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listSuppressions scenario. */
+export function listSuppressionsDefault(): Case<SuppressionPage> { return listSuppressionsListSuppressionsDefault(); }
+
+/** Script the found branch. */
+export function getSuppressionFound(value: Suppression, failure?: Failure): Case<Suppression> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSuppressionNotFound(value: Suppression, failure?: Failure): Case<Suppression> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSuppressionProviderRejected(value: Suppression, failure?: Failure): Case<Suppression> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSuppressionInvalidResponse(value: Suppression, failure?: Failure): Case<Suppression> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSuppressionDefect(value: Suppression, failure?: Failure): Case<Suppression> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSuppression. */
+export function getSuppressionRetry(failure: Failure, retryAfterMs = 0): Case<Suppression> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getSuppressionDefault for getSuppression. */
+export function getSuppressionGetSuppressionDefault(): Case<Suppression> {
+  const value = SuppressionSchema.parse({"created_at":"","email":"blocked@example.test","id":"suppression-1","origin":"manual","source_id":""});
+  return branchCase("found", value);
+}
+/** Default getSuppression scenario. */
+export function getSuppressionDefault(): Case<Suppression> { return getSuppressionGetSuppressionDefault(); }
+
+/** Script the found branch. */
+export function getWebhookFound(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getWebhookNotFound(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getWebhookProviderRejected(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getWebhookInvalidResponse(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getWebhookDefect(value: Webhook, failure?: Failure): Case<Webhook> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getWebhook. */
+export function getWebhookRetry(failure: Failure, retryAfterMs = 0): Case<Webhook> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getWebhookDefault for getWebhook. */
+export function getWebhookGetWebhookDefault(): Case<Webhook> {
+  const value = WebhookSchema.parse({"created_at":"","endpoint":"https://hooks.example.test/resend","events":["email.sent"],"id":"webhook-1","status":"enabled"});
+  return branchCase("found", value);
+}
+/** Default getWebhook scenario. */
+export function getWebhookDefault(): Case<Webhook> { return getWebhookGetWebhookDefault(); }
+
+/** Script the listed branch. */
+export function listWebhooksListed(value: WebhookPage, failure?: Failure): Case<WebhookPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listWebhooksProviderRejected(value: WebhookPage, failure?: Failure): Case<WebhookPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listWebhooksInvalidResponse(value: WebhookPage, failure?: Failure): Case<WebhookPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listWebhooksDefect(value: WebhookPage, failure?: Failure): Case<WebhookPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listWebhooks. */
+export function listWebhooksRetry(failure: Failure, retryAfterMs = 0): Case<WebhookPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listWebhooksDefault for listWebhooks. */
+export function listWebhooksListWebhooksDefault(): Case<WebhookPage> {
+  const value = WebhookPageSchema.parse({"data":[{"created_at":"","endpoint":"https://hooks.example.test/resend","events":["email.sent"],"id":"webhook-1","status":"enabled"}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listWebhooks scenario. */
+export function listWebhooksDefault(): Case<WebhookPage> { return listWebhooksListWebhooksDefault(); }
+
+/** Script the listed branch. */
+export function listWebhookEventsListed(value: WebhookEventPage, failure?: Failure): Case<WebhookEventPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listWebhookEventsProviderRejected(value: WebhookEventPage, failure?: Failure): Case<WebhookEventPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listWebhookEventsInvalidResponse(value: WebhookEventPage, failure?: Failure): Case<WebhookEventPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listWebhookEventsDefect(value: WebhookEventPage, failure?: Failure): Case<WebhookEventPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listWebhookEvents. */
+export function listWebhookEventsRetry(failure: Failure, retryAfterMs = 0): Case<WebhookEventPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listWebhookEventsDefault for listWebhookEvents. */
+export function listWebhookEventsListWebhookEventsDefault(): Case<WebhookEventPage> {
+  const value = WebhookEventPageSchema.parse({"data":[{"created_at":"","id":"event-1","next_attempt_at":"","status":"success","type":"email.sent"}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listWebhookEvents scenario. */
+export function listWebhookEventsDefault(): Case<WebhookEventPage> { return listWebhookEventsListWebhookEventsDefault(); }
+
+/** Script the found branch. */
+export function getWebhookEventFound(value: WebhookEvent, failure?: Failure): Case<WebhookEvent> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getWebhookEventNotFound(value: WebhookEvent, failure?: Failure): Case<WebhookEvent> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getWebhookEventProviderRejected(value: WebhookEvent, failure?: Failure): Case<WebhookEvent> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getWebhookEventInvalidResponse(value: WebhookEvent, failure?: Failure): Case<WebhookEvent> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getWebhookEventDefect(value: WebhookEvent, failure?: Failure): Case<WebhookEvent> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getWebhookEvent. */
+export function getWebhookEventRetry(failure: Failure, retryAfterMs = 0): Case<WebhookEvent> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getWebhookEventDefault for getWebhookEvent. */
+export function getWebhookEventGetWebhookEventDefault(): Case<WebhookEvent> {
+  const value = WebhookEventSchema.parse({"created_at":"","id":"event-1","next_attempt_at":"","status":"success","type":"email.sent"});
+  return branchCase("found", value);
+}
+/** Default getWebhookEvent scenario. */
+export function getWebhookEventDefault(): Case<WebhookEvent> { return getWebhookEventGetWebhookEventDefault(); }
+
+/** Script the found branch. */
+export function getAutomationFound(value: Automation, failure?: Failure): Case<Automation> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAutomationNotFound(value: Automation, failure?: Failure): Case<Automation> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAutomationProviderRejected(value: Automation, failure?: Failure): Case<Automation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAutomationInvalidResponse(value: Automation, failure?: Failure): Case<Automation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAutomationDefect(value: Automation, failure?: Failure): Case<Automation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAutomation. */
+export function getAutomationRetry(failure: Failure, retryAfterMs = 0): Case<Automation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getAutomationDefault for getAutomation. */
+export function getAutomationGetAutomationDefault(): Case<Automation> {
+  const value = AutomationSchema.parse({"created_at":"","id":"automation-1","name":"Welcome","status":"disabled","updated_at":""});
+  return branchCase("found", value);
+}
+/** Default getAutomation scenario. */
+export function getAutomationDefault(): Case<Automation> { return getAutomationGetAutomationDefault(); }
+
+/** Script the listed branch. */
+export function listAutomationsListed(value: AutomationPage, failure?: Failure): Case<AutomationPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAutomationsProviderRejected(value: AutomationPage, failure?: Failure): Case<AutomationPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAutomationsInvalidResponse(value: AutomationPage, failure?: Failure): Case<AutomationPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAutomationsDefect(value: AutomationPage, failure?: Failure): Case<AutomationPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAutomations. */
+export function listAutomationsRetry(failure: Failure, retryAfterMs = 0): Case<AutomationPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listAutomationsDefault for listAutomations. */
+export function listAutomationsListAutomationsDefault(): Case<AutomationPage> {
+  const value = AutomationPageSchema.parse({"data":[{"created_at":"","id":"automation-1","name":"Welcome","status":"disabled","updated_at":""}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listAutomations scenario. */
+export function listAutomationsDefault(): Case<AutomationPage> { return listAutomationsListAutomationsDefault(); }
+
+/** Script the listed branch. */
+export function listAutomationRunsListed(value: AutomationRunPage, failure?: Failure): Case<AutomationRunPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAutomationRunsProviderRejected(value: AutomationRunPage, failure?: Failure): Case<AutomationRunPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAutomationRunsInvalidResponse(value: AutomationRunPage, failure?: Failure): Case<AutomationRunPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAutomationRunsDefect(value: AutomationRunPage, failure?: Failure): Case<AutomationRunPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAutomationRuns. */
+export function listAutomationRunsRetry(failure: Failure, retryAfterMs = 0): Case<AutomationRunPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listAutomationRunsDefault for listAutomationRuns. */
+export function listAutomationRunsListAutomationRunsDefault(): Case<AutomationRunPage> {
+  const value = AutomationRunPageSchema.parse({"data":[{"completed_at":"","created_at":"","id":"run-1","started_at":"","status":"completed"}],"has_more":false});
+  return branchCase("listed", value);
+}
+/** Default listAutomationRuns scenario. */
+export function listAutomationRunsDefault(): Case<AutomationRunPage> { return listAutomationRunsListAutomationRunsDefault(); }
+
+/** Script the found branch. */
+export function getAutomationRunFound(value: AutomationRun, failure?: Failure): Case<AutomationRun> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAutomationRunNotFound(value: AutomationRun, failure?: Failure): Case<AutomationRun> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAutomationRunProviderRejected(value: AutomationRun, failure?: Failure): Case<AutomationRun> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAutomationRunInvalidResponse(value: AutomationRun, failure?: Failure): Case<AutomationRun> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAutomationRunDefect(value: AutomationRun, failure?: Failure): Case<AutomationRun> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAutomationRun. */
+export function getAutomationRunRetry(failure: Failure, retryAfterMs = 0): Case<AutomationRun> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getAutomationRunDefault for getAutomationRun. */
+export function getAutomationRunGetAutomationRunDefault(): Case<AutomationRun> {
+  const value = AutomationRunSchema.parse({"completed_at":"","created_at":"","id":"run-1","started_at":"","status":"completed"});
+  return branchCase("found", value);
+}
+/** Default getAutomationRun scenario. */
+export function getAutomationRunDefault(): Case<AutomationRun> { return getAutomationRunGetAutomationRunDefault(); }
+
+/** Script the found branch. */
+export function getInboxAgentFound(value: InboxAgentSettings, failure?: Failure): Case<InboxAgentSettings> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInboxAgentNotFound(value: InboxAgentSettings, failure?: Failure): Case<InboxAgentSettings> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInboxAgentProviderRejected(value: InboxAgentSettings, failure?: Failure): Case<InboxAgentSettings> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInboxAgentInvalidResponse(value: InboxAgentSettings, failure?: Failure): Case<InboxAgentSettings> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInboxAgentDefect(value: InboxAgentSettings, failure?: Failure): Case<InboxAgentSettings> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInboxAgent. */
+export function getInboxAgentRetry(failure: Failure, retryAfterMs = 0): Case<InboxAgentSettings> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getInboxAgentDefault for getInboxAgent. */
+export function getInboxAgentGetInboxAgentDefault(): Case<InboxAgentSettings> {
+  const value = InboxAgentSettingsSchema.parse({"actions":["draft_reply"],"tone":"concise_professional"});
+  return branchCase("found", value);
+}
+/** Default getInboxAgent scenario. */
+export function getInboxAgentDefault(): Case<InboxAgentSettings> { return getInboxAgentGetInboxAgentDefault(); }
+
+/** Script the listed branch. */
+export function listInboxLabelsListed(value: InboxLabelList, failure?: Failure): Case<InboxLabelList> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listInboxLabelsNotFound(value: InboxLabelList, failure?: Failure): Case<InboxLabelList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listInboxLabelsProviderRejected(value: InboxLabelList, failure?: Failure): Case<InboxLabelList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInboxLabelsInvalidResponse(value: InboxLabelList, failure?: Failure): Case<InboxLabelList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInboxLabelsDefect(value: InboxLabelList, failure?: Failure): Case<InboxLabelList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInboxLabels. */
+export function listInboxLabelsRetry(failure: Failure, retryAfterMs = 0): Case<InboxLabelList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listInboxLabelsDefault for listInboxLabels. */
+export function listInboxLabelsListInboxLabelsDefault(): Case<InboxLabelList> {
+  const value = InboxLabelListSchema.parse({"data":[{"color":"#D4A6FF","created_at":"","id":"label-1","name":"Support"}]});
+  return branchCase("listed", value);
+}
+/** Default listInboxLabels scenario. */
+export function listInboxLabelsDefault(): Case<InboxLabelList> { return listInboxLabelsListInboxLabelsDefault(); }
+
+/** Script the found branch. */
+export function getInboxThreadFound(value: InboxThreadReference, failure?: Failure): Case<InboxThreadReference> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInboxThreadNotFound(value: InboxThreadReference, failure?: Failure): Case<InboxThreadReference> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInboxThreadProviderRejected(value: InboxThreadReference, failure?: Failure): Case<InboxThreadReference> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInboxThreadInvalidResponse(value: InboxThreadReference, failure?: Failure): Case<InboxThreadReference> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInboxThreadDefect(value: InboxThreadReference, failure?: Failure): Case<InboxThreadReference> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInboxThread. */
+export function getInboxThreadRetry(failure: Failure, retryAfterMs = 0): Case<InboxThreadReference> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getInboxThreadDefault for getInboxThread. */
+export function getInboxThreadGetInboxThreadDefault(): Case<InboxThreadReference> {
+  const value = InboxThreadReferenceSchema.parse({"folder":"inbox","id":"thread-1","read":false});
+  return branchCase("found", value);
+}
+/** Default getInboxThread scenario. */
+export function getInboxThreadDefault(): Case<InboxThreadReference> { return getInboxThreadGetInboxThreadDefault(); }
+
+/** Script the found branch. */
+export function getDomainClaimFound(value: DomainClaim, failure?: Failure): Case<DomainClaim> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDomainClaimNotFound(value: DomainClaim, failure?: Failure): Case<DomainClaim> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDomainClaimProviderRejected(value: DomainClaim, failure?: Failure): Case<DomainClaim> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDomainClaimInvalidResponse(value: DomainClaim, failure?: Failure): Case<DomainClaim> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDomainClaimDefect(value: DomainClaim, failure?: Failure): Case<DomainClaim> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDomainClaim. */
+export function getDomainClaimRetry(failure: Failure, retryAfterMs = 0): Case<DomainClaim> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getDomainClaimDefault for getDomainClaim. */
+export function getDomainClaimGetDomainClaimDefault(): Case<DomainClaim> {
+  const value = DomainClaimSchema.parse({"domain_id":"domain-1","id":"claim-1","name":"example.test","record":{"name":"example.test","ttl":"Auto","type":"TXT","value":"resend-domain-verification=example"},"region":"us-east-1","status":"pending"});
+  return branchCase("found", value);
+}
+/** Default getDomainClaim scenario. */
+export function getDomainClaimDefault(): Case<DomainClaim> { return getDomainClaimGetDomainClaimDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #sendEmail: MockMutation<SendEmailInput, SentEmail>;
   readonly #getEmail: MockQuery<GetEmailInput, Email>;
+  readonly #listEmails: MockQuery<ListEmailsInput, EmailPage>;
+  readonly #getTopic: MockQuery<GetTopicInput, Topic>;
+  readonly #listTopics: MockQuery<ListTopicsInput, TopicPage>;
+  readonly #getSegment: MockQuery<GetSegmentInput, Segment>;
+  readonly #listSegments: MockQuery<ListSegmentsInput, SegmentPage>;
+  readonly #listSegmentContacts: MockQuery<ListSegmentContactsInput, ContactPage>;
+  readonly #listContactSegments: MockQuery<ListContactSegmentsInput, SegmentPage>;
+  readonly #getContactTopics: MockQuery<GetContactTopicsInput, ContactTopicPage>;
+  readonly #getBroadcast: MockQuery<GetBroadcastInput, Broadcast>;
+  readonly #listBroadcasts: MockQuery<ListBroadcastsInput, BroadcastPage>;
+  readonly #getContact: MockQuery<GetContactInput, Contact>;
+  readonly #listContacts: MockQuery<ListContactsInput, ContactPage>;
+  readonly #getDomain: MockQuery<GetDomainInput, Domain>;
+  readonly #listDomains: MockQuery<ListDomainsInput, DomainPage>;
+  readonly #getTemplate: MockQuery<GetTemplateInput, Template>;
+  readonly #listTemplates: MockQuery<ListTemplatesInput, TemplatePage>;
+  readonly #listSuppressions: MockQuery<ListSuppressionsInput, SuppressionPage>;
+  readonly #getSuppression: MockQuery<GetSuppressionInput, Suppression>;
+  readonly #getWebhook: MockQuery<GetWebhookInput, Webhook>;
+  readonly #listWebhooks: MockQuery<ListWebhooksInput, WebhookPage>;
+  readonly #listWebhookEvents: MockQuery<ListWebhookEventsInput, WebhookEventPage>;
+  readonly #getWebhookEvent: MockQuery<GetWebhookEventInput, WebhookEvent>;
+  readonly #getAutomation: MockQuery<GetAutomationInput, Automation>;
+  readonly #listAutomations: MockQuery<ListAutomationsInput, AutomationPage>;
+  readonly #listAutomationRuns: MockQuery<ListAutomationRunsInput, AutomationRunPage>;
+  readonly #getAutomationRun: MockQuery<GetAutomationRunInput, AutomationRun>;
+  readonly #getInboxAgent: MockQuery<GetInboxAgentInput, InboxAgentSettings>;
+  readonly #listInboxLabels: MockQuery<ListInboxLabelsInput, InboxLabelList>;
+  readonly #getInboxThread: MockQuery<GetInboxThreadInput, InboxThreadReference>;
+  readonly #getDomainClaim: MockQuery<GetDomainClaimInput, DomainClaim>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#sendEmail = newMutation<SendEmailInput, SentEmail>(SendEmailDefinition).default(sendEmailDefault());
     this.#getEmail = newQuery<GetEmailInput, Email>(GetEmailDefinition).default(getEmailDefault());
+    this.#listEmails = newQuery<ListEmailsInput, EmailPage>(ListEmailsDefinition).default(listEmailsDefault());
+    this.#getTopic = newQuery<GetTopicInput, Topic>(GetTopicDefinition).default(getTopicDefault());
+    this.#listTopics = newQuery<ListTopicsInput, TopicPage>(ListTopicsDefinition).default(listTopicsDefault());
+    this.#getSegment = newQuery<GetSegmentInput, Segment>(GetSegmentDefinition).default(getSegmentDefault());
+    this.#listSegments = newQuery<ListSegmentsInput, SegmentPage>(ListSegmentsDefinition).default(listSegmentsDefault());
+    this.#listSegmentContacts = newQuery<ListSegmentContactsInput, ContactPage>(ListSegmentContactsDefinition).default(listSegmentContactsDefault());
+    this.#listContactSegments = newQuery<ListContactSegmentsInput, SegmentPage>(ListContactSegmentsDefinition).default(listContactSegmentsDefault());
+    this.#getContactTopics = newQuery<GetContactTopicsInput, ContactTopicPage>(GetContactTopicsDefinition).default(getContactTopicsDefault());
+    this.#getBroadcast = newQuery<GetBroadcastInput, Broadcast>(GetBroadcastDefinition).default(getBroadcastDefault());
+    this.#listBroadcasts = newQuery<ListBroadcastsInput, BroadcastPage>(ListBroadcastsDefinition).default(listBroadcastsDefault());
+    this.#getContact = newQuery<GetContactInput, Contact>(GetContactDefinition).default(getContactDefault());
+    this.#listContacts = newQuery<ListContactsInput, ContactPage>(ListContactsDefinition).default(listContactsDefault());
+    this.#getDomain = newQuery<GetDomainInput, Domain>(GetDomainDefinition).default(getDomainDefault());
+    this.#listDomains = newQuery<ListDomainsInput, DomainPage>(ListDomainsDefinition).default(listDomainsDefault());
+    this.#getTemplate = newQuery<GetTemplateInput, Template>(GetTemplateDefinition).default(getTemplateDefault());
+    this.#listTemplates = newQuery<ListTemplatesInput, TemplatePage>(ListTemplatesDefinition).default(listTemplatesDefault());
+    this.#listSuppressions = newQuery<ListSuppressionsInput, SuppressionPage>(ListSuppressionsDefinition).default(listSuppressionsDefault());
+    this.#getSuppression = newQuery<GetSuppressionInput, Suppression>(GetSuppressionDefinition).default(getSuppressionDefault());
+    this.#getWebhook = newQuery<GetWebhookInput, Webhook>(GetWebhookDefinition).default(getWebhookDefault());
+    this.#listWebhooks = newQuery<ListWebhooksInput, WebhookPage>(ListWebhooksDefinition).default(listWebhooksDefault());
+    this.#listWebhookEvents = newQuery<ListWebhookEventsInput, WebhookEventPage>(ListWebhookEventsDefinition).default(listWebhookEventsDefault());
+    this.#getWebhookEvent = newQuery<GetWebhookEventInput, WebhookEvent>(GetWebhookEventDefinition).default(getWebhookEventDefault());
+    this.#getAutomation = newQuery<GetAutomationInput, Automation>(GetAutomationDefinition).default(getAutomationDefault());
+    this.#listAutomations = newQuery<ListAutomationsInput, AutomationPage>(ListAutomationsDefinition).default(listAutomationsDefault());
+    this.#listAutomationRuns = newQuery<ListAutomationRunsInput, AutomationRunPage>(ListAutomationRunsDefinition).default(listAutomationRunsDefault());
+    this.#getAutomationRun = newQuery<GetAutomationRunInput, AutomationRun>(GetAutomationRunDefinition).default(getAutomationRunDefault());
+    this.#getInboxAgent = newQuery<GetInboxAgentInput, InboxAgentSettings>(GetInboxAgentDefinition).default(getInboxAgentDefault());
+    this.#listInboxLabels = newQuery<ListInboxLabelsInput, InboxLabelList>(ListInboxLabelsDefinition).default(listInboxLabelsDefault());
+    this.#getInboxThread = newQuery<GetInboxThreadInput, InboxThreadReference>(GetInboxThreadDefinition).default(getInboxThreadDefault());
+    this.#getDomainClaim = newQuery<GetDomainClaimInput, DomainClaim>(GetDomainClaimDefinition).default(getDomainClaimDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   sendEmail(): MockMutation<SendEmailInput, SentEmail> { return this.#sendEmail; }
   getEmail(): MockQuery<GetEmailInput, Email> { return this.#getEmail; }
+  listEmails(): MockQuery<ListEmailsInput, EmailPage> { return this.#listEmails; }
+  getTopic(): MockQuery<GetTopicInput, Topic> { return this.#getTopic; }
+  listTopics(): MockQuery<ListTopicsInput, TopicPage> { return this.#listTopics; }
+  getSegment(): MockQuery<GetSegmentInput, Segment> { return this.#getSegment; }
+  listSegments(): MockQuery<ListSegmentsInput, SegmentPage> { return this.#listSegments; }
+  listSegmentContacts(): MockQuery<ListSegmentContactsInput, ContactPage> { return this.#listSegmentContacts; }
+  listContactSegments(): MockQuery<ListContactSegmentsInput, SegmentPage> { return this.#listContactSegments; }
+  getContactTopics(): MockQuery<GetContactTopicsInput, ContactTopicPage> { return this.#getContactTopics; }
+  getBroadcast(): MockQuery<GetBroadcastInput, Broadcast> { return this.#getBroadcast; }
+  listBroadcasts(): MockQuery<ListBroadcastsInput, BroadcastPage> { return this.#listBroadcasts; }
+  getContact(): MockQuery<GetContactInput, Contact> { return this.#getContact; }
+  listContacts(): MockQuery<ListContactsInput, ContactPage> { return this.#listContacts; }
+  getDomain(): MockQuery<GetDomainInput, Domain> { return this.#getDomain; }
+  listDomains(): MockQuery<ListDomainsInput, DomainPage> { return this.#listDomains; }
+  getTemplate(): MockQuery<GetTemplateInput, Template> { return this.#getTemplate; }
+  listTemplates(): MockQuery<ListTemplatesInput, TemplatePage> { return this.#listTemplates; }
+  listSuppressions(): MockQuery<ListSuppressionsInput, SuppressionPage> { return this.#listSuppressions; }
+  getSuppression(): MockQuery<GetSuppressionInput, Suppression> { return this.#getSuppression; }
+  getWebhook(): MockQuery<GetWebhookInput, Webhook> { return this.#getWebhook; }
+  listWebhooks(): MockQuery<ListWebhooksInput, WebhookPage> { return this.#listWebhooks; }
+  listWebhookEvents(): MockQuery<ListWebhookEventsInput, WebhookEventPage> { return this.#listWebhookEvents; }
+  getWebhookEvent(): MockQuery<GetWebhookEventInput, WebhookEvent> { return this.#getWebhookEvent; }
+  getAutomation(): MockQuery<GetAutomationInput, Automation> { return this.#getAutomation; }
+  listAutomations(): MockQuery<ListAutomationsInput, AutomationPage> { return this.#listAutomations; }
+  listAutomationRuns(): MockQuery<ListAutomationRunsInput, AutomationRunPage> { return this.#listAutomationRuns; }
+  getAutomationRun(): MockQuery<GetAutomationRunInput, AutomationRun> { return this.#getAutomationRun; }
+  getInboxAgent(): MockQuery<GetInboxAgentInput, InboxAgentSettings> { return this.#getInboxAgent; }
+  listInboxLabels(): MockQuery<ListInboxLabelsInput, InboxLabelList> { return this.#listInboxLabels; }
+  getInboxThread(): MockQuery<GetInboxThreadInput, InboxThreadReference> { return this.#getInboxThread; }
+  getDomainClaim(): MockQuery<GetDomainClaimInput, DomainClaim> { return this.#getDomainClaim; }
   assertNoFailures(): void {
     this.#sendEmail.assertNoFailures();
     this.#getEmail.assertNoFailures();
+    this.#listEmails.assertNoFailures();
+    this.#getTopic.assertNoFailures();
+    this.#listTopics.assertNoFailures();
+    this.#getSegment.assertNoFailures();
+    this.#listSegments.assertNoFailures();
+    this.#listSegmentContacts.assertNoFailures();
+    this.#listContactSegments.assertNoFailures();
+    this.#getContactTopics.assertNoFailures();
+    this.#getBroadcast.assertNoFailures();
+    this.#listBroadcasts.assertNoFailures();
+    this.#getContact.assertNoFailures();
+    this.#listContacts.assertNoFailures();
+    this.#getDomain.assertNoFailures();
+    this.#listDomains.assertNoFailures();
+    this.#getTemplate.assertNoFailures();
+    this.#listTemplates.assertNoFailures();
+    this.#listSuppressions.assertNoFailures();
+    this.#getSuppression.assertNoFailures();
+    this.#getWebhook.assertNoFailures();
+    this.#listWebhooks.assertNoFailures();
+    this.#listWebhookEvents.assertNoFailures();
+    this.#getWebhookEvent.assertNoFailures();
+    this.#getAutomation.assertNoFailures();
+    this.#listAutomations.assertNoFailures();
+    this.#listAutomationRuns.assertNoFailures();
+    this.#getAutomationRun.assertNoFailures();
+    this.#getInboxAgent.assertNoFailures();
+    this.#listInboxLabels.assertNoFailures();
+    this.#getInboxThread.assertNoFailures();
+    this.#getDomainClaim.assertNoFailures();
   }
 }

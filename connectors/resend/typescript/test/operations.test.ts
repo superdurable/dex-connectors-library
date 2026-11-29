@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { newConnectionWithOperations } from '../src/connection.js';
+import { GeneratedMock } from '../src/mock.js';
 import { describe, expect, it } from 'vitest';
 import { ReauthorizationRequiredError, SecretString, type Call } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, CredentialBrokerUnavailableError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
@@ -80,4 +82,27 @@ describe('Resend request boundaries', () => {
     if (result.kind === 'retry') expect(result.failure.kind).toBe('AVAILABILITY');
     expect(keys).toEqual(['test-call']);
   });
+});
+
+
+it('binds applications implementing only the original email pair', () => {
+  const mock = new GeneratedMock('resend');
+  const emailPair = { sendEmail: () => mock.sendEmail(), getEmail: () => mock.getEmail() };
+  const bound = newConnectionWithOperations(emailPair, { provider: 'resend', name: 'resend' });
+  expect(bound.operations.sendEmail()).toBe(mock.sendEmail());
+  expect(bound.operations.getEmail()).toBe(mock.getEmail());
+});
+
+it('rejects malformed list inputs before sending a provider request', async () => {
+  let requests = 0;
+  const client = clientWith(async () => {
+    requests++;
+    throw new Error('unexpected Resend request');
+  });
+  type Input = Parameters<ReturnType<ResendClient['listAutomations']>['invoke']>[1];
+  for (const malformed of [[], 'page', { status: 0 }]) {
+    const outcome = await client.listAutomations().invoke(call, malformed as unknown as Input);
+    expect(outcome).toMatchObject({ kind: 'branch', branch: 'defect', failure: { kind: 'VALIDATION' } });
+  }
+  expect(requests).toBe(0);
 });
