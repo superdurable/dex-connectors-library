@@ -1020,6 +1020,24 @@ class ResendFlowTest {
                             EventReference.class);
                     verify(
                             dex,
+                            CreateBroadcastFlow.class.cast(byType.get(CreateBroadcastFlow.class)),
+                            cases.get("createBroadcast"),
+                            CreateBroadcastInput.class,
+                            BroadcastReference.class);
+                    verify(
+                            dex,
+                            CreateTemplateFlow.class.cast(byType.get(CreateTemplateFlow.class)),
+                            cases.get("createTemplate"),
+                            CreateTemplateInput.class,
+                            TemplateReference.class);
+                    verify(
+                            dex,
+                            CreateAutomationFlow.class.cast(byType.get(CreateAutomationFlow.class)),
+                            cases.get("createAutomation"),
+                            CreateAutomationInput.class,
+                            AutomationReference.class);
+                    verify(
+                            dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
                             cases.get("getLog"),
                             GetLogInput.class,
@@ -1063,6 +1081,33 @@ class ResendFlowTest {
                             paginated,
                             CreateWebhookInput.class,
                             WebhookReference.class);
+                    assertTrue(paginatedExchanges.isEmpty());
+                    paginated = cases.get("createBroadcast-paginated");
+                    paginated.get("exchanges").forEach(paginatedExchanges::add);
+                    verify(
+                            dex,
+                            CreateBroadcastFlow.class.cast(byType.get(CreateBroadcastFlow.class)),
+                            paginated,
+                            CreateBroadcastInput.class,
+                            BroadcastReference.class);
+                    assertTrue(paginatedExchanges.isEmpty());
+                    paginated = cases.get("createTemplate-paginated");
+                    paginated.get("exchanges").forEach(paginatedExchanges::add);
+                    verify(
+                            dex,
+                            CreateTemplateFlow.class.cast(byType.get(CreateTemplateFlow.class)),
+                            paginated,
+                            CreateTemplateInput.class,
+                            TemplateReference.class);
+                    assertTrue(paginatedExchanges.isEmpty());
+                    paginated = cases.get("createAutomation-paginated");
+                    paginated.get("exchanges").forEach(paginatedExchanges::add);
+                    verify(
+                            dex,
+                            CreateAutomationFlow.class.cast(byType.get(CreateAutomationFlow.class)),
+                            paginated,
+                            CreateAutomationInput.class,
+                            AutomationReference.class);
                     assertTrue(paginatedExchanges.isEmpty());
 
                     String recoveryId = "resend-read-back-" + UUID.randomUUID();

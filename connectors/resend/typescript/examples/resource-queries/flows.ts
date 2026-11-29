@@ -124,6 +124,9 @@ import { CreateTopicFlow } from './create-topic.js';
 import { CreateContactPropertyFlow } from './create-contact-property.js';
 import { CreateWebhookFlow } from './create-webhook.js';
 import { CreateEventFlow } from './create-event.js';
+import { CreateBroadcastFlow } from './create-broadcast.js';
+import { CreateTemplateFlow } from './create-template.js';
+import { CreateAutomationFlow } from './create-automation.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -222,6 +225,9 @@ export function resourceFlows(connection: Connection) {
     createContactProperty: new CreateContactPropertyFlow(connection),
     createWebhook: new CreateWebhookFlow(connection),
     createEvent: new CreateEventFlow(connection),
+    createBroadcast: new CreateBroadcastFlow(connection),
+    createTemplate: new CreateTemplateFlow(connection),
+    createAutomation: new CreateAutomationFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

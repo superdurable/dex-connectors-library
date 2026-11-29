@@ -1384,6 +1384,37 @@ export const DeleteContactPropertyDefinition: MutationDefinition = {
 /** Manifest metadata for deleteContactProperty. */
 export const DeleteContactPropertyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for createBroadcast. */
+export const CreateBroadcastBranch = {
+  Created: "created",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Resend created the broadcast. */
+export const CreateBroadcastBranchCreated = CreateBroadcastBranch.Created;
+/** Resend may have created the broadcast but read-back could not confirm it after the send cap. */
+export const CreateBroadcastBranchUncertain = CreateBroadcastBranch.Uncertain;
+/** Resend definitively rejected the request. */
+export const CreateBroadcastBranchProviderRejected = CreateBroadcastBranch.ProviderRejected;
+/** Local input or connection is invalid. */
+export const CreateBroadcastBranchDefect = CreateBroadcastBranch.Defect;
+/** Manifest definition for createBroadcast. */
+export const CreateBroadcastDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createBroadcast" },
+  branches: [
+    { id: "created", description: "Resend created the broadcast." },
+    { id: "uncertain", description: "Resend may have created the broadcast but read-back could not confirm it after the send cap.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createBroadcast. */
+export const CreateBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getBroadcast. */
 export const GetBroadcastBranch = {
   Found: "found",
@@ -1890,6 +1921,37 @@ export const GetLogDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getLog. */
 export const GetLogMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTemplate. */
+export const CreateTemplateBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the template request. */
+export const CreateTemplateBranchCreated = CreateTemplateBranch.Created;
+/** Resend definitively rejected the request. */
+export const CreateTemplateBranchProviderRejected = CreateTemplateBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateTemplateBranchDefect = CreateTemplateBranch.Defect;
+/** Bounded sends ended without confirming the new draft. */
+export const CreateTemplateBranchUncertain = CreateTemplateBranch.Uncertain;
+/** Manifest definition for createTemplate. */
+export const CreateTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTemplate" },
+  branches: [
+    { id: "created", description: "Resend completed the template request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the new draft.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTemplate. */
+export const CreateTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getTemplate. */
 export const GetTemplateBranch = {
@@ -2748,6 +2810,37 @@ export const SendEventDefinition: MutationDefinition = {
 };
 /** Manifest metadata for sendEvent. */
 export const SendEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createAutomation. */
+export const CreateAutomationBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the automation request. */
+export const CreateAutomationBranchCreated = CreateAutomationBranch.Created;
+/** Resend definitively rejected the request. */
+export const CreateAutomationBranchProviderRejected = CreateAutomationBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateAutomationBranchDefect = CreateAutomationBranch.Defect;
+/** Bounded sends ended without confirming the request. */
+export const CreateAutomationBranchUncertain = CreateAutomationBranch.Uncertain;
+/** Manifest definition for createAutomation. */
+export const CreateAutomationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAutomation" },
+  branches: [
+    { id: "created", description: "Resend completed the automation request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAutomation. */
+export const CreateAutomationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getAutomation. */
 export const GetAutomationBranch = {

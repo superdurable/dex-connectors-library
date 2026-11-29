@@ -6,6 +6,10 @@ package io.superdurable.dexconnectors.resend;
 import com.fasterxml.jackson.annotation.*;
 import com.fasterxml.jackson.databind.JsonNode;
 
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.AutomationConnection;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.AutomationStep;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.TemplateVariable;
+
 import java.util.Collections;
 import java.util.List;
 
@@ -336,6 +340,168 @@ public final class ResourceCreationModels {
                 @JsonProperty("schema") java.util.Map<String, String> schema) {
             this.name = name == null ? "" : name;
             this.schema = schema;
+        }
+    }
+
+    /** Input for createBroadcast. */
+    public static final class CreateBroadcastInput {
+        /** Name is the draft name used to confirm an uncertain create. */
+        @JsonProperty("name")
+        public final String name;
+
+        /** SegmentID is the target segment ID. */
+        @JsonProperty("segmentId")
+        public final String segmentId;
+
+        /** From is a verified sender address. */
+        @JsonProperty("from")
+        public final String from;
+
+        /** Subject is the email subject. */
+        @JsonProperty("subject")
+        public final String subject;
+
+        /** ReplyTo contains optional reply addresses. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("replyTo")
+        public final List<String> replyTo;
+
+        /** PreviewText is optional message preview text. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("previewText")
+        public final String previewText;
+
+        /** HTML is an optional HTML body; at least one body format is required. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("html")
+        public final String html;
+
+        /** Text is an optional plain-text body; at least one body format is required. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("text")
+        public final String text;
+
+        /** TopicID optionally scopes the broadcast to a topic. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("topicId")
+        public final String topicId;
+
+        /** Restore the declared fields from Dex. */
+        @JsonCreator
+        public CreateBroadcastInput(
+                @JsonProperty("name") String name,
+                @JsonProperty("segmentId") String segmentId,
+                @JsonProperty("from") String from,
+                @JsonProperty("subject") String subject,
+                @JsonProperty("replyTo") List<String> replyTo,
+                @JsonProperty("previewText") String previewText,
+                @JsonProperty("html") String html,
+                @JsonProperty("text") String text,
+                @JsonProperty("topicId") String topicId) {
+            this.name = name == null ? "" : name;
+            this.segmentId = segmentId == null ? "" : segmentId;
+            this.from = from == null ? "" : from;
+            this.subject = subject == null ? "" : subject;
+            this.replyTo = replyTo == null ? Collections.emptyList() : replyTo;
+            this.previewText = previewText == null ? "" : previewText;
+            this.html = html == null ? "" : html;
+            this.text = text == null ? "" : text;
+            this.topicId = topicId == null ? "" : topicId;
+        }
+    }
+
+    /** Input for createTemplate. */
+    public static final class CreateTemplateInput {
+        /** Name is the template name used to confirm an uncertain create. */
+        @JsonProperty("name")
+        public final String name;
+
+        /** Alias is an optional stable lookup name. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("alias")
+        public final String alias;
+
+        /** From is an optional verified sender. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("from")
+        public final String from;
+
+        /** Subject is an optional subject. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("subject")
+        public final String subject;
+
+        /** ReplyTo contains optional reply addresses. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("replyTo")
+        public final List<String> replyTo;
+
+        /** HTML is the required HTML body. */
+        @JsonProperty("html")
+        public final String html;
+
+        /** Text is the optional plain-text body. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("text")
+        public final String text;
+
+        /** Variables declares optional placeholders. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("variables")
+        public final List<TemplateVariable> variables;
+
+        /** Restore the declared fields from Dex. */
+        @JsonCreator
+        public CreateTemplateInput(
+                @JsonProperty("name") String name,
+                @JsonProperty("alias") String alias,
+                @JsonProperty("from") String from,
+                @JsonProperty("subject") String subject,
+                @JsonProperty("replyTo") List<String> replyTo,
+                @JsonProperty("html") String html,
+                @JsonProperty("text") String text,
+                @JsonProperty("variables") List<TemplateVariable> variables) {
+            this.name = name == null ? "" : name;
+            this.alias = alias == null ? "" : alias;
+            this.from = from == null ? "" : from;
+            this.subject = subject == null ? "" : subject;
+            this.replyTo = replyTo == null ? Collections.emptyList() : replyTo;
+            this.html = html == null ? "" : html;
+            this.text = text == null ? "" : text;
+            this.variables = variables == null ? Collections.emptyList() : variables;
+        }
+    }
+
+    /** Input for createAutomation. */
+    public static final class CreateAutomationInput {
+        /** Name is the automation name. */
+        @JsonProperty("name")
+        public final String name;
+
+        /** Status is enabled or disabled; blank uses the provider's disabled default. */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        @JsonProperty("status")
+        public final String status;
+
+        /** Steps contains 1 through 150 nodes including a trigger. */
+        @JsonProperty("steps")
+        public final List<AutomationStep> steps;
+
+        /** Connections links the graph nodes and may be empty. */
+        @JsonProperty("connections")
+        public final List<AutomationConnection> connections;
+
+        /** Restore the declared fields from Dex. */
+        @JsonCreator
+        public CreateAutomationInput(
+                @JsonProperty("name") String name,
+                @JsonProperty("status") String status,
+                @JsonProperty("steps") List<AutomationStep> steps,
+                @JsonProperty("connections") List<AutomationConnection> connections) {
+            this.name = name == null ? "" : name;
+            this.status = status == null ? "" : status;
+            this.steps = steps == null ? Collections.emptyList() : steps;
+            this.connections = connections;
         }
     }
 }

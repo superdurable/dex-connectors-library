@@ -38,6 +38,7 @@ mod inbox_message_writes;
 pub use inbox_message_writes::*;
 mod email_delivery;
 mod limited_writes;
+mod resource_creation_details;
 mod resource_creations;
 pub use limited_writes::*;
 pub use resource_creations::*;
@@ -685,6 +686,18 @@ impl Client {
     pub fn create_event(self: &Arc<Self>) -> CreateEventOperation {
         CreateEventOperation(self.clone())
     }
+    /// Bind createBroadcast to this Resend client.
+    pub fn create_broadcast(self: &Arc<Self>) -> CreateBroadcastOperation {
+        CreateBroadcastOperation(self.clone())
+    }
+    /// Bind createTemplate to this Resend client.
+    pub fn create_template(self: &Arc<Self>) -> CreateTemplateOperation {
+        CreateTemplateOperation(self.clone())
+    }
+    /// Bind createAutomation to this Resend client.
+    pub fn create_automation(self: &Arc<Self>) -> CreateAutomationOperation {
+        CreateAutomationOperation(self.clone())
+    }
     /// Bind replyInboxThreadEmail to this client.
     pub fn reply_inbox_thread_email(self: &Arc<Self>) -> ReplyInboxThreadEmailOperation {
         ReplyInboxThreadEmailOperation(self.clone())
@@ -1150,6 +1163,30 @@ impl Client {
         path: &str,
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> Result<Option<Output>, ()> {
+        self.lookup_document(call, path, false, decode)
+    }
+
+    fn lookup_detail<Output>(
+        &self,
+        call: &Call<'_>,
+        collection: &str,
+        id: &str,
+        decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
+    ) -> Result<Output, ()> {
+        let path = format!(
+            "{collection}/{}",
+            crate::queries::escape_component(id, false)
+        );
+        self.lookup_document(call, &path, true, decode)?.ok_or(())
+    }
+
+    fn lookup_document<Output>(
+        &self,
+        call: &Call<'_>,
+        path: &str,
+        allow_null_detail: bool,
+        decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
+    ) -> Result<Option<Output>, ()> {
         let mut response = self
             .resource_response(call, "GET", path, None, None)
             .map_err(|_| ())?;
@@ -1158,8 +1195,16 @@ impl Client {
             200 => {
                 let bytes =
                     read_bounded_body(&mut response, self.max_response_bytes).map_err(|_| ())?;
-                let fields =
-                    serde_json::from_str(&String::from_utf8_lossy(&bytes)).map_err(|_| ())?;
+                let document = String::from_utf8_lossy(&bytes);
+                let fields = match serde_json::from_str::<Option<provider_fields::ProviderFields>>(
+                    &document,
+                )
+                .map_err(|_| ())?
+                {
+                    Some(fields) => fields,
+                    None if allow_null_detail => provider_fields::ProviderFields::default(),
+                    None => return Err(()),
+                };
                 decode(&fields).map(Some).ok_or(())
             }
             _ => Err(()),

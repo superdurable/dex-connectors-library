@@ -118879,6 +118879,3361 @@
         "sendCount": 3,
         "state": "claimed"
       }
+    },
+    {
+      "attempts": 3,
+      "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts",
+          "requestBody": {
+            "from": "news@example.test",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "name": "Newsletter",
+            "preview_text": "Preview",
+            "reply_to": [
+              "reply@example.test"
+            ],
+            "segment_id": "segment-1",
+            "send": false,
+            "subject": "Hello",
+            "text": "Hello",
+            "topic_id": "topic-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"data\": [{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"data\": [{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"id\":\"broadcast-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts",
+          "requestBody": {
+            "from": "news@example.test",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "name": "Newsletter",
+            "preview_text": "Preview",
+            "reply_to": [
+              "reply@example.test"
+            ],
+            "segment_id": "segment-1",
+            "send": false,
+            "subject": "Hello",
+            "text": "Hello",
+            "topic_id": "topic-1"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-1"
+        },
+        "requestCount": 6,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "input": {
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Newsletter",
+        "previewText": "Preview",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "segmentId": "segment-1",
+        "subject": "Hello",
+        "text": "Hello",
+        "topicId": "topic-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createBroadcast-restart-paginated-lookup",
+      "operation": "createBroadcast"
+    },
+    {
+      "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "input": {
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Newsletter",
+        "previewText": "Preview",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "segmentId": "segment-1",
+        "subject": "Hello",
+        "text": "Hello",
+        "topicId": "topic-1"
+      },
+      "name": "createBroadcast-candidate-detail-404",
+      "operation": "createBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"from\": \"news@example.test\", \"html\": true, \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "input": {
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Newsletter",
+        "previewText": "Preview",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "segmentId": "segment-1",
+        "subject": "Hello",
+        "text": "Hello",
+        "topicId": "topic-1"
+      },
+      "name": "createBroadcast-malformed-detail-html",
+      "operation": "createBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [5], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "input": {
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Newsletter",
+        "previewText": "Preview",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "segmentId": "segment-1",
+        "subject": "Hello",
+        "text": "Hello",
+        "topicId": "topic-1"
+      },
+      "name": "createBroadcast-malformed-detail-reply_to",
+      "operation": "createBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": {}, \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "input": {
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Newsletter",
+        "previewText": "Preview",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "segmentId": "segment-1",
+        "subject": "Hello",
+        "text": "Hello",
+        "topicId": "topic-1"
+      },
+      "name": "createBroadcast-malformed-detail-preview_text",
+      "operation": "createBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"created_at\": 123}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "input": {
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Newsletter",
+        "previewText": "Preview",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "segmentId": "segment-1",
+        "subject": "Hello",
+        "text": "Hello",
+        "topicId": "topic-1"
+      },
+      "name": "createBroadcast-malformed-detail-created_at",
+      "operation": "createBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Newsletter\", \"preview_text\": \"Preview\", \"reply_to\": [\"reply@example.test\"], \"segment_id\": \"segment-1\", \"send\": false, \"subject\": \"Hello\", \"text\": \"Hello\", \"topic_id\": \"topic-1\", \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "669718f4-5c93-5c95-bebe-397580ef142c",
+      "input": {
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Newsletter",
+        "previewText": "Preview",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "segmentId": "segment-1",
+        "subject": "Hello",
+        "text": "Hello",
+        "topicId": "topic-1"
+      },
+      "name": "createBroadcast-null-detail-is-conflict",
+      "operation": "createBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "669718f4-5c93-5c95-bebe-397580ef142c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 3,
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates",
+          "requestBody": {
+            "alias": "welcome",
+            "from": "news@example.test",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "name": "Welcome",
+            "reply_to": [
+              "reply@example.test"
+            ],
+            "subject": "Hello",
+            "text": "Hello",
+            "variables": [
+              {
+                "fallback_value": {
+                  "ID": 9007199254740993,
+                  "enabled": false
+                },
+                "key": "name",
+                "type": "string"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": {\"ID\": 9007199254740993, \"enabled\": false}, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": {\"ID\": 9007199254740993, \"enabled\": false}, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"id\":\"template-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates",
+          "requestBody": {
+            "alias": "welcome",
+            "from": "news@example.test",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "name": "Welcome",
+            "reply_to": [
+              "reply@example.test"
+            ],
+            "subject": "Hello",
+            "text": "Hello",
+            "variables": [
+              {
+                "fallback_value": {
+                  "ID": 9007199254740993,
+                  "enabled": false
+                },
+                "key": "name",
+                "type": "string"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "template-1"
+        },
+        "requestCount": 8,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": {
+              "ID": 9007199254740993,
+              "enabled": false
+            },
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createTemplate-restart-paginated-lookup",
+      "operation": "createTemplate"
+    },
+    {
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": "Friend",
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "createTemplate-candidate-detail-404",
+      "operation": "createTemplate",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": "Friend",
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "createTemplate-null-detail-is-no-match",
+      "operation": "createTemplate",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": 9007199254740993, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": 9007199254740992, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": 9007199254740993,
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "createTemplate-binary64",
+      "operation": "createTemplate",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": true, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": 1, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "two"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 5,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": true,
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "createTemplate-bool-differs-from-int",
+      "operation": "createTemplate",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": {\"ID\": 1}, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": {\"id\": 1}, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "two"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 5,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": {
+              "ID": 1
+            },
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "createTemplate-nested-map-case",
+      "operation": "createTemplate",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": null, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "two"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 5,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": null,
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "createTemplate-nil-differs-from-absent",
+      "operation": "createTemplate",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": 1.0, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": 1, \"key\": \"name\", \"type\": \"string\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": 1.0,
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "createTemplate-equivalent-number",
+      "operation": "createTemplate",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"alias\": \"welcome\", \"from\": \"news@example.test\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"name\": \"Welcome\", \"reply_to\": [\"reply@example.test\"], \"subject\": \"Hello\", \"text\": \"Hello\", \"variables\": [{\"fallback_value\": \"Friend\", \"key\": \"name\", \"type\": \"string\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"variables\": [3]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/templates/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": "Friend",
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "createTemplate-ill-typed-detail-list",
+      "operation": "createTemplate",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "33272b7d-f26f-5c37-a591-2b55aa32dd78",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 3,
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations",
+          "requestBody": {
+            "connections": [
+              {
+                "from": "start",
+                "to": "wait",
+                "type": "default"
+              }
+            ],
+            "name": "Welcome",
+            "status": "disabled",
+            "steps": [
+              {
+                "config": {
+                  "ID": 9007199254740993,
+                  "enabled": false
+                },
+                "key": "start",
+                "type": "trigger"
+              },
+              {
+                "config": {
+                  "duration": "30 minutes"
+                },
+                "key": "wait",
+                "type": "delay"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"ID\": 9007199254740993, \"enabled\": false}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"ID\": 9007199254740993, \"enabled\": false}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations",
+          "requestBody": {
+            "connections": [
+              {
+                "from": "start",
+                "to": "wait",
+                "type": "default"
+              }
+            ],
+            "name": "Welcome",
+            "status": "disabled",
+            "steps": [
+              {
+                "config": {
+                  "ID": 9007199254740993,
+                  "enabled": false
+                },
+                "key": "start",
+                "type": "trigger"
+              },
+              {
+                "config": {
+                  "duration": "30 minutes"
+                },
+                "key": "wait",
+                "type": "delay"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "automation-1"
+        },
+        "requestCount": 8,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": {
+              "ID": 9007199254740993,
+              "enabled": false
+            },
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createAutomation-restart-paginated-lookup",
+      "operation": "createAutomation"
+    },
+    {
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": {
+              "event_name": "order.paid"
+            },
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "createAutomation-candidate-detail-404",
+      "operation": "createAutomation",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": {
+              "event_name": "order.paid"
+            },
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "createAutomation-null-detail-is-no-match",
+      "operation": "createAutomation",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": 9007199254740993, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": 9007199254740992, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": 9007199254740993,
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "createAutomation-binary64",
+      "operation": "createAutomation",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": true, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": 1, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "two"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 5,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": true,
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "createAutomation-bool-differs-from-int",
+      "operation": "createAutomation",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"ID\": 1}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"id\": 1}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "two"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 5,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": {
+              "ID": 1
+            },
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "createAutomation-nested-map-case",
+      "operation": "createAutomation",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": null, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "two"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 5,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": null,
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "createAutomation-nil-differs-from-absent",
+      "operation": "createAutomation",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": 1.0, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"two\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "after": [
+              "one/+ :"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": 1, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/two",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": 1.0,
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "createAutomation-equivalent-number",
+      "operation": "createAutomation",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"connections\": [{\"from\": \"start\", \"to\": \"wait\", \"type\": \"default\"}], \"name\": \"Welcome\", \"status\": \"disabled\", \"steps\": [{\"config\": {\"event_name\": \"order.paid\"}, \"key\": \"start\", \"type\": \"trigger\"}, {\"config\": {\"duration\": \"30 minutes\"}, \"key\": \"wait\", \"type\": \"delay\"}], \"id\": \"one/+ :\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"steps\": [3]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/automations/one/+ :",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": {
+              "event_name": "order.paid"
+            },
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "createAutomation-ill-typed-detail-list",
+      "operation": "createAutomation",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6f9590b3-ec65-589f-90e7-8dd6111d224e",
+        "sendCount": 3,
+        "state": "claimed"
+      }
     }
   ],
   "schemaVersion": 1

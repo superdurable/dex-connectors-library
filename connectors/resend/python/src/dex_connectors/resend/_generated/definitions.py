@@ -143,6 +143,9 @@ CREATE_TOPIC_OPERATION_ID = "createTopic"
 CREATE_CONTACT_PROPERTY_OPERATION_ID = "createContactProperty"
 CREATE_WEBHOOK_OPERATION_ID = "createWebhook"
 CREATE_EVENT_OPERATION_ID = "createEvent"
+CREATE_BROADCAST_OPERATION_ID = "createBroadcast"
+CREATE_TEMPLATE_OPERATION_ID = "createTemplate"
+CREATE_AUTOMATION_OPERATION_ID = "createAutomation"
 ADDED = "added"
 CANCELLED = "cancelled"
 CREATED = "created"
@@ -2206,6 +2209,57 @@ CREATE_EVENT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, CREATE_EVENT_OPERATION_ID),
     (
         BranchDefinition(CREATED, "Resend completed the event request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_BROADCAST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_BROADCAST_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend created the broadcast.", False),
+        BranchDefinition(UNCERTAIN, "Resend may have created the broadcast but read-back could not confirm it after the send cap.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_TEMPLATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TEMPLATE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend completed the template request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the new draft.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_AUTOMATION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_AUTOMATION_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend completed the automation request.", False),
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
         BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),

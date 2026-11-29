@@ -66,7 +66,7 @@ pub struct TemplatePage {
     /// Reports whether another page exists.
     pub has_more: bool,
 }
-fn decode_template(fields: &ProviderFields) -> Option<Template> {
+pub(super) fn decode_template(fields: &ProviderFields) -> Option<Template> {
     Some(Template {
         id: fields.value_or_default("id")?,
         name: fields.value_or_default("name")?,

@@ -262,6 +262,30 @@ class ConnectorConformanceTest {
                         scenario,
                         provider);
                 return;
+            case "createBroadcast":
+                replayLimited(
+                        client.createBroadcast(),
+                        call,
+                        JSON.treeToValue(input, CreateBroadcastInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createTemplate":
+                replayLimited(
+                        client.createTemplate(),
+                        call,
+                        JSON.treeToValue(input, CreateTemplateInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createAutomation":
+                replayLimited(
+                        client.createAutomation(),
+                        call,
+                        JSON.treeToValue(input, CreateAutomationInput.class),
+                        scenario,
+                        provider);
+                return;
             case "getEmail":
                 attempt =
                         client.getEmail()

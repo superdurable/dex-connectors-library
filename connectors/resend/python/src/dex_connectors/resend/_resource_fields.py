@@ -1049,3 +1049,91 @@ def decode_suppression_batch(value: object) -> models.SuppressionBatch:
     if not isinstance(items, list) or not items:
         raise ValueError("missing suppression acknowledgements")
     return models.SuppressionBatch(data=tuple(decode_suppression_reference(row) for row in items))
+
+
+def validate_broadcast_detail(value: object) -> None:
+    fields = _object(value)
+    decode_broadcast(fields)
+    for key in ("html", "text", "preview_text"):
+        _text(fields.get(key))
+    _items(fields.get("reply_to"), _text)
+
+
+def _same_json(actual: object, expected: object) -> bool:
+    if actual is models._ABSENT_JSON or expected is models._ABSENT_JSON:
+        return actual is expected
+    try:
+        # Resend's Go implementation compares JSON numbers after decoding them as binary64.
+        return _json_values_equal(_untyped_json(actual), _untyped_json(expected))
+    except (ValueError, OverflowError):
+        return False
+
+
+def _json_values_equal(actual: object, expected: object) -> bool:
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(actual, list) and isinstance(expected, list):
+        return len(actual) == len(expected) and all(
+            _json_values_equal(a, b) for a, b in zip(actual, expected, strict=True)
+        )
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(
+            _json_values_equal(v, expected[k]) for k, v in actual.items()
+        )
+    return actual == expected
+
+
+def _template_variable(value: object) -> models.TemplateVariable:
+    row = _object(value)
+    return models.TemplateVariable(
+        key=_text(row.get("key")),
+        type=_text(row.get("type")),
+        fallback_value=row.get("fallback_value", models._ABSENT_JSON),
+    )
+
+
+def template_details_match(value: object, expected: models.CreateTemplateInput) -> bool:
+    row = _object(value)
+    actual = tuple(_text(row.get(key)) for key in ("html", "text", "from", "subject"))
+    reply_to = _items(row.get("reply_to"), _text)
+    variables = _items(row.get("variables"), _template_variable)
+    return (
+        actual == (expected.html, expected.text, expected.from_, expected.subject)
+        and reply_to == expected.reply_to
+        and len(variables) == len(expected.variables)
+        and all(
+            a.key == b.key and a.type == b.type and _same_json(a.fallback_value, b.fallback_value)
+            for a, b in zip(variables, expected.variables, strict=True)
+        )
+    )
+
+
+def _automation_step(value: object) -> models.AutomationStep:
+    row = _object(value)
+    return models.AutomationStep(
+        key=_text(row.get("key")), type=_text(row.get("type")), config=row.get("config", models._ABSENT_JSON)
+    )
+
+
+def _automation_connection(value: object) -> models.AutomationConnection:
+    row = _object(value)
+    return models.AutomationConnection(
+        from_=_text(row.get("from")), to=_text(row.get("to")), type=_text(row.get("type"))
+    )
+
+
+def automation_details_match(value: object, expected: models.CreateAutomationInput) -> bool:
+    row = _object(value)
+    steps = _items(row.get("steps"), _automation_step)
+    connections = _items(row.get("connections"), _automation_connection)
+    return (
+        connections == expected.connections
+        and len(steps) == len(expected.steps)
+        and all(
+            a.key == b.key
+            and a.type == b.type
+            and a.config is not models._ABSENT_JSON
+            and _same_json(a.config, b.config)
+            for a, b in zip(steps, expected.steps, strict=True)
+        )
+    )

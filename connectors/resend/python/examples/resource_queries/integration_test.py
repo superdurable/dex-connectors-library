@@ -198,13 +198,21 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
             assert provider.attempts == dict.fromkeys(provider.replies, 2)
             for operation, input_type in (
                 ("createSegment", resend.CreateSegmentInput),
+                ("createBroadcast", resend.CreateBroadcastInput),
+                ("createTemplate", resend.CreateTemplateInput),
+                ("createAutomation", resend.CreateAutomationInput),
                 ("createWebhook", resend.CreateWebhookInput),
                 ("createEvent", resend.CreateEventInput),
             ):
                 recovery = next(row for row in rows if row["name"] == operation + "-restart-paginated-lookup")
                 provider.recorded_exchanges = recovery["exchanges"].copy()
                 flow_id = f"resend-paginated-{uuid4().hex}"
-                await client.start_flow(flows[operation], flow_id, input_type(**recovery["input"]))
+                payload = (
+                    dex.CodecRegistry()
+                    .resolve(input_type)
+                    .decode(dex.Value(dex.WireKind.JSON, json.dumps(recovery["input"])))
+                )
+                await client.start_flow(flows[operation], flow_id, payload)
                 result = await client.wait_for_flow(flow_id, timedelta(seconds=30))
                 assert result.single_output(dict[str, Any]) == recovery["expected"]["output"]
                 assert provider.recorded_exchanges == []

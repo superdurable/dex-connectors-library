@@ -271,6 +271,90 @@
       "heartbeatTimeout": 0
     }
   },
+  "createAutomation": {
+    "branches": [
+      {
+        "description": "Resend completed the automation request.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Bounded sends ended without confirming the request.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createAutomation"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createBroadcast": {
+    "branches": [
+      {
+        "description": "Resend created the broadcast.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend may have created the broadcast but read-back could not confirm it after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createBroadcast"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "createContact": {
     "branches": [
       {
@@ -681,6 +765,48 @@
     "operation": {
       "connectorId": "resend",
       "operationId": "createSuppression"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTemplate": {
+    "branches": [
+      {
+        "description": "Resend completed the template request.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Bounded sends ended without confirming the new draft.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createTemplate"
     },
     "repeatOnUnknown": "limited",
     "stepDefaults": {

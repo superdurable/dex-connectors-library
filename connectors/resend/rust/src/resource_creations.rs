@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    BroadcastReference, Client, ContactPropertyReference, ContactReference, DomainClaim,
-    DomainReference, EventReference, InboxLabelReference, InboxReference, SegmentReference,
+    AutomationConnection, AutomationReference, AutomationStep, BroadcastReference, Client,
+    ContactPropertyReference, ContactReference, DomainClaim, DomainReference, EventReference,
+    InboxLabelReference, InboxReference, SegmentReference, TemplateReference, TemplateVariable,
     TopicReference, WebhookReference, generated_definitions, provider_fields::ProviderFields,
     resource_actions::acknowledged_id, resource_query_parameters::segment,
 };
@@ -1010,6 +1011,19 @@ fn scan_collection<Row>(
     identifier: impl Fn(&Row) -> &str,
     mut matches: impl FnMut(&Row) -> bool,
 ) -> Result<(), ()> {
+    scan_collection_details(client, call, path, decode, identifier, |row| {
+        Ok(matches(row))
+    })
+}
+
+fn scan_collection_details<Row>(
+    client: &Client,
+    call: &Call<'_>,
+    path: &str,
+    decode: impl Fn(&ProviderFields) -> Option<Row>,
+    identifier: impl Fn(&Row) -> &str,
+    mut matches: impl FnMut(&Row) -> Result<bool, ()>,
+) -> Result<(), ()> {
     let mut page = crate::PageInput {
         limit: 100,
         after: String::new(),
@@ -1021,7 +1035,12 @@ fn scan_collection<Row>(
                 crate::queries::decode_page(fields, &decode)
             })?
             .ok_or(())?;
-        if rows.iter().any(&mut matches) || !more {
+        for row in &rows {
+            if matches(row)? {
+                return Ok(());
+            }
+        }
+        if !more {
             return Ok(());
         }
         let next = identifier(rows.last().ok_or(())?);
@@ -1212,6 +1231,374 @@ impl Mutation for CreateEventOperation {
 pub fn new_create_event_step<I>(
     config: MutationStepConfig<I, CreateEventOperation>,
 ) -> Result<MutationStep<I, CreateEventOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createBroadcast.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateBroadcastInput {
+    /// Name is the draft name used to confirm an uncertain create.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+    /// SegmentID is the target segment ID.
+    #[serde(deserialize_with = "null_as_default")]
+    pub segment_id: String,
+    /// From is a verified sender address.
+    #[serde(deserialize_with = "null_as_default")]
+    pub from: String,
+    /// Subject is the email subject.
+    #[serde(deserialize_with = "null_as_default")]
+    pub subject: String,
+    /// ReplyTo contains optional reply addresses.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub reply_to: Vec<String>,
+    /// PreviewText is optional message preview text.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub preview_text: String,
+    /// HTML is an optional HTML body; at least one body format is required.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub html: String,
+    /// Text is an optional plain-text body; at least one body format is required.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub text: String,
+    /// TopicID optionally scopes the broadcast to a topic.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub topic_id: String,
+}
+impl CreateBroadcastInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        if [&self.name, &self.segment_id, &self.from, &self.subject]
+            .iter()
+            .any(|v| v.trim().is_empty())
+            || self.html.is_empty() && self.text.is_empty()
+        {
+            return None;
+        }
+        let mut fields = json!({"name":self.name,"segment_id":self.segment_id,"from":self.from,"subject":self.subject,"send":false});
+        for (key, text) in [
+            ("html", &self.html),
+            ("text", &self.text),
+            ("topic_id", &self.topic_id),
+            ("preview_text", &self.preview_text),
+        ] {
+            if !text.is_empty() {
+                fields[key] = json!(text);
+            }
+        }
+        if !self.reply_to.is_empty() {
+            fields["reply_to"] = json!(self.reply_to);
+        }
+        Some(creation_request("/broadcasts", fields))
+    }
+
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        scan_collection_details(
+            client,
+            call,
+            "/broadcasts",
+            crate::queries::decode_broadcast,
+            |row| &row.id,
+            |row| {
+                if row.name != self.name {
+                    return Ok(false);
+                }
+                client.lookup_detail(
+                    call,
+                    "/broadcasts",
+                    &row.id,
+                    crate::resource_creation_details::broadcast_detail,
+                )?;
+                Ok(true)
+            },
+        )
+    }
+}
+
+/// The createBroadcast mutation bound to a Resend client.
+pub struct CreateBroadcastOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateBroadcastOperation {
+    type Input = CreateBroadcastInput;
+    type Output = BroadcastReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateBroadcast::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createBroadcast",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| BroadcastReference { id }),
+        )
+    }
+}
+/// Bind createBroadcast to a named Resend connection and its branch targets.
+pub fn new_create_broadcast_step<I>(
+    config: MutationStepConfig<I, CreateBroadcastOperation>,
+) -> Result<MutationStep<I, CreateBroadcastOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createTemplate.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTemplateInput {
+    /// Name is the template name used to confirm an uncertain create.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+    /// Alias is an optional stable lookup name.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub alias: String,
+    /// From is an optional verified sender.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub from: String,
+    /// Subject is an optional subject.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub subject: String,
+    /// ReplyTo contains optional reply addresses.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub reply_to: Vec<String>,
+    /// HTML is the required HTML body.
+    #[serde(deserialize_with = "null_as_default")]
+    pub html: String,
+    /// Text is the optional plain-text body.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub text: String,
+    /// Variables declares optional placeholders.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub variables: Vec<TemplateVariable>,
+}
+impl CreateTemplateInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        if self.name.trim().is_empty() || self.html.trim().is_empty() {
+            return None;
+        }
+        let body =
+            crate::provider_fields::resource_patch_body(self, Some(("replyTo", "reply_to")))?;
+        Some(("/templates".into(), Some(body)))
+    }
+
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        let mut has_identified_match = false;
+        scan_collection_details(
+            client,
+            call,
+            "/templates",
+            crate::templates::decode_template,
+            |row| &row.id,
+            |row| {
+                if row.name != self.name || !self.alias.is_empty() && row.alias != self.alias {
+                    return Ok(false);
+                }
+                if !client.lookup_detail(call, "/templates", &row.id, |detail| {
+                    crate::resource_creation_details::matches_template(detail, self)
+                })? {
+                    return Ok(false);
+                }
+                if has_identified_match {
+                    return Ok(true);
+                }
+                has_identified_match = !row.id.is_empty();
+                Ok(false)
+            },
+        )
+    }
+}
+
+/// The createTemplate mutation bound to a Resend client.
+pub struct CreateTemplateOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateTemplateOperation {
+    type Input = CreateTemplateInput;
+    type Output = TemplateReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateTemplate::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createTemplate",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| TemplateReference { id }),
+        )
+    }
+}
+/// Bind createTemplate to a named Resend connection and its branch targets.
+pub fn new_create_template_step<I>(
+    config: MutationStepConfig<I, CreateTemplateOperation>,
+) -> Result<MutationStep<I, CreateTemplateOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createAutomation.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateAutomationInput {
+    /// Name is the automation name.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+    /// Status is enabled or disabled; blank uses the provider's disabled default.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub status: String,
+    /// Steps contains 1 through 150 nodes including a trigger.
+    #[serde(deserialize_with = "null_as_default")]
+    pub steps: Vec<AutomationStep>,
+    /// Connections links the graph nodes and may be empty.
+    pub connections: Option<Vec<AutomationConnection>>,
+}
+impl CreateAutomationInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        if self.name.trim().is_empty()
+            || !matches!(self.status.as_str(), "" | "disabled" | "enabled")
+            || !crate::automations::valid_graph(&self.steps, self.connections.as_ref()?)
+        {
+            return None;
+        }
+        Some(("/automations".into(), Some(serde_json::to_vec(self).ok()?)))
+    }
+
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        let mut has_identified_match = false;
+        let status = if self.status.is_empty() {
+            "disabled"
+        } else {
+            &self.status
+        };
+        scan_collection_details(
+            client,
+            call,
+            "/automations",
+            crate::automations::decode_automation,
+            |row| &row.id,
+            |row| {
+                if row.name != self.name || row.status != status {
+                    return Ok(false);
+                }
+                if !client.lookup_detail(call, "/automations", &row.id, |detail| {
+                    crate::resource_creation_details::matches_automation(detail, self)
+                })? {
+                    return Ok(false);
+                }
+                if has_identified_match {
+                    return Ok(true);
+                }
+                has_identified_match = !row.id.is_empty();
+                Ok(false)
+            },
+        )
+    }
+}
+
+/// The createAutomation mutation bound to a Resend client.
+pub struct CreateAutomationOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateAutomationOperation {
+    type Input = CreateAutomationInput;
+    type Output = AutomationReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateAutomation::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createAutomation",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| AutomationReference { id }),
+        )
+    }
+}
+/// Bind createAutomation to a named Resend connection and its branch targets.
+pub fn new_create_automation_step<I>(
+    config: MutationStepConfig<I, CreateAutomationOperation>,
+) -> Result<MutationStep<I, CreateAutomationOperation>, ValidationError> {
     if config.connection.provider != "resend" {
         return Err(ValidationError::new(
             "Resend connection provider is invalid",

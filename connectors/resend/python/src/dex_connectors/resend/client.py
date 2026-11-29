@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from datetime import timedelta as timedelta
 from importlib import resources
 from typing import Any, Generic, Protocol, TypeVar
+from urllib.parse import quote
 
 import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
@@ -1507,6 +1508,48 @@ class Client:
             read_back=_lookup_create_event,
         )
 
+    def create_broadcast(self) -> Mutation[models.CreateBroadcastInput, models.BroadcastReference]:
+        """Bind createBroadcast with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_BROADCAST_DEFINITION,
+            models.CreateBroadcastInput,
+            models.BroadcastReference,
+            lambda _: "/broadcasts",
+            _resource_fields.decode_broadcast_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_broadcast,
+            read_back=_lookup_create_broadcast,
+        )
+
+    def create_template(self) -> Mutation[models.CreateTemplateInput, models.TemplateReference]:
+        """Bind createTemplate with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_TEMPLATE_DEFINITION,
+            models.CreateTemplateInput,
+            models.TemplateReference,
+            lambda _: "/templates",
+            _resource_fields.decode_template_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_template,
+            read_back=_lookup_create_template,
+        )
+
+    def create_automation(self) -> Mutation[models.CreateAutomationInput, models.AutomationReference]:
+        """Bind createAutomation with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_AUTOMATION_DEFINITION,
+            models.CreateAutomationInput,
+            models.AutomationReference,
+            lambda _: "/automations",
+            _resource_fields.decode_automation_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_automation,
+            read_back=_lookup_create_automation,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -2397,7 +2440,9 @@ class _ResourceLookupUnavailable(Exception):
     """The current provider state could not be established during recovery."""
 
 
-async def _lookup_resource(client: Client, call: Call, path: str) -> object | None:
+async def _lookup_resource(
+    client: Client, call: Call, path: str, *, allow_null_detail: bool = False
+) -> object | None:
     try:
         response = await client._send(call, "GET", path, None, {})
         if isinstance(response, str):
@@ -2411,6 +2456,8 @@ async def _lookup_resource(client: Client, call: Call, path: str) -> object | No
             if not isinstance(body, bytes):
                 raise _ResourceLookupUnavailable
             content = json.loads(body, parse_constant=_reject_json_constant)
+            if allow_null_detail and content is None:
+                return {}
             if not isinstance(content, dict):
                 raise _ResourceLookupUnavailable
             return content
@@ -2589,3 +2636,50 @@ async def _lookup_create_event(client: Client, call: Call, data: models.CreateEv
             if confirmed_id:
                 return
             confirmed_id = event.id
+
+
+async def _lookup_detail(client: Client, call: Call, collection: str, identifier: str) -> object:
+    value = await _lookup_resource(
+        client, call, collection + "/" + quote(identifier, safe="$&+:=@"), allow_null_detail=True
+    )
+    if value is None:
+        raise _ResourceLookupUnavailable
+    return value
+
+
+async def _lookup_create_broadcast(client: Client, call: Call, data: models.CreateBroadcastInput) -> None:
+    async for broadcast in _collection_records(
+        client, call, "/broadcasts", _resource_fields.decode_broadcast_page
+    ):
+        if broadcast.name == data.name:
+            detail = await _lookup_detail(client, call, "/broadcasts", broadcast.id)
+            _resource_fields.validate_broadcast_detail(detail)
+            return
+
+
+async def _lookup_create_template(client: Client, call: Call, data: models.CreateTemplateInput) -> None:
+    confirmed_id = ""
+    async for candidate in _collection_records(
+        client, call, "/templates", _resource_fields.decode_template_page
+    ):
+        if candidate.name != data.name or (data.alias and candidate.alias != data.alias):
+            continue
+        detail = await _lookup_detail(client, call, "/templates", candidate.id)
+        if _resource_fields.template_details_match(detail, data):
+            if confirmed_id:
+                return
+            confirmed_id = candidate.id
+
+
+async def _lookup_create_automation(client: Client, call: Call, data: models.CreateAutomationInput) -> None:
+    confirmed_id = ""
+    async for candidate in _collection_records(
+        client, call, "/automations", _resource_fields.decode_automation_page
+    ):
+        if candidate.name != data.name or candidate.status != (data.status or "disabled"):
+            continue
+        detail = await _lookup_detail(client, call, "/automations", candidate.id)
+        if _resource_fields.automation_details_match(detail, data):
+            if confirmed_id:
+                return
+            confirmed_id = candidate.id

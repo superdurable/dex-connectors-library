@@ -44,7 +44,7 @@ type CreateAutomationInput struct {
 	// Steps contains 1 through 150 nodes including a trigger.
 	Steps []AutomationStep `json:"steps"`
 	// Connections links the graph nodes and may be empty.
-	Connections []AutomationConnection `json:"connections"`
+	Connections []AutomationConnection `json:"connections" connectorInputDefault:"null"`
 }
 
 // GetAutomationInput selects an automation.

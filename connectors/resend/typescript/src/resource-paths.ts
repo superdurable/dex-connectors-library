@@ -14,6 +14,10 @@ function escape(value: string, query: boolean): string {
   }
   return result;
 }
+export function detailPath(collection: string, identifier: string): string {
+  return collection + '/' + escape(identifier, false);
+}
+
 function segment(value: string, allowWhitespace = false): string {
   if (typeof value !== 'string' || !value || (!allowWhitespace && /^\p{White_Space}*$/u.test(value)))
     throw new TypeError('missing Resend identifier');

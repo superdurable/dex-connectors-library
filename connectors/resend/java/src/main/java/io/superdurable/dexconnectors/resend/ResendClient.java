@@ -1531,6 +1531,48 @@ public final class ResendClient {
                 this::lookupCreateEvent);
     }
 
+    /** Bind createBroadcast with provider detail lookups and bounded resends. */
+    public Mutation<CreateBroadcastInput, BroadcastReference> createBroadcast() {
+        return new ResourceMutation<>(
+                "createBroadcast",
+                new BroadcastReference(""),
+                input -> input == null ? null : "/broadcasts",
+                "POST",
+                "created",
+                (input, fields) -> new BroadcastReference(requiredResourceId(fields, "id")),
+                ResourceCreationFields::broadcast,
+                false,
+                this::lookupCreateBroadcast);
+    }
+
+    /** Bind createTemplate with provider detail lookups and bounded resends. */
+    public Mutation<CreateTemplateInput, TemplateReference> createTemplate() {
+        return new ResourceMutation<>(
+                "createTemplate",
+                new TemplateReference(""),
+                input -> input == null ? null : "/templates",
+                "POST",
+                "created",
+                (input, fields) -> new TemplateReference(requiredResourceId(fields, "id")),
+                ResourceCreationFields::template,
+                false,
+                this::lookupCreateTemplate);
+    }
+
+    /** Bind createAutomation with provider detail lookups and bounded resends. */
+    public Mutation<CreateAutomationInput, AutomationReference> createAutomation() {
+        return new ResourceMutation<>(
+                "createAutomation",
+                new AutomationReference(""),
+                input -> input == null ? null : "/automations",
+                "POST",
+                "created",
+                (input, fields) -> new AutomationReference(requiredResourceId(fields, "id")),
+                ResourceCreationFields::automation,
+                false,
+                this::lookupCreateAutomation);
+    }
+
     /** Bind createContact with provider read-back and bounded retries. */
     public Mutation<CreateContactInput, ContactReference> createContact() {
         return new ResourceMutation<>(
@@ -1800,6 +1842,18 @@ public final class ResendClient {
 
     private JsonNode lookupResource(Call call, String path)
             throws IOException, InterruptedException, ResourceCredentialFailure {
+        return lookupResource(call, path, false);
+    }
+
+    private JsonNode lookupDetail(Call call, String collection, String id)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        JsonNode detail = lookupResource(call, collection + "/" + encodedSegment(id), true);
+        if (detail == null) throw new IOException("resource detail unavailable");
+        return detail;
+    }
+
+    private JsonNode lookupResource(Call call, String path, boolean allowNullDetail)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
         try (ProviderHttpResponse response =
                 transport.send(resourceRequest(call, "GET", path, null, null))) {
             if (response.getStatusCode() == 404) return null;
@@ -1810,6 +1864,8 @@ public final class ResendClient {
                             new String(
                                     response.readBoundedBody(maxResponseBytes),
                                     StandardCharsets.UTF_8));
+            if (allowNullDetail && fields != null && fields.isNull())
+                return JSON.createObjectNode();
             if (fields == null || !fields.isObject())
                 throw new IOException("invalid provider read-back");
             return fields;
@@ -1830,7 +1886,13 @@ public final class ResendClient {
             Function<T, String> identifier,
             java.util.function.Predicate<T> matches)
             throws IOException, InterruptedException, ResourceCredentialFailure {
-        scanCollection(call, path, decoder, identifier, matches, false);
+        scanCollection(call, path, decoder, identifier, matches::test, false);
+    }
+
+    @FunctionalInterface
+    private interface CandidateMatch<T> {
+        boolean test(T candidate)
+                throws IOException, InterruptedException, ResourceCredentialFailure;
     }
 
     private <T> void scanCollection(
@@ -1838,7 +1900,7 @@ public final class ResendClient {
             String path,
             Function<JsonNode, T> decoder,
             Function<T, String> identifier,
-            java.util.function.Predicate<T> matches,
+            CandidateMatch<T> matches,
             boolean requireUnique)
             throws IOException, InterruptedException, ResourceCredentialFailure {
         boolean hasIdentifiedMatch = false;
@@ -1891,6 +1953,57 @@ public final class ResendClient {
             this.id = id;
             this.matches = matches;
         }
+    }
+
+    private void lookupCreateBroadcast(Call call, CreateBroadcastInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        scanCollection(
+                call,
+                "/broadcasts",
+                ResendClient::decodeBroadcast,
+                row -> row.id,
+                row -> {
+                    if (!row.name.equals(input.name)) return false;
+                    JsonNode detail = lookupDetail(call, "/broadcasts", row.id);
+                    decodeBroadcast(detail);
+                    text(field(detail, "html"));
+                    text(field(detail, "text"));
+                    text(field(detail, "preview_text"));
+                    records(field(detail, "reply_to"), false, ResendClient::text);
+                    return true;
+                },
+                false);
+    }
+
+    private void lookupCreateTemplate(Call call, CreateTemplateInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        scanCollection(
+                call,
+                "/templates",
+                TemplatesQueries::decodeTemplate,
+                row -> row.id,
+                row ->
+                        row.name.equals(input.name)
+                                && (input.alias.isEmpty() || row.alias.equals(input.alias))
+                                && ResourceCreationDetails.matchesTemplate(
+                                        lookupDetail(call, "/templates", row.id), input),
+                true);
+    }
+
+    private void lookupCreateAutomation(Call call, CreateAutomationInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        String expectedStatus = input.status.isEmpty() ? "disabled" : input.status;
+        scanCollection(
+                call,
+                "/automations",
+                AutomationsQueries::decodeAutomation,
+                row -> row.id,
+                row ->
+                        row.name.equals(input.name)
+                                && row.status.equals(expectedStatus)
+                                && ResourceCreationDetails.matchesAutomation(
+                                        lookupDetail(call, "/automations", row.id), input),
+                true);
     }
 
     private void lookupCreateWebhook(Call call, CreateWebhookInput input)

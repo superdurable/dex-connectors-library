@@ -510,3 +510,40 @@ export function createEvent(input: Models.CreateEventInput): Record<string, unkn
     ? { name: input.name }
     : { name: input.name, ...updateEvent({ identifier: '', schema: input.schema }) };
 }
+
+export function createBroadcast(input: Models.CreateBroadcastInput): Record<string, unknown> {
+  if (!input.html && !input.text) throw new TypeError('a broadcast requires HTML or text');
+  return {
+    ...updateBroadcast({
+      ...input,
+      id: '',
+      html: input.html || undefined,
+      text: input.text || undefined,
+      replyTo: input.replyTo?.length ? input.replyTo : undefined,
+      previewText: input.previewText || undefined,
+      topicId: input.topicId || undefined,
+    }),
+    send: false,
+  };
+}
+
+export function createTemplate(input: Models.CreateTemplateInput): Record<string, unknown> {
+  if (isBlank(input.name) || isBlank(input.html))
+    throw new TypeError('template name and HTML are required');
+  return updateTemplate({
+    ...input,
+    id: '',
+    alias: input.alias || undefined,
+    from: input.from || undefined,
+    subject: input.subject || undefined,
+    text: input.text || undefined,
+    replyTo: input.replyTo?.length ? input.replyTo : undefined,
+    variables: input.variables?.length ? input.variables : undefined,
+  });
+}
+
+export function createAutomation(input: Models.CreateAutomationInput): Record<string, unknown> {
+  if (!input.steps || !input.connections)
+    throw new TypeError('automation steps and connections are required');
+  return updateAutomation({ ...input, id: '', status: input.status || undefined });
+}

@@ -3428,3 +3428,78 @@ class CreateEventInput:
 
 
 setattr(CreateEventInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateBroadcastInput creates a draft broadcast; delivery uses SendBroadcast.
+@dataclass(frozen=True, slots=True)
+class CreateBroadcastInput:
+    # Name is the draft name used to confirm an uncertain create.
+    name: str = ''
+    # SegmentID is the target segment ID.
+    segment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'segmentId'})
+    # From is a verified sender address.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from'})
+    # Subject is the email subject.
+    subject: str = ''
+    # ReplyTo contains optional reply addresses.
+    reply_to: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'replyTo', 'dex_json_omit_default': True})
+    # PreviewText is optional message preview text.
+    preview_text: str = _dataclass_field(default='', metadata={'dex_json_name': 'previewText', 'dex_json_omit_default': True})
+    # HTML is an optional HTML body; at least one body format is required.
+    html: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Text is an optional plain-text body; at least one body format is required.
+    text: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # TopicID optionally scopes the broadcast to a topic.
+    topic_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'topicId', 'dex_json_omit_default': True})
+
+
+setattr(CreateBroadcastInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateTemplateInput creates an unpublished email template.
+@dataclass(frozen=True, slots=True)
+class CreateTemplateInput:
+    # Name is the template name used to confirm an uncertain create.
+    name: str = ''
+    # Alias is an optional stable lookup name.
+    alias: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # From is an optional verified sender.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from', 'dex_json_omit_default': True})
+    # Subject is an optional subject.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ReplyTo contains optional reply addresses.
+    reply_to: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'replyTo', 'dex_json_omit_default': True})
+    # HTML is the required HTML body.
+    html: str = ''
+    # Text is the optional plain-text body.
+    text: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Variables declares optional placeholders.
+    variables: tuple[TemplateVariable, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateTemplateInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateAutomationInput creates a disabled or enabled automation graph.
+@dataclass(frozen=True, slots=True)
+class CreateAutomationInput:
+    # Name is the automation name.
+    name: str = ''
+    # Status is enabled or disabled; blank uses the provider's disabled default.
+    status: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Steps contains 1 through 150 nodes including a trigger.
+    steps: tuple[AutomationStep, ...] = ()
+    # Connections links the graph nodes and may be empty.
+    connections: tuple[AutomationConnection, ...] | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'steps', _replace_nil_slices(self.steps, 1))
+        if self.connections is not None:
+            object.__setattr__(self, 'connections', _replace_nil_slices(self.connections, 1))
+
+
+CreateAutomationInput.__annotations__['steps'] = tuple[AutomationStep, ...] | None
+CreateAutomationInput.__dataclass_fields__['steps'].type = tuple[AutomationStep, ...] | None
+CreateAutomationInput.__annotations__['connections'] = tuple[AutomationConnection, ...] | None
+CreateAutomationInput.__dataclass_fields__['connections'].type = tuple[AutomationConnection, ...] | None
+setattr(CreateAutomationInput, '__module__', 'dex_connectors.resend.models')

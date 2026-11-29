@@ -112,7 +112,7 @@ pub struct AutomationRunPage {
     /// Reports whether another page exists.
     pub has_more: bool,
 }
-fn decode_automation(fields: &ProviderFields) -> Option<Automation> {
+pub(super) fn decode_automation(fields: &ProviderFields) -> Option<Automation> {
     Some(Automation {
         id: fields.value_or_default("id")?,
         name: fields.value_or_default("name")?,
@@ -410,7 +410,7 @@ impl UpdateAutomationInput {
         resource_patch_body(self, None)
     }
 }
-fn valid_graph(steps: &[AutomationStep], edges: &[AutomationConnection]) -> bool {
+pub(super) fn valid_graph(steps: &[AutomationStep], edges: &[AutomationConnection]) -> bool {
     if steps.is_empty() || steps.len() > 150 || !steps.iter().any(|node| node.r#type == "trigger") {
         return false;
     }

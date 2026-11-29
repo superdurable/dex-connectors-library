@@ -12,7 +12,7 @@ for (const group of simpleFoldClasses) {
   for (const character of characters) simpleFoldMap.set(character, characters[0]!);
 }
 
-type Lookup = (path: string) => Promise<unknown>;
+type Lookup = (path: string, allowNullDetail?: boolean) => Promise<unknown>;
 
 export async function createContact(
   lookup: Lookup,
@@ -197,4 +197,70 @@ function sameSchema(
       ([key, value]) => Object.hasOwn(stored, key) && stored[key] === value,
     )
   );
+}
+
+async function lookupDetail(lookup: Lookup, collection: string, id: string): Promise<unknown> {
+  const document = await lookup(routes.detailPath(collection, id), true);
+  if (document === undefined) throw new TypeError('resource detail unavailable');
+  return document;
+}
+
+export async function createBroadcast(
+  lookup: Lookup,
+  input: Models.CreateBroadcastInput,
+): Promise<void> {
+  for await (const broadcast of collectionRecords(
+    lookup,
+    routes.listBroadcasts,
+    records.decodeBroadcastPage,
+  )) {
+    if (broadcast.name === input.name) {
+      records.validateBroadcastDetail(await lookupDetail(lookup, '/broadcasts', broadcast.id));
+      return;
+    }
+  }
+}
+
+export async function createTemplate(
+  lookup: Lookup,
+  input: Models.CreateTemplateInput,
+): Promise<void> {
+  let confirmedId = '';
+  for await (const candidate of collectionRecords(
+    lookup,
+    routes.listTemplates,
+    records.decodeTemplatePage,
+  )) {
+    if (candidate.name !== input.name || (input.alias && candidate.alias !== input.alias)) continue;
+    if (
+      records.templateDetailsMatch(await lookupDetail(lookup, '/templates', candidate.id), input)
+    ) {
+      if (confirmedId) return;
+      confirmedId = candidate.id;
+    }
+  }
+}
+
+export async function createAutomation(
+  lookup: Lookup,
+  input: Models.CreateAutomationInput,
+): Promise<void> {
+  let confirmedId = '';
+  for await (const candidate of collectionRecords(
+    lookup,
+    routes.listAutomations,
+    records.decodeAutomationPage,
+  )) {
+    if (candidate.name !== input.name || candidate.status !== (input.status || 'disabled'))
+      continue;
+    if (
+      records.automationDetailsMatch(
+        await lookupDetail(lookup, '/automations', candidate.id),
+        input,
+      )
+    ) {
+      if (confirmedId) return;
+      confirmedId = candidate.id;
+    }
+  }
 }

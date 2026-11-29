@@ -151,6 +151,9 @@ class _OperationBindings(TypedDict, total=False):
     create_contact_property: Mutation[models.CreateContactPropertyInput, models.ContactPropertyReference]
     create_webhook: Mutation[models.CreateWebhookInput, models.WebhookReference]
     create_event: Mutation[models.CreateEventInput, models.EventReference]
+    create_broadcast: Mutation[models.CreateBroadcastInput, models.BroadcastReference]
+    create_template: Mutation[models.CreateTemplateInput, models.TemplateReference]
+    create_automation: Mutation[models.CreateAutomationInput, models.AutomationReference]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -802,6 +805,24 @@ class Connection(_GeneratedConnection):
             ),
             create_event=_mutation(
                 queries.get("create_event"), client, Client.create_event, definitions.CREATE_EVENT_DEFINITION
+            ),
+            create_broadcast=_mutation(
+                queries.get("create_broadcast"),
+                client,
+                Client.create_broadcast,
+                definitions.CREATE_BROADCAST_DEFINITION,
+            ),
+            create_template=_mutation(
+                queries.get("create_template"),
+                client,
+                Client.create_template,
+                definitions.CREATE_TEMPLATE_DEFINITION,
+            ),
+            create_automation=_mutation(
+                queries.get("create_automation"),
+                client,
+                Client.create_automation,
+                definitions.CREATE_AUTOMATION_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

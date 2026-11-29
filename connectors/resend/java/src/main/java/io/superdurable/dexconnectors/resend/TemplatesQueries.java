@@ -15,7 +15,7 @@ import java.util.*;
 final class TemplatesQueries {
     private TemplatesQueries() {}
 
-    private static Template decodeTemplate(JsonNode fields) {
+    static Template decodeTemplate(JsonNode fields) {
         return new Template(
                 text(field(fields, "id")),
                 text(field(fields, "name")),

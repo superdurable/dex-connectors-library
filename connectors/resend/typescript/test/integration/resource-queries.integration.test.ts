@@ -202,203 +202,213 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       expect(result.status, op + ': ' + result.errorMessage).toBe('completed');
       expect(result.singleOutput(models.exactIntegerJSONCodec<unknown>())).toEqual(row.expected.output);
     }
-    await verify('listEmailAttachments', flows.listEmailAttachments, models.ListEmailAttachmentsInputSchema);
-    await verify('getEmailAttachment', flows.getEmailAttachment, models.GetEmailAttachmentInputSchema);
-    await verify('listReceivedEmails', flows.listReceivedEmails, models.ListReceivedEmailsInputSchema);
-    await verify('getReceivedEmail', flows.getReceivedEmail, models.GetReceivedEmailInputSchema);
-    await verify(
+    const independentChecks: (() => Promise<void>)[] = [];
+    function check<I>(operation: string, flow: Flow<I>, schema: { parse(value: unknown): I }): void {
+      independentChecks.push(() => verify(operation, flow, schema));
+    }
+    check('listEmailAttachments', flows.listEmailAttachments, models.ListEmailAttachmentsInputSchema);
+    check('getEmailAttachment', flows.getEmailAttachment, models.GetEmailAttachmentInputSchema);
+    check('listReceivedEmails', flows.listReceivedEmails, models.ListReceivedEmailsInputSchema);
+    check('getReceivedEmail', flows.getReceivedEmail, models.GetReceivedEmailInputSchema);
+    check(
       'listReceivedEmailAttachments',
       flows.listReceivedEmailAttachments,
       models.ListReceivedEmailAttachmentsInputSchema,
     );
-    await verify(
+    check(
       'getReceivedEmailAttachment',
       flows.getReceivedEmailAttachment,
       models.GetReceivedEmailAttachmentInputSchema,
     );
-    await verify('listContactImports', flows.listContactImports, models.ListContactImportsInputSchema);
-    await verify('getContactImport', flows.getContactImport, models.GetContactImportInputSchema);
-    await verify(
+    check('listContactImports', flows.listContactImports, models.ListContactImportsInputSchema);
+    check('getContactImport', flows.getContactImport, models.GetContactImportInputSchema);
+    check(
       'listBroadcastClickedLinks',
       flows.listBroadcastClickedLinks,
       models.ListBroadcastClickedLinksInputSchema,
     );
-    await verify('listLogs', flows.listLogs, models.ListLogsInputSchema);
-    await verify('listInboxThreads', flows.listInboxThreads, models.ListInboxThreadsInputSchema);
-    await verify('searchInboxThreads', flows.searchInboxThreads, models.SearchInboxThreadsInputSchema);
-    await verify(
+    check('listLogs', flows.listLogs, models.ListLogsInputSchema);
+    check('listInboxThreads', flows.listInboxThreads, models.ListInboxThreadsInputSchema);
+    check('searchInboxThreads', flows.searchInboxThreads, models.SearchInboxThreadsInputSchema);
+    check(
       'listInboxThreadEmails',
       flows.listInboxThreadEmails,
       models.ListInboxThreadEmailsInputSchema,
     );
-    await verify('getInboxThreadEmail', flows.getInboxThreadEmail, models.GetInboxThreadEmailInputSchema);
-    await verify('listInboxDrafts', flows.listInboxDrafts, models.ListInboxDraftsInputSchema);
-    await verify('getInboxDraft', flows.getInboxDraft, models.GetInboxDraftInputSchema);
-    await verify(
+    check('getInboxThreadEmail', flows.getInboxThreadEmail, models.GetInboxThreadEmailInputSchema);
+    check('listInboxDrafts', flows.listInboxDrafts, models.ListInboxDraftsInputSchema);
+    check('getInboxDraft', flows.getInboxDraft, models.GetInboxDraftInputSchema);
+    check(
       'listBroadcastRecipients',
       flows.listBroadcastRecipients,
       models.ListBroadcastRecipientsInputSchema,
     );
-    await verify('getContactProperty', flows.getContactProperty, models.GetContactPropertyInputSchema);
-    await verify(
+    check('getContactProperty', flows.getContactProperty, models.GetContactPropertyInputSchema);
+    check(
       'listContactProperties',
       flows.listContactProperties,
       models.ListContactPropertiesInputSchema,
     );
-    await verify('getEvent', flows.getEvent, models.GetEventInputSchema);
-    await verify('listEvents', flows.listEvents, models.ListEventsInputSchema);
-    await verify('getUsage', flows.getUsage, models.GetUsageInputSchema);
-    await verify('getEmailMetrics', flows.getEmailMetrics, models.GetEmailMetricsInputSchema);
-    await verify('deleteContact', flows.deleteContact, models.DeleteContactInputSchema);
-    await verify('deleteDomain', flows.deleteDomain, models.DeleteDomainInputSchema);
-    await verify('deleteTopic', flows.deleteTopic, models.DeleteTopicInputSchema);
-    await verify('deleteSegment', flows.deleteSegment, models.DeleteSegmentInputSchema);
-    await verify(
+    check('getEvent', flows.getEvent, models.GetEventInputSchema);
+    check('listEvents', flows.listEvents, models.ListEventsInputSchema);
+    check('getUsage', flows.getUsage, models.GetUsageInputSchema);
+    check('getEmailMetrics', flows.getEmailMetrics, models.GetEmailMetricsInputSchema);
+    check('deleteContact', flows.deleteContact, models.DeleteContactInputSchema);
+    check('deleteDomain', flows.deleteDomain, models.DeleteDomainInputSchema);
+    check('deleteTopic', flows.deleteTopic, models.DeleteTopicInputSchema);
+    check('deleteSegment', flows.deleteSegment, models.DeleteSegmentInputSchema);
+    check(
       'deleteContactProperty',
       flows.deleteContactProperty,
       models.DeleteContactPropertyInputSchema,
     );
-    await verify('deleteBroadcast', flows.deleteBroadcast, models.DeleteBroadcastInputSchema);
-    await verify('deleteTemplate', flows.deleteTemplate, models.DeleteTemplateInputSchema);
-    await verify('deleteSuppression', flows.deleteSuppression, models.DeleteSuppressionInputSchema);
-    await verify('deleteWebhook', flows.deleteWebhook, models.DeleteWebhookInputSchema);
-    await verify('deleteEvent', flows.deleteEvent, models.DeleteEventInputSchema);
-    await verify('deleteAutomation', flows.deleteAutomation, models.DeleteAutomationInputSchema);
-    await verify('deleteInbox', flows.deleteInbox, models.DeleteInboxInputSchema);
-    await verify('deleteInboxLabel', flows.deleteInboxLabel, models.DeleteInboxLabelInputSchema);
-    await verify('deleteInboxThread', flows.deleteInboxThread, models.DeleteInboxThreadInputSchema);
-    await verify('deleteInboxDraft', flows.deleteInboxDraft, models.DeleteInboxDraftInputSchema);
-    await verify('stopAutomation', flows.stopAutomation, models.StopAutomationInputSchema);
-    await verify('publishTemplate', flows.publishTemplate, models.PublishTemplateInputSchema);
-    await verify('cancelBroadcast', flows.cancelBroadcast, models.CancelBroadcastInputSchema);
-    await verify('verifyDomain', flows.verifyDomain, models.VerifyDomainInputSchema);
-    await verify('cancelScheduledEmail', flows.cancelScheduledEmail, models.CancelScheduledEmailInputSchema);
-    await verify('verifyDomainClaim', flows.verifyDomainClaim, models.VerifyDomainClaimInputSchema);
-    await verify('addContactToSegment', flows.addContactToSegment, models.ContactSegmentInputSchema);
-    await verify(
+    check('deleteBroadcast', flows.deleteBroadcast, models.DeleteBroadcastInputSchema);
+    check('deleteTemplate', flows.deleteTemplate, models.DeleteTemplateInputSchema);
+    check('deleteSuppression', flows.deleteSuppression, models.DeleteSuppressionInputSchema);
+    check('deleteWebhook', flows.deleteWebhook, models.DeleteWebhookInputSchema);
+    check('deleteEvent', flows.deleteEvent, models.DeleteEventInputSchema);
+    check('deleteAutomation', flows.deleteAutomation, models.DeleteAutomationInputSchema);
+    check('deleteInbox', flows.deleteInbox, models.DeleteInboxInputSchema);
+    check('deleteInboxLabel', flows.deleteInboxLabel, models.DeleteInboxLabelInputSchema);
+    check('deleteInboxThread', flows.deleteInboxThread, models.DeleteInboxThreadInputSchema);
+    check('deleteInboxDraft', flows.deleteInboxDraft, models.DeleteInboxDraftInputSchema);
+    check('stopAutomation', flows.stopAutomation, models.StopAutomationInputSchema);
+    check('publishTemplate', flows.publishTemplate, models.PublishTemplateInputSchema);
+    check('cancelBroadcast', flows.cancelBroadcast, models.CancelBroadcastInputSchema);
+    check('verifyDomain', flows.verifyDomain, models.VerifyDomainInputSchema);
+    check('cancelScheduledEmail', flows.cancelScheduledEmail, models.CancelScheduledEmailInputSchema);
+    check('verifyDomainClaim', flows.verifyDomainClaim, models.VerifyDomainClaimInputSchema);
+    check('addContactToSegment', flows.addContactToSegment, models.ContactSegmentInputSchema);
+    check(
       'removeContactFromSegment',
       flows.removeContactFromSegment,
       models.ContactSegmentInputSchema,
     );
-    await verify('updateContact', flows.updateContact, models.UpdateContactInputSchema);
-    await verify('updateDomain', flows.updateDomain, models.UpdateDomainInputSchema);
-    await verify('updateSegment', flows.updateSegment, models.UpdateSegmentInputSchema);
-    await verify('updateTopic', flows.updateTopic, models.UpdateTopicInputSchema);
-    await verify('updateInboxLabel', flows.updateInboxLabel, models.UpdateInboxLabelInputSchema);
-    await verify('updateInbox', flows.updateInbox, models.UpdateInboxInputSchema);
-    await verify('updateInboxThread', flows.updateInboxThread, models.UpdateInboxThreadInputSchema);
-    await verify(
+    check('updateContact', flows.updateContact, models.UpdateContactInputSchema);
+    check('updateDomain', flows.updateDomain, models.UpdateDomainInputSchema);
+    check('updateSegment', flows.updateSegment, models.UpdateSegmentInputSchema);
+    check('updateTopic', flows.updateTopic, models.UpdateTopicInputSchema);
+    check('updateInboxLabel', flows.updateInboxLabel, models.UpdateInboxLabelInputSchema);
+    check('updateInbox', flows.updateInbox, models.UpdateInboxInputSchema);
+    check('updateInboxThread', flows.updateInboxThread, models.UpdateInboxThreadInputSchema);
+    check(
       'addInboxThreadLabels',
       flows.addInboxThreadLabels,
       models.ChangeInboxThreadLabelsInputSchema,
     );
-    await verify(
+    check(
       'setInboxThreadLabels',
       flows.setInboxThreadLabels,
       models.ChangeInboxThreadLabelsInputSchema,
     );
-    await verify(
+    check(
       'removeInboxThreadLabel',
       flows.removeInboxThreadLabel,
       models.RemoveInboxThreadLabelInputSchema,
     );
-    await verify('updateInboxAgent', flows.updateInboxAgent, models.UpdateInboxAgentInputSchema);
-    await verify('updateBroadcast', flows.updateBroadcast, models.UpdateBroadcastInputSchema);
-    await verify('updateWebhook', flows.updateWebhook, models.UpdateWebhookInputSchema);
-    await verify('updateInboxDraft', flows.updateInboxDraft, models.UpdateInboxDraftInputSchema);
-    await verify('sendBatchEmails', flows.sendBatchEmails, models.SendBatchEmailsInputSchema);
-    await verify('updateEvent', flows.updateEvent, models.UpdateEventInputSchema);
-    await verify('updateScheduledEmail', flows.updateScheduledEmail, models.UpdateScheduledEmailInputSchema);
-    await verify(
+    check('updateInboxAgent', flows.updateInboxAgent, models.UpdateInboxAgentInputSchema);
+    check('updateBroadcast', flows.updateBroadcast, models.UpdateBroadcastInputSchema);
+    check('updateWebhook', flows.updateWebhook, models.UpdateWebhookInputSchema);
+    check('updateInboxDraft', flows.updateInboxDraft, models.UpdateInboxDraftInputSchema);
+    check('sendBatchEmails', flows.sendBatchEmails, models.SendBatchEmailsInputSchema);
+    check('updateEvent', flows.updateEvent, models.UpdateEventInputSchema);
+    check('updateScheduledEmail', flows.updateScheduledEmail, models.UpdateScheduledEmailInputSchema);
+    check(
       'updateContactProperty',
       flows.updateContactProperty,
       models.UpdateContactPropertyInputSchema,
     );
-    await verify('updateContactTopics', flows.updateContactTopics, models.UpdateContactTopicsInputSchema);
-    await verify('updateTemplate', flows.updateTemplate, models.UpdateTemplateInputSchema);
-    await verify('updateAutomation', flows.updateAutomation, models.UpdateAutomationInputSchema);
-    await verify(
+    check('updateContactTopics', flows.updateContactTopics, models.UpdateContactTopicsInputSchema);
+    check('updateTemplate', flows.updateTemplate, models.UpdateTemplateInputSchema);
+    check('updateAutomation', flows.updateAutomation, models.UpdateAutomationInputSchema);
+    check(
       'batchRemoveSuppressions',
       flows.batchRemoveSuppressions,
       models.BatchRemoveSuppressionsInputSchema,
     );
-    await verify(
+    check(
       'replyInboxThreadEmail',
       flows.replyInboxThreadEmail,
       models.ReplyInboxThreadEmailInputSchema,
     );
-    await verify(
+    check(
       'forwardInboxThreadEmail',
       flows.forwardInboxThreadEmail,
       models.ForwardInboxThreadEmailInputSchema,
     );
-    await verify('createInboxDraft', flows.createInboxDraft, models.CreateInboxDraftInputSchema);
-    await verify('sendInboxDraft', flows.sendInboxDraft, models.SendInboxDraftInputSchema);
-    await verify('duplicateAutomation', flows.duplicateAutomation, models.DuplicateAutomationInputSchema);
-    await verify('duplicateBroadcast', flows.duplicateBroadcast, models.DuplicateBroadcastInputSchema);
-    await verify('duplicateTemplate', flows.duplicateTemplate, models.DuplicateTemplateInputSchema);
-    await verify('replayWebhookEvent', flows.replayWebhookEvent, models.ReplayWebhookEventInputSchema);
-    await verify('sendEvent', flows.sendEvent, models.SendEventInputSchema);
-    await verify('createContact', flows.createContact, models.CreateContactInputSchema.pick({ email: true }));
-    await verify('createInbox', flows.createInbox, models.CreateInboxInputSchema);
-    await verify('createSuppression', flows.createSuppression, models.CreateSuppressionInputSchema);
-    await verify(
+    check('createInboxDraft', flows.createInboxDraft, models.CreateInboxDraftInputSchema);
+    check('sendInboxDraft', flows.sendInboxDraft, models.SendInboxDraftInputSchema);
+    check('duplicateAutomation', flows.duplicateAutomation, models.DuplicateAutomationInputSchema);
+    check('duplicateBroadcast', flows.duplicateBroadcast, models.DuplicateBroadcastInputSchema);
+    check('duplicateTemplate', flows.duplicateTemplate, models.DuplicateTemplateInputSchema);
+    check('replayWebhookEvent', flows.replayWebhookEvent, models.ReplayWebhookEventInputSchema);
+    check('sendEvent', flows.sendEvent, models.SendEventInputSchema);
+    check('createContact', flows.createContact, models.CreateContactInputSchema.pick({ email: true }));
+    check('createInbox', flows.createInbox, models.CreateInboxInputSchema);
+    check('createSuppression', flows.createSuppression, models.CreateSuppressionInputSchema);
+    check(
       'batchAddSuppressions',
       flows.batchAddSuppressions,
       models.BatchAddSuppressionsInputSchema,
     );
-    await verify('sendBroadcast', flows.sendBroadcast, models.SendBroadcastInputSchema);
-    await verify('createDomain', flows.createDomain, models.CreateDomainInputSchema);
-    await verify('createDomainClaim', flows.createDomainClaim, models.CreateDomainClaimInputSchema);
-    await verify('createInboxLabel', flows.createInboxLabel, models.CreateInboxLabelInputSchema);
-    await verify('createSegment', flows.createSegment, models.CreateSegmentInputSchema);
-    await verify('createTopic', flows.createTopic, models.CreateTopicInputSchema);
-    await verify(
+    check('sendBroadcast', flows.sendBroadcast, models.SendBroadcastInputSchema);
+    check('createDomain', flows.createDomain, models.CreateDomainInputSchema);
+    check('createDomainClaim', flows.createDomainClaim, models.CreateDomainClaimInputSchema);
+    check('createInboxLabel', flows.createInboxLabel, models.CreateInboxLabelInputSchema);
+    check('createSegment', flows.createSegment, models.CreateSegmentInputSchema);
+    check('createTopic', flows.createTopic, models.CreateTopicInputSchema);
+    check(
       'createContactProperty',
       flows.createContactProperty,
       models.CreateContactPropertyInputSchema,
     );
-    await verify('createWebhook', flows.createWebhook, models.CreateWebhookInputSchema);
-    await verify('createEvent', flows.createEvent, models.CreateEventInputSchema);
-    await verify('getLog', flows.getLog, models.GetLogInputSchema);
-    await verify(
+    check('createWebhook', flows.createWebhook, models.CreateWebhookInputSchema);
+    check('createEvent', flows.createEvent, models.CreateEventInputSchema);
+    check('createBroadcast', flows.createBroadcast, models.CreateBroadcastInputSchema);
+    check('createTemplate', flows.createTemplate, models.CreateTemplateInputSchema);
+    check('createAutomation', flows.createAutomation, models.CreateAutomationInputSchema);
+    check('getLog', flows.getLog, models.GetLogInputSchema);
+    check(
       'listWebhookEventAttempts',
       flows.listWebhookEventAttempts,
       models.ListWebhookEventAttemptsInputSchema,
     );
-    await verify('getInbox', flows.getInbox, models.GetInboxInputSchema);
-    await verify('listInboxes', flows.listInboxes, models.ListInboxesInputSchema);
-    await verify('getEmail', flows.getEmail, models.GetEmailInputSchema);
-    await verify('listEmails', flows.listEmails, models.ListEmailsInputSchema);
-    await verify('getTopic', flows.getTopic, models.GetTopicInputSchema);
-    await verify('listTopics', flows.listTopics, models.ListTopicsInputSchema);
-    await verify('getSegment', flows.getSegment, models.GetSegmentInputSchema);
-    await verify('listSegments', flows.listSegments, models.ListSegmentsInputSchema);
-    await verify('listSegmentContacts', flows.listSegmentContacts, models.ListSegmentContactsInputSchema);
-    await verify('listContactSegments', flows.listContactSegments, models.ListContactSegmentsInputSchema);
-    await verify('getContactTopics', flows.getContactTopics, models.GetContactTopicsInputSchema);
-    await verify('getBroadcast', flows.getBroadcast, models.GetBroadcastInputSchema);
-    await verify('listBroadcasts', flows.listBroadcasts, models.ListBroadcastsInputSchema);
-    await verify('getContact', flows.getContact, models.GetContactInputSchema);
-    await verify('listContacts', flows.listContacts, models.ListContactsInputSchema);
-    await verify('getDomain', flows.getDomain, models.GetDomainInputSchema);
-    await verify('listDomains', flows.listDomains, models.ListDomainsInputSchema);
-    await verify('getTemplate', flows.getTemplate, models.GetTemplateInputSchema);
-    await verify('listTemplates', flows.listTemplates, models.ListTemplatesInputSchema);
-    await verify('listSuppressions', flows.listSuppressions, models.ListSuppressionsInputSchema);
-    await verify('getSuppression', flows.getSuppression, models.GetSuppressionInputSchema);
-    await verify('getWebhook', flows.getWebhook, models.GetWebhookInputSchema);
-    await verify('listWebhooks', flows.listWebhooks, models.ListWebhooksInputSchema);
-    await verify('listWebhookEvents', flows.listWebhookEvents, models.ListWebhookEventsInputSchema);
-    await verify('getWebhookEvent', flows.getWebhookEvent, models.GetWebhookEventInputSchema);
-    await verify('getAutomation', flows.getAutomation, models.GetAutomationInputSchema);
-    await verify('listAutomations', flows.listAutomations, models.ListAutomationsInputSchema);
-    await verify('listAutomationRuns', flows.listAutomationRuns, models.ListAutomationRunsInputSchema);
-    await verify('getAutomationRun', flows.getAutomationRun, models.GetAutomationRunInputSchema);
-    await verify('getInboxAgent', flows.getInboxAgent, models.GetInboxAgentInputSchema);
-    await verify('listInboxLabels', flows.listInboxLabels, models.ListInboxLabelsInputSchema);
-    await verify('getInboxThread', flows.getInboxThread, models.GetInboxThreadInputSchema);
-    await verify('getDomainClaim', flows.getDomainClaim, models.GetDomainClaimInputSchema);
+    check('getInbox', flows.getInbox, models.GetInboxInputSchema);
+    check('listInboxes', flows.listInboxes, models.ListInboxesInputSchema);
+    check('getEmail', flows.getEmail, models.GetEmailInputSchema);
+    check('listEmails', flows.listEmails, models.ListEmailsInputSchema);
+    check('getTopic', flows.getTopic, models.GetTopicInputSchema);
+    check('listTopics', flows.listTopics, models.ListTopicsInputSchema);
+    check('getSegment', flows.getSegment, models.GetSegmentInputSchema);
+    check('listSegments', flows.listSegments, models.ListSegmentsInputSchema);
+    check('listSegmentContacts', flows.listSegmentContacts, models.ListSegmentContactsInputSchema);
+    check('listContactSegments', flows.listContactSegments, models.ListContactSegmentsInputSchema);
+    check('getContactTopics', flows.getContactTopics, models.GetContactTopicsInputSchema);
+    check('getBroadcast', flows.getBroadcast, models.GetBroadcastInputSchema);
+    check('listBroadcasts', flows.listBroadcasts, models.ListBroadcastsInputSchema);
+    check('getContact', flows.getContact, models.GetContactInputSchema);
+    check('listContacts', flows.listContacts, models.ListContactsInputSchema);
+    check('getDomain', flows.getDomain, models.GetDomainInputSchema);
+    check('listDomains', flows.listDomains, models.ListDomainsInputSchema);
+    check('getTemplate', flows.getTemplate, models.GetTemplateInputSchema);
+    check('listTemplates', flows.listTemplates, models.ListTemplatesInputSchema);
+    check('listSuppressions', flows.listSuppressions, models.ListSuppressionsInputSchema);
+    check('getSuppression', flows.getSuppression, models.GetSuppressionInputSchema);
+    check('getWebhook', flows.getWebhook, models.GetWebhookInputSchema);
+    check('listWebhooks', flows.listWebhooks, models.ListWebhooksInputSchema);
+    check('listWebhookEvents', flows.listWebhookEvents, models.ListWebhookEventsInputSchema);
+    check('getWebhookEvent', flows.getWebhookEvent, models.GetWebhookEventInputSchema);
+    check('getAutomation', flows.getAutomation, models.GetAutomationInputSchema);
+    check('listAutomations', flows.listAutomations, models.ListAutomationsInputSchema);
+    check('listAutomationRuns', flows.listAutomationRuns, models.ListAutomationRunsInputSchema);
+    check('getAutomationRun', flows.getAutomationRun, models.GetAutomationRunInputSchema);
+    check('getInboxAgent', flows.getInboxAgent, models.GetInboxAgentInputSchema);
+    check('listInboxLabels', flows.listInboxLabels, models.ListInboxLabelsInputSchema);
+    check('getInboxThread', flows.getInboxThread, models.GetInboxThreadInputSchema);
+    check('getDomainClaim', flows.getDomainClaim, models.GetDomainClaimInputSchema);
+    for (let offset = 0; offset < independentChecks.length; offset += 6) {
+      await Promise.all(independentChecks.slice(offset, offset + 6).map(run => run()));
+    }
     expect(attempts).toEqual(new Map([...replies.keys()].map((k) => [k, 2])));
     async function verifyPaginatedRecovery<I>(
       op: string,
@@ -421,6 +431,21 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       'createWebhook',
       flows.createWebhook,
       models.CreateWebhookInputSchema,
+    );
+    await verifyPaginatedRecovery(
+      'createBroadcast',
+      flows.createBroadcast,
+      models.CreateBroadcastInputSchema,
+    );
+    await verifyPaginatedRecovery(
+      'createTemplate',
+      flows.createTemplate,
+      models.CreateTemplateInputSchema,
+    );
+    await verifyPaginatedRecovery(
+      'createAutomation',
+      flows.createAutomation,
+      models.CreateAutomationInputSchema,
     );
     recordedExchanges = undefined;
     replies.set(

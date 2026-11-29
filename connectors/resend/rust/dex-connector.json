@@ -2551,6 +2551,93 @@
       }
     },
     {
+      "name": "new_create_broadcast_step",
+      "kind": "mutation",
+      "operationId": "createBroadcast",
+      "inputType": "CreateBroadcastInput",
+      "description": "Create Broadcast through the Resend Broadcasts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateBroadcastInput creates a draft broadcast; delivery uses SendBroadcast.",
+        "properties": {
+          "from": {
+            "description": "From is a verified sender address.",
+            "type": "string"
+          },
+          "html": {
+            "description": "HTML is an optional HTML body; at least one body format is required.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the draft name used to confirm an uncertain create.",
+            "type": "string"
+          },
+          "previewText": {
+            "description": "PreviewText is optional message preview text.",
+            "type": "string"
+          },
+          "replyTo": {
+            "description": "ReplyTo contains optional reply addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "segmentId": {
+            "description": "SegmentID is the target segment ID.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the email subject.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is an optional plain-text body; at least one body format is required.",
+            "type": "string"
+          },
+          "topicId": {
+            "description": "TopicID optionally scopes the broadcast to a topic.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "name",
+          "segmentId",
+          "subject"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_broadcast_step",
       "kind": "query",
       "operationId": "getBroadcast",
@@ -3451,6 +3538,114 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_template_step",
+      "kind": "mutation",
+      "operationId": "createTemplate",
+      "inputType": "CreateTemplateInput",
+      "description": "Create an unpublished reusable email template.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "TemplateVariable": {
+            "additionalProperties": false,
+            "description": "TemplateVariable declares one reusable template value.",
+            "properties": {
+              "fallback_value": {
+                "description": "FallbackValue is optional JSON used when a send omits this variable."
+              },
+              "key": {
+                "description": "Key is the placeholder name.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is string, number, boolean, object, or list.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "type"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateTemplateInput creates an unpublished email template.",
+        "properties": {
+          "alias": {
+            "description": "Alias is an optional stable lookup name.",
+            "type": "string"
+          },
+          "from": {
+            "description": "From is an optional verified sender.",
+            "type": "string"
+          },
+          "html": {
+            "description": "HTML is the required HTML body.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the template name used to confirm an uncertain create.",
+            "type": "string"
+          },
+          "replyTo": {
+            "description": "ReplyTo contains optional reply addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "subject": {
+            "description": "Subject is an optional subject.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the optional plain-text body.",
+            "type": "string"
+          },
+          "variables": {
+            "description": "Variables declares optional placeholders.",
+            "items": {
+              "$ref": "#/$defs/TemplateVariable"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "html",
+          "name"
         ],
         "type": "object"
       }
@@ -5023,6 +5218,129 @@
         },
         "required": [
           "event"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_automation_step",
+      "kind": "mutation",
+      "operationId": "createAutomation",
+      "inputType": "CreateAutomationInput",
+      "description": "Create a named automation graph with a trigger step.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "AutomationConnection": {
+            "additionalProperties": false,
+            "description": "AutomationConnection links two graph nodes.",
+            "properties": {
+              "from": {
+                "description": "From is the source step key.",
+                "type": "string"
+              },
+              "to": {
+                "description": "To is the destination step key.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is default, condition_met, condition_not_met, timeout, or event_received.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "AutomationStep": {
+            "additionalProperties": false,
+            "description": "AutomationStep defines a provider automation graph node.",
+            "properties": {
+              "config": {
+                "description": "Config is the provider-defined JSON for the selected type; do not include secrets."
+              },
+              "key": {
+                "description": "Key uniquely identifies the node within its graph.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is trigger, send_email, delay, wait_for_event, condition, contact_update, contact_delete, or add_to_segment.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "config",
+              "key",
+              "type"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateAutomationInput creates a disabled or enabled automation graph.",
+        "properties": {
+          "connections": {
+            "default": null,
+            "description": "Connections links the graph nodes and may be empty.",
+            "items": {
+              "$ref": "#/$defs/AutomationConnection"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name is the automation name.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is enabled or disabled; blank uses the provider's disabled default.",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Steps contains 1 through 150 nodes including a trigger.",
+            "items": {
+              "$ref": "#/$defs/AutomationStep"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "steps"
         ],
         "type": "object"
       }

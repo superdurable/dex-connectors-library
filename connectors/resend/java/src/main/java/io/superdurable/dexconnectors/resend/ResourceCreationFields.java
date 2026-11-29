@@ -86,6 +86,56 @@ final class ResourceCreationFields {
         return fields;
     }
 
+    static ObjectNode broadcast(CreateBroadcastInput input) {
+        if (input.text.isEmpty() && input.html.isEmpty())
+            throw new IllegalArgumentException("a broadcast requires HTML or text");
+        return ResourceUpdateFields.broadcast(
+                        new UpdateBroadcastInput(
+                                "",
+                                input.name,
+                                input.segmentId,
+                                input.from,
+                                input.subject,
+                                input.replyTo.isEmpty() ? null : input.replyTo,
+                                optionalText(input.previewText),
+                                optionalText(input.html),
+                                optionalText(input.text),
+                                optionalText(input.topicId)))
+                .put("send", false);
+    }
+
+    static ObjectNode template(CreateTemplateInput input) {
+        if (ResendClient.isBlank(input.name) || ResendClient.isBlank(input.html))
+            throw new IllegalArgumentException("template name and HTML are required");
+        return ResourceUpdateFields.updateTemplate(
+                new UpdateTemplateInput(
+                        "",
+                        input.name,
+                        optionalText(input.alias),
+                        optionalText(input.from),
+                        optionalText(input.subject),
+                        input.replyTo.isEmpty() ? null : input.replyTo,
+                        input.html,
+                        optionalText(input.text),
+                        input.variables.isEmpty() ? null : input.variables));
+    }
+
+    static ObjectNode automation(CreateAutomationInput input) {
+        if (input.connections == null)
+            throw new IllegalArgumentException("automation connections are required");
+        return ResourceUpdateFields.updateAutomation(
+                new UpdateAutomationInput(
+                        "",
+                        input.name,
+                        optionalText(input.status),
+                        input.steps,
+                        input.connections));
+    }
+
+    private static String optionalText(String text) {
+        return text.isEmpty() ? null : text;
+    }
+
     static ObjectNode webhook(CreateWebhookInput input) {
         if (!input.endpoint.startsWith("https://")
                 || input.events.isEmpty()

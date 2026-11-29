@@ -761,6 +761,32 @@ export interface DeletedContactProperty {
   /** Deleted confirms that deletion succeeded. */
   "deleted": boolean;
 }
+/** CreateBroadcastInput creates a draft broadcast; delivery uses SendBroadcast. */
+export interface CreateBroadcastInput {
+  /** Name is the draft name used to confirm an uncertain create. */
+  "name": string;
+  /** SegmentID is the target segment ID. */
+  "segmentId": string;
+  /** From is a verified sender address. */
+  "from": string;
+  /** Subject is the email subject. */
+  "subject": string;
+  /** ReplyTo contains optional reply addresses. */
+  "replyTo"?: Array<string> | undefined;
+  /** PreviewText is optional message preview text. */
+  "previewText"?: string | undefined;
+  /** HTML is an optional HTML body; at least one body format is required. */
+  "html"?: string | undefined;
+  /** Text is an optional plain-text body; at least one body format is required. */
+  "text"?: string | undefined;
+  /** TopicID optionally scopes the broadcast to a topic. */
+  "topicId"?: string | undefined;
+}
+/** BroadcastReference identifies a changed broadcast. */
+export interface BroadcastReference {
+  /** ID is the stable provider broadcast ID. */
+  "id": string;
+}
 /** GetBroadcastInput selects a broadcast. */
 export interface GetBroadcastInput {
   /** ID is the broadcast ID. */
@@ -825,11 +851,6 @@ export interface UpdateBroadcastInput {
   "text"?: string | undefined;
   /** TopicID replaces the topic scope when non-nil; blank clears it. */
   "topicId"?: string | undefined;
-}
-/** BroadcastReference identifies a changed broadcast. */
-export interface BroadcastReference {
-  /** ID is the stable provider broadcast ID. */
-  "id": string;
 }
 /** DeleteBroadcastInput selects a draft broadcast for deletion. */
 export interface DeleteBroadcastInput {
@@ -1026,6 +1047,39 @@ export interface GetLogInput {
   /** ID is the log ID. */
   "id": string;
 }
+/** TemplateVariable declares one reusable template value. */
+export interface TemplateVariable {
+  /** Key is the placeholder name. */
+  "key": string;
+  /** Type is string, number, boolean, object, or list. */
+  "type": string;
+  /** FallbackValue is optional JSON used when a send omits this variable. */
+  "fallback_value"?: unknown | undefined;
+}
+/** CreateTemplateInput creates an unpublished email template. */
+export interface CreateTemplateInput {
+  /** Name is the template name used to confirm an uncertain create. */
+  "name": string;
+  /** Alias is an optional stable lookup name. */
+  "alias"?: string | undefined;
+  /** From is an optional verified sender. */
+  "from"?: string | undefined;
+  /** Subject is an optional subject. */
+  "subject"?: string | undefined;
+  /** ReplyTo contains optional reply addresses. */
+  "replyTo"?: Array<string> | undefined;
+  /** HTML is the required HTML body. */
+  "html": string;
+  /** Text is the optional plain-text body. */
+  "text"?: string | undefined;
+  /** Variables declares optional placeholders. */
+  "variables"?: Array<TemplateVariable> | undefined;
+}
+/** TemplateReference identifies a created or changed template. */
+export interface TemplateReference {
+  /** ID is the stable provider template ID. */
+  "id": string;
+}
 /** GetTemplateInput selects a template by ID or alias. */
 export interface GetTemplateInput {
   /** ID is the template ID or alias. */
@@ -1070,15 +1124,6 @@ export interface TemplatePage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
-/** TemplateVariable declares one reusable template value. */
-export interface TemplateVariable {
-  /** Key is the placeholder name. */
-  "key": string;
-  /** Type is string, number, boolean, object, or list. */
-  "type": string;
-  /** FallbackValue is optional JSON used when a send omits this variable. */
-  "fallback_value"?: unknown | undefined;
-}
 /** UpdateTemplateInput replaces selected absolute template fields. */
 export interface UpdateTemplateInput {
   /** ID is the template ID or alias. */
@@ -1099,11 +1144,6 @@ export interface UpdateTemplateInput {
   "text"?: string | undefined;
   /** Variables replaces all placeholders when non-nil. */
   "variables"?: Array<TemplateVariable> | null | undefined;
-}
-/** TemplateReference identifies a created or changed template. */
-export interface TemplateReference {
-  /** ID is the stable provider template ID. */
-  "id": string;
 }
 /** DeleteTemplateInput selects a template for deletion. */
 export interface DeleteTemplateInput {
@@ -1423,6 +1463,40 @@ export interface EventSendReference {
   /** Event is the delivered event name. */
   "event": string;
 }
+/** AutomationStep defines a provider automation graph node. */
+export interface AutomationStep {
+  /** Key uniquely identifies the node within its graph. */
+  "key": string;
+  /** Type is trigger, send_email, delay, wait_for_event, condition, contact_update, contact_delete, or add_to_segment. */
+  "type": string;
+  /** Config is the provider-defined JSON for the selected type; do not include secrets. */
+  "config": unknown | null;
+}
+/** AutomationConnection links two graph nodes. */
+export interface AutomationConnection {
+  /** From is the source step key. */
+  "from": string;
+  /** To is the destination step key. */
+  "to": string;
+  /** Type is default, condition_met, condition_not_met, timeout, or event_received. */
+  "type"?: string | undefined;
+}
+/** CreateAutomationInput creates a disabled or enabled automation graph. */
+export interface CreateAutomationInput {
+  /** Name is the automation name. */
+  "name": string;
+  /** Status is enabled or disabled; blank uses the provider's disabled default. */
+  "status"?: string | undefined;
+  /** Steps contains 1 through 150 nodes including a trigger. */
+  "steps": Array<AutomationStep> | null;
+  /** Connections links the graph nodes and may be empty. */
+  "connections": Array<AutomationConnection> | null;
+}
+/** AutomationReference identifies a created or changed automation. */
+export interface AutomationReference {
+  /** ID is the provider automation ID. */
+  "id": string;
+}
 /** GetAutomationInput selects an automation. */
 export interface GetAutomationInput {
   /** ID is the automation ID. */
@@ -1457,24 +1531,6 @@ export interface AutomationPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
-/** AutomationStep defines a provider automation graph node. */
-export interface AutomationStep {
-  /** Key uniquely identifies the node within its graph. */
-  "key": string;
-  /** Type is trigger, send_email, delay, wait_for_event, condition, contact_update, contact_delete, or add_to_segment. */
-  "type": string;
-  /** Config is the provider-defined JSON for the selected type; do not include secrets. */
-  "config": unknown | null;
-}
-/** AutomationConnection links two graph nodes. */
-export interface AutomationConnection {
-  /** From is the source step key. */
-  "from": string;
-  /** To is the destination step key. */
-  "to": string;
-  /** Type is default, condition_met, condition_not_met, timeout, or event_received. */
-  "type"?: string | undefined;
-}
 /** UpdateAutomationInput replaces selected absolute automation fields. */
 export interface UpdateAutomationInput {
   /** ID is the automation ID. */
@@ -1487,11 +1543,6 @@ export interface UpdateAutomationInput {
   "steps"?: Array<AutomationStep> | null | undefined;
   /** Connections replaces graph edges together with Steps. */
   "connections"?: Array<AutomationConnection> | null | undefined;
-}
-/** AutomationReference identifies a created or changed automation. */
-export interface AutomationReference {
-  /** ID is the provider automation ID. */
-  "id": string;
 }
 /** DeleteAutomationInput selects an automation for removal. */
 export interface DeleteAutomationInput {
@@ -2648,6 +2699,24 @@ export const DeletedContactPropertySchema = z.strictObject({
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedContactProperty>;
 
+/** Runtime validator for CreateBroadcastInput. */
+export const CreateBroadcastInputSchema = z.strictObject({
+  "name": z.string(),
+  "segmentId": z.string(),
+  "from": z.string(),
+  "subject": z.string(),
+  "replyTo": z.array(z.string()).optional(),
+  "previewText": z.string().optional(),
+  "html": z.string().optional(),
+  "text": z.string().optional(),
+  "topicId": z.string().optional(),
+}) satisfies z.ZodType<CreateBroadcastInput>;
+
+/** Runtime validator for BroadcastReference. */
+export const BroadcastReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<BroadcastReference>;
+
 /** Runtime validator for GetBroadcastInput. */
 export const GetBroadcastInputSchema = z.strictObject({
   "id": z.string(),
@@ -2692,11 +2761,6 @@ export const UpdateBroadcastInputSchema = z.strictObject({
   "text": z.string().optional(),
   "topicId": z.string().optional(),
 }) satisfies z.ZodType<UpdateBroadcastInput>;
-
-/** Runtime validator for BroadcastReference. */
-export const BroadcastReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<BroadcastReference>;
 
 /** Runtime validator for DeleteBroadcastInput. */
 export const DeleteBroadcastInputSchema = z.strictObject({
@@ -2858,6 +2922,30 @@ export const GetLogInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<GetLogInput>;
 
+/** Runtime validator for TemplateVariable. */
+export const TemplateVariableSchema = z.strictObject({
+  "key": z.string(),
+  "type": z.string(),
+  "fallback_value": z.unknown().optional(),
+}) satisfies z.ZodType<TemplateVariable>;
+
+/** Runtime validator for CreateTemplateInput. */
+export const CreateTemplateInputSchema = z.strictObject({
+  "name": z.string(),
+  "alias": z.string().optional(),
+  "from": z.string().optional(),
+  "subject": z.string().optional(),
+  "replyTo": z.array(z.string()).optional(),
+  "html": z.string(),
+  "text": z.string().optional(),
+  "variables": z.array(TemplateVariableSchema).optional(),
+}) satisfies z.ZodType<CreateTemplateInput>;
+
+/** Runtime validator for TemplateReference. */
+export const TemplateReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<TemplateReference>;
+
 /** Runtime validator for GetTemplateInput. */
 export const GetTemplateInputSchema = z.strictObject({
   "id": z.string(),
@@ -2890,13 +2978,6 @@ export const TemplatePageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<TemplatePage>;
 
-/** Runtime validator for TemplateVariable. */
-export const TemplateVariableSchema = z.strictObject({
-  "key": z.string(),
-  "type": z.string(),
-  "fallback_value": z.unknown().optional(),
-}) satisfies z.ZodType<TemplateVariable>;
-
 /** Runtime validator for UpdateTemplateInput. */
 export const UpdateTemplateInputSchema = z.strictObject({
   "id": z.string(),
@@ -2909,11 +2990,6 @@ export const UpdateTemplateInputSchema = z.strictObject({
   "text": z.string().optional(),
   "variables": z.array(TemplateVariableSchema).nullable().optional(),
 }) satisfies z.ZodType<UpdateTemplateInput>;
-
-/** Runtime validator for TemplateReference. */
-export const TemplateReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<TemplateReference>;
 
 /** Runtime validator for DeleteTemplateInput. */
 export const DeleteTemplateInputSchema = z.strictObject({
@@ -3184,6 +3260,33 @@ export const EventSendReferenceSchema = z.strictObject({
   "event": z.string(),
 }) satisfies z.ZodType<EventSendReference>;
 
+/** Runtime validator for AutomationStep. */
+export const AutomationStepSchema = z.strictObject({
+  "key": z.string(),
+  "type": z.string(),
+  "config": z.unknown().nullable(),
+}) satisfies z.ZodType<AutomationStep>;
+
+/** Runtime validator for AutomationConnection. */
+export const AutomationConnectionSchema = z.strictObject({
+  "from": z.string(),
+  "to": z.string(),
+  "type": z.string().optional(),
+}) satisfies z.ZodType<AutomationConnection>;
+
+/** Runtime validator for CreateAutomationInput. */
+export const CreateAutomationInputSchema = z.strictObject({
+  "name": z.string(),
+  "status": z.string().optional(),
+  "steps": z.array(AutomationStepSchema).nullable(),
+  "connections": z.array(AutomationConnectionSchema).nullable().default(null),
+}) satisfies z.ZodType<CreateAutomationInput>;
+
+/** Runtime validator for AutomationReference. */
+export const AutomationReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<AutomationReference>;
+
 /** Runtime validator for GetAutomationInput. */
 export const GetAutomationInputSchema = z.strictObject({
   "id": z.string(),
@@ -3211,20 +3314,6 @@ export const AutomationPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<AutomationPage>;
 
-/** Runtime validator for AutomationStep. */
-export const AutomationStepSchema = z.strictObject({
-  "key": z.string(),
-  "type": z.string(),
-  "config": z.unknown().nullable(),
-}) satisfies z.ZodType<AutomationStep>;
-
-/** Runtime validator for AutomationConnection. */
-export const AutomationConnectionSchema = z.strictObject({
-  "from": z.string(),
-  "to": z.string(),
-  "type": z.string().optional(),
-}) satisfies z.ZodType<AutomationConnection>;
-
 /** Runtime validator for UpdateAutomationInput. */
 export const UpdateAutomationInputSchema = z.strictObject({
   "id": z.string(),
@@ -3233,11 +3322,6 @@ export const UpdateAutomationInputSchema = z.strictObject({
   "steps": z.array(AutomationStepSchema).nullable().optional(),
   "connections": z.array(AutomationConnectionSchema).nullable().optional(),
 }) satisfies z.ZodType<UpdateAutomationInput>;
-
-/** Runtime validator for AutomationReference. */
-export const AutomationReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<AutomationReference>;
 
 /** Runtime validator for DeleteAutomationInput. */
 export const DeleteAutomationInputSchema = z.strictObject({

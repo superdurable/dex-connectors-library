@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { isDeepStrictEqual } from 'node:util';
 import { decodeSignedInteger } from './generated/models.js';
 import type * as Models from './generated/models.js';
 
@@ -1010,4 +1011,89 @@ export function decodeSuppressionBatch(value: unknown): Models.SuppressionBatch 
   if (!Array.isArray(rows) || !rows.length)
     throw new TypeError('missing suppression acknowledgements');
   return { data: rows.map(decodeSuppressionReference) };
+}
+
+export function validateBroadcastDetail(value: unknown): void {
+  const row = fields(value);
+  decodeBroadcast(row);
+  for (const key of ['html', 'text', 'preview_text']) text(row[key]);
+  items(row.reply_to, text);
+}
+
+function comparableJSON(value: unknown): unknown {
+  return JSON.parse(JSON.stringify(value), (_key, entry: unknown) => {
+    if (typeof entry === 'number') {
+      if (!Number.isFinite(entry)) throw new RangeError('number exceeds binary64 range');
+      if (entry === 0) return 0;
+    }
+    return entry;
+  });
+}
+
+function sameJSON(left: unknown, right: unknown): boolean {
+  if (left === undefined || right === undefined) return left === right;
+  try {
+    return isDeepStrictEqual(comparableJSON(left), comparableJSON(right));
+  } catch {
+    return false;
+  }
+}
+
+export function templateDetailsMatch(value: unknown, input: Models.CreateTemplateInput): boolean {
+  const row = fields(value);
+  const contents = ['html', 'text', 'from', 'subject'].map((key) => text(row[key]));
+  const reply = items(row.reply_to, text);
+  const variables = items(row.variables, (item) => {
+    const v = fields(item);
+    return { key: text(v.key), type: text(v.type), fallback: v.fallback_value };
+  });
+  return (
+    isDeepStrictEqual(contents, [
+      input.html,
+      input.text ?? '',
+      input.from ?? '',
+      input.subject ?? '',
+    ]) &&
+    isDeepStrictEqual(reply, input.replyTo ?? []) &&
+    variables.length === (input.variables?.length ?? 0) &&
+    variables.every((v, i) => {
+      const expected = input.variables![i]!;
+      return (
+        v.key === expected.key &&
+        v.type === expected.type &&
+        sameJSON(v.fallback, expected.fallback_value)
+      );
+    })
+  );
+}
+
+export function automationDetailsMatch(
+  value: unknown,
+  input: Models.CreateAutomationInput,
+): boolean {
+  const row = fields(value);
+  const steps = items(row.steps, (item) => {
+    const v = fields(item);
+    return { key: text(v.key), type: text(v.type), config: v.config };
+  });
+  const edges = items(row.connections, (item) => {
+    const v = fields(item);
+    return [text(v.from), text(v.to), text(v.type)];
+  });
+  return (
+    isDeepStrictEqual(
+      edges,
+      (input.connections ?? []).map((edge) => [edge.from, edge.to, edge.type ?? '']),
+    ) &&
+    steps.length === (input.steps?.length ?? 0) &&
+    steps.every((step, i) => {
+      const expected = input.steps![i]!;
+      return (
+        step.key === expected.key &&
+        step.type === expected.type &&
+        step.config !== undefined &&
+        sameJSON(step.config, expected.config)
+      );
+    })
+  );
 }

@@ -151,7 +151,7 @@ export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
     private readonly successBranch: string,
     private readonly requestFields?: (input: I) => unknown,
     private readonly readBack?: (
-      lookup: (path: string) => Promise<unknown>,
+      lookup: (path: string, allowNullDetail?: boolean) => Promise<unknown>,
       input: I,
     ) => Promise<void>,
     private readonly accepts?: (input: I, output: O) => boolean,
@@ -313,14 +313,14 @@ export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
   private async canFinishLookup(call: Call, input: I): Promise<boolean> {
     if (!this.readBack) return true;
     try {
-      await this.readBack(async (path) => {
+      await this.readBack(async (path, allowNullDetail = false) => {
         const key = await this.client.resolveAPIKey(call);
         if (!key) throw new Error('connection unavailable');
         const response = await this.client.exchange(call, key, 'GET', path);
         if (response.status === 404) return undefined;
         if (response.status !== 200 || response.isTooLarge)
           throw new Error('resource lookup unavailable');
-        return decodeObject(response.body);
+        return decodeObject(response.body, allowNullDetail);
       }, input);
       return true;
     } catch {
@@ -527,8 +527,9 @@ function retryResponse(
     delay: parseRetryAfter(Array.isArray(header) ? (header[0] ?? '') : (header ?? '')),
   };
 }
-function decodeObject(body: Uint8Array): Record<string, unknown> {
+function decodeObject(body: Uint8Array, allowNullDetail = false): Record<string, unknown> {
   const value: unknown = parseJSONNumberTokens(Buffer.from(body).toString('utf8'));
+  if (allowNullDetail && value === null) return {};
   if (!value || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype)
     throw new TypeError('invalid response object');
   return value as Record<string, unknown>;

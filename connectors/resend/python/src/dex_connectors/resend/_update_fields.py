@@ -509,3 +509,50 @@ def create_event(value: models.CreateEventInput) -> dict[str, object]:
     if value.schema is not None:
         fields.update(update_event(models.UpdateEventInput(schema=value.schema)))
     return fields
+
+
+def create_broadcast(value: models.CreateBroadcastInput) -> dict[str, object]:
+    if not value.html and not value.text:
+        raise ValueError("a broadcast requires HTML or text")
+    fields = update_broadcast(
+        models.UpdateBroadcastInput(
+            name=value.name,
+            segment_id=value.segment_id,
+            from_=value.from_,
+            subject=value.subject,
+            reply_to=value.reply_to or None,
+            preview_text=value.preview_text or None,
+            html=value.html or None,
+            text=value.text or None,
+            topic_id=value.topic_id or None,
+        )
+    )
+    fields["send"] = False
+    return fields
+
+
+def create_template(value: models.CreateTemplateInput) -> dict[str, object]:
+    if not value.name.strip(_GO_SPACE) or not value.html.strip(_GO_SPACE):
+        raise ValueError("template name and HTML are required")
+    return update_template(
+        models.UpdateTemplateInput(
+            name=value.name,
+            html=value.html,
+            alias=value.alias or None,
+            from_=value.from_ or None,
+            subject=value.subject or None,
+            reply_to=value.reply_to or None,
+            text=value.text or None,
+            variables=value.variables or None,
+        )
+    )
+
+
+def create_automation(value: models.CreateAutomationInput) -> dict[str, object]:
+    if value.connections is None:
+        raise ValueError("automation connections must be supplied")
+    return update_automation(
+        models.UpdateAutomationInput(
+            name=value.name, status=value.status or None, steps=value.steps, connections=value.connections
+        )
+    )

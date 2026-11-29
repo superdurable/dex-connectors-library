@@ -1474,6 +1474,48 @@ export class ResendClient {
     );
   }
 
+  /** Bind createBroadcast with provider read-back and a bounded resend policy. */
+  createBroadcast(): Mutation<Models.CreateBroadcastInput, Models.BroadcastReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateBroadcastDefinition,
+      () => '/broadcasts',
+      records.decodeBroadcastReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createBroadcast,
+      lookups.createBroadcast,
+    );
+  }
+
+  /** Bind createTemplate with provider read-back and a bounded resend policy. */
+  createTemplate(): Mutation<Models.CreateTemplateInput, Models.TemplateReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateTemplateDefinition,
+      () => '/templates',
+      records.decodeTemplateReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createTemplate,
+      lookups.createTemplate,
+    );
+  }
+
+  /** Bind createAutomation with provider read-back and a bounded resend policy. */
+  createAutomation(): Mutation<Models.CreateAutomationInput, Models.AutomationReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateAutomationDefinition,
+      () => '/automations',
+      records.decodeAutomationReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createAutomation,
+      lookups.createAutomation,
+    );
+  }
+
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

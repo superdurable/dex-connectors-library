@@ -15,7 +15,7 @@ import java.util.*;
 final class AutomationsQueries {
     private AutomationsQueries() {}
 
-    private static Automation decodeAutomation(JsonNode fields) {
+    static Automation decodeAutomation(JsonNode fields) {
         return new Automation(
                 text(field(fields, "id")),
                 text(field(fields, "name")),

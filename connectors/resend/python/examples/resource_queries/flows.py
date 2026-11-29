@@ -14,6 +14,8 @@ from .batch_add_suppressions import BatchAddSuppressionsFlow
 from .batch_remove_suppressions import BatchRemoveSuppressionsFlow
 from .cancel_broadcast import CancelBroadcastFlow
 from .cancel_scheduled_email import CancelScheduledEmailFlow
+from .create_automation import CreateAutomationFlow
+from .create_broadcast import CreateBroadcastFlow
 from .create_contact import CreateContactFlow
 from .create_contact_property import CreateContactPropertyFlow
 from .create_domain import CreateDomainFlow
@@ -24,6 +26,7 @@ from .create_inbox_draft import CreateInboxDraftFlow
 from .create_inbox_label import CreateInboxLabelFlow
 from .create_segment import CreateSegmentFlow
 from .create_suppression import CreateSuppressionFlow
+from .create_template import CreateTemplateFlow
 from .create_topic import CreateTopicFlow
 from .create_webhook import CreateWebhookFlow
 from .delete_automation import DeleteAutomationFlow
@@ -243,6 +246,9 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "createContactProperty": CreateContactPropertyFlow(connection),
         "createWebhook": CreateWebhookFlow(connection),
         "createEvent": CreateEventFlow(connection),
+        "createBroadcast": CreateBroadcastFlow(connection),
+        "createTemplate": CreateTemplateFlow(connection),
+        "createAutomation": CreateAutomationFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

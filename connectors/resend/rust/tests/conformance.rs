@@ -214,6 +214,15 @@ fn replay_go_worker_queries() {
             }
             "createWebhook" => replay_limited(client.create_webhook(), &call, scenario, &recorded),
             "createEvent" => replay_limited(client.create_event(), &call, scenario, &recorded),
+            "createBroadcast" => {
+                replay_limited(client.create_broadcast(), &call, scenario, &recorded)
+            }
+            "createTemplate" => {
+                replay_limited(client.create_template(), &call, scenario, &recorded)
+            }
+            "createAutomation" => {
+                replay_limited(client.create_automation(), &call, scenario, &recorded)
+            }
             "getEmail" => replay(client.get_email(), &call, scenario),
             "listEmails" => replay(client.list_emails(), &call, scenario),
             "getTemplate" => replay(client.get_template(), &call, scenario),

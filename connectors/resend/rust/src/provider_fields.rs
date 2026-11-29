@@ -51,6 +51,9 @@ impl ProviderFields {
             .map(|row| decode(&row.unwrap_or_default()))
             .collect()
     }
+    pub(super) fn raw_json(&self, name: &str) -> Option<&RawValue> {
+        self.0.get(name).map(Box::as_ref)
+    }
     pub(super) fn integer(&self, name: &str) -> Option<i64> {
         match self.0.get(name).map(|raw| raw.get()) {
             None | Some("null") => Some(0),

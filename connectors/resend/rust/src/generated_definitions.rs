@@ -1020,6 +1020,30 @@ impl DeleteContactProperty {
     }
 }
 
+pub struct CreateBroadcast;
+
+impl CreateBroadcast {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createBroadcast"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend created the broadcast.", false),
+                sdk::BranchDefinition::new(r"uncertain", r"Resend may have created the broadcast but read-back could not confirm it after the send cap.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct GetBroadcast;
 
 impl GetBroadcast {
@@ -1387,6 +1411,30 @@ impl GetLog {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateTemplate;
+
+impl CreateTemplate {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createTemplate"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend completed the template request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the new draft.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }
@@ -2014,6 +2062,30 @@ impl SendEvent {
             operation: sdk::OperationRef::new(r"resend", r"sendEvent"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"sent", r"Resend completed the event request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct CreateAutomation;
+
+impl CreateAutomation {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createAutomation"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend completed the automation request.", false),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
                 sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),

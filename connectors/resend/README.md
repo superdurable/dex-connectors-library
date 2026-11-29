@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 68 mutations on the static `resend` connection, including `sendEmail` and `sendBatchEmails`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 71 mutations on the static `resend` connection, including `sendEmail` and `sendBatchEmails`.
 
 | Resource | Queries |
 | --- | --- |
@@ -150,7 +150,15 @@ Webhook creation checks the HTTPS endpoint and ordered event list across subscri
 
 Event creation accepts an optional flat schema. Omit it to leave the schema unspecified, or supply an empty map to send an empty schema. Recovery checks the exact event name, field names, and types across pages. See the [Python](python/examples/resource_queries/create_event.py), [TypeScript](typescript/examples/resource-queries/create-event.ts), [Java](java/examples/io/superdurable/dexconnectors/resend/CreateEventFlow.java), and [Rust](rust/examples/create_event.rs) Flows.
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 126 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+Broadcast creation always makes a draft. After an ambiguous write it reads the first broadcast with the requested name. Template creation checks matching names and aliases against the stored content and variables. Automation creation checks the name, effective status, and ordered graph. Both follow collection pages to detect duplicate matches. The examples below expose the same operations in each language.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `createBroadcast` | [Python](python/examples/resource_queries/create_broadcast.py) | [TypeScript](typescript/examples/resource-queries/create-broadcast.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateBroadcastFlow.java) | [Rust](rust/examples/create_broadcast.rs) |
+| `createTemplate` | [Python](python/examples/resource_queries/create_template.py) | [TypeScript](typescript/examples/resource-queries/create-template.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateTemplateFlow.java) | [Rust](rust/examples/create_template.rs) |
+| `createAutomation` | [Python](python/examples/resource_queries/create_automation.py) | [TypeScript](typescript/examples/resource-queries/create-automation.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateAutomationFlow.java) | [Rust](rust/examples/create_automation.rs) |
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 129 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

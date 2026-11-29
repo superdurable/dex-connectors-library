@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { CreateEventInputSchema, UpdateEventInputSchema } from '../src/event-schema.js';
 import {
   createContactInputWithDefaults,
+  CreateAutomationInputSchema,
   UpdateAutomationInputSchema,
   UpdateContactTopicsInputSchema,
 } from '../src/index.js';
@@ -37,7 +38,12 @@ const manifest = JSON.parse(readFileSync(new URL('../dex-connector.json', import
 const declared = new Set(manifest.factories.map((factory) => factory.operationId));
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/resend/scenarios.json', import.meta.url),
-  { exactIntegerInputs: (operation) => operation === 'updateAutomation' || operation === 'updateTemplate' },
+  {
+    exactIntegerInputs: (operation) =>
+      ['updateAutomation', 'updateTemplate', 'createTemplate', 'createAutomation'].includes(
+        operation,
+      ),
+  },
 ).filter((scenario) => declared.has(scenario.operation));
 it('replays every declared factory', () =>
   expect(new Set(scenarios.map((scenario) => scenario.operation))).toEqual(declared));
@@ -506,6 +512,27 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder, cont
       client.createEvent(),
       call,
       CreateEventInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createBroadcast')
+    return replayMutation(
+      client.createBroadcast(),
+      call,
+      models.CreateBroadcastInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createTemplate')
+    return replayMutation(
+      client.createTemplate(),
+      call,
+      models.CreateTemplateInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createAutomation')
+    return replayMutation(
+      client.createAutomation(),
+      call,
+      CreateAutomationInputSchema.parse(scenario.input),
       scenario.idempotencyKey!,
     );
   if (scenario.operation === 'getLog')

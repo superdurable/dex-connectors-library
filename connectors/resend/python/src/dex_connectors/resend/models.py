@@ -41,6 +41,8 @@ from ._generated.models import ContactSegmentReference as ContactSegmentReferenc
 from ._generated.models import ContactTopic as ContactTopic
 from ._generated.models import ContactTopicPage as ContactTopicPage
 from ._generated.models import ContactTopicSubscription as ContactTopicSubscription
+from ._generated.models import CreateAutomationInput as CreateAutomationInput
+from ._generated.models import CreateBroadcastInput as CreateBroadcastInput
 from ._generated.models import CreateContactInput as CreateContactInput
 from ._generated.models import CreateContactPropertyInput as CreateContactPropertyInput
 from ._generated.models import CreateDomainClaimInput as CreateDomainClaimInput
@@ -51,6 +53,7 @@ from ._generated.models import CreateInboxInput as CreateInboxInput
 from ._generated.models import CreateInboxLabelInput as CreateInboxLabelInput
 from ._generated.models import CreateSegmentInput as CreateSegmentInput
 from ._generated.models import CreateSuppressionInput as CreateSuppressionInput
+from ._generated.models import CreateTemplateInput as CreateTemplateInput
 from ._generated.models import CreateTopicInput as CreateTopicInput
 from ._generated.models import CreateWebhookInput as CreateWebhookInput
 from ._generated.models import DeleteAutomationInput as DeleteAutomationInput

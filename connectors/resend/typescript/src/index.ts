@@ -6,6 +6,7 @@ import {
   AutomationStepSchema,
   CreateContactInputSchema,
   type CreateContactInput,
+  CreateAutomationInputSchema as createAutomationInput,
   UpdateAutomationInputSchema as automationInput,
   UpdateContactTopicsInputSchema as contactTopicsInput,
 } from './generated/models.js';
@@ -31,6 +32,11 @@ const automationStep = AutomationStepSchema.extend({ config: z.unknown().optiona
   ...step,
   config: step.config,
 }));
+
+/** Preserve missing step configurations for validation in the createAutomation operation. */
+export const CreateAutomationInputSchema = createAutomationInput.extend({
+  steps: z.array(automationStep).nullable(),
+});
 
 /** Validates automation updates while preserving omitted and explicitly null step configurations. */
 export const UpdateAutomationInputSchema = automationInput.extend({
