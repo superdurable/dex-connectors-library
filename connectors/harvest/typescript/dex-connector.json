@@ -153,6 +153,55 @@
       }
     },
     {
+      "name": "newDeleteClientStep",
+      "kind": "mutation",
+      "operationId": "deleteClient",
+      "inputType": "DeleteClientInput",
+      "description": "Delete a Harvest client without related projects, invoices, or estimates.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteClientInput identifies the client to delete.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest client ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListContactsStep",
       "kind": "query",
       "operationId": "listContacts",
@@ -260,6 +309,54 @@
       }
     },
     {
+      "name": "newDeleteContactStep",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete contact through the Harvest Client Contacts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput identifies a contact to delete.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListTasksStep",
       "kind": "query",
       "operationId": "listTasks",
@@ -355,6 +452,54 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetTaskInput identifies a task by its Harvest ID.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTaskStep",
+      "kind": "mutation",
+      "operationId": "deleteTask",
+      "inputType": "DeleteTaskInput",
+      "description": "Delete a Harvest task without time entries.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTaskInput identifies a task to delete.",
         "properties": {
           "id": {
             "type": "integer"
@@ -478,6 +623,54 @@
       }
     },
     {
+      "name": "newDeleteInvoiceStep",
+      "kind": "mutation",
+      "operationId": "deleteInvoice",
+      "inputType": "DeleteInvoiceInput",
+      "description": "Delete a Harvest invoice.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInvoiceInput identifies an invoice to delete.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListExpensesStep",
       "kind": "query",
       "operationId": "listExpenses",
@@ -573,6 +766,54 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetExpenseInput identifies an expense by Harvest ID.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteExpenseStep",
+      "kind": "mutation",
+      "operationId": "deleteExpense",
+      "inputType": "DeleteExpenseInput",
+      "description": "Delete a Harvest expense.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteExpenseInput identifies an expense to delete.",
         "properties": {
           "id": {
             "type": "integer"
@@ -684,6 +925,54 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetEstimateInput identifies an estimate by Harvest ID.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteEstimateStep",
+      "kind": "mutation",
+      "operationId": "deleteEstimate",
+      "inputType": "DeleteEstimateInput",
+      "description": "Delete a Harvest estimate.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEstimateInput identifies an estimate to delete.",
         "properties": {
           "id": {
             "type": "integer"
@@ -841,6 +1130,55 @@
       }
     },
     {
+      "name": "newDeleteUserStep",
+      "kind": "mutation",
+      "operationId": "deleteUser",
+      "inputType": "DeleteUserInput",
+      "description": "Delete user through the Harvest Users API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteUserInput identifies one user for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest user ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListProjectsStep",
       "kind": "query",
       "operationId": "listProjects",
@@ -945,6 +1283,104 @@
       }
     },
     {
+      "name": "newDeleteTimeEntryStep",
+      "kind": "mutation",
+      "operationId": "deleteTimeEntry",
+      "inputType": "DeleteTimeEntryInput",
+      "description": "Delete time entry through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTimeEntryInput identifies one time entry for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTimeEntryExternalReferenceStep",
+      "kind": "mutation",
+      "operationId": "deleteTimeEntryExternalReference",
+      "inputType": "DeleteTimeEntryInput",
+      "description": "Delete time entry external reference through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTimeEntryInput identifies one time entry for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetProjectStep",
       "kind": "query",
       "operationId": "getProject",
@@ -986,6 +1422,55 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetProjectInput identifies one Harvest project.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest project ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteProjectStep",
+      "kind": "mutation",
+      "operationId": "deleteProject",
+      "inputType": "DeleteProjectInput",
+      "description": "Delete a Harvest project without tracked time or expenses.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteProjectInput identifies one project for deletion.",
         "properties": {
           "id": {
             "description": "ID is the positive Harvest project ID.",

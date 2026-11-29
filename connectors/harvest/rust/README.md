@@ -26,4 +26,12 @@ dexcli visualize examples/list_invoices.rs --language rust --schema-version 2.0 
 | Projects | [listProjects](examples/list_projects.rs), [getProject](examples/get_project.rs) |
 | Time entries | [listTimeEntries](examples/list_time_entries.rs), [getTimeEntry](examples/get_time_entry.rs) |
 
-Run the Go-recorded conformance scenarios and all 20 example Flows against local Dex with `cargo --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' test --locked --all-targets`. The example tests supply a temporary HTTP service, retry its first response, and compare the completed Flow result with the corresponding Go recording.
+Run the Go-recorded conformance scenarios and all 30 example Flows against local Dex with `cargo --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' test --locked --all-targets`. The example tests supply a temporary HTTP service, retry the initial 503 for reads or 500 for deletions, and compare the completed Flow result with the corresponding Go recording.
+
+## Resource deletions
+
+The deletion Steps take a positive signed 64-bit Harvest ID. A confirmed HTTP 404 selects `notFound` on the first attempt. On a later Dex attempt it completes on `deleted` with the requested ID. A 404 without a recognizable Harvest error envelope retries. The connector records the Call ID as the idempotency key and sends the DELETE without a provider key header.
+
+`deleteClient`, `deleteProject`, `deleteTimeEntry`, `deleteTimeEntryExternalReference`, `deleteUser`, `deleteContact`, `deleteTask`, `deleteInvoice`, `deleteExpense`, `deleteEstimate`.
+
+[Runnable deletion example](examples/delete_client.rs).

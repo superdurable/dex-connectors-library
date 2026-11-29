@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetCompanyInput, CompanyRecord, ListClientsInput, ClientPage, GetClientInput, ClientRecord, ListContactsInput, ContactPage, GetContactInput, ContactRecord, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, GetProjectInput, Project, ListTimeEntriesInput, TimeEntryPage } from './models.js';
+import type { GetCompanyInput, CompanyRecord, ListClientsInput, ClientPage, GetClientInput, ClientRecord, DeleteClientInput, DeletedClient, ListContactsInput, ContactPage, GetContactInput, ContactRecord, DeleteContactInput, DeletedContact, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, GetProjectInput, Project, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -15,38 +15,58 @@ export interface Operations {
   listClients(): Query<ListClientsInput, ClientPage>;
   /** Invoke getClient through this connection. */
   getClient(): Query<GetClientInput, ClientRecord>;
+  /** Invoke deleteClient through this connection. */
+  deleteClient(): Mutation<DeleteClientInput, DeletedClient>;
   /** Invoke listContacts through this connection. */
   listContacts(): Query<ListContactsInput, ContactPage>;
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, ContactRecord>;
+  /** Invoke deleteContact through this connection. */
+  deleteContact(): Mutation<DeleteContactInput, DeletedContact>;
   /** Invoke listTasks through this connection. */
   listTasks(): Query<ListTasksInput, TaskPage>;
   /** Invoke getTask through this connection. */
   getTask(): Query<GetTaskInput, TaskRecord>;
+  /** Invoke deleteTask through this connection. */
+  deleteTask(): Mutation<DeleteTaskInput, DeletedTask>;
   /** Invoke listInvoices through this connection. */
   listInvoices(): Query<ListInvoicesInput, InvoicePage>;
   /** Invoke getInvoice through this connection. */
   getInvoice(): Query<GetInvoiceInput, InvoiceRecord>;
+  /** Invoke deleteInvoice through this connection. */
+  deleteInvoice(): Mutation<DeleteInvoiceInput, DeletedInvoice>;
   /** Invoke listExpenses through this connection. */
   listExpenses(): Query<ListExpensesInput, ExpensePage>;
   /** Invoke getExpense through this connection. */
   getExpense(): Query<GetExpenseInput, ExpenseRecord>;
+  /** Invoke deleteExpense through this connection. */
+  deleteExpense(): Mutation<DeleteExpenseInput, DeletedExpense>;
   /** Invoke listEstimates through this connection. */
   listEstimates(): Query<ListEstimatesInput, EstimatePage>;
   /** Invoke getEstimate through this connection. */
   getEstimate(): Query<GetEstimateInput, EstimateRecord>;
+  /** Invoke deleteEstimate through this connection. */
+  deleteEstimate(): Mutation<DeleteEstimateInput, DeletedEstimate>;
   /** Invoke listUsers through this connection. */
   listUsers(): Query<ListUsersInput, UserPage>;
   /** Invoke getUser through this connection. */
   getUser(): Query<GetUserInput, UserRecord>;
   /** Invoke getCurrentUser through this connection. */
   getCurrentUser(): Query<GetCurrentUserInput, UserRecord>;
+  /** Invoke deleteUser through this connection. */
+  deleteUser(): Mutation<DeleteUserInput, DeletedUser>;
   /** Invoke listProjects through this connection. */
   listProjects(): Query<ListProjectsInput, ProjectPage>;
   /** Invoke getTimeEntry through this connection. */
   getTimeEntry(): Query<GetTimeEntryInput, TimeEntry>;
+  /** Invoke deleteTimeEntry through this connection. */
+  deleteTimeEntry(): Mutation<DeleteTimeEntryInput, DeletedTimeEntry>;
+  /** Invoke deleteTimeEntryExternalReference through this connection. */
+  deleteTimeEntryExternalReference(): Mutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>;
   /** Invoke getProject through this connection. */
   getProject(): Query<GetProjectInput, Project>;
+  /** Invoke deleteProject through this connection. */
+  deleteProject(): Mutation<DeleteProjectInput, DeletedProject>;
   /** Invoke listTimeEntries through this connection. */
   listTimeEntries(): Query<ListTimeEntriesInput, TimeEntryPage>;
 }

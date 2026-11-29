@@ -15,6 +15,7 @@
     "build": "tsup src/index.ts --format esm --dts --clean",
     "example:worker": "tsx examples/harvest-lookup/main.ts",
     "example:start": "tsx examples/harvest-lookup/start.ts",
+    "example:deletion-worker": "tsx examples/account-deletions/main.ts",
     "integration:account-records": "tsx examples/account-records/integration.ts",
     "integration:harvest-lookup": "tsx examples/harvest-lookup/integration.ts",
     "typecheck": "tsc --noEmit",

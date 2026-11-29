@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetCompanyInput, CompanyRecord, ListClientsInput, ClientPage, GetClientInput, ClientRecord, ListContactsInput, ContactPage, GetContactInput, ContactRecord, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, GetProjectInput, Project, ListTimeEntriesInput, TimeEntryPage } from './models.js';
+import type { GetCompanyInput, CompanyRecord, ListClientsInput, ClientPage, GetClientInput, ClientRecord, DeleteClientInput, DeletedClient, ListContactsInput, ContactPage, GetContactInput, ContactRecord, DeleteContactInput, DeletedContact, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, GetProjectInput, Project, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
 
 /** Configuration for the getCompany connector Step. */
 export interface GetCompanyStepConfig<StepInput, OperationInput = GetCompanyInput, OperationOutput = CompanyRecord> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -94,6 +94,34 @@ export function newGetClientStep<StepInput, OperationInput = GetClientInput, Ope
   ] });
 }
 
+/** Configuration for the deleteClient connector Step. */
+export interface DeleteClientStepConfig<StepInput, OperationInput = DeleteClientInput, OperationOutput = DeletedClient> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteClient(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest deleted the client. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The client ID does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the client deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteClient Step from a named connection. */
+export function newDeleteClientStep<StepInput, OperationInput = DeleteClientInput, OperationOutput = DeletedClient>(configuration: DeleteClientStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteClient(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listContacts connector Step. */
 export interface ListContactsStepConfig<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -149,6 +177,34 @@ export function newGetContactStep<StepInput, OperationInput = GetContactInput, O
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteContact connector Step. */
+export interface DeleteContactStepConfig<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeletedContact> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the contact result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The contact does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteContact Step from a named connection. */
+export function newDeleteContactStep<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeletedContact>(configuration: DeleteContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContact(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -212,6 +268,34 @@ export function newGetTaskStep<StepInput, OperationInput = GetTaskInput, Operati
   ] });
 }
 
+/** Configuration for the deleteTask connector Step. */
+export interface DeleteTaskStepConfig<StepInput, OperationInput = DeleteTaskInput, OperationOutput = DeletedTask> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTask(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the task result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The task ID does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the task operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteTask Step from a named connection. */
+export function newDeleteTaskStep<StepInput, OperationInput = DeleteTaskInput, OperationOutput = DeletedTask>(configuration: DeleteTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTask(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listInvoices connector Step. */
 export interface ListInvoicesStepConfig<StepInput, OperationInput = ListInvoicesInput, OperationOutput = InvoicePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -267,6 +351,34 @@ export function newGetInvoiceStep<StepInput, OperationInput = GetInvoiceInput, O
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteInvoice connector Step. */
+export interface DeleteInvoiceStepConfig<StepInput, OperationInput = DeleteInvoiceInput, OperationOutput = DeletedInvoice> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteInvoice(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the invoice result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The invoice ID does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the invoice operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteInvoice Step from a named connection. */
+export function newDeleteInvoiceStep<StepInput, OperationInput = DeleteInvoiceInput, OperationOutput = DeletedInvoice>(configuration: DeleteInvoiceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteInvoice(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -330,6 +442,34 @@ export function newGetExpenseStep<StepInput, OperationInput = GetExpenseInput, O
   ] });
 }
 
+/** Configuration for the deleteExpense connector Step. */
+export interface DeleteExpenseStepConfig<StepInput, OperationInput = DeleteExpenseInput, OperationOutput = DeletedExpense> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteExpense(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the expense result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The expense ID does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the expense operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteExpense Step from a named connection. */
+export function newDeleteExpenseStep<StepInput, OperationInput = DeleteExpenseInput, OperationOutput = DeletedExpense>(configuration: DeleteExpenseStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteExpense(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listEstimates connector Step. */
 export interface ListEstimatesStepConfig<StepInput, OperationInput = ListEstimatesInput, OperationOutput = EstimatePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -385,6 +525,34 @@ export function newGetEstimateStep<StepInput, OperationInput = GetEstimateInput,
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteEstimate connector Step. */
+export interface DeleteEstimateStepConfig<StepInput, OperationInput = DeleteEstimateInput, OperationOutput = DeletedEstimate> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteEstimate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the estimate result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The estimate ID does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the estimate operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteEstimate Step from a named connection. */
+export function newDeleteEstimateStep<StepInput, OperationInput = DeleteEstimateInput, OperationOutput = DeletedEstimate>(configuration: DeleteEstimateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEstimate(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -476,6 +644,34 @@ export function newGetCurrentUserStep<StepInput, OperationInput = GetCurrentUser
   ] });
 }
 
+/** Configuration for the deleteUser connector Step. */
+export interface DeleteUserStepConfig<StepInput, OperationInput = DeleteUserInput, OperationOutput = DeletedUser> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the user result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The user does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteUser Step from a named connection. */
+export function newDeleteUserStep<StepInput, OperationInput = DeleteUserInput, OperationOutput = DeletedUser>(configuration: DeleteUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteUser(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listProjects connector Step. */
 export interface ListProjectsStepConfig<StepInput, OperationInput = ListProjectsInput, OperationOutput = ProjectPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -535,6 +731,62 @@ export function newGetTimeEntryStep<StepInput, OperationInput = GetTimeEntryInpu
   ] });
 }
 
+/** Configuration for the deleteTimeEntry connector Step. */
+export interface DeleteTimeEntryStepConfig<StepInput, OperationInput = DeleteTimeEntryInput, OperationOutput = DeletedTimeEntry> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTimeEntry(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the time-entry result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The time entry does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteTimeEntry Step from a named connection. */
+export function newDeleteTimeEntryStep<StepInput, OperationInput = DeleteTimeEntryInput, OperationOutput = DeletedTimeEntry>(configuration: DeleteTimeEntryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTimeEntry(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteTimeEntryExternalReference connector Step. */
+export interface DeleteTimeEntryExternalReferenceStepConfig<StepInput, OperationInput = DeleteTimeEntryInput, OperationOutput = DeletedTimeEntryExternalReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTimeEntryExternalReference(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the time-entry result. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The time entry does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteTimeEntryExternalReference Step from a named connection. */
+export function newDeleteTimeEntryExternalReferenceStep<StepInput, OperationInput = DeleteTimeEntryInput, OperationOutput = DeletedTimeEntryExternalReference>(configuration: DeleteTimeEntryExternalReferenceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTimeEntryExternalReference(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the getProject connector Step. */
 export interface GetProjectStepConfig<StepInput, OperationInput = GetProjectInput, OperationOutput = Project> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -562,6 +814,34 @@ export function newGetProjectStep<StepInput, OperationInput = GetProjectInput, O
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteProject connector Step. */
+export interface DeleteProjectStepConfig<StepInput, OperationInput = DeleteProjectInput, OperationOutput = DeletedProject> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest deleted the project. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** The project ID does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the project deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the deleteProject Step from a named connection. */
+export function newDeleteProjectStep<StepInput, OperationInput = DeleteProjectInput, OperationOutput = DeletedProject>(configuration: DeleteProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteProject(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

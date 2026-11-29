@@ -58,7 +58,7 @@ final class HarvestQuery<I, O> implements Query<I, O> {
             return failed("defect", FailureKind.VALIDATION, "Invalid Harvest query input");
         try {
             SecretString key = client.resolveCredentials(call);
-            try (ProviderHttpResponse response = client.send(key, path)) {
+            try (ProviderHttpResponse response = client.send("GET", key, path)) {
                 int status = response.getStatusCode();
                 if (status == 408 || status == 409 || status == 429 || status >= 500) {
                     Duration delay =

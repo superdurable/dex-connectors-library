@@ -19,6 +19,8 @@ The [Python account-records example](python/examples/account_records/README.md) 
 
 The [Java Worker](java/README.md) registers a typed Flow for each of the same 20 reads. The [Rust package](rust/README.md) provides a runnable Worker for each query.
 
+Python, TypeScript, Java and Rust also support all ten resource deletion operations. A confirmed 404 on a later Dex attempt completes the deletion and returns the requested ID.
+
 ## Operations
 
 | Operation | Official API reference |

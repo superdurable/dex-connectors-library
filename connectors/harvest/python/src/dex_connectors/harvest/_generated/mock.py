@@ -5,11 +5,11 @@
 from datetime import datetime
 
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Query
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import ClientPage, ClientRecord, CompanyRecord, ContactPage, ContactRecord, EstimatePage, EstimateRecord, ExpensePage, ExpenseRecord, GetClientInput, GetCompanyInput, GetContactInput, GetCurrentUserInput, GetEstimateInput, GetExpenseInput, GetInvoiceInput, GetProjectInput, GetTaskInput, GetTimeEntryInput, GetUserInput, InvoicePage, InvoiceRecord, ListClientsInput, ListContactsInput, ListEstimatesInput, ListExpensesInput, ListInvoicesInput, ListProjectsInput, ListTasksInput, ListTimeEntriesInput, ListUsersInput, Project, ProjectPage, TaskPage, TaskRecord, TimeEntry, TimeEntryPage, TimeEntryProject, UserPage, UserRecord
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_CLIENT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CURRENT_USER_DEFINITION, GET_ESTIMATE_DEFINITION, GET_EXPENSE_DEFINITION, GET_INVOICE_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, GET_TIME_ENTRY_DEFINITION, GET_USER_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CLIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_ESTIMATES_DEFINITION, LIST_EXPENSES_DEFINITION, LIST_INVOICES_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TIME_ENTRIES_DEFINITION, LIST_USERS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
+from ..models import ClientPage, ClientRecord, CompanyRecord, ContactPage, ContactRecord, DeleteClientInput, DeleteContactInput, DeleteEstimateInput, DeleteExpenseInput, DeleteInvoiceInput, DeleteProjectInput, DeleteTaskInput, DeleteTimeEntryInput, DeleteUserInput, DeletedClient, DeletedContact, DeletedEstimate, DeletedExpense, DeletedInvoice, DeletedProject, DeletedTask, DeletedTimeEntry, DeletedTimeEntryExternalReference, DeletedUser, EstimatePage, EstimateRecord, ExpensePage, ExpenseRecord, GetClientInput, GetCompanyInput, GetContactInput, GetCurrentUserInput, GetEstimateInput, GetExpenseInput, GetInvoiceInput, GetProjectInput, GetTaskInput, GetTimeEntryInput, GetUserInput, InvoicePage, InvoiceRecord, ListClientsInput, ListContactsInput, ListEstimatesInput, ListExpensesInput, ListInvoicesInput, ListProjectsInput, ListTasksInput, ListTimeEntriesInput, ListUsersInput, Project, ProjectPage, TaskPage, TaskRecord, TimeEntry, TimeEntryPage, TimeEntryProject, UserPage, UserRecord
+from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_CLIENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_ESTIMATE_DEFINITION, DELETE_EXPENSE_DEFINITION, DELETE_INVOICE_DEFINITION, DELETE_PROJECT_DEFINITION, DELETE_TASK_DEFINITION, DELETE_TIME_ENTRY_DEFINITION, DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION, DELETE_USER_DEFINITION, FOUND, GET_CLIENT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CURRENT_USER_DEFINITION, GET_ESTIMATE_DEFINITION, GET_EXPENSE_DEFINITION, GET_INVOICE_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, GET_TIME_ENTRY_DEFINITION, GET_USER_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CLIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_ESTIMATES_DEFINITION, LIST_EXPENSES_DEFINITION, LIST_INVOICES_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TIME_ENTRIES_DEFINITION, LIST_USERS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
 
 def get_company_found(value: CompanyRecord, failure: Failure | None = None) -> Case[CompanyRecord]:
     return Case.branch_result(FOUND, value, failure)
@@ -666,6 +666,306 @@ def list_time_entries_invalid_key() -> Case[TimeEntryPage]:
 
 setattr(list_time_entries_invalid_key, '__module__', "dex_connectors.harvest.harvestmock")
 
+def delete_client_deleted(value: DeletedClient, failure: Failure | None = None) -> Case[DeletedClient]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_client_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_client_not_found(value: DeletedClient, failure: Failure | None = None) -> Case[DeletedClient]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_client_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_client_provider_rejected(value: DeletedClient, failure: Failure | None = None) -> Case[DeletedClient]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_client_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_client_defect(value: DeletedClient, failure: Failure | None = None) -> Case[DeletedClient]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_client_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_client_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedClient]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_client_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_client_default_answer() -> Case[DeletedClient]:
+    return Case.branch_result(DELETED, DeletedClient(id=2001))
+
+setattr(delete_client_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_project_deleted(value: DeletedProject, failure: Failure | None = None) -> Case[DeletedProject]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_project_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_project_not_found(value: DeletedProject, failure: Failure | None = None) -> Case[DeletedProject]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_project_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_project_provider_rejected(value: DeletedProject, failure: Failure | None = None) -> Case[DeletedProject]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_project_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_project_defect(value: DeletedProject, failure: Failure | None = None) -> Case[DeletedProject]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_project_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_project_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedProject]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_project_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_project_default_answer() -> Case[DeletedProject]:
+    return Case.branch_result(DELETED, DeletedProject(id=3001))
+
+setattr(delete_project_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_deleted(value: DeletedTimeEntry, failure: Failure | None = None) -> Case[DeletedTimeEntry]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_time_entry_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_not_found(value: DeletedTimeEntry, failure: Failure | None = None) -> Case[DeletedTimeEntry]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_time_entry_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_provider_rejected(value: DeletedTimeEntry, failure: Failure | None = None) -> Case[DeletedTimeEntry]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_time_entry_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_defect(value: DeletedTimeEntry, failure: Failure | None = None) -> Case[DeletedTimeEntry]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_time_entry_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedTimeEntry]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_time_entry_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_default_answer() -> Case[DeletedTimeEntry]:
+    return Case.branch_result(DELETED, DeletedTimeEntry(id=4001))
+
+setattr(delete_time_entry_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_external_reference_deleted(value: DeletedTimeEntryExternalReference, failure: Failure | None = None) -> Case[DeletedTimeEntryExternalReference]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_time_entry_external_reference_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_external_reference_not_found(value: DeletedTimeEntryExternalReference, failure: Failure | None = None) -> Case[DeletedTimeEntryExternalReference]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_time_entry_external_reference_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_external_reference_provider_rejected(value: DeletedTimeEntryExternalReference, failure: Failure | None = None) -> Case[DeletedTimeEntryExternalReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_time_entry_external_reference_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_external_reference_defect(value: DeletedTimeEntryExternalReference, failure: Failure | None = None) -> Case[DeletedTimeEntryExternalReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_time_entry_external_reference_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_external_reference_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedTimeEntryExternalReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_time_entry_external_reference_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_time_entry_external_reference_default_answer() -> Case[DeletedTimeEntryExternalReference]:
+    return Case.branch_result(DELETED, DeletedTimeEntryExternalReference(id=4001))
+
+setattr(delete_time_entry_external_reference_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_user_deleted(value: DeletedUser, failure: Failure | None = None) -> Case[DeletedUser]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_user_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_user_not_found(value: DeletedUser, failure: Failure | None = None) -> Case[DeletedUser]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_user_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_user_provider_rejected(value: DeletedUser, failure: Failure | None = None) -> Case[DeletedUser]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_user_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_user_defect(value: DeletedUser, failure: Failure | None = None) -> Case[DeletedUser]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_user_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_user_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedUser]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_user_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_user_default_answer() -> Case[DeletedUser]:
+    return Case.branch_result(DELETED, DeletedUser(id=6001))
+
+setattr(delete_user_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_contact_deleted(value: DeletedContact, failure: Failure | None = None) -> Case[DeletedContact]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_contact_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_contact_not_found(value: DeletedContact, failure: Failure | None = None) -> Case[DeletedContact]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_contact_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_contact_provider_rejected(value: DeletedContact, failure: Failure | None = None) -> Case[DeletedContact]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_contact_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_contact_defect(value: DeletedContact, failure: Failure | None = None) -> Case[DeletedContact]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_contact_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_contact_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedContact]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_contact_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_contact_default_answer() -> Case[DeletedContact]:
+    return Case.branch_result(DELETED, DeletedContact(id=7001))
+
+setattr(delete_contact_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_task_deleted(value: DeletedTask, failure: Failure | None = None) -> Case[DeletedTask]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_task_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_task_not_found(value: DeletedTask, failure: Failure | None = None) -> Case[DeletedTask]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_task_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_task_provider_rejected(value: DeletedTask, failure: Failure | None = None) -> Case[DeletedTask]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_task_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_task_defect(value: DeletedTask, failure: Failure | None = None) -> Case[DeletedTask]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_task_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_task_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedTask]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_task_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_task_default_answer() -> Case[DeletedTask]:
+    return Case.branch_result(DELETED, DeletedTask(id=8001))
+
+setattr(delete_task_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_invoice_deleted(value: DeletedInvoice, failure: Failure | None = None) -> Case[DeletedInvoice]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_invoice_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_invoice_not_found(value: DeletedInvoice, failure: Failure | None = None) -> Case[DeletedInvoice]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_invoice_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_invoice_provider_rejected(value: DeletedInvoice, failure: Failure | None = None) -> Case[DeletedInvoice]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_invoice_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_invoice_defect(value: DeletedInvoice, failure: Failure | None = None) -> Case[DeletedInvoice]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_invoice_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_invoice_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedInvoice]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_invoice_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_invoice_default_answer() -> Case[DeletedInvoice]:
+    return Case.branch_result(DELETED, DeletedInvoice(id=9001))
+
+setattr(delete_invoice_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_expense_deleted(value: DeletedExpense, failure: Failure | None = None) -> Case[DeletedExpense]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_expense_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_expense_not_found(value: DeletedExpense, failure: Failure | None = None) -> Case[DeletedExpense]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_expense_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_expense_provider_rejected(value: DeletedExpense, failure: Failure | None = None) -> Case[DeletedExpense]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_expense_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_expense_defect(value: DeletedExpense, failure: Failure | None = None) -> Case[DeletedExpense]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_expense_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_expense_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedExpense]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_expense_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_expense_default_answer() -> Case[DeletedExpense]:
+    return Case.branch_result(DELETED, DeletedExpense(id=10001))
+
+setattr(delete_expense_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_estimate_deleted(value: DeletedEstimate, failure: Failure | None = None) -> Case[DeletedEstimate]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_estimate_deleted, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_estimate_not_found(value: DeletedEstimate, failure: Failure | None = None) -> Case[DeletedEstimate]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_estimate_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_estimate_provider_rejected(value: DeletedEstimate, failure: Failure | None = None) -> Case[DeletedEstimate]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_estimate_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_estimate_defect(value: DeletedEstimate, failure: Failure | None = None) -> Case[DeletedEstimate]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_estimate_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_estimate_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedEstimate]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_estimate_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def delete_estimate_default_answer() -> Case[DeletedEstimate]:
+    return Case.branch_result(DELETED, DeletedEstimate(id=12001))
+
+setattr(delete_estimate_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
 
 class Mock:
 
@@ -710,6 +1010,26 @@ class Mock:
         self.get_project_script.default(get_project_default_answer())
         self.list_time_entries_script: Query[ListTimeEntriesInput, TimeEntryPage] = Query(LIST_TIME_ENTRIES_DEFINITION)
         self.list_time_entries_script.default(list_time_entries_default_answer())
+        self.delete_client_script: Mutation[DeleteClientInput, DeletedClient] = Mutation(DELETE_CLIENT_DEFINITION)
+        self.delete_client_script.default(delete_client_default_answer())
+        self.delete_project_script: Mutation[DeleteProjectInput, DeletedProject] = Mutation(DELETE_PROJECT_DEFINITION)
+        self.delete_project_script.default(delete_project_default_answer())
+        self.delete_time_entry_script: Mutation[DeleteTimeEntryInput, DeletedTimeEntry] = Mutation(DELETE_TIME_ENTRY_DEFINITION)
+        self.delete_time_entry_script.default(delete_time_entry_default_answer())
+        self.delete_time_entry_external_reference_script: Mutation[DeleteTimeEntryInput, DeletedTimeEntryExternalReference] = Mutation(DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION)
+        self.delete_time_entry_external_reference_script.default(delete_time_entry_external_reference_default_answer())
+        self.delete_user_script: Mutation[DeleteUserInput, DeletedUser] = Mutation(DELETE_USER_DEFINITION)
+        self.delete_user_script.default(delete_user_default_answer())
+        self.delete_contact_script: Mutation[DeleteContactInput, DeletedContact] = Mutation(DELETE_CONTACT_DEFINITION)
+        self.delete_contact_script.default(delete_contact_default_answer())
+        self.delete_task_script: Mutation[DeleteTaskInput, DeletedTask] = Mutation(DELETE_TASK_DEFINITION)
+        self.delete_task_script.default(delete_task_default_answer())
+        self.delete_invoice_script: Mutation[DeleteInvoiceInput, DeletedInvoice] = Mutation(DELETE_INVOICE_DEFINITION)
+        self.delete_invoice_script.default(delete_invoice_default_answer())
+        self.delete_expense_script: Mutation[DeleteExpenseInput, DeletedExpense] = Mutation(DELETE_EXPENSE_DEFINITION)
+        self.delete_expense_script.default(delete_expense_default_answer())
+        self.delete_estimate_script: Mutation[DeleteEstimateInput, DeletedEstimate] = Mutation(DELETE_ESTIMATE_DEFINITION)
+        self.delete_estimate_script.default(delete_estimate_default_answer())
         self._connection = new_connection_with_operations(
             get_company=self.get_company_script,
             list_clients=self.list_clients_script,
@@ -731,6 +1051,16 @@ class Mock:
             get_time_entry=self.get_time_entry_script,
             get_project=self.get_project_script,
             list_time_entries=self.list_time_entries_script,
+            delete_client=self.delete_client_script,
+            delete_project=self.delete_project_script,
+            delete_time_entry=self.delete_time_entry_script,
+            delete_time_entry_external_reference=self.delete_time_entry_external_reference_script,
+            delete_user=self.delete_user_script,
+            delete_contact=self.delete_contact_script,
+            delete_task=self.delete_task_script,
+            delete_invoice=self.delete_invoice_script,
+            delete_expense=self.delete_expense_script,
+            delete_estimate=self.delete_estimate_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -872,4 +1202,64 @@ __all__ = [
     "list_time_entries_retry",
     "list_time_entries_default_answer",
     "list_time_entries_invalid_key",
+    "delete_client_deleted",
+    "delete_client_not_found",
+    "delete_client_provider_rejected",
+    "delete_client_defect",
+    "delete_client_retry",
+    "delete_client_default_answer",
+    "delete_project_deleted",
+    "delete_project_not_found",
+    "delete_project_provider_rejected",
+    "delete_project_defect",
+    "delete_project_retry",
+    "delete_project_default_answer",
+    "delete_time_entry_deleted",
+    "delete_time_entry_not_found",
+    "delete_time_entry_provider_rejected",
+    "delete_time_entry_defect",
+    "delete_time_entry_retry",
+    "delete_time_entry_default_answer",
+    "delete_time_entry_external_reference_deleted",
+    "delete_time_entry_external_reference_not_found",
+    "delete_time_entry_external_reference_provider_rejected",
+    "delete_time_entry_external_reference_defect",
+    "delete_time_entry_external_reference_retry",
+    "delete_time_entry_external_reference_default_answer",
+    "delete_user_deleted",
+    "delete_user_not_found",
+    "delete_user_provider_rejected",
+    "delete_user_defect",
+    "delete_user_retry",
+    "delete_user_default_answer",
+    "delete_contact_deleted",
+    "delete_contact_not_found",
+    "delete_contact_provider_rejected",
+    "delete_contact_defect",
+    "delete_contact_retry",
+    "delete_contact_default_answer",
+    "delete_task_deleted",
+    "delete_task_not_found",
+    "delete_task_provider_rejected",
+    "delete_task_defect",
+    "delete_task_retry",
+    "delete_task_default_answer",
+    "delete_invoice_deleted",
+    "delete_invoice_not_found",
+    "delete_invoice_provider_rejected",
+    "delete_invoice_defect",
+    "delete_invoice_retry",
+    "delete_invoice_default_answer",
+    "delete_expense_deleted",
+    "delete_expense_not_found",
+    "delete_expense_provider_rejected",
+    "delete_expense_defect",
+    "delete_expense_retry",
+    "delete_expense_default_answer",
+    "delete_estimate_deleted",
+    "delete_estimate_not_found",
+    "delete_estimate_provider_rejected",
+    "delete_estimate_defect",
+    "delete_estimate_retry",
+    "delete_estimate_default_answer",
 ]

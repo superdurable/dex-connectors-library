@@ -56,14 +56,7 @@ impl<I, O: sdk::dex_sdk::Value + Clone + Default> Query for HarvestQuery<I, O> {
                 );
             }
         };
-        let request = providerhttp::ProviderHttpRequest::new(
-            "GET",
-            format!("{}{path}", self.client.config.base_url),
-        )
-        .header("Accept", "application/json")
-        .header("Authorization", format!("Bearer {}", key.reveal()))
-        .header("Harvest-Account-Id", &self.client.config.account_id)
-        .header("User-Agent", "superdurable-harvest-connector");
+        let request = self.client.account_request("GET", &path, &key);
         let mut response = match self.client.http.send_traced(&request) {
             Ok(r) => r,
             Err(_) => return retry(FailureKind::Availability, "Harvest request failed", 0.0),

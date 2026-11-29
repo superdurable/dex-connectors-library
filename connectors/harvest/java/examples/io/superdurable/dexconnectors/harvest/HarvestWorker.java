@@ -8,7 +8,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 
 import java.nio.file.Files;
 
-/** Serve the read-only Harvest queries on the named harvest connection. */
+/** Serve Harvest queries and deletions on the named harvest connection. */
 public final class HarvestWorker {
     private HarvestWorker() {}
 
@@ -35,6 +35,17 @@ public final class HarvestWorker {
                                 new GetCurrentUserFlow(client.getCurrentUser()),
                                 new ListContactsFlow(client.listContacts()),
                                 new GetContactFlow(client.getContact()),
+                                new DeleteClientFlow(client.deleteClient()),
+                                new DeleteProjectFlow(client.deleteProject()),
+                                new DeleteTimeEntryFlow(client.deleteTimeEntry()),
+                                new DeleteTimeEntryExternalReferenceFlow(
+                                        client.deleteTimeEntryExternalReference()),
+                                new DeleteUserFlow(client.deleteUser()),
+                                new DeleteContactFlow(client.deleteContact()),
+                                new DeleteTaskFlow(client.deleteTask()),
+                                new DeleteInvoiceFlow(client.deleteInvoice()),
+                                new DeleteExpenseFlow(client.deleteExpense()),
+                                new DeleteEstimateFlow(client.deleteEstimate()),
                                 new GetCompanyFlow(client.getCompany()),
                                 new ListTasksFlow(client.listTasks()),
                                 new GetTaskFlow(client.getTask()),

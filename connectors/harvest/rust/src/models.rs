@@ -499,3 +499,136 @@ pub struct TimeEntryPage {
     #[serde(skip_serializing_if = "String::is_empty")]
     pub next_cursor: String,
 }
+
+/// Identify the selected Harvest client.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteClientInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest client.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedClient {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the selected Harvest project.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteProjectInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest project.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedProject {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the selected Harvest time entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteTimeEntryInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest time entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedTimeEntry {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest time entry external reference.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedTimeEntryExternalReference {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the selected Harvest user.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteUserInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest user.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedUser {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the selected Harvest contact.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteContactInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest contact.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedContact {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the selected Harvest task.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteTaskInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest task.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedTask {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the selected Harvest invoice.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteInvoiceInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest invoice.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedInvoice {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the selected Harvest expense.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteExpenseInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest expense.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedExpense {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the selected Harvest estimate.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeleteEstimateInput {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}
+
+/// Identify the deleted Harvest estimate.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeletedEstimate {
+    /// Positive Harvest resource identifier.
+    pub id: i64,
+}

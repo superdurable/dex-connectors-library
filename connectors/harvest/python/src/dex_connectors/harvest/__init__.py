@@ -2,6 +2,18 @@
 # SPDX-License-Identifier: MIT
 """Harvest account, record and page Queries for Dex connector Steps."""
 
+from ._generated.definitions import DELETE_CLIENT_DEFINITION as DELETE_CLIENT_DEFINITION
+from ._generated.definitions import DELETE_CONTACT_DEFINITION as DELETE_CONTACT_DEFINITION
+from ._generated.definitions import DELETE_ESTIMATE_DEFINITION as DELETE_ESTIMATE_DEFINITION
+from ._generated.definitions import DELETE_EXPENSE_DEFINITION as DELETE_EXPENSE_DEFINITION
+from ._generated.definitions import DELETE_INVOICE_DEFINITION as DELETE_INVOICE_DEFINITION
+from ._generated.definitions import DELETE_PROJECT_DEFINITION as DELETE_PROJECT_DEFINITION
+from ._generated.definitions import DELETE_TASK_DEFINITION as DELETE_TASK_DEFINITION
+from ._generated.definitions import DELETE_TIME_ENTRY_DEFINITION as DELETE_TIME_ENTRY_DEFINITION
+from ._generated.definitions import (
+    DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION as DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION,
+)
+from ._generated.definitions import DELETE_USER_DEFINITION as DELETE_USER_DEFINITION
 from ._generated.definitions import GET_CLIENT_DEFINITION as GET_CLIENT_DEFINITION
 from ._generated.definitions import GET_COMPANY_DEFINITION as GET_COMPANY_DEFINITION
 from ._generated.definitions import GET_CONTACT_DEFINITION as GET_CONTACT_DEFINITION
@@ -40,6 +52,25 @@ from .models import ClientRecord as ClientRecord
 from .models import CompanyRecord as CompanyRecord
 from .models import ContactPage as ContactPage
 from .models import ContactRecord as ContactRecord
+from .models import DeleteClientInput as DeleteClientInput
+from .models import DeleteContactInput as DeleteContactInput
+from .models import DeletedClient as DeletedClient
+from .models import DeletedContact as DeletedContact
+from .models import DeletedEstimate as DeletedEstimate
+from .models import DeletedExpense as DeletedExpense
+from .models import DeletedInvoice as DeletedInvoice
+from .models import DeletedProject as DeletedProject
+from .models import DeletedTask as DeletedTask
+from .models import DeletedTimeEntry as DeletedTimeEntry
+from .models import DeletedTimeEntryExternalReference as DeletedTimeEntryExternalReference
+from .models import DeletedUser as DeletedUser
+from .models import DeleteEstimateInput as DeleteEstimateInput
+from .models import DeleteExpenseInput as DeleteExpenseInput
+from .models import DeleteInvoiceInput as DeleteInvoiceInput
+from .models import DeleteProjectInput as DeleteProjectInput
+from .models import DeleteTaskInput as DeleteTaskInput
+from .models import DeleteTimeEntryInput as DeleteTimeEntryInput
+from .models import DeleteUserInput as DeleteUserInput
 from .models import EstimatePage as EstimatePage
 from .models import EstimateRecord as EstimateRecord
 from .models import ExpensePage as ExpensePage
@@ -77,6 +108,18 @@ from .models import TaskPage as TaskPage
 from .models import TaskRecord as TaskRecord
 from .models import UserPage as UserPage
 from .models import UserRecord as UserRecord
+from .steps import new_delete_client_step as new_delete_client_step
+from .steps import new_delete_contact_step as new_delete_contact_step
+from .steps import new_delete_estimate_step as new_delete_estimate_step
+from .steps import new_delete_expense_step as new_delete_expense_step
+from .steps import new_delete_invoice_step as new_delete_invoice_step
+from .steps import new_delete_project_step as new_delete_project_step
+from .steps import new_delete_task_step as new_delete_task_step
+from .steps import (
+    new_delete_time_entry_external_reference_step as new_delete_time_entry_external_reference_step,
+)
+from .steps import new_delete_time_entry_step as new_delete_time_entry_step
+from .steps import new_delete_user_step as new_delete_user_step
 from .steps import new_get_client_step as new_get_client_step
 from .steps import new_get_company_step as new_get_company_step
 from .steps import new_get_contact_step as new_get_contact_step
@@ -98,6 +141,45 @@ from .steps import new_list_tasks_step as new_list_tasks_step
 from .steps import new_list_users_step as new_list_users_step
 
 __all__ = [
+    "DeleteClientInput",
+    "DeletedClient",
+    "DeleteProjectInput",
+    "DeletedProject",
+    "DeleteTimeEntryInput",
+    "DeletedTimeEntry",
+    "DeletedTimeEntryExternalReference",
+    "DeleteUserInput",
+    "DeletedUser",
+    "DeleteContactInput",
+    "DeletedContact",
+    "DeleteTaskInput",
+    "DeletedTask",
+    "DeleteInvoiceInput",
+    "DeletedInvoice",
+    "DeleteExpenseInput",
+    "DeletedExpense",
+    "DeleteEstimateInput",
+    "DeletedEstimate",
+    "new_delete_client_step",
+    "new_delete_project_step",
+    "new_delete_time_entry_step",
+    "new_delete_time_entry_external_reference_step",
+    "new_delete_user_step",
+    "new_delete_contact_step",
+    "new_delete_task_step",
+    "new_delete_invoice_step",
+    "new_delete_expense_step",
+    "new_delete_estimate_step",
+    "DELETE_CLIENT_DEFINITION",
+    "DELETE_PROJECT_DEFINITION",
+    "DELETE_TIME_ENTRY_DEFINITION",
+    "DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION",
+    "DELETE_USER_DEFINITION",
+    "DELETE_CONTACT_DEFINITION",
+    "DELETE_TASK_DEFINITION",
+    "DELETE_INVOICE_DEFINITION",
+    "DELETE_EXPENSE_DEFINITION",
+    "DELETE_ESTIMATE_DEFINITION",
     "Client",
     "Config",
     "Connection",

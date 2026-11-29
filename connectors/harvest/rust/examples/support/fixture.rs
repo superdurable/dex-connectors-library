@@ -12,8 +12,8 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     make_flow: impl Fn(&Arc<Client>) -> Result<F, ValidationError>,
 ) -> Result<(), Box<dyn Error>> {
     let doc: Value = serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
-    let name = if operation == "getClient" {
-        "getClient-wide-id".to_string()
+    let name = if operation == "getClient" || operation.starts_with("delete") {
+        format!("{operation}-wide-id")
     } else {
         format!("{operation}-success")
     };
@@ -27,13 +27,22 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     let server = tiny_http::Server::http("127.0.0.1:0").map_err(|e| e.to_string())?;
     let base_url = format!("http://{}/v2", server.server_addr());
     let provider = std::thread::spawn(move || {
-        for status in [503, 200] {
+        let is_deletion = exchange["method"] == "DELETE";
+        let replies = if is_deletion {
+            [(500, "{}"), (404, r#"{"error":"missing"}"#)]
+        } else {
+            [(503, ""), (200, exchange["body"].as_str().unwrap())]
+        };
+        for (status, body) in replies {
             let request = server
                 .recv_timeout(Duration::from_secs(30))
                 .unwrap()
                 .expect("missing Harvest request");
             let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
-            assert_eq!(request.method().as_str(), "GET");
+            assert_eq!(
+                request.method().as_str(),
+                exchange["method"].as_str().unwrap()
+            );
             assert_eq!(path, format!("/v2{}", exchange["path"].as_str().unwrap()));
             let params: std::collections::BTreeMap<_, _> = form_urlencoded::parse(query.as_bytes())
                 .into_owned()
@@ -56,10 +65,7 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
                 );
             }
             request
-                .respond(
-                    tiny_http::Response::from_string(exchange["body"].as_str().unwrap())
-                        .with_status_code(status),
-                )
+                .respond(tiny_http::Response::from_string(body).with_status_code(status))
                 .unwrap();
         }
     });

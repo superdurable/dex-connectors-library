@@ -8,9 +8,17 @@ from typing import Generic, TypedDict, TypeVar, Unpack
 
 import httpx as httpx
 from dex_connectors.sdk import Call as Call
+from dex_connectors.sdk import (
+    CallID,
+    IdempotencyKey,
+    Mutation,
+    MutationAttempt,
+    MutationDefinition,
+    QueryAttempt,
+    QueryDefinition,
+)
 from dex_connectors.sdk import ConnectionRef as ConnectionRef
 from dex_connectors.sdk import Query as Query
-from dex_connectors.sdk import QueryAttempt, QueryDefinition
 from dex_connectors.sdk import SecretString as SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey as ConnectionKey
 from dex_connectors.sdk.projectconfig import LoadedProject as LoadedProject
@@ -34,7 +42,20 @@ Input = TypeVar("Input")
 Output = TypeVar("Output")
 
 
-class _AdditionalQueries(TypedDict, total=False):
+class _AdditionalOperations(TypedDict, total=False):
+    delete_client: Mutation[models.DeleteClientInput, models.DeletedClient]
+    delete_project: Mutation[models.DeleteProjectInput, models.DeletedProject]
+    delete_time_entry: Mutation[models.DeleteTimeEntryInput, models.DeletedTimeEntry]
+    delete_time_entry_external_reference: Mutation[
+        models.DeleteTimeEntryInput, models.DeletedTimeEntryExternalReference
+    ]
+    delete_user: Mutation[models.DeleteUserInput, models.DeletedUser]
+    delete_contact: Mutation[models.DeleteContactInput, models.DeletedContact]
+    delete_task: Mutation[models.DeleteTaskInput, models.DeletedTask]
+    delete_invoice: Mutation[models.DeleteInvoiceInput, models.DeletedInvoice]
+    delete_expense: Mutation[models.DeleteExpenseInput, models.DeletedExpense]
+    delete_estimate: Mutation[models.DeleteEstimateInput, models.DeletedEstimate]
+
     list_clients: Query[models.ListClientsInput, models.ClientPage]
     get_client: Query[models.GetClientInput, models.ClientRecord]
     get_project: Query[models.GetProjectInput, models.Project]
@@ -79,8 +100,35 @@ def _query(
     return _UnboundQuery(definition)
 
 
+class _UnboundMutation(Generic[Input, Output]):
+    def __init__(self, definition: MutationDefinition) -> None:
+        self._definition = definition
+
+    def definition(self) -> MutationDefinition:
+        return self._definition
+
+    def idempotency_key(self, call_id: CallID, input: Input) -> IdempotencyKey:
+        return IdempotencyKey(call_id)
+
+    async def invoke(self, call: Call, input: Input) -> MutationAttempt[Output]:
+        raise ValueError(f"Harvest mutation {self._definition.operation.operation_id} was not bound")
+
+
+def _mutation(
+    override: Mutation[Input, Output] | None,
+    client: Client | None,
+    factory: Callable[[Client], Mutation[Input, Output]],
+    definition: MutationDefinition,
+) -> Mutation[Input, Output]:
+    if override is not None:
+        return override
+    if client is not None:
+        return factory(client)
+    return _UnboundMutation(definition)
+
+
 class Connection(_GeneratedConnection):
-    """Bind Harvest reads to a named connection. A client supplies any omitted operations."""
+    """Bind Harvest operations to a named connection. A client supplies any omitted operations."""
 
     def __init__(
         self,
@@ -88,13 +136,67 @@ class Connection(_GeneratedConnection):
         list_projects: Query[ListProjectsInput, ProjectPage],
         list_time_entries: Query[ListTimeEntriesInput, TimeEntryPage],
         client: Client | None = None,
-        **queries: Unpack[_AdditionalQueries],
+        **queries: Unpack[_AdditionalOperations],
     ) -> None:
         super().__init__(
             reference=reference,
             list_projects=list_projects,
             list_time_entries=list_time_entries,
             client=client,
+            delete_client=_mutation(
+                queries.get("delete_client"),
+                client,
+                Client.delete_client,
+                definitions.DELETE_CLIENT_DEFINITION,
+            ),
+            delete_project=_mutation(
+                queries.get("delete_project"),
+                client,
+                Client.delete_project,
+                definitions.DELETE_PROJECT_DEFINITION,
+            ),
+            delete_time_entry=_mutation(
+                queries.get("delete_time_entry"),
+                client,
+                Client.delete_time_entry,
+                definitions.DELETE_TIME_ENTRY_DEFINITION,
+            ),
+            delete_time_entry_external_reference=_mutation(
+                queries.get("delete_time_entry_external_reference"),
+                client,
+                Client.delete_time_entry_external_reference,
+                definitions.DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION,
+            ),
+            delete_user=_mutation(
+                queries.get("delete_user"), client, Client.delete_user, definitions.DELETE_USER_DEFINITION
+            ),
+            delete_contact=_mutation(
+                queries.get("delete_contact"),
+                client,
+                Client.delete_contact,
+                definitions.DELETE_CONTACT_DEFINITION,
+            ),
+            delete_task=_mutation(
+                queries.get("delete_task"), client, Client.delete_task, definitions.DELETE_TASK_DEFINITION
+            ),
+            delete_invoice=_mutation(
+                queries.get("delete_invoice"),
+                client,
+                Client.delete_invoice,
+                definitions.DELETE_INVOICE_DEFINITION,
+            ),
+            delete_expense=_mutation(
+                queries.get("delete_expense"),
+                client,
+                Client.delete_expense,
+                definitions.DELETE_EXPENSE_DEFINITION,
+            ),
+            delete_estimate=_mutation(
+                queries.get("delete_estimate"),
+                client,
+                Client.delete_estimate,
+                definitions.DELETE_ESTIMATE_DEFINITION,
+            ),
             list_clients=_query(
                 queries.get("list_clients"), client, Client.list_clients, definitions.LIST_CLIENTS_DEFINITION
             ),
@@ -171,7 +273,7 @@ class Connection(_GeneratedConnection):
 
 
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
-    """Bind every read operation to the client and named connection."""
+    """Bind every supported operation to the client and named connection."""
     if client is None:
         raise ValueError("Harvest client is required")
     return Connection(reference, client.list_projects(), client.list_time_entries(), client)
@@ -181,9 +283,9 @@ def new_connection_with_operations(
     list_projects: Query[ListProjectsInput, ProjectPage],
     list_time_entries: Query[ListTimeEntriesInput, TimeEntryPage],
     reference: ConnectionRef,
-    **queries: Unpack[_AdditionalQueries],
+    **queries: Unpack[_AdditionalOperations],
 ) -> Connection:
-    """Bind supplied operations. Invoking an omitted additional query raises ValueError."""
+    """Bind supplied operations. Invoking an omitted additional operation raises ValueError."""
     return Connection(reference, list_projects, list_time_entries, **queries)
 
 

@@ -13,7 +13,7 @@ import java.io.*;
 import java.time.*;
 import java.util.*;
 
-/** Shared binding for Harvest read-only queries. */
+/** Account binding for Harvest queries and deletions. */
 public final class HarvestClient {
     static final ObjectMapper JSON =
             new ObjectMapper()
@@ -374,6 +374,77 @@ public final class HarvestClient {
                 true);
     }
 
+    /** Delete a Harvest client by ID. */
+    public Mutation<DeleteClientInput, DeletedClient> deleteClient() {
+        return new HarvestDeletion<>(
+                this, "deleteClient", "/clients", "", input -> input.id, DeletedClient::new);
+    }
+
+    /** Delete a Harvest project by ID. */
+    public Mutation<DeleteProjectInput, DeletedProject> deleteProject() {
+        return new HarvestDeletion<>(
+                this, "deleteProject", "/projects", "", input -> input.id, DeletedProject::new);
+    }
+
+    /** Delete a Harvest time entry by ID. */
+    public Mutation<DeleteTimeEntryInput, DeletedTimeEntry> deleteTimeEntry() {
+        return new HarvestDeletion<>(
+                this,
+                "deleteTimeEntry",
+                "/time_entries",
+                "",
+                input -> input.id,
+                DeletedTimeEntry::new);
+    }
+
+    /** Delete a Harvest time entry external reference by ID. */
+    public Mutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>
+            deleteTimeEntryExternalReference() {
+        return new HarvestDeletion<>(
+                this,
+                "deleteTimeEntryExternalReference",
+                "/time_entries",
+                "/external_reference",
+                input -> input.id,
+                DeletedTimeEntryExternalReference::new);
+    }
+
+    /** Delete a Harvest user by ID. */
+    public Mutation<DeleteUserInput, DeletedUser> deleteUser() {
+        return new HarvestDeletion<>(
+                this, "deleteUser", "/users", "", input -> input.id, DeletedUser::new);
+    }
+
+    /** Delete a Harvest contact by ID. */
+    public Mutation<DeleteContactInput, DeletedContact> deleteContact() {
+        return new HarvestDeletion<>(
+                this, "deleteContact", "/contacts", "", input -> input.id, DeletedContact::new);
+    }
+
+    /** Delete a Harvest task by ID. */
+    public Mutation<DeleteTaskInput, DeletedTask> deleteTask() {
+        return new HarvestDeletion<>(
+                this, "deleteTask", "/tasks", "", input -> input.id, DeletedTask::new);
+    }
+
+    /** Delete a Harvest invoice by ID. */
+    public Mutation<DeleteInvoiceInput, DeletedInvoice> deleteInvoice() {
+        return new HarvestDeletion<>(
+                this, "deleteInvoice", "/invoices", "", input -> input.id, DeletedInvoice::new);
+    }
+
+    /** Delete a Harvest expense by ID. */
+    public Mutation<DeleteExpenseInput, DeletedExpense> deleteExpense() {
+        return new HarvestDeletion<>(
+                this, "deleteExpense", "/expenses", "", input -> input.id, DeletedExpense::new);
+    }
+
+    /** Delete a Harvest estimate by ID. */
+    public Mutation<DeleteEstimateInput, DeletedEstimate> deleteEstimate() {
+        return new HarvestDeletion<>(
+                this, "deleteEstimate", "/estimates", "", input -> input.id, DeletedEstimate::new);
+    }
+
     static <T> T definition(String name, Class<T> type) {
         try {
             return JSON.treeToValue(DEFINITIONS.required(name), type);
@@ -394,12 +465,12 @@ public final class HarvestClient {
         return resolved;
     }
 
-    ProviderHttpResponse send(SecretString credentials, String path)
+    ProviderHttpResponse send(String method, SecretString credentials, String path)
             throws IOException, InterruptedException {
         String url = baseUrl + path;
         String authorization = "Bearer " + credentials.reveal();
         return transport.send(
-                ProviderHttpRequest.newBuilder("GET", url)
+                ProviderHttpRequest.newBuilder(method, url)
                         .header("Accept", "application/json")
                         .header("Authorization", authorization)
                         .header("Harvest-Account-Id", accountId)

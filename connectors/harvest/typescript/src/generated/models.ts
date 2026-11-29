@@ -181,6 +181,16 @@ export interface GetClientInput {
   /** ID is the client ID in Harvest. */
   "id": SignedInteger;
 }
+/** DeleteClientInput identifies the client to delete. */
+export interface DeleteClientInput {
+  /** ID is the positive Harvest client ID. */
+  "id": SignedInteger;
+}
+/** DeletedClient identifies a client whose deletion Harvest confirmed. */
+export interface DeletedClient {
+  /** ID is the deleted client's Harvest ID. */
+  "id": SignedInteger;
+}
 /** ListContactsInput selects a page of Harvest client contacts. */
 export interface ListContactsInput {
   /** ClientID optionally restricts results to one client. */
@@ -212,6 +222,14 @@ export interface ContactPage {
 }
 /** GetContactInput identifies a Harvest contact. */
 export interface GetContactInput {
+  "id": SignedInteger;
+}
+/** DeleteContactInput identifies a contact to delete. */
+export interface DeleteContactInput {
+  "id": SignedInteger;
+}
+/** DeletedContact identifies a deleted contact. */
+export interface DeletedContact {
   "id": SignedInteger;
 }
 /** ListTasksInput selects one cursor-paginated page of tasks. */
@@ -247,6 +265,14 @@ export interface TaskPage {
 }
 /** GetTaskInput identifies a task by its Harvest ID. */
 export interface GetTaskInput {
+  "id": SignedInteger;
+}
+/** DeleteTaskInput identifies a task to delete. */
+export interface DeleteTaskInput {
+  "id": SignedInteger;
+}
+/** DeletedTask identifies a deleted task. */
+export interface DeletedTask {
   "id": SignedInteger;
 }
 /** ListInvoicesInput selects one cursor-paginated invoice page. */
@@ -292,6 +318,14 @@ export interface InvoicePage {
 export interface GetInvoiceInput {
   "id": SignedInteger;
 }
+/** DeleteInvoiceInput identifies an invoice to delete. */
+export interface DeleteInvoiceInput {
+  "id": SignedInteger;
+}
+/** DeletedInvoice identifies a deleted invoice. */
+export interface DeletedInvoice {
+  "id": SignedInteger;
+}
 /** ListExpensesInput selects one cursor-paginated expense page. */
 export interface ListExpensesInput {
   /** Cursor is the opaque cursor returned by the prior page. */
@@ -327,6 +361,14 @@ export interface ExpensePage {
 }
 /** GetExpenseInput identifies an expense by Harvest ID. */
 export interface GetExpenseInput {
+  "id": SignedInteger;
+}
+/** DeleteExpenseInput identifies an expense to delete. */
+export interface DeleteExpenseInput {
+  "id": SignedInteger;
+}
+/** DeletedExpense identifies a deleted expense. */
+export interface DeletedExpense {
   "id": SignedInteger;
 }
 /** ListEstimatesInput selects one cursor-paginated estimate page. */
@@ -368,6 +410,14 @@ export interface EstimatePage {
 export interface GetEstimateInput {
   "id": SignedInteger;
 }
+/** DeleteEstimateInput identifies an estimate to delete. */
+export interface DeleteEstimateInput {
+  "id": SignedInteger;
+}
+/** DeletedEstimate identifies a deleted estimate. */
+export interface DeletedEstimate {
+  "id": SignedInteger;
+}
 /** ListUsersInput selects one cursor-paginated page of Harvest users. */
 export interface ListUsersInput {
   /** Cursor is the opaque cursor from the previous page; blank starts a listing. */
@@ -402,6 +452,16 @@ export interface GetUserInput {
 }
 /** GetCurrentUserInput selects the user who owns the connection. */
 export interface GetCurrentUserInput {
+}
+/** DeleteUserInput identifies one user for deletion. */
+export interface DeleteUserInput {
+  /** ID is the positive Harvest user ID. */
+  "id": SignedInteger;
+}
+/** DeletedUser identifies a user whose deletion Harvest confirmed. */
+export interface DeletedUser {
+  /** ID is the deleted Harvest user ID. */
+  "id": SignedInteger;
 }
 /** ListProjectsInput selects a Harvest project page; Cursor comes from the prior result. */
 export interface ListProjectsInput {
@@ -447,9 +507,34 @@ export interface TimeEntry {
   /** SpentDate is the tracked calendar day in YYYY-MM-DD format. */
   "spentDate": string;
 }
+/** DeleteTimeEntryInput identifies one time entry for deletion. */
+export interface DeleteTimeEntryInput {
+  /** ID is the positive time-entry ID. */
+  "id": SignedInteger;
+}
+/** DeletedTimeEntry identifies a time entry whose deletion Harvest confirmed. */
+export interface DeletedTimeEntry {
+  /** ID is the deleted Harvest time-entry ID. */
+  "id": SignedInteger;
+}
+/** DeletedTimeEntryExternalReference identifies a cleared external reference. */
+export interface DeletedTimeEntryExternalReference {
+  /** ID is the Harvest time-entry ID. */
+  "id": SignedInteger;
+}
 /** GetProjectInput identifies one Harvest project. */
 export interface GetProjectInput {
   /** ID is the positive Harvest project ID. */
+  "id": SignedInteger;
+}
+/** DeleteProjectInput identifies one project for deletion. */
+export interface DeleteProjectInput {
+  /** ID is the positive Harvest project ID. */
+  "id": SignedInteger;
+}
+/** DeletedProject identifies a project whose deletion Harvest confirmed. */
+export interface DeletedProject {
+  /** ID is the deleted Harvest project ID. */
   "id": SignedInteger;
 }
 /** ListTimeEntriesInput selects a Harvest time-entry page; Cursor comes from the prior result. */
@@ -506,6 +591,16 @@ export const GetClientInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetClientInput>;
 
+/** Runtime validator for DeleteClientInput. */
+export const DeleteClientInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteClientInput>;
+
+/** Runtime validator for DeletedClient. */
+export const DeletedClientSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedClient>;
+
 /** Runtime validator for ListContactsInput. */
 export const ListContactsInputSchema = z.strictObject({
   "clientId": signedIntegerSchema.optional(),
@@ -532,6 +627,16 @@ export const ContactPageSchema = z.strictObject({
 export const GetContactInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeletedContact. */
+export const DeletedContactSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedContact>;
 
 /** Runtime validator for ListTasksInput. */
 export const ListTasksInputSchema = z.strictObject({
@@ -560,6 +665,16 @@ export const TaskPageSchema = z.strictObject({
 export const GetTaskInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for DeleteTaskInput. */
+export const DeleteTaskInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteTaskInput>;
+
+/** Runtime validator for DeletedTask. */
+export const DeletedTaskSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedTask>;
 
 /** Runtime validator for ListInvoicesInput. */
 export const ListInvoicesInputSchema = z.strictObject({
@@ -593,6 +708,16 @@ export const GetInvoiceInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetInvoiceInput>;
 
+/** Runtime validator for DeleteInvoiceInput. */
+export const DeleteInvoiceInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteInvoiceInput>;
+
+/** Runtime validator for DeletedInvoice. */
+export const DeletedInvoiceSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedInvoice>;
+
 /** Runtime validator for ListExpensesInput. */
 export const ListExpensesInputSchema = z.strictObject({
   "cursor": z.string().optional(),
@@ -621,6 +746,16 @@ export const ExpensePageSchema = z.strictObject({
 export const GetExpenseInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetExpenseInput>;
+
+/** Runtime validator for DeleteExpenseInput. */
+export const DeleteExpenseInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteExpenseInput>;
+
+/** Runtime validator for DeletedExpense. */
+export const DeletedExpenseSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedExpense>;
 
 /** Runtime validator for ListEstimatesInput. */
 export const ListEstimatesInputSchema = z.strictObject({
@@ -652,6 +787,16 @@ export const GetEstimateInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetEstimateInput>;
 
+/** Runtime validator for DeleteEstimateInput. */
+export const DeleteEstimateInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteEstimateInput>;
+
+/** Runtime validator for DeletedEstimate. */
+export const DeletedEstimateSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedEstimate>;
+
 /** Runtime validator for ListUsersInput. */
 export const ListUsersInputSchema = z.strictObject({
   "cursor": z.string().optional(),
@@ -681,6 +826,16 @@ export const GetUserInputSchema = z.strictObject({
 /** Runtime validator for GetCurrentUserInput. */
 export const GetCurrentUserInputSchema = z.strictObject({
 }) satisfies z.ZodType<GetCurrentUserInput>;
+
+/** Runtime validator for DeleteUserInput. */
+export const DeleteUserInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteUserInput>;
+
+/** Runtime validator for DeletedUser. */
+export const DeletedUserSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedUser>;
 
 /** Runtime validator for ListProjectsInput. */
 export const ListProjectsInputSchema = z.strictObject({
@@ -719,10 +874,35 @@ export const TimeEntrySchema = z.strictObject({
   "spentDate": z.string(),
 }) satisfies z.ZodType<TimeEntry>;
 
+/** Runtime validator for DeleteTimeEntryInput. */
+export const DeleteTimeEntryInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteTimeEntryInput>;
+
+/** Runtime validator for DeletedTimeEntry. */
+export const DeletedTimeEntrySchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedTimeEntry>;
+
+/** Runtime validator for DeletedTimeEntryExternalReference. */
+export const DeletedTimeEntryExternalReferenceSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedTimeEntryExternalReference>;
+
 /** Runtime validator for GetProjectInput. */
 export const GetProjectInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for DeleteProjectInput. */
+export const DeleteProjectInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteProjectInput>;
+
+/** Runtime validator for DeletedProject. */
+export const DeletedProjectSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedProject>;
 
 /** Runtime validator for ListTimeEntriesInput. */
 export const ListTimeEntriesInputSchema = z.strictObject({

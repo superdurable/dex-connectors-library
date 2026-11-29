@@ -36,7 +36,18 @@ LIST_PROJECTS_OPERATION_ID = "listProjects"
 GET_TIME_ENTRY_OPERATION_ID = "getTimeEntry"
 GET_PROJECT_OPERATION_ID = "getProject"
 LIST_TIME_ENTRIES_OPERATION_ID = "listTimeEntries"
+DELETE_CLIENT_OPERATION_ID = "deleteClient"
+DELETE_PROJECT_OPERATION_ID = "deleteProject"
+DELETE_TIME_ENTRY_OPERATION_ID = "deleteTimeEntry"
+DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_OPERATION_ID = "deleteTimeEntryExternalReference"
+DELETE_USER_OPERATION_ID = "deleteUser"
+DELETE_CONTACT_OPERATION_ID = "deleteContact"
+DELETE_TASK_OPERATION_ID = "deleteTask"
+DELETE_INVOICE_OPERATION_ID = "deleteInvoice"
+DELETE_EXPENSE_OPERATION_ID = "deleteExpense"
+DELETE_ESTIMATE_OPERATION_ID = "deleteEstimate"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
@@ -344,6 +355,156 @@ LIST_TIME_ENTRIES_DEFINITION = QueryDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Harvest conclusively rejected the read.", True),
         BranchDefinition(INVALID_RESPONSE, "Harvest returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_CLIENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_CLIENT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest deleted the client.", False),
+        BranchDefinition(NOT_FOUND, "The client ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the client deletion.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest deleted the project.", False),
+        BranchDefinition(NOT_FOUND, "The project ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the project deletion.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_TIME_ENTRY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_TIME_ENTRY_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest confirmed the time-entry result.", False),
+        BranchDefinition(NOT_FOUND, "The time entry does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest confirmed the time-entry result.", False),
+        BranchDefinition(NOT_FOUND, "The time entry does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_USER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_USER_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest confirmed the user result.", False),
+        BranchDefinition(NOT_FOUND, "The user does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest confirmed the contact result.", False),
+        BranchDefinition(NOT_FOUND, "The contact does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest confirmed the task result.", False),
+        BranchDefinition(NOT_FOUND, "The task ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the task operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_INVOICE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_INVOICE_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest confirmed the invoice result.", False),
+        BranchDefinition(NOT_FOUND, "The invoice ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the invoice operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_EXPENSE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_EXPENSE_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest confirmed the expense result.", False),
+        BranchDefinition(NOT_FOUND, "The expense ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the expense operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_ESTIMATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_ESTIMATE_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Harvest confirmed the estimate result.", False),
+        BranchDefinition(NOT_FOUND, "The estimate ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the estimate operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=45),

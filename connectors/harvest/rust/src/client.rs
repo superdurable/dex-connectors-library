@@ -27,13 +27,28 @@ impl Default for Config {
     }
 }
 
-/// Provider client shared across read operations. Credentials are resolved on each attempt.
+/// Provider client shared by Harvest queries and deletions. Credentials are resolved on each attempt.
 pub struct Client {
     pub(crate) config: Config,
     pub(crate) credentials: Arc<dyn CredentialProvider<SecretString>>,
     pub(crate) http: ProviderHttpClient,
 }
 impl Client {
+    pub(crate) fn account_request(
+        &self,
+        method: &str,
+        path: &str,
+        key: &SecretString,
+    ) -> sdk::providerhttp::ProviderHttpRequest {
+        sdk::providerhttp::ProviderHttpRequest::new(
+            method,
+            format!("{}{path}", self.config.base_url),
+        )
+        .header("Accept", "application/json")
+        .header("Authorization", format!("Bearer {}", key.reveal()))
+        .header("Harvest-Account-Id", &self.config.account_id)
+        .header("User-Agent", "superdurable-harvest-connector")
+    }
     /// Load the configured account and bind the private token source from a Dex project.
     pub fn from_project(
         project: &sdk::projectconfig::LoadedProject,

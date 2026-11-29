@@ -27,4 +27,12 @@ dexcli visualize examples/io/superdurable/dexconnectors/harvest/ListInvoicesFlow
 | Projects | [listProjects](examples/io/superdurable/dexconnectors/harvest/ListProjectsFlow.java), [getProject](examples/io/superdurable/dexconnectors/harvest/GetProjectFlow.java) |
 | Time entries | [listTimeEntries](examples/io/superdurable/dexconnectors/harvest/ListTimeEntriesFlow.java), [getTimeEntry](examples/io/superdurable/dexconnectors/harvest/GetTimeEntryFlow.java) |
 
-Every example uses the static `harvest` connection. Each integration test returns a 503 on the first provider call and compares the persisted Flow result after retry with the Go recording.
+Every example uses the static `harvest` connection. Each read integration test returns a 503 on the first provider call and compares the persisted Flow result after retry with the Go recording.
+
+## Resource deletions
+
+The deletion Steps take a positive signed 64-bit Harvest ID. A confirmed HTTP 404 selects `notFound` on the first attempt. On a later Dex attempt it completes on `deleted` with the requested ID. A 404 without a recognizable Harvest error envelope retries. The connector records the Call ID as the idempotency key and sends the DELETE without a provider key header.
+
+`deleteClient`, `deleteProject`, `deleteTimeEntry`, `deleteTimeEntryExternalReference`, `deleteUser`, `deleteContact`, `deleteTask`, `deleteInvoice`, `deleteExpense`, `deleteEstimate`.
+
+[Runnable deletion example](examples/io/superdurable/dexconnectors/harvest/DeleteClientFlow.java).

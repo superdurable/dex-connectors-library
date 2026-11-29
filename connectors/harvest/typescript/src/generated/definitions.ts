@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "harvest";
@@ -100,6 +100,35 @@ export const GetClientDefinition: QueryDefinition = {
 /** Manifest metadata for getClient. */
 export const GetClientMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteClient. */
+export const DeleteClientBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest deleted the client. */
+export const DeleteClientBranchDeleted = DeleteClientBranch.Deleted;
+/** The client ID does not exist. */
+export const DeleteClientBranchNotFound = DeleteClientBranch.NotFound;
+/** Harvest rejected the client deletion. */
+export const DeleteClientBranchProviderRejected = DeleteClientBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteClientBranchDefect = DeleteClientBranch.Defect;
+/** Manifest definition for deleteClient. */
+export const DeleteClientDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteClient" },
+  branches: [
+    { id: "deleted", description: "Harvest deleted the client." },
+    { id: "notFound", description: "The client ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the client deletion.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteClient. */
+export const DeleteClientMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listContacts. */
 export const ListContactsBranch = {
   Listed: "listed",
@@ -161,6 +190,35 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteContact. */
+export const DeleteContactBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the contact result. */
+export const DeleteContactBranchDeleted = DeleteContactBranch.Deleted;
+/** The contact does not exist. */
+export const DeleteContactBranchNotFound = DeleteContactBranch.NotFound;
+/** Harvest rejected the operation. */
+export const DeleteContactBranchProviderRejected = DeleteContactBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteContactBranchDefect = DeleteContactBranch.Defect;
+/** Manifest definition for deleteContact. */
+export const DeleteContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteContact" },
+  branches: [
+    { id: "deleted", description: "Harvest confirmed the contact result." },
+    { id: "notFound", description: "The contact does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteContact. */
+export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listTasks. */
 export const ListTasksBranch = {
@@ -224,6 +282,35 @@ export const GetTaskDefinition: QueryDefinition = {
 /** Manifest metadata for getTask. */
 export const GetTaskMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteTask. */
+export const DeleteTaskBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the task result. */
+export const DeleteTaskBranchDeleted = DeleteTaskBranch.Deleted;
+/** The task ID does not exist. */
+export const DeleteTaskBranchNotFound = DeleteTaskBranch.NotFound;
+/** Harvest rejected the task operation. */
+export const DeleteTaskBranchProviderRejected = DeleteTaskBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteTaskBranchDefect = DeleteTaskBranch.Defect;
+/** Manifest definition for deleteTask. */
+export const DeleteTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTask" },
+  branches: [
+    { id: "deleted", description: "Harvest confirmed the task result." },
+    { id: "notFound", description: "The task ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the task operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteTask. */
+export const DeleteTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listInvoices. */
 export const ListInvoicesBranch = {
   Listed: "listed",
@@ -285,6 +372,35 @@ export const GetInvoiceDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getInvoice. */
 export const GetInvoiceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteInvoice. */
+export const DeleteInvoiceBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the invoice result. */
+export const DeleteInvoiceBranchDeleted = DeleteInvoiceBranch.Deleted;
+/** The invoice ID does not exist. */
+export const DeleteInvoiceBranchNotFound = DeleteInvoiceBranch.NotFound;
+/** Harvest rejected the invoice operation. */
+export const DeleteInvoiceBranchProviderRejected = DeleteInvoiceBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteInvoiceBranchDefect = DeleteInvoiceBranch.Defect;
+/** Manifest definition for deleteInvoice. */
+export const DeleteInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteInvoice" },
+  branches: [
+    { id: "deleted", description: "Harvest confirmed the invoice result." },
+    { id: "notFound", description: "The invoice ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the invoice operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteInvoice. */
+export const DeleteInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listExpenses. */
 export const ListExpensesBranch = {
@@ -348,6 +464,35 @@ export const GetExpenseDefinition: QueryDefinition = {
 /** Manifest metadata for getExpense. */
 export const GetExpenseMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteExpense. */
+export const DeleteExpenseBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the expense result. */
+export const DeleteExpenseBranchDeleted = DeleteExpenseBranch.Deleted;
+/** The expense ID does not exist. */
+export const DeleteExpenseBranchNotFound = DeleteExpenseBranch.NotFound;
+/** Harvest rejected the expense operation. */
+export const DeleteExpenseBranchProviderRejected = DeleteExpenseBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteExpenseBranchDefect = DeleteExpenseBranch.Defect;
+/** Manifest definition for deleteExpense. */
+export const DeleteExpenseDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteExpense" },
+  branches: [
+    { id: "deleted", description: "Harvest confirmed the expense result." },
+    { id: "notFound", description: "The expense ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the expense operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteExpense. */
+export const DeleteExpenseMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listEstimates. */
 export const ListEstimatesBranch = {
   Listed: "listed",
@@ -409,6 +554,35 @@ export const GetEstimateDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getEstimate. */
 export const GetEstimateMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteEstimate. */
+export const DeleteEstimateBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the estimate result. */
+export const DeleteEstimateBranchDeleted = DeleteEstimateBranch.Deleted;
+/** The estimate ID does not exist. */
+export const DeleteEstimateBranchNotFound = DeleteEstimateBranch.NotFound;
+/** Harvest rejected the estimate operation. */
+export const DeleteEstimateBranchProviderRejected = DeleteEstimateBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteEstimateBranchDefect = DeleteEstimateBranch.Defect;
+/** Manifest definition for deleteEstimate. */
+export const DeleteEstimateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteEstimate" },
+  branches: [
+    { id: "deleted", description: "Harvest confirmed the estimate result." },
+    { id: "notFound", description: "The estimate ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the estimate operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteEstimate. */
+export const DeleteEstimateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listUsers. */
 export const ListUsersBranch = {
@@ -501,6 +675,35 @@ export const GetCurrentUserDefinition: QueryDefinition = {
 /** Manifest metadata for getCurrentUser. */
 export const GetCurrentUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteUser. */
+export const DeleteUserBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the user result. */
+export const DeleteUserBranchDeleted = DeleteUserBranch.Deleted;
+/** The user does not exist. */
+export const DeleteUserBranchNotFound = DeleteUserBranch.NotFound;
+/** Harvest rejected the operation. */
+export const DeleteUserBranchProviderRejected = DeleteUserBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteUserBranchDefect = DeleteUserBranch.Defect;
+/** Manifest definition for deleteUser. */
+export const DeleteUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteUser" },
+  branches: [
+    { id: "deleted", description: "Harvest confirmed the user result." },
+    { id: "notFound", description: "The user does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteUser. */
+export const DeleteUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listProjects. */
 export const ListProjectsBranch = {
   Listed: "listed",
@@ -563,6 +766,64 @@ export const GetTimeEntryDefinition: QueryDefinition = {
 /** Manifest metadata for getTimeEntry. */
 export const GetTimeEntryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteTimeEntry. */
+export const DeleteTimeEntryBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the time-entry result. */
+export const DeleteTimeEntryBranchDeleted = DeleteTimeEntryBranch.Deleted;
+/** The time entry does not exist. */
+export const DeleteTimeEntryBranchNotFound = DeleteTimeEntryBranch.NotFound;
+/** Harvest rejected the operation. */
+export const DeleteTimeEntryBranchProviderRejected = DeleteTimeEntryBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteTimeEntryBranchDefect = DeleteTimeEntryBranch.Defect;
+/** Manifest definition for deleteTimeEntry. */
+export const DeleteTimeEntryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTimeEntry" },
+  branches: [
+    { id: "deleted", description: "Harvest confirmed the time-entry result." },
+    { id: "notFound", description: "The time entry does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteTimeEntry. */
+export const DeleteTimeEntryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteTimeEntryExternalReference. */
+export const DeleteTimeEntryExternalReferenceBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the time-entry result. */
+export const DeleteTimeEntryExternalReferenceBranchDeleted = DeleteTimeEntryExternalReferenceBranch.Deleted;
+/** The time entry does not exist. */
+export const DeleteTimeEntryExternalReferenceBranchNotFound = DeleteTimeEntryExternalReferenceBranch.NotFound;
+/** Harvest rejected the operation. */
+export const DeleteTimeEntryExternalReferenceBranchProviderRejected = DeleteTimeEntryExternalReferenceBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteTimeEntryExternalReferenceBranchDefect = DeleteTimeEntryExternalReferenceBranch.Defect;
+/** Manifest definition for deleteTimeEntryExternalReference. */
+export const DeleteTimeEntryExternalReferenceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTimeEntryExternalReference" },
+  branches: [
+    { id: "deleted", description: "Harvest confirmed the time-entry result." },
+    { id: "notFound", description: "The time entry does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteTimeEntryExternalReference. */
+export const DeleteTimeEntryExternalReferenceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getProject. */
 export const GetProjectBranch = {
   Found: "found",
@@ -595,6 +856,35 @@ export const GetProjectDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getProject. */
 export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteProject. */
+export const DeleteProjectBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest deleted the project. */
+export const DeleteProjectBranchDeleted = DeleteProjectBranch.Deleted;
+/** The project ID does not exist. */
+export const DeleteProjectBranchNotFound = DeleteProjectBranch.NotFound;
+/** Harvest rejected the project deletion. */
+export const DeleteProjectBranchProviderRejected = DeleteProjectBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteProjectBranchDefect = DeleteProjectBranch.Defect;
+/** Manifest definition for deleteProject. */
+export const DeleteProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteProject" },
+  branches: [
+    { id: "deleted", description: "Harvest deleted the project." },
+    { id: "notFound", description: "The project ID does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the project deletion.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteProject. */
+export const DeleteProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listTimeEntries. */
 export const ListTimeEntriesBranch = {

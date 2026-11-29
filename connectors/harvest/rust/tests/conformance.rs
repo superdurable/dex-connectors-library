@@ -7,8 +7,26 @@ use std::{collections::HashMap, sync::Arc};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
+fn check_mutation<M: dex_connectors_sdk::Mutation>(
+    scenario: &http_query_operations::Scenario<'_>,
+    operation: M,
+) where
+    M::Input: serde::de::DeserializeOwned,
+{
+    mutation_attempts::replay(
+        operation,
+        &scenario.call,
+        scenario.document,
+        || scenario.request_counts(),
+        http_query_operations::same_json_value,
+    );
+}
+
 #[test]
-fn replay_harvest_reads() {
+fn replay_harvest_operations() {
     http_query_operations::replay("harvest", "https://api.harvestapp.com", |scenario| {
         let token = if scenario.name.ends_with("-invalid-token") {
             ""
@@ -24,6 +42,11 @@ fn replay_harvest_reads() {
                 Config {
                     account_id: "123".into(),
                     base_url: "https://api.harvestapp.com".into(),
+                    max_response_bytes: if scenario.name.ends_with("-byte-limit") {
+                        16
+                    } else {
+                        0
+                    },
                     ..Config::default()
                 },
                 credentials,
@@ -52,6 +75,18 @@ fn replay_harvest_reads() {
             "getExpense" => scenario.check(client.get_expense()),
             "listEstimates" => scenario.check(client.list_estimates()),
             "getEstimate" => scenario.check(client.get_estimate()),
+            "deleteClient" => check_mutation(&scenario, client.delete_client()),
+            "deleteProject" => check_mutation(&scenario, client.delete_project()),
+            "deleteTimeEntry" => check_mutation(&scenario, client.delete_time_entry()),
+            "deleteTimeEntryExternalReference" => {
+                check_mutation(&scenario, client.delete_time_entry_external_reference())
+            }
+            "deleteUser" => check_mutation(&scenario, client.delete_user()),
+            "deleteContact" => check_mutation(&scenario, client.delete_contact()),
+            "deleteTask" => check_mutation(&scenario, client.delete_task()),
+            "deleteInvoice" => check_mutation(&scenario, client.delete_invoice()),
+            "deleteExpense" => check_mutation(&scenario, client.delete_expense()),
+            "deleteEstimate" => check_mutation(&scenario, client.delete_estimate()),
             _ if scenario.document["idempotencyKey"]
                 .as_str()
                 .is_some_and(|key| !key.is_empty()) => {}

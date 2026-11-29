@@ -9,6 +9,76 @@ from dex_connectors.sdk.connectormock import Case as Case
 from dex_connectors.sdk.connectormock import Query as Query
 
 from .._generated.mock import Mock as Mock
+from .._generated.mock import delete_client_default_answer as delete_client_default_answer
+from .._generated.mock import delete_client_defect as delete_client_defect
+from .._generated.mock import delete_client_deleted as delete_client_deleted
+from .._generated.mock import delete_client_not_found as delete_client_not_found
+from .._generated.mock import delete_client_provider_rejected as delete_client_provider_rejected
+from .._generated.mock import delete_client_retry as delete_client_retry
+from .._generated.mock import delete_contact_default_answer as delete_contact_default_answer
+from .._generated.mock import delete_contact_defect as delete_contact_defect
+from .._generated.mock import delete_contact_deleted as delete_contact_deleted
+from .._generated.mock import delete_contact_not_found as delete_contact_not_found
+from .._generated.mock import delete_contact_provider_rejected as delete_contact_provider_rejected
+from .._generated.mock import delete_contact_retry as delete_contact_retry
+from .._generated.mock import delete_estimate_default_answer as delete_estimate_default_answer
+from .._generated.mock import delete_estimate_defect as delete_estimate_defect
+from .._generated.mock import delete_estimate_deleted as delete_estimate_deleted
+from .._generated.mock import delete_estimate_not_found as delete_estimate_not_found
+from .._generated.mock import delete_estimate_provider_rejected as delete_estimate_provider_rejected
+from .._generated.mock import delete_estimate_retry as delete_estimate_retry
+from .._generated.mock import delete_expense_default_answer as delete_expense_default_answer
+from .._generated.mock import delete_expense_defect as delete_expense_defect
+from .._generated.mock import delete_expense_deleted as delete_expense_deleted
+from .._generated.mock import delete_expense_not_found as delete_expense_not_found
+from .._generated.mock import delete_expense_provider_rejected as delete_expense_provider_rejected
+from .._generated.mock import delete_expense_retry as delete_expense_retry
+from .._generated.mock import delete_invoice_default_answer as delete_invoice_default_answer
+from .._generated.mock import delete_invoice_defect as delete_invoice_defect
+from .._generated.mock import delete_invoice_deleted as delete_invoice_deleted
+from .._generated.mock import delete_invoice_not_found as delete_invoice_not_found
+from .._generated.mock import delete_invoice_provider_rejected as delete_invoice_provider_rejected
+from .._generated.mock import delete_invoice_retry as delete_invoice_retry
+from .._generated.mock import delete_project_default_answer as delete_project_default_answer
+from .._generated.mock import delete_project_defect as delete_project_defect
+from .._generated.mock import delete_project_deleted as delete_project_deleted
+from .._generated.mock import delete_project_not_found as delete_project_not_found
+from .._generated.mock import delete_project_provider_rejected as delete_project_provider_rejected
+from .._generated.mock import delete_project_retry as delete_project_retry
+from .._generated.mock import delete_task_default_answer as delete_task_default_answer
+from .._generated.mock import delete_task_defect as delete_task_defect
+from .._generated.mock import delete_task_deleted as delete_task_deleted
+from .._generated.mock import delete_task_not_found as delete_task_not_found
+from .._generated.mock import delete_task_provider_rejected as delete_task_provider_rejected
+from .._generated.mock import delete_task_retry as delete_task_retry
+from .._generated.mock import delete_time_entry_default_answer as delete_time_entry_default_answer
+from .._generated.mock import delete_time_entry_defect as delete_time_entry_defect
+from .._generated.mock import delete_time_entry_deleted as delete_time_entry_deleted
+from .._generated.mock import (
+    delete_time_entry_external_reference_default_answer,
+    delete_time_entry_external_reference_provider_rejected,
+)
+from .._generated.mock import (
+    delete_time_entry_external_reference_defect as delete_time_entry_external_reference_defect,
+)
+from .._generated.mock import (
+    delete_time_entry_external_reference_deleted as delete_time_entry_external_reference_deleted,
+)
+from .._generated.mock import (
+    delete_time_entry_external_reference_not_found as delete_time_entry_external_reference_not_found,
+)
+from .._generated.mock import (
+    delete_time_entry_external_reference_retry as delete_time_entry_external_reference_retry,
+)
+from .._generated.mock import delete_time_entry_not_found as delete_time_entry_not_found
+from .._generated.mock import delete_time_entry_provider_rejected as delete_time_entry_provider_rejected
+from .._generated.mock import delete_time_entry_retry as delete_time_entry_retry
+from .._generated.mock import delete_user_default_answer as delete_user_default_answer
+from .._generated.mock import delete_user_defect as delete_user_defect
+from .._generated.mock import delete_user_deleted as delete_user_deleted
+from .._generated.mock import delete_user_not_found as delete_user_not_found
+from .._generated.mock import delete_user_provider_rejected as delete_user_provider_rejected
+from .._generated.mock import delete_user_retry as delete_user_retry
 from .._generated.mock import get_client_default_answer as get_client_default_answer
 from .._generated.mock import get_client_defect as get_client_defect
 from .._generated.mock import get_client_found as get_client_found
@@ -156,6 +226,66 @@ from ..models import TimeEntryPage as TimeEntryPage
 from ..models import TimeEntryProject as TimeEntryProject
 
 __all__ = [
+    "delete_client_deleted",
+    "delete_client_not_found",
+    "delete_client_provider_rejected",
+    "delete_client_defect",
+    "delete_client_retry",
+    "delete_client_default_answer",
+    "delete_project_deleted",
+    "delete_project_not_found",
+    "delete_project_provider_rejected",
+    "delete_project_defect",
+    "delete_project_retry",
+    "delete_project_default_answer",
+    "delete_time_entry_deleted",
+    "delete_time_entry_not_found",
+    "delete_time_entry_provider_rejected",
+    "delete_time_entry_defect",
+    "delete_time_entry_retry",
+    "delete_time_entry_default_answer",
+    "delete_time_entry_external_reference_deleted",
+    "delete_time_entry_external_reference_not_found",
+    "delete_time_entry_external_reference_provider_rejected",
+    "delete_time_entry_external_reference_defect",
+    "delete_time_entry_external_reference_retry",
+    "delete_time_entry_external_reference_default_answer",
+    "delete_user_deleted",
+    "delete_user_not_found",
+    "delete_user_provider_rejected",
+    "delete_user_defect",
+    "delete_user_retry",
+    "delete_user_default_answer",
+    "delete_contact_deleted",
+    "delete_contact_not_found",
+    "delete_contact_provider_rejected",
+    "delete_contact_defect",
+    "delete_contact_retry",
+    "delete_contact_default_answer",
+    "delete_task_deleted",
+    "delete_task_not_found",
+    "delete_task_provider_rejected",
+    "delete_task_defect",
+    "delete_task_retry",
+    "delete_task_default_answer",
+    "delete_invoice_deleted",
+    "delete_invoice_not_found",
+    "delete_invoice_provider_rejected",
+    "delete_invoice_defect",
+    "delete_invoice_retry",
+    "delete_invoice_default_answer",
+    "delete_expense_deleted",
+    "delete_expense_not_found",
+    "delete_expense_provider_rejected",
+    "delete_expense_defect",
+    "delete_expense_retry",
+    "delete_expense_default_answer",
+    "delete_estimate_deleted",
+    "delete_estimate_not_found",
+    "delete_estimate_provider_rejected",
+    "delete_estimate_defect",
+    "delete_estimate_retry",
+    "delete_estimate_default_answer",
     "Mock",
     "get_company_found",
     "get_company_provider_rejected",
@@ -290,7 +420,7 @@ __all__ = [
     "list_time_entries_invalid_key",
 ]
 
-Mock.__doc__ = "Script Harvest Queries, defaulting to their manifest answers."
+Mock.__doc__ = "Script Harvest operations, defaulting to their manifest answers."
 
 list_projects_listed.__doc__ = "Script the successful listed route."
 list_projects_default_answer.__doc__ = "Return the manifest's listProjects defaultAnswer."

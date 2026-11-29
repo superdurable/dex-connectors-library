@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
 license = "MIT"
-description = "Harvest account and resource queries for Dex Flows"
+description = "Harvest account queries and resource deletions for Dex Flows"
 repository = "https://github.com/superdurable/dex-connectors-library"
 
 [dependencies]

@@ -27,6 +27,11 @@ def test_original_positional_connection_bindings() -> None:
         assert bound.list_projects() is projects
         assert bound.list_time_entries() is entries
     extended = new_connection_with_operations(
-        projects, entries, scripted.reference, get_company=scripted.get_company()
+        projects,
+        entries,
+        scripted.reference,
+        get_company=scripted.get_company(),
+        delete_client=scripted.delete_client(),
     )
     assert extended.get_company() is scripted.get_company()
+    assert extended.delete_client() is scripted.delete_client()

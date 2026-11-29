@@ -24,7 +24,11 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	if strings.HasSuffix(scenario.Name, "-invalid-token") {
 		token = ""
 	}
-	client, err := New(Config{BaseURL: endpoint, AccountID: "123"}, sdkgo.StaticCredentialProvider[Credentials]{connection: {APIKey: sdkgo.NewSecretString(token)}}, WithHTTPClient(transport))
+	config := Config{BaseURL: endpoint, AccountID: "123"}
+	if strings.HasSuffix(scenario.Name, "-byte-limit") {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{connection: {APIKey: sdkgo.NewSecretString(token)}}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	context := &harvestReplayContext{attempt: 1}
 	var priorAttempt int32

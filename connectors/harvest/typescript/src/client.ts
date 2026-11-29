@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
+import { SecretString, newMutationBranch, newMutationRetry, type Mutation, type MutationDefinition, type MutationAttempt, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import type * as models from './generated/models.js';
 import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger } from './generated/models.js';
@@ -16,7 +16,7 @@ const defaultTimeoutMs = 30_000;
 const defaultMaxResponseBytes = 4_194_304;
 type Sender = (request: ProviderRequest) => Promise<ProviderResponse>;
 
-/** Read-only Harvest client with call-time credentials. */
+/** Harvest client with call-time credentials. */
 export class Client {
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
@@ -167,6 +167,147 @@ export class Client {
     };
   }
 
+  /** Delete the selected Harvest client. */
+  deleteClient(): Mutation<models.DeleteClientInput, models.DeletedClient> {
+    return this.deletion(definitions.DeleteClientDefinition, '/clients', '');
+  }
+  /** Delete the selected Harvest project. */
+  deleteProject(): Mutation<models.DeleteProjectInput, models.DeletedProject> {
+    return this.deletion(definitions.DeleteProjectDefinition, '/projects', '');
+  }
+  /** Delete the selected Harvest time entry. */
+  deleteTimeEntry(): Mutation<models.DeleteTimeEntryInput, models.DeletedTimeEntry> {
+    return this.deletion(definitions.DeleteTimeEntryDefinition, '/time_entries', '');
+  }
+  /** Delete the selected Harvest time entry external reference. */
+  deleteTimeEntryExternalReference(): Mutation<
+    models.DeleteTimeEntryInput,
+    models.DeletedTimeEntryExternalReference
+  > {
+    return this.deletion(
+      definitions.DeleteTimeEntryExternalReferenceDefinition,
+      '/time_entries',
+      '/external_reference',
+    );
+  }
+  /** Delete the selected Harvest user. */
+  deleteUser(): Mutation<models.DeleteUserInput, models.DeletedUser> {
+    return this.deletion(definitions.DeleteUserDefinition, '/users', '');
+  }
+  /** Delete the selected Harvest contact. */
+  deleteContact(): Mutation<models.DeleteContactInput, models.DeletedContact> {
+    return this.deletion(definitions.DeleteContactDefinition, '/contacts', '');
+  }
+  /** Delete the selected Harvest task. */
+  deleteTask(): Mutation<models.DeleteTaskInput, models.DeletedTask> {
+    return this.deletion(definitions.DeleteTaskDefinition, '/tasks', '');
+  }
+  /** Delete the selected Harvest invoice. */
+  deleteInvoice(): Mutation<models.DeleteInvoiceInput, models.DeletedInvoice> {
+    return this.deletion(definitions.DeleteInvoiceDefinition, '/invoices', '');
+  }
+  /** Delete the selected Harvest expense. */
+  deleteExpense(): Mutation<models.DeleteExpenseInput, models.DeletedExpense> {
+    return this.deletion(definitions.DeleteExpenseDefinition, '/expenses', '');
+  }
+  /** Delete the selected Harvest estimate. */
+  deleteEstimate(): Mutation<models.DeleteEstimateInput, models.DeletedEstimate> {
+    return this.deletion(definitions.DeleteEstimateDefinition, '/estimates', '');
+  }
+
+  private request(
+    method: 'DELETE' | 'GET',
+    path: string,
+    key: string,
+    call: Call,
+  ): Promise<ProviderResponse> {
+    return this.send({
+      url: this.baseUrl + path,
+      method,
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${key}`,
+        'Harvest-Account-Id': this.accountId,
+        'User-Agent': 'superdurable-harvest-connector',
+      },
+      maxResponseBytes: this.maxResponseBytes,
+      timeoutMs: this.timeoutMs,
+      addressPolicy: this.baseUrl === defaultBaseUrl ? 'publicHTTPS' : 'privateNetworkHTTP',
+      signal: call.context.cancellationSignal,
+    });
+  }
+
+  private deletion(
+    definition: MutationDefinition,
+    collection: string,
+    suffix: string,
+  ): Mutation<{ id: SignedInteger }, { id: SignedInteger }> {
+    return {
+      definition: () => definition,
+      idempotencyKey: (callId) => callId,
+      invoke: async (call, input) => {
+        const operation = definition.operation.operationId;
+        const failure = (kind: Failure['kind'], message: string): Failure => ({
+          kind,
+          provider: 'harvest',
+          operation,
+          message,
+        });
+        const terminal = (
+          branch: string,
+          kind: Failure['kind'],
+          message: string,
+        ): MutationAttempt<{ id: SignedInteger }> =>
+          newMutationBranch(branch, { id: 0 }, {}, failure(kind, message));
+        let path: string;
+        try {
+          path = recordPath(collection, input.id) + suffix;
+        } catch {
+          return terminal('defect', 'VALIDATION', 'Harvest ID must be positive');
+        }
+        let credentials: Credentials;
+        try {
+          credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+        } catch {
+          return terminal('defect', 'AUTHENTICATION', 'Harvest credentials are unavailable');
+        }
+        if (
+          !(credentials.apiKey instanceof SecretString) ||
+          !isHeaderSafeCredential(credentials.apiKey.reveal())
+        )
+          return terminal('defect', 'AUTHENTICATION', 'Invalid Harvest credentials');
+        let response: ProviderResponse;
+        try {
+          response = await this.request('DELETE', path, credentials.apiKey.reveal(), call);
+        } catch (error) {
+          if (!(error instanceof BodyTooLargeError) || error.status === undefined)
+            return newMutationRetry(failure('TRANSPORT', 'Harvest request failed'));
+          response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+        }
+        const { status } = response;
+        if (status === 200 || status === 204) return newMutationBranch('deleted', { id: input.id });
+        if (status === 429 || status === 503) {
+          const header = retryHeader(response.headers);
+          return newMutationRetry(
+            failure(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'Harvest deferred the deletion'),
+            parseRetryAfter(Array.isArray(header) ? (header[0] ?? '') : (header ?? '')),
+          );
+        }
+        if (status < 400) return newMutationRetry(failure('PROTOCOL', 'Unexpected Harvest deletion status'));
+        if (
+          [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status) &&
+          isDefiniteRefusal(response, this.maxResponseBytes)
+        ) {
+          if (status !== 404)
+            return terminal('providerRejected', 'PROVIDER_REJECTION', 'Harvest rejected the deletion');
+          if (call.context.attempt > 1) return newMutationBranch('deleted', { id: input.id });
+          return terminal('notFound', 'NOT_FOUND', 'Harvest record was not found');
+        }
+        return newMutationRetry(failure('AVAILABILITY', 'Harvest deletion outcome is unknown'));
+      },
+    };
+  }
+
   /** Send one GET and classify its provider result. */
   async invokeGet<Output>(call: Call, operation: string, path: string, zero: Output, decode: (body: Uint8Array) => Output, success = 'listed', hasNotFound = false): Promise<QueryAttempt<Output>> {
     let credentials: Credentials;
@@ -177,13 +318,7 @@ export class Client {
     }
     let response: ProviderResponse;
     try {
-      response = await this.send({
-        url: this.baseUrl + path, method: 'GET',
-        headers: { Accept: 'application/json', Authorization: `Bearer ${credentials.apiKey.reveal()}`, 'Harvest-Account-Id': this.accountId, 'User-Agent': 'superdurable-harvest-connector' },
-        maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
-        addressPolicy: this.baseUrl === defaultBaseUrl ? 'publicHTTPS' : 'privateNetworkHTTP',
-        signal: call.context.cancellationSignal,
-      });
+      response = await this.request('GET', path, credentials.apiKey.reveal(), call);
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
         if (error.status !== undefined && error.status !== 200) return classifyStatus(operation, zero, error.status, retryHeader(error.headers ?? {}), hasNotFound);
@@ -516,3 +651,26 @@ function numberOrZero(value: unknown): number {
 }
 function stringOrEmpty(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new TypeError('invalid string'); return value; }
 function booleanOrFalse(value: unknown): boolean { if (value === undefined || value === null) return false; if (typeof value !== 'boolean') throw new TypeError('invalid boolean'); return value; }
+
+function isDefiniteRefusal(response: ProviderResponse, limit: number): boolean {
+  if (response.body.length > Math.min(limit, 65536)) return false;
+  try {
+    const envelope = parseResponse(response.body);
+    if (!isObject(envelope) || Object.keys(envelope).length !== 1) return false;
+    const error = envelope.error;
+    if (typeof error === 'string')
+      return error.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '').length > 0;
+    if (!isObject(error)) return false;
+    const fields = Object.fromEntries(
+      Object.entries(error).map(([key, value]) => [key.toLowerCase(), value]),
+    );
+    return (
+      isRawNumber(fields.code) &&
+      fields.code.rawJSON === String(response.status) &&
+      typeof fields.status === 'string' &&
+      fields.status.length > 0
+    );
+  } catch {
+    return false;
+  }
+}

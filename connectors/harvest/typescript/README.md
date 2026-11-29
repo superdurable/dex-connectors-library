@@ -32,3 +32,11 @@ The [account-records Worker](examples/account-records/README.md) can run each qu
 | Users | `listUsers`, `getUser`, `getCurrentUser` |
 | Projects | `listProjects`, `getProject` |
 | Time entries | `listTimeEntries`, `getTimeEntry` |
+
+## Resource deletions
+
+The deletion Steps take a positive signed 64-bit Harvest ID. A confirmed HTTP 404 selects `notFound` on the first attempt. On a later Dex attempt it completes on `deleted` with the requested ID. A 404 without a recognizable Harvest error envelope retries. The connector records the Call ID as the idempotency key and sends the DELETE without a provider key header.
+
+`deleteClient`, `deleteProject`, `deleteTimeEntry`, `deleteTimeEntryExternalReference`, `deleteUser`, `deleteContact`, `deleteTask`, `deleteInvoice`, `deleteExpense`, `deleteEstimate`.
+
+[Runnable deletion example](examples/account-deletions/README.md).

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Harvest provider reads and Go-compatible branch classification."""
+"""Harvest account client, read operations, and resource deletion bindings."""
 
 import calendar
 import json
@@ -55,6 +55,8 @@ from ._generated.definitions import LIST_TIME_ENTRIES_DEFINITION as LIST_TIME_EN
 from ._generated.definitions import LIST_TIME_ENTRIES_OPERATION_ID as LIST_TIME_ENTRIES_OPERATION_ID
 from ._generated.definitions import LISTED as LISTED
 from ._generated.definitions import PROVIDER_REJECTED as PROVIDER_REJECTED
+from ._provider_json import reject_nonfinite_json_number
+from .deletions import HarvestDeletion
 from .models import (
     ListProjectsInput,
     ListTimeEntriesInput,
@@ -352,6 +354,77 @@ class Client:
             "notFound",
         )
 
+    def delete_client(self) -> HarvestDeletion[models.DeleteClientInput, models.DeletedClient]:
+        """Delete the selected Harvest client."""
+        return HarvestDeletion(
+            self, definitions.DELETE_CLIENT_DEFINITION, "/clients", "", models.DeletedClient
+        )
+
+    def delete_project(self) -> HarvestDeletion[models.DeleteProjectInput, models.DeletedProject]:
+        """Delete the selected Harvest project."""
+        return HarvestDeletion(
+            self, definitions.DELETE_PROJECT_DEFINITION, "/projects", "", models.DeletedProject
+        )
+
+    def delete_time_entry(self) -> HarvestDeletion[models.DeleteTimeEntryInput, models.DeletedTimeEntry]:
+        """Delete the selected Harvest time entry."""
+        return HarvestDeletion(
+            self, definitions.DELETE_TIME_ENTRY_DEFINITION, "/time_entries", "", models.DeletedTimeEntry
+        )
+
+    def delete_time_entry_external_reference(
+        self,
+    ) -> HarvestDeletion[models.DeleteTimeEntryInput, models.DeletedTimeEntryExternalReference]:
+        """Delete the selected Harvest time entry external reference."""
+        return HarvestDeletion(
+            self,
+            definitions.DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION,
+            "/time_entries",
+            "/external_reference",
+            models.DeletedTimeEntryExternalReference,
+        )
+
+    def delete_user(self) -> HarvestDeletion[models.DeleteUserInput, models.DeletedUser]:
+        """Delete the selected Harvest user."""
+        return HarvestDeletion(self, definitions.DELETE_USER_DEFINITION, "/users", "", models.DeletedUser)
+
+    def delete_contact(self) -> HarvestDeletion[models.DeleteContactInput, models.DeletedContact]:
+        """Delete the selected Harvest contact."""
+        return HarvestDeletion(
+            self, definitions.DELETE_CONTACT_DEFINITION, "/contacts", "", models.DeletedContact
+        )
+
+    def delete_task(self) -> HarvestDeletion[models.DeleteTaskInput, models.DeletedTask]:
+        """Delete the selected Harvest task."""
+        return HarvestDeletion(self, definitions.DELETE_TASK_DEFINITION, "/tasks", "", models.DeletedTask)
+
+    def delete_invoice(self) -> HarvestDeletion[models.DeleteInvoiceInput, models.DeletedInvoice]:
+        """Delete the selected Harvest invoice."""
+        return HarvestDeletion(
+            self, definitions.DELETE_INVOICE_DEFINITION, "/invoices", "", models.DeletedInvoice
+        )
+
+    def delete_expense(self) -> HarvestDeletion[models.DeleteExpenseInput, models.DeletedExpense]:
+        """Delete the selected Harvest expense."""
+        return HarvestDeletion(
+            self, definitions.DELETE_EXPENSE_DEFINITION, "/expenses", "", models.DeletedExpense
+        )
+
+    def delete_estimate(self) -> HarvestDeletion[models.DeleteEstimateInput, models.DeletedEstimate]:
+        """Delete the selected Harvest estimate."""
+        return HarvestDeletion(
+            self, definitions.DELETE_ESTIMATE_DEFINITION, "/estimates", "", models.DeletedEstimate
+        )
+
+    def _account_headers(self, key: str) -> dict[str, str]:
+        """Build the account and authorization headers for one provider request."""
+        return {
+            "Accept": "application/json",
+            "Authorization": "Bearer " + key,
+            "Harvest-Account-Id": self.account_id,
+            "User-Agent": "superdurable-harvest-connector",
+        }
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
@@ -378,14 +451,10 @@ class Client:
             return _failed(
                 operation, DEFECT, empty, FailureKind.AUTHENTICATION, "connection credentials are invalid"
             )
-        headers = {
-            "Accept": "application/json",
-            "Authorization": "Bearer " + key,
-            "Harvest-Account-Id": self.account_id,
-            "User-Agent": "superdurable-harvest-connector",
-        }
         try:
-            request = self.http_client.build_request("GET", self.base_url + path, headers=headers)
+            request = self.http_client.build_request(
+                "GET", self.base_url + path, headers=self._account_headers(key)
+            )
         except (httpx.HTTPError, ValueError):
             return _failed(operation, DEFECT, empty, FailureKind.LOCAL_DEFECT, "request cannot be built")
         try:
@@ -446,7 +515,7 @@ class Client:
                     json.loads(
                         body.decode("utf-8", errors="replace"),
                         object_hook=_provider_fields,
-                        parse_constant=_reject_constant,
+                        parse_constant=reject_nonfinite_json_number,
                     )
                 )
             except (ValueError, TypeError, OverflowError, RecursionError):
@@ -622,10 +691,6 @@ def _next_cursor(document: dict[str, Any], path: str) -> str:
 
 def _provider_fields(fields: dict[str, Any]) -> dict[str, Any]:
     return {key.lower().replace("ſ", "s").replace("K", "k"): value for key, value in fields.items()}
-
-
-def _reject_constant(value: str) -> None:
-    raise ValueError("invalid JSON number")
 
 
 def _is_harvest_date(text: str) -> bool:

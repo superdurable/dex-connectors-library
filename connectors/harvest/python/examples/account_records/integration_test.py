@@ -17,12 +17,14 @@ import pytest
 from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProvider
 
 from dex_connectors.harvest import Client, Config, Credentials, new_connection
+from examples.account_deletions.flow import AccountDeletion, HarvestAccountDeletionFlow
 
 from .flow import AccountRead, HarvestAccountReadFlow
 
 
 @pytest.mark.asyncio
-async def test_all_account_reads(tmp_path: Path) -> None:
+@pytest.mark.parametrize("is_deletion", [False, True], ids=["reads", "deletions"])
+async def test_account_operations(tmp_path: Path, is_deletion: bool) -> None:
     fixture = Path(
         os.environ.get(
             "CONNECTOR_CONFORMANCE_FIXTURE",
@@ -34,25 +36,27 @@ async def test_all_account_reads(tmp_path: Path) -> None:
         for case in json.loads(fixture.read_bytes())["scenarios"]
         if (
             case["name"].endswith("-wide-id")
-            if case["operation"] == "getClient"
+            if is_deletion or case["operation"] == "getClient"
             else case["name"].endswith("-success")
         )
-        and case["exchanges"][0]["method"] == "GET"
+        and case["exchanges"][0]["method"] == ("DELETE" if is_deletion else "GET")
     ]
-    assert len({case["operation"] for case in cases}) == 20
+    assert len({case["operation"] for case in cases}) == (10 if is_deletion else 20)
     exchanges = {case["exchanges"][0]["path"]: case["exchanges"][0] for case in cases}
     counts: Counter[str] = Counter()
 
     def answer(request: httpx.Request) -> httpx.Response:
         path = request.url.path.removeprefix("/v2")
         exchange = exchanges[path]
-        assert request.method == "GET"
+        assert request.method == exchange["method"]
         assert dict(request.url.params.multi_items()) == {
             name: values[0] for name, values in exchange.get("query", {}).items()
         }
         for name, values in exchange["requestHeaders"].items():
             assert request.headers[name] == values[0]
         counts[path] += 1
+        if is_deletion:
+            return httpx.Response(500 if counts[path] == 1 else 404, json={"error": "absent"})
         if counts[path] == 1:
             return httpx.Response(503)
         return httpx.Response(200, text=exchange["body"])
@@ -65,7 +69,8 @@ async def test_all_account_reads(tmp_path: Path) -> None:
             StaticCredentialProvider({reference: Credentials(SecretString("test-secret-key"))}),
             http,
         )
-        flow = HarvestAccountReadFlow(new_connection(client, reference))
+        connection = new_connection(client, reference)
+        flow = HarvestAccountDeletionFlow(connection) if is_deletion else HarvestAccountReadFlow(connection)
         registry = dex.Registry([flow], allow_async_handlers=True)
         cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 26))
         worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
@@ -87,7 +92,12 @@ async def test_all_account_reads(tmp_path: Path) -> None:
                         if wire in arguments:
                             arguments[field] = arguments.pop(wire)
                     flow_id = f"harvest-{case['operation']}-{uuid4().hex}"
-                    await dex_client.start_flow(flow, flow_id, AccountRead(case["operation"], **arguments))
+                    start = (
+                        AccountDeletion(case["operation"], arguments["id"])
+                        if is_deletion
+                        else AccountRead(case["operation"], **arguments)
+                    )
+                    await dex_client.start_flow(flow, flow_id, start)
                     result = await dex_client.wait_for_flow(flow_id, timedelta(seconds=60))
                     assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                     assert result.single_output(dict[str, Any]) == case["expected"]["output"]

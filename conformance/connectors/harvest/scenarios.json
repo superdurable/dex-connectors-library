@@ -25791,6 +25791,6179 @@
       },
       "name": "getEstimate-invalid-token",
       "operation": "getEstimate"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteClient-wide-id",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteClient-invalid-id",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-invalid-token",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-structured-refusal",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-unconfirmed-rejection",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-unexpected-status",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-unknown-404",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-rate-delay",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-unavailable-delay",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-gateway-delay-ignored",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-conflict",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 2001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-confirmed-absence-on-retry",
+      "operation": "deleteClient",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-unconfirmed-absence-on-retry",
+      "operation": "deleteClient",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteProject-wide-id",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteProject-invalid-id",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-invalid-token",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-structured-refusal",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-unconfirmed-rejection",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-unexpected-status",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-unknown-404",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-rate-delay",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-unavailable-delay",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-gateway-delay-ignored",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-conflict",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 3001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-confirmed-absence-on-retry",
+      "operation": "deleteProject",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "name": "deleteProject-unconfirmed-absence-on-retry",
+      "operation": "deleteProject",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteTimeEntry-wide-id",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteTimeEntry-invalid-id",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-invalid-token",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-structured-refusal",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-unconfirmed-rejection",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-unexpected-status",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-unknown-404",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-rate-delay",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-unavailable-delay",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-gateway-delay-ignored",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-conflict",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 4001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-confirmed-absence-on-retry",
+      "operation": "deleteTimeEntry",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntry-unconfirmed-absence-on-retry",
+      "operation": "deleteTimeEntry",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/9007199254740993/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteTimeEntryExternalReference-wide-id",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteTimeEntryExternalReference-invalid-id",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-invalid-token",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-structured-refusal",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-unconfirmed-rejection",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-unexpected-status",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-unknown-404",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-rate-delay",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-unavailable-delay",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-gateway-delay-ignored",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-conflict",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 4001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-confirmed-absence-on-retry",
+      "operation": "deleteTimeEntryExternalReference",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "name": "deleteTimeEntryExternalReference-unconfirmed-absence-on-retry",
+      "operation": "deleteTimeEntryExternalReference",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteUser-wide-id",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteUser-invalid-id",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-invalid-token",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-structured-refusal",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-unconfirmed-rejection",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-unexpected-status",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-unknown-404",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-rate-delay",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-unavailable-delay",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-gateway-delay-ignored",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-conflict",
+      "operation": "deleteUser"
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 6001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-confirmed-absence-on-retry",
+      "operation": "deleteUser",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "name": "deleteUser-unconfirmed-absence-on-retry",
+      "operation": "deleteUser",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteContact-wide-id",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteContact-invalid-id",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-invalid-token",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-structured-refusal",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-unconfirmed-rejection",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-unexpected-status",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-unknown-404",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-rate-delay",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-unavailable-delay",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-gateway-delay-ignored",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-conflict",
+      "operation": "deleteContact"
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 7001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-confirmed-absence-on-retry",
+      "operation": "deleteContact",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "name": "deleteContact-unconfirmed-absence-on-retry",
+      "operation": "deleteContact",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteTask-wide-id",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteTask-invalid-id",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-invalid-token",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-structured-refusal",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-unconfirmed-rejection",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-unexpected-status",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-unknown-404",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-rate-delay",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-unavailable-delay",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-gateway-delay-ignored",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-conflict",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 8001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-confirmed-absence-on-retry",
+      "operation": "deleteTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "name": "deleteTask-unconfirmed-absence-on-retry",
+      "operation": "deleteTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteInvoice-wide-id",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteInvoice-invalid-id",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-invalid-token",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-structured-refusal",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-unconfirmed-rejection",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-unexpected-status",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-unknown-404",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-rate-delay",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-unavailable-delay",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-gateway-delay-ignored",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-conflict",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-confirmed-absence-on-retry",
+      "operation": "deleteInvoice",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "name": "deleteInvoice-unconfirmed-absence-on-retry",
+      "operation": "deleteInvoice",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteExpense-wide-id",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteExpense-invalid-id",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-invalid-token",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-structured-refusal",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-unconfirmed-rejection",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-unexpected-status",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-unknown-404",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-rate-delay",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-unavailable-delay",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-gateway-delay-ignored",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-conflict",
+      "operation": "deleteExpense"
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 10001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-confirmed-absence-on-retry",
+      "operation": "deleteExpense",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "name": "deleteExpense-unconfirmed-absence-on-retry",
+      "operation": "deleteExpense",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "unused success body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9007199254740993
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 9007199254740993
+      },
+      "name": "deleteEstimate-wide-id",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 0
+      },
+      "name": "deleteEstimate-invalid-id",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-invalid-token",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"CODE\":422,\"Status\":\"invalid\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-structured-refusal",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "{\"error\":\" proxy error \",\"requestId\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-unconfirmed-rejection",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-unexpected-status",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":400,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-unknown-404",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-rate-delay",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-unavailable-delay",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-gateway-delay-ignored",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-conflict",
+      "operation": "deleteEstimate"
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"status\":\"gone\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 12001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-confirmed-absence-on-retry",
+      "operation": "deleteEstimate",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "name": "deleteEstimate-unconfirmed-absence-on-retry",
+      "operation": "deleteEstimate",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {}
+      }
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"resource is missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-oversized-refusal-byte-limit",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "ignored resource representation",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 2001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-success-byte-limit",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":403,\"status\":\"denied\",\"extra\":NaN}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-non-json-refusal",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\\u001c\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-ascii-control-refusal",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"\\u0085\\u00a0\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-unicode-whitespace",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"Error\":\"missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-unexpected-refusal-field",
+      "operation": "deleteClient"
+    },
+    {
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":403.0,\"status\":\"missing\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "name": "deleteClient-integer-code-lexeme",
+      "operation": "deleteClient"
+    },
+    {
+      "attempts": 2,
+      "callId": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/clients/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 2001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a910b36e-60c3-5ec9-b65d-4f86f166f940",
+      "input": {
+        "id": 2001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteClient-absence-after-lost-response",
+      "operation": "deleteClient"
+    },
+    {
+      "attempts": 2,
+      "callId": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/projects/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 3001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5eb46710-b9eb-5618-950b-b2166a92daa8",
+      "input": {
+        "id": 3001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteProject-absence-after-lost-response",
+      "operation": "deleteProject"
+    },
+    {
+      "attempts": 2,
+      "callId": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 4001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3e53b20f-1b89-594b-b94f-058b76a6f638",
+      "input": {
+        "id": 4001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteTimeEntry-absence-after-lost-response",
+      "operation": "deleteTimeEntry"
+    },
+    {
+      "attempts": 2,
+      "callId": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/time_entries/4001/external_reference",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 4001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "078da0b0-b031-5426-aaef-069e67c3daa3",
+      "input": {
+        "id": 4001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteTimeEntryExternalReference-absence-after-lost-response",
+      "operation": "deleteTimeEntryExternalReference"
+    },
+    {
+      "attempts": 2,
+      "callId": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/users/6001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 6001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "aa1e84e8-3865-59e5-a7a9-a4f047547ddb",
+      "input": {
+        "id": 6001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteUser-absence-after-lost-response",
+      "operation": "deleteUser"
+    },
+    {
+      "attempts": 2,
+      "callId": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/7001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 7001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2aca48f6-f93c-5006-a3a0-9906c2eb1403",
+      "input": {
+        "id": 7001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteContact-absence-after-lost-response",
+      "operation": "deleteContact"
+    },
+    {
+      "attempts": 2,
+      "callId": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/tasks/8001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 8001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f0e1c3c1-efe9-5a91-963c-30616e742270",
+      "input": {
+        "id": 8001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteTask-absence-after-lost-response",
+      "operation": "deleteTask"
+    },
+    {
+      "attempts": 2,
+      "callId": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/9001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 9001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "43ab9ba0-0326-58b9-9376-887662fe47a7",
+      "input": {
+        "id": 9001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteInvoice-absence-after-lost-response",
+      "operation": "deleteInvoice"
+    },
+    {
+      "attempts": 2,
+      "callId": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/expenses/10001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 10001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cf4ef529-ac76-5c0d-a621-19fd6c927412",
+      "input": {
+        "id": 10001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteExpense-absence-after-lost-response",
+      "operation": "deleteExpense"
+    },
+    {
+      "attempts": 2,
+      "callId": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"error\":\"Not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/estimates/12001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Harvest-Account-Id": [
+              "123"
+            ],
+            "User-Agent": [
+              "superdurable-harvest-connector"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "id": 12001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "454e4145-ca72-58b4-ae5d-07f544697a73",
+      "input": {
+        "id": 12001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteEstimate-absence-after-lost-response",
+      "operation": "deleteEstimate"
     }
   ],
   "schemaVersion": 1

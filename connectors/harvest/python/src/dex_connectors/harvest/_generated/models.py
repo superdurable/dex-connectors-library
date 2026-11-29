@@ -590,3 +590,183 @@ class TimeEntryPage:
 TimeEntryPage.__annotations__['time_entries'] = tuple[TimeEntry, ...] | None
 TimeEntryPage.__dataclass_fields__['time_entries'].type = tuple[TimeEntry, ...] | None
 setattr(TimeEntryPage, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteClientInput identifies the client to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteClientInput:
+    # ID is the positive Harvest client ID.
+    id: int = 0
+
+
+setattr(DeleteClientInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedClient identifies a client whose deletion Harvest confirmed.
+@dataclass(frozen=True, slots=True)
+class DeletedClient:
+    # ID is the deleted client's Harvest ID.
+    id: int = 0
+
+
+setattr(DeletedClient, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteProjectInput identifies one project for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteProjectInput:
+    # ID is the positive Harvest project ID.
+    id: int = 0
+
+
+setattr(DeleteProjectInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedProject identifies a project whose deletion Harvest confirmed.
+@dataclass(frozen=True, slots=True)
+class DeletedProject:
+    # ID is the deleted Harvest project ID.
+    id: int = 0
+
+
+setattr(DeletedProject, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteTimeEntryInput identifies one time entry for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteTimeEntryInput:
+    # ID is the positive time-entry ID.
+    id: int = 0
+
+
+setattr(DeleteTimeEntryInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedTimeEntry identifies a time entry whose deletion Harvest confirmed.
+@dataclass(frozen=True, slots=True)
+class DeletedTimeEntry:
+    # ID is the deleted Harvest time-entry ID.
+    id: int = 0
+
+
+setattr(DeletedTimeEntry, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedTimeEntryExternalReference identifies a cleared external reference.
+@dataclass(frozen=True, slots=True)
+class DeletedTimeEntryExternalReference:
+    # ID is the Harvest time-entry ID.
+    id: int = 0
+
+
+setattr(DeletedTimeEntryExternalReference, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteUserInput identifies one user for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteUserInput:
+    # ID is the positive Harvest user ID.
+    id: int = 0
+
+
+setattr(DeleteUserInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedUser identifies a user whose deletion Harvest confirmed.
+@dataclass(frozen=True, slots=True)
+class DeletedUser:
+    # ID is the deleted Harvest user ID.
+    id: int = 0
+
+
+setattr(DeletedUser, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteContactInput identifies a contact to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteContactInput:
+    id: int = 0
+
+
+setattr(DeleteContactInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedContact identifies a deleted contact.
+@dataclass(frozen=True, slots=True)
+class DeletedContact:
+    id: int = 0
+
+
+setattr(DeletedContact, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteTaskInput identifies a task to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteTaskInput:
+    id: int = 0
+
+
+setattr(DeleteTaskInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedTask identifies a deleted task.
+@dataclass(frozen=True, slots=True)
+class DeletedTask:
+    id: int = 0
+
+
+setattr(DeletedTask, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteInvoiceInput identifies an invoice to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteInvoiceInput:
+    id: int = 0
+
+
+setattr(DeleteInvoiceInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedInvoice identifies a deleted invoice.
+@dataclass(frozen=True, slots=True)
+class DeletedInvoice:
+    id: int = 0
+
+
+setattr(DeletedInvoice, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteExpenseInput identifies an expense to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteExpenseInput:
+    id: int = 0
+
+
+setattr(DeleteExpenseInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedExpense identifies a deleted expense.
+@dataclass(frozen=True, slots=True)
+class DeletedExpense:
+    id: int = 0
+
+
+setattr(DeletedExpense, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeleteEstimateInput identifies an estimate to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteEstimateInput:
+    id: int = 0
+
+
+setattr(DeleteEstimateInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# DeletedEstimate identifies a deleted estimate.
+@dataclass(frozen=True, slots=True)
+class DeletedEstimate:
+    id: int = 0
+
+
+setattr(DeletedEstimate, '__module__', 'dex_connectors.harvest.models')

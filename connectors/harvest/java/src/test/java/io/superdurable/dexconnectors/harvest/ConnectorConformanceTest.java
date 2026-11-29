@@ -5,6 +5,7 @@ package io.superdurable.dexconnectors.harvest;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import io.superdurable.dexconnectors.conformance.MutationScenarios;
 import io.superdurable.dexconnectors.conformance.QueryScenarios;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
@@ -38,7 +39,17 @@ class ConnectorConformanceTest extends QueryScenarios {
                                 "listExpenses",
                                 "getExpense",
                                 "listEstimates",
-                                "getEstimate")),
+                                "getEstimate",
+                                "deleteClient",
+                                "deleteProject",
+                                "deleteTimeEntry",
+                                "deleteTimeEntryExternalReference",
+                                "deleteUser",
+                                "deleteContact",
+                                "deleteTask",
+                                "deleteInvoice",
+                                "deleteExpense",
+                                "deleteEstimate")),
                 "test-secret-key",
                 "",
                 "");
@@ -57,16 +68,6 @@ class ConnectorConformanceTest extends QueryScenarios {
             case "createTimeEntryByDuration":
             case "createTimeEntryByStartEnd":
             case "createUser":
-            case "deleteClient":
-            case "deleteContact":
-            case "deleteEstimate":
-            case "deleteExpense":
-            case "deleteInvoice":
-            case "deleteProject":
-            case "deleteTask":
-            case "deleteTimeEntry":
-            case "deleteTimeEntryExternalReference":
-            case "deleteUser":
             case "stopTimeEntry":
             case "updateClient":
             case "updateCompany":
@@ -85,6 +86,113 @@ class ConnectorConformanceTest extends QueryScenarios {
     }
 
     @Override
+    protected boolean replayMutation(
+            Call call,
+            JsonNode scenario,
+            CredentialProvider<SecretString> credentials,
+            ProviderHttpTransport transport,
+            java.util.function.IntSupplier attempted,
+            java.util.function.IntSupplier sent)
+            throws Exception {
+        HarvestClient client = provider(scenario, credentials, transport);
+        JsonNode input = scenario.required("input");
+        switch (scenario.required("operation").asText()) {
+            case "deleteClient":
+                MutationScenarios.replay(
+                        client.deleteClient(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteClientInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteProject":
+                MutationScenarios.replay(
+                        client.deleteProject(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteProjectInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteTimeEntry":
+                MutationScenarios.replay(
+                        client.deleteTimeEntry(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteTimeEntryInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteTimeEntryExternalReference":
+                MutationScenarios.replay(
+                        client.deleteTimeEntryExternalReference(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteTimeEntryInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteUser":
+                MutationScenarios.replay(
+                        client.deleteUser(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteUserInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteContact":
+                MutationScenarios.replay(
+                        client.deleteContact(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteContactInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteTask":
+                MutationScenarios.replay(
+                        client.deleteTask(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteTaskInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteInvoice":
+                MutationScenarios.replay(
+                        client.deleteInvoice(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteInvoiceInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteExpense":
+                MutationScenarios.replay(
+                        client.deleteExpense(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteExpenseInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "deleteEstimate":
+                MutationScenarios.replay(
+                        client.deleteEstimate(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, DeleteEstimateInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    @Override
     protected QueryAttempt<?> invokeScenario(
             Call call,
             JsonNode scenario,
@@ -92,15 +200,7 @@ class ConnectorConformanceTest extends QueryScenarios {
             ProviderHttpTransport transport,
             int limit)
             throws Exception {
-        HarvestClient client =
-                new HarvestClient(
-                        scenario.required("name").asText().endsWith("-invalid-token")
-                                ? ignored -> new SecretString("")
-                                : credentials,
-                        transport,
-                        "https://api.harvestapp.com",
-                        "123",
-                        4194304);
+        HarvestClient client = provider(scenario, credentials, transport);
         JsonNode input = scenario.required("input");
         switch (scenario.required("operation").asText()) {
             case "listProjects":
@@ -186,5 +286,19 @@ class ConnectorConformanceTest extends QueryScenarios {
             default:
                 throw new AssertionError("Unexpected Harvest query");
         }
+    }
+
+    private HarvestClient provider(
+            JsonNode scenario,
+            CredentialProvider<SecretString> credentials,
+            ProviderHttpTransport transport) {
+        return new HarvestClient(
+                scenario.required("name").asText().endsWith("-invalid-token")
+                        ? ignored -> new SecretString("")
+                        : credentials,
+                transport,
+                "https://api.harvestapp.com",
+                "123",
+                scenario.required("name").asText().endsWith("-byte-limit") ? 16 : 4194304);
     }
 }

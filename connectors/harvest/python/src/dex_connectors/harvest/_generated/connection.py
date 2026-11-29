@@ -5,16 +5,16 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CLIENT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CURRENT_USER_DEFINITION, GET_ESTIMATE_DEFINITION, GET_EXPENSE_DEFINITION, GET_INVOICE_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, GET_TIME_ENTRY_DEFINITION, GET_USER_DEFINITION, LIST_CLIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_ESTIMATES_DEFINITION, LIST_EXPENSES_DEFINITION, LIST_INVOICES_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TIME_ENTRIES_DEFINITION, LIST_USERS_DEFINITION
-from ..models import ClientPage, ClientRecord, CompanyRecord, ContactPage, ContactRecord, EstimatePage, EstimateRecord, ExpensePage, ExpenseRecord, GetClientInput, GetCompanyInput, GetContactInput, GetCurrentUserInput, GetEstimateInput, GetExpenseInput, GetInvoiceInput, GetProjectInput, GetTaskInput, GetTimeEntryInput, GetUserInput, InvoicePage, InvoiceRecord, ListClientsInput, ListContactsInput, ListEstimatesInput, ListExpensesInput, ListInvoicesInput, ListProjectsInput, ListTasksInput, ListTimeEntriesInput, ListUsersInput, Project, ProjectPage, TaskPage, TaskRecord, TimeEntry, TimeEntryPage, UserPage, UserRecord
+from .definitions import CONNECTOR_ID, DELETE_CLIENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_ESTIMATE_DEFINITION, DELETE_EXPENSE_DEFINITION, DELETE_INVOICE_DEFINITION, DELETE_PROJECT_DEFINITION, DELETE_TASK_DEFINITION, DELETE_TIME_ENTRY_DEFINITION, DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION, DELETE_USER_DEFINITION, GET_CLIENT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CURRENT_USER_DEFINITION, GET_ESTIMATE_DEFINITION, GET_EXPENSE_DEFINITION, GET_INVOICE_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, GET_TIME_ENTRY_DEFINITION, GET_USER_DEFINITION, LIST_CLIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_ESTIMATES_DEFINITION, LIST_EXPENSES_DEFINITION, LIST_INVOICES_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TIME_ENTRIES_DEFINITION, LIST_USERS_DEFINITION
+from ..models import ClientPage, ClientRecord, CompanyRecord, ContactPage, ContactRecord, DeleteClientInput, DeleteContactInput, DeleteEstimateInput, DeleteExpenseInput, DeleteInvoiceInput, DeleteProjectInput, DeleteTaskInput, DeleteTimeEntryInput, DeleteUserInput, DeletedClient, DeletedContact, DeletedEstimate, DeletedExpense, DeletedInvoice, DeletedProject, DeletedTask, DeletedTimeEntry, DeletedTimeEntryExternalReference, DeletedUser, EstimatePage, EstimateRecord, ExpensePage, ExpenseRecord, GetClientInput, GetCompanyInput, GetContactInput, GetCurrentUserInput, GetEstimateInput, GetExpenseInput, GetInvoiceInput, GetProjectInput, GetTaskInput, GetTimeEntryInput, GetUserInput, InvoicePage, InvoiceRecord, ListClientsInput, ListContactsInput, ListEstimatesInput, ListExpensesInput, ListInvoicesInput, ListProjectsInput, ListTasksInput, ListTimeEntriesInput, ListUsersInput, Project, ProjectPage, TaskPage, TaskRecord, TimeEntry, TimeEntryPage, UserPage, UserRecord
 
 class Connection:
 
-    __slots__ = ('_get_company', '_list_clients', '_get_client', '_list_contacts', '_get_contact', '_list_tasks', '_get_task', '_list_invoices', '_get_invoice', '_list_expenses', '_get_expense', '_list_estimates', '_get_estimate', '_list_users', '_get_user', '_get_current_user', '_list_projects', '_get_time_entry', '_get_project', '_list_time_entries', '_client', 'reference')
+    __slots__ = ('_get_company', '_list_clients', '_get_client', '_list_contacts', '_get_contact', '_list_tasks', '_get_task', '_list_invoices', '_get_invoice', '_list_expenses', '_get_expense', '_list_estimates', '_get_estimate', '_list_users', '_get_user', '_get_current_user', '_list_projects', '_get_time_entry', '_get_project', '_list_time_entries', '_delete_client', '_delete_project', '_delete_time_entry', '_delete_time_entry_external_reference', '_delete_user', '_delete_contact', '_delete_task', '_delete_invoice', '_delete_expense', '_delete_estimate', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -38,10 +38,20 @@ class Connection:
         get_time_entry: Query[GetTimeEntryInput, TimeEntry],
         get_project: Query[GetProjectInput, Project],
         list_time_entries: Query[ListTimeEntriesInput, TimeEntryPage],
+        delete_client: Mutation[DeleteClientInput, DeletedClient],
+        delete_project: Mutation[DeleteProjectInput, DeletedProject],
+        delete_time_entry: Mutation[DeleteTimeEntryInput, DeletedTimeEntry],
+        delete_time_entry_external_reference: Mutation[DeleteTimeEntryInput, DeletedTimeEntryExternalReference],
+        delete_user: Mutation[DeleteUserInput, DeletedUser],
+        delete_contact: Mutation[DeleteContactInput, DeletedContact],
+        delete_task: Mutation[DeleteTaskInput, DeletedTask],
+        delete_invoice: Mutation[DeleteInvoiceInput, DeletedInvoice],
+        delete_expense: Mutation[DeleteExpenseInput, DeletedExpense],
+        delete_estimate: Mutation[DeleteEstimateInput, DeletedEstimate],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_company is None or list_clients is None or get_client is None or list_contacts is None or get_contact is None or list_tasks is None or get_task is None or list_invoices is None or get_invoice is None or list_expenses is None or get_expense is None or list_estimates is None or get_estimate is None or list_users is None or get_user is None or get_current_user is None or list_projects is None or get_time_entry is None or get_project is None or list_time_entries is None:
+        if reference.provider != CONNECTOR_ID or get_company is None or list_clients is None or get_client is None or list_contacts is None or get_contact is None or list_tasks is None or get_task is None or list_invoices is None or get_invoice is None or list_expenses is None or get_expense is None or list_estimates is None or get_estimate is None or list_users is None or get_user is None or get_current_user is None or list_projects is None or get_time_entry is None or get_project is None or list_time_entries is None or delete_client is None or delete_project is None or delete_time_entry is None or delete_time_entry_external_reference is None or delete_user is None or delete_contact is None or delete_task is None or delete_invoice is None or delete_expense is None or delete_estimate is None:
             raise ValueError("Harvest connection provider and operations are required")
         if get_company.definition().operation != GET_COMPANY_DEFINITION.operation:
             raise ValueError("Harvest connection operation identity differs")
@@ -83,6 +93,26 @@ class Connection:
             raise ValueError("Harvest connection operation identity differs")
         if list_time_entries.definition().operation != LIST_TIME_ENTRIES_DEFINITION.operation:
             raise ValueError("Harvest connection operation identity differs")
+        if delete_client.definition().operation != DELETE_CLIENT_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_project.definition().operation != DELETE_PROJECT_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_time_entry.definition().operation != DELETE_TIME_ENTRY_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_time_entry_external_reference.definition().operation != DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_user.definition().operation != DELETE_USER_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_contact.definition().operation != DELETE_CONTACT_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_task.definition().operation != DELETE_TASK_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_invoice.definition().operation != DELETE_INVOICE_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_expense.definition().operation != DELETE_EXPENSE_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
+        if delete_estimate.definition().operation != DELETE_ESTIMATE_DEFINITION.operation:
+            raise ValueError("Harvest connection operation identity differs")
         self.reference = reference
         self._get_company = get_company
         self._list_clients = list_clients
@@ -104,6 +134,16 @@ class Connection:
         self._get_time_entry = get_time_entry
         self._get_project = get_project
         self._list_time_entries = list_time_entries
+        self._delete_client = delete_client
+        self._delete_project = delete_project
+        self._delete_time_entry = delete_time_entry
+        self._delete_time_entry_external_reference = delete_time_entry_external_reference
+        self._delete_user = delete_user
+        self._delete_contact = delete_contact
+        self._delete_task = delete_task
+        self._delete_invoice = delete_invoice
+        self._delete_expense = delete_expense
+        self._delete_estimate = delete_estimate
         self._client = client
 
     def get_company(self) -> Query[GetCompanyInput, CompanyRecord]:
@@ -166,6 +206,36 @@ class Connection:
     def list_time_entries(self) -> Query[ListTimeEntriesInput, TimeEntryPage]:
         return self._list_time_entries
 
+    def delete_client(self) -> Mutation[DeleteClientInput, DeletedClient]:
+        return self._delete_client
+
+    def delete_project(self) -> Mutation[DeleteProjectInput, DeletedProject]:
+        return self._delete_project
+
+    def delete_time_entry(self) -> Mutation[DeleteTimeEntryInput, DeletedTimeEntry]:
+        return self._delete_time_entry
+
+    def delete_time_entry_external_reference(self) -> Mutation[DeleteTimeEntryInput, DeletedTimeEntryExternalReference]:
+        return self._delete_time_entry_external_reference
+
+    def delete_user(self) -> Mutation[DeleteUserInput, DeletedUser]:
+        return self._delete_user
+
+    def delete_contact(self) -> Mutation[DeleteContactInput, DeletedContact]:
+        return self._delete_contact
+
+    def delete_task(self) -> Mutation[DeleteTaskInput, DeletedTask]:
+        return self._delete_task
+
+    def delete_invoice(self) -> Mutation[DeleteInvoiceInput, DeletedInvoice]:
+        return self._delete_invoice
+
+    def delete_expense(self) -> Mutation[DeleteExpenseInput, DeletedExpense]:
+        return self._delete_expense
+
+    def delete_estimate(self) -> Mutation[DeleteEstimateInput, DeletedEstimate]:
+        return self._delete_estimate
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -182,7 +252,7 @@ setattr(Connection, '__module__', 'dex_connectors.harvest.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Harvest client is required")
-    return Connection(reference, client.get_company(), client.list_clients(), client.get_client(), client.list_contacts(), client.get_contact(), client.list_tasks(), client.get_task(), client.list_invoices(), client.get_invoice(), client.list_expenses(), client.get_expense(), client.list_estimates(), client.get_estimate(), client.list_users(), client.get_user(), client.get_current_user(), client.list_projects(), client.get_time_entry(), client.get_project(), client.list_time_entries(), client)
+    return Connection(reference, client.get_company(), client.list_clients(), client.get_client(), client.list_contacts(), client.get_contact(), client.list_tasks(), client.get_task(), client.list_invoices(), client.get_invoice(), client.list_expenses(), client.get_expense(), client.list_estimates(), client.get_estimate(), client.list_users(), client.get_user(), client.get_current_user(), client.list_projects(), client.get_time_entry(), client.get_project(), client.list_time_entries(), client.delete_client(), client.delete_project(), client.delete_time_entry(), client.delete_time_entry_external_reference(), client.delete_user(), client.delete_contact(), client.delete_task(), client.delete_invoice(), client.delete_expense(), client.delete_estimate(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.harvest.connection')
 
@@ -208,9 +278,19 @@ def new_connection_with_operations(
     get_time_entry: Query[GetTimeEntryInput, TimeEntry],
     get_project: Query[GetProjectInput, Project],
     list_time_entries: Query[ListTimeEntriesInput, TimeEntryPage],
+    delete_client: Mutation[DeleteClientInput, DeletedClient],
+    delete_project: Mutation[DeleteProjectInput, DeletedProject],
+    delete_time_entry: Mutation[DeleteTimeEntryInput, DeletedTimeEntry],
+    delete_time_entry_external_reference: Mutation[DeleteTimeEntryInput, DeletedTimeEntryExternalReference],
+    delete_user: Mutation[DeleteUserInput, DeletedUser],
+    delete_contact: Mutation[DeleteContactInput, DeletedContact],
+    delete_task: Mutation[DeleteTaskInput, DeletedTask],
+    delete_invoice: Mutation[DeleteInvoiceInput, DeletedInvoice],
+    delete_expense: Mutation[DeleteExpenseInput, DeletedExpense],
+    delete_estimate: Mutation[DeleteEstimateInput, DeletedEstimate],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_company, list_clients, get_client, list_contacts, get_contact, list_tasks, get_task, list_invoices, get_invoice, list_expenses, get_expense, list_estimates, get_estimate, list_users, get_user, get_current_user, list_projects, get_time_entry, get_project, list_time_entries)
+    return Connection(reference, get_company, list_clients, get_client, list_contacts, get_contact, list_tasks, get_task, list_invoices, get_invoice, list_expenses, get_expense, list_estimates, get_estimate, list_users, get_user, get_current_user, list_projects, get_time_entry, get_project, list_time_entries, delete_client, delete_project, delete_time_entry, delete_time_entry_external_reference, delete_user, delete_contact, delete_task, delete_invoice, delete_expense, delete_estimate)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.harvest.connection')
 

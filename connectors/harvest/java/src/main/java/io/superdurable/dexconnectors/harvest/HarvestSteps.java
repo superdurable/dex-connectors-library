@@ -669,6 +669,362 @@ public final class HarvestSteps {
                 GetEstimateResult::new);
     }
 
+    /** Concrete Dex Step input for a DeleteClient result. */
+    public static final class DeleteClientResult extends MutationResult<DeletedClient> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteClientResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedClient value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteClient mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, DeleteClientInput, DeletedClient, DeleteClientResult>
+                    newDeleteClientStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteClientInput, DeletedClient> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteClientInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteClientResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteProject result. */
+    public static final class DeleteProjectResult extends MutationResult<DeletedProject> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteProjectResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedProject value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteProject mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, DeleteProjectInput, DeletedProject, DeleteProjectResult>
+                    newDeleteProjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteProjectInput, DeletedProject> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteProjectInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteProjectResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteTimeEntry result. */
+    public static final class DeleteTimeEntryResult extends MutationResult<DeletedTimeEntry> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteTimeEntryResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedTimeEntry value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteTimeEntry mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, DeleteTimeEntryInput, DeletedTimeEntry, DeleteTimeEntryResult>
+                    newDeleteTimeEntryStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteTimeEntryInput, DeletedTimeEntry> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteTimeEntryInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteTimeEntryResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteTimeEntryExternalReference result. */
+    public static final class DeleteTimeEntryExternalReferenceResult
+            extends MutationResult<DeletedTimeEntryExternalReference> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteTimeEntryExternalReferenceResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedTimeEntryExternalReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Bind the DeleteTimeEntryExternalReference mutation to a named connection and configure its
+     * branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            DeleteTimeEntryInput,
+                            DeletedTimeEntryExternalReference,
+                            DeleteTimeEntryExternalReferenceResult>
+                    newDeleteTimeEntryExternalReferenceStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>
+                                    operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteTimeEntryInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteTimeEntryExternalReferenceResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteUser result. */
+    public static final class DeleteUserResult extends MutationResult<DeletedUser> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteUserResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedUser value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteUser mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, DeleteUserInput, DeletedUser, DeleteUserResult>
+                    newDeleteUserStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteUserInput, DeletedUser> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteUserInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteUserResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteContact result. */
+    public static final class DeleteContactResult extends MutationResult<DeletedContact> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteContactResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedContact value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteContact mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, DeleteContactInput, DeletedContact, DeleteContactResult>
+                    newDeleteContactStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteContactInput, DeletedContact> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteContactInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteContactResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteTask result. */
+    public static final class DeleteTaskResult extends MutationResult<DeletedTask> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteTaskResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedTask value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteTask mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, DeleteTaskInput, DeletedTask, DeleteTaskResult>
+                    newDeleteTaskStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteTaskInput, DeletedTask> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteTaskInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteTaskResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteInvoice result. */
+    public static final class DeleteInvoiceResult extends MutationResult<DeletedInvoice> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteInvoiceResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedInvoice value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteInvoice mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, DeleteInvoiceInput, DeletedInvoice, DeleteInvoiceResult>
+                    newDeleteInvoiceStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteInvoiceInput, DeletedInvoice> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteInvoiceInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteInvoiceResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteExpense result. */
+    public static final class DeleteExpenseResult extends MutationResult<DeletedExpense> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteExpenseResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedExpense value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteExpense mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, DeleteExpenseInput, DeletedExpense, DeleteExpenseResult>
+                    newDeleteExpenseStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteExpenseInput, DeletedExpense> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteExpenseInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteExpenseResult::new);
+    }
+
+    /** Concrete Dex Step input for a DeleteEstimate result. */
+    public static final class DeleteEstimateResult extends MutationResult<DeletedEstimate> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public DeleteEstimateResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DeletedEstimate value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the DeleteEstimate mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, DeleteEstimateInput, DeletedEstimate, DeleteEstimateResult>
+                    newDeleteEstimateStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<DeleteEstimateInput, DeletedEstimate> operation,
+                            ConnectionRef connection,
+                            Function<I, DeleteEstimateInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                DeleteEstimateResult::new);
+    }
+
+    private static <I, T, O, R extends MutationResult<O>>
+            MutationStep.ConfigBuilder<I, T, O, R> bindMutation(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Mutation<T, O> operation,
+                    ConnectionRef connection,
+                    Function<I, T> mapInput,
+                    MutationStep.MutationResultFactory<O, R> resultFactory) {
+        if (!"harvest".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Harvest connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType, inputType, annotations, operation, connection, mapInput, resultFactory);
+    }
+
     private static <I, T, O, R extends QueryResult<O>>
             QueryStep.ConfigBuilder<I, T, O, R> bindQuery(
                     String stepType,

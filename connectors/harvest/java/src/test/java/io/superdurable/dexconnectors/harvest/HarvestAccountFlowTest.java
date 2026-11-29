@@ -38,12 +38,17 @@ class HarvestAccountFlowTest {
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonNode scenario : cases) {
             String op = scenario.path("operation").asText();
-            String name = op + (op.equals("getClient") ? "-wide-id" : "-success");
+            String name =
+                    op
+                            + (op.equals("getClient") || op.startsWith("delete")
+                                    ? "-wide-id"
+                                    : "-success");
             if (!name.equals(scenario.path("name").asText())
-                    || !"GET".equals(scenario.at("/exchanges/0/method").asText())) continue;
+                    || !("GET".equals(scenario.at("/exchanges/0/method").asText())
+                            || op.startsWith("delete"))) continue;
             tests.add(DynamicTest.dynamicTest(op, () -> verify(op, scenario)));
         }
-        assertEquals(20, tests.size());
+        assertEquals(30, tests.size());
         return tests;
     }
 
@@ -56,7 +61,7 @@ class HarvestAccountFlowTest {
                         exampleProject(),
                         "harvest",
                         request -> {
-                            assertEquals("GET", request.getMethod());
+                            assertEquals(exchange.required("method").asText(), request.getMethod());
                             java.net.URI url = java.net.URI.create(request.getUrl());
                             assertEquals("https", url.getScheme());
                             assertEquals("api.harvestapp.com", url.getRawAuthority());
@@ -79,17 +84,103 @@ class HarvestAccountFlowTest {
                                             assertEquals(
                                                     entry.getValue().get(0).asText(),
                                                     request.getHeaders().get(entry.getKey())));
+                            boolean isDelete = "DELETE".equals(request.getMethod());
+                            boolean first = calls.incrementAndGet() == 1;
+                            String reply =
+                                    isDelete
+                                            ? (first ? "{}" : "{\"error\":\"missing\"}")
+                                            : exchange.required("body").asText();
                             return io.superdurable.dexconnectors.sdk.providerhttp
                                     .ProviderHttpResponse.buffered(
-                                    calls.incrementAndGet() == 1 ? 503 : 200,
+                                    isDelete ? (first ? 500 : 404) : (first ? 503 : 200),
                                     null,
-                                    exchange.required("body")
-                                            .asText()
-                                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                                    reply.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                         });
         JsonNode input = scenario.required("input");
         JsonNode expected = scenario.at("/expected/output");
         switch (operation) {
+            case "deleteClient":
+                check(
+                        new DeleteClientFlow(provider.deleteClient()),
+                        input,
+                        DeleteClientInput.class,
+                        DeletedClient.class,
+                        expected);
+                break;
+            case "deleteProject":
+                check(
+                        new DeleteProjectFlow(provider.deleteProject()),
+                        input,
+                        DeleteProjectInput.class,
+                        DeletedProject.class,
+                        expected);
+                break;
+            case "deleteTimeEntry":
+                check(
+                        new DeleteTimeEntryFlow(provider.deleteTimeEntry()),
+                        input,
+                        DeleteTimeEntryInput.class,
+                        DeletedTimeEntry.class,
+                        expected);
+                break;
+            case "deleteTimeEntryExternalReference":
+                check(
+                        new DeleteTimeEntryExternalReferenceFlow(
+                                provider.deleteTimeEntryExternalReference()),
+                        input,
+                        DeleteTimeEntryInput.class,
+                        DeletedTimeEntryExternalReference.class,
+                        expected);
+                break;
+            case "deleteUser":
+                check(
+                        new DeleteUserFlow(provider.deleteUser()),
+                        input,
+                        DeleteUserInput.class,
+                        DeletedUser.class,
+                        expected);
+                break;
+            case "deleteContact":
+                check(
+                        new DeleteContactFlow(provider.deleteContact()),
+                        input,
+                        DeleteContactInput.class,
+                        DeletedContact.class,
+                        expected);
+                break;
+            case "deleteTask":
+                check(
+                        new DeleteTaskFlow(provider.deleteTask()),
+                        input,
+                        DeleteTaskInput.class,
+                        DeletedTask.class,
+                        expected);
+                break;
+            case "deleteInvoice":
+                check(
+                        new DeleteInvoiceFlow(provider.deleteInvoice()),
+                        input,
+                        DeleteInvoiceInput.class,
+                        DeletedInvoice.class,
+                        expected);
+                break;
+            case "deleteExpense":
+                check(
+                        new DeleteExpenseFlow(provider.deleteExpense()),
+                        input,
+                        DeleteExpenseInput.class,
+                        DeletedExpense.class,
+                        expected);
+                break;
+            case "deleteEstimate":
+                check(
+                        new DeleteEstimateFlow(provider.deleteEstimate()),
+                        input,
+                        DeleteEstimateInput.class,
+                        DeletedEstimate.class,
+                        expected);
+                break;
+
             case "listProjects":
                 check(
                         new ListProjectsFlow(provider.listProjects()),
