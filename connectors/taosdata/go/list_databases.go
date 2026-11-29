@@ -97,12 +97,16 @@ func (operation ListDatabasesOperation) Invoke(call sdkgo.Call, _ ListDatabasesI
 			return databaseBranch(ListDatabasesBranchInvalidResponse, sdkgo.FailureProtocol, "TDengine Cloud returned invalid metadata row")
 		}
 		var item DatabaseMetadata
-		if json.Unmarshal(row[0], &item.Name) != nil || json.Unmarshal(row[1], &item.TableCount) != nil || json.Unmarshal(row[2], &item.Status) != nil || item.Name == "" || item.Status == "" || item.TableCount < 0 || len(item.Name) > 256 || len(item.Status) > 64 || strings.Contains(item.Name, credentials.CloudToken.Reveal()) || strings.Contains(item.Status, credentials.CloudToken.Reveal()) {
+		if json.Unmarshal(row[0], &item.Name) != nil || json.Unmarshal(row[1], &item.TableCount) != nil || json.Unmarshal(row[2], &item.Status) != nil || item.Name == "" || item.Status == "" || item.TableCount < 0 || len(item.Name) > 256 || len(item.Status) > 64 || containsCloudCredential(item.Name, credentials) || containsCloudCredential(item.Status, credentials) {
 			return databaseBranch(ListDatabasesBranchInvalidResponse, sdkgo.FailureProtocol, "TDengine Cloud returned invalid database metadata")
 		}
 		output.Databases = append(output.Databases, item)
 	}
 	return sdkgo.NewQueryBranch(ListDatabasesBranchListed, output, nil, sdkgo.Receipt{})
+}
+
+func containsCloudCredential(value string, credentials Credentials) bool {
+	return strings.Contains(value, credentials.CloudURL.Reveal()) || strings.Contains(value, credentials.CloudToken.Reveal())
 }
 
 func isExpectedColumns(columns [][]json.RawMessage) bool {

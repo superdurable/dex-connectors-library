@@ -3,6 +3,7 @@
 """taosdata provider transport and Go-compatible Query decisions."""
 
 import json
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -23,7 +24,6 @@ from dex_connectors.sdk.providerhttp import (
     parse_retry_after,
     read_bounded_body,
     send_traced,
-    validate_base_url,
 )
 
 from ._generated.config import Config as Config
@@ -41,6 +41,24 @@ def _branch(branch: str, kind: FailureKind, message: str) -> QueryAttempt[ListDa
 
 def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[ListDatabasesOutput]:
     return QueryAttempt.retry(Failure(kind, "taosdata", "listDatabases", message), delay)
+
+
+def _valid_cloud_origin(origin: str) -> bool:
+    host = origin.removeprefix("https://")
+    return (
+        host != origin
+        and len(host) <= 253
+        and host.endswith((".cloud.tdengine.com", ".cloud.taosdata.com"))
+        and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in host.split("."))
+    )
+
+
+def _is_wire_integer(value: object) -> bool:
+    return type(value) is int and -(1 << 63) <= value < (1 << 63)
+
+
+def _is_matrix(value: object) -> bool:
+    return isinstance(value, list) and all(row is None or isinstance(row, list) for row in value)
 
 
 class Client:
@@ -131,15 +149,15 @@ class ListDatabasesOperation:
             )
             return _branch("providerRejected", kind, f"taosdata rejected request with HTTP {status}")
         try:
-            document: Any = json.loads(body)
+            document: Any = json.loads(body.decode("utf-8", errors="replace"))
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "taosdata returned invalid JSON")
-        return self._decode(input, document)
+        return self._decode(document, credentials)
 
     def _build_request(self, input: ListDatabasesInput, credentials: Credentials) -> httpx.Request:
-        cloud_url = validate_base_url(credentials.cloud_url.reveal())
+        cloud_url = credentials.cloud_url.reveal()
         token = credentials.cloud_token.reveal()
-        if not token or any(ord(ch) <= 32 for ch in token):
+        if not _valid_cloud_origin(cloud_url) or not re.fullmatch(r"[!-~]{1,1024}", token):
             raise ValueError("invalid token")
         return self.client.http_client.build_request(
             "POST",
@@ -149,23 +167,29 @@ class ListDatabasesOperation:
             headers={"Content-Type": "text/plain"},
         )
 
-    def _decode(self, input: ListDatabasesInput, document: Any) -> QueryAttempt[ListDatabasesOutput]:
-        if not isinstance(document, dict) or type(document.get("code")) is not int:
+    def _decode(self, document: Any, credentials: Credentials) -> QueryAttempt[ListDatabasesOutput]:
+        if not isinstance(document, dict):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid metadata response")
-        if document["code"] != 0:
+        fields = {key.lower(): value for key, value in document.items() if value is not None}
+        code, count = fields.get("code", 0), fields.get("rows", 0)
+        columns, rows = fields.get("column_meta", []), fields.get("data", [])
+        if not (
+            _is_wire_integer(code)
+            and _is_wire_integer(count)
+            and isinstance(fields.get("desc", ""), str)
+            and _is_matrix(columns)
+            and _is_matrix(rows)
+        ):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid metadata response")
+        if code:
             return _branch("providerRejected", FailureKind.PROVIDER_REJECTION, "metadata query rejected")
-        columns = document.get("column_meta")
-        rows = document.get("data")
         if (
-            not isinstance(columns, list)
-            or len(columns) != 3
-            or [col[0] if isinstance(col, list) and col else None for col in columns]
-            != ["name", "ntables", "status"]
-            or not isinstance(rows, list)
-            or type(document.get("rows")) is not int
-            or document["rows"] != len(rows)
+            len(columns) != 3
+            or [column[0] if column else None for column in columns] != ["name", "ntables", "status"]
+            or count != len(rows)
         ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid metadata columns")
+        secrets = (credentials.cloud_url.reveal(), credentials.cloud_token.reveal())
         databases = []
         for row in rows:
             if (
@@ -173,13 +197,20 @@ class ListDatabasesOperation:
                 or len(row) != 3
                 or not isinstance(row[0], str)
                 or not row[0]
-                or type(row[1]) is not int
-                or row[1] < 0
+                or (row[1] is not None and (not _is_wire_integer(row[1]) or row[1] < 0))
                 or not isinstance(row[2], str)
                 or not row[2]
             ):
                 return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid metadata row")
-            databases.append(DatabaseMetadata(name=row[0], table_count=row[1], status=row[2]))
+            name = re.sub(r"[\ud800-\udfff]", "\ufffd", row[0])
+            status = re.sub(r"[\ud800-\udfff]", "\ufffd", row[2])
+            if (
+                len(name.encode()) > 256
+                or len(status.encode()) > 64
+                or any(secret in name or secret in status for secret in secrets)
+            ):
+                return _branch("invalidResponse", FailureKind.PROTOCOL, "invalid database metadata")
+            databases.append(DatabaseMetadata(name=name, table_count=row[1] or 0, status=status))
         return QueryAttempt.branch_result(
             "listed", ListDatabasesOutput(databases=tuple(databases)), Receipt()
         )
