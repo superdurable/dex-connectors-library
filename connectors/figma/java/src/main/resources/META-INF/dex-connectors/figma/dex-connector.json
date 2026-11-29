@@ -1,0 +1,182 @@
+{
+  "connectorId": "figma",
+  "releaseTag": "connectors/figma/go/v0.3.1",
+  "package": {
+    "ecosystem": "maven",
+    "name": "io.superdurable:dex-connector-figma",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "newGetFileStep",
+      "kind": "query",
+      "operationId": "getFile",
+      "inputType": "GetFileInput",
+      "description": "Read Figma data from the documented getFile endpoint.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFileInput identifies a Figma file or branch by key.",
+        "properties": {
+          "fileKey": {
+            "description": "FileKey is the file or branch key from a Figma URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileKey"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetFileCommentsStep",
+      "kind": "query",
+      "operationId": "getFileComments",
+      "inputType": "GetFileCommentsInput",
+      "description": "Read Figma data from the documented getFileComments endpoint.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFileCommentsInput identifies a Figma file or branch by key.",
+        "properties": {
+          "fileKey": {
+            "description": "FileKey is the file or branch key from a Figma URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileKey"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetFileNodesStep",
+      "kind": "query",
+      "operationId": "getFileNodes",
+      "inputType": "GetFileNodesInput",
+      "description": "Read selected nodes of a Figma file by node IDs.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetFileNodesInput selects up to 100 node IDs from a file or branch key.",
+        "properties": {
+          "fileKey": {
+            "type": "string"
+          },
+          "nodeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "fileKey",
+          "nodeIds"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

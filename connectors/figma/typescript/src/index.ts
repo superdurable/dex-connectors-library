@@ -7,3 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { FigmaClient, GetFileNodesOperation, GetFileOperation, GetFileCommentsOperation, type FigmaClientOptions, type FigmaRequestSender } from './client.js';
+export { figmaDocumentResultCodec } from './document.js';

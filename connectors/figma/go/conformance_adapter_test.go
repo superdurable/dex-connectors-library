@@ -17,8 +17,16 @@ const conformanceFixturePathPrefix = ""
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	connection := sdkgo.ConnectionRef{Provider: "figma", Name: "figma"}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		connection: {APIKey: sdkgo.NewSecretString(testAPIKey)},
+	config := Config{BaseURL: endpoint}
+	if scenario.Name == "getFileComments-oversized" {
+		config.MaxResponseBytes = 16
+	}
+	token := testAPIKey
+	if scenario.Name == "getFile-missing-token" {
+		token = ""
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
+		connection: {APIKey: sdkgo.NewSecretString(token)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{

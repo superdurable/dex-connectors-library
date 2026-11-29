@@ -20,9 +20,19 @@ ADAPTER = conformance.PythonOperationAdapter(
     "figma",
     CONNECTION,
     figma,
-    lambda http_client, _: figma.Client(
-        figma.Config(base_url="http://127.0.0.1/v1"),
-        conformance.static_credentials(CONNECTION, figma.Credentials(sdk.SecretString("test-secret-key"))),
+    lambda http_client, recorder: figma.Client(
+        figma.Config(
+            base_url="http://127.0.0.1/v1",
+            max_response_bytes=16 if recorder.scenario["name"] == "getFileComments-oversized" else 0,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            figma.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"] == "getFile-missing-token" else "test-secret-key"
+                )
+            ),
+        ),
         http_client,
     ),
 )

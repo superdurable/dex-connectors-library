@@ -3,7 +3,7 @@
 
 import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetFileNodesStep, type FileNodes, type GetFileNodesInput, newGetFileStep, newGetFileCommentsStep, type Connection, type File, type FileComments, type GetFileInput } from '@superdurable/connector-figma';
+import { figmaDocumentResultCodec, newGetFileNodesStep, type FileNodes, type GetFileNodesInput, newGetFileStep, newGetFileCommentsStep, type Connection, type File, type FileComments, type GetFileInput } from '@superdurable/connector-figma';
 
 /** Static Dex Web connection used by this example. */
 export const ConnectionName = 'figma';
@@ -63,7 +63,7 @@ class StartLookup implements Step<FigmaLookupRequest> {
   /** Forward a safe file key. */
   execute(context: Context, request: FigmaLookupRequest): StepDecision {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(request.fileKey)) return forceFail('fileKey is invalid');
-    context.setAttribute(fileKey, request.fileKey);
+    fileKey.set(context, request.fileKey);
     return goTo(new StepRef('ReadFigmaFile'), request);
   }
 }
@@ -71,22 +71,24 @@ class StartLookup implements Step<FigmaLookupRequest> {
 // dex:group group-id:figma-lookup group-label:"Figma lookup"
 // dex:explanation text:"Store file metadata and read its comments."
 class ReturnFile implements Step<QueryResult<File>> {
+  readonly inputCodec = figmaDocumentResultCodec<File>();
   /** Stable Step type. */ getStepType(): string { return 'FigmaFileRead'; }
   /** Persist the name and proceed to comments. */
   execute(context: Context, result: QueryResult<File>): StepDecision {
-    context.setAttribute(fileName, result.value.name);
+    fileName.set(context, result.value.name);
     const root = result.value.document;
     if (!root || typeof root !== 'object' || !('id' in root) || typeof root.id !== 'string' || !root.id) return forceFail('file root ID is missing');
-    return goTo(new StepRef('ReadFigmaNodes'), { fileKey: context.getAttribute(fileKey), nodeIds: [root.id] });
+    return goTo(new StepRef('ReadFigmaNodes'), { fileKey: fileKey.get(context), nodeIds: [root.id] });
   }
 }
 
 // dex:group group-id:figma-lookup group-label:"Figma lookup"
 // dex:explanation text:"Read comments after retrieving the root node."
 class AfterNodes implements Step<QueryResult<FileNodes>> {
+  readonly inputCodec = figmaDocumentResultCodec<FileNodes>();
   getStepType(): string { return 'AfterFigmaNodes'; }
   execute(context: Context): StepDecision {
-    return goTo(new StepRef('ReadFigmaComments'), { fileKey: context.getAttribute(fileKey) });
+    return goTo(new StepRef('ReadFigmaComments'), { fileKey: fileKey.get(context) });
   }
 }
 
@@ -96,6 +98,6 @@ class ReturnComments implements Step<QueryResult<FileComments>> {
   /** Stable Step type. */ getStepType(): string { return 'FigmaCommentsRead'; }
   /** Complete the typed Flow. */
   execute(context: Context, result: QueryResult<FileComments>): StepDecision {
-    return gracefulComplete({ name: context.getAttribute(fileName), comments: result.value.comments } satisfies FigmaLookupOutcome);
+    return gracefulComplete({ name: fileName.get(context), comments: result.value.comments } satisfies FigmaLookupOutcome);
   }
 }

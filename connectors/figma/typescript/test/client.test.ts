@@ -4,6 +4,8 @@
 import { expect, it } from 'vitest';
 import { SecretString, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
+import { figmaDocumentResultCodec } from '../src/document.js';
+import type { FileNodes } from '../src/generated/models.js';
 import { FigmaClient } from '../src/client.js';
 
 const call = {
@@ -48,4 +50,14 @@ it('retains Figma document number literals and field order when encoded', async 
   expect(result.kind).toBe('branch');
   if (result.kind !== 'branch') return;
   expect(JSON.stringify(result.value.document)).toBe(document);
+});
+
+it('restores selected node coordinates and IDs from Dex JSON without rounding', () => {
+  const codec = figmaDocumentResultCodec<FileNodes>();
+  const document = '{"coordinate":0.12345678901234567890123456789,"id":9007199254740993}';
+  const receipt = JSON.stringify({callId: call.id, provider: 'figma', observedAt: '2026-10-28T12:00:00Z'});
+  const data = `{"branch":"found","value":{"name":"Precision","lastModified":"","nodes":{"1:2":{"document":${document}}}},"receipt":${receipt}}`;
+  const result = codec.decode({kind: 'json', data});
+  expect(JSON.stringify(result.value.nodes?.['1:2']?.document)).toBe(document);
+  expect(codec.encode(result)).toEqual({kind: 'json', data});
 });

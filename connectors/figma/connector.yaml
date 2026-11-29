@@ -6,10 +6,12 @@ metadata:
   description: Read Figma file content, selected nodes, and comments with a connection-owned API key.
   company: Figma
   categories: [productivity]
-  version: v0.3.0
+  version: v0.3.1
 spec:
   provider: figma
   languages:
+    java: {version: v0.1.0, operations: [getFile, getFileComments, getFileNodes], triggers: []}
+    rust: {version: v0.1.0, operations: [getFile, getFileComments, getFileNodes], triggers: []}
     python:
       version: v0.2.0
       operations: [getFile, getFileComments, getFileNodes]

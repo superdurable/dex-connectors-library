@@ -225,6 +225,14 @@ class Client:
                 )
             except ProviderTransportError:
                 return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
+            if _contains_access_token(body, key):
+                return _failed(
+                    operation,
+                    DEFECT,
+                    empty,
+                    FailureKind.AUTHENTICATION,
+                    "provider returned the connection API key",
+                )
             try:
                 value = decode(json.loads(body, parse_float=Decimal, parse_int=Decimal))
             except _UnencodableDocumentNumber as error:
@@ -307,13 +315,9 @@ class GetFileNodesOperation:
         operation = GET_FILE_NODES_OPERATION_ID
         empty = FileNodes(nodes={})
         if not _is_safe_key(input, GetFileNodesInput) or not input.node_ids or len(input.node_ids) > 100:
-            return _failed(
-                operation, DEFECT, empty, FailureKind.VALIDATION, "fileKey or nodeIds is invalid"
-            )
+            return _failed(operation, DEFECT, empty, FailureKind.VALIDATION, "fileKey or nodeIds is invalid")
         if not all(isinstance(node, str) and _NODE_ID.fullmatch(node) for node in input.node_ids):
-            return _failed(
-                operation, DEFECT, empty, FailureKind.VALIDATION, "nodeIds contains an invalid ID"
-            )
+            return _failed(operation, DEFECT, empty, FailureKind.VALIDATION, "nodeIds contains an invalid ID")
         query = urlencode({"ids": ",".join(input.node_ids)})
         return await self.client.invoke_get(
             call,
@@ -326,17 +330,25 @@ class GetFileNodesOperation:
         )
 
 
+def _provider_fields(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError
+    return {name.lower(): field for name, field in value.items()}
+
+
 def _decode_file_nodes(value: Any) -> FileNodes:
-    if not isinstance(value, dict) or not _string(value, "name") or not isinstance(value.get("nodes"), dict):
+    value = _provider_fields(value)
+    if not _string(value, "name") or not isinstance(value.get("nodes"), dict):
         raise ValueError
     nodes = {}
     for node_id, node in value["nodes"].items():
-        if not _NODE_ID.fullmatch(node_id) or not isinstance(node, dict) or node.get("document") is None:
+        node = _provider_fields(node)
+        if not _NODE_ID.fullmatch(node_id) or node.get("document") is None:
             raise ValueError
         nodes[node_id] = FileNode(
             _encode_exact_document_numbers(node["document"], f"nodes.{node_id}.document")
         )
-    return FileNodes(value["name"], _string(value, "lastModified"), nodes)
+    return FileNodes(value["name"], _string(value, "lastmodified"), nodes)
 
 
 def _is_safe_key(
@@ -363,12 +375,11 @@ def _retry(operation: str, kind: FailureKind, message: str, after_seconds: float
 
 
 def _decode_file(document: Any) -> File:
-    if not isinstance(document, dict):
-        raise ValueError
+    document = _provider_fields(document)
     document_tree = document.get("document")
     file = File(
         _string(document, "name"),
-        _string(document, "lastModified"),
+        _string(document, "lastmodified"),
         _encode_exact_document_numbers(document_tree, "document"),
     )
     if not file.name or file.document is None:
@@ -408,12 +419,12 @@ def _encode_exact_document_numbers(value: Any, field: str) -> Any:
 
 
 def _decode_file_comments(document: Any) -> FileComments:
-    if not isinstance(document, dict) or not isinstance(document.get("comments"), list):
+    document = _provider_fields(document)
+    if not isinstance(document.get("comments"), list):
         raise ValueError
     comments = []
     for comment in document["comments"]:
-        if not isinstance(comment, dict):
-            raise ValueError
+        comment = {} if comment is None else _provider_fields(comment)
         comments.append(FileComment(_string(comment, "id"), _string(comment, "message")))
     return FileComments(tuple(comments))
 
@@ -425,6 +436,25 @@ def _string(document: dict[str, Any], name: str) -> str:
     if not isinstance(value, str):
         raise ValueError
     return value
+
+
+def _contains_access_token(body: bytes, token: str) -> bool:
+    if token.encode() in body:
+        return True
+    if b"\\" not in body:
+        return False
+    text = body.decode("utf-8", errors="replace")
+    decoder = json.JSONDecoder()
+    position = text.find('"')
+    while position >= 0:
+        try:
+            field, end = decoder.raw_decode(text, position)
+        except ValueError:
+            return False
+        if token in field:
+            return True
+        position = text.find('"', end)
+    return False
 
 
 Config.__doc__ = "Figma HTTP settings; zero or blank values use manifest defaults."

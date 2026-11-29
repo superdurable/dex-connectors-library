@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
-import { GeneratedMock, getFileInvalidKey, getFileRetry, getFileDefaultAnswer } from '../../src/mock.js';
+import { GeneratedMock, getFileInvalidKey, getFileRetry, getFileDefaultAnswer } from '@superdurable/connector-figma/mock';
 import { ConnectionName, FigmaLookupFlow, type FigmaLookupOutcome } from './flow.js';
 
 /** Run the checked-in Flow through a real Dex Worker and Client. */

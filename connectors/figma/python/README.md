@@ -30,7 +30,7 @@ only in `X-Figma-Token` and is resolved for every attempt.
 
 ## Example
 
-[`examples/figma_lookup`](examples/figma_lookup/flow.py) reads a file and then
+[`examples/figma_lookup`](examples/figma_lookup/flow.py) reads a file, its selected root node, and
 its comments. Run the Worker with
 `uv run python -m examples.figma_lookup.worker` after `dexcli dev` has loaded a
 project containing the `figma` connection.

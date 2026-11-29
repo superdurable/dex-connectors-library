@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Runnable Figma lookup Flow: read a file, then its comments."""
+"""Runnable Figma lookup Flow: read a file, its root node, and its comments."""
 
 from dataclasses import dataclass, field
 
@@ -23,9 +23,6 @@ from dex_connectors.figma import (
 
 FLOW_TYPE = "FigmaLookup"
 CONNECTION_NAME = "figma"
-_FIRST_STEP_TYPE = "ReadFigmaFirst"
-_SECOND_STEP_TYPE = "ReadFigmaSecond"
-_ANNOTATION_GROUP = {"groupId": "figma-lookup", "groupLabel": "Figma lookup"}
 _FILE_KEY = dex.Attribute("figma-file-key", str)
 
 
@@ -63,7 +60,7 @@ class _StartRequest(dex.Step[FigmaLookupRequest]):
         if not input.file_key:
             return dex.force_fail("fileKey is required")
         _FILE_KEY.set(context, input.file_key)
-        return dex.go_to(dex.StepRef(_FIRST_STEP_TYPE), input)
+        return dex.go_to(dex.StepRef("ReadFigmaFirst"), input)
 
 
 # dex:group group-id:figma-lookup group-label:"Figma lookup"
@@ -88,7 +85,7 @@ class _AfterNodes(dex.Step[QueryResult[FileNodes]]):
         return "AfterFigmaNodes"
 
     def execute(self, context: dex.Context, input: QueryResult[FileNodes]) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef(_SECOND_STEP_TYPE), GetFileCommentsInput(_FILE_KEY.get(context)))
+        return dex.go_to(dex.StepRef("ReadFigmaSecond"), GetFileCommentsInput(_FILE_KEY.get(context)))
 
 
 # dex:group group-id:figma-lookup group-label:"Figma lookup"
@@ -111,9 +108,13 @@ class FigmaLookupFlow(dex.Flow[FigmaLookupRequest]):
         self._after_first = _AfterFirst()
         self._complete = _CompleteLookup()
         self._file = new_get_file_step(
-            step_type=_FIRST_STEP_TYPE,
+            step_type="ReadFigmaFirst",
             step_input_type=FigmaLookupRequest,
-            annotations={**_ANNOTATION_GROUP, "explanation": "Read Figma records."},
+            annotations={
+                "groupId": "figma-lookup",
+                "groupLabel": "Figma lookup",
+                "explanation": "Read the file and its document tree.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=map_to_get_file_input,
@@ -123,16 +124,24 @@ class FigmaLookupFlow(dex.Flow[FigmaLookupRequest]):
         self._nodes = new_get_file_nodes_step(
             step_type="ReadFigmaNodes",
             step_input_type=GetFileNodesInput,
-            annotations={**_ANNOTATION_GROUP, "explanation": "Read the selected Figma root node."},
+            annotations={
+                "groupId": "figma-lookup",
+                "groupLabel": "Figma lookup",
+                "explanation": "Read the selected Figma root node.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=lambda selection: selection,
             found=self._after_nodes,
         )
         self._comments = new_get_file_comments_step(
-            step_type=_SECOND_STEP_TYPE,
+            step_type="ReadFigmaSecond",
             step_input_type=GetFileCommentsInput,
-            annotations={**_ANNOTATION_GROUP, "explanation": "Read the related Figma resource."},
+            annotations={
+                "groupId": "figma-lookup",
+                "groupLabel": "Figma lookup",
+                "explanation": "List comments on the file.",
+            },
             connection=connection,
             connection_name=CONNECTION_NAME,
             map_to_operation_input=map_to_get_file_comments_input,
@@ -141,7 +150,7 @@ class FigmaLookupFlow(dex.Flow[FigmaLookupRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity used in Dex Web."""
-        return FLOW_TYPE
+        return "FigmaLookup"
 
     def get_steps(self) -> dex.StepList[FigmaLookupRequest]:
         """Register the start, the three Figma reads, and their result Steps."""

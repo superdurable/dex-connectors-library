@@ -14,8 +14,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeFigma(scenario: Scenario, recorder: ExchangeRecorder) {
   const sender = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
-  const client = new FigmaClient({ baseUrl: 'http://127.0.0.1:12345/v1' }, {
-    resolve: async () => ({ apiKey: new SecretString('test-secret-key') }),
+  const client = new FigmaClient({ baseUrl: 'http://127.0.0.1:12345/v1', maxResponseBytes: scenario.name === 'getFileComments-oversized' ? 16 : 0 }, {
+    resolve: async () => ({ apiKey: new SecretString(scenario.name === 'getFile-missing-token' ? '' : 'test-secret-key') }),
   }, { send: sender });
   const call = scenarioCall(scenario, { provider: 'figma', name: 'figma' }, 'figma', {
     flowId: 'figma-conformance', cancellationSignal: new AbortController().signal,

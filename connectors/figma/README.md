@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/figma`.
 
-`github.com/superdurable/dex-connectors-library/connectors/figma/go` exposes read-only Dex Query Steps against Figma's public REST API. Its API key is resolved from the named connection for each call and is never placed in a URL, receipt, or Flow state. The Go module also reads selected file nodes with the existing `file_content:read` scope.
+`github.com/superdurable/dex-connectors-library/connectors/figma/go` exposes read-only Dex Query Steps against Figma's public REST API. Its API key is resolved from the named connection for each call and is never placed in a URL, receipt, or Flow state. All five language packages support the three operations below. File and node reads use the `file_content:read` scope.
 
 ## Connection
 
@@ -18,6 +18,8 @@ It provides generated operation-specific Step factories, a call-time credential
 client, and a [runnable Dex Flow](typescript/examples/figma-lookup/README.md)
 that reads a file and its comments using the static `figma` connection.
 
+The [Java package](java/README.md) and [Rust crate](rust/README.md) each include runnable Flows for all three operations.
+
 ## Operations
 
 | Operation | Official API reference |
@@ -26,7 +28,7 @@ that reads a file and its comments using the static `figma` connection.
 | `getFileComments` | [Figma getFileComments](https://developers.figma.com/docs/rest-api/comments-endpoints/) |
 | `getFileNodes` | [Figma GET file nodes](https://developers.figma.com/docs/rest-api/file-endpoints/) |
 
-Each operation returns a bounded, typed response. A 404 on a single-resource read selects `notFound`; other definitive 4xx select `providerRejected`; 408, 409, 429, 5xx, and interrupted reads Retry under the default one-hour budget. Malformed and oversized JSON selects `invalidResponse`. Invalid local input or missing credentials selects `defect` before a request. Provider error bodies are not copied into failures.
+Each operation returns a bounded, typed response. A 404 on a single-resource read selects `notFound`; other definitive 4xx select `providerRejected`; 408, 409, 429, 5xx, and interrupted reads Retry under the default one-hour budget. Malformed and oversized JSON selects `invalidResponse`. Invalid local input or missing credentials selects `defect` before a request. A successful response that echoes the personal access token selects `defect` before its content can enter a Flow result.
 
 ## Mocks
 
