@@ -1,0 +1,42 @@
+{
+  "listAppsPage": {
+    "branches": [
+      {
+        "description": "Jiandaoyun returned one page of applications.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Jiandaoyun rejected the API Key or permissions.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Jiandaoyun returned malformed or oversized app metadata.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local pagination, credentials or settings are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "fanruan",
+      "operationId": "listAppsPage"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

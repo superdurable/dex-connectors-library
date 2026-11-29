@@ -754,6 +754,408 @@
       },
       "name": "listAppsPage-invalid-limit",
       "operation": "listAppsPage"
+    },
+    {
+      "callId": "1f54037e-b26c-5bd3-a3fe-02ca4f223757",
+      "exchanges": [
+        {
+          "body": "{\"APPS\":[{\"APP_ID\":\" A \",\"NAME\":\"系统\",\"private\":\"hidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v5/app/list",
+          "requestBody": {
+            "limit": 2,
+            "skip": 3
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secret-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "apps": [
+            {
+              "id": " A ",
+              "name": "系统"
+            }
+          ],
+          "nextSkip": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "skip": 3
+      },
+      "name": "listAppsPage-mixedCaseMetadata",
+      "operation": "listAppsPage"
+    },
+    {
+      "callId": "3201dceb-1ad6-555d-9421-ea8f054622fa",
+      "exchanges": [
+        {
+          "body": "{\"apps\":[{\"app_id\":\"0\",\"name\":\"0\"},{\"app_id\":\"1\",\"name\":\"1\"},{\"app_id\":\"2\",\"name\":\"2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v5/app/list",
+          "requestBody": {
+            "limit": 2,
+            "skip": 3
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secret-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "apps": [
+            {
+              "id": "0",
+              "name": "0"
+            },
+            {
+              "id": "1",
+              "name": "1"
+            },
+            {
+              "id": "2",
+              "name": "2"
+            }
+          ],
+          "nextSkip": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "skip": 3
+      },
+      "name": "listAppsPage-extraRows",
+      "operation": "listAppsPage"
+    },
+    {
+      "callId": "76b24aa7-f49a-55a8-8116-8b3bc2892c6b",
+      "exchanges": [
+        {
+          "body": "{\"apps\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v5/app/list",
+          "requestBody": {
+            "limit": 2,
+            "skip": 3
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secret-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": [],
+          "nextSkip": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "skip": 3
+      },
+      "name": "listAppsPage-nullList",
+      "operation": "listAppsPage"
+    },
+    {
+      "callId": "3172a0e9-8d76-5758-ab2b-7391ec15fa85",
+      "exchanges": [
+        {
+          "body": "{\"apps\":[null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v5/app/list",
+          "requestBody": {
+            "limit": 2,
+            "skip": 3
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secret-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": [],
+          "nextSkip": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "skip": 3
+      },
+      "name": "listAppsPage-nullApp",
+      "operation": "listAppsPage"
+    },
+    {
+      "callId": "23d802bf-b6ac-5cf0-975c-041283c85f18",
+      "exchanges": [
+        {
+          "body": "{\"apps\":[{\"app_id\":\"a\",\"name\":42}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v5/app/list",
+          "requestBody": {
+            "limit": 2,
+            "skip": 3
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secret-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": [],
+          "nextSkip": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "skip": 3
+      },
+      "name": "listAppsPage-wrongAppName",
+      "operation": "listAppsPage"
+    },
+    {
+      "callId": "0ea79611-f6d0-5b44-9f65-b2b687104964",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"8303\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v5/app/list",
+          "requestBody": {
+            "limit": 2,
+            "skip": 3
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secret-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "apps": [],
+          "nextSkip": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "skip": 3
+      },
+      "name": "listAppsPage-stringLimitCode",
+      "operation": "listAppsPage"
+    },
+    {
+      "callId": "e7cd8877-4e38-5587-8607-a6d207e84743",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":8303}",
+          "headers": {
+            "Retry-After": "19"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v5/app/list",
+          "requestBody": {
+            "limit": 2,
+            "skip": 3
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secret-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 19000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "skip": 3
+      },
+      "name": "listAppsPage-retryAfterProviderCode",
+      "operation": "listAppsPage"
+    },
+    {
+      "callId": "db9a8910-f4f6-5ff5-ba81-74c230890ff0",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v5/app/list",
+          "requestBody": {
+            "limit": 2,
+            "skip": 3
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer secret-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "skip": 3
+      },
+      "name": "listAppsPage-requestTimeout",
+      "operation": "listAppsPage"
+    },
+    {
+      "callId": "69c1a5f6-83fd-59fa-baa9-b3d19f091ac8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "apps": [],
+          "nextSkip": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": -7,
+        "skip": 0
+      },
+      "name": "listAppsPage-negativeLimit",
+      "operation": "listAppsPage"
     }
   ],
   "schemaVersion": 1

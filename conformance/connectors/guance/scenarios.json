@@ -97,7 +97,10 @@
         "retryAfterMs": 0,
         "uncertain": false
       },
-      "input": {"pageIndex": 1, "pageSize": 10},
+      "input": {
+        "pageIndex": 1,
+        "pageSize": 10
+      },
       "name": "listDashboardsPage-empty",
       "operation": "listDashboardsPage"
     },
@@ -491,6 +494,624 @@
         "pageSize": 20
       },
       "name": "listDashboardsPage-transportAfter",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "8ecd5a40-4209-51cb-b7a0-81b318f6a228",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":[{\"uuid\":\"dashboard-1\",\"name\":\"Operations\",\"owner\":\"private\"}],\"pageInfo\":{\"count\":2,\"pageIndex\":2,\"pageSize\":20,\"totalCount\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-mismatchedCount",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "046621e0-9cbe-5536-8b59-fd3486cb7b4e",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":[{\"uuid\":\"dashboard-1\",\"name\":\"Operations\",\"owner\":\"private\"}],\"pageInfo\":{\"count\":1,\"pageIndex\":3,\"pageSize\":20,\"totalCount\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-differentIndex",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "1e271bdf-b10f-5f90-9ab2-bdf220647289",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":[{\"uuid\":\"dashboard-1\",\"name\":\"Operations\",\"owner\":\"private\"}],\"pageInfo\":{\"count\":1,\"pageIndex\":2,\"pageSize\":20,\"totalCount\":0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-totalBelowCount",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "c84b420f-6b8c-5db7-b56f-8244367dc2fd",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":[{\"uuid\":\"dashboard-1\",\"name\":\"Operations\",\"owner\":\"private\"}],\"pageInfo\":{\"count\":1,\"pageIndex\":2,\"pageSize\":101,\"totalCount\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-excessPageSize",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "f8627db3-6da1-5219-974d-14949ff8696f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":[{\"uuid\":\"dashboard-1\",\"name\":\"Operations\",\"owner\":\"private\"}],\"pageInfo\":{\"count\":1,\"pageIndex\":2,\"pageSize\":7,\"totalCount\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "dashboards": [
+            {
+              "name": "Operations",
+              "uuid": "dashboard-1"
+            }
+          ],
+          "pageIndex": 2,
+          "pageSize": 7,
+          "totalCount": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-differentValidSize",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "39ba7e20-8041-53c3-b347-86e4f4f91a3a",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":[{\"uuid\":\"dashboard-1\",\"name\":\"Operations\",\"owner\":\"private\"}],\"pageInfo\":{\"count\":1,\"pageIndex\":1,\"pageSize\":10,\"totalCount\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "1"
+            ],
+            "pageSize": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "dashboards": [
+            {
+              "name": "Operations",
+              "uuid": "dashboard-1"
+            }
+          ],
+          "pageIndex": 1,
+          "pageSize": 10,
+          "totalCount": 21
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 0,
+        "pageSize": 0
+      },
+      "name": "listDashboardsPage-defaultPage",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "a371becd-56f5-5271-a178-87e79b3ff1b3",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":[{\"uuid\":\"dashboard-1\",\"name\":\"Operations\",\"owner\":\"private\"}],\"pageInfo\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-missingPage",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "75684054-8ca5-5ae5-a34f-7046b83147ec",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":null,\"pageInfo\":{\"count\":1,\"pageIndex\":2,\"pageSize\":20,\"totalCount\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-nullContent",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "82247728-d231-5e63-af0e-1ba07185aa3c",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"success\":true,\"content\":[{\"uuid\":\"a\",\"name\":\"\"}],\"pageInfo\":{\"count\":1,\"pageIndex\":2,\"pageSize\":20,\"totalCount\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-emptyName",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "60eda093-13ef-500c-a2d8-8c89a7eb182d",
+      "exchanges": [
+        {
+          "body": "{\"code\":401,\"success\":false,\"content\":[{\"uuid\":\"dashboard-1\",\"name\":\"Operations\",\"owner\":\"private\"}],\"pageInfo\":{\"count\":1,\"pageIndex\":2,\"pageSize\":20,\"totalCount\":21}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-providerRefusal",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "2ca96648-b8bd-56ad-8c13-ef4ccded17f6",
+      "exchanges": [
+        {
+          "body": "bad body",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-forbidden",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "a8893ffa-f4e2-5a3f-818f-59d2dba05247",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/v1/dashboards/list",
+          "query": {
+            "pageIndex": [
+              "2"
+            ],
+            "pageSize": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Df-Api-Key": [
+              "api-secret"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 5000,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": 2,
+        "pageSize": 20
+      },
+      "name": "listDashboardsPage-requestTimeout",
+      "operation": "listDashboardsPage"
+    },
+    {
+      "callId": "71d6c404-3a1a-5021-b7a6-65b5780d64e2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dashboards": [],
+          "pageIndex": 0,
+          "pageSize": 0,
+          "totalCount": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "pageIndex": -1,
+        "pageSize": 2
+      },
+      "name": "listDashboardsPage-negativeIndex",
       "operation": "listDashboardsPage"
     }
   ],

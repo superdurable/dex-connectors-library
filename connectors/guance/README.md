@@ -9,3 +9,16 @@ The [runnable Flow](go/examples/list-dashboards-page/README.md) uses the static 
 The [Python package](python/README.md) includes a [runnable Dex Flow](python/examples/dashboard_page/README.md) and replays the Go-recorded provider scenarios. Live provider authorization remains unverified without user-controlled credentials.
 
 The [TypeScript package](typescript/README.md) includes a [runnable Dex Flow](typescript/examples/basic/README.md) and replays the Go-recorded provider scenarios. Live provider authorization remains unverified without user-controlled credentials.
+
+## Java and Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/guance/DashboardDirectoryWorker.java) and [Rust Worker](rust/examples/list_dashboards_page.rs) read the static `guance` connection from the Dex project. Configure its API key in Dex Web Connections. Both Workers expose the `listDashboardsPage` query. Zeros select page one and ten dashboards. The result includes the page index, page size and total reported by Guance.
+
+Run `./gradlew dashboardDirectoryWorker` from `java/` or `cargo run --example list_dashboards_page` from `rust/`. The registered Flow types are `JavaGuanceDashboardDirectory` and `RustGuanceDashboardDirectory`.
+
+Generate each Flow Definition Graph from this connector directory.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/guance/DashboardDirectoryWorker.java --language java --schema-version 2.0 --lint app --open=false
+dexcli visualize rust/examples/list_dashboards_page.rs --language rust --schema-version 2.0 --lint app --open=false
+```

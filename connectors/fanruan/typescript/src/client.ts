@@ -68,15 +68,25 @@ export class ListAppsPageOperation implements Query<ListAppsPageInput, ListAppsP
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     let wire: unknown;
     try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { wire = undefined; }
-    if (status === 400) return isObject(wire) && wire.code === 8303 ? retry('RATE_LIMIT', exchange.retryAfterMs) : branch('providerRejected', 'PROVIDER_REJECTION');
+    if (status === 400) return providerFields(wire).code === 8303 ? retry('RATE_LIMIT', exchange.retryAfterMs) : branch('providerRejected', 'PROVIDER_REJECTION');
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
-    if (!isObject(wire) || !Array.isArray(wire.apps) || wire.apps.some(app => !isObject(app) || typeof app.app_id !== 'string' || !app.app_id || typeof app.name !== 'string' || !app.name)) return branch('invalidResponse', 'PROTOCOL');
-    const apps = wire.apps.map(app => ({ id: app.app_id as string, name: app.name as string }));
+    const rows = providerFields(wire).apps;
+    if (!Array.isArray(rows)) return branch('invalidResponse', 'PROTOCOL');
+    const apps: ListAppsPageOutput['apps'] = [];
+    for (const row of rows) {
+      const { app_id: id, name } = providerFields(row);
+      if (typeof id !== 'string' || !id || typeof name !== 'string' || !name)
+        return branch('invalidResponse', 'PROTOCOL');
+      apps.push({ id, name });
+    }
     return newQueryBranch('listed', { apps, nextSkip: apps.length === limit ? skip + limit : 0 });
   }
 }
 
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+function providerFields(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+}
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
 function failure(kind: Failure['kind']): Failure { return { provider: 'fanruan', operation: 'listAppsPage', kind, message: 'Jiandaoyun application query failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<ListAppsPageOutput> { return newQueryBranch(name, { apps: [], nextSkip: 0 }, {}, failure(kind)); }

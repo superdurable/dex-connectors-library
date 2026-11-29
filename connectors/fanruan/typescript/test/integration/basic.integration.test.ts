@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ apps: [{ app_id: 'app-1', name: '采购系统' }] }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ APPS: [{ App_ID: 'app-1', NAME: '采购系统' }] }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
