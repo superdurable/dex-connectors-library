@@ -33,7 +33,7 @@ from dex_connectors.sdk.providerhttp import (
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_LEAD_DEFINITION, LIST_LEAD_FORMS_DEFINITION, LIST_LEADS_DEFINITION
-from ._graph_error import decode_graph_error
+from ._graph_error import decode_graph_document, decode_graph_error
 from .models import (
     GetLeadInput,
     LeadFormMetadata,
@@ -226,10 +226,8 @@ class Client:
             if read_failure is not None:
                 return read_failure
             try:
-                return json.loads(
-                    body, object_pairs_hook=lambda pairs: {name.lower(): value for name, value in pairs}
-                )
-            except (ValueError, UnicodeDecodeError):
+                return decode_graph_document(body)
+            except (ValueError, RecursionError):
                 return _decision(
                     operation, "invalidResponse", FailureKind.PROTOCOL, "Meta returned invalid JSON"
                 )
@@ -254,7 +252,7 @@ class ListLeadFormsOperation:
             not isinstance(input, ListLeadFormsInput)
             or not _numeric_id(input.page_id)
             or not isinstance(input.after, str)
-            or len(input.after) > 4096
+            or len(input.after.encode(errors="surrogatepass")) > 4096
             or any(char in input.after for char in "\r\n\x00")
         ):
             return _decision(
@@ -274,14 +272,20 @@ class ListLeadFormsOperation:
             or len(response["data"]) > 100
         ):
             return _invalid("listLeadForms", empty)
-        paging = response.get("paging") or {}
+        paging = response.get("paging")
+        if paging is None:
+            paging = {}
         if not isinstance(paging, dict):
             return _invalid("listLeadForms", empty)
-        cursors = paging.get("cursors") or {}
+        cursors = paging.get("cursors")
+        if cursors is None:
+            cursors = {}
         if not isinstance(cursors, dict):
             return _invalid("listLeadForms", empty)
-        after = cursors.get("after") or ""
-        if not isinstance(after, str) or len(after) > 4096:
+        after = cursors.get("after")
+        if after is None:
+            after = ""
+        if not isinstance(after, str) or len(after.encode(errors="surrogatepass")) > 4096:
             return _invalid("listLeadForms", empty)
         forms = []
         for item in response["data"]:
@@ -290,10 +294,10 @@ class ListLeadFormsOperation:
                 or not _numeric_id(item.get("id"))
                 or not isinstance(item.get("name"), str)
                 or not item["name"]
-                or not isinstance(item.get("status", ""), str)
+                or (item.get("status") is not None and not isinstance(item["status"], str))
             ):
                 return _invalid("listLeadForms", empty)
-            forms.append(LeadFormMetadata(item["id"], item["name"], item.get("status", "")))
+            forms.append(LeadFormMetadata(item["id"], item["name"], item.get("status") or ""))
         return QueryAttempt.branch_result("listed", LeadFormsPage(tuple(forms), after), Receipt())
 
 
@@ -324,14 +328,13 @@ class GetLeadOperation:
             or not _numeric_id(response.get("form_id"))
             or not isinstance(response.get("created_time"), str)
             or not response["created_time"]
-            or not isinstance(response.get("ad_id", ""), str)
-            or (response.get("ad_id", "") and not _numeric_id(response["ad_id"]))
+            or (response.get("ad_id") not in (None, "") and not _numeric_id(response["ad_id"]))
         ):
             return _invalid("getLead", empty)
         return QueryAttempt.branch_result(
             "found",
             LeadMetadata(
-                response["id"], response["form_id"], response.get("ad_id", ""), response["created_time"]
+                response["id"], response["form_id"], response.get("ad_id") or "", response["created_time"]
             ),
             Receipt(),
         )

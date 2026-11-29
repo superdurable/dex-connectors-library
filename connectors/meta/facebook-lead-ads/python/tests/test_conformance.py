@@ -21,9 +21,17 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     facebookleadads,
     lambda http_client, recorder: facebookleadads.Client(
-        facebookleadads.Config(base_url="http://127.0.0.1:8848/v25.0"),
+        facebookleadads.Config(
+            base_url="http://127.0.0.1:8848/v25.0",
+            max_response_bytes=16 if recorder.scenario["name"].endswith("-smallLimit") else 1 << 20,
+        ),
         conformance.static_credentials(
-            CONNECTION, facebookleadads.Credentials(sdk.SecretString("test-page-token"))
+            CONNECTION,
+            facebookleadads.Credentials(
+                sdk.SecretString(
+                    "invalid\nkey" if recorder.scenario["name"].endswith("-invalidKey") else "test-page-token"
+                )
+            ),
         ),
         http_client,
     ),

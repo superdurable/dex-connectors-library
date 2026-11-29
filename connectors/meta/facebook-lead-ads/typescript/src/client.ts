@@ -72,15 +72,16 @@ export class FacebookLeadAdsClient {
     }
     const status = response.status;
     const retryAfter = parseRetryAfter(headerValue(response.headers['retry-after']));
-    if (containsAccessToken(response.body, accessToken)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    const oversized = response.body.byteLength > this.maxResponseBytes;
+    if (!oversized && containsAccessToken(response.body, accessToken)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
     if (status === 429) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'RATE_LIMIT', 'Meta rate limited the request') };
     if (status === 408 || status >= 500) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'AVAILABILITY', 'Meta is temporarily unavailable') };
-    const graphError = status >= 400 ? decodeGraphError(response.body) : undefined;
+    const graphError = status >= 400 && !oversized ? decodeGraphError(response.body) : undefined;
     if (graphError?.isThrottled) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'RATE_LIMIT', 'Meta rate limited the request') };
     if (graphError?.isTransient) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'AVAILABILITY', 'Meta reported a transient error') };
     if (status === 404) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Meta did not find the resource') };
     if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Meta rejected HTTP ${status}`) };
-    if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Meta response exceeded the configured limit') };
+    if (oversized) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Meta response exceeded the configured limit') };
     return { body: response.body };
   }
 }
@@ -91,7 +92,7 @@ export class ListLeadFormsOperation implements Query<ListLeadFormsInput, LeadFor
   /** Return the manifest-generated contract. */ definition(): QueryDefinition { return ListLeadFormsDefinition; }
   /** Read one form page or select a Go-compatible optional branch. */
   async invoke(call: Call, input: ListLeadFormsInput): Promise<QueryAttempt<LeadFormsPage>> {
-    if (!input || typeof input.pageId !== 'string' || !numericID.test(input.pageId) || (input.after !== undefined && (typeof input.after !== 'string' || input.after.length > 4096 || /[\r\n\0]/.test(input.after)))) {
+    if (!input || typeof input.pageId !== 'string' || !numericID.test(input.pageId) || (input.after !== undefined && (typeof input.after !== 'string' || Buffer.byteLength(input.after) > 4096 || /[\r\n\0]/.test(input.after)))) {
       return terminal('listLeadForms', 'defect', 'VALIDATION', 'Page ID or cursor is invalid', emptyPage());
     }
     const query = new URLSearchParams({ fields: 'id,name,status', limit: '100' });
@@ -106,7 +107,7 @@ export class ListLeadFormsOperation implements Query<ListLeadFormsInput, LeadFor
     const cursors = paging.cursors ?? {};
     if (!isObject(cursors)) return invalid('listLeadForms', emptyPage());
     const after = cursors.after ?? '';
-    if (typeof after !== 'string' || after.length > 4096) return invalid('listLeadForms', emptyPage());
+    if (typeof after !== 'string' || Buffer.byteLength(after) > 4096) return invalid('listLeadForms', emptyPage());
     const forms: LeadFormMetadata[] = [];
     for (const item of document.data) {
       if (!isObject(item) || typeof item.id !== 'string' || !numericID.test(item.id) || typeof item.name !== 'string' || !item.name || (item.status != null && typeof item.status !== 'string')) return invalid('listLeadForms', emptyPage());
@@ -177,36 +178,45 @@ function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output>
 function decodeGraphError(body: Uint8Array): { isThrottled: boolean; isTransient: boolean } | undefined {
   const document = parseJSON(body);
   if (!isObject(document) || !isObject(document.error)) return undefined;
-  const code = document.error.code ?? 0;
+  const code = document.error.code ?? 0n;
   const isTransient = document.error.is_transient ?? false;
-  if (!Number.isSafeInteger(code) || typeof isTransient !== 'boolean') return undefined;
-  const numericCode = code as number;
+  if (typeof code !== 'bigint' || code < -(1n << 63n) || code >= (1n << 63n) || typeof isTransient !== 'boolean') return undefined;
+  const numericCode = Number(code);
   // Meta documents these rate-limit codes, which Graph returns with HTTP 4xx.
   const isThrottled = [4, 17, 32, 341, 613].includes(numericCode) || (numericCode >= 80_000 && numericCode <= 80_014);
   return { isThrottled, isTransient };
 }
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8'), (_name, value: unknown) => isObject(value)
-    ? Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field])) : value) as unknown; } catch { return undefined; } }
+function parseJSON(body: Uint8Array): unknown {
+  try {
+    return JSON.parse(Buffer.from(body).toString('utf8'), (key, value: unknown, context?: { source?: string }) => {
+      // Go accepts only integer tokens in Graph error codes, even when a decimal has an integral value.
+      if (key.toLowerCase() === 'code' && typeof value === 'number' && context?.source
+          && context.source.length <= 20 && /^-?[0-9]+$/.test(context.source)) return BigInt(context.source);
+      if (!isObject(value)) return value;
+      return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase().replaceAll('ſ','s'), field]));
+    });
+  } catch { return undefined; }
+}
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
 
 function containsAccessToken(body: Uint8Array, token: string): boolean {
   const bytes = Buffer.from(body);
   if (bytes.includes(token)) return true;
   if (!bytes.includes(0x5c)) return false;
-  let document: unknown;
-  try { document = JSON.parse(bytes.toString('utf8')); }
-  catch { return false; }
-  const pending: unknown[] = [document];
-  while (pending.length) {
-    const value = pending.pop();
-    if (typeof value === 'string' && value.includes(token)) return true;
-    if (value !== null && typeof value === 'object') {
-      for (const [name, field] of Object.entries(value)) {
-        if (name.includes(token)) return true;
-        pending.push(field);
-      }
+  const text = bytes.toString('utf8');
+  let start = text.indexOf('"');
+  while (start >= 0) {
+    let end = start + 1;
+    for (; end < text.length; end++) {
+      if (text[end] === '\\') end++;
+      else if (text[end] === '"') break;
     }
+    if (end >= text.length) return false;
+    try {
+      if ((JSON.parse(text.slice(start, end + 1)) as string).includes(token)) return true;
+    } catch { return false; }
+    start = text.indexOf('"', end + 1);
   }
   return false;
 }

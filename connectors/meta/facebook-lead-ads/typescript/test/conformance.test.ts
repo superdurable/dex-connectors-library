@@ -13,8 +13,8 @@ const connection = { provider: 'facebook-lead-ads', name: 'facebook-lead-ads' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeFacebookLeadAds, '/v25.0'));
 
 async function invokeFacebookLeadAds(scenario: Scenario, recorder: ExchangeRecorder) {
-  const credentials: Array<[typeof connection, { pageAccessToken: SecretString }]> = [[connection, { pageAccessToken: new SecretString('test-page-token') }]];
-  const client = new FacebookLeadAdsClient({ baseUrl: 'http://127.0.0.1:12345/v25.0' }, new StaticCredentialProvider(credentials), {
+  const credentials: Array<[typeof connection, { pageAccessToken: SecretString }]> = [[connection, { pageAccessToken: new SecretString(scenario.name.endsWith('-invalidKey') ? 'invalid\nkey' : 'test-page-token') }]];
+  const client = new FacebookLeadAdsClient({ baseUrl: 'http://127.0.0.1:12345/v25.0', maxResponseBytes: scenario.name.endsWith('-smallLimit') ? 16 : 1048576 }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {

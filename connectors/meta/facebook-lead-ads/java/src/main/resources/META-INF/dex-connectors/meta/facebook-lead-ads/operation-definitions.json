@@ -1,0 +1,137 @@
+{
+  "getLead": {
+    "branches": [
+      {
+        "description": "Meta returned lead identity metadata.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The lead is missing or inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Meta definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "facebook-lead-ads",
+      "operationId": "getLead"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listLeadForms": {
+    "branches": [
+      {
+        "description": "Meta returned one lead-form page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The Page is missing or inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Meta definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "facebook-lead-ads",
+      "operationId": "listLeadForms"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listLeads": {
+    "branches": [
+      {
+        "description": "Meta returned one lead page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The form is missing or inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Meta definitively rejected the lookup.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meta returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "facebook-lead-ads",
+      "operationId": "listLeads"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

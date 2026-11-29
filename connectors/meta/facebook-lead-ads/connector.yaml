@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: facebook-lead-ads
   languages:
+    java: {version: v0.1.0, operations: [getLead, listLeadForms, listLeads], triggers: []}
+    rust: {version: v0.1.0, operations: [getLead, listLeadForms, listLeads], triggers: []}
     python:
       version: v0.2.0
       operations: [listLeadForms, getLead, listLeads]
