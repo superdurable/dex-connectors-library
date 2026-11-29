@@ -6,16 +6,18 @@ metadata:
   description: Discover the connected AWeber account through its REST API.
   company: AWeber
   categories: [marketing]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: aweber
   languages:
+    java: {version: v0.1.0, operations: [listAccounts], triggers: []}
+    rust: {version: v0.1.0, operations: [listAccounts], triggers: []}
     python:
-      version: v0.2.0
+      version: v0.2.1
       operations: [listAccounts]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.2.1
       package: '@superdurable/connector-aweber'
       operations: [listAccounts]
       triggers: []

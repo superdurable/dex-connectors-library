@@ -4,6 +4,7 @@
 package io.superdurable.dexconnectors.pgyer;
 
 import io.superdurable.dex.*;
+import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import io.superdurable.dexconnectors.pgyer.UploadedAppDirectory.*;
 import io.superdurable.dexconnectors.sdk.*;
 
@@ -17,25 +18,24 @@ public final class UploadedAppDirectoryWorker {
     /** Start a Worker with the named Dex project connection. */
     public static void main(String[] args) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
-        UploadedAppDirectoryFlow flow =
-                new UploadedAppDirectoryFlow(
-                        UploadedAppDirectory.fromProject(
-                                io.superdurable.dexconnectors.sdk.projectconfig
-                                        .ProjectConfigurationLoader.loadFromEnvironment(
-                                        System.getenv(), null),
-                                "pgyer"));
-        Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
-        try (BlobCache cache =
-                        BlobCache.open(
-                                new BlobCacheConfig(
-                                        Files.createTempDirectory("uploaded-app-blobs").toString(),
-                                        16L << 20));
-                Worker worker =
-                        new Worker(
-                                registry,
-                                cache,
-                                WorkerOptions.newBuilder().serverAddress(address).build())) {
-            worker.start();
+        try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
+            UploadedAppDirectoryFlow flow =
+                    new UploadedAppDirectoryFlow(
+                            UploadedAppDirectory.fromProject(storage.load(), "pgyer"));
+            Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
+            try (BlobCache cache =
+                            BlobCache.open(
+                                    new BlobCacheConfig(
+                                            Files.createTempDirectory("uploaded-app-blobs")
+                                                    .toString(),
+                                            16L << 20));
+                    Worker worker =
+                            new Worker(
+                                    registry,
+                                    cache,
+                                    WorkerOptions.newBuilder().serverAddress(address).build())) {
+                worker.start();
+            }
         }
     }
 

@@ -16,6 +16,8 @@ The [`typescript/`](typescript/) package implements `listAppsPage` with the same
 
 The [Java Worker](java/examples/io/superdurable/dexconnectors/fanruan/AppDirectoryWorker.java) and [Rust Worker](rust/examples/list_apps_page.rs) read the static `fanruan` connection from the Dex project. Configure its API key in Dex Web Connections. Both Workers expose the `listAppsPage` query. A zero limit requests 100 apps. A full page returns the next offset in `nextSkip`.
 
+The Java example reads a hosted Dex project snapshot from versioned S3 using the Worker's AWS region and credential chain. The Rust example also accepts a local Dex Web connections file through `DEX_CONNECTOR_CONFIG_FILE`.
+
 Run `./gradlew appDirectoryWorker` from `java/` or `cargo run --example list_apps_page` from `rust/`. The registered Flow types are `JavaJiandaoyunAppDirectory` and `RustJiandaoyunAppDirectory`.
 
 Generate each Flow Definition Graph from this connector directory.

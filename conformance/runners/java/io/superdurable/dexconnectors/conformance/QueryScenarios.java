@@ -61,9 +61,19 @@ public abstract class QueryScenarios {
         RecordedProvider provider = new RecordedProvider(scenario.get("exchanges"));
         Call call = Call.create(CallId.of(scenario.get("callId").asText()), new ConnectionRef(connector, connector),
                 new OperationRef(connector, operation), null, 1);
-        QueryAttempt<?> attempt = invokeScenario(call, scenario,
-                ignored -> new SecretString(name.equals(missingKeyCase) ? "" : key), provider,
-                smallBodyCase.equals(name) ? 16 : 1 << 20);
+        CredentialProvider<SecretString> credentials =
+                ignored -> new SecretString(name.equals(missingKeyCase) ? "" : key);
+        int limit = smallBodyCase.equals(name) ? 16 : 1 << 20;
+        JsonNode intermediate = scenario.path("intermediate");
+        assertEquals(scenario.path("attempts").asInt(1), intermediate.size() + 1);
+        for (JsonNode decision : intermediate) {
+            QueryAttempt<?> retry = invokeScenario(call, scenario, credentials, provider, limit);
+            assertTrue(retry.isRetry());
+            assertEquals(decision.get("failureKind").asText(), retry.getFailure().getKind().name());
+            assertEquals(decision.get("retryAfterMs").asLong(), retry.getRetryAfter().toMillis());
+            assertEquals(decision.get("exchangeCount").asInt(), provider.sent);
+        }
+        QueryAttempt<?> attempt = invokeScenario(call, scenario, credentials, provider, limit);
         JsonNode expected = scenario.get("expected");
         assertEquals(expected.get("branch").asText(), attempt.getBranch());
         assertEquals(expected.get("retry").asBoolean(), attempt.isRetry());

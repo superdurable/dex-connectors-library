@@ -176,6 +176,39 @@ pub(super) fn replay_with<Q: Query<Input = QueryInput>>(
         )
         .unwrap();
         let input: QueryInput = serde_json::from_value(scenario["input"].clone()).unwrap();
+        let intermediate = scenario["intermediate"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        assert_eq!(
+            scenario["attempts"].as_u64().unwrap_or(1),
+            intermediate.len() as u64 + 1,
+            "{name}"
+        );
+        for decision in intermediate {
+            let QueryAttempt::Retry {
+                failure,
+                retry_after_seconds,
+            } = operation.invoke(&call, &input)
+            else {
+                panic!("{name} did not retry")
+            };
+            assert_eq!(
+                decision["failureKind"],
+                failure.kind.as_wire_str(),
+                "{name}"
+            );
+            assert_eq!(
+                decision["retryAfterMs"].as_f64().unwrap(),
+                retry_after_seconds * 1000.0,
+                "{name}"
+            );
+            assert_eq!(
+                decision["exchangeCount"],
+                *recorded.requests.lock().unwrap(),
+                "{name}"
+            );
+        }
         let expected = &scenario["expected"];
         match operation.invoke(&call, &input) {
             QueryAttempt::Branch {

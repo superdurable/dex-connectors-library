@@ -20,6 +20,8 @@ The [TypeScript package](typescript/README.md) includes a [runnable Dex Flow](ty
 
 The [Java Worker](java/examples/io/superdurable/dexconnectors/fit2cloud/PostDirectoryWorker.java) and [Rust Worker](rust/examples/list_posts.rs) load the named `fit2cloud` connection from the Dex project. Supply the Halo origin and its personal access token in Dex Web Connections. Start with page 1 and use the returned `nextPage` until it is zero.
 
+The Java example reads a hosted Dex project snapshot from versioned S3 using the Worker's AWS region and credential chain. The Rust example also accepts a local Dex Web connections file through `DEX_CONNECTOR_CONFIG_FILE`.
+
 Run `./gradlew postDirectoryWorker` in `java/` or `cargo run --example list_posts` in `rust/`. Start `JavaHaloPostDirectory` or `RustHaloPostDirectory` with the operation’s page input.
 
 Generate the Flow Definition Graphs from this connector directory.

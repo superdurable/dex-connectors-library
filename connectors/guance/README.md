@@ -14,6 +14,8 @@ The [TypeScript package](typescript/README.md) includes a [runnable Dex Flow](ty
 
 The [Java Worker](java/examples/io/superdurable/dexconnectors/guance/DashboardDirectoryWorker.java) and [Rust Worker](rust/examples/list_dashboards_page.rs) read the static `guance` connection from the Dex project. Configure its API key in Dex Web Connections. Both Workers expose the `listDashboardsPage` query. Zeros select page one and ten dashboards. The result includes the page index, page size and total reported by Guance.
 
+The Java example reads a hosted Dex project snapshot from versioned S3 using the Worker's AWS region and credential chain. The Rust example also accepts a local Dex Web connections file through `DEX_CONNECTOR_CONFIG_FILE`.
+
 Run `./gradlew dashboardDirectoryWorker` from `java/` or `cargo run --example list_dashboards_page` from `rust/`. The registered Flow types are `JavaGuanceDashboardDirectory` and `RustGuanceDashboardDirectory`.
 
 Generate each Flow Definition Graph from this connector directory.

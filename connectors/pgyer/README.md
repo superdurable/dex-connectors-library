@@ -16,6 +16,8 @@ The first Python package implements the read-only operation and all Go-recorded 
 
 The [Java Worker](java/examples/io/superdurable/dexconnectors/pgyer/UploadedAppDirectoryWorker.java) and [Rust Worker](rust/examples/list_uploaded_apps.rs) load the named `pgyer` connection from the Dex project. Supply the API key in Dex Web Connections. A zero `page` uses the provider’s first page. The result contains build metadata and omits download URLs.
 
+The Java example reads a hosted Dex project snapshot from versioned S3 using the Worker's AWS region and credential chain. The Rust example also accepts a local Dex Web connections file through `DEX_CONNECTOR_CONFIG_FILE`.
+
 Run `./gradlew uploadedAppDirectoryWorker` in `java/` or `cargo run --example list_uploaded_apps` in `rust/`. Start `JavaPgyerUploadedAppDirectory` or `RustPgyerUploadedAppDirectory` with the operation’s page input.
 
 Generate the Flow Definition Graphs from this connector directory.

@@ -24,8 +24,10 @@ export class ListAccountsOperation implements Query<ListAccountsInput, AccountsP
     const failed = classifyRead(exchange);
     if (failed) return failed;
     const document = parseDocument(exchange.body);
-    if (!document || !Array.isArray(document.entries) || typeof document.start !== 'number' || !Number.isSafeInteger(document.start) ||
-      document.start !== offset || typeof document.total_size !== 'number' || !Number.isSafeInteger(document.total_size) || document.total_size < document.entries.length)
+    const start = document?.start ?? 0;
+    const total = document?.total_size ?? 0;
+    if (!document || !Array.isArray(document.entries) || start !== offset ||
+      typeof total !== 'number' || !Number.isSafeInteger(total) || total < document.entries.length)
       return branch('invalidResponse', 'PROTOCOL', 'AWeber returned invalid account JSON');
     const accounts: AccountsPage['accounts'] = [];
     for (const item of document.entries) {
@@ -33,7 +35,7 @@ export class ListAccountsOperation implements Query<ListAccountsInput, AccountsP
         return branch('invalidResponse', 'PROTOCOL', 'AWeber returned invalid account JSON');
       accounts.push({ id: String(item.id), company: item.company });
     }
-    return newQueryBranch('listed', { accounts, offset, limit, total: document.total_size });
+    return newQueryBranch('listed', { accounts, offset, limit, total });
   }
 }
 
@@ -54,8 +56,13 @@ function isRateLimit(body: Uint8Array): boolean {
     typeof document.error.message === 'string' && document.error.message.toLowerCase() === 'rate limit error';
 }
 function parseDocument(body: Uint8Array): Record<string, unknown> | undefined {
-  try { const value: unknown = JSON.parse(Buffer.from(body).toString('utf8')); return isObject(value) ? value : undefined; }
+  try { const value: unknown = JSON.parse(Buffer.from(body).toString('utf8'), decodeProviderField); return isObject(value) ? value : undefined; }
   catch { return undefined; }
+}
+function decodeProviderField(_key: string, value: unknown, context?: { source?: string }): unknown {
+  if (typeof value === 'number' && context?.source && !/^-?\d+$/.test(context.source)) return NaN;
+  if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+  return value;
 }
 function isObject(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function branch(branchId: string, kind: Failure['kind'], message: string): QueryAttempt<AccountsPage> {

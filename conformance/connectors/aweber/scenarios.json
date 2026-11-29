@@ -575,6 +575,959 @@
       ],
       "name": "listAccounts-retryThenListed",
       "operation": "listAccounts"
+    },
+    {
+      "callId": "7e6c5a36-ea57-5978-9578-988b4358e3db",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":123,\"company\":\"Example Company\",\"analytics_src\":\"discard-me\"}],\"start\":1,\"total_size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-wrongOffset",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "045d8593-5496-5f4b-8426-64d492c5a7af",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":123,\"company\":\"Example Company\",\"analytics_src\":\"discard-me\"}],\"start\":2,\"total_size\":-1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-negativeTotal",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "79cffa29-c7d6-5589-b89c-d22262e45eaf",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":123,\"company\":\"Example Company\",\"analytics_src\":\"discard-me\"}],\"start\":2,\"total_size\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-tooFewTotal",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "2e834ddd-3e0c-577a-a74d-d1eb038b9c01",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":1}],\"start\":2,\"total_size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-missingCompany",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "f054d14f-db6a-55a7-9636-6dcd7c8791c6",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":-1,\"company\":\"\"}],\"start\":2,\"total_size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-negativeId",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "13a7bc40-21e1-5880-b93d-2c1d9aebf9d6",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":2147483648,\"company\":\"\"}],\"start\":2,\"total_size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-largeId",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "6e72c10f-4c34-5672-966e-f53ed57ceddb",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":2147483647,\"company\":\"\"}],\"start\":2,\"total_size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "accounts": [
+            {
+              "company": "",
+              "id": "2147483647"
+            }
+          ],
+          "limit": 3,
+          "offset": 2,
+          "total": 3
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-boundaryId",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "4943ca9a-6163-56bd-b66d-038187e67199",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-oversizedRejection",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "cf4e767a-879a-53f1-ae70-9442d0253769",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"type\":\"OtherError\",\"message\":\"Rate Limit Error\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-forbiddenNotRateLimit",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "900a92fa-4a86-5929-add0-2cdf17e10dca",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":123,\"company\":\"Example Company\",\"analytics_src\":\"discard-me\"}],\"start\":2,\"total_size\":3}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-http408",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "a0193513-fe71-5bb2-8dbf-e7738301732c",
+      "exchanges": [
+        {
+          "body": "test-aweber-token",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-rawTokenEcho",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "059f91dd-86f2-5ed5-b5e7-a983332e2ece",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":123,\"company\":\"test-aweber-\\u0074oken\",\"analytics_src\":\"discard-me\"}],\"start\":2,\"total_size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-escapedTokenEcho",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "1a59ef66-a17c-55b5-b0e6-68ec547982e6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 2,
+        "offset": -1
+      },
+      "name": "listAccounts-negativeOffset",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "bae68725-2ef2-5366-a5ab-9c4fa31b6d28",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "100"
+            ],
+            "ws.start": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "accounts": [],
+          "limit": 100,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccounts-emptyFirstPage",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "388abd4e-da03-5e48-884b-2cb8bd7f5842",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[],\"start\":null,\"total_size\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "100"
+            ],
+            "ws.start": [
+              "0"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "accounts": [],
+          "limit": 100,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listAccounts-nullFirstPageCounters",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "595ad91e-af48-59e9-b659-7b7580956c44",
+      "exchanges": [
+        {
+          "body": "{\"eNTRIES\":[{\"iD\":212,\"cOMPANY\":\"Example Company\"}],\"START\":2,\"Total_Size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "accounts": [
+            {
+              "company": "Example Company",
+              "id": "212"
+            }
+          ],
+          "limit": 3,
+          "offset": 2,
+          "total": 3
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-mixedCaseFields",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "0a7f411c-4ddb-540a-84cc-f5000c544d10",
+      "exchanges": [
+        {
+          "body": "{\"eRRor\":{\"Type\":\"ForbiddenError\",\"Message\":\"rAtE liMiT ErRoR\"}}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-mixedCaseRateLimit",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "48fb4975-c137-599b-bbaa-9003902fada4",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":123.0,\"company\":\"Example Company\",\"analytics_src\":\"discard-me\"}],\"start\":2,\"total_size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-fractionalId",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "e1bc8007-dc6b-5fe8-a93c-195e23c6efd7",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":\"123\",\"company\":\"Example Company\",\"analytics_src\":\"discard-me\"}],\"start\":2,\"total_size\":3}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-quotedId",
+      "operation": "listAccounts"
+    },
+    {
+      "callId": "d85bbd59-350e-5990-b66d-43fac14d484d",
+      "exchanges": [
+        {
+          "body": "{\"entries\":[{\"id\":123,\"company\":\"Example Company\",\"analytics_src\":\"discard-me\"}],\"start\":2,\"total_size\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1.0/accounts",
+          "query": {
+            "ws.size": [
+              "3"
+            ],
+            "ws.start": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-aweber-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accounts": [],
+          "limit": 0,
+          "offset": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 3,
+        "offset": 2
+      },
+      "name": "listAccounts-totalOverflow",
+      "operation": "listAccounts"
     }
   ],
   "schemaVersion": 1

@@ -18,6 +18,8 @@ The [TypeScript package](typescript/README.md) implements `listQRCodes` with the
 
 The [Java Worker](java/examples/io/superdurable/dexconnectors/caoliao/QRCodeDirectoryWorker.java) and [Rust Worker](rust/examples/list_qr_codes.rs) load the named `caoliao` connection from the Dex project. Supply the organization API key in Dex Web Connections. Start with an empty `pageToken` and use the returned `nextPageToken` for each subsequent page. A blank token in the result ends pagination.
 
+The Java example reads a hosted Dex project snapshot from versioned S3 using the Worker's AWS region and credential chain. The Rust example also accepts a local Dex Web connections file through `DEX_CONNECTOR_CONFIG_FILE`.
+
 Run `./gradlew qRCodeDirectoryWorker` in `java/` or `cargo run --example list_qr_codes` in `rust/`. Start `JavaCaoliaoQRCodeDirectory` or `RustCaoliaoQRCodeDirectory` with the operation’s page input.
 
 Generate the Flow Definition Graphs from this connector directory.

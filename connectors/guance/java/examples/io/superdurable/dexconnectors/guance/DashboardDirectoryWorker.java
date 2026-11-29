@@ -4,6 +4,7 @@
 package io.superdurable.dexconnectors.guance;
 
 import io.superdurable.dex.*;
+import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import io.superdurable.dexconnectors.guance.DashboardDirectory.*;
 import io.superdurable.dexconnectors.sdk.*;
 
@@ -17,25 +18,23 @@ public final class DashboardDirectoryWorker {
     /** Start a Worker with the configured Dex project connection. */
     public static void main(String[] args) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
-        DashboardDirectoryFlow flow =
-                new DashboardDirectoryFlow(
-                        DashboardDirectory.fromProject(
-                                io.superdurable.dexconnectors.sdk.projectconfig
-                                        .ProjectConfigurationLoader.loadFromEnvironment(
-                                        System.getenv(), null),
-                                "guance"));
-        Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
-        try (BlobCache cache =
-                        BlobCache.open(
-                                new BlobCacheConfig(
-                                        Files.createTempDirectory("dashboard-blobs").toString(),
-                                        16L << 20));
-                Worker worker =
-                        new Worker(
-                                registry,
-                                cache,
-                                WorkerOptions.newBuilder().serverAddress(address).build())) {
-            worker.start();
+        try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
+            DashboardDirectoryFlow flow =
+                    new DashboardDirectoryFlow(
+                            DashboardDirectory.fromProject(storage.load(), "guance"));
+            Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
+            try (BlobCache cache =
+                            BlobCache.open(
+                                    new BlobCacheConfig(
+                                            Files.createTempDirectory("dashboard-blobs").toString(),
+                                            16L << 20));
+                    Worker worker =
+                            new Worker(
+                                    registry,
+                                    cache,
+                                    WorkerOptions.newBuilder().serverAddress(address).build())) {
+                worker.start();
+            }
         }
     }
 
