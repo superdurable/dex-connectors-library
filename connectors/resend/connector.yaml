@@ -12,11 +12,11 @@ spec:
   languages:
     java:
       version: v0.1.0
-      operations: [getEmail, listEmails, getContact, listContacts, getDomain, listDomains, getSegment, listSegments, getTopic, listTopics, getBroadcast, listBroadcasts]
+      operations: [getEmail, listEmails, getContact, listContacts, getDomain, listDomains, getSegment, listSegments, getTopic, listTopics, getBroadcast, listBroadcasts, getTemplate, listTemplates, getWebhook, listWebhooks, getWebhookEvent, listWebhookEvents, listWebhookEventAttempts, getInbox, listInboxes, getInboxThread, listInboxLabels, getInboxAgent, getAutomation, listAutomations, getAutomationRun, listAutomationRuns, getContactImport, listContactImports, listContactSegments, listSegmentContacts, getContactTopics, getSuppression, listSuppressions, getReceivedEmail, listReceivedEmails, getEmailAttachment, listEmailAttachments, getReceivedEmailAttachment, listReceivedEmailAttachments, getDomainClaim, getLog, listLogs, listBroadcastClickedLinks]
       triggers: []
     rust:
       version: v0.1.0
-      operations: [getEmail, listEmails, getContact, listContacts, getDomain, listDomains, getSegment, listSegments, getTopic, listTopics, getBroadcast, listBroadcasts]
+      operations: [getEmail, listEmails, getContact, listContacts, getDomain, listDomains, getSegment, listSegments, getTopic, listTopics, getBroadcast, listBroadcasts, getTemplate, listTemplates, getWebhook, listWebhooks, getWebhookEvent, listWebhookEvents, listWebhookEventAttempts, getInbox, listInboxes, getInboxThread, listInboxLabels, getInboxAgent, getAutomation, listAutomations, getAutomationRun, listAutomationRuns, getContactImport, listContactImports, listContactSegments, listSegmentContacts, getContactTopics, getSuppression, listSuppressions, getReceivedEmail, listReceivedEmails, getEmailAttachment, listEmailAttachments, getReceivedEmailAttachment, listReceivedEmailAttachments, getDomainClaim, getLog, listLogs, listBroadcastClickedLinks]
       triggers: []
     python:
       version: v0.2.0

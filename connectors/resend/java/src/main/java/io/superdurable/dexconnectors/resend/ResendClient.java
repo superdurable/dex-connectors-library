@@ -5,7 +5,14 @@ package io.superdurable.dexconnectors.resend;
 
 import com.fasterxml.jackson.databind.*;
 
+import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
+import io.superdurable.dexconnectors.resend.AutomationsModels.*;
+import io.superdurable.dexconnectors.resend.ContactsModels.*;
+import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.TemplatesModels.*;
+import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
@@ -331,6 +338,210 @@ public final class ResendClient {
                                 flag(fields, "has_more")));
     }
 
+    <I, O> Query<I, O> resourceQuery(
+            String operation,
+            String success,
+            O empty,
+            Function<I, String> route,
+            Function<JsonNode, O> decode) {
+        return new ResourceQuery<>(operation, success, empty, route, decode);
+    }
+
+    static long integer(JsonNode value) {
+        if (value == null || value.isNull()) return 0;
+        if (!value.isIntegralNumber() || !value.canConvertToLong())
+            throw new IllegalArgumentException("invalid Resend integer");
+        return value.longValue();
+    }
+
+    static String optionalText(JsonNode value) {
+        return value == null || value.isNull() ? null : text(value);
+    }
+
+    static JsonNode object(JsonNode value) {
+        if (value == null || value.isNull())
+            return com.fasterxml.jackson.databind.node.NullNode.getInstance();
+        if (!value.isObject()) throw new IllegalArgumentException("invalid Resend record");
+        return value;
+    }
+
+    static <O> List<O> records(JsonNode rows, boolean required, Function<JsonNode, O> decode) {
+        if (!required && (rows == null || rows.isNull())) return Collections.emptyList();
+        if (rows == null || !rows.isArray())
+            throw new IllegalArgumentException("invalid Resend array");
+        List<O> values = new ArrayList<>();
+        rows.forEach(row -> values.add(decode.apply(row)));
+        return values;
+    }
+
+    /** Bind the getTemplate query using this client's settings. */
+    public Query<GetTemplateInput, Template> getTemplate() {
+        return TemplatesQueries.getTemplate(this);
+    }
+
+    /** Bind the listTemplates query using this client's settings. */
+    public Query<ListTemplatesInput, TemplatePage> listTemplates() {
+        return TemplatesQueries.listTemplates(this);
+    }
+
+    /** Bind the getWebhook query using this client's settings. */
+    public Query<GetWebhookInput, Webhook> getWebhook() {
+        return WebhooksQueries.getWebhook(this);
+    }
+
+    /** Bind the listWebhooks query using this client's settings. */
+    public Query<ListWebhooksInput, WebhookPage> listWebhooks() {
+        return WebhooksQueries.listWebhooks(this);
+    }
+
+    /** Bind the getWebhookEvent query using this client's settings. */
+    public Query<GetWebhookEventInput, WebhookEvent> getWebhookEvent() {
+        return WebhooksQueries.getWebhookEvent(this);
+    }
+
+    /** Bind the listWebhookEvents query using this client's settings. */
+    public Query<ListWebhookEventsInput, WebhookEventPage> listWebhookEvents() {
+        return WebhooksQueries.listWebhookEvents(this);
+    }
+
+    /** Bind the listWebhookEventAttempts query using this client's settings. */
+    public Query<ListWebhookEventAttemptsInput, WebhookEventAttemptPage>
+            listWebhookEventAttempts() {
+        return WebhooksQueries.listWebhookEventAttempts(this);
+    }
+
+    /** Bind the getInbox query using this client's settings. */
+    public Query<GetInboxInput, Inbox> getInbox() {
+        return InboxesQueries.getInbox(this);
+    }
+
+    /** Bind the listInboxes query using this client's settings. */
+    public Query<ListInboxesInput, InboxPage> listInboxes() {
+        return InboxesQueries.listInboxes(this);
+    }
+
+    /** Bind the getInboxThread query using this client's settings. */
+    public Query<GetInboxThreadInput, InboxThreadReference> getInboxThread() {
+        return InboxesQueries.getInboxThread(this);
+    }
+
+    /** Bind the listInboxLabels query using this client's settings. */
+    public Query<ListInboxLabelsInput, InboxLabelList> listInboxLabels() {
+        return InboxesQueries.listInboxLabels(this);
+    }
+
+    /** Bind the getInboxAgent query using this client's settings. */
+    public Query<GetInboxAgentInput, InboxAgentSettings> getInboxAgent() {
+        return InboxesQueries.getInboxAgent(this);
+    }
+
+    /** Bind the getAutomation query using this client's settings. */
+    public Query<GetAutomationInput, Automation> getAutomation() {
+        return AutomationsQueries.getAutomation(this);
+    }
+
+    /** Bind the listAutomations query using this client's settings. */
+    public Query<ListAutomationsInput, AutomationPage> listAutomations() {
+        return AutomationsQueries.listAutomations(this);
+    }
+
+    /** Bind the getAutomationRun query using this client's settings. */
+    public Query<GetAutomationRunInput, AutomationRun> getAutomationRun() {
+        return AutomationsQueries.getAutomationRun(this);
+    }
+
+    /** Bind the listAutomationRuns query using this client's settings. */
+    public Query<ListAutomationRunsInput, AutomationRunPage> listAutomationRuns() {
+        return AutomationsQueries.listAutomationRuns(this);
+    }
+
+    /** Bind the getContactImport query using this client's settings. */
+    public Query<GetContactImportInput, ContactImport> getContactImport() {
+        return ContactsQueries.getContactImport(this);
+    }
+
+    /** Bind the listContactImports query using this client's settings. */
+    public Query<ListContactImportsInput, ContactImportPage> listContactImports() {
+        return ContactsQueries.listContactImports(this);
+    }
+
+    /** Bind the listContactSegments query using this client's settings. */
+    public Query<ListContactSegmentsInput, SegmentPage> listContactSegments() {
+        return ContactsQueries.listContactSegments(this);
+    }
+
+    /** Bind the listSegmentContacts query using this client's settings. */
+    public Query<ListSegmentContactsInput, ContactPage> listSegmentContacts() {
+        return ContactsQueries.listSegmentContacts(this);
+    }
+
+    /** Bind the getContactTopics query using this client's settings. */
+    public Query<GetContactTopicsInput, ContactTopicPage> getContactTopics() {
+        return ContactsQueries.getContactTopics(this);
+    }
+
+    /** Bind the getSuppression query using this client's settings. */
+    public Query<GetSuppressionInput, Suppression> getSuppression() {
+        return ContactsQueries.getSuppression(this);
+    }
+
+    /** Bind the listSuppressions query using this client's settings. */
+    public Query<ListSuppressionsInput, SuppressionPage> listSuppressions() {
+        return ContactsQueries.listSuppressions(this);
+    }
+
+    /** Bind the getReceivedEmail query using this client's settings. */
+    public Query<GetReceivedEmailInput, ReceivedEmail> getReceivedEmail() {
+        return EmailReadsQueries.getReceivedEmail(this);
+    }
+
+    /** Bind the listReceivedEmails query using this client's settings. */
+    public Query<ListReceivedEmailsInput, ReceivedEmailPage> listReceivedEmails() {
+        return EmailReadsQueries.listReceivedEmails(this);
+    }
+
+    /** Bind the getEmailAttachment query using this client's settings. */
+    public Query<GetEmailAttachmentInput, EmailAttachment> getEmailAttachment() {
+        return EmailReadsQueries.getEmailAttachment(this);
+    }
+
+    /** Bind the listEmailAttachments query using this client's settings. */
+    public Query<ListEmailAttachmentsInput, EmailAttachmentPage> listEmailAttachments() {
+        return EmailReadsQueries.listEmailAttachments(this);
+    }
+
+    /** Bind the getReceivedEmailAttachment query using this client's settings. */
+    public Query<GetReceivedEmailAttachmentInput, EmailAttachment> getReceivedEmailAttachment() {
+        return EmailReadsQueries.getReceivedEmailAttachment(this);
+    }
+
+    /** Bind the listReceivedEmailAttachments query using this client's settings. */
+    public Query<ListReceivedEmailAttachmentsInput, EmailAttachmentPage>
+            listReceivedEmailAttachments() {
+        return EmailReadsQueries.listReceivedEmailAttachments(this);
+    }
+
+    /** Bind the getDomainClaim query using this client's settings. */
+    public Query<GetDomainClaimInput, DomainClaim> getDomainClaim() {
+        return AccountReadsQueries.getDomainClaim(this);
+    }
+
+    /** Bind the getLog query using this client's settings. */
+    public Query<GetLogInput, RequestLog> getLog() {
+        return AccountReadsQueries.getLog(this);
+    }
+
+    /** Bind the listLogs query using this client's settings. */
+    public Query<ListLogsInput, RequestLogPage> listLogs() {
+        return AccountReadsQueries.listLogs(this);
+    }
+
+    /** Bind the listBroadcastClickedLinks query using this client's settings. */
+    public Query<ListBroadcastClickedLinksInput, BroadcastClickedLinkPage>
+            listBroadcastClickedLinks() {
+        return AccountReadsQueries.listBroadcastClickedLinks(this);
+    }
+
     private final class ResourceQuery<I, O> implements Query<I, O> {
         private final String operation;
         private final String success;
@@ -402,7 +613,9 @@ public final class ResendClient {
                                     "provider is temporarily unavailable",
                                     delay);
                 }
-                if (status == 404 && success.equals("found"))
+                if (status == 404
+                        && definition().getBranches().stream()
+                                .anyMatch(branch -> branch.getId().equals("notFound")))
                     return failed(
                             "notFound", FailureKind.NOT_FOUND, "provider resource was not found");
                 if (status != 200)
@@ -463,17 +676,17 @@ public final class ResendClient {
         return false;
     }
 
-    private static boolean isBlank(String value) {
+    static boolean isBlank(String value) {
         return value == null
                 || value.codePoints()
                         .allMatch(c -> c >= 9 && c <= 13 || c == 0x85 || Character.isSpaceChar(c));
     }
 
-    private static String encodedSegment(String value) {
+    static String encodedSegment(String value) {
         return escape(value, false);
     }
 
-    private static String pageQuery(long limit, String after, boolean needsLimit) {
+    static String pageQuery(long limit, String after, boolean needsLimit) {
         if (limit < 0 || limit > 100 || needsLimit && limit == 0 && !after.isEmpty()) return null;
         List<String> fields = new ArrayList<>();
         if (!after.isEmpty()) fields.add("after=" + escape(after, true));
@@ -481,7 +694,7 @@ public final class ResendClient {
         return fields.isEmpty() ? "" : "?" + String.join("&", fields);
     }
 
-    private static String escape(String value, boolean query) {
+    static String escape(String value, boolean query) {
         StringBuilder text = new StringBuilder();
         String digits = "0123456789ABCDEF";
         for (byte b : value.getBytes(StandardCharsets.UTF_8)) {
@@ -517,7 +730,7 @@ public final class ResendClient {
         }
     }
 
-    private static JsonNode field(JsonNode object, String name) {
+    static JsonNode field(JsonNode object, String name) {
         JsonNode value = null;
         Iterator<Map.Entry<String, JsonNode>> fields = object.fields();
         while (fields.hasNext()) {
@@ -527,13 +740,13 @@ public final class ResendClient {
         return value;
     }
 
-    private static String text(JsonNode value) {
+    static String text(JsonNode value) {
         if (value == null || value.isNull()) return "";
         if (!value.isTextual()) throw new IllegalArgumentException("invalid Resend text field");
         return value.textValue();
     }
 
-    private static boolean flag(JsonNode fields, String name) {
+    static boolean flag(JsonNode fields, String name) {
         JsonNode value = field(fields, name);
         if (value == null || value.isNull()) return false;
         if (!value.isBoolean()) throw new IllegalArgumentException("invalid Resend boolean");
@@ -541,25 +754,11 @@ public final class ResendClient {
     }
 
     private static List<String> recipients(JsonNode fields) {
-        JsonNode value = field(fields, "to");
-        if (value == null || value.isNull()) return Collections.emptyList();
-        if (!value.isArray()) throw new IllegalArgumentException("invalid Resend recipients");
-        List<String> addresses = new ArrayList<>();
-        value.forEach(entry -> addresses.add(text(entry)));
-        return addresses;
+        return records(field(fields, "to"), false, ResendClient::text);
     }
 
-    private static <O> List<O> page(JsonNode fields, Function<JsonNode, O> decoder) {
-        JsonNode rows = field(fields, "data");
-        if (rows == null || !rows.isArray())
-            throw new IllegalArgumentException("invalid Resend page");
-        List<O> items = new ArrayList<>();
-        for (JsonNode row : rows) {
-            if (!row.isNull() && !row.isObject())
-                throw new IllegalArgumentException("invalid Resend row");
-            items.add(decoder.apply(row));
-        }
-        return items;
+    static <O> List<O> page(JsonNode fields, Function<JsonNode, O> decoder) {
+        return records(field(fields, "data"), true, row -> decoder.apply(object(row)));
     }
 
     private static Email decodeEmail(JsonNode fields) {
@@ -571,7 +770,7 @@ public final class ResendClient {
                 text(field(fields, "created_at")));
     }
 
-    private static Contact decodeContact(JsonNode fields) {
+    static Contact decodeContact(JsonNode fields) {
         return new Contact(
                 text(field(fields, "id")),
                 text(field(fields, "email")),
@@ -587,7 +786,7 @@ public final class ResendClient {
                 text(field(fields, "status")));
     }
 
-    private static Segment decodeSegment(JsonNode fields) {
+    static Segment decodeSegment(JsonNode fields) {
         return new Segment(text(field(fields, "id")), text(field(fields, "name")));
     }
 

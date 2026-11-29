@@ -163,6 +163,47 @@ fn replay_go_worker_queries() {
         match operation {
             "getEmail" => replay(client.get_email(), &call, scenario),
             "listEmails" => replay(client.list_emails(), &call, scenario),
+            "getTemplate" => replay(client.get_template(), &call, scenario),
+            "listTemplates" => replay(client.list_templates(), &call, scenario),
+            "getWebhook" => replay(client.get_webhook(), &call, scenario),
+            "listWebhooks" => replay(client.list_webhooks(), &call, scenario),
+            "getWebhookEvent" => replay(client.get_webhook_event(), &call, scenario),
+            "listWebhookEvents" => replay(client.list_webhook_events(), &call, scenario),
+            "listWebhookEventAttempts" => {
+                replay(client.list_webhook_event_attempts(), &call, scenario)
+            }
+            "getInbox" => replay(client.get_inbox(), &call, scenario),
+            "listInboxes" => replay(client.list_inboxes(), &call, scenario),
+            "getInboxThread" => replay(client.get_inbox_thread(), &call, scenario),
+            "listInboxLabels" => replay(client.list_inbox_labels(), &call, scenario),
+            "getInboxAgent" => replay(client.get_inbox_agent(), &call, scenario),
+            "getAutomation" => replay(client.get_automation(), &call, scenario),
+            "listAutomations" => replay(client.list_automations(), &call, scenario),
+            "getAutomationRun" => replay(client.get_automation_run(), &call, scenario),
+            "listAutomationRuns" => replay(client.list_automation_runs(), &call, scenario),
+            "getContactImport" => replay(client.get_contact_import(), &call, scenario),
+            "listContactImports" => replay(client.list_contact_imports(), &call, scenario),
+            "listContactSegments" => replay(client.list_contact_segments(), &call, scenario),
+            "listSegmentContacts" => replay(client.list_segment_contacts(), &call, scenario),
+            "getContactTopics" => replay(client.get_contact_topics(), &call, scenario),
+            "getSuppression" => replay(client.get_suppression(), &call, scenario),
+            "listSuppressions" => replay(client.list_suppressions(), &call, scenario),
+            "getReceivedEmail" => replay(client.get_received_email(), &call, scenario),
+            "listReceivedEmails" => replay(client.list_received_emails(), &call, scenario),
+            "getEmailAttachment" => replay(client.get_email_attachment(), &call, scenario),
+            "listEmailAttachments" => replay(client.list_email_attachments(), &call, scenario),
+            "getReceivedEmailAttachment" => {
+                replay(client.get_received_email_attachment(), &call, scenario)
+            }
+            "listReceivedEmailAttachments" => {
+                replay(client.list_received_email_attachments(), &call, scenario)
+            }
+            "getDomainClaim" => replay(client.get_domain_claim(), &call, scenario),
+            "getLog" => replay(client.get_log(), &call, scenario),
+            "listLogs" => replay(client.list_logs(), &call, scenario),
+            "listBroadcastClickedLinks" => {
+                replay(client.list_broadcast_clicked_links(), &call, scenario)
+            }
             "getContact" => replay(client.get_contact(), &call, scenario),
             "listContacts" => replay(client.list_contacts(), &call, scenario),
             "getDomain" => replay(client.get_domain(), &call, scenario),

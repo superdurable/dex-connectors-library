@@ -30,18 +30,24 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 The Java and Rust packages implement the following read-only operations on the static `resend` connection.
 
-| Resource | Read one | Read one page |
-| --- | --- | --- |
-| Sent emails | `getEmail` | `listEmails` |
-| Contacts | `getContact` | `listContacts` |
-| Sending domains | `getDomain` | `listDomains` |
-| Segments | `getSegment` | `listSegments` |
-| Subscription topics | `getTopic` | `listTopics` |
-| Broadcasts | `getBroadcast` | `listBroadcasts` |
+| Resource | Operations |
+| --- | --- |
+| Sent and received email | `getEmail`, `listEmails`, `getReceivedEmail`, `listReceivedEmails` |
+| Email attachments | `getEmailAttachment`, `listEmailAttachments`, `getReceivedEmailAttachment`, `listReceivedEmailAttachments` |
+| Contacts and segments | `getContact`, `listContacts`, `getSegment`, `listSegments`, `listContactSegments`, `listSegmentContacts` |
+| Contact imports and suppressions | `getContactImport`, `listContactImports`, `getSuppression`, `listSuppressions` |
+| Sending domains | `getDomain`, `listDomains`, `getDomainClaim` |
+| Subscription topics | `getTopic`, `listTopics`, `getContactTopics` |
+| Broadcasts | `getBroadcast`, `listBroadcasts`, `listBroadcastClickedLinks` |
+| Templates | `getTemplate`, `listTemplates` |
+| Webhooks and deliveries | `getWebhook`, `listWebhooks`, `getWebhookEvent`, `listWebhookEvents`, `listWebhookEventAttempts` |
+| Inboxes | `getInbox`, `listInboxes`, `getInboxThread`, `listInboxLabels`, `getInboxAgent` |
+| Automations | `getAutomation`, `listAutomations`, `getAutomationRun`, `listAutomationRuns` |
+| API request logs | `getLog`, `listLogs` |
 
-The get Flows take `{"id":"provider-id"}`, except `getContact`, which accepts an ID or email in `idOrEmail`. The list Flows take `{}` for the provider default or `{"limit":10,"after":"previous-id"}` for a later page. A domain cursor requires a positive limit. Read access for the selected resource is required.
+Each example accepts its typed operation input, including the parent resource identifiers for nested lookups. For example, the attachment Flow takes `emailId` and `attachmentId`, and `getContact` takes an ID or email in `idOrEmail`. Paged queries accept an optional `limit` and exclusive `after` cursor. A domain cursor requires a positive limit. Inbox labels return a single list. Automation and contact-import pages accept an optional `status`, automation runs also accept comma-separated statuses, and suppression pages accept an optional `origin`. The connection needs read access to the selected resource.
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) reads `RESEND_API_KEY` from its environment. Run `./gradlew resendWorker` in `java/` to serve all twelve Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) reads `RESEND_API_KEY` from its environment. Run `./gradlew resendWorker` in `java/` to serve all 45 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

@@ -72,9 +72,9 @@
             "a": 100000000000000000000,
             "nested": {
               "first": 1,
-              "later": 2
+              "later": 2.00
             },
-            "z": 1
+            "z": 1.0
           },
           "lastModified": "",
           "name": "Numeric Design"

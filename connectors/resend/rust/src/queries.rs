@@ -222,10 +222,11 @@ impl Query for GetEmailOperation {
             );
         }
         let path = format!("/emails/{}", escape_component(&input.id, false));
-        self.0.read(call, "getEmail", &path, "found", |fields| {
-            let row = decode_email(fields)?;
-            (!row.id.is_empty()).then_some(row)
-        })
+        self.0
+            .read(call, &self.definition(), &path, "found", |fields| {
+                let row = decode_email(fields)?;
+                (!row.id.is_empty()).then_some(row)
+            })
     }
 }
 /// Bind the getEmail Step to a Resend connection and its branch targets.
@@ -258,7 +259,7 @@ impl Query for ListEmailsOperation {
         };
         self.0.read(
             call,
-            "listEmails",
+            &self.definition(),
             &format!("/emails{query}"),
             "listed",
             |fields| {
@@ -297,10 +298,11 @@ impl Query for GetContactOperation {
             );
         }
         let path = format!("/contacts/{}", escape_component(&input.id_or_email, false));
-        self.0.read(call, "getContact", &path, "found", |fields| {
-            let row = decode_contact(fields)?;
-            (!row.id.is_empty() && !row.email.is_empty()).then_some(row)
-        })
+        self.0
+            .read(call, &self.definition(), &path, "found", |fields| {
+                let row = decode_contact(fields)?;
+                (!row.id.is_empty() && !row.email.is_empty()).then_some(row)
+            })
     }
 }
 /// Bind the getContact Step to a Resend connection and its branch targets.
@@ -333,7 +335,7 @@ impl Query for ListContactsOperation {
         };
         self.0.read(
             call,
-            "listContacts",
+            &self.definition(),
             &format!("/contacts{query}"),
             "listed",
             |fields| {
@@ -372,10 +374,11 @@ impl Query for GetDomainOperation {
             );
         }
         let path = format!("/domains/{}", escape_component(&input.id, false));
-        self.0.read(call, "getDomain", &path, "found", |fields| {
-            let row = decode_domain(fields)?;
-            (!row.id.is_empty() && !row.name.is_empty()).then_some(row)
-        })
+        self.0
+            .read(call, &self.definition(), &path, "found", |fields| {
+                let row = decode_domain(fields)?;
+                (!row.id.is_empty() && !row.name.is_empty()).then_some(row)
+            })
     }
 }
 /// Bind the getDomain Step to a Resend connection and its branch targets.
@@ -408,7 +411,7 @@ impl Query for ListDomainsOperation {
         };
         self.0.read(
             call,
-            "listDomains",
+            &self.definition(),
             &format!("/domains{query}"),
             "listed",
             |fields| {
@@ -447,10 +450,11 @@ impl Query for GetSegmentOperation {
             );
         }
         let path = format!("/segments/{}", escape_component(&input.id, false));
-        self.0.read(call, "getSegment", &path, "found", |fields| {
-            let row = decode_segment(fields)?;
-            (!row.id.is_empty() && !row.name.is_empty()).then_some(row)
-        })
+        self.0
+            .read(call, &self.definition(), &path, "found", |fields| {
+                let row = decode_segment(fields)?;
+                (!row.id.is_empty() && !row.name.is_empty()).then_some(row)
+            })
     }
 }
 /// Bind the getSegment Step to a Resend connection and its branch targets.
@@ -483,7 +487,7 @@ impl Query for ListSegmentsOperation {
         };
         self.0.read(
             call,
-            "listSegments",
+            &self.definition(),
             &format!("/segments{query}"),
             "listed",
             |fields| {
@@ -522,10 +526,11 @@ impl Query for GetTopicOperation {
             );
         }
         let path = format!("/topics/{}", escape_component(&input.id, false));
-        self.0.read(call, "getTopic", &path, "found", |fields| {
-            let row = decode_topic(fields)?;
-            (!row.id.is_empty() && !row.name.is_empty()).then_some(row)
-        })
+        self.0
+            .read(call, &self.definition(), &path, "found", |fields| {
+                let row = decode_topic(fields)?;
+                (!row.id.is_empty() && !row.name.is_empty()).then_some(row)
+            })
     }
 }
 /// Bind the getTopic Step to a Resend connection and its branch targets.
@@ -558,7 +563,7 @@ impl Query for ListTopicsOperation {
         };
         self.0.read(
             call,
-            "listTopics",
+            &self.definition(),
             &format!("/topics{query}"),
             "listed",
             |fields| {
@@ -597,10 +602,11 @@ impl Query for GetBroadcastOperation {
             );
         }
         let path = format!("/broadcasts/{}", escape_component(&input.id, false));
-        self.0.read(call, "getBroadcast", &path, "found", |fields| {
-            let row = decode_broadcast(fields)?;
-            (!row.id.is_empty()).then_some(row)
-        })
+        self.0
+            .read(call, &self.definition(), &path, "found", |fields| {
+                let row = decode_broadcast(fields)?;
+                (!row.id.is_empty()).then_some(row)
+            })
     }
 }
 /// Bind the getBroadcast Step to a Resend connection and its branch targets.
@@ -633,7 +639,7 @@ impl Query for ListBroadcastsOperation {
         };
         self.0.read(
             call,
-            "listBroadcasts",
+            &self.definition(),
             &format!("/broadcasts{query}"),
             "listed",
             |fields| {
@@ -675,7 +681,7 @@ fn decode_email(fields: &ProviderFields) -> Option<Email> {
             .unwrap_or_default(),
     })
 }
-fn decode_contact(fields: &ProviderFields) -> Option<Contact> {
+pub(super) fn decode_contact(fields: &ProviderFields) -> Option<Contact> {
     Some(Contact {
         id: fields.optional::<String>("id").ok()?.unwrap_or_default(),
         email: fields.optional::<String>("email").ok()?.unwrap_or_default(),
@@ -703,7 +709,7 @@ fn decode_domain(fields: &ProviderFields) -> Option<Domain> {
             .unwrap_or_default(),
     })
 }
-fn decode_segment(fields: &ProviderFields) -> Option<Segment> {
+pub(super) fn decode_segment(fields: &ProviderFields) -> Option<Segment> {
     Some(Segment {
         id: fields.optional::<String>("id").ok()?.unwrap_or_default(),
         name: fields.optional::<String>("name").ok()?.unwrap_or_default(),
@@ -762,7 +768,7 @@ fn decode_broadcast(fields: &ProviderFields) -> Option<Broadcast> {
             .unwrap_or_default(),
     })
 }
-fn decode_page<Row>(
+pub(super) fn decode_page<Row>(
     fields: &ProviderFields,
     decode: impl Fn(&ProviderFields) -> Option<Row>,
 ) -> Option<(Vec<Row>, bool)> {
@@ -782,18 +788,24 @@ fn decode_page<Row>(
     ))
 }
 
-fn page_query(input: &PageInput, cursor_requires_limit: bool) -> Option<String> {
-    if !(0..=100).contains(&input.limit)
-        || (cursor_requires_limit && input.limit == 0 && !input.after.is_empty())
-    {
+pub(super) fn page_query(input: &PageInput, cursor_requires_limit: bool) -> Option<String> {
+    resource_page_query(input.limit, &input.after, cursor_requires_limit)
+}
+
+pub(super) fn resource_page_query(
+    limit: i64,
+    after: &str,
+    cursor_requires_limit: bool,
+) -> Option<String> {
+    if !(0..=100).contains(&limit) || (cursor_requires_limit && limit == 0 && !after.is_empty()) {
         return None;
     }
     let mut query = Vec::new();
-    if !input.after.is_empty() {
-        query.push(format!("after={}", escape_component(&input.after, true)));
+    if !after.is_empty() {
+        query.push(format!("after={}", escape_component(after, true)));
     }
-    if input.limit != 0 {
-        query.push(format!("limit={}", input.limit));
+    if limit != 0 {
+        query.push(format!("limit={}", limit));
     }
     Some(if query.is_empty() {
         String::new()
@@ -802,7 +814,7 @@ fn page_query(input: &PageInput, cursor_requires_limit: bool) -> Option<String> 
     })
 }
 
-fn escape_component(id: &str, query: bool) -> String {
+pub(super) fn escape_component(id: &str, query: bool) -> String {
     let mut path = String::new();
     for byte in id.bytes() {
         if byte.is_ascii_alphanumeric()

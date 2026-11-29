@@ -6,6 +6,20 @@
 #[rustfmt::skip]
 mod generated_definitions;
 mod provider_fields;
+mod templates;
+pub use templates::*;
+mod webhooks;
+pub use webhooks::*;
+mod inboxes;
+pub use inboxes::*;
+mod automations;
+pub use automations::*;
+mod contacts;
+pub use contacts::*;
+mod email_reads;
+pub use email_reads::*;
+mod account_reads;
+pub use account_reads::*;
 mod queries;
 use dex_connectors_sdk as sdk;
 pub use queries::*;
@@ -214,14 +228,149 @@ impl Client {
         ListBroadcastsOperation(self.clone())
     }
 
+    /// Bind the getTemplate query to this client.
+    pub fn get_template(self: &Arc<Self>) -> GetTemplateOperation {
+        GetTemplateOperation(self.clone())
+    }
+    /// Bind the listTemplates query to this client.
+    pub fn list_templates(self: &Arc<Self>) -> ListTemplatesOperation {
+        ListTemplatesOperation(self.clone())
+    }
+    /// Bind the getWebhook query to this client.
+    pub fn get_webhook(self: &Arc<Self>) -> GetWebhookOperation {
+        GetWebhookOperation(self.clone())
+    }
+    /// Bind the listWebhooks query to this client.
+    pub fn list_webhooks(self: &Arc<Self>) -> ListWebhooksOperation {
+        ListWebhooksOperation(self.clone())
+    }
+    /// Bind the getWebhookEvent query to this client.
+    pub fn get_webhook_event(self: &Arc<Self>) -> GetWebhookEventOperation {
+        GetWebhookEventOperation(self.clone())
+    }
+    /// Bind the listWebhookEvents query to this client.
+    pub fn list_webhook_events(self: &Arc<Self>) -> ListWebhookEventsOperation {
+        ListWebhookEventsOperation(self.clone())
+    }
+    /// Bind the listWebhookEventAttempts query to this client.
+    pub fn list_webhook_event_attempts(self: &Arc<Self>) -> ListWebhookEventAttemptsOperation {
+        ListWebhookEventAttemptsOperation(self.clone())
+    }
+    /// Bind the getInbox query to this client.
+    pub fn get_inbox(self: &Arc<Self>) -> GetInboxOperation {
+        GetInboxOperation(self.clone())
+    }
+    /// Bind the listInboxes query to this client.
+    pub fn list_inboxes(self: &Arc<Self>) -> ListInboxesOperation {
+        ListInboxesOperation(self.clone())
+    }
+    /// Bind the getInboxThread query to this client.
+    pub fn get_inbox_thread(self: &Arc<Self>) -> GetInboxThreadOperation {
+        GetInboxThreadOperation(self.clone())
+    }
+    /// Bind the listInboxLabels query to this client.
+    pub fn list_inbox_labels(self: &Arc<Self>) -> ListInboxLabelsOperation {
+        ListInboxLabelsOperation(self.clone())
+    }
+    /// Bind the getInboxAgent query to this client.
+    pub fn get_inbox_agent(self: &Arc<Self>) -> GetInboxAgentOperation {
+        GetInboxAgentOperation(self.clone())
+    }
+    /// Bind the getAutomation query to this client.
+    pub fn get_automation(self: &Arc<Self>) -> GetAutomationOperation {
+        GetAutomationOperation(self.clone())
+    }
+    /// Bind the listAutomations query to this client.
+    pub fn list_automations(self: &Arc<Self>) -> ListAutomationsOperation {
+        ListAutomationsOperation(self.clone())
+    }
+    /// Bind the getAutomationRun query to this client.
+    pub fn get_automation_run(self: &Arc<Self>) -> GetAutomationRunOperation {
+        GetAutomationRunOperation(self.clone())
+    }
+    /// Bind the listAutomationRuns query to this client.
+    pub fn list_automation_runs(self: &Arc<Self>) -> ListAutomationRunsOperation {
+        ListAutomationRunsOperation(self.clone())
+    }
+    /// Bind the getContactImport query to this client.
+    pub fn get_contact_import(self: &Arc<Self>) -> GetContactImportOperation {
+        GetContactImportOperation(self.clone())
+    }
+    /// Bind the listContactImports query to this client.
+    pub fn list_contact_imports(self: &Arc<Self>) -> ListContactImportsOperation {
+        ListContactImportsOperation(self.clone())
+    }
+    /// Bind the listContactSegments query to this client.
+    pub fn list_contact_segments(self: &Arc<Self>) -> ListContactSegmentsOperation {
+        ListContactSegmentsOperation(self.clone())
+    }
+    /// Bind the listSegmentContacts query to this client.
+    pub fn list_segment_contacts(self: &Arc<Self>) -> ListSegmentContactsOperation {
+        ListSegmentContactsOperation(self.clone())
+    }
+    /// Bind the getContactTopics query to this client.
+    pub fn get_contact_topics(self: &Arc<Self>) -> GetContactTopicsOperation {
+        GetContactTopicsOperation(self.clone())
+    }
+    /// Bind the getSuppression query to this client.
+    pub fn get_suppression(self: &Arc<Self>) -> GetSuppressionOperation {
+        GetSuppressionOperation(self.clone())
+    }
+    /// Bind the listSuppressions query to this client.
+    pub fn list_suppressions(self: &Arc<Self>) -> ListSuppressionsOperation {
+        ListSuppressionsOperation(self.clone())
+    }
+    /// Bind the getReceivedEmail query to this client.
+    pub fn get_received_email(self: &Arc<Self>) -> GetReceivedEmailOperation {
+        GetReceivedEmailOperation(self.clone())
+    }
+    /// Bind the listReceivedEmails query to this client.
+    pub fn list_received_emails(self: &Arc<Self>) -> ListReceivedEmailsOperation {
+        ListReceivedEmailsOperation(self.clone())
+    }
+    /// Bind the getEmailAttachment query to this client.
+    pub fn get_email_attachment(self: &Arc<Self>) -> GetEmailAttachmentOperation {
+        GetEmailAttachmentOperation(self.clone())
+    }
+    /// Bind the listEmailAttachments query to this client.
+    pub fn list_email_attachments(self: &Arc<Self>) -> ListEmailAttachmentsOperation {
+        ListEmailAttachmentsOperation(self.clone())
+    }
+    /// Bind the getReceivedEmailAttachment query to this client.
+    pub fn get_received_email_attachment(self: &Arc<Self>) -> GetReceivedEmailAttachmentOperation {
+        GetReceivedEmailAttachmentOperation(self.clone())
+    }
+    /// Bind the listReceivedEmailAttachments query to this client.
+    pub fn list_received_email_attachments(
+        self: &Arc<Self>,
+    ) -> ListReceivedEmailAttachmentsOperation {
+        ListReceivedEmailAttachmentsOperation(self.clone())
+    }
+    /// Bind the getDomainClaim query to this client.
+    pub fn get_domain_claim(self: &Arc<Self>) -> GetDomainClaimOperation {
+        GetDomainClaimOperation(self.clone())
+    }
+    /// Bind the getLog query to this client.
+    pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
+        GetLogOperation(self.clone())
+    }
+    /// Bind the listLogs query to this client.
+    pub fn list_logs(self: &Arc<Self>) -> ListLogsOperation {
+        ListLogsOperation(self.clone())
+    }
+    /// Bind the listBroadcastClickedLinks query to this client.
+    pub fn list_broadcast_clicked_links(self: &Arc<Self>) -> ListBroadcastClickedLinksOperation {
+        ListBroadcastClickedLinksOperation(self.clone())
+    }
     fn read<Output: Default>(
         &self,
         call: &Call<'_>,
-        operation: &str,
+        definition: &sdk::QueryDefinition,
         path: &str,
         success: &str,
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> QueryAttempt<Output> {
+        let operation = definition.operation.operation_id.as_str();
         let credentials = match self.credentials.resolve(call) {
             Ok(material)
                 if !material.api_key.reveal().trim().is_empty()
@@ -286,7 +435,13 @@ impl Client {
                 )
             };
         }
-        if status == 404 && success == "found" {
+        if status == 404
+            && definition
+                .branches
+                .iter()
+                .flatten()
+                .any(|branch| branch.id == "notFound")
+        {
             return failed(
                 operation,
                 "notFound",

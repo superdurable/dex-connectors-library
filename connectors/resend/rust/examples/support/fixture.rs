@@ -46,7 +46,12 @@ where
                 .expect("Dex request");
             assert_eq!(request.method().as_str(), "GET");
             let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
-            assert_eq!(path, exchange["path"].as_str().unwrap());
+            assert_eq!(
+                percent_encoding::percent_decode_str(path)
+                    .decode_utf8()
+                    .unwrap(),
+                exchange["path"].as_str().unwrap()
+            );
             let mut params = std::collections::BTreeMap::<String, Vec<String>>::new();
             for (key, value) in form_urlencoded::parse(query.as_bytes()) {
                 params

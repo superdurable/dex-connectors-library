@@ -29,6 +29,35 @@ impl<'de> Deserialize<'de> for ProviderFields {
     }
 }
 impl ProviderFields {
+    pub(super) fn value_or_default<T: serde::de::DeserializeOwned + Default>(
+        &self,
+        name: &str,
+    ) -> Option<T> {
+        Some(self.optional(name).ok()?.unwrap_or_default())
+    }
+    pub(super) fn records<T>(
+        &self,
+        name: &str,
+        required: bool,
+        decode: impl Fn(&Self) -> Option<T>,
+    ) -> Option<Vec<T>> {
+        let rows = self.optional::<Vec<Option<Self>>>(name).ok()?;
+        let rows = if required {
+            rows?
+        } else {
+            rows.unwrap_or_default()
+        };
+        rows.into_iter()
+            .map(|row| decode(&row.unwrap_or_default()))
+            .collect()
+    }
+    pub(super) fn integer(&self, name: &str) -> Option<i64> {
+        match self.0.get(name).map(|raw| raw.get()) {
+            None | Some("null") => Some(0),
+            Some(raw) => raw.parse().ok(),
+        }
+    }
+
     pub(super) fn optional<T: serde::de::DeserializeOwned>(
         &self,
         name: &str,

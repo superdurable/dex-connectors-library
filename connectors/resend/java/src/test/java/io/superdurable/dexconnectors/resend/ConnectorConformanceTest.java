@@ -8,7 +8,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
+import io.superdurable.dexconnectors.resend.AutomationsModels.*;
+import io.superdurable.dexconnectors.resend.ContactsModels.*;
+import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.TemplatesModels.*;
+import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
 
@@ -85,6 +92,197 @@ class ConnectorConformanceTest {
                 attempt =
                         client.listEmails()
                                 .invoke(call, JSON.treeToValue(input, ListEmailsInput.class));
+                break;
+            case "getTemplate":
+                attempt =
+                        client.getTemplate()
+                                .invoke(call, JSON.treeToValue(input, GetTemplateInput.class));
+                break;
+            case "listTemplates":
+                attempt =
+                        client.listTemplates()
+                                .invoke(call, JSON.treeToValue(input, ListTemplatesInput.class));
+                break;
+            case "getWebhook":
+                attempt =
+                        client.getWebhook()
+                                .invoke(call, JSON.treeToValue(input, GetWebhookInput.class));
+                break;
+            case "listWebhooks":
+                attempt =
+                        client.listWebhooks()
+                                .invoke(call, JSON.treeToValue(input, ListWebhooksInput.class));
+                break;
+            case "getWebhookEvent":
+                attempt =
+                        client.getWebhookEvent()
+                                .invoke(call, JSON.treeToValue(input, GetWebhookEventInput.class));
+                break;
+            case "listWebhookEvents":
+                attempt =
+                        client.listWebhookEvents()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListWebhookEventsInput.class));
+                break;
+            case "listWebhookEventAttempts":
+                attempt =
+                        client.listWebhookEventAttempts()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(
+                                                input, ListWebhookEventAttemptsInput.class));
+                break;
+            case "getInbox":
+                attempt =
+                        client.getInbox()
+                                .invoke(call, JSON.treeToValue(input, GetInboxInput.class));
+                break;
+            case "listInboxes":
+                attempt =
+                        client.listInboxes()
+                                .invoke(call, JSON.treeToValue(input, ListInboxesInput.class));
+                break;
+            case "getInboxThread":
+                attempt =
+                        client.getInboxThread()
+                                .invoke(call, JSON.treeToValue(input, GetInboxThreadInput.class));
+                break;
+            case "listInboxLabels":
+                attempt =
+                        client.listInboxLabels()
+                                .invoke(call, JSON.treeToValue(input, ListInboxLabelsInput.class));
+                break;
+            case "getInboxAgent":
+                attempt =
+                        client.getInboxAgent()
+                                .invoke(call, JSON.treeToValue(input, GetInboxAgentInput.class));
+                break;
+            case "getAutomation":
+                attempt =
+                        client.getAutomation()
+                                .invoke(call, JSON.treeToValue(input, GetAutomationInput.class));
+                break;
+            case "listAutomations":
+                attempt =
+                        client.listAutomations()
+                                .invoke(call, JSON.treeToValue(input, ListAutomationsInput.class));
+                break;
+            case "getAutomationRun":
+                attempt =
+                        client.getAutomationRun()
+                                .invoke(call, JSON.treeToValue(input, GetAutomationRunInput.class));
+                break;
+            case "listAutomationRuns":
+                attempt =
+                        client.listAutomationRuns()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListAutomationRunsInput.class));
+                break;
+            case "getContactImport":
+                attempt =
+                        client.getContactImport()
+                                .invoke(call, JSON.treeToValue(input, GetContactImportInput.class));
+                break;
+            case "listContactImports":
+                attempt =
+                        client.listContactImports()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListContactImportsInput.class));
+                break;
+            case "listContactSegments":
+                attempt =
+                        client.listContactSegments()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListContactSegmentsInput.class));
+                break;
+            case "listSegmentContacts":
+                attempt =
+                        client.listSegmentContacts()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListSegmentContactsInput.class));
+                break;
+            case "getContactTopics":
+                attempt =
+                        client.getContactTopics()
+                                .invoke(call, JSON.treeToValue(input, GetContactTopicsInput.class));
+                break;
+            case "getSuppression":
+                attempt =
+                        client.getSuppression()
+                                .invoke(call, JSON.treeToValue(input, GetSuppressionInput.class));
+                break;
+            case "listSuppressions":
+                attempt =
+                        client.listSuppressions()
+                                .invoke(call, JSON.treeToValue(input, ListSuppressionsInput.class));
+                break;
+            case "getReceivedEmail":
+                attempt =
+                        client.getReceivedEmail()
+                                .invoke(call, JSON.treeToValue(input, GetReceivedEmailInput.class));
+                break;
+            case "listReceivedEmails":
+                attempt =
+                        client.listReceivedEmails()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListReceivedEmailsInput.class));
+                break;
+            case "getEmailAttachment":
+                attempt =
+                        client.getEmailAttachment()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, GetEmailAttachmentInput.class));
+                break;
+            case "listEmailAttachments":
+                attempt =
+                        client.listEmailAttachments()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListEmailAttachmentsInput.class));
+                break;
+            case "getReceivedEmailAttachment":
+                attempt =
+                        client.getReceivedEmailAttachment()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(
+                                                input, GetReceivedEmailAttachmentInput.class));
+                break;
+            case "listReceivedEmailAttachments":
+                attempt =
+                        client.listReceivedEmailAttachments()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(
+                                                input, ListReceivedEmailAttachmentsInput.class));
+                break;
+            case "getDomainClaim":
+                attempt =
+                        client.getDomainClaim()
+                                .invoke(call, JSON.treeToValue(input, GetDomainClaimInput.class));
+                break;
+            case "getLog":
+                attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));
+                break;
+            case "listLogs":
+                attempt =
+                        client.listLogs()
+                                .invoke(call, JSON.treeToValue(input, ListLogsInput.class));
+                break;
+            case "listBroadcastClickedLinks":
+                attempt =
+                        client.listBroadcastClickedLinks()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(
+                                                input, ListBroadcastClickedLinksInput.class));
                 break;
             case "getContact":
                 attempt =

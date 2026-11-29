@@ -1737,6 +1737,7 @@ at every nesting depth, matching generated Python and TypeScript empty collectio
 defaults. Byte slices, including `json.RawMessage`, and types implementing
 `json.Marshaler` keep their exact JSON representation. `omitempty` and
 `omitzero` fields remain omitted; all other output values still compare exactly.
+Recorded outputs retain the full precision of JSON integers, including 64-bit identifiers and counters.
 Commit its recording; do not hand-edit expectations. Keep credentials inert.
 
 CI runs Go in verify mode and requires the committed recording to match exactly.

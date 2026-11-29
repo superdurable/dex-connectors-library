@@ -10,7 +10,14 @@ import com.fasterxml.jackson.databind.node.*;
 import com.sun.net.httpserver.HttpServer;
 
 import io.superdurable.dex.*;
+import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
+import io.superdurable.dexconnectors.resend.AutomationsModels.*;
+import io.superdurable.dexconnectors.resend.ContactsModels.*;
+import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.TemplatesModels.*;
+import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
 
 import org.junit.jupiter.api.Tag;
@@ -47,36 +54,30 @@ class ResendFlowTest {
             }
         }
         Map<String, Integer> attempts = new ConcurrentHashMap<>();
-        for (String operation :
-                Arrays.asList(
-                        "getEmail",
-                        "listEmails",
-                        "getContact",
-                        "listContacts",
-                        "getDomain",
-                        "listDomains",
-                        "getSegment",
-                        "listSegments",
-                        "getTopic",
-                        "listTopics",
-                        "getBroadcast",
-                        "listBroadcasts")) {
-            JsonNode exchange = cases.get(operation).get("exchanges").get(0);
-            String path = exchange.get("path").asText();
-            if (exchange.has("query"))
-                path +=
-                        "?after="
-                                + exchange.at("/query/after/0").asText()
-                                + "&limit="
-                                + exchange.at("/query/limit/0").asText();
-            replies.put(path, exchange);
+        try (java.io.InputStream manifest =
+                getClass()
+                        .getResourceAsStream(
+                                "/META-INF/dex-connectors/resend/dex-connector.json")) {
+            for (JsonNode factory : JSON.readTree(manifest).get("factories")) {
+                JsonNode exchange =
+                        cases.get(factory.get("operationId").asText()).get("exchanges").get(0);
+                Map<String, List<String>> params = new TreeMap<>();
+                exchange.path("query")
+                        .fields()
+                        .forEachRemaining(entry -> {
+                            List<String> values = new ArrayList<>();
+                            entry.getValue().forEach(value -> values.add(value.asText()));
+                            params.put(entry.getKey(), values);
+                        });
+                replies.put(exchange.get("path").asText() + "?" + params, exchange);
+            }
         }
         HttpServer provider = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         provider.createContext(
                 "/",
                 exchange -> {
                     try {
-                        String path = exchange.getRequestURI().toASCIIString();
+                        String path = requestKey(exchange.getRequestURI());
                         JsonNode reply = replies.get(path);
                         if (reply == null
                                 || !"GET".equals(exchange.getRequestMethod())
@@ -194,6 +195,216 @@ class ResendFlowTest {
                             cases.get("listBroadcasts"),
                             ListBroadcastsInput.class,
                             BroadcastPage.class);
+                    verify(
+                            dex,
+                            GetTemplateFlow.class.cast(byType.get(GetTemplateFlow.class)),
+                            cases.get("getTemplate"),
+                            GetTemplateInput.class,
+                            Template.class);
+                    verify(
+                            dex,
+                            ListTemplatesFlow.class.cast(byType.get(ListTemplatesFlow.class)),
+                            cases.get("listTemplates"),
+                            ListTemplatesInput.class,
+                            TemplatePage.class);
+                    verify(
+                            dex,
+                            GetWebhookFlow.class.cast(byType.get(GetWebhookFlow.class)),
+                            cases.get("getWebhook"),
+                            GetWebhookInput.class,
+                            Webhook.class);
+                    verify(
+                            dex,
+                            ListWebhooksFlow.class.cast(byType.get(ListWebhooksFlow.class)),
+                            cases.get("listWebhooks"),
+                            ListWebhooksInput.class,
+                            WebhookPage.class);
+                    verify(
+                            dex,
+                            GetWebhookEventFlow.class.cast(byType.get(GetWebhookEventFlow.class)),
+                            cases.get("getWebhookEvent"),
+                            GetWebhookEventInput.class,
+                            WebhookEvent.class);
+                    verify(
+                            dex,
+                            ListWebhookEventsFlow.class.cast(
+                                    byType.get(ListWebhookEventsFlow.class)),
+                            cases.get("listWebhookEvents"),
+                            ListWebhookEventsInput.class,
+                            WebhookEventPage.class);
+                    verify(
+                            dex,
+                            ListWebhookEventAttemptsFlow.class.cast(
+                                    byType.get(ListWebhookEventAttemptsFlow.class)),
+                            cases.get("listWebhookEventAttempts"),
+                            ListWebhookEventAttemptsInput.class,
+                            WebhookEventAttemptPage.class);
+                    verify(
+                            dex,
+                            GetInboxFlow.class.cast(byType.get(GetInboxFlow.class)),
+                            cases.get("getInbox"),
+                            GetInboxInput.class,
+                            Inbox.class);
+                    verify(
+                            dex,
+                            ListInboxesFlow.class.cast(byType.get(ListInboxesFlow.class)),
+                            cases.get("listInboxes"),
+                            ListInboxesInput.class,
+                            InboxPage.class);
+                    verify(
+                            dex,
+                            GetInboxThreadFlow.class.cast(byType.get(GetInboxThreadFlow.class)),
+                            cases.get("getInboxThread"),
+                            GetInboxThreadInput.class,
+                            InboxThreadReference.class);
+                    verify(
+                            dex,
+                            ListInboxLabelsFlow.class.cast(byType.get(ListInboxLabelsFlow.class)),
+                            cases.get("listInboxLabels"),
+                            ListInboxLabelsInput.class,
+                            InboxLabelList.class);
+                    verify(
+                            dex,
+                            GetInboxAgentFlow.class.cast(byType.get(GetInboxAgentFlow.class)),
+                            cases.get("getInboxAgent"),
+                            GetInboxAgentInput.class,
+                            InboxAgentSettings.class);
+                    verify(
+                            dex,
+                            GetAutomationFlow.class.cast(byType.get(GetAutomationFlow.class)),
+                            cases.get("getAutomation"),
+                            GetAutomationInput.class,
+                            Automation.class);
+                    verify(
+                            dex,
+                            ListAutomationsFlow.class.cast(byType.get(ListAutomationsFlow.class)),
+                            cases.get("listAutomations"),
+                            ListAutomationsInput.class,
+                            AutomationPage.class);
+                    verify(
+                            dex,
+                            GetAutomationRunFlow.class.cast(byType.get(GetAutomationRunFlow.class)),
+                            cases.get("getAutomationRun"),
+                            GetAutomationRunInput.class,
+                            AutomationRun.class);
+                    verify(
+                            dex,
+                            ListAutomationRunsFlow.class.cast(
+                                    byType.get(ListAutomationRunsFlow.class)),
+                            cases.get("listAutomationRuns"),
+                            ListAutomationRunsInput.class,
+                            AutomationRunPage.class);
+                    verify(
+                            dex,
+                            GetContactImportFlow.class.cast(byType.get(GetContactImportFlow.class)),
+                            cases.get("getContactImport"),
+                            GetContactImportInput.class,
+                            ContactImport.class);
+                    verify(
+                            dex,
+                            ListContactImportsFlow.class.cast(
+                                    byType.get(ListContactImportsFlow.class)),
+                            cases.get("listContactImports"),
+                            ListContactImportsInput.class,
+                            ContactImportPage.class);
+                    verify(
+                            dex,
+                            ListContactSegmentsFlow.class.cast(
+                                    byType.get(ListContactSegmentsFlow.class)),
+                            cases.get("listContactSegments"),
+                            ListContactSegmentsInput.class,
+                            SegmentPage.class);
+                    verify(
+                            dex,
+                            ListSegmentContactsFlow.class.cast(
+                                    byType.get(ListSegmentContactsFlow.class)),
+                            cases.get("listSegmentContacts"),
+                            ListSegmentContactsInput.class,
+                            ContactPage.class);
+                    verify(
+                            dex,
+                            GetContactTopicsFlow.class.cast(byType.get(GetContactTopicsFlow.class)),
+                            cases.get("getContactTopics"),
+                            GetContactTopicsInput.class,
+                            ContactTopicPage.class);
+                    verify(
+                            dex,
+                            GetSuppressionFlow.class.cast(byType.get(GetSuppressionFlow.class)),
+                            cases.get("getSuppression"),
+                            GetSuppressionInput.class,
+                            Suppression.class);
+                    verify(
+                            dex,
+                            ListSuppressionsFlow.class.cast(byType.get(ListSuppressionsFlow.class)),
+                            cases.get("listSuppressions"),
+                            ListSuppressionsInput.class,
+                            SuppressionPage.class);
+                    verify(
+                            dex,
+                            GetReceivedEmailFlow.class.cast(byType.get(GetReceivedEmailFlow.class)),
+                            cases.get("getReceivedEmail"),
+                            GetReceivedEmailInput.class,
+                            ReceivedEmail.class);
+                    verify(
+                            dex,
+                            ListReceivedEmailsFlow.class.cast(
+                                    byType.get(ListReceivedEmailsFlow.class)),
+                            cases.get("listReceivedEmails"),
+                            ListReceivedEmailsInput.class,
+                            ReceivedEmailPage.class);
+                    verify(
+                            dex,
+                            GetEmailAttachmentFlow.class.cast(
+                                    byType.get(GetEmailAttachmentFlow.class)),
+                            cases.get("getEmailAttachment"),
+                            GetEmailAttachmentInput.class,
+                            EmailAttachment.class);
+                    verify(
+                            dex,
+                            ListEmailAttachmentsFlow.class.cast(
+                                    byType.get(ListEmailAttachmentsFlow.class)),
+                            cases.get("listEmailAttachments"),
+                            ListEmailAttachmentsInput.class,
+                            EmailAttachmentPage.class);
+                    verify(
+                            dex,
+                            GetReceivedEmailAttachmentFlow.class.cast(
+                                    byType.get(GetReceivedEmailAttachmentFlow.class)),
+                            cases.get("getReceivedEmailAttachment"),
+                            GetReceivedEmailAttachmentInput.class,
+                            EmailAttachment.class);
+                    verify(
+                            dex,
+                            ListReceivedEmailAttachmentsFlow.class.cast(
+                                    byType.get(ListReceivedEmailAttachmentsFlow.class)),
+                            cases.get("listReceivedEmailAttachments"),
+                            ListReceivedEmailAttachmentsInput.class,
+                            EmailAttachmentPage.class);
+                    verify(
+                            dex,
+                            GetDomainClaimFlow.class.cast(byType.get(GetDomainClaimFlow.class)),
+                            cases.get("getDomainClaim"),
+                            GetDomainClaimInput.class,
+                            DomainClaim.class);
+                    verify(
+                            dex,
+                            GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
+                            cases.get("getLog"),
+                            GetLogInput.class,
+                            RequestLog.class);
+                    verify(
+                            dex,
+                            ListLogsFlow.class.cast(byType.get(ListLogsFlow.class)),
+                            cases.get("listLogs"),
+                            ListLogsInput.class,
+                            RequestLogPage.class);
+                    verify(
+                            dex,
+                            ListBroadcastClickedLinksFlow.class.cast(
+                                    byType.get(ListBroadcastClickedLinksFlow.class)),
+                            cases.get("listBroadcastClickedLinks"),
+                            ListBroadcastClickedLinksInput.class,
+                            BroadcastClickedLinkPage.class);
                 }
                 serving.get(30, TimeUnit.SECONDS);
             }
@@ -204,6 +415,20 @@ class ResendFlowTest {
         }
     }
 
+    private static String requestKey(java.net.URI uri) throws java.io.UnsupportedEncodingException {
+        Map<String, List<String>> params = new TreeMap<>();
+        if (uri.getRawQuery() != null) {
+            for (String pair : uri.getRawQuery().split("&")) {
+                String[] parts = pair.split("=", 2);
+                params.computeIfAbsent(
+                                java.net.URLDecoder.decode(parts[0], "UTF-8"),
+                                ignored -> new ArrayList<>())
+                        .add(java.net.URLDecoder.decode(parts[1], "UTF-8"));
+            }
+        }
+        return uri.getPath() + "?" + params;
+    }
+
     private static <I, O> void verify(
             Client dex, Flow<I> flow, JsonNode row, Class<I> input, Class<O> output)
             throws Exception {
@@ -211,7 +436,9 @@ class ResendFlowTest {
         dex.startFlow(flow, id, JSON.treeToValue(row.get("input"), input));
         FlowResult result = dex.waitForFlow(id, Duration.ofSeconds(30));
         assertEquals(FlowStatus.COMPLETED, result.getStatus(), result.getErrorMessage());
-        assertEquals(row.at("/expected/output"), JSON.valueToTree(result.getSingleOutput(output)));
+        assertEquals(
+                row.at("/expected/output"),
+                JSON.readTree(JSON.writeValueAsBytes(result.getSingleOutput(output))));
     }
 
     private static LoadedProject exampleProject(String endpoint) throws java.io.IOException {
