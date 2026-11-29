@@ -14,3 +14,9 @@ The `python/` package provides the `lookupAreaCodes` Query. Run its checked-in e
 ## TypeScript
 
 `@superdurable/connector-showapi` provides the `lookupAreaCodes` Query and a [runnable TypeScript Dex example](typescript/examples/basic/README.md). The package replays Go-recorded provider scenarios with `npm run check`, and `npm run test:integration` verifies retry and persistence against `dexcli dev -open=false`. Real provider credentials and live API behavior have not been verified.
+
+## Java and Rust
+
+Both packages implement `lookupAreaCodes` and use the Dex Web connection named
+`showapi`. The [Java Worker](java/README.md) and [Rust Worker](rust/README.md)
+read a city or district name and complete with its matching forecast regions.

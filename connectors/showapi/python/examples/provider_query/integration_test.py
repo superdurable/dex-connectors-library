@@ -31,7 +31,10 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
 
     def answer(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        assert request.url.path == "/9-3"
+        assert request.method == "POST"
+        assert request.url.path == "/fixture/9-3"
+        assert request.url.params["appKey"] == "secretKey"
+        assert request.content == b"area=%E4%B8%BD%E6%B1%9F"
         if len(requests) == 1:
             return httpx.Response(503)
         return httpx.Response(200, content=SUCCESS_BODY.encode("utf-8"))
@@ -40,7 +43,9 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
     credentials = connector.Credentials(sdk.SecretString("secretKey"))
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
         provider = connector.Client(
-            connector.Config(), sdk.StaticCredentialProvider({reference: credentials}), http_client
+            connector.Config(base_url="https://route.showapi.com/fixture/"),
+            sdk.StaticCredentialProvider({reference: credentials}),
+            http_client,
         )
         connection = connector.new_connection(provider, reference)
         flow = ProviderQueryFlow(connection)
@@ -60,7 +65,9 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(connector.AreaCodeMatches)
-                assert output.matches
+                assert [(row.province, row.area, row.area_code) for row in output.matches] == [
+                    ("云南", "丽江", "530700")
+                ]
                 assert len(requests) == 2
         finally:
             await worker.stop()

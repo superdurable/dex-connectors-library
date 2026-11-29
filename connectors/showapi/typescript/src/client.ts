@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { LookupAreaCodesDefinition } from './generated/definitions.js';
 import type { Config, Credentials, LookupAreaCodesInput, AreaCodeMatches } from './generated/models.js';
 
@@ -18,7 +18,7 @@ export class ShowAPIClient {
   /** Validate connector settings without contacting the provider. */
   constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>, options: ShowAPIClientOptions = {}) {
     if (!config || !credentials) throw new TypeError('ShowAPI configuration and credential source are required');
-    const origin = new URL(config.baseUrl ?? 'https://route.showapi.com'); if (origin.protocol !== 'https:' || origin.username || origin.password || origin.search || origin.hash) throw new TypeError('ShowAPI base URL is invalid'); this.baseUrl = origin.origin;
+    this.baseUrl = validateBaseURL(config.baseUrl ?? 'https://route.showapi.com');
     this.timeoutMs = config.timeoutMs ?? 15_000;
     this.maxResponseBytes = config.maxResponseBytes ?? 1_048_576;
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0 || this.maxResponseBytes > (16 << 20)) throw new TypeError('ShowAPI request limits are invalid');
@@ -27,21 +27,21 @@ export class ShowAPIClient {
   /** Bind the read-only provider Query. */ lookupAreaCodes(): LookupAreaCodesOperation { return new LookupAreaCodesOperation(this); }
   /** Dispatch one bounded provider request. */
   async request(call: Call, input: LookupAreaCodesInput): Promise<{ response?: ProviderResponse; error?: 'credential' | 'transport' | 'tooLarge' | 'input'; retryAfterMs: number }> {
+    const area = input.area?.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
+    if (!area || [...area].length > 100 || /[\r\n]/.test(area)) return {error:'input', retryAfterMs:0};
     let credentials: Credentials;
     try { credentials = await this.credentials.resolve(call, call.context.cancellationSignal); }
     catch { return { error: 'credential', retryAfterMs: 0 }; }
     const key = credentials.appKey instanceof SecretString ? credentials.appKey.reveal() : '';
     if (!key || key.length > 512 || !/^[!-~]+$/.test(key)) return { error: 'credential', retryAfterMs: 0 };
-    const area = input.area?.trim(); if (!area || [...area].length > 100 || /[\r\n]/.test(area)) return { error: 'input', retryAfterMs: 0 };
-    const request: ProviderRequest = { url: `${this.baseUrl}/9-3?appKey=${encodeURIComponent(key)}`, method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new TextEncoder().encode(new URLSearchParams({ area }).toString()), timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
+    const request: ProviderRequest = { url: `${this.baseUrl}/9-3?appKey=${escapeFormValue(key)}`, method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new TextEncoder().encode(`area=${escapeFormValue(area)}`), timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: this.baseUrl.startsWith('http://') ? 'privateNetworkHTTP' : 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: retryDelay(error.headers ?? {}) };
       return { error: 'transport', retryAfterMs: 0 };
     }
-    const retryAfterValue = Object.entries(response.headers).find(([key]) => key.toLowerCase() === 'retry-after')?.[1];
-    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(Array.isArray(retryAfterValue) ? retryAfterValue[0] ?? '' : retryAfterValue ?? '') };
+    return {response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: retryDelay(response.headers)};
   }
 }
 /** Classify the provider response without storing credentials in Dex state. */
@@ -59,19 +59,55 @@ export class LookupAreaCodesOperation implements Query<LookupAreaCodesInput, Are
     if (status === 408 || status >= 500) return retry('AVAILABILITY', exchange.retryAfterMs);
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : status === 400 || status === 404 ? 'VALIDATION' : 'PROVIDER_REJECTION');
-    let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(document) || !Number.isSafeInteger(document.showapi_res_code)) return branch('invalidResponse', 'PROTOCOL');
-    if (document.showapi_res_code !== 0) return branch('providerRejected', document.showapi_res_code === -1004 ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
-    const data = document.showapi_res_body; if (!isRecord(data) || !Number.isSafeInteger(data.ret_code)) return branch('invalidResponse', 'PROTOCOL');
-    if (data.ret_code !== 0) return branch('providerRejected', 'PROVIDER_REJECTION');
-    if (!Array.isArray(data.list) || data.list.length > 100) return branch('invalidResponse', 'PROTOCOL');
-    const matches: NonNullable<AreaCodeMatches['matches']> = [];
-    for (const entry of data.list) { if (!isRecord(entry) || typeof entry.prov !== 'string' || typeof entry.area !== 'string' || !entry.area || typeof entry.areaCode !== 'string' || !entry.areaCode) return branch('invalidResponse', 'PROTOCOL'); matches.push({ province: entry.prov, area: entry.area, areaCode: entry.areaCode }); }
-    return newQueryBranch('found', { matches });
+    try {
+      return decodeMatches(body);
+    } catch {
+      return branch('invalidResponse', 'PROTOCOL');
+    }
   }
 }
-function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+
+function escapeFormValue(value: string): string {
+  return new URLSearchParams([['', value]]).toString().slice(1).replace(/\*/g, '%2A').replace(/%7E/g, '~');
+}
+function retryDelay(headers: ProviderResponse['headers']): number {
+  const header = Object.entries(headers).find(([key]) => key.toLowerCase() === 'retry-after')?.[1];
+  return parseRetryAfter(Array.isArray(header) ? header[0] ?? '' : header ?? '');
+}
+function fields(value: unknown): Record<string, unknown> {
+  if (value == null) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid ShowAPI object');
+  return Object.fromEntries(Object.entries(value).map(([key, v]) => [key.toLowerCase().replace(/ſ/g, 's'), v]));
+}
+function code(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isInteger(value)) throw new Error('invalid ShowAPI code');
+  return value;
+}
+function decodeMatches(body: Uint8Array): QueryAttempt<AreaCodeMatches> {
+  const envelope = fields(JSON.parse(new TextDecoder('utf-8', {ignoreBOM:true}).decode(body),
+    (_key: string, value: unknown, context?: {source?: string}) => {
+      if (typeof value !== 'number' || !context?.source) return value;
+      if (!/^-?\d+$/.test(context.source)) return NaN;
+      const integer = BigInt(context.source);
+      return integer < -(1n << 63n) || integer >= 1n << 63n ? NaN : value;
+    }));
+  const system = code(envelope.showapi_res_code);
+  const data = fields(envelope.showapi_res_body);
+  const business = data.ret_code == null ? undefined : code(data.ret_code);
+  const list = data.list ?? [];
+  if (!Array.isArray(list)) throw new Error('invalid ShowAPI list');
+  const matches = list.map((row: unknown) => {
+    const record = fields(row);
+    const province = record.prov ?? '', area = record.area ?? '', areaCode = record.areacode ?? '';
+    if (typeof province !== 'string' || typeof area !== 'string' || typeof areaCode !== 'string') throw new Error('invalid ShowAPI match');
+    return {province, area, areaCode};
+  });
+  if (system !== 0) return branch('providerRejected', system === -1004 ? 'AUTHENTICATION' : 'PROVIDER_REJECTION');
+  if (business === undefined) throw new Error('missing ShowAPI business code');
+  if (business !== 0) return branch('providerRejected', 'PROVIDER_REJECTION');
+  if (data.list == null || matches.length > 100 || matches.some(row => !row.area || !row.areaCode)) throw new Error('invalid ShowAPI matches');
+  return newQueryBranch('found', {matches});
+}
 function failure(kind: Failure['kind']): Failure { return { provider: 'showapi', operation: 'lookupAreaCodes', kind, message: 'ShowAPI provider request failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<AreaCodeMatches> { return newQueryBranch(name, emptyOutput, {}, failure(kind)); }
 function retry(kind: Failure['kind'], delay = 0): QueryAttempt<AreaCodeMatches> { return newQueryRetry(failure(kind), delay); }

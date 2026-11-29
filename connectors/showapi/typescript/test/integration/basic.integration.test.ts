@@ -18,7 +18,11 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
   let attempts = 0;
-  const server = createServer((_request, response) => {
+  const server = createServer((request, response) => {
+    if (request.method !== 'POST' || request.url !== '/fixture/9-3?appKey=secretKey') {
+      response.writeHead(400).end();
+      return;
+    }
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
     response.writeHead(200, { 'Content-Type': 'application/json' }).end("{\"showapi_res_code\":0,\"showapi_res_body\":{\"ret_code\":0,\"list\":[{\"prov\":\"云南\",\"area\":\"丽江\",\"areaCode\":\"530700\",\"cityInfo\":{\"latitude\":26.9}}]}}");
@@ -30,11 +34,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const directory = await mkdtemp(join(tmpdir(), 'dex-showapi-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   const credentials: Credentials = { appKey: new SecretString('secretKey') };
-  const provider = new ShowAPIClient({}, { resolve: async () => credentials }, { send: async request => {
-    const target = new URL(request.url);
-    const reply = await fetch(`http://127.0.0.1:${address.port}${target.pathname}${target.search}`, { method: request.method, headers: request.headers, body: request.body ? Buffer.from(request.body) : undefined });
-    return { status: reply.status, headers: Object.fromEntries(reply.headers), body: new Uint8Array(await reply.arrayBuffer()) };
-  } });
+  const provider = new ShowAPIClient({baseUrl: `http://127.0.0.1:${address.port}/fixture/`}, {resolve: async () => credentials});
   const connection = newConnection(provider, { provider: 'showapi', name: ConnectionName });
   const flow = new ShowAPIInspectionFlow(connection);
   const registry = new Registry([flow]);
