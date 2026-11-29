@@ -686,3 +686,21 @@ def update_template(value: models.UpdateTemplateInput) -> str:
 
 def update_automation(value: models.UpdateAutomationInput) -> str:
     return f"/automations/{_segment(value.id)}"
+
+
+def reply_inbox_thread_email(value: models.ReplyInboxThreadEmailInput) -> str:
+    thread = f"/inboxes/{_segment(value.inbox_id)}/threads/{_segment(value.thread_id)}"
+    return f"{thread}/emails/{_segment(value.email_id)}/reply"
+
+
+def forward_inbox_thread_email(value: models.ForwardInboxThreadEmailInput) -> str:
+    thread = f"/inboxes/{_segment(value.inbox_id)}/threads/{_segment(value.thread_id)}"
+    return f"{thread}/emails/{_segment(value.email_id)}/forward"
+
+
+def create_inbox_draft(value: models.CreateInboxDraftInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/drafts"
+
+
+def send_inbox_draft(value: models.SendInboxDraftInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/drafts/{_segment(value.draft_id)}/send"

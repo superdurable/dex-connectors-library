@@ -17,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import AccountUsage, Automation, AutomationPage, AutomationReference, AutomationRun, AutomationRunPage, AutomationStatus, BatchRemoveSuppressionsInput, Broadcast, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, ChangeInboxThreadLabelsInput, Contact, ContactImport, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactPropertyReference, ContactReference, ContactSegmentInput, ContactSegmentReference, ContactTopicPage, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainPage, DomainReference, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, EventReference, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentReference, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxDraftReference, InboxLabelList, InboxLabelReference, InboxPage, InboxReference, InboxThreadEmail, InboxThreadEmailPage, InboxThreadLabelList, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemoveInboxThreadLabelInput, RemovedContactSegment, RemovedSuppressionBatch, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SegmentReference, SendBatchEmailsInput, SendEmailInput, SentEmail, SentEmailPage, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, Topic, TopicPage, TopicReference, UpdateAutomationInput, UpdateBroadcastInput, UpdateContactInput, UpdateContactPropertyInput, UpdateContactTopicsInput, UpdateDomainInput, UpdateEventInput, UpdateInboxAgentInput, UpdateInboxDraftInput, UpdateInboxInput, UpdateInboxLabelInput, UpdateInboxThreadInput, UpdateScheduledEmailInput, UpdateSegmentInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdatedContactTopics, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage, WebhookReference
+from ..models import AccountUsage, Automation, AutomationPage, AutomationReference, AutomationRun, AutomationRunPage, AutomationStatus, BatchRemoveSuppressionsInput, Broadcast, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, ChangeInboxThreadLabelsInput, Contact, ContactImport, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactPropertyReference, ContactReference, ContactSegmentInput, ContactSegmentReference, ContactTopicPage, CreateInboxDraftInput, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainPage, DomainReference, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, EventReference, ForwardInboxThreadEmailInput, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentReference, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxDraftReference, InboxLabelList, InboxLabelReference, InboxPage, InboxReference, InboxThreadEmail, InboxThreadEmailPage, InboxThreadLabelList, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemoveInboxThreadLabelInput, RemovedContactSegment, RemovedSuppressionBatch, ReplyInboxThreadEmailInput, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SegmentReference, SendBatchEmailsInput, SendEmailInput, SendInboxDraftInput, SentEmail, SentEmailPage, SentInboxDraft, SentInboxThreadEmail, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, Topic, TopicPage, TopicReference, UpdateAutomationInput, UpdateBroadcastInput, UpdateContactInput, UpdateContactPropertyInput, UpdateContactTopicsInput, UpdateDomainInput, UpdateEventInput, UpdateInboxAgentInput, UpdateInboxDraftInput, UpdateInboxInput, UpdateInboxLabelInput, UpdateInboxThreadInput, UpdateScheduledEmailInput, UpdateSegmentInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdatedContactTopics, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage, WebhookReference
 
 StepInput = TypeVar("StepInput")
 
@@ -35,6 +35,8 @@ def new_send_email_step(
     defect: dex.StepTarget[MutationResult[SentEmail]] | None = None,
     result_attribute: dex.Attribute[MutationResult[SentEmail]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, SendEmailInput, SentEmail]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3079,6 +3081,8 @@ def new_delete_contact_step(
     defect: dex.StepTarget[MutationResult[DeletedContact]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedContact]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteContactInput, DeletedContact]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3132,6 +3136,8 @@ def new_delete_domain_step(
     defect: dex.StepTarget[MutationResult[DeletedDomain]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedDomain]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteDomainInput, DeletedDomain]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3185,6 +3191,8 @@ def new_delete_topic_step(
     defect: dex.StepTarget[MutationResult[DeletedTopic]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedTopic]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteTopicInput, DeletedTopic]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3238,6 +3246,8 @@ def new_delete_segment_step(
     defect: dex.StepTarget[MutationResult[DeletedSegment]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedSegment]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteSegmentInput, DeletedSegment]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3291,6 +3301,8 @@ def new_delete_contact_property_step(
     defect: dex.StepTarget[MutationResult[DeletedContactProperty]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedContactProperty]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteContactPropertyInput, DeletedContactProperty]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3344,6 +3356,8 @@ def new_delete_broadcast_step(
     defect: dex.StepTarget[MutationResult[DeletedBroadcast]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedBroadcast]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteBroadcastInput, DeletedBroadcast]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3397,6 +3411,8 @@ def new_delete_template_step(
     defect: dex.StepTarget[MutationResult[DeletedTemplate]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedTemplate]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteTemplateInput, DeletedTemplate]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3450,6 +3466,8 @@ def new_delete_suppression_step(
     defect: dex.StepTarget[MutationResult[DeletedSuppression]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedSuppression]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteSuppressionInput, DeletedSuppression]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3503,6 +3521,8 @@ def new_delete_webhook_step(
     defect: dex.StepTarget[MutationResult[DeletedWebhook]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedWebhook]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteWebhookInput, DeletedWebhook]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3556,6 +3576,8 @@ def new_delete_event_step(
     defect: dex.StepTarget[MutationResult[DeletedEvent]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedEvent]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteEventInput, DeletedEvent]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3609,6 +3631,8 @@ def new_delete_automation_step(
     defect: dex.StepTarget[MutationResult[DeletedAutomation]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedAutomation]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteAutomationInput, DeletedAutomation]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3662,6 +3686,8 @@ def new_delete_inbox_step(
     defect: dex.StepTarget[MutationResult[DeletedInbox]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedInbox]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteInboxInput, DeletedInbox]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3715,6 +3741,8 @@ def new_delete_inbox_label_step(
     defect: dex.StepTarget[MutationResult[DeletedInboxLabel]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedInboxLabel]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteInboxLabelInput, DeletedInboxLabel]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3768,6 +3796,8 @@ def new_delete_inbox_thread_step(
     defect: dex.StepTarget[MutationResult[DeletedInboxThread]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedInboxThread]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteInboxThreadInput, DeletedInboxThread]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3821,6 +3851,8 @@ def new_delete_inbox_draft_step(
     defect: dex.StepTarget[MutationResult[DeletedInboxDraft]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedInboxDraft]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteInboxDraftInput, DeletedInboxDraft]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3874,6 +3906,8 @@ def new_stop_automation_step(
     defect: dex.StepTarget[MutationResult[AutomationStatus]] | None = None,
     result_attribute: dex.Attribute[MutationResult[AutomationStatus]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, StopAutomationInput, AutomationStatus]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3927,6 +3961,8 @@ def new_publish_template_step(
     defect: dex.StepTarget[MutationResult[TemplateReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[TemplateReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, PublishTemplateInput, TemplateReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -3980,6 +4016,8 @@ def new_cancel_broadcast_step(
     defect: dex.StepTarget[MutationResult[BroadcastReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[BroadcastReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, CancelBroadcastInput, BroadcastReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4033,6 +4071,8 @@ def new_verify_domain_step(
     defect: dex.StepTarget[MutationResult[DomainReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DomainReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, VerifyDomainInput, DomainReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4086,6 +4126,8 @@ def new_cancel_scheduled_email_step(
     defect: dex.StepTarget[MutationResult[EmailReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[EmailReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, CancelScheduledEmailInput, EmailReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4139,6 +4181,8 @@ def new_verify_domain_claim_step(
     defect: dex.StepTarget[MutationResult[DomainClaim]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DomainClaim]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, VerifyDomainClaimInput, DomainClaim]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4192,6 +4236,8 @@ def new_add_contact_to_segment_step(
     defect: dex.StepTarget[MutationResult[ContactSegmentReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ContactSegmentReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, ContactSegmentInput, ContactSegmentReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4245,6 +4291,8 @@ def new_remove_contact_from_segment_step(
     defect: dex.StepTarget[MutationResult[RemovedContactSegment]] | None = None,
     result_attribute: dex.Attribute[MutationResult[RemovedContactSegment]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, ContactSegmentInput, RemovedContactSegment]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4298,6 +4346,8 @@ def new_update_contact_step(
     defect: dex.StepTarget[MutationResult[ContactReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ContactReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateContactInput, ContactReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4351,6 +4401,8 @@ def new_update_domain_step(
     defect: dex.StepTarget[MutationResult[DomainReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DomainReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateDomainInput, DomainReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4404,6 +4456,8 @@ def new_update_segment_step(
     defect: dex.StepTarget[MutationResult[SegmentReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[SegmentReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateSegmentInput, SegmentReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4457,6 +4511,8 @@ def new_update_topic_step(
     defect: dex.StepTarget[MutationResult[TopicReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[TopicReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateTopicInput, TopicReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4510,6 +4566,8 @@ def new_update_inbox_label_step(
     defect: dex.StepTarget[MutationResult[InboxLabelReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[InboxLabelReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateInboxLabelInput, InboxLabelReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4563,6 +4621,8 @@ def new_update_inbox_step(
     defect: dex.StepTarget[MutationResult[InboxReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[InboxReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateInboxInput, InboxReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4616,6 +4676,8 @@ def new_update_inbox_thread_step(
     defect: dex.StepTarget[MutationResult[InboxThreadReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[InboxThreadReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateInboxThreadInput, InboxThreadReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4669,6 +4731,8 @@ def new_add_inbox_thread_labels_step(
     defect: dex.StepTarget[MutationResult[InboxThreadLabelList]] | None = None,
     result_attribute: dex.Attribute[MutationResult[InboxThreadLabelList]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, ChangeInboxThreadLabelsInput, InboxThreadLabelList]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4722,6 +4786,8 @@ def new_set_inbox_thread_labels_step(
     defect: dex.StepTarget[MutationResult[InboxThreadLabelList]] | None = None,
     result_attribute: dex.Attribute[MutationResult[InboxThreadLabelList]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, ChangeInboxThreadLabelsInput, InboxThreadLabelList]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4775,6 +4841,8 @@ def new_remove_inbox_thread_label_step(
     defect: dex.StepTarget[MutationResult[InboxThreadLabelList]] | None = None,
     result_attribute: dex.Attribute[MutationResult[InboxThreadLabelList]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, RemoveInboxThreadLabelInput, InboxThreadLabelList]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4828,6 +4896,8 @@ def new_update_inbox_agent_step(
     defect: dex.StepTarget[MutationResult[InboxAgentReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[InboxAgentReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateInboxAgentInput, InboxAgentReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4881,6 +4951,8 @@ def new_update_broadcast_step(
     defect: dex.StepTarget[MutationResult[BroadcastReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[BroadcastReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateBroadcastInput, BroadcastReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4934,6 +5006,8 @@ def new_update_webhook_step(
     defect: dex.StepTarget[MutationResult[WebhookReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[WebhookReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateWebhookInput, WebhookReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -4987,6 +5061,8 @@ def new_update_inbox_draft_step(
     defect: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[InboxDraftReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateInboxDraftInput, InboxDraftReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5040,6 +5116,8 @@ def new_update_event_step(
     defect: dex.StepTarget[MutationResult[EventReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[EventReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateEventInput, EventReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5093,6 +5171,8 @@ def new_update_scheduled_email_step(
     defect: dex.StepTarget[MutationResult[EmailReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[EmailReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateScheduledEmailInput, EmailReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5146,6 +5226,8 @@ def new_update_contact_property_step(
     defect: dex.StepTarget[MutationResult[ContactPropertyReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ContactPropertyReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateContactPropertyInput, ContactPropertyReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5199,6 +5281,8 @@ def new_update_contact_topics_step(
     defect: dex.StepTarget[MutationResult[UpdatedContactTopics]] | None = None,
     result_attribute: dex.Attribute[MutationResult[UpdatedContactTopics]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateContactTopicsInput, UpdatedContactTopics]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5251,6 +5335,8 @@ def new_send_batch_emails_step(
     defect: dex.StepTarget[MutationResult[SentEmailPage]] | None = None,
     result_attribute: dex.Attribute[MutationResult[SentEmailPage]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, SendBatchEmailsInput, SentEmailPage]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5302,6 +5388,8 @@ def new_update_template_step(
     defect: dex.StepTarget[MutationResult[TemplateReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[TemplateReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateTemplateInput, TemplateReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5355,6 +5443,8 @@ def new_update_automation_step(
     defect: dex.StepTarget[MutationResult[AutomationReference]] | None = None,
     result_attribute: dex.Attribute[MutationResult[AutomationReference]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateAutomationInput, AutomationReference]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5407,6 +5497,8 @@ def new_batch_remove_suppressions_step(
     defect: dex.StepTarget[MutationResult[RemovedSuppressionBatch]] | None = None,
     result_attribute: dex.Attribute[MutationResult[RemovedSuppressionBatch]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, BatchRemoveSuppressionsInput, RemovedSuppressionBatch]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("Resend Step connection name must match its connection reference")
@@ -5442,6 +5534,226 @@ def new_batch_remove_suppressions_step(
     )
 
 setattr(new_batch_remove_suppressions_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_reply_inbox_thread_email_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ReplyInboxThreadEmailInput],
+    sent: dex.StepTarget[MutationResult[SentInboxThreadEmail]],
+    not_found: dex.StepTarget[MutationResult[SentInboxThreadEmail]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[SentInboxThreadEmail]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[SentInboxThreadEmail]] | None = None,
+    defect: dex.StepTarget[MutationResult[SentInboxThreadEmail]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[SentInboxThreadEmail]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, ReplyInboxThreadEmailInput, SentInboxThreadEmail]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "sent": sent,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "reply_inbox_thread_email"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_reply_inbox_thread_email_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_forward_inbox_thread_email_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ForwardInboxThreadEmailInput],
+    sent: dex.StepTarget[MutationResult[SentInboxThreadEmail]],
+    not_found: dex.StepTarget[MutationResult[SentInboxThreadEmail]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[SentInboxThreadEmail]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[SentInboxThreadEmail]] | None = None,
+    defect: dex.StepTarget[MutationResult[SentInboxThreadEmail]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[SentInboxThreadEmail]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, ForwardInboxThreadEmailInput, SentInboxThreadEmail]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "sent": sent,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "forward_inbox_thread_email"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_forward_inbox_thread_email_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_create_inbox_draft_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateInboxDraftInput],
+    created: dex.StepTarget[MutationResult[InboxDraftReference]],
+    not_found: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
+    defect: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[InboxDraftReference]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateInboxDraftInput, InboxDraftReference]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_inbox_draft"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_create_inbox_draft_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_send_inbox_draft_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SendInboxDraftInput],
+    sent: dex.StepTarget[MutationResult[SentInboxDraft]],
+    not_found: dex.StepTarget[MutationResult[SentInboxDraft]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[SentInboxDraft]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[SentInboxDraft]] | None = None,
+    defect: dex.StepTarget[MutationResult[SentInboxDraft]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[SentInboxDraft]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, SendInboxDraftInput, SentInboxDraft]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "sent": sent,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "send_inbox_draft"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_send_inbox_draft_step, '__module__', 'dex_connectors.resend.steps')
 
 
 def _bound_operation(connection: Connection, operation_name: str) -> Any:

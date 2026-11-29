@@ -23,6 +23,7 @@ from ._generated.steps import new_add_inbox_thread_labels_step as new_add_inbox_
 from ._generated.steps import new_batch_remove_suppressions_step as new_batch_remove_suppressions_step
 from ._generated.steps import new_cancel_broadcast_step as new_cancel_broadcast_step
 from ._generated.steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
+from ._generated.steps import new_create_inbox_draft_step as new_create_inbox_draft_step
 from ._generated.steps import new_delete_automation_step as new_delete_automation_step
 from ._generated.steps import new_delete_broadcast_step as new_delete_broadcast_step
 from ._generated.steps import new_delete_contact_property_step as new_delete_contact_property_step
@@ -38,6 +39,7 @@ from ._generated.steps import new_delete_suppression_step as new_delete_suppress
 from ._generated.steps import new_delete_template_step as new_delete_template_step
 from ._generated.steps import new_delete_topic_step as new_delete_topic_step
 from ._generated.steps import new_delete_webhook_step as new_delete_webhook_step
+from ._generated.steps import new_forward_inbox_thread_email_step as new_forward_inbox_thread_email_step
 from ._generated.steps import new_get_automation_run_step as new_get_automation_run_step
 from ._generated.steps import new_get_automation_step as new_get_automation_step
 from ._generated.steps import new_get_broadcast_step as new_get_broadcast_step
@@ -102,11 +104,13 @@ from ._generated.steps import new_list_webhooks_step as new_list_webhooks_step
 from ._generated.steps import new_publish_template_step as new_publish_template_step
 from ._generated.steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
 from ._generated.steps import new_remove_inbox_thread_label_step as new_remove_inbox_thread_label_step
+from ._generated.steps import new_reply_inbox_thread_email_step as new_reply_inbox_thread_email_step
 from ._generated.steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 from ._generated.steps import new_send_batch_emails_step as new_send_batch_emails_step
 from ._generated.steps import (
     new_send_email_step as new_send_email_step,
 )
+from ._generated.steps import new_send_inbox_draft_step as new_send_inbox_draft_step
 from ._generated.steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
 from ._generated.steps import new_stop_automation_step as new_stop_automation_step
 from ._generated.steps import new_update_automation_step as new_update_automation_step

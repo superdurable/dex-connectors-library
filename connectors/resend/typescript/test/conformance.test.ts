@@ -349,6 +349,34 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client
       .batchRemoveSuppressions()
       .invoke(call, models.BatchRemoveSuppressionsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'replyInboxThreadEmail')
+    return replayKeyedInboxMutation(
+      client.replyInboxThreadEmail(),
+      call,
+      models.ReplyInboxThreadEmailInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'forwardInboxThreadEmail')
+    return replayKeyedInboxMutation(
+      client.forwardInboxThreadEmail(),
+      call,
+      models.ForwardInboxThreadEmailInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createInboxDraft')
+    return replayKeyedInboxMutation(
+      client.createInboxDraft(),
+      call,
+      models.CreateInboxDraftInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'sendInboxDraft')
+    return replayKeyedInboxMutation(
+      client.sendInboxDraft(),
+      call,
+      models.SendInboxDraftInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')
@@ -360,4 +388,18 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'listInboxes')
     return client.listInboxes().invoke(call, models.ListInboxesInputSchema.parse(scenario.input));
   throw new Error(`unknown Resend operation ${scenario.operation}`);
+}
+
+function replayKeyedInboxMutation<I, O>(
+  operation: Mutation<I, O>,
+  call: Call,
+  input: I,
+  expectedKey: string,
+) {
+  return invokeProductionMutation(
+    operation,
+    expectedKey,
+    (recording) => runMutation(recording as Mutation<I, O>, call, input),
+    (error) => error instanceof RetryError,
+  );
 }

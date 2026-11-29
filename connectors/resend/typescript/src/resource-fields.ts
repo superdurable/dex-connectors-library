@@ -970,3 +970,11 @@ export function decodeRemovedSuppressionBatch(value: unknown): Models.RemovedSup
   if (!Array.isArray(rows) || !rows.length) throw new TypeError('missing removal acknowledgements');
   return { data: rows.map(decodeDeletedSuppression) };
 }
+
+export function decodeSentInboxThreadEmail(value: unknown): Models.SentInboxThreadEmail {
+  return { id: acknowledgedResourceId(value) };
+}
+
+export function decodeSentInboxDraft(value: unknown): Models.SentInboxDraft {
+  return { id: acknowledgedResourceId(value) };
+}

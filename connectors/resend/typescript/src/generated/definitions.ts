@@ -38,6 +38,7 @@ export const UpdateContactDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateContact. */
 export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -71,6 +72,7 @@ export const DeleteContactDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteContact. */
 export const DeleteContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -104,6 +106,7 @@ export const DeleteDomainDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteDomain. */
 export const DeleteDomainMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -137,6 +140,7 @@ export const UpdateDomainDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateDomain. */
 export const UpdateDomainMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -170,6 +174,7 @@ export const VerifyDomainDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for verifyDomain. */
 export const VerifyDomainMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -203,6 +208,7 @@ export const UpdateScheduledEmailDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateScheduledEmail. */
 export const UpdateScheduledEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -236,6 +242,7 @@ export const CancelScheduledEmailDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for cancelScheduledEmail. */
 export const CancelScheduledEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -265,6 +272,7 @@ export const SendEmailDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for sendEmail. */
 export const SendEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -294,6 +302,7 @@ export const SendBatchEmailsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for sendBatchEmails. */
 export const SendBatchEmailsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -451,6 +460,7 @@ export const UpdateTopicDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateTopic. */
 export const UpdateTopicMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -484,6 +494,7 @@ export const DeleteTopicDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteTopic. */
 export const DeleteTopicMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -794,6 +805,7 @@ export const UpdateSegmentDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateSegment. */
 export const UpdateSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -827,6 +839,7 @@ export const DeleteSegmentDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteSegment. */
 export const DeleteSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -889,6 +902,7 @@ export const AddContactToSegmentDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for addContactToSegment. */
 export const AddContactToSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -922,6 +936,7 @@ export const RemoveContactFromSegmentDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for removeContactFromSegment. */
 export const RemoveContactFromSegmentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1017,6 +1032,7 @@ export const UpdateContactTopicsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateContactTopics. */
 export const UpdateContactTopicsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1174,6 +1190,7 @@ export const UpdateContactPropertyDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateContactProperty. */
 export const UpdateContactPropertyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1207,6 +1224,7 @@ export const DeleteContactPropertyDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteContactProperty. */
 export const DeleteContactPropertyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1302,6 +1320,7 @@ export const UpdateBroadcastDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateBroadcast. */
 export const UpdateBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1335,6 +1354,7 @@ export const DeleteBroadcastDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteBroadcast. */
 export const DeleteBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1368,6 +1388,7 @@ export const CancelBroadcastDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for cancelBroadcast. */
 export const CancelBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1736,6 +1757,7 @@ export const UpdateTemplateDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateTemplate. */
 export const UpdateTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1769,6 +1791,7 @@ export const DeleteTemplateDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteTemplate. */
 export const DeleteTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1802,6 +1825,7 @@ export const PublishTemplateDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for publishTemplate. */
 export const PublishTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1897,6 +1921,7 @@ export const DeleteSuppressionDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteSuppression. */
 export const DeleteSuppressionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1926,6 +1951,7 @@ export const BatchRemoveSuppressionsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for batchRemoveSuppressions. */
 export const BatchRemoveSuppressionsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2021,6 +2047,7 @@ export const UpdateWebhookDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateWebhook. */
 export const UpdateWebhookMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2054,6 +2081,7 @@ export const DeleteWebhookDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteWebhook. */
 export const DeleteWebhookMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2240,6 +2268,7 @@ export const UpdateEventDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateEvent. */
 export const UpdateEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2273,6 +2302,7 @@ export const DeleteEventDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteEvent. */
 export const DeleteEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2368,6 +2398,7 @@ export const UpdateAutomationDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateAutomation. */
 export const UpdateAutomationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2401,6 +2432,7 @@ export const DeleteAutomationDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteAutomation. */
 export const DeleteAutomationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2434,6 +2466,7 @@ export const StopAutomationDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for stopAutomation. */
 export const StopAutomationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2591,6 +2624,7 @@ export const UpdateInboxDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateInbox. */
 export const UpdateInboxMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2624,6 +2658,7 @@ export const DeleteInboxDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteInbox. */
 export const DeleteInboxMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2690,6 +2725,7 @@ export const UpdateInboxAgentDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateInboxAgent. */
 export const UpdateInboxAgentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2756,6 +2792,7 @@ export const UpdateInboxLabelDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateInboxLabel. */
 export const UpdateInboxLabelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2789,6 +2826,7 @@ export const DeleteInboxLabelDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteInboxLabel. */
 export const DeleteInboxLabelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2921,6 +2959,7 @@ export const UpdateInboxThreadDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateInboxThread. */
 export const UpdateInboxThreadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2954,6 +2993,7 @@ export const DeleteInboxThreadDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteInboxThread. */
 export const DeleteInboxThreadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -2987,6 +3027,7 @@ export const AddInboxThreadLabelsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for addInboxThreadLabels. */
 export const AddInboxThreadLabelsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -3020,6 +3061,7 @@ export const SetInboxThreadLabelsDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for setInboxThreadLabels. */
 export const SetInboxThreadLabelsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -3053,6 +3095,7 @@ export const RemoveInboxThreadLabelDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for removeInboxThreadLabel. */
 export const RemoveInboxThreadLabelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -3123,6 +3166,74 @@ export const GetInboxThreadEmailDefinition: QueryDefinition = {
 /** Manifest metadata for getInboxThreadEmail. */
 export const GetInboxThreadEmailMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for replyInboxThreadEmail. */
+export const ReplyInboxThreadEmailBranch = {
+  Sent: "sent",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const ReplyInboxThreadEmailBranchSent = ReplyInboxThreadEmailBranch.Sent;
+/** The inbox resource does not exist. */
+export const ReplyInboxThreadEmailBranchNotFound = ReplyInboxThreadEmailBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const ReplyInboxThreadEmailBranchProviderRejected = ReplyInboxThreadEmailBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const ReplyInboxThreadEmailBranchInvalidResponse = ReplyInboxThreadEmailBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ReplyInboxThreadEmailBranchDefect = ReplyInboxThreadEmailBranch.Defect;
+/** Manifest definition for replyInboxThreadEmail. */
+export const ReplyInboxThreadEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "replyInboxThreadEmail" },
+  branches: [
+    { id: "sent", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for replyInboxThreadEmail. */
+export const ReplyInboxThreadEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for forwardInboxThreadEmail. */
+export const ForwardInboxThreadEmailBranch = {
+  Sent: "sent",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const ForwardInboxThreadEmailBranchSent = ForwardInboxThreadEmailBranch.Sent;
+/** The inbox resource does not exist. */
+export const ForwardInboxThreadEmailBranchNotFound = ForwardInboxThreadEmailBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const ForwardInboxThreadEmailBranchProviderRejected = ForwardInboxThreadEmailBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const ForwardInboxThreadEmailBranchInvalidResponse = ForwardInboxThreadEmailBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ForwardInboxThreadEmailBranchDefect = ForwardInboxThreadEmailBranch.Defect;
+/** Manifest definition for forwardInboxThreadEmail. */
+export const ForwardInboxThreadEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "forwardInboxThreadEmail" },
+  branches: [
+    { id: "sent", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for forwardInboxThreadEmail. */
+export const ForwardInboxThreadEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listInboxDrafts. */
 export const ListInboxDraftsBranch = {
   Listed: "listed",
@@ -3155,6 +3266,40 @@ export const ListInboxDraftsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listInboxDrafts. */
 export const ListInboxDraftsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createInboxDraft. */
+export const CreateInboxDraftBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the draft request. */
+export const CreateInboxDraftBranchCreated = CreateInboxDraftBranch.Created;
+/** The draft resource does not exist. */
+export const CreateInboxDraftBranchNotFound = CreateInboxDraftBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const CreateInboxDraftBranchProviderRejected = CreateInboxDraftBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const CreateInboxDraftBranchInvalidResponse = CreateInboxDraftBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const CreateInboxDraftBranchDefect = CreateInboxDraftBranch.Defect;
+/** Manifest definition for createInboxDraft. */
+export const CreateInboxDraftDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createInboxDraft" },
+  branches: [
+    { id: "created", description: "Resend completed the draft request." },
+    { id: "notFound", description: "The draft resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createInboxDraft. */
+export const CreateInboxDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getInboxDraft. */
 export const GetInboxDraftBranch = {
@@ -3218,6 +3363,7 @@ export const UpdateInboxDraftDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateInboxDraft. */
 export const UpdateInboxDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -3251,9 +3397,44 @@ export const DeleteInboxDraftDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteInboxDraft. */
 export const DeleteInboxDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendInboxDraft. */
+export const SendInboxDraftBranch = {
+  Sent: "sent",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the draft request. */
+export const SendInboxDraftBranchSent = SendInboxDraftBranch.Sent;
+/** The draft resource does not exist. */
+export const SendInboxDraftBranchNotFound = SendInboxDraftBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const SendInboxDraftBranchProviderRejected = SendInboxDraftBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const SendInboxDraftBranchInvalidResponse = SendInboxDraftBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SendInboxDraftBranchDefect = SendInboxDraftBranch.Defect;
+/** Manifest definition for sendInboxDraft. */
+export const SendInboxDraftDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendInboxDraft" },
+  branches: [
+    { id: "sent", description: "Resend completed the draft request." },
+    { id: "notFound", description: "The draft resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for sendInboxDraft. */
+export const SendInboxDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getDomainClaim. */
 export const GetDomainClaimBranch = {
@@ -3317,6 +3498,7 @@ export const VerifyDomainClaimDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for verifyDomainClaim. */
 export const VerifyDomainClaimMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -34,6 +34,8 @@ mod thread_mutations;
 pub use thread_mutations::*;
 mod resource_updates;
 pub use resource_updates::*;
+mod inbox_message_writes;
+pub use inbox_message_writes::*;
 mod email_delivery;
 mod resource_actions;
 pub use email_delivery::*;
@@ -606,6 +608,22 @@ impl Client {
     /// Bind batchRemoveSuppressions to this client.
     pub fn batch_remove_suppressions(self: &Arc<Self>) -> BatchRemoveSuppressionsOperation {
         BatchRemoveSuppressionsOperation(self.clone())
+    }
+    /// Bind replyInboxThreadEmail to this client.
+    pub fn reply_inbox_thread_email(self: &Arc<Self>) -> ReplyInboxThreadEmailOperation {
+        ReplyInboxThreadEmailOperation(self.clone())
+    }
+    /// Bind forwardInboxThreadEmail to this client.
+    pub fn forward_inbox_thread_email(self: &Arc<Self>) -> ForwardInboxThreadEmailOperation {
+        ForwardInboxThreadEmailOperation(self.clone())
+    }
+    /// Bind createInboxDraft to this client.
+    pub fn create_inbox_draft(self: &Arc<Self>) -> CreateInboxDraftOperation {
+        CreateInboxDraftOperation(self.clone())
+    }
+    /// Bind sendInboxDraft to this client.
+    pub fn send_inbox_draft(self: &Arc<Self>) -> SendInboxDraftOperation {
+        SendInboxDraftOperation(self.clone())
     }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {

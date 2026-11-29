@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -120,8 +121,13 @@ SEND_BATCH_EMAILS_OPERATION_ID = "sendBatchEmails"
 UPDATE_TEMPLATE_OPERATION_ID = "updateTemplate"
 UPDATE_AUTOMATION_OPERATION_ID = "updateAutomation"
 BATCH_REMOVE_SUPPRESSIONS_OPERATION_ID = "batchRemoveSuppressions"
+REPLY_INBOX_THREAD_EMAIL_OPERATION_ID = "replyInboxThreadEmail"
+FORWARD_INBOX_THREAD_EMAIL_OPERATION_ID = "forwardInboxThreadEmail"
+CREATE_INBOX_DRAFT_OPERATION_ID = "createInboxDraft"
+SEND_INBOX_DRAFT_OPERATION_ID = "sendInboxDraft"
 ADDED = "added"
 CANCELLED = "cancelled"
+CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -149,6 +155,7 @@ SEND_EMAIL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 GET_EMAIL_DEFINITION = QueryDefinition(
@@ -1066,6 +1073,7 @@ DELETE_CONTACT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_DOMAIN_DEFINITION = MutationDefinition(
@@ -1082,6 +1090,7 @@ DELETE_DOMAIN_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_TOPIC_DEFINITION = MutationDefinition(
@@ -1098,6 +1107,7 @@ DELETE_TOPIC_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_SEGMENT_DEFINITION = MutationDefinition(
@@ -1114,6 +1124,7 @@ DELETE_SEGMENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_CONTACT_PROPERTY_DEFINITION = MutationDefinition(
@@ -1130,6 +1141,7 @@ DELETE_CONTACT_PROPERTY_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_BROADCAST_DEFINITION = MutationDefinition(
@@ -1146,6 +1158,7 @@ DELETE_BROADCAST_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_TEMPLATE_DEFINITION = MutationDefinition(
@@ -1162,6 +1175,7 @@ DELETE_TEMPLATE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_SUPPRESSION_DEFINITION = MutationDefinition(
@@ -1178,6 +1192,7 @@ DELETE_SUPPRESSION_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_WEBHOOK_DEFINITION = MutationDefinition(
@@ -1194,6 +1209,7 @@ DELETE_WEBHOOK_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_EVENT_DEFINITION = MutationDefinition(
@@ -1210,6 +1226,7 @@ DELETE_EVENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_AUTOMATION_DEFINITION = MutationDefinition(
@@ -1226,6 +1243,7 @@ DELETE_AUTOMATION_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_INBOX_DEFINITION = MutationDefinition(
@@ -1242,6 +1260,7 @@ DELETE_INBOX_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_INBOX_LABEL_DEFINITION = MutationDefinition(
@@ -1258,6 +1277,7 @@ DELETE_INBOX_LABEL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_INBOX_THREAD_DEFINITION = MutationDefinition(
@@ -1274,6 +1294,7 @@ DELETE_INBOX_THREAD_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_INBOX_DRAFT_DEFINITION = MutationDefinition(
@@ -1290,6 +1311,7 @@ DELETE_INBOX_DRAFT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 STOP_AUTOMATION_DEFINITION = MutationDefinition(
@@ -1306,6 +1328,7 @@ STOP_AUTOMATION_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 PUBLISH_TEMPLATE_DEFINITION = MutationDefinition(
@@ -1322,6 +1345,7 @@ PUBLISH_TEMPLATE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 CANCEL_BROADCAST_DEFINITION = MutationDefinition(
@@ -1338,6 +1362,7 @@ CANCEL_BROADCAST_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 VERIFY_DOMAIN_DEFINITION = MutationDefinition(
@@ -1354,6 +1379,7 @@ VERIFY_DOMAIN_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 CANCEL_SCHEDULED_EMAIL_DEFINITION = MutationDefinition(
@@ -1370,6 +1396,7 @@ CANCEL_SCHEDULED_EMAIL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 VERIFY_DOMAIN_CLAIM_DEFINITION = MutationDefinition(
@@ -1386,6 +1413,7 @@ VERIFY_DOMAIN_CLAIM_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 ADD_CONTACT_TO_SEGMENT_DEFINITION = MutationDefinition(
@@ -1402,6 +1430,7 @@ ADD_CONTACT_TO_SEGMENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 REMOVE_CONTACT_FROM_SEGMENT_DEFINITION = MutationDefinition(
@@ -1418,6 +1447,7 @@ REMOVE_CONTACT_FROM_SEGMENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_CONTACT_DEFINITION = MutationDefinition(
@@ -1434,6 +1464,7 @@ UPDATE_CONTACT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_DOMAIN_DEFINITION = MutationDefinition(
@@ -1450,6 +1481,7 @@ UPDATE_DOMAIN_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_SEGMENT_DEFINITION = MutationDefinition(
@@ -1466,6 +1498,7 @@ UPDATE_SEGMENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_TOPIC_DEFINITION = MutationDefinition(
@@ -1482,6 +1515,7 @@ UPDATE_TOPIC_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_INBOX_LABEL_DEFINITION = MutationDefinition(
@@ -1498,6 +1532,7 @@ UPDATE_INBOX_LABEL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_INBOX_DEFINITION = MutationDefinition(
@@ -1514,6 +1549,7 @@ UPDATE_INBOX_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_INBOX_THREAD_DEFINITION = MutationDefinition(
@@ -1530,6 +1566,7 @@ UPDATE_INBOX_THREAD_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 ADD_INBOX_THREAD_LABELS_DEFINITION = MutationDefinition(
@@ -1546,6 +1583,7 @@ ADD_INBOX_THREAD_LABELS_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 SET_INBOX_THREAD_LABELS_DEFINITION = MutationDefinition(
@@ -1562,6 +1600,7 @@ SET_INBOX_THREAD_LABELS_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 REMOVE_INBOX_THREAD_LABEL_DEFINITION = MutationDefinition(
@@ -1578,6 +1617,7 @@ REMOVE_INBOX_THREAD_LABEL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_INBOX_AGENT_DEFINITION = MutationDefinition(
@@ -1594,6 +1634,7 @@ UPDATE_INBOX_AGENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_BROADCAST_DEFINITION = MutationDefinition(
@@ -1610,6 +1651,7 @@ UPDATE_BROADCAST_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_WEBHOOK_DEFINITION = MutationDefinition(
@@ -1626,6 +1668,7 @@ UPDATE_WEBHOOK_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_INBOX_DRAFT_DEFINITION = MutationDefinition(
@@ -1642,6 +1685,7 @@ UPDATE_INBOX_DRAFT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_EVENT_DEFINITION = MutationDefinition(
@@ -1658,6 +1702,7 @@ UPDATE_EVENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_SCHEDULED_EMAIL_DEFINITION = MutationDefinition(
@@ -1674,6 +1719,7 @@ UPDATE_SCHEDULED_EMAIL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_CONTACT_PROPERTY_DEFINITION = MutationDefinition(
@@ -1690,6 +1736,7 @@ UPDATE_CONTACT_PROPERTY_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_CONTACT_TOPICS_DEFINITION = MutationDefinition(
@@ -1706,6 +1753,7 @@ UPDATE_CONTACT_TOPICS_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 SEND_BATCH_EMAILS_DEFINITION = MutationDefinition(
@@ -1721,6 +1769,7 @@ SEND_BATCH_EMAILS_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_TEMPLATE_DEFINITION = MutationDefinition(
@@ -1737,6 +1786,7 @@ UPDATE_TEMPLATE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_AUTOMATION_DEFINITION = MutationDefinition(
@@ -1753,6 +1803,7 @@ UPDATE_AUTOMATION_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 BATCH_REMOVE_SUPPRESSIONS_DEFINITION = MutationDefinition(
@@ -1768,4 +1819,73 @@ BATCH_REMOVE_SUPPRESSIONS_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+REPLY_INBOX_THREAD_EMAIL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REPLY_INBOX_THREAD_EMAIL_OPERATION_ID),
+    (
+        BranchDefinition(SENT, "Resend completed the request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+FORWARD_INBOX_THREAD_EMAIL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, FORWARD_INBOX_THREAD_EMAIL_OPERATION_ID),
+    (
+        BranchDefinition(SENT, "Resend completed the request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_INBOX_DRAFT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_INBOX_DRAFT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend completed the draft request.", False),
+        BranchDefinition(NOT_FOUND, "The draft resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+SEND_INBOX_DRAFT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SEND_INBOX_DRAFT_OPERATION_ID),
+    (
+        BranchDefinition(SENT, "Resend completed the draft request.", False),
+        BranchDefinition(NOT_FOUND, "The draft resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )

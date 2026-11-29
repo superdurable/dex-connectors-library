@@ -46,7 +46,7 @@ from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
 
-from . import _resource_fields, _resource_paths, _update_fields, models
+from . import _inbox_message_fields, _resource_fields, _resource_paths, _update_fields, models
 from ._generated import definitions
 from ._generated.config import (
     Config as Config,
@@ -1187,6 +1187,69 @@ class Client:
             method="POST",
             success_branch="removed",
             request_fields=_update_fields.batch_remove_suppressions,
+        )
+
+    def reply_inbox_thread_email(
+        self,
+    ) -> Mutation[models.ReplyInboxThreadEmailInput, models.SentInboxThreadEmail]:
+        """Bind the replyInboxThreadEmail mutation with the Dex call ID as its provider key."""
+        return _ResourceMutation(
+            self,
+            definitions.REPLY_INBOX_THREAD_EMAIL_DEFINITION,
+            models.ReplyInboxThreadEmailInput,
+            models.SentInboxThreadEmail,
+            _resource_paths.reply_inbox_thread_email,
+            _resource_fields.decode_sent_inbox_thread_email,
+            method="POST",
+            success_branch="sent",
+            uses_provider_key=True,
+            request_fields=_inbox_message_fields.reply_inbox_thread_email,
+        )
+
+    def forward_inbox_thread_email(
+        self,
+    ) -> Mutation[models.ForwardInboxThreadEmailInput, models.SentInboxThreadEmail]:
+        """Bind the forwardInboxThreadEmail mutation with the Dex call ID as its provider key."""
+        return _ResourceMutation(
+            self,
+            definitions.FORWARD_INBOX_THREAD_EMAIL_DEFINITION,
+            models.ForwardInboxThreadEmailInput,
+            models.SentInboxThreadEmail,
+            _resource_paths.forward_inbox_thread_email,
+            _resource_fields.decode_sent_inbox_thread_email,
+            method="POST",
+            success_branch="sent",
+            uses_provider_key=True,
+            request_fields=_inbox_message_fields.forward_inbox_thread_email,
+        )
+
+    def create_inbox_draft(self) -> Mutation[models.CreateInboxDraftInput, models.InboxDraftReference]:
+        """Bind the createInboxDraft mutation with the Dex call ID as its provider key."""
+        return _ResourceMutation(
+            self,
+            definitions.CREATE_INBOX_DRAFT_DEFINITION,
+            models.CreateInboxDraftInput,
+            models.InboxDraftReference,
+            _resource_paths.create_inbox_draft,
+            _resource_fields.decode_inbox_draft_reference,
+            method="POST",
+            success_branch="created",
+            uses_provider_key=True,
+            request_fields=_inbox_message_fields.create_inbox_draft,
+        )
+
+    def send_inbox_draft(self) -> Mutation[models.SendInboxDraftInput, models.SentInboxDraft]:
+        """Bind the sendInboxDraft mutation with the Dex call ID as its provider key."""
+        return _ResourceMutation(
+            self,
+            definitions.SEND_INBOX_DRAFT_DEFINITION,
+            models.SendInboxDraftInput,
+            models.SentInboxDraft,
+            _resource_paths.send_inbox_draft,
+            _resource_fields.decode_sent_inbox_draft,
+            method="POST",
+            success_branch="sent",
+            uses_provider_key=True,
         )
 
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:

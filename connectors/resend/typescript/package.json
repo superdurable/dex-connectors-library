@@ -47,7 +47,7 @@
     "integration:welcome": "npm run build && tsx examples/welcome-email/integration.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "tzdata": "^1.0.54",
     "zod": "^4.1.0"

@@ -1781,6 +1781,53 @@ export interface GetInboxThreadEmailInput {
   /** EmailID is the email ID. */
   "emailId": string;
 }
+/** ReplyInboxThreadEmailInput sends a keyed reply without a stored draft. */
+export interface ReplyInboxThreadEmailInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+  /** EmailID is the email ID. */
+  "emailId": string;
+  /** Html is the HTML body; supply Html or Text. */
+  "html"?: string | undefined;
+  /** Text is the plain-text body; supply Html or Text. */
+  "text"?: string | undefined;
+  /** Subject overrides the default reply subject. */
+  "subject"?: string | undefined;
+  /** ReplyAll copies all eligible original recipients. */
+  "replyAll"?: boolean | undefined;
+  /** Cc adds CC recipients. */
+  "cc"?: Array<string> | undefined;
+  /** Bcc adds BCC recipients. */
+  "bcc"?: Array<string> | undefined;
+}
+/** SentInboxThreadEmail identifies a keyed sent message. */
+export interface SentInboxThreadEmail {
+  /** ID is the sent message ID. */
+  "id": string;
+}
+/** ForwardInboxThreadEmailInput sends a keyed forward without a stored draft. */
+export interface ForwardInboxThreadEmailInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+  /** EmailID is the email ID. */
+  "emailId": string;
+  /** To contains at least one recipient address. */
+  "to": Array<string> | null;
+  /** Cc adds CC recipients. */
+  "cc"?: Array<string> | undefined;
+  /** Bcc adds BCC recipients. */
+  "bcc"?: Array<string> | undefined;
+  /** Html is an optional HTML note above the forwarded message. */
+  "html"?: string | undefined;
+  /** Text is an optional plain-text note above the forwarded message. */
+  "text"?: string | undefined;
+  /** Subject overrides the default forward subject. */
+  "subject"?: string | undefined;
+}
 /** ListInboxDraftsInput selects a page of unsent drafts. */
 export interface ListInboxDraftsInput {
   /** InboxID is the inbox ID or address. */
@@ -1818,6 +1865,32 @@ export interface InboxDraftPage {
   /** HasMore indicates another page exists. */
   "has_more": boolean;
 }
+/** CreateInboxDraftInput creates an unsent draft. */
+export interface CreateInboxDraftInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** To lists recipients. */
+  "to"?: Array<string> | undefined;
+  /** Cc lists CC recipients. */
+  "cc"?: Array<string> | undefined;
+  /** Bcc lists BCC recipients. */
+  "bcc"?: Array<string> | undefined;
+  /** Subject is the optional draft subject. */
+  "subject"?: string | undefined;
+  /** Text is the optional plain-text body. */
+  "text"?: string | undefined;
+  /** Html is the optional HTML body. */
+  "html"?: string | undefined;
+  /** ThreadID identifies the reply thread when paired with ReplyToEmailID. */
+  "threadId"?: string | undefined;
+  /** ReplyToEmailID identifies the replied-to email when paired with ThreadID. */
+  "replyToEmailId"?: string | undefined;
+}
+/** InboxDraftReference identifies a created or updated draft. */
+export interface InboxDraftReference {
+  /** ID is the provider draft ID. */
+  "id": string;
+}
 /** GetInboxDraftInput identifies one unsent draft. */
 export interface GetInboxDraftInput {
   /** InboxID is the inbox ID or address. */
@@ -1844,11 +1917,6 @@ export interface UpdateInboxDraftInput {
   /** Html replaces the HTML body when non-nil. */
   "html"?: string | undefined;
 }
-/** InboxDraftReference identifies a created or updated draft. */
-export interface InboxDraftReference {
-  /** ID is the provider draft ID. */
-  "id": string;
-}
 /** DeleteInboxDraftInput identifies a draft to discard. */
 export interface DeleteInboxDraftInput {
   /** InboxID is the inbox ID or address. */
@@ -1862,6 +1930,18 @@ export interface DeletedInboxDraft {
   "id": string;
   /** Deleted confirms removal. */
   "deleted": boolean;
+}
+/** SendInboxDraftInput identifies an unsent draft to send. */
+export interface SendInboxDraftInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** DraftID is the draft ID. */
+  "draftId": string;
+}
+/** SentInboxDraft identifies the sent email. */
+export interface SentInboxDraft {
+  /** ID is the sent email ID. */
+  "id": string;
 }
 /** GetDomainClaimInput selects a placeholder domain's latest claim. */
 export interface GetDomainClaimInput {
@@ -3213,6 +3293,37 @@ export const GetInboxThreadEmailInputSchema = z.strictObject({
   "emailId": z.string(),
 }) satisfies z.ZodType<GetInboxThreadEmailInput>;
 
+/** Runtime validator for ReplyInboxThreadEmailInput. */
+export const ReplyInboxThreadEmailInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+  "emailId": z.string(),
+  "html": z.string().optional(),
+  "text": z.string().optional(),
+  "subject": z.string().optional(),
+  "replyAll": z.boolean().optional(),
+  "cc": z.array(z.string()).optional(),
+  "bcc": z.array(z.string()).optional(),
+}) satisfies z.ZodType<ReplyInboxThreadEmailInput>;
+
+/** Runtime validator for SentInboxThreadEmail. */
+export const SentInboxThreadEmailSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<SentInboxThreadEmail>;
+
+/** Runtime validator for ForwardInboxThreadEmailInput. */
+export const ForwardInboxThreadEmailInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+  "emailId": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "cc": z.array(z.string()).optional(),
+  "bcc": z.array(z.string()).optional(),
+  "html": z.string().optional(),
+  "text": z.string().optional(),
+  "subject": z.string().optional(),
+}) satisfies z.ZodType<ForwardInboxThreadEmailInput>;
+
 /** Runtime validator for ListInboxDraftsInput. */
 export const ListInboxDraftsInputSchema = z.strictObject({
   "inboxId": z.string(),
@@ -3239,6 +3350,24 @@ export const InboxDraftPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<InboxDraftPage>;
 
+/** Runtime validator for CreateInboxDraftInput. */
+export const CreateInboxDraftInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "to": z.array(z.string()).optional(),
+  "cc": z.array(z.string()).optional(),
+  "bcc": z.array(z.string()).optional(),
+  "subject": z.string().optional(),
+  "text": z.string().optional(),
+  "html": z.string().optional(),
+  "threadId": z.string().optional(),
+  "replyToEmailId": z.string().optional(),
+}) satisfies z.ZodType<CreateInboxDraftInput>;
+
+/** Runtime validator for InboxDraftReference. */
+export const InboxDraftReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<InboxDraftReference>;
+
 /** Runtime validator for GetInboxDraftInput. */
 export const GetInboxDraftInputSchema = z.strictObject({
   "inboxId": z.string(),
@@ -3257,11 +3386,6 @@ export const UpdateInboxDraftInputSchema = z.strictObject({
   "html": z.string().optional(),
 }) satisfies z.ZodType<UpdateInboxDraftInput>;
 
-/** Runtime validator for InboxDraftReference. */
-export const InboxDraftReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<InboxDraftReference>;
-
 /** Runtime validator for DeleteInboxDraftInput. */
 export const DeleteInboxDraftInputSchema = z.strictObject({
   "inboxId": z.string(),
@@ -3273,6 +3397,17 @@ export const DeletedInboxDraftSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedInboxDraft>;
+
+/** Runtime validator for SendInboxDraftInput. */
+export const SendInboxDraftInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "draftId": z.string(),
+}) satisfies z.ZodType<SendInboxDraftInput>;
+
+/** Runtime validator for SentInboxDraft. */
+export const SentInboxDraftSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<SentInboxDraft>;
 
 /** Runtime validator for GetDomainClaimInput. */
 export const GetDomainClaimInputSchema = z.strictObject({

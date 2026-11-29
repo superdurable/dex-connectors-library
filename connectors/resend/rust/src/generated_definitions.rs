@@ -2313,6 +2313,56 @@ impl GetInboxThreadEmail {
     }
 }
 
+pub struct ReplyInboxThreadEmail;
+
+impl ReplyInboxThreadEmail {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"replyInboxThreadEmail"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct ForwardInboxThreadEmail;
+
+impl ForwardInboxThreadEmail {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"forwardInboxThreadEmail"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListInboxDrafts;
 
 impl ListInboxDrafts {
@@ -2332,6 +2382,31 @@ impl ListInboxDrafts {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateInboxDraft;
+
+impl CreateInboxDraft {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createInboxDraft"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend completed the draft request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The draft resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -2392,6 +2467,31 @@ impl DeleteInboxDraft {
             operation: sdk::OperationRef::new(r"resend", r"deleteInboxDraft"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"deleted", r"Resend completed the draft request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The draft resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct SendInboxDraft;
+
+impl SendInboxDraft {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"sendInboxDraft"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Resend completed the draft request.", false),
                 sdk::BranchDefinition::new(r"notFound", r"The draft resource does not exist.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),

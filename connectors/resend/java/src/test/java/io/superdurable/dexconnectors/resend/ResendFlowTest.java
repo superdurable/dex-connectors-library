@@ -19,6 +19,7 @@ import io.superdurable.dexconnectors.resend.EmailDeliveryModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
+import io.superdurable.dexconnectors.resend.InboxMessageWriteModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
@@ -806,6 +807,32 @@ class ResendFlowTest {
                             cases.get("batchRemoveSuppressions"),
                             BatchRemoveSuppressionsInput.class,
                             RemovedSuppressionBatch.class);
+                    verify(
+                            dex,
+                            ReplyInboxThreadEmailFlow.class.cast(
+                                    byType.get(ReplyInboxThreadEmailFlow.class)),
+                            cases.get("replyInboxThreadEmail"),
+                            ReplyInboxThreadEmailInput.class,
+                            SentInboxThreadEmail.class);
+                    verify(
+                            dex,
+                            ForwardInboxThreadEmailFlow.class.cast(
+                                    byType.get(ForwardInboxThreadEmailFlow.class)),
+                            cases.get("forwardInboxThreadEmail"),
+                            ForwardInboxThreadEmailInput.class,
+                            SentInboxThreadEmail.class);
+                    verify(
+                            dex,
+                            CreateInboxDraftFlow.class.cast(byType.get(CreateInboxDraftFlow.class)),
+                            cases.get("createInboxDraft"),
+                            CreateInboxDraftInput.class,
+                            InboxDraftReference.class);
+                    verify(
+                            dex,
+                            SendInboxDraftFlow.class.cast(byType.get(SendInboxDraftFlow.class)),
+                            cases.get("sendInboxDraft"),
+                            SendInboxDraftInput.class,
+                            SentInboxDraft.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

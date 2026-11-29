@@ -279,6 +279,18 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       flows.batchRemoveSuppressions,
       models.BatchRemoveSuppressionsInputSchema,
     );
+    await verify(
+      'replyInboxThreadEmail',
+      flows.replyInboxThreadEmail,
+      models.ReplyInboxThreadEmailInputSchema,
+    );
+    await verify(
+      'forwardInboxThreadEmail',
+      flows.forwardInboxThreadEmail,
+      models.ForwardInboxThreadEmailInputSchema,
+    );
+    await verify('createInboxDraft', flows.createInboxDraft, models.CreateInboxDraftInputSchema);
+    await verify('sendInboxDraft', flows.sendInboxDraft, models.SendInboxDraftInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

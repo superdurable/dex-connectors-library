@@ -299,6 +299,14 @@ fn replay_go_worker_queries() {
             "batchRemoveSuppressions" => {
                 replay_mutation(client.batch_remove_suppressions(), &call, scenario)
             }
+            "replyInboxThreadEmail" => {
+                replay_mutation(client.reply_inbox_thread_email(), &call, scenario)
+            }
+            "forwardInboxThreadEmail" => {
+                replay_mutation(client.forward_inbox_thread_email(), &call, scenario)
+            }
+            "createInboxDraft" => replay_mutation(client.create_inbox_draft(), &call, scenario),
+            "sendInboxDraft" => replay_mutation(client.send_inbox_draft(), &call, scenario),
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {

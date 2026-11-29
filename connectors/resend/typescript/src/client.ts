@@ -32,6 +32,7 @@ import {
 
 import type * as Models from './generated/models.js';
 import * as definitions from './generated/definitions.js';
+import * as inboxFields from './inbox-message-fields.js';
 import * as routes from './resource-paths.js';
 import * as updates from './update-fields.js';
 import * as records from './resource-fields.js';
@@ -1161,6 +1162,66 @@ export class ResendClient {
       'POST',
       'removed',
       updates.batchRemoveSuppressions,
+    );
+  }
+
+  /** Bind replyInboxThreadEmail with the Dex call ID as its provider key. */
+  replyInboxThreadEmail(): Mutation<Models.ReplyInboxThreadEmailInput, Models.SentInboxThreadEmail> {
+    return new ResendResourceMutation(
+      this,
+      definitions.ReplyInboxThreadEmailDefinition,
+      routes.replyInboxThreadEmail,
+      records.decodeSentInboxThreadEmail,
+      () => ({ id: '' }),
+      'POST',
+      'sent',
+      inboxFields.replyInboxThreadEmail,
+      true,
+    );
+  }
+
+  /** Bind forwardInboxThreadEmail with the Dex call ID as its provider key. */
+  forwardInboxThreadEmail(): Mutation<Models.ForwardInboxThreadEmailInput, Models.SentInboxThreadEmail> {
+    return new ResendResourceMutation(
+      this,
+      definitions.ForwardInboxThreadEmailDefinition,
+      routes.forwardInboxThreadEmail,
+      records.decodeSentInboxThreadEmail,
+      () => ({ id: '' }),
+      'POST',
+      'sent',
+      inboxFields.forwardInboxThreadEmail,
+      true,
+    );
+  }
+
+  /** Bind createInboxDraft with the Dex call ID as its provider key. */
+  createInboxDraft(): Mutation<Models.CreateInboxDraftInput, Models.InboxDraftReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.CreateInboxDraftDefinition,
+      routes.createInboxDraft,
+      records.decodeInboxDraftReference,
+      () => ({ id: '' }),
+      'POST',
+      'created',
+      inboxFields.createInboxDraft,
+      true,
+    );
+  }
+
+  /** Bind sendInboxDraft with the Dex call ID as its provider key. */
+  sendInboxDraft(): Mutation<Models.SendInboxDraftInput, Models.SentInboxDraft> {
+    return new ResendResourceMutation(
+      this,
+      definitions.SendInboxDraftDefinition,
+      routes.sendInboxDraft,
+      records.decodeSentInboxDraft,
+      () => ({ id: '' }),
+      'POST',
+      'sent',
+      undefined,
+      true,
     );
   }
 

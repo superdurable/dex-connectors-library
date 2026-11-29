@@ -129,6 +129,10 @@ class _OperationBindings(TypedDict, total=False):
     update_template: Mutation[models.UpdateTemplateInput, models.TemplateReference]
     update_automation: Mutation[models.UpdateAutomationInput, models.AutomationReference]
     batch_remove_suppressions: Mutation[models.BatchRemoveSuppressionsInput, models.RemovedSuppressionBatch]
+    reply_inbox_thread_email: Mutation[models.ReplyInboxThreadEmailInput, models.SentInboxThreadEmail]
+    forward_inbox_thread_email: Mutation[models.ForwardInboxThreadEmailInput, models.SentInboxThreadEmail]
+    create_inbox_draft: Mutation[models.CreateInboxDraftInput, models.InboxDraftReference]
+    send_inbox_draft: Mutation[models.SendInboxDraftInput, models.SentInboxDraft]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -660,6 +664,30 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.batch_remove_suppressions,
                 definitions.BATCH_REMOVE_SUPPRESSIONS_DEFINITION,
+            ),
+            reply_inbox_thread_email=_mutation(
+                queries.get("reply_inbox_thread_email"),
+                client,
+                Client.reply_inbox_thread_email,
+                definitions.REPLY_INBOX_THREAD_EMAIL_DEFINITION,
+            ),
+            forward_inbox_thread_email=_mutation(
+                queries.get("forward_inbox_thread_email"),
+                client,
+                Client.forward_inbox_thread_email,
+                definitions.FORWARD_INBOX_THREAD_EMAIL_DEFINITION,
+            ),
+            create_inbox_draft=_mutation(
+                queries.get("create_inbox_draft"),
+                client,
+                Client.create_inbox_draft,
+                definitions.CREATE_INBOX_DRAFT_DEFINITION,
+            ),
+            send_inbox_draft=_mutation(
+                queries.get("send_inbox_draft"),
+                client,
+                Client.send_inbox_draft,
+                definitions.SEND_INBOX_DRAFT_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

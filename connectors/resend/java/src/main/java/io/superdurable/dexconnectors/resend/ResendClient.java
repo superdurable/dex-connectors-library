@@ -14,6 +14,7 @@ import io.superdurable.dexconnectors.resend.EmailDeliveryModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
+import io.superdurable.dexconnectors.resend.InboxMessageWriteModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
@@ -37,7 +38,7 @@ import java.util.function.Function;
 /** Bind Resend operations to per-attempt credentials and a bounded transport. */
 public final class ResendClient {
     private static final String ORIGIN = "https://api.resend.com";
-    private static final ObjectMapper JSON =
+    static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private static final Map<String, QueryDefinition> DEFINITIONS =
             loadDefinitions(QueryDefinition.class);
@@ -1323,6 +1324,92 @@ public final class ResendClient {
                     return new RemovedSuppressionBatch(confirmed);
                 },
                 ResourceUpdateFields::batchRemoveSuppressions);
+    }
+
+    /** Bind replyInboxThreadEmail using the stable Dex call ID for provider deduplication. */
+    public Mutation<ReplyInboxThreadEmailInput, SentInboxThreadEmail> replyInboxThreadEmail() {
+        return new ResourceMutation<>(
+                "replyInboxThreadEmail",
+                new SentInboxThreadEmail(""),
+                input ->
+                        input == null
+                                        || isBlank(input.inboxId)
+                                        || isBlank(input.threadId)
+                                        || isBlank(input.emailId)
+                                ? null
+                                : "/inboxes/"
+                                        + escape(input.inboxId, false)
+                                        + "/threads/"
+                                        + escape(input.threadId, false)
+                                        + "/emails/"
+                                        + escape(input.emailId, false)
+                                        + "/reply",
+                "POST",
+                "sent",
+                (input, fields) -> new SentInboxThreadEmail(requiredResourceId(fields, "id")),
+                InboxMessageWriteFields::reply,
+                true);
+    }
+
+    /** Bind forwardInboxThreadEmail using the stable Dex call ID for provider deduplication. */
+    public Mutation<ForwardInboxThreadEmailInput, SentInboxThreadEmail> forwardInboxThreadEmail() {
+        return new ResourceMutation<>(
+                "forwardInboxThreadEmail",
+                new SentInboxThreadEmail(""),
+                input ->
+                        input == null
+                                        || isBlank(input.inboxId)
+                                        || isBlank(input.threadId)
+                                        || isBlank(input.emailId)
+                                ? null
+                                : "/inboxes/"
+                                        + escape(input.inboxId, false)
+                                        + "/threads/"
+                                        + escape(input.threadId, false)
+                                        + "/emails/"
+                                        + escape(input.emailId, false)
+                                        + "/forward",
+                "POST",
+                "sent",
+                (input, fields) -> new SentInboxThreadEmail(requiredResourceId(fields, "id")),
+                InboxMessageWriteFields::forward,
+                true);
+    }
+
+    /** Bind createInboxDraft using the stable Dex call ID for provider deduplication. */
+    public Mutation<CreateInboxDraftInput, InboxDraftReference> createInboxDraft() {
+        return new ResourceMutation<>(
+                "createInboxDraft",
+                new InboxDraftReference(""),
+                input ->
+                        input == null || isBlank(input.inboxId)
+                                ? null
+                                : "/inboxes/" + escape(input.inboxId, false) + "/drafts",
+                "POST",
+                "created",
+                (input, fields) -> new InboxDraftReference(requiredResourceId(fields, "id")),
+                InboxMessageWriteFields::draft,
+                true);
+    }
+
+    /** Bind sendInboxDraft using the stable Dex call ID for provider deduplication. */
+    public Mutation<SendInboxDraftInput, SentInboxDraft> sendInboxDraft() {
+        return new ResourceMutation<>(
+                "sendInboxDraft",
+                new SentInboxDraft(""),
+                input ->
+                        input == null || isBlank(input.inboxId) || isBlank(input.draftId)
+                                ? null
+                                : "/inboxes/"
+                                        + escape(input.inboxId, false)
+                                        + "/drafts/"
+                                        + escape(input.draftId, false)
+                                        + "/send",
+                "POST",
+                "sent",
+                (input, fields) -> new SentInboxDraft(requiredResourceId(fields, "id")),
+                null,
+                true);
     }
 
     /** Bind the getLog query using this client's settings. */

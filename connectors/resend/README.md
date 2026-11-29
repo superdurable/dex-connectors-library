@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 44 resource mutations on the static `resend` connection. All five languages also implement `sendEmail` and `sendBatchEmails`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 48 resource mutations on the static `resend` connection. All five languages also implement `sendEmail` and `sendBatchEmails`.
 
 | Resource | Queries |
 | --- | --- |
@@ -106,7 +106,16 @@ The domain update examples use the static `resend` connection. [Python](python/e
 | `updateAutomation` | [Flow](python/examples/resource_queries/update_automation.py) | [Flow](typescript/examples/resource-queries/update-automation.ts) | [Flow](java/examples/io/superdurable/dexconnectors/resend/UpdateAutomationFlow.java) | [Flow](rust/examples/update_automation.rs) |
 | `batchRemoveSuppressions` | [Flow](python/examples/resource_queries/batch_remove_suppressions.py) | [Flow](typescript/examples/resource-queries/batch-remove-suppressions.ts) | [Flow](java/examples/io/superdurable/dexconnectors/resend/BatchRemoveSuppressionsFlow.java) | [Flow](rust/examples/batch_remove_suppressions.rs) |
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 104 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The inbox message mutations reuse the Dex call ID as the Resend `Idempotency-Key` on every attempt. For a draft without recipients, supply a subject or message body. A reply needs text or HTML, and a forward needs at least one nonblank recipient. Sending a saved draft takes its inbox and draft identifiers.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `replyInboxThreadEmail` | [Python](python/examples/resource_queries/reply_inbox_thread_email.py) | [TypeScript](typescript/examples/resource-queries/reply-inbox-thread-email.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/ReplyInboxThreadEmailFlow.java) | [Rust](rust/examples/reply_inbox_thread_email.rs) |
+| `forwardInboxThreadEmail` | [Python](python/examples/resource_queries/forward_inbox_thread_email.py) | [TypeScript](typescript/examples/resource-queries/forward-inbox-thread-email.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/ForwardInboxThreadEmailFlow.java) | [Rust](rust/examples/forward_inbox_thread_email.rs) |
+| `createInboxDraft` | [Python](python/examples/resource_queries/create_inbox_draft.py) | [TypeScript](typescript/examples/resource-queries/create-inbox-draft.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateInboxDraftFlow.java) | [Rust](rust/examples/create_inbox_draft.rs) |
+| `sendInboxDraft` | [Python](python/examples/resource_queries/send_inbox_draft.py) | [TypeScript](typescript/examples/resource-queries/send-inbox-draft.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendInboxDraftFlow.java) | [Rust](rust/examples/send_inbox_draft.rs) |
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 108 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

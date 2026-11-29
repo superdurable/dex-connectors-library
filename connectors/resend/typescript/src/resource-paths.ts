@@ -704,3 +704,19 @@ export function updateTemplate(value: Models.UpdateTemplateInput): string {
 export function updateAutomation(value: Models.UpdateAutomationInput): string {
   return `/automations/${segment(value.id)}`;
 }
+
+export function replyInboxThreadEmail(value: Models.ReplyInboxThreadEmailInput): string {
+  return `/inboxes/${segment(value.inboxId)}/threads/${segment(value.threadId)}/emails/${segment(value.emailId)}/reply`;
+}
+
+export function forwardInboxThreadEmail(value: Models.ForwardInboxThreadEmailInput): string {
+  return `/inboxes/${segment(value.inboxId)}/threads/${segment(value.threadId)}/emails/${segment(value.emailId)}/forward`;
+}
+
+export function createInboxDraft(value: Models.CreateInboxDraftInput): string {
+  return `/inboxes/${segment(value.inboxId)}/drafts`;
+}
+
+export function sendInboxDraft(value: Models.SendInboxDraftInput): string {
+  return `/inboxes/${segment(value.inboxId)}/drafts/${segment(value.draftId)}/send`;
+}

@@ -17,6 +17,7 @@ import io.superdurable.dexconnectors.resend.EmailDeliveryModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
+import io.superdurable.dexconnectors.resend.InboxMessageWriteModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
@@ -743,6 +744,38 @@ class ConnectorConformanceTest {
                                 client.batchRemoveSuppressions(),
                                 call,
                                 JSON.treeToValue(input, BatchRemoveSuppressionsInput.class),
+                                scenario);
+                break;
+            case "replyInboxThreadEmail":
+                attempt =
+                        mutationAttempt(
+                                client.replyInboxThreadEmail(),
+                                call,
+                                JSON.treeToValue(input, ReplyInboxThreadEmailInput.class),
+                                scenario);
+                break;
+            case "forwardInboxThreadEmail":
+                attempt =
+                        mutationAttempt(
+                                client.forwardInboxThreadEmail(),
+                                call,
+                                JSON.treeToValue(input, ForwardInboxThreadEmailInput.class),
+                                scenario);
+                break;
+            case "createInboxDraft":
+                attempt =
+                        mutationAttempt(
+                                client.createInboxDraft(),
+                                call,
+                                JSON.treeToValue(input, CreateInboxDraftInput.class),
+                                scenario);
+                break;
+            case "sendInboxDraft":
+                attempt =
+                        mutationAttempt(
+                                client.sendInboxDraft(),
+                                call,
+                                JSON.treeToValue(input, SendInboxDraftInput.class),
                                 scenario);
                 break;
             case "getLog":

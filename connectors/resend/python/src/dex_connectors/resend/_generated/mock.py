@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AccountUsage, AccountUsageEmails, Automation, AutomationConnection, AutomationPage, AutomationReference, AutomationRun, AutomationRunPage, AutomationStatus, AutomationStep, BatchRemoveSuppressionsInput, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, ChangeInboxThreadLabelsInput, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactPropertyReference, ContactReference, ContactSegmentInput, ContactSegmentReference, ContactTopic, ContactTopicPage, ContactTopicSubscription, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainClaimRecord, DomainPage, DomainReference, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, EventReference, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentReference, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxDraftReference, InboxLabel, InboxLabelList, InboxLabelReference, InboxPage, InboxReference, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadLabelList, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemoveInboxThreadLabelInput, RemovedContactSegment, RemovedSuppressionBatch, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SegmentReference, SendBatchEmailsInput, SendEmailInput, SentEmail, SentEmailPage, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, TemplateVariable, Topic, TopicPage, TopicReference, UpdateAutomationInput, UpdateBroadcastInput, UpdateContactInput, UpdateContactPropertyInput, UpdateContactTopicsInput, UpdateDomainInput, UpdateEventInput, UpdateInboxAgentInput, UpdateInboxDraftInput, UpdateInboxInput, UpdateInboxLabelInput, UpdateInboxThreadInput, UpdateScheduledEmailInput, UpdateSegmentInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdatedContactTopics, UsageCounters, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage, WebhookReference
-from .definitions import CONNECTOR_ID, ADDED, ADD_CONTACT_TO_SEGMENT_DEFINITION, ADD_INBOX_THREAD_LABELS_DEFINITION, BATCH_REMOVE_SUPPRESSIONS_DEFINITION, CANCELLED, CANCEL_BROADCAST_DEFINITION, CANCEL_SCHEDULED_EMAIL_DEFINITION, DEFECT, DELETED, DELETE_AUTOMATION_DEFINITION, DELETE_BROADCAST_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_PROPERTY_DEFINITION, DELETE_DOMAIN_DEFINITION, DELETE_EVENT_DEFINITION, DELETE_INBOX_DEFINITION, DELETE_INBOX_DRAFT_DEFINITION, DELETE_INBOX_LABEL_DEFINITION, DELETE_INBOX_THREAD_DEFINITION, DELETE_SEGMENT_DEFINITION, DELETE_SUPPRESSION_DEFINITION, DELETE_TEMPLATE_DEFINITION, DELETE_TOPIC_DEFINITION, DELETE_WEBHOOK_DEFINITION, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, PUBLISHED, PUBLISH_TEMPLATE_DEFINITION, REMOVED, REMOVE_CONTACT_FROM_SEGMENT_DEFINITION, REMOVE_INBOX_THREAD_LABEL_DEFINITION, SEARCH_INBOX_THREADS_DEFINITION, SEND_BATCH_EMAILS_DEFINITION, SEND_EMAIL_DEFINITION, SENT, SET_INBOX_THREAD_LABELS_DEFINITION, STOPPED, STOP_AUTOMATION_DEFINITION, UPDATED, UPDATE_AUTOMATION_DEFINITION, UPDATE_BROADCAST_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_CONTACT_PROPERTY_DEFINITION, UPDATE_CONTACT_TOPICS_DEFINITION, UPDATE_DOMAIN_DEFINITION, UPDATE_EVENT_DEFINITION, UPDATE_INBOX_AGENT_DEFINITION, UPDATE_INBOX_DEFINITION, UPDATE_INBOX_DRAFT_DEFINITION, UPDATE_INBOX_LABEL_DEFINITION, UPDATE_INBOX_THREAD_DEFINITION, UPDATE_SCHEDULED_EMAIL_DEFINITION, UPDATE_SEGMENT_DEFINITION, UPDATE_TEMPLATE_DEFINITION, UPDATE_TOPIC_DEFINITION, UPDATE_WEBHOOK_DEFINITION, VERIFICATION_STARTED, VERIFY_DOMAIN_CLAIM_DEFINITION, VERIFY_DOMAIN_DEFINITION
+from ..models import AccountUsage, AccountUsageEmails, Automation, AutomationConnection, AutomationPage, AutomationReference, AutomationRun, AutomationRunPage, AutomationStatus, AutomationStep, BatchRemoveSuppressionsInput, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, ChangeInboxThreadLabelsInput, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactPropertyReference, ContactReference, ContactSegmentInput, ContactSegmentReference, ContactTopic, ContactTopicPage, ContactTopicSubscription, CreateInboxDraftInput, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainClaimRecord, DomainPage, DomainReference, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, EventReference, ForwardInboxThreadEmailInput, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentReference, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxDraftReference, InboxLabel, InboxLabelList, InboxLabelReference, InboxPage, InboxReference, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadLabelList, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemoveInboxThreadLabelInput, RemovedContactSegment, RemovedSuppressionBatch, ReplyInboxThreadEmailInput, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SegmentReference, SendBatchEmailsInput, SendEmailInput, SendInboxDraftInput, SentEmail, SentEmailPage, SentInboxDraft, SentInboxThreadEmail, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, TemplateVariable, Topic, TopicPage, TopicReference, UpdateAutomationInput, UpdateBroadcastInput, UpdateContactInput, UpdateContactPropertyInput, UpdateContactTopicsInput, UpdateDomainInput, UpdateEventInput, UpdateInboxAgentInput, UpdateInboxDraftInput, UpdateInboxInput, UpdateInboxLabelInput, UpdateInboxThreadInput, UpdateScheduledEmailInput, UpdateSegmentInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdatedContactTopics, UsageCounters, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage, WebhookReference
+from .definitions import CONNECTOR_ID, ADDED, ADD_CONTACT_TO_SEGMENT_DEFINITION, ADD_INBOX_THREAD_LABELS_DEFINITION, BATCH_REMOVE_SUPPRESSIONS_DEFINITION, CANCELLED, CANCEL_BROADCAST_DEFINITION, CANCEL_SCHEDULED_EMAIL_DEFINITION, CREATED, CREATE_INBOX_DRAFT_DEFINITION, DEFECT, DELETED, DELETE_AUTOMATION_DEFINITION, DELETE_BROADCAST_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_PROPERTY_DEFINITION, DELETE_DOMAIN_DEFINITION, DELETE_EVENT_DEFINITION, DELETE_INBOX_DEFINITION, DELETE_INBOX_DRAFT_DEFINITION, DELETE_INBOX_LABEL_DEFINITION, DELETE_INBOX_THREAD_DEFINITION, DELETE_SEGMENT_DEFINITION, DELETE_SUPPRESSION_DEFINITION, DELETE_TEMPLATE_DEFINITION, DELETE_TOPIC_DEFINITION, DELETE_WEBHOOK_DEFINITION, FORWARD_INBOX_THREAD_EMAIL_DEFINITION, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, PUBLISHED, PUBLISH_TEMPLATE_DEFINITION, REMOVED, REMOVE_CONTACT_FROM_SEGMENT_DEFINITION, REMOVE_INBOX_THREAD_LABEL_DEFINITION, REPLY_INBOX_THREAD_EMAIL_DEFINITION, SEARCH_INBOX_THREADS_DEFINITION, SEND_BATCH_EMAILS_DEFINITION, SEND_EMAIL_DEFINITION, SEND_INBOX_DRAFT_DEFINITION, SENT, SET_INBOX_THREAD_LABELS_DEFINITION, STOPPED, STOP_AUTOMATION_DEFINITION, UPDATED, UPDATE_AUTOMATION_DEFINITION, UPDATE_BROADCAST_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_CONTACT_PROPERTY_DEFINITION, UPDATE_CONTACT_TOPICS_DEFINITION, UPDATE_DOMAIN_DEFINITION, UPDATE_EVENT_DEFINITION, UPDATE_INBOX_AGENT_DEFINITION, UPDATE_INBOX_DEFINITION, UPDATE_INBOX_DRAFT_DEFINITION, UPDATE_INBOX_LABEL_DEFINITION, UPDATE_INBOX_THREAD_DEFINITION, UPDATE_SCHEDULED_EMAIL_DEFINITION, UPDATE_SEGMENT_DEFINITION, UPDATE_TEMPLATE_DEFINITION, UPDATE_TOPIC_DEFINITION, UPDATE_WEBHOOK_DEFINITION, VERIFICATION_STARTED, VERIFY_DOMAIN_CLAIM_DEFINITION, VERIFY_DOMAIN_DEFINITION
 
 def send_email_sent(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
     return Case.branch_result(SENT, value, failure)
@@ -3501,6 +3501,146 @@ def batch_remove_suppressions_default() -> Case[RemovedSuppressionBatch]:
 
 setattr(batch_remove_suppressions_default, '__module__', "dex_connectors.resend.resendmock")
 
+def reply_inbox_thread_email_sent(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(reply_inbox_thread_email_sent, '__module__', "dex_connectors.resend.resendmock")
+
+def reply_inbox_thread_email_not_found(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(reply_inbox_thread_email_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def reply_inbox_thread_email_provider_rejected(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(reply_inbox_thread_email_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def reply_inbox_thread_email_invalid_response(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(reply_inbox_thread_email_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def reply_inbox_thread_email_defect(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(reply_inbox_thread_email_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def reply_inbox_thread_email_retry(failure: Failure, after_seconds: float = 0) -> Case[SentInboxThreadEmail]:
+    return Case.retry(failure, after_seconds)
+
+setattr(reply_inbox_thread_email_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def reply_inbox_thread_email_default() -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(SENT, SentInboxThreadEmail(id='email-2'))
+
+setattr(reply_inbox_thread_email_default, '__module__', "dex_connectors.resend.resendmock")
+
+def forward_inbox_thread_email_sent(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(forward_inbox_thread_email_sent, '__module__', "dex_connectors.resend.resendmock")
+
+def forward_inbox_thread_email_not_found(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(forward_inbox_thread_email_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def forward_inbox_thread_email_provider_rejected(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(forward_inbox_thread_email_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def forward_inbox_thread_email_invalid_response(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(forward_inbox_thread_email_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def forward_inbox_thread_email_defect(value: SentInboxThreadEmail, failure: Failure | None = None) -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(forward_inbox_thread_email_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def forward_inbox_thread_email_retry(failure: Failure, after_seconds: float = 0) -> Case[SentInboxThreadEmail]:
+    return Case.retry(failure, after_seconds)
+
+setattr(forward_inbox_thread_email_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def forward_inbox_thread_email_default() -> Case[SentInboxThreadEmail]:
+    return Case.branch_result(SENT, SentInboxThreadEmail(id='email-3'))
+
+setattr(forward_inbox_thread_email_default, '__module__', "dex_connectors.resend.resendmock")
+
+def create_inbox_draft_created(value: InboxDraftReference, failure: Failure | None = None) -> Case[InboxDraftReference]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_inbox_draft_created, '__module__', "dex_connectors.resend.resendmock")
+
+def create_inbox_draft_not_found(value: InboxDraftReference, failure: Failure | None = None) -> Case[InboxDraftReference]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(create_inbox_draft_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def create_inbox_draft_provider_rejected(value: InboxDraftReference, failure: Failure | None = None) -> Case[InboxDraftReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_inbox_draft_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def create_inbox_draft_invalid_response(value: InboxDraftReference, failure: Failure | None = None) -> Case[InboxDraftReference]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(create_inbox_draft_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def create_inbox_draft_defect(value: InboxDraftReference, failure: Failure | None = None) -> Case[InboxDraftReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_inbox_draft_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def create_inbox_draft_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxDraftReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_inbox_draft_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def create_inbox_draft_default() -> Case[InboxDraftReference]:
+    return Case.branch_result(CREATED, InboxDraftReference(id='draft-1'))
+
+setattr(create_inbox_draft_default, '__module__', "dex_connectors.resend.resendmock")
+
+def send_inbox_draft_sent(value: SentInboxDraft, failure: Failure | None = None) -> Case[SentInboxDraft]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(send_inbox_draft_sent, '__module__', "dex_connectors.resend.resendmock")
+
+def send_inbox_draft_not_found(value: SentInboxDraft, failure: Failure | None = None) -> Case[SentInboxDraft]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(send_inbox_draft_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def send_inbox_draft_provider_rejected(value: SentInboxDraft, failure: Failure | None = None) -> Case[SentInboxDraft]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(send_inbox_draft_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def send_inbox_draft_invalid_response(value: SentInboxDraft, failure: Failure | None = None) -> Case[SentInboxDraft]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(send_inbox_draft_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def send_inbox_draft_defect(value: SentInboxDraft, failure: Failure | None = None) -> Case[SentInboxDraft]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(send_inbox_draft_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def send_inbox_draft_retry(failure: Failure, after_seconds: float = 0) -> Case[SentInboxDraft]:
+    return Case.retry(failure, after_seconds)
+
+setattr(send_inbox_draft_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def send_inbox_draft_default() -> Case[SentInboxDraft]:
+    return Case.branch_result(SENT, SentInboxDraft(id='email-1'))
+
+setattr(send_inbox_draft_default, '__module__', "dex_connectors.resend.resendmock")
+
 
 class Mock:
 
@@ -3713,6 +3853,14 @@ class Mock:
         self.update_automation_script.default(update_automation_default())
         self.batch_remove_suppressions_script: Mutation[BatchRemoveSuppressionsInput, RemovedSuppressionBatch] = Mutation(BATCH_REMOVE_SUPPRESSIONS_DEFINITION)
         self.batch_remove_suppressions_script.default(batch_remove_suppressions_default())
+        self.reply_inbox_thread_email_script: Mutation[ReplyInboxThreadEmailInput, SentInboxThreadEmail] = Mutation(REPLY_INBOX_THREAD_EMAIL_DEFINITION)
+        self.reply_inbox_thread_email_script.default(reply_inbox_thread_email_default())
+        self.forward_inbox_thread_email_script: Mutation[ForwardInboxThreadEmailInput, SentInboxThreadEmail] = Mutation(FORWARD_INBOX_THREAD_EMAIL_DEFINITION)
+        self.forward_inbox_thread_email_script.default(forward_inbox_thread_email_default())
+        self.create_inbox_draft_script: Mutation[CreateInboxDraftInput, InboxDraftReference] = Mutation(CREATE_INBOX_DRAFT_DEFINITION)
+        self.create_inbox_draft_script.default(create_inbox_draft_default())
+        self.send_inbox_draft_script: Mutation[SendInboxDraftInput, SentInboxDraft] = Mutation(SEND_INBOX_DRAFT_DEFINITION)
+        self.send_inbox_draft_script.default(send_inbox_draft_default())
         self._connection = new_connection_with_operations(
             send_email=self.send_email_script,
             get_email=self.get_email_script,
@@ -3818,6 +3966,10 @@ class Mock:
             update_template=self.update_template_script,
             update_automation=self.update_automation_script,
             batch_remove_suppressions=self.batch_remove_suppressions_script,
+            reply_inbox_thread_email=self.reply_inbox_thread_email_script,
+            forward_inbox_thread_email=self.forward_inbox_thread_email_script,
+            create_inbox_draft=self.create_inbox_draft_script,
+            send_inbox_draft=self.send_inbox_draft_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -4526,4 +4678,32 @@ __all__ = [
     "batch_remove_suppressions_defect",
     "batch_remove_suppressions_retry",
     "batch_remove_suppressions_default",
+    "reply_inbox_thread_email_sent",
+    "reply_inbox_thread_email_not_found",
+    "reply_inbox_thread_email_provider_rejected",
+    "reply_inbox_thread_email_invalid_response",
+    "reply_inbox_thread_email_defect",
+    "reply_inbox_thread_email_retry",
+    "reply_inbox_thread_email_default",
+    "forward_inbox_thread_email_sent",
+    "forward_inbox_thread_email_not_found",
+    "forward_inbox_thread_email_provider_rejected",
+    "forward_inbox_thread_email_invalid_response",
+    "forward_inbox_thread_email_defect",
+    "forward_inbox_thread_email_retry",
+    "forward_inbox_thread_email_default",
+    "create_inbox_draft_created",
+    "create_inbox_draft_not_found",
+    "create_inbox_draft_provider_rejected",
+    "create_inbox_draft_invalid_response",
+    "create_inbox_draft_defect",
+    "create_inbox_draft_retry",
+    "create_inbox_draft_default",
+    "send_inbox_draft_sent",
+    "send_inbox_draft_not_found",
+    "send_inbox_draft_provider_rejected",
+    "send_inbox_draft_invalid_response",
+    "send_inbox_draft_defect",
+    "send_inbox_draft_retry",
+    "send_inbox_draft_default",
 ]

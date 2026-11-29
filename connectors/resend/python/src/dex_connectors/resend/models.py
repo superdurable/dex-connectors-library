@@ -39,6 +39,7 @@ from ._generated.models import ContactSegmentReference as ContactSegmentReferenc
 from ._generated.models import ContactTopic as ContactTopic
 from ._generated.models import ContactTopicPage as ContactTopicPage
 from ._generated.models import ContactTopicSubscription as ContactTopicSubscription
+from ._generated.models import CreateInboxDraftInput as CreateInboxDraftInput
 from ._generated.models import DeleteAutomationInput as DeleteAutomationInput
 from ._generated.models import DeleteBroadcastInput as DeleteBroadcastInput
 from ._generated.models import DeleteContactInput as DeleteContactInput
@@ -82,6 +83,7 @@ from ._generated.models import EmailReference as EmailReference
 from ._generated.models import Event as Event
 from ._generated.models import EventPage as EventPage
 from ._generated.models import EventReference as EventReference
+from ._generated.models import ForwardInboxThreadEmailInput as ForwardInboxThreadEmailInput
 from ._generated.models import GetAutomationInput as GetAutomationInput
 from ._generated.models import GetAutomationRunInput as GetAutomationRunInput
 from ._generated.models import GetBroadcastInput as GetBroadcastInput
@@ -162,14 +164,18 @@ from ._generated.models import ReceivedEmailPage as ReceivedEmailPage
 from ._generated.models import RemovedContactSegment as RemovedContactSegment
 from ._generated.models import RemovedSuppressionBatch as RemovedSuppressionBatch
 from ._generated.models import RemoveInboxThreadLabelInput as RemoveInboxThreadLabelInput
+from ._generated.models import ReplyInboxThreadEmailInput as ReplyInboxThreadEmailInput
 from ._generated.models import RequestLog as RequestLog
 from ._generated.models import RequestLogPage as RequestLogPage
 from ._generated.models import SearchInboxThreadsInput as SearchInboxThreadsInput
 from ._generated.models import Segment as Segment
 from ._generated.models import SegmentPage as SegmentPage
 from ._generated.models import SegmentReference as SegmentReference
+from ._generated.models import SendInboxDraftInput as SendInboxDraftInput
 from ._generated.models import SentEmail as SentEmail
 from ._generated.models import SentEmailPage as SentEmailPage
+from ._generated.models import SentInboxDraft as SentInboxDraft
+from ._generated.models import SentInboxThreadEmail as SentInboxThreadEmail
 from ._generated.models import StopAutomationInput as StopAutomationInput
 from ._generated.models import Suppression as Suppression
 from ._generated.models import SuppressionPage as SuppressionPage

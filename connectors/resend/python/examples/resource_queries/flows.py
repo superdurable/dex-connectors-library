@@ -13,6 +13,7 @@ from .add_inbox_thread_labels import AddInboxThreadLabelsFlow
 from .batch_remove_suppressions import BatchRemoveSuppressionsFlow
 from .cancel_broadcast import CancelBroadcastFlow
 from .cancel_scheduled_email import CancelScheduledEmailFlow
+from .create_inbox_draft import CreateInboxDraftFlow
 from .delete_automation import DeleteAutomationFlow
 from .delete_broadcast import DeleteBroadcastFlow
 from .delete_contact import DeleteContactFlow
@@ -28,6 +29,7 @@ from .delete_suppression import DeleteSuppressionFlow
 from .delete_template import DeleteTemplateFlow
 from .delete_topic import DeleteTopicFlow
 from .delete_webhook import DeleteWebhookFlow
+from .forward_inbox_thread_email import ForwardInboxThreadEmailFlow
 from .get_automation import GetAutomationFlow
 from .get_automation_run import GetAutomationRunFlow
 from .get_broadcast import GetBroadcastFlow
@@ -88,8 +90,10 @@ from .list_webhooks import ListWebhooksFlow
 from .publish_template import PublishTemplateFlow
 from .remove_contact_from_segment import RemoveContactFromSegmentFlow
 from .remove_inbox_thread_label import RemoveInboxThreadLabelFlow
+from .reply_inbox_thread_email import ReplyInboxThreadEmailFlow
 from .search_inbox_threads import SearchInboxThreadsFlow
 from .send_batch_emails import SendBatchEmailsFlow
+from .send_inbox_draft import SendInboxDraftFlow
 from .set_inbox_thread_labels import SetInboxThreadLabelsFlow
 from .stop_automation import StopAutomationFlow
 from .update_automation import UpdateAutomationFlow
@@ -199,6 +203,10 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "updateTemplate": UpdateTemplateFlow(connection),
         "updateAutomation": UpdateAutomationFlow(connection),
         "batchRemoveSuppressions": BatchRemoveSuppressionsFlow(connection),
+        "replyInboxThreadEmail": ReplyInboxThreadEmailFlow(connection),
+        "forwardInboxThreadEmail": ForwardInboxThreadEmailFlow(connection),
+        "createInboxDraft": CreateInboxDraftFlow(connection),
+        "sendInboxDraft": SendInboxDraftFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

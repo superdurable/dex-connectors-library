@@ -1012,3 +1012,11 @@ def decode_removed_suppression_batch(value: object) -> models.RemovedSuppression
     if not rows:
         raise ValueError("missing removal acknowledgements")
     return models.RemovedSuppressionBatch(data=rows)
+
+
+def decode_sent_inbox_thread_email(value: object) -> models.SentInboxThreadEmail:
+    return models.SentInboxThreadEmail(id=_acknowledged_resource_id(value))
+
+
+def decode_sent_inbox_draft(value: object) -> models.SentInboxDraft:
+    return models.SentInboxDraft(id=_acknowledged_resource_id(value))

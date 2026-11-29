@@ -5986,6 +5986,201 @@
       }
     },
     {
+      "name": "newReplyInboxThreadEmailStep",
+      "kind": "mutation",
+      "operationId": "replyInboxThreadEmail",
+      "inputType": "ReplyInboxThreadEmailInput",
+      "description": "ReplyInboxThreadEmail on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ReplyInboxThreadEmailInput sends a keyed reply without a stored draft.",
+        "properties": {
+          "bcc": {
+            "description": "Bcc adds BCC recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cc": {
+            "description": "Cc adds CC recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "emailId": {
+            "description": "EmailID is the email ID.",
+            "type": "string"
+          },
+          "html": {
+            "description": "Html is the HTML body; supply Html or Text.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "replyAll": {
+            "description": "ReplyAll copies all eligible original recipients.",
+            "type": "boolean"
+          },
+          "subject": {
+            "description": "Subject overrides the default reply subject.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the plain-text body; supply Html or Text.",
+            "type": "string"
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailId",
+          "inboxId",
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newForwardInboxThreadEmailStep",
+      "kind": "mutation",
+      "operationId": "forwardInboxThreadEmail",
+      "inputType": "ForwardInboxThreadEmailInput",
+      "description": "ForwardInboxThreadEmail on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ForwardInboxThreadEmailInput sends a keyed forward without a stored draft.",
+        "properties": {
+          "bcc": {
+            "description": "Bcc adds BCC recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cc": {
+            "description": "Cc adds CC recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "emailId": {
+            "description": "EmailID is the email ID.",
+            "type": "string"
+          },
+          "html": {
+            "description": "Html is an optional HTML note above the forwarded message.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject overrides the default forward subject.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is an optional plain-text note above the forwarded message.",
+            "type": "string"
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To contains at least one recipient address.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "emailId",
+          "inboxId",
+          "threadId",
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListInboxDraftsStep",
       "kind": "query",
       "operationId": "listInboxDrafts",
@@ -6043,6 +6238,101 @@
           "limit": {
             "description": "Limit is the page size from 1 to 100.",
             "type": "integer"
+          }
+        },
+        "required": [
+          "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateInboxDraftStep",
+      "kind": "mutation",
+      "operationId": "createInboxDraft",
+      "inputType": "CreateInboxDraftInput",
+      "description": "CreateInboxDraft on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateInboxDraftInput creates an unsent draft.",
+        "properties": {
+          "bcc": {
+            "description": "Bcc lists BCC recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cc": {
+            "description": "Cc lists CC recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "html": {
+            "description": "Html is the optional HTML body.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "replyToEmailId": {
+            "description": "ReplyToEmailID identifies the replied-to email when paired with ThreadID.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the optional draft subject.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the optional plain-text body.",
+            "type": "string"
+          },
+          "threadId": {
+            "description": "ThreadID identifies the reply thread when paired with ReplyToEmailID.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To lists recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -6253,6 +6543,65 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "DeleteInboxDraftInput identifies a draft to discard.",
+        "properties": {
+          "draftId": {
+            "description": "DraftID is the draft ID.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "draftId",
+          "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendInboxDraftStep",
+      "kind": "mutation",
+      "operationId": "sendInboxDraft",
+      "inputType": "SendInboxDraftInput",
+      "description": "SendInboxDraft on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendInboxDraftInput identifies an unsent draft to send.",
         "properties": {
           "draftId": {
             "description": "DraftID is the draft ID.",

@@ -102,6 +102,10 @@ import { UpdateContactTopicsFlow } from './update-contact-topics.js';
 import { UpdateTemplateFlow } from './update-template.js';
 import { UpdateAutomationFlow } from './update-automation.js';
 import { BatchRemoveSuppressionsFlow } from './batch-remove-suppressions.js';
+import { ReplyInboxThreadEmailFlow } from './reply-inbox-thread-email.js';
+import { ForwardInboxThreadEmailFlow } from './forward-inbox-thread-email.js';
+import { CreateInboxDraftFlow } from './create-inbox-draft.js';
+import { SendInboxDraftFlow } from './send-inbox-draft.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -178,6 +182,10 @@ export function resourceFlows(connection: Connection) {
     updateTemplate: new UpdateTemplateFlow(connection),
     updateAutomation: new UpdateAutomationFlow(connection),
     batchRemoveSuppressions: new BatchRemoveSuppressionsFlow(connection),
+    replyInboxThreadEmail: new ReplyInboxThreadEmailFlow(connection),
+    forwardInboxThreadEmail: new ForwardInboxThreadEmailFlow(connection),
+    createInboxDraft: new CreateInboxDraftFlow(connection),
+    sendInboxDraft: new SendInboxDraftFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

@@ -3032,3 +3032,118 @@ class RemovedSuppressionBatch:
 RemovedSuppressionBatch.__annotations__['data'] = tuple[DeletedSuppression, ...] | None
 RemovedSuppressionBatch.__dataclass_fields__['data'].type = tuple[DeletedSuppression, ...] | None
 setattr(RemovedSuppressionBatch, '__module__', 'dex_connectors.resend.models')
+
+
+# ReplyInboxThreadEmailInput sends a keyed reply without a stored draft.
+@dataclass(frozen=True, slots=True)
+class ReplyInboxThreadEmailInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+    # EmailID is the email ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+    # Html is the HTML body; supply Html or Text.
+    html: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Text is the plain-text body; supply Html or Text.
+    text: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Subject overrides the default reply subject.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ReplyAll copies all eligible original recipients.
+    reply_all: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'replyAll', 'dex_json_omit_default': True})
+    # Cc adds CC recipients.
+    cc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Bcc adds BCC recipients.
+    bcc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+
+
+setattr(ReplyInboxThreadEmailInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SentInboxThreadEmail identifies a keyed sent message.
+@dataclass(frozen=True, slots=True)
+class SentInboxThreadEmail:
+    # ID is the sent message ID.
+    id: str = ''
+
+
+setattr(SentInboxThreadEmail, '__module__', 'dex_connectors.resend.models')
+
+
+# ForwardInboxThreadEmailInput sends a keyed forward without a stored draft.
+@dataclass(frozen=True, slots=True)
+class ForwardInboxThreadEmailInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+    # EmailID is the email ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+    # To contains at least one recipient address.
+    to: tuple[str, ...] = ()
+    # Cc adds CC recipients.
+    cc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Bcc adds BCC recipients.
+    bcc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Html is an optional HTML note above the forwarded message.
+    html: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Text is an optional plain-text note above the forwarded message.
+    text: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Subject overrides the default forward subject.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'to', _replace_nil_slices(self.to, 1))
+
+
+ForwardInboxThreadEmailInput.__annotations__['to'] = tuple[str, ...] | None
+ForwardInboxThreadEmailInput.__dataclass_fields__['to'].type = tuple[str, ...] | None
+setattr(ForwardInboxThreadEmailInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateInboxDraftInput creates an unsent draft.
+@dataclass(frozen=True, slots=True)
+class CreateInboxDraftInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # To lists recipients.
+    to: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Cc lists CC recipients.
+    cc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Bcc lists BCC recipients.
+    bcc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Subject is the optional draft subject.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Text is the optional plain-text body.
+    text: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Html is the optional HTML body.
+    html: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # ThreadID identifies the reply thread when paired with ReplyToEmailID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId', 'dex_json_omit_default': True})
+    # ReplyToEmailID identifies the replied-to email when paired with ThreadID.
+    reply_to_email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'replyToEmailId', 'dex_json_omit_default': True})
+
+
+setattr(CreateInboxDraftInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SendInboxDraftInput identifies an unsent draft to send.
+@dataclass(frozen=True, slots=True)
+class SendInboxDraftInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # DraftID is the draft ID.
+    draft_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'draftId'})
+
+
+setattr(SendInboxDraftInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SentInboxDraft identifies the sent email.
+@dataclass(frozen=True, slots=True)
+class SentInboxDraft:
+    # ID is the sent email ID.
+    id: str = ''
+
+
+setattr(SentInboxDraft, '__module__', 'dex_connectors.resend.models')
