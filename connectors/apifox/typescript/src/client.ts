@@ -125,12 +125,15 @@ function classifyHTTPStatus(status: number): QueryAttempt<GetProjectAPISummaryOu
 }
 
 function decodeProjectSummary(value: unknown, token: string): GetProjectAPISummaryOutput | undefined {
-  if (!isRecord(value) || typeof value.openapi !== 'string' || !value.openapi.startsWith('3.1') || !isRecord(value.info) || !isRecord(value.paths)) return undefined;
-  const title = value.info.title;
-  const version = value.info.version;
+  if (!isRecord(value)) return undefined;
+  const document = Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+  if (typeof document.openapi !== 'string' || !document.openapi.startsWith('3.1') || !isRecord(document.info) || !isRecord(document.paths)) return undefined;
+  const info = Object.fromEntries(Object.entries(document.info).map(([key, field]) => [key.toLowerCase(), field]));
+  const title = info.title;
+  const version = info.version;
   if (typeof title !== 'string' || typeof version !== 'string' || !title || !version || Buffer.byteLength(title, 'utf8') > 256 || Buffer.byteLength(version, 'utf8') > 64 || /[\r\n\0]/.test(title + version) || (title + version).includes(token)) return undefined;
   let endpointCount = 0;
-  for (const methods of Object.values(value.paths)) {
+  for (const methods of Object.values(document.paths)) {
     if (methods !== null && !isRecord(methods)) return undefined;
     if (methods === null) continue;
     for (const method of Object.keys(methods)) if (httpMethods.has(method.toLowerCase())) endpointCount++;

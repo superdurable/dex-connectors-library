@@ -19,7 +19,14 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, _ string,
 	credentials := sdkgo.StaticCredentialProvider[Credentials]{
 		testConnection: {AccessToken: sdkgo.NewSecretString("test-secret")},
 	}
-	client, err := New(Config{}, credentials, WithHTTPClient(transport))
+	config := Config{}
+	if scenario.Name == "getProjectAPISummary-oversize" {
+		config.MaxResponseBytes = 16
+	}
+	if scenario.Name == "getProjectAPISummary-missing-key" {
+		delete(credentials, testConnection)
+	}
+	client, err := New(config, credentials, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getProjectAPISummary": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetProjectAPISummary(), testConnection),

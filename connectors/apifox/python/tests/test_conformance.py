@@ -20,9 +20,14 @@ ADAPTER = conformance.PythonOperationAdapter(
     "apifox",
     CONNECTION,
     apifox,
-    lambda http_client, _: apifox.Client(
-        apifox.Config(),
-        conformance.static_credentials(CONNECTION, apifox.Credentials(sdk.SecretString("test-secret"))),
+    lambda http_client, recorder: apifox.Client(
+        apifox.Config(max_response_bytes=16 if recorder.scenario["name"].endswith("-oversize") else 1 << 20),
+        conformance.static_credentials(
+            CONNECTION,
+            apifox.Credentials(
+                sdk.SecretString("" if recorder.scenario["name"].endswith("-missing-key") else "test-secret")
+            ),
+        ),
         http_client,
     ),
 )

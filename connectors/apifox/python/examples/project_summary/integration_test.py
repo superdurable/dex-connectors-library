@@ -41,9 +41,9 @@ async def test_project_summary_retries_503(tmp_path: Path) -> None:
         return httpx.Response(
             200,
             json={
-                "openapi": "3.1.0",
-                "info": {"title": "Example API", "version": "1.0.0"},
-                "paths": {"/one": {"get": {}, "post": {}}},
+                "OpenAPI": "3.1.0",
+                "INFO": {"Title": "接口", "Version": "1.0.0"},
+                "paths": {"/one": {"GET": {}, "trace": {}, "x-owner": {}}, "/empty": None},
             },
         )
 
@@ -68,7 +68,7 @@ async def test_project_summary_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetProjectAPISummaryOutput)
-                assert output.title == "Example API" and output.endpoint_count == 2
+                assert (output.title, output.version, output.endpoint_count) == ("接口", "1.0.0", 2)
                 assert len(requests) == 2
         finally:
             await worker.stop()

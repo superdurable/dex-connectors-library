@@ -15,7 +15,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeApifox(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'getProjectAPISummary') throw new Error(`unknown Apifox operation ${scenario.operation}`);
   return withScenarioHTTPServer(recorder, async baseUrl => {
-    const client = new ApifoxClient({}, new StaticCredentialProvider([[connection, { accessToken: new SecretString('test-secret') }]]), {
+    const client = new ApifoxClient({maxResponseBytes: scenario.name.endsWith('-oversize') ? 16 : 1048576}, new StaticCredentialProvider([[connection, { accessToken: new SecretString(scenario.name.endsWith('-missing-key') ? '' : 'test-secret') }]]), {
       send: request => sendProviderRequest({
         ...request, url: `${baseUrl}${new URL(request.url).pathname}`, addressPolicy: 'privateNetworkHTTP',
       }),

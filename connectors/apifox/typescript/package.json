@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-apifox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Apifox connector for Dex TypeScript applications",
   "repository": {
