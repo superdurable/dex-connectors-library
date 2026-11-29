@@ -221,6 +221,53 @@ fn checkpoint_scenarios_replay_byte_for_byte() {
 }
 
 #[test]
+fn object_checkpoint_compatibility_preserves_the_original_send_policy() {
+    let call_id = "0b9d3c3e-6a51-5f0e-9a43-7d2f1f7c2b10";
+    let timeout = Duration::from_secs(30);
+    for prior in [
+        serde_json::json!("unreadable"),
+        serde_json::json!([]),
+        serde_json::json!(42),
+        serde_json::json!(false),
+    ] {
+        let attempt = FakeStepAttempt::new(2, Some(prior));
+        let call = call_for(&attempt, call_id);
+        let strict = Fence::new_requiring_object_checkpoint(&call, timeout, 3)
+            .expect("object checkpoint Fence");
+        assert_eq!(strict.decide().kind, DecisionKind::FailClosed);
+        assert!(
+            strict
+                .dispatch(|_| panic!("malformed checkpoint allowed a send"))
+                .is_err()
+        );
+        assert!(lock(&attempt.heartbeats).is_empty());
+        assert_eq!(
+            Fence::new(&call, timeout, 3)
+                .expect("default Fence")
+                .decide()
+                .kind,
+            DecisionKind::ReadBackThenResendAllowed
+        );
+    }
+    for prior in [
+        None,
+        Some(serde_json::Value::Null),
+        Some(serde_json::json!({})),
+    ] {
+        let attempt = FakeStepAttempt::new(2, prior);
+        let call = call_for(&attempt, call_id);
+        let strict = Fence::new_requiring_object_checkpoint(&call, timeout, 3)
+            .expect("object checkpoint Fence");
+        assert_eq!(
+            strict.decide(),
+            Fence::new(&call, timeout, 3)
+                .expect("default Fence")
+                .decide()
+        );
+    }
+}
+
+#[test]
 fn two_fenced_calls_in_one_step_both_send_and_survive_retry() {
     let gmail_call_id = "0b9d3c3e-6a51-5f0e-9a43-7d2f1f7c2b10";
     let slack_call_id = "5af8fafa-06ff-5b2d-bb13-04693809fabf";

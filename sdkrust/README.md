@@ -213,6 +213,11 @@ attempt:
 Pass `Call::max_sends` as the Fence's cap. A `limited` Mutation Step sets it to the manifest's
 `maxSends`, or to the Step's `max_sends_override`.
 
+Connectors that previously decoded the entire heartbeat as an object can use
+`Fence::new_requiring_object_checkpoint`. A stored scalar or array yields
+`DecisionKind::FailClosed` before a send. JSON null and absent heartbeats use
+the existing rules for a missing checkpoint.
+
 The checkpoint holds one entry per Call ID in the Step attempt, so several Fences in one Step
 keep each other's entries. These checkpoint values match `single-dispatch-markers.json` byte
 for byte.

@@ -21,6 +21,7 @@ import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageWriteModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
+import io.superdurable.dexconnectors.resend.LimitedWriteModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
@@ -92,6 +93,8 @@ class ResendFlowTest {
                         exchange);
             }
         }
+        java.util.concurrent.atomic.AtomicInteger cappedRequests =
+                new java.util.concurrent.atomic.AtomicInteger();
         HttpServer provider = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         provider.createContext(
                 "/",
@@ -101,6 +104,15 @@ class ResendFlowTest {
                                 exchange.getRequestMethod()
                                         + " "
                                         + requestKey(exchange.getRequestURI());
+                        if ("POST /templates/capped-template/duplicate?{}".equals(path)) {
+                            assertEquals(
+                                    "Bearer test-secret-token",
+                                    exchange.getRequestHeaders().getFirst("Authorization"));
+                            assertNull(exchange.getRequestHeaders().getFirst("Idempotency-Key"));
+                            exchange.sendResponseHeaders(
+                                    cappedRequests.incrementAndGet() == 1 ? 503 : 500, -1);
+                            return;
+                        }
                         JsonNode reply = replies.get(path);
                         if (reply == null
                                 || !"Bearer test-secret-token"
@@ -835,6 +847,40 @@ class ResendFlowTest {
                             SentInboxDraft.class);
                     verify(
                             dex,
+                            DuplicateTemplateFlow.class.cast(
+                                    byType.get(DuplicateTemplateFlow.class)),
+                            cases.get("duplicateTemplate"),
+                            DuplicateTemplateInput.class,
+                            TemplateReference.class);
+                    verify(
+                            dex,
+                            DuplicateAutomationFlow.class.cast(
+                                    byType.get(DuplicateAutomationFlow.class)),
+                            cases.get("duplicateAutomation"),
+                            DuplicateAutomationInput.class,
+                            AutomationReference.class);
+                    verify(
+                            dex,
+                            DuplicateBroadcastFlow.class.cast(
+                                    byType.get(DuplicateBroadcastFlow.class)),
+                            cases.get("duplicateBroadcast"),
+                            DuplicateBroadcastInput.class,
+                            BroadcastReference.class);
+                    verify(
+                            dex,
+                            ReplayWebhookEventFlow.class.cast(
+                                    byType.get(ReplayWebhookEventFlow.class)),
+                            cases.get("replayWebhookEvent"),
+                            ReplayWebhookEventInput.class,
+                            WebhookEvent.class);
+                    verify(
+                            dex,
+                            SendEventFlow.class.cast(byType.get(SendEventFlow.class)),
+                            cases.get("sendEvent"),
+                            SendEventInput.class,
+                            EventSendReference.class);
+                    verify(
+                            dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
                             cases.get("getLog"),
                             GetLogInput.class,
@@ -852,6 +898,18 @@ class ResendFlowTest {
                             cases.get("listBroadcastClickedLinks"),
                             ListBroadcastClickedLinksInput.class,
                             BroadcastClickedLinkPage.class);
+                    String cappedId = "resend-capped-" + UUID.randomUUID();
+                    dex.startFlow(
+                            DuplicateTemplateFlow.class.cast(
+                                    byType.get(DuplicateTemplateFlow.class)),
+                            cappedId,
+                            new DuplicateTemplateInput("capped-template"));
+                    FlowResult capped = dex.waitForFlow(cappedId, Duration.ofSeconds(30));
+                    assertEquals(FlowStatus.FAILED, capped.getStatus());
+                    assertTrue(
+                            String.valueOf(capped.getErrorMessage()).contains("uncertain"),
+                            String.valueOf(capped.getErrorMessage()));
+                    assertEquals(4, cappedRequests.get());
                 }
                 serving.get(30, TimeUnit.SECONDS);
             }

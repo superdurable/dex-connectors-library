@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 48 resource mutations on the static `resend` connection. All five languages also implement `sendEmail` and `sendBatchEmails`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 55 mutations on the static `resend` connection, including `sendEmail` and `sendBatchEmails`.
 
 | Resource | Queries |
 | --- | --- |
@@ -115,17 +115,17 @@ The inbox message mutations reuse the Dex call ID as the Resend `Idempotency-Key
 | `createInboxDraft` | [Python](python/examples/resource_queries/create_inbox_draft.py) | [TypeScript](typescript/examples/resource-queries/create-inbox-draft.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateInboxDraftFlow.java) | [Rust](rust/examples/create_inbox_draft.rs) |
 | `sendInboxDraft` | [Python](python/examples/resource_queries/send_inbox_draft.py) | [TypeScript](typescript/examples/resource-queries/send-inbox-draft.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendInboxDraftFlow.java) | [Rust](rust/examples/send_inbox_draft.rs) |
 
-The Python and TypeScript Workers also support five operations with bounded retries. Their Step factories use the manifest’s send limit. Resend has no request-specific lookup for these writes, so an unconfirmed final send selects the `uncertain` branch.
+All five languages support the following operations with bounded retries. Their Step factories use the manifest’s send limit. Resend has no request-specific lookup for these writes, so an unconfirmed final send selects the `uncertain` branch.
 
-| Operation | Python Flow | TypeScript Flow |
-| --- | --- | --- |
-| `duplicateAutomation` | [Python](python/examples/resource_queries/duplicate_automation.py) | [TypeScript](typescript/examples/resource-queries/duplicate-automation.ts) |
-| `duplicateBroadcast` | [Python](python/examples/resource_queries/duplicate_broadcast.py) | [TypeScript](typescript/examples/resource-queries/duplicate-broadcast.ts) |
-| `duplicateTemplate` | [Python](python/examples/resource_queries/duplicate_template.py) | [TypeScript](typescript/examples/resource-queries/duplicate-template.ts) |
-| `replayWebhookEvent` | [Python](python/examples/resource_queries/replay_webhook_event.py) | [TypeScript](typescript/examples/resource-queries/replay-webhook-event.ts) |
-| `sendEvent` | [Python](python/examples/resource_queries/send_event.py) | [TypeScript](typescript/examples/resource-queries/send-event.ts) |
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `duplicateAutomation` | [Python](python/examples/resource_queries/duplicate_automation.py) | [TypeScript](typescript/examples/resource-queries/duplicate-automation.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/DuplicateAutomationFlow.java) | [Rust](rust/examples/duplicate_automation.rs) |
+| `duplicateBroadcast` | [Python](python/examples/resource_queries/duplicate_broadcast.py) | [TypeScript](typescript/examples/resource-queries/duplicate-broadcast.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/DuplicateBroadcastFlow.java) | [Rust](rust/examples/duplicate_broadcast.rs) |
+| `duplicateTemplate` | [Python](python/examples/resource_queries/duplicate_template.py) | [TypeScript](typescript/examples/resource-queries/duplicate-template.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/DuplicateTemplateFlow.java) | [Rust](rust/examples/duplicate_template.rs) |
+| `replayWebhookEvent` | [Python](python/examples/resource_queries/replay_webhook_event.py) | [TypeScript](typescript/examples/resource-queries/replay-webhook-event.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/ReplayWebhookEventFlow.java) | [Rust](rust/examples/replay_webhook_event.rs) |
+| `sendEvent` | [Python](python/examples/resource_queries/send_event.py) | [TypeScript](typescript/examples/resource-queries/send-event.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendEventFlow.java) | [Rust](rust/examples/send_event.rs) |
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 108 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 113 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

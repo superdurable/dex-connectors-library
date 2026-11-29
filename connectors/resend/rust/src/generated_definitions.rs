@@ -1020,6 +1020,30 @@ impl CancelBroadcast {
     }
 }
 
+pub struct DuplicateBroadcast;
+
+impl DuplicateBroadcast {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"duplicateBroadcast"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"duplicated", r"Resend duplicated the broadcast.", false),
+                sdk::BranchDefinition::new(r"uncertain", r"Resend may have duplicated the broadcast but read-back could not confirm it after the send cap.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct ListBroadcastRecipients;
 
 impl ListBroadcastRecipients {
@@ -1341,6 +1365,30 @@ impl PublishTemplate {
     }
 }
 
+pub struct DuplicateTemplate;
+
+impl DuplicateTemplate {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"duplicateTemplate"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"duplicated", r"Resend completed the template request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the new draft.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct ListSuppressions;
 
 impl ListSuppressions {
@@ -1597,6 +1645,30 @@ impl ListWebhookEventAttempts {
     }
 }
 
+pub struct ReplayWebhookEvent;
+
+impl ReplayWebhookEvent {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"replayWebhookEvent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"replayed", r"Resend completed the webhook request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct GetEvent;
 
 impl GetEvent {
@@ -1692,6 +1764,30 @@ impl DeleteEvent {
     }
 }
 
+pub struct SendEvent;
+
+impl SendEvent {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"sendEvent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Resend completed the event request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct GetAutomation;
 
 impl GetAutomation {
@@ -1783,6 +1879,30 @@ impl DeleteAutomation {
             },
             repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
             max_sends: 0,
+        }
+    }
+}
+
+pub struct DuplicateAutomation;
+
+impl DuplicateAutomation {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"duplicateAutomation"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"duplicated", r"Resend completed the automation request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }

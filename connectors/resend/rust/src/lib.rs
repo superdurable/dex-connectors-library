@@ -37,6 +37,8 @@ pub use resource_updates::*;
 mod inbox_message_writes;
 pub use inbox_message_writes::*;
 mod email_delivery;
+mod limited_writes;
+pub use limited_writes::*;
 mod resource_actions;
 pub use email_delivery::*;
 pub use resource_actions::*;
@@ -609,6 +611,26 @@ impl Client {
     pub fn batch_remove_suppressions(self: &Arc<Self>) -> BatchRemoveSuppressionsOperation {
         BatchRemoveSuppressionsOperation(self.clone())
     }
+    /// Bind sendEvent to this Resend client.
+    pub fn send_event(self: &Arc<Self>) -> SendEventOperation {
+        SendEventOperation(self.clone())
+    }
+    /// Bind replayWebhookEvent to this Resend client.
+    pub fn replay_webhook_event(self: &Arc<Self>) -> ReplayWebhookEventOperation {
+        ReplayWebhookEventOperation(self.clone())
+    }
+    /// Bind duplicateBroadcast to this Resend client.
+    pub fn duplicate_broadcast(self: &Arc<Self>) -> DuplicateBroadcastOperation {
+        DuplicateBroadcastOperation(self.clone())
+    }
+    /// Bind duplicateAutomation to this Resend client.
+    pub fn duplicate_automation(self: &Arc<Self>) -> DuplicateAutomationOperation {
+        DuplicateAutomationOperation(self.clone())
+    }
+    /// Bind duplicateTemplate to this Resend client.
+    pub fn duplicate_template(self: &Arc<Self>) -> DuplicateTemplateOperation {
+        DuplicateTemplateOperation(self.clone())
+    }
     /// Bind replyInboxThreadEmail to this client.
     pub fn reply_inbox_thread_email(self: &Arc<Self>) -> ReplyInboxThreadEmailOperation {
         ReplyInboxThreadEmailOperation(self.clone())
@@ -856,14 +878,14 @@ impl Client {
             ),
         }
     }
-    fn resource_response(
+    fn prepare_resource_request(
         &self,
         call: &Call<'_>,
         method: &str,
         path: &str,
         body: Option<Vec<u8>>,
         provider_key: Option<&str>,
-    ) -> Result<sdk::providerhttp::ProviderHttpResponse, ResourceRequestFailure> {
+    ) -> Result<ProviderHttpRequest, ResourceRequestFailure> {
         use ResourceRequestFailure::{Authentication, Retry};
         let credentials = match self.credentials.resolve(call) {
             Ok(material)
@@ -896,6 +918,157 @@ impl Client {
                 .header("Content-Type", "application/json")
                 .body(body);
         }
+        Ok(request)
+    }
+
+    fn limited_write<Output: Default>(
+        &self,
+        call: &Call<'_>,
+        definition: &sdk::MutationDefinition,
+        path: &str,
+        body: Option<Vec<u8>>,
+        success_branch: &str,
+        decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
+    ) -> sdk::MutationAttempt<Output> {
+        use sdk::singledispatch::{DecisionKind, Fence};
+        let operation = definition.operation.operation_id.as_str();
+        let retry = |message| mutation_retry(operation, FailureKind::Availability, message, 0.0);
+        let uncertain = || {
+            sdk::MutationAttempt::uncertain(
+                Output::default(),
+                Failure::new(
+                    FailureKind::Transport,
+                    "resend",
+                    operation,
+                    "send cap reached without a request-unique confirmation",
+                ),
+                Receipt::default(),
+            )
+        };
+        let Ok(fence) = Fence::new_requiring_object_checkpoint(
+            call,
+            definition.step_defaults.execute_method_timeout,
+            call.max_sends(),
+        ) else {
+            return mutation_failure(
+                operation,
+                "defect",
+                FailureKind::LocalDefect,
+                "dispatch fence is unavailable",
+            );
+        };
+        let decision = fence.decide();
+        match decision.kind {
+            DecisionKind::FailClosed => return retry("create checkpoint cannot be trusted"),
+            DecisionKind::ReadBackRequired => return uncertain(),
+            _ => {}
+        }
+        let request = match self.prepare_resource_request(call, "POST", path, body, None) {
+            Ok(request) => request,
+            Err(_) if decision.prior_send_upper_bound > 0 => {
+                return retry("connection unavailable after a possible create");
+            }
+            Err(_) => {
+                if fence.record_not_sent().is_err() {
+                    return retry("no-send checkpoint unavailable");
+                }
+                return mutation_failure(
+                    operation,
+                    "defect",
+                    FailureKind::Authentication,
+                    "connection credentials or request are invalid",
+                );
+            }
+        };
+        let response = fence.dispatch(|deadline| {
+            let mut response = self.http.send_traced_before(&request, deadline).ok()?;
+            let status = response.status();
+            let retry_after = parse_retry_after(
+                response.headers().get("Retry-After").unwrap_or(""),
+                SystemTime::now(),
+            );
+            let body = read_bounded_body(&mut response, self.max_response_bytes).ok();
+            Some((status, retry_after, body))
+        });
+        let (status, retry_after, content) = match response {
+            Err(_) => return retry("create dispatch did not start"),
+            Ok(response) => response.unwrap_or((0, 0.0, None)),
+        };
+        if matches!(status, 429 | 503) {
+            if fence.record_can_resend().is_err() {
+                return retry("retry checkpoint unavailable");
+            }
+            let kind = if status == 429 {
+                FailureKind::RateLimit
+            } else {
+                FailureKind::Availability
+            };
+            return mutation_retry(
+                operation,
+                kind,
+                "provider did not process create",
+                retry_after,
+            );
+        }
+        if let Some(fields) = content.as_deref().and_then(|bytes| {
+            serde_json::from_str::<provider_fields::ProviderFields>(&String::from_utf8_lossy(bytes))
+                .ok()
+        }) {
+            if matches!(status, 200..=202) {
+                if let Some(output) = decode(&fields) {
+                    return sdk::MutationAttempt::branch(
+                        success_branch,
+                        output,
+                        Receipt::default(),
+                        None,
+                    );
+                }
+            } else if decision.prior_send_upper_bound == 0
+                && matches!(status, 400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422)
+                && fields
+                    .value_or_default::<String>("name")
+                    .is_some_and(|name| !name.is_empty())
+                && fields
+                    .value_or_default::<String>("id")
+                    .is_some_and(|id| id.is_empty())
+            {
+                if fence.record_can_resend().is_err() {
+                    return retry("refusal checkpoint unavailable");
+                }
+                return mutation_failure(
+                    operation,
+                    "providerRejected",
+                    FailureKind::ProviderRejection,
+                    &format!("provider rejected the request with HTTP {status}"),
+                );
+            }
+        }
+        if decision.prior_send_upper_bound + 1 >= call.max_sends() {
+            return uncertain();
+        }
+        let delay = if status == 408 || status >= 500 || content.is_none() {
+            retry_after
+        } else {
+            0.0
+        };
+        mutation_retry(
+            operation,
+            FailureKind::Availability,
+            "create outcome is unknown",
+            delay,
+        )
+    }
+
+    fn resource_response(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+        body: Option<Vec<u8>>,
+        provider_key: Option<&str>,
+    ) -> Result<sdk::providerhttp::ProviderHttpResponse, ResourceRequestFailure> {
+        use ResourceRequestFailure::Retry;
+        let request = self.prepare_resource_request(call, method, path, body, provider_key)?;
         let response = self
             .http
             .send_traced(&request)

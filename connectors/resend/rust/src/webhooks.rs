@@ -146,7 +146,7 @@ fn decode_webhook_page(fields: &ProviderFields) -> Option<WebhookPage> {
         has_more: fields.value_or_default("has_more")?,
     })
 }
-fn decode_webhook_event(fields: &ProviderFields) -> Option<WebhookEvent> {
+pub(super) fn decode_webhook_event(fields: &ProviderFields) -> Option<WebhookEvent> {
     Some(WebhookEvent {
         id: fields.value_or_default("id")?,
         r#type: fields.value_or_default("type")?,

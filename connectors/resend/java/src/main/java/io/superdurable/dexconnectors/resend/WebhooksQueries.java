@@ -30,7 +30,7 @@ final class WebhooksQueries {
                 flag(fields, "has_more"));
     }
 
-    private static WebhookEvent decodeWebhookEvent(JsonNode fields) {
+    static WebhookEvent decodeWebhookEvent(JsonNode fields) {
         return new WebhookEvent(
                 text(field(fields, "id")),
                 text(field(fields, "type")),

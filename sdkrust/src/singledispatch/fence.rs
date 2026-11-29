@@ -84,6 +84,7 @@ struct FenceState {
 /// Unlike Python, a synchronous send cannot be cancelled at the write deadline: `send`
 /// receives the deadline and must bound its own I/O by it, as [`crate::providerhttp`] does.
 pub struct Fence<'call> {
+    requires_object_checkpoint: bool,
     call: &'call Call<'call>,
     step_attempt: &'call (dyn StepAttemptAccess + 'call),
     attempt: u32,
@@ -110,6 +111,26 @@ impl<'call> Fence<'call> {
             max_sends,
             DEFAULT_WRITE_WINDOW_FRACTION,
         )
+    }
+
+    /// Creates a Fence that fails closed on a stored scalar or array before permitting a send.
+    ///
+    /// Use this for operations restoring a prior connector version that decoded heartbeat
+    /// values into objects. An absent or JSON null heartbeat follows the usual missing-marker
+    /// rule. Other object checkpoints retain their usual per-Call handling.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same validation errors as [`Fence::new`].
+    pub fn new_requiring_object_checkpoint(
+        call: &'call Call<'call>,
+        execute_timeout: Duration,
+        max_sends: u32,
+    ) -> Result<Self, ValidationError> {
+        Ok(Self {
+            requires_object_checkpoint: true,
+            ..Self::new(call, execute_timeout, max_sends)?
+        })
     }
 
     /// Creates a Fence whose write window is `write_window_fraction` of the Execute timeout.
@@ -148,6 +169,7 @@ impl<'call> Fence<'call> {
         }
         let started_at = Instant::now();
         Ok(Self {
+            requires_object_checkpoint: false,
             call,
             step_attempt,
             attempt,
@@ -179,6 +201,13 @@ impl<'call> Fence<'call> {
             return decision.clone();
         }
         let decision = match self.previous_heartbeat() {
+            Ok(Some(previous))
+                if self.requires_object_checkpoint
+                    && !previous.is_object()
+                    && !previous.is_null() =>
+            {
+                Decision::fail_closed(None, "single-dispatch checkpoint is not an object")
+            }
             Ok(previous) => decide_dispatch(
                 &self.call.id,
                 self.attempt,

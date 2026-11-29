@@ -19,6 +19,34 @@ pub fn read_fixture<
 where
     F::StartInput: serde::de::DeserializeOwned,
 {
+    run_fixture::<F, O>(operation, build, false)
+}
+
+#[allow(dead_code)]
+pub fn read_capped_fixture<
+    F: dex_connectors_sdk::dex_sdk::Flow + 'static,
+    O: dex_connectors_sdk::dex_sdk::Value + serde::Serialize,
+>(
+    operation: &str,
+    build: impl Fn(&Arc<Client>) -> Result<F, dex_connectors_sdk::ValidationError>,
+) -> Result<(), Box<dyn Error>>
+where
+    F::StartInput: serde::de::DeserializeOwned,
+{
+    run_fixture::<F, O>(operation, build, true)
+}
+
+fn run_fixture<
+    F: dex_connectors_sdk::dex_sdk::Flow + 'static,
+    O: dex_connectors_sdk::dex_sdk::Value + serde::Serialize,
+>(
+    operation: &str,
+    build: impl Fn(&Arc<Client>) -> Result<F, dex_connectors_sdk::ValidationError>,
+    should_exhaust_cap: bool,
+) -> Result<(), Box<dyn Error>>
+where
+    F::StartInput: serde::de::DeserializeOwned,
+{
     let fixture: Value = serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
     let rows = fixture["scenarios"].as_array().unwrap();
     let update = format!("{operation}-workerUpdate");
@@ -39,9 +67,15 @@ where
     settings.write_all(&serde_json::to_vec(&project)?)?;
     let project = dex_connectors_sdk::projectconfig::load_dex_web_project(settings.path())?;
     let client = Arc::new(Client::from_project(&project, "resend")?);
+    let (finished, completion) = std::sync::mpsc::channel::<()>();
     let provider = std::thread::spawn(move || {
         let mut first_key = None;
-        for status in [503, 200] {
+        let statuses: &[u16] = if should_exhaust_cap {
+            &[503, 500, 500]
+        } else {
+            &[503, 200]
+        };
+        for &status in statuses {
             let mut request = server
                 .recv_timeout(Duration::from_secs(30))
                 .unwrap()
@@ -100,9 +134,32 @@ where
                 )
                 .unwrap();
         }
+        let mut additional_requests = 0;
+        while matches!(
+            completion.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Empty)
+        ) {
+            if let Some(request) = server.recv_timeout(Duration::from_millis(50)).unwrap() {
+                additional_requests += 1;
+                request.respond(Response::empty(500)).unwrap();
+            }
+        }
+        assert_eq!(additional_requests, 0, "Dex sent an extra provider request");
     });
     let output = super::read_once::<F, O>(|| build(&client), input);
+    drop(finished);
     provider.join().expect("provider checks");
-    assert_eq!(json!(output?), row["expected"]["output"]);
+    if should_exhaust_cap {
+        let error = output
+            .err()
+            .expect("an unwired uncertain branch must fail the Flow")
+            .to_string();
+        assert!(
+            error.contains("Failed") && error.contains("uncertain"),
+            "{error}"
+        );
+    } else {
+        assert_eq!(json!(output?), row["expected"]["output"]);
+    }
     Ok(())
 }

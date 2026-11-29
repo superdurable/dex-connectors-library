@@ -16,6 +16,7 @@ import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageWriteModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
+import io.superdurable.dexconnectors.resend.LimitedWriteModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
@@ -27,6 +28,7 @@ import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
+import io.superdurable.dexconnectors.sdk.singledispatch.*;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -1326,6 +1328,98 @@ public final class ResendClient {
                 ResourceUpdateFields::batchRemoveSuppressions);
     }
 
+    /** Bind duplicateTemplate with a durable cap on possible provider sends. */
+    public Mutation<DuplicateTemplateInput, TemplateReference> duplicateTemplate() {
+        return new ResourceMutation<>(
+                "duplicateTemplate",
+                new TemplateReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/templates/" + escape(input.id, false) + "/duplicate",
+                "POST",
+                "duplicated",
+                fields -> new TemplateReference(requiredResourceId(fields, "id")),
+                null);
+    }
+
+    /** Bind duplicateAutomation with a durable cap on possible provider sends. */
+    public Mutation<DuplicateAutomationInput, AutomationReference> duplicateAutomation() {
+        return new ResourceMutation<>(
+                "duplicateAutomation",
+                new AutomationReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/automations/" + escape(input.id, false) + "/duplicate",
+                "POST",
+                "duplicated",
+                fields -> new AutomationReference(requiredResourceId(fields, "id")),
+                null);
+    }
+
+    /** Bind duplicateBroadcast with a durable cap on possible provider sends. */
+    public Mutation<DuplicateBroadcastInput, BroadcastReference> duplicateBroadcast() {
+        return new ResourceMutation<>(
+                "duplicateBroadcast",
+                new BroadcastReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/broadcasts/" + escape(input.id, false) + "/duplicate",
+                "POST",
+                "duplicated",
+                fields -> new BroadcastReference(requiredResourceId(fields, "id")),
+                null);
+    }
+
+    /** Bind replayWebhookEvent with a durable cap on possible provider sends. */
+    public Mutation<ReplayWebhookEventInput, WebhookEvent> replayWebhookEvent() {
+        return new ResourceMutation<>(
+                "replayWebhookEvent",
+                new WebhookEvent("", "", "", "", ""),
+                input ->
+                        input == null || isBlank(input.webhookId) || isBlank(input.eventId)
+                                ? null
+                                : "/webhooks/"
+                                        + escape(input.webhookId, false)
+                                        + "/events/"
+                                        + escape(input.eventId, false)
+                                        + "/replay",
+                "POST",
+                "replayed",
+                fields -> {
+                    requiredResourceId(fields, "id");
+                    return WebhooksQueries.decodeWebhookEvent(fields);
+                },
+                null);
+    }
+
+    /** Bind sendEvent with a durable cap on possible provider sends. */
+    public Mutation<SendEventInput, EventSendReference> sendEvent() {
+        return new ResourceMutation<>(
+                "sendEvent",
+                new EventSendReference(""),
+                input ->
+                        input == null
+                                        || isBlank(input.event)
+                                        || input.contactId.isEmpty() == input.email.isEmpty()
+                                ? null
+                                : "/events/send",
+                "POST",
+                "sent",
+                fields -> new EventSendReference(requiredResourceId(fields, "event")),
+                input -> {
+                    com.fasterxml.jackson.databind.node.ObjectNode fields = JSON.createObjectNode();
+                    fields.put("event", input.event);
+                    if (input.contactId.isEmpty()) fields.put("email", input.email);
+                    else fields.put("contact_id", input.contactId);
+                    if (input.payload != null)
+                        fields.set("payload", JSON.valueToTree(input.payload));
+                    return fields;
+                });
+    }
+
     /** Bind replyInboxThreadEmail using the stable Dex call ID for provider deduplication. */
     public Mutation<ReplyInboxThreadEmailInput, SentInboxThreadEmail> replyInboxThreadEmail() {
         return new ResourceMutation<>(
@@ -1582,6 +1676,8 @@ public final class ResendClient {
                     return failed("defect", FailureKind.VALIDATION, "invalid Resend update fields");
                 }
             }
+            if (definition().getRepeatOnUnknown() == RepeatOnUnknown.LIMITED)
+                return invokeLimited(call, input, route, bodyBytes);
             try (ProviderHttpResponse response =
                     transport.send(resourceRequest(call, method, route, bodyBytes, key))) {
                 int status = response.getStatusCode();
@@ -1600,16 +1696,7 @@ public final class ResendClient {
                                     delay);
                 }
                 if (status < 200 || status > 202) {
-                    if ((status == 400
-                                    || status == 401
-                                    || status == 403
-                                    || status == 404
-                                    || status == 411
-                                    || status == 413
-                                    || status == 414
-                                    || status == 415
-                                    || status == 422)
-                            && hasRefusalName(response)) {
+                    if (definiteRefusal(status) && hasRefusalName(response)) {
                         if (status == 404
                                 && definition().getBranches().stream()
                                         .anyMatch(branch -> "notFound".equals(branch.getId())))
@@ -1651,6 +1738,147 @@ public final class ResendClient {
             } catch (IOException interrupted) {
                 return retry(FailureKind.AVAILABILITY, "provider request failed", Duration.ZERO);
             }
+        }
+
+        private MutationAttempt<O> invokeLimited(Call call, I input, String route, byte[] body)
+                throws InterruptedException {
+            Fence fence;
+            try {
+                fence =
+                        new Fence(
+                                call,
+                                definition().getStepDefaults().getExecuteMethodTimeout(),
+                                Fence.DEFAULT_WRITE_WINDOW_FRACTION,
+                                call.getMaxSends());
+            } catch (IllegalArgumentException failure) {
+                return failed("defect", FailureKind.LOCAL_DEFECT, "dispatch fence is unavailable");
+            }
+            try {
+                if (call.getContext().hasLastHeartbeatValue()) {
+                    JsonNode prior = call.getContext().getLastHeartbeatValue(JsonNode.class);
+                    if (prior != null && !prior.isNull() && !prior.isObject()) {
+                        return retry(
+                                FailureKind.AVAILABILITY,
+                                "create checkpoint cannot be read",
+                                Duration.ZERO);
+                    }
+                }
+            } catch (RuntimeException failure) {
+                return retry(
+                        FailureKind.AVAILABILITY,
+                        "create checkpoint cannot be read",
+                        Duration.ZERO);
+            }
+            DispatchDecision decision = fence.decide();
+            if (decision.getKind() == DecisionKind.FAIL_CLOSED)
+                return retry(
+                        FailureKind.AVAILABILITY,
+                        "create checkpoint cannot be trusted",
+                        Duration.ZERO);
+            if (decision.getKind() == DecisionKind.READ_BACK_REQUIRED) return uncertain();
+            ProviderHttpRequest request;
+            try {
+                request = resourceRequest(call, "POST", route, body, null);
+            } catch (ResourceCredentialFailure | IllegalArgumentException error) {
+                if (decision.getMaximumPriorSends() > 0) {
+                    return retry(
+                            FailureKind.AVAILABILITY,
+                            "connection unavailable after a possible create",
+                            Duration.ZERO);
+                }
+                try {
+                    fence.recordNotSent();
+                } catch (CheckpointException | DispatchNotAllowedException failure) {
+                    return retry(
+                            FailureKind.AVAILABILITY,
+                            "no-send checkpoint unavailable",
+                            Duration.ZERO);
+                }
+                return failed(
+                        "defect",
+                        FailureKind.AUTHENTICATION,
+                        "connection credentials or request are invalid");
+            }
+            LimitedResponse response;
+            try {
+                response = fence.dispatch(deadline -> readLimitedResponse(request));
+            } catch (CheckpointException
+                    | DispatchNotAllowedException
+                    | InsufficientAttemptTimeException failure) {
+                return retry(
+                        FailureKind.AVAILABILITY, "create dispatch did not start", Duration.ZERO);
+            } catch (WriteWindowTimeoutException timeout) {
+                response =
+                        new LimitedResponse(
+                                timeout.getObservedStatus() == null
+                                        ? 0
+                                        : timeout.getObservedStatus(),
+                                Duration.ZERO,
+                                null);
+            } catch (IOException unknown) {
+                response = new LimitedResponse(0, Duration.ZERO, null);
+            }
+            int status = response.status;
+            if (status == 429 || status == 503) {
+                try {
+                    fence.recordCanResend();
+                } catch (CheckpointException | DispatchNotAllowedException failure) {
+                    return retry(
+                            FailureKind.AVAILABILITY,
+                            "retry checkpoint unavailable",
+                            Duration.ZERO);
+                }
+                FailureKind kind =
+                        status == 429 ? FailureKind.RATE_LIMIT : FailureKind.AVAILABILITY;
+                return retry(kind, "provider did not process create", response.retryAfter);
+            }
+            if (response.content != null) {
+                try {
+                    JsonNode fields =
+                            JSON.readTree(new String(response.content, StandardCharsets.UTF_8));
+                    if (fields != null && fields.isObject()) {
+                        if (status >= 200 && status <= 202)
+                            return MutationAttempt.branch(
+                                    successBranch, decode.apply(input, fields), Receipt.empty());
+                        if (decision.getMaximumPriorSends() == 0
+                                && definiteRefusal(status)
+                                && !text(field(fields, "name")).isEmpty()
+                                && text(field(fields, "id")).isEmpty()) {
+                            try {
+                                fence.recordCanResend();
+                            } catch (CheckpointException | DispatchNotAllowedException failure) {
+                                return retry(
+                                        FailureKind.AVAILABILITY,
+                                        "refusal checkpoint unavailable",
+                                        Duration.ZERO);
+                            }
+                            return failed(
+                                    "providerRejected",
+                                    FailureKind.PROVIDER_REJECTION,
+                                    "provider rejected the request with HTTP " + status);
+                        }
+                    }
+                } catch (IOException | IllegalArgumentException malformed) {
+                    // The provider may have processed the unconfirmed request.
+                }
+            }
+            if (decision.getMaximumPriorSends() + 1 >= call.getMaxSends()) return uncertain();
+            Duration delay =
+                    status == 408 || status >= 500 || response.content == null
+                            ? response.retryAfter
+                            : Duration.ZERO;
+            return retry(FailureKind.AVAILABILITY, "create outcome is unknown", delay);
+        }
+
+        private MutationAttempt<O> uncertain() {
+            return MutationAttempt.uncertain(
+                    empty,
+                    new Failure(
+                            FailureKind.TRANSPORT,
+                            "resend",
+                            operation,
+                            "send cap reached without a request-unique confirmation"),
+                    Receipt.empty());
         }
 
         private boolean hasRefusalName(ProviderHttpResponse response) {
@@ -1785,6 +2013,46 @@ public final class ResendClient {
 
         private QueryAttempt<O> retry(FailureKind kind, String message, Duration delay) {
             return QueryAttempt.retry(new Failure(kind, "resend", operation, message), delay);
+        }
+    }
+
+    private static boolean definiteRefusal(int status) {
+        return status == 400
+                || status == 401
+                || status == 403
+                || status == 404
+                || status == 411
+                || status == 413
+                || status == 414
+                || status == 415
+                || status == 422;
+    }
+
+    private LimitedResponse readLimitedResponse(ProviderHttpRequest request) throws IOException {
+        try (ProviderHttpResponse response = transport.send(request)) {
+            int status = response.getStatusCode();
+            Duration delay =
+                    ProviderHttp.parseRetryAfter(
+                            response.getHeaders().first("Retry-After"), Instant.now());
+            byte[] content;
+            try {
+                content = response.readBoundedBody(maxResponseBytes);
+            } catch (IOException interruptedBody) {
+                content = null;
+            }
+            return new LimitedResponse(status, delay, content);
+        }
+    }
+
+    private static final class LimitedResponse {
+        final int status;
+        final Duration retryAfter;
+        final byte[] content;
+
+        LimitedResponse(int status, Duration retryAfter, byte[] content) {
+            this.status = status;
+            this.retryAfter = retryAfter;
+            this.content = content;
         }
     }
 

@@ -178,6 +178,19 @@ fn replay_go_worker_queries() {
             scenario["idempotencyKey"].as_str().unwrap_or(""),
         ));
         match operation {
+            "duplicateTemplate" => {
+                replay_limited(client.duplicate_template(), &call, scenario, &recorded)
+            }
+            "duplicateAutomation" => {
+                replay_limited(client.duplicate_automation(), &call, scenario, &recorded)
+            }
+            "duplicateBroadcast" => {
+                replay_limited(client.duplicate_broadcast(), &call, scenario, &recorded)
+            }
+            "replayWebhookEvent" => {
+                replay_limited(client.replay_webhook_event(), &call, scenario, &recorded)
+            }
+            "sendEvent" => replay_limited(client.send_event(), &call, scenario, &recorded),
             "getEmail" => replay(client.get_email(), &call, scenario),
             "listEmails" => replay(client.list_emails(), &call, scenario),
             "getTemplate" => replay(client.get_template(), &call, scenario),
@@ -325,7 +338,7 @@ fn replay_go_worker_queries() {
             _ => unreachable!(),
         }
         let expected = &scenario["expected"];
-        assert_eq!(expected["uncertain"], false, "{name}");
+
         assert_eq!(
             expected["requestCount"],
             *recorded.requests.lock().unwrap(),
@@ -374,6 +387,7 @@ where
 fn assert_attempt<O: serde::Serialize>(attempt: QueryAttempt<O>, scenario: &Value) {
     let name = scenario["name"].as_str().unwrap();
     let expected = &scenario["expected"];
+    assert_eq!(expected["uncertain"], false, "{name}");
     match attempt {
         QueryAttempt::Branch {
             branch,
@@ -409,6 +423,126 @@ fn assert_attempt<O: serde::Serialize>(attempt: QueryAttempt<O>, scenario: &Valu
                 retry_after_seconds * 1000.0,
                 "{name}"
             );
+        }
+    }
+}
+
+fn replay_limited<M: dex_connectors_sdk::Mutation>(
+    operation: M,
+    original: &Call<'_>,
+    scenario: &Value,
+    provider: &RecordedProvider,
+) where
+    M::Input: serde::de::DeserializeOwned,
+    M::Output: serde::Serialize,
+{
+    use dex_connectors_sdk::{OperationOutcome, connectormock::ReplayStepAttempt, run_mutation};
+    let name = scenario["name"].as_str().unwrap();
+    let input = serde_json::from_value(scenario["input"].clone()).unwrap();
+    let call_id = original.id.as_str();
+    assert_eq!(
+        operation.idempotency_key(&original.id, &input).as_str(),
+        scenario["idempotencyKey"].as_str().unwrap(),
+        "{name}"
+    );
+    let restored = scenario.get("priorHeartbeat");
+    let mut previous = restored.map(|p| p.get("value").unwrap_or(p).clone());
+    let first_attempt = restored.and_then(|p| p["attempt"].as_u64()).unwrap_or(0) as u32 + 1;
+    let intermediate = scenario
+        .get("intermediate")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    let exchange_count = scenario["exchanges"].as_array().unwrap().len();
+    for (index, expected) in intermediate
+        .iter()
+        .chain(std::iter::once(&scenario["expected"]))
+        .enumerate()
+    {
+        let step = ReplayStepAttempt::new(
+            "resend-limited",
+            first_attempt + index as u32,
+            previous.clone(),
+        )
+        .unwrap();
+        let call = step
+            .new_call(
+                original.id.clone(),
+                original.connection.clone(),
+                original.operation.clone(),
+            )
+            .unwrap();
+        match run_mutation(&operation, &call, &input) {
+            OperationOutcome::Retry(error) => {
+                assert!(
+                    index < intermediate.len() || expected["retry"] == true,
+                    "{name}"
+                );
+                if index == intermediate.len() {
+                    assert_eq!(expected["branch"], "", "{name}");
+                    assert_eq!(expected["uncertain"], false, "{name}");
+                }
+                assert_eq!(
+                    error.failure().kind.as_wire_str(),
+                    expected["failureKind"].as_str().unwrap(),
+                    "{name}"
+                );
+                assert_eq!(
+                    error.retry_after_seconds() * 1000.0,
+                    expected["retryAfterMs"].as_f64().unwrap(),
+                    "{name}"
+                );
+            }
+            OperationOutcome::Completed(result) => {
+                assert_eq!(index, intermediate.len(), "{name}");
+                assert_eq!(expected["retryAfterMs"], 0, "{name}");
+                assert_eq!(expected["retry"], false, "{name}");
+                assert_eq!(expected["branch"], result.branch, "{name}");
+                assert_eq!(
+                    expected["uncertain"],
+                    result.branch == "uncertain",
+                    "{name}"
+                );
+                assert_eq!(expected["output"], json!(result.value), "{name}");
+                assert_eq!(
+                    expected["failureKind"],
+                    result
+                        .failure
+                        .map(|f| f.kind.to_string())
+                        .unwrap_or_default(),
+                    "{name}"
+                );
+            }
+        }
+        if let Some(count) = expected.get("exchangeCount") {
+            assert_eq!(
+                count.as_u64().unwrap() as usize,
+                exchange_count - provider.exchanges.lock().unwrap().len(),
+                "{name}"
+            );
+        }
+        let actual = step.written_heartbeat();
+        assert_eq!(
+            actual.is_some(),
+            expected.get("heartbeat").is_some(),
+            "{name}: heartbeat write"
+        );
+        if let Some(heartbeat) = actual {
+            let markers = heartbeat["singleDispatchMarkers"]
+                .as_object()
+                .expect("checkpoint map");
+            assert_eq!(markers.len(), 1, "{name}");
+            let mut marker = markers[call_id].clone();
+            let expected_marker = &expected["heartbeat"];
+            if expected_marker.get("sendCount").is_none()
+                && let Some(explicit) = marker.as_object_mut().unwrap().remove("sendCount")
+            {
+                let implied = expected_marker["attempt"].as_u64().unwrap()
+                    - u64::from(expected_marker["state"] != "claimed");
+                assert_eq!(explicit, implied, "{name}");
+            }
+            assert_eq!(&marker, expected_marker, "{name}");
+            previous = Some(heartbeat);
         }
     }
 }
