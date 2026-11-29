@@ -69551,6 +69551,3455 @@
       },
       "name": "updateInbox-escapedResource",
       "operation": "updateInbox"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/threads/thread-1",
+          "requestBody": {
+            "folder": "archive",
+            "read": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "folder": "",
+          "id": "",
+          "read": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "archive",
+        "inboxId": "inbox-1",
+        "read": true,
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-namedNotFound",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/threads/thread-1",
+          "requestBody": {
+            "folder": "archive",
+            "read": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "folder": "",
+          "id": "",
+          "read": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "archive",
+        "inboxId": "inbox-1",
+        "read": true,
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-namedRejected",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"present\",\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/threads/thread-1",
+          "requestBody": {
+            "folder": "archive",
+            "read": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "archive",
+        "inboxId": "inbox-1",
+        "read": true,
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-ambiguousRefusal",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/threads/thread-1",
+          "requestBody": {
+            "folder": "archive",
+            "read": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "archive",
+        "inboxId": "inbox-1",
+        "read": true,
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-smallLimit",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/threads/thread-1",
+          "requestBody": {
+            "folder": "archive",
+            "read": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "archive",
+        "inboxId": "inbox-1",
+        "read": true,
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-missingResponseField",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"t\",\"read\":\"true\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/threads/thread-1",
+          "requestBody": {
+            "folder": "archive",
+            "read": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "archive",
+        "inboxId": "inbox-1",
+        "read": true,
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-invalidResponseField",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"r\",\"FOLDER\":\"custom\",\"READ\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/甲/a +@?#/threads/甲/a +@?#",
+          "requestBody": {
+            "folder": "archive",
+            "read": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "folder": "custom",
+          "id": "r",
+          "read": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "archive",
+        "inboxId": "甲/a +@?#",
+        "read": true,
+        "threadId": "甲/a +@?#"
+      },
+      "name": "updateInboxThread-escapedResource",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "folder": "",
+          "id": "",
+          "read": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "archive",
+        "inboxId": "inbox-1",
+        "read": true,
+        "threadId": ""
+      },
+      "name": "updateInboxThread-blankSelection",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-namedNotFound",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-namedRejected",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"present\",\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-ambiguousRefusal",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-smallLimit",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-missingResponseField",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"color\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-invalidResponseField",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[{\"ID\":\"l-1\",\"created_AT\":\"date\"},{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/甲/a +@?#/threads/甲/a +@?#/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "",
+              "created_at": "date",
+              "id": "l-1",
+              "name": ""
+            },
+            {
+              "color": "",
+              "created_at": "",
+              "id": "",
+              "name": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "甲/a +@?#",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "甲/a +@?#"
+      },
+      "name": "addInboxThreadLabels-escapedResource",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": ""
+      },
+      "name": "addInboxThreadLabels-blankSelection",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-emptyPage",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-nullPage",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-namedNotFound",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-namedRejected",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"present\",\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-ambiguousRefusal",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-smallLimit",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-missingResponseField",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"color\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-invalidResponseField",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[{\"ID\":\"l-1\",\"created_AT\":\"date\"},{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/甲/a +@?#/threads/甲/a +@?#/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "",
+              "created_at": "date",
+              "id": "l-1",
+              "name": ""
+            },
+            {
+              "color": "",
+              "created_at": "",
+              "id": "",
+              "name": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "甲/a +@?#",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "甲/a +@?#"
+      },
+      "name": "setInboxThreadLabels-escapedResource",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": ""
+      },
+      "name": "setInboxThreadLabels-blankSelection",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-emptyPage",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "label-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-nullPage",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-namedNotFound",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-namedRejected",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"present\",\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-ambiguousRefusal",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-smallLimit",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-missingResponseField",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"color\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-invalidResponseField",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[{\"ID\":\"l-1\",\"created_AT\":\"date\"},{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/甲/a +@?#/threads/甲/a +@?#/labels/甲/a +@?#",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "",
+              "created_at": "date",
+              "id": "l-1",
+              "name": ""
+            },
+            {
+              "color": "",
+              "created_at": "",
+              "id": "",
+              "name": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "甲/a +@?#",
+        "labelId": "甲/a +@?#",
+        "threadId": "甲/a +@?#"
+      },
+      "name": "removeInboxThreadLabel-escapedResource",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-blankSelection",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-emptyPage",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-nullPage",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"label-1\",\"name\":\"Support\",\"color\":\"#D4A6FF\",\"created_at\":\"2026-01-01T00:00:00Z\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "#D4A6FF",
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "label-1",
+              "name": "Support"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-maximumLabels",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-tooManyLabels",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "a",
+          " "
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-blankLabel",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": null,
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-nullLabels",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-missingLabels",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-emptyLabels",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              " duplicate ",
+              " duplicate ",
+              "组"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cfc05693-db8e-58b5-bd1b-b89db874b17b",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          " duplicate ",
+          " duplicate ",
+          "组"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "addInboxThreadLabels-workerUpdate",
+      "operation": "addInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"label-1\",\"name\":\"Support\",\"color\":\"#D4A6FF\",\"created_at\":\"2026-01-01T00:00:00Z\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45",
+              "46",
+              "47",
+              "48",
+              "49",
+              "50",
+              "51",
+              "52",
+              "53",
+              "54",
+              "55",
+              "56",
+              "57",
+              "58",
+              "59",
+              "60",
+              "61",
+              "62",
+              "63",
+              "64",
+              "65",
+              "66",
+              "67",
+              "68",
+              "69",
+              "70",
+              "71",
+              "72",
+              "73",
+              "74",
+              "75",
+              "76",
+              "77",
+              "78",
+              "79",
+              "80",
+              "81",
+              "82",
+              "83",
+              "84",
+              "85",
+              "86",
+              "87",
+              "88",
+              "89",
+              "90",
+              "91",
+              "92",
+              "93",
+              "94",
+              "95",
+              "96",
+              "97",
+              "98",
+              "99"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "#D4A6FF",
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "label-1",
+              "name": "Support"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "47",
+          "48",
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60",
+          "61",
+          "62",
+          "63",
+          "64",
+          "65",
+          "66",
+          "67",
+          "68",
+          "69",
+          "70",
+          "71",
+          "72",
+          "73",
+          "74",
+          "75",
+          "76",
+          "77",
+          "78",
+          "79",
+          "80",
+          "81",
+          "82",
+          "83",
+          "84",
+          "85",
+          "86",
+          "87",
+          "88",
+          "89",
+          "90",
+          "91",
+          "92",
+          "93",
+          "94",
+          "95",
+          "96",
+          "97",
+          "98",
+          "99"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-maximumLabels",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-tooManyLabels",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [
+          "a",
+          " "
+        ],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-blankLabel",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"label-1\",\"name\":\"Support\",\"color\":\"#D4A6FF\",\"created_at\":\"2026-01-01T00:00:00Z\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": null
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "#D4A6FF",
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "label-1",
+              "name": "Support"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": null,
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-nullLabels",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"label-1\",\"name\":\"Support\",\"color\":\"#D4A6FF\",\"created_at\":\"2026-01-01T00:00:00Z\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": null
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "#D4A6FF",
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "label-1",
+              "name": "Support"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-missingLabels",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"label-1\",\"name\":\"Support\",\"color\":\"#D4A6FF\",\"created_at\":\"2026-01-01T00:00:00Z\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": []
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "#D4A6FF",
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "label-1",
+              "name": "Support"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-emptyLabels",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "df388e06-4272-5e40-b293-99a985055f61",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels",
+          "requestBody": {
+            "labels": []
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df388e06-4272-5e40-b293-99a985055f61",
+      "input": {
+        "inboxId": "inbox-1",
+        "labels": [],
+        "threadId": "thread-1"
+      },
+      "name": "setInboxThreadLabels-workerUpdate",
+      "operation": "setInboxThreadLabels"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"th\",\"read\":false,\"folder\":\"inbox\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/threads/thread-1",
+          "requestBody": {
+            "read": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "folder": "inbox",
+          "id": "th",
+          "read": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "inboxId": "inbox-1",
+        "read": false,
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-workerUpdate",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "folder": "",
+          "id": "",
+          "read": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "inboxId": "inbox-1",
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-emptySelection",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "folder": "",
+          "id": "",
+          "read": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "sent",
+        "inboxId": "inbox-1",
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-invalidFolder",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"archive\",\"labels\":[],\"read\":true,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/threads/thread-1",
+          "requestBody": {
+            "folder": "spam"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "folder": "archive",
+          "id": "thread-1",
+          "read": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc10ab10-ed74-5f0f-9fd0-7ccceef6bd30",
+      "input": {
+        "folder": "spam",
+        "inboxId": "inbox-1",
+        "threadId": "thread-1"
+      },
+      "name": "updateInboxThread-folderOnly",
+      "operation": "updateInboxThread"
+    },
+    {
+      "callId": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[{\"name\":\"left\"},null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/inboxes/inbox-1/threads/thread-1/labels/label-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "color": "",
+              "created_at": "",
+              "id": "",
+              "name": "left"
+            },
+            {
+              "color": "",
+              "created_at": "",
+              "id": "",
+              "name": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4c2c5d3b-dc17-541d-b01f-ce4cbbd4e050",
+      "input": {
+        "inboxId": "inbox-1",
+        "labelId": "label-1",
+        "threadId": "thread-1"
+      },
+      "name": "removeInboxThreadLabel-workerUpdate",
+      "operation": "removeInboxThreadLabel"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [
+        {
+          "body": "{\"name\": \"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/agent",
+          "requestBody": {
+            "tone": "expanded_professional"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": "inbox-1",
+        "tone": "expanded_professional"
+      },
+      "name": "updateInboxAgent-namedNotFound",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [
+        {
+          "body": "{\"name\": \"validation_error\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/agent",
+          "requestBody": {
+            "tone": "expanded_professional"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": "inbox-1",
+        "tone": "expanded_professional"
+      },
+      "name": "updateInboxAgent-namedRejected",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/agent",
+          "requestBody": {
+            "tone": "expanded_professional"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": "inbox-1",
+        "tone": "expanded_professional"
+      },
+      "name": "updateInboxAgent-incompleteAcknowledgement",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/agent",
+          "requestBody": {
+            "tone": "expanded_professional"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": "inbox-1",
+        "tone": "expanded_professional"
+      },
+      "name": "updateInboxAgent-smallLimit",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"agent-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/agent",
+          "requestBody": {
+            "actions": [],
+            "instructions": null,
+            "tone": null
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "agent-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "actions": [],
+        "clearInstructions": true,
+        "clearTone": true,
+        "inboxId": "inbox-1"
+      },
+      "name": "updateInboxAgent-workerUpdate",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"agent-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/agent",
+          "requestBody": {
+            "actions": [
+              "draft_reply",
+              "forward_thread",
+              "add_labels",
+              "assign_thread",
+              "mark_as_spam",
+              "archive",
+              "move_to_trash"
+            ],
+            "instructions": " respond briefly ",
+            "tone": "expanded_casual"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "agent-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "actions": [
+          "draft_reply",
+          "forward_thread",
+          "add_labels",
+          "assign_thread",
+          "mark_as_spam",
+          "archive",
+          "move_to_trash"
+        ],
+        "inboxId": "inbox-1",
+        "instructions": " respond briefly ",
+        "tone": "expanded_casual"
+      },
+      "name": "updateInboxAgent-fullAgent",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"agent-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/inbox-1/agent",
+          "requestBody": {
+            "actions": [
+              "archive",
+              "archive",
+              "draft_reply"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "agent-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "actions": [
+          "archive",
+          "archive",
+          "draft_reply"
+        ],
+        "inboxId": "inbox-1"
+      },
+      "name": "updateInboxAgent-orderedActions",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"agent\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/inboxes/张/a +@?#/agent",
+          "requestBody": {
+            "tone": "expanded_professional"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "agent"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": "张/a +@?#",
+        "tone": "expanded_professional"
+      },
+      "name": "updateInboxAgent-escapedInbox",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "clearInstructions": true,
+        "inboxId": "inbox-1",
+        "instructions": "x"
+      },
+      "name": "updateInboxAgent-ambiguousInstructions",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "clearTone": true,
+        "inboxId": "inbox-1",
+        "tone": "expanded_professional"
+      },
+      "name": "updateInboxAgent-ambiguousTone",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": "inbox-1",
+        "tone": "casual"
+      },
+      "name": "updateInboxAgent-invalidTone",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "actions": [
+          "archive",
+          "send_email"
+        ],
+        "inboxId": "inbox-1"
+      },
+      "name": "updateInboxAgent-invalidAction",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": "inbox-1"
+      },
+      "name": "updateInboxAgent-noChange",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": "inbox-1",
+        "instructions": ""
+      },
+      "name": "updateInboxAgent-blankInstructions",
+      "operation": "updateInboxAgent"
+    },
+    {
+      "callId": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "789937f5-dc5d-572a-9fae-303f06167a68",
+      "input": {
+        "inboxId": " ",
+        "tone": "expanded_professional"
+      },
+      "name": "updateInboxAgent-noInbox",
+      "operation": "updateInboxAgent"
     }
   ],
   "schemaVersion": 1

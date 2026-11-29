@@ -113,6 +113,11 @@ class _OperationBindings(TypedDict, total=False):
     update_topic: Mutation[models.UpdateTopicInput, models.TopicReference]
     update_inbox_label: Mutation[models.UpdateInboxLabelInput, models.InboxLabelReference]
     update_inbox: Mutation[models.UpdateInboxInput, models.InboxReference]
+    update_inbox_thread: Mutation[models.UpdateInboxThreadInput, models.InboxThreadReference]
+    add_inbox_thread_labels: Mutation[models.ChangeInboxThreadLabelsInput, models.InboxThreadLabelList]
+    set_inbox_thread_labels: Mutation[models.ChangeInboxThreadLabelsInput, models.InboxThreadLabelList]
+    remove_inbox_thread_label: Mutation[models.RemoveInboxThreadLabelInput, models.InboxThreadLabelList]
+    update_inbox_agent: Mutation[models.UpdateInboxAgentInput, models.InboxAgentReference]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -551,6 +556,36 @@ class Connection(_GeneratedConnection):
             ),
             update_inbox=_mutation(
                 queries.get("update_inbox"), client, Client.update_inbox, definitions.UPDATE_INBOX_DEFINITION
+            ),
+            update_inbox_thread=_mutation(
+                queries.get("update_inbox_thread"),
+                client,
+                Client.update_inbox_thread,
+                definitions.UPDATE_INBOX_THREAD_DEFINITION,
+            ),
+            add_inbox_thread_labels=_mutation(
+                queries.get("add_inbox_thread_labels"),
+                client,
+                Client.add_inbox_thread_labels,
+                definitions.ADD_INBOX_THREAD_LABELS_DEFINITION,
+            ),
+            set_inbox_thread_labels=_mutation(
+                queries.get("set_inbox_thread_labels"),
+                client,
+                Client.set_inbox_thread_labels,
+                definitions.SET_INBOX_THREAD_LABELS_DEFINITION,
+            ),
+            remove_inbox_thread_label=_mutation(
+                queries.get("remove_inbox_thread_label"),
+                client,
+                Client.remove_inbox_thread_label,
+                definitions.REMOVE_INBOX_THREAD_LABEL_DEFINITION,
+            ),
+            update_inbox_agent=_mutation(
+                queries.get("update_inbox_agent"),
+                client,
+                Client.update_inbox_agent,
+                definitions.UPDATE_INBOX_AGENT_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

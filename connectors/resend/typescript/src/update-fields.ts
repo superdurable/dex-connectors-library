@@ -81,3 +81,71 @@ export function updateInbox(value: Models.UpdateInboxInput): Record<string, unkn
   if (value.fromName != null) fields.from_name = value.fromName;
   return selected(fields);
 }
+
+export function updateInboxThread(value: Models.UpdateInboxThreadInput): Record<string, unknown> {
+  const fields: Record<string, unknown> = {};
+  if (value.read != null) fields.read = value.read;
+  if (value.folder != null) {
+    if (!['inbox', 'archive', 'spam', 'trash'].includes(value.folder))
+      throw new TypeError('invalid thread folder');
+    fields.folder = value.folder;
+  }
+  return selected(fields);
+}
+function threadLabels(
+  value: Models.ChangeInboxThreadLabelsInput,
+  minimum: number,
+  maximum: number,
+): Record<string, unknown> {
+  const labels = value.labels ?? null;
+  const count = labels?.length ?? 0;
+  if (count < minimum || count > maximum || labels?.some(isBlank))
+    throw new TypeError('invalid thread label IDs');
+  return { labels };
+}
+export function addInboxThreadLabels(value: Models.ChangeInboxThreadLabelsInput): Record<string, unknown> {
+  return threadLabels(value, 1, 10);
+}
+export function setInboxThreadLabels(value: Models.ChangeInboxThreadLabelsInput): Record<string, unknown> {
+  return threadLabels(value, 0, 100);
+}
+
+export function updateInboxAgent(value: Models.UpdateInboxAgentInput): Record<string, unknown> {
+  const fields: Record<string, unknown> = {};
+  if ((value.clearInstructions && value.instructions != null) || (value.clearTone && value.tone != null))
+    throw new TypeError('ambiguous inbox agent update');
+  if (value.clearInstructions) fields.instructions = null;
+  else if (value.instructions != null) {
+    if (isBlank(value.instructions)) throw new TypeError('blank agent instructions');
+    fields.instructions = value.instructions;
+  }
+  if (value.clearTone) fields.tone = null;
+  else if (value.tone != null) {
+    if (
+      !['concise_professional', 'concise_casual', 'expanded_professional', 'expanded_casual'].includes(
+        value.tone,
+      )
+    )
+      throw new TypeError('invalid agent tone');
+    fields.tone = value.tone;
+  }
+  if (value.actions != null) {
+    if (
+      value.actions.some(
+        (action) =>
+          ![
+            'draft_reply',
+            'forward_thread',
+            'add_labels',
+            'assign_thread',
+            'mark_as_spam',
+            'archive',
+            'move_to_trash',
+          ].includes(action),
+      )
+    )
+      throw new TypeError('invalid agent action');
+    fields.actions = value.actions;
+  }
+  return selected(fields);
+}

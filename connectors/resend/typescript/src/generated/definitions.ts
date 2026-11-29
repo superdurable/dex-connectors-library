@@ -2339,6 +2339,39 @@ export const GetInboxAgentDefinition: QueryDefinition = {
 /** Manifest metadata for getInboxAgent. */
 export const GetInboxAgentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateInboxAgent. */
+export const UpdateInboxAgentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend updated agent settings. */
+export const UpdateInboxAgentBranchUpdated = UpdateInboxAgentBranch.Updated;
+/** The inbox does not exist. */
+export const UpdateInboxAgentBranchNotFound = UpdateInboxAgentBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateInboxAgentBranchProviderRejected = UpdateInboxAgentBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateInboxAgentBranchInvalidResponse = UpdateInboxAgentBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateInboxAgentBranchDefect = UpdateInboxAgentBranch.Defect;
+/** Manifest definition for updateInboxAgent. */
+export const UpdateInboxAgentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateInboxAgent" },
+  branches: [
+    { id: "updated", description: "Resend updated agent settings." },
+    { id: "notFound", description: "The inbox does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateInboxAgent. */
+export const UpdateInboxAgentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listInboxLabels. */
 export const ListInboxLabelsBranch = {
   Listed: "listed",
@@ -2537,6 +2570,39 @@ export const GetInboxThreadDefinition: QueryDefinition = {
 /** Manifest metadata for getInboxThread. */
 export const GetInboxThreadMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateInboxThread. */
+export const UpdateInboxThreadBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const UpdateInboxThreadBranchUpdated = UpdateInboxThreadBranch.Updated;
+/** The inbox resource does not exist. */
+export const UpdateInboxThreadBranchNotFound = UpdateInboxThreadBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateInboxThreadBranchProviderRejected = UpdateInboxThreadBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateInboxThreadBranchInvalidResponse = UpdateInboxThreadBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateInboxThreadBranchDefect = UpdateInboxThreadBranch.Defect;
+/** Manifest definition for updateInboxThread. */
+export const UpdateInboxThreadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateInboxThread" },
+  branches: [
+    { id: "updated", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateInboxThread. */
+export const UpdateInboxThreadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteInboxThread. */
 export const DeleteInboxThreadBranch = {
   Deleted: "deleted",
@@ -2569,6 +2635,105 @@ export const DeleteInboxThreadDefinition: MutationDefinition = {
 };
 /** Manifest metadata for deleteInboxThread. */
 export const DeleteInboxThreadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for addInboxThreadLabels. */
+export const AddInboxThreadLabelsBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const AddInboxThreadLabelsBranchUpdated = AddInboxThreadLabelsBranch.Updated;
+/** The inbox resource does not exist. */
+export const AddInboxThreadLabelsBranchNotFound = AddInboxThreadLabelsBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const AddInboxThreadLabelsBranchProviderRejected = AddInboxThreadLabelsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const AddInboxThreadLabelsBranchInvalidResponse = AddInboxThreadLabelsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const AddInboxThreadLabelsBranchDefect = AddInboxThreadLabelsBranch.Defect;
+/** Manifest definition for addInboxThreadLabels. */
+export const AddInboxThreadLabelsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addInboxThreadLabels" },
+  branches: [
+    { id: "updated", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for addInboxThreadLabels. */
+export const AddInboxThreadLabelsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setInboxThreadLabels. */
+export const SetInboxThreadLabelsBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const SetInboxThreadLabelsBranchUpdated = SetInboxThreadLabelsBranch.Updated;
+/** The inbox resource does not exist. */
+export const SetInboxThreadLabelsBranchNotFound = SetInboxThreadLabelsBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const SetInboxThreadLabelsBranchProviderRejected = SetInboxThreadLabelsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const SetInboxThreadLabelsBranchInvalidResponse = SetInboxThreadLabelsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SetInboxThreadLabelsBranchDefect = SetInboxThreadLabelsBranch.Defect;
+/** Manifest definition for setInboxThreadLabels. */
+export const SetInboxThreadLabelsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setInboxThreadLabels" },
+  branches: [
+    { id: "updated", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for setInboxThreadLabels. */
+export const SetInboxThreadLabelsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeInboxThreadLabel. */
+export const RemoveInboxThreadLabelBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const RemoveInboxThreadLabelBranchUpdated = RemoveInboxThreadLabelBranch.Updated;
+/** The inbox resource does not exist. */
+export const RemoveInboxThreadLabelBranchNotFound = RemoveInboxThreadLabelBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const RemoveInboxThreadLabelBranchProviderRejected = RemoveInboxThreadLabelBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const RemoveInboxThreadLabelBranchInvalidResponse = RemoveInboxThreadLabelBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const RemoveInboxThreadLabelBranchDefect = RemoveInboxThreadLabelBranch.Defect;
+/** Manifest definition for removeInboxThreadLabel. */
+export const RemoveInboxThreadLabelDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeInboxThreadLabel" },
+  branches: [
+    { id: "updated", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for removeInboxThreadLabel. */
+export const RemoveInboxThreadLabelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listInboxThreadEmails. */
 export const ListInboxThreadEmailsBranch = {

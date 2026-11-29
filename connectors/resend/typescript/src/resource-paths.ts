@@ -652,3 +652,19 @@ export function updateInboxLabel(value: Models.UpdateInboxLabelInput): string {
 export function updateInbox(value: Models.UpdateInboxInput): string {
   return `/inboxes/${segment(value.id)}`;
 }
+
+export function updateInboxThread(value: Models.UpdateInboxThreadInput): string {
+  return `/inboxes/${segment(value.inboxId)}/threads/${segment(value.threadId)}`;
+}
+
+export function changeInboxThreadLabels(value: Models.ChangeInboxThreadLabelsInput): string {
+  return `/inboxes/${segment(value.inboxId)}/threads/${segment(value.threadId)}/labels`;
+}
+
+export function removeInboxThreadLabel(value: Models.RemoveInboxThreadLabelInput): string {
+  return `/inboxes/${segment(value.inboxId)}/threads/${segment(value.threadId)}/labels/${segment(value.labelId)}`;
+}
+
+export function updateInboxAgent(value: Models.UpdateInboxAgentInput): string {
+  return `/inboxes/${segment(value.inboxId)}/agent`;
+}

@@ -4150,6 +4150,86 @@
       }
     },
     {
+      "name": "new_update_inbox_agent_step",
+      "kind": "mutation",
+      "operationId": "updateInboxAgent",
+      "inputType": "UpdateInboxAgentInput",
+      "description": "Replace selected inbox agent settings.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInboxAgentInput replaces selected agent settings.",
+        "properties": {
+          "actions": {
+            "description": "Actions replaces the enabled action set when non-nil; empty disables all.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "clearInstructions": {
+            "description": "ClearInstructions removes existing instructions.",
+            "type": "boolean"
+          },
+          "clearTone": {
+            "description": "ClearTone removes an existing tone.",
+            "type": "boolean"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or email address.",
+            "type": "string"
+          },
+          "instructions": {
+            "description": "Instructions replaces the agent instructions when non-nil; do not include secrets.",
+            "type": "string"
+          },
+          "tone": {
+            "description": "Tone replaces the agent's writing tone when non-nil.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_inbox_labels_step",
       "kind": "query",
       "operationId": "listInboxLabels",
@@ -4601,6 +4681,73 @@
       }
     },
     {
+      "name": "new_update_inbox_thread_step",
+      "kind": "mutation",
+      "operationId": "updateInboxThread",
+      "inputType": "UpdateInboxThreadInput",
+      "description": "UpdateInboxThread on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInboxThreadInput replaces read state or folder.",
+        "properties": {
+          "folder": {
+            "description": "Folder moves the thread to inbox, archive, spam, or trash.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "read": {
+            "description": "Read marks all emails read or unread when supplied.",
+            "type": "boolean"
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_inbox_thread_step",
       "kind": "mutation",
       "operationId": "deleteInboxThread",
@@ -4654,6 +4801,210 @@
         },
         "required": [
           "inboxId",
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_add_inbox_thread_labels_step",
+      "kind": "mutation",
+      "operationId": "addInboxThreadLabels",
+      "inputType": "ChangeInboxThreadLabelsInput",
+      "description": "AddInboxThreadLabels on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ChangeInboxThreadLabelsInput supplies a thread and label IDs.",
+        "properties": {
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "labels": {
+            "description": "Labels are provider label IDs; an empty set is allowed only for replacement.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "labels",
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_set_inbox_thread_labels_step",
+      "kind": "mutation",
+      "operationId": "setInboxThreadLabels",
+      "inputType": "ChangeInboxThreadLabelsInput",
+      "description": "SetInboxThreadLabels on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ChangeInboxThreadLabelsInput supplies a thread and label IDs.",
+        "properties": {
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "labels": {
+            "description": "Labels are provider label IDs; an empty set is allowed only for replacement.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "labels",
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_remove_inbox_thread_label_step",
+      "kind": "mutation",
+      "operationId": "removeInboxThreadLabel",
+      "inputType": "RemoveInboxThreadLabelInput",
+      "description": "RemoveInboxThreadLabel on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RemoveInboxThreadLabelInput identifies one label to remove.",
+        "properties": {
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "labelId": {
+            "description": "LabelID is the provider label ID.",
+            "type": "string"
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "labelId",
           "threadId"
         ],
         "type": "object"

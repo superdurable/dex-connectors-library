@@ -20,6 +20,7 @@ import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
+import io.superdurable.dexconnectors.resend.ThreadModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
@@ -1073,6 +1074,76 @@ public final class ResendClient {
                 "updated",
                 fields -> new InboxReference(requiredResourceId(fields, "id")),
                 ResourceUpdateFields::inbox);
+    }
+
+    /** Bind the updateInboxThread mutation to this client. */
+    public Mutation<UpdateInboxThreadInput, InboxThreadReference> updateInboxThread() {
+        return new ResourceMutation<>(
+                "updateInboxThread",
+                new InboxThreadReference("", "", false),
+                input -> input == null ? null : input.path(),
+                "PATCH",
+                "updated",
+                fields -> {
+                    InboxThreadReference thread = InboxesQueries.decodeInboxThreadReference(fields);
+                    if (thread.id.isEmpty())
+                        throw new IllegalArgumentException("missing updated thread identifier");
+                    return thread;
+                },
+                UpdateInboxThreadInput::fields);
+    }
+
+    /** Bind the addInboxThreadLabels mutation to this client. */
+    public Mutation<ChangeInboxThreadLabelsInput, InboxThreadLabelList> addInboxThreadLabels() {
+        return new ResourceMutation<>(
+                "addInboxThreadLabels",
+                new InboxThreadLabelList(Collections.emptyList()),
+                input -> input == null ? null : input.path(),
+                "POST",
+                "updated",
+                fields ->
+                        new InboxThreadLabelList(InboxesQueries.decodeInboxLabelList(fields).data),
+                input -> input.fields(1, 10));
+    }
+
+    /** Bind the setInboxThreadLabels mutation to this client. */
+    public Mutation<ChangeInboxThreadLabelsInput, InboxThreadLabelList> setInboxThreadLabels() {
+        return new ResourceMutation<>(
+                "setInboxThreadLabels",
+                new InboxThreadLabelList(Collections.emptyList()),
+                input -> input == null ? null : input.path(),
+                "PUT",
+                "updated",
+                fields ->
+                        new InboxThreadLabelList(InboxesQueries.decodeInboxLabelList(fields).data),
+                input -> input.fields(0, 100));
+    }
+
+    /** Bind the removeInboxThreadLabel mutation to this client. */
+    public Mutation<RemoveInboxThreadLabelInput, InboxThreadLabelList> removeInboxThreadLabel() {
+        return new ResourceMutation<>(
+                "removeInboxThreadLabel",
+                new InboxThreadLabelList(Collections.emptyList()),
+                input -> input == null ? null : input.path(),
+                "DELETE",
+                "updated",
+                fields ->
+                        new InboxThreadLabelList(InboxesQueries.decodeInboxLabelList(fields).data));
+    }
+
+    /** Bind the updateInboxAgent mutation to this client. */
+    public Mutation<UpdateInboxAgentInput, InboxAgentReference> updateInboxAgent() {
+        return new ResourceMutation<>(
+                "updateInboxAgent",
+                new InboxAgentReference(""),
+                input ->
+                        input == null || isBlank(input.inboxId)
+                                ? null
+                                : "/inboxes/" + escape(input.inboxId, false) + "/agent",
+                "PATCH",
+                "updated",
+                fields -> new InboxAgentReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::inboxAgent);
     }
 
     /** Bind the getLog query using this client's settings. */

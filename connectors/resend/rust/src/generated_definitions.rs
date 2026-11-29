@@ -1703,6 +1703,31 @@ impl GetInboxAgent {
     }
 }
 
+pub struct UpdateInboxAgent;
+
+impl UpdateInboxAgent {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateInboxAgent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend updated agent settings.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListInboxLabels;
 
 impl ListInboxLabels {
@@ -1845,6 +1870,31 @@ impl GetInboxThread {
     }
 }
 
+pub struct UpdateInboxThread;
+
+impl UpdateInboxThread {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateInboxThread"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteInboxThread;
 
 impl DeleteInboxThread {
@@ -1853,6 +1903,81 @@ impl DeleteInboxThread {
             operation: sdk::OperationRef::new(r"resend", r"deleteInboxThread"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"deleted", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct AddInboxThreadLabels;
+
+impl AddInboxThreadLabels {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"addInboxThreadLabels"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct SetInboxThreadLabels;
+
+impl SetInboxThreadLabels {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"setInboxThreadLabels"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct RemoveInboxThreadLabel;
+
+impl RemoveInboxThreadLabel {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"removeInboxThreadLabel"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend completed the request.", false),
                 sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),

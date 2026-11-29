@@ -46,6 +46,53 @@
       "heartbeatTimeout": 0
     }
   },
+  "addInboxThreadLabels": {
+    "branches": [
+      {
+        "description": "Resend completed the request.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The inbox resource does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "addInboxThreadLabels"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "cancelBroadcast": {
     "branches": [
       {
@@ -3369,6 +3416,53 @@
       "heartbeatTimeout": 0
     }
   },
+  "removeInboxThreadLabel": {
+    "branches": [
+      {
+        "description": "Resend completed the request.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The inbox resource does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "removeInboxThreadLabel"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "searchInboxThreads": {
     "branches": [
       {
@@ -3401,6 +3495,53 @@
       "connectorId": "resend",
       "operationId": "searchInboxThreads"
     },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "setInboxThreadLabels": {
+    "branches": [
+      {
+        "description": "Resend completed the request.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The inbox resource does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "setInboxThreadLabels"
+    },
+    "repeatOnUnknown": "safe",
     "stepDefaults": {
       "executeDurability": 2,
       "executeMethodTimeout": 30000000000,
@@ -3602,6 +3743,53 @@
       "heartbeatTimeout": 0
     }
   },
+  "updateInboxAgent": {
+    "branches": [
+      {
+        "description": "Resend updated agent settings.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The inbox does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "updateInboxAgent"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "updateInboxLabel": {
     "branches": [
       {
@@ -3634,6 +3822,53 @@
     "operation": {
       "connectorId": "resend",
       "operationId": "updateInboxLabel"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateInboxThread": {
+    "branches": [
+      {
+        "description": "Resend completed the request.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The inbox resource does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "updateInboxThread"
     },
     "repeatOnUnknown": "safe",
     "stepDefaults": {

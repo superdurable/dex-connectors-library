@@ -108,4 +108,44 @@ final class ResourceUpdateFields {
         if (input.fromName != null) fields.put("from_name", input.fromName);
         return selected(fields);
     }
+
+    static ObjectNode inboxAgent(UpdateInboxAgentInput input) {
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        if ((input.clearInstructions && input.instructions != null)
+                || (input.clearTone && input.tone != null))
+            throw new IllegalArgumentException("ambiguous inbox agent update");
+        if (input.clearInstructions) fields.putNull("instructions");
+        else if (input.instructions != null) {
+            if (isBlank(input.instructions))
+                throw new IllegalArgumentException("blank agent instructions");
+            fields.put("instructions", input.instructions);
+        }
+        if (input.clearTone) fields.putNull("tone");
+        else if (input.tone != null) {
+            if (!java.util.Arrays.asList(
+                            "concise_professional",
+                            "concise_casual",
+                            "expanded_professional",
+                            "expanded_casual")
+                    .contains(input.tone)) throw new IllegalArgumentException("invalid agent tone");
+            fields.put("tone", input.tone);
+        }
+        if (input.actions != null) {
+            com.fasterxml.jackson.databind.node.ArrayNode enabled = fields.putArray("actions");
+            for (String action : input.actions) {
+                if (!java.util.Arrays.asList(
+                                "draft_reply",
+                                "forward_thread",
+                                "add_labels",
+                                "assign_thread",
+                                "mark_as_spam",
+                                "archive",
+                                "move_to_trash")
+                        .contains(action))
+                    throw new IllegalArgumentException("invalid agent action");
+                enabled.add(action);
+            }
+        }
+        return selected(fields);
+    }
 }

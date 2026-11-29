@@ -909,3 +909,16 @@ export function decodeInboxLabelReference(value: unknown): Models.InboxLabelRefe
 export function decodeInboxReference(value: unknown): Models.InboxReference {
   return { id: acknowledgedResourceId(value) };
 }
+
+export function decodeUpdatedThread(value: unknown): Models.InboxThreadReference {
+  const thread = decodeInboxThreadReference(value);
+  if (!thread.id) throw new TypeError('missing updated thread identifier');
+  return thread;
+}
+export function decodeThreadLabels(value: unknown): Models.InboxThreadLabelList {
+  return { data: decodeInboxLabelList(value).data };
+}
+
+export function decodeInboxAgentReference(value: unknown): Models.InboxAgentReference {
+  return { id: acknowledgedResourceId(value) };
+}

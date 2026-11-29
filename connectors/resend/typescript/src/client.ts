@@ -966,6 +966,70 @@ export class ResendClient {
       updates.updateInbox,
     );
   }
+  /** Bind the updateInboxThread mutation to this client. */
+  updateInboxThread(): Mutation<Models.UpdateInboxThreadInput, Models.InboxThreadReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateInboxThreadDefinition,
+      routes.updateInboxThread,
+      records.decodeUpdatedThread,
+      () => ({ id: '', folder: '', read: false }),
+      'PATCH',
+      'updated',
+      updates.updateInboxThread,
+    );
+  }
+  /** Bind the addInboxThreadLabels mutation to this client. */
+  addInboxThreadLabels(): Mutation<Models.ChangeInboxThreadLabelsInput, Models.InboxThreadLabelList> {
+    return new ResendResourceMutation(
+      this,
+      definitions.AddInboxThreadLabelsDefinition,
+      routes.changeInboxThreadLabels,
+      records.decodeThreadLabels,
+      () => ({ data: [] }),
+      'POST',
+      'updated',
+      updates.addInboxThreadLabels,
+    );
+  }
+  /** Bind the setInboxThreadLabels mutation to this client. */
+  setInboxThreadLabels(): Mutation<Models.ChangeInboxThreadLabelsInput, Models.InboxThreadLabelList> {
+    return new ResendResourceMutation(
+      this,
+      definitions.SetInboxThreadLabelsDefinition,
+      routes.changeInboxThreadLabels,
+      records.decodeThreadLabels,
+      () => ({ data: [] }),
+      'PUT',
+      'updated',
+      updates.setInboxThreadLabels,
+    );
+  }
+  /** Bind the removeInboxThreadLabel mutation to this client. */
+  removeInboxThreadLabel(): Mutation<Models.RemoveInboxThreadLabelInput, Models.InboxThreadLabelList> {
+    return new ResendResourceMutation(
+      this,
+      definitions.RemoveInboxThreadLabelDefinition,
+      routes.removeInboxThreadLabel,
+      records.decodeThreadLabels,
+      () => ({ data: [] }),
+      'DELETE',
+      'updated',
+    );
+  }
+  /** Bind the updateInboxAgent mutation to this client. */
+  updateInboxAgent(): Mutation<Models.UpdateInboxAgentInput, Models.InboxAgentReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateInboxAgentDefinition,
+      routes.updateInboxAgent,
+      records.decodeInboxAgentReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateInboxAgent,
+    );
+  }
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(
@@ -1044,7 +1108,7 @@ export class ResendClient {
   async exchange(
     call: Call,
     apiKey: string,
-    method: 'GET' | 'POST' | 'DELETE' | 'PATCH',
+    method: 'GET' | 'POST' | 'DELETE' | 'PATCH' | 'PUT',
     path: string,
     body?: Uint8Array,
     sendIdempotencyKey = method === 'POST',

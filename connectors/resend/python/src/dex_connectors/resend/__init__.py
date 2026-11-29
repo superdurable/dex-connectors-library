@@ -35,6 +35,7 @@ from .models import BroadcastRecipientPage as BroadcastRecipientPage
 from .models import BroadcastReference as BroadcastReference
 from .models import CancelBroadcastInput as CancelBroadcastInput
 from .models import CancelScheduledEmailInput as CancelScheduledEmailInput
+from .models import ChangeInboxThreadLabelsInput as ChangeInboxThreadLabelsInput
 from .models import Contact as Contact
 from .models import ContactImport as ContactImport
 from .models import ContactImportCounts as ContactImportCounts
@@ -118,6 +119,7 @@ from .models import GetUsageInput as GetUsageInput
 from .models import GetWebhookEventInput as GetWebhookEventInput
 from .models import GetWebhookInput as GetWebhookInput
 from .models import Inbox as Inbox
+from .models import InboxAgentReference as InboxAgentReference
 from .models import InboxAgentSettings as InboxAgentSettings
 from .models import InboxDraft as InboxDraft
 from .models import InboxDraftPage as InboxDraftPage
@@ -129,6 +131,7 @@ from .models import InboxReference as InboxReference
 from .models import InboxThread as InboxThread
 from .models import InboxThreadEmail as InboxThreadEmail
 from .models import InboxThreadEmailPage as InboxThreadEmailPage
+from .models import InboxThreadLabelList as InboxThreadLabelList
 from .models import InboxThreadPage as InboxThreadPage
 from .models import InboxThreadReference as InboxThreadReference
 from .models import ListAutomationRunsInput as ListAutomationRunsInput
@@ -164,6 +167,7 @@ from .models import PublishTemplateInput as PublishTemplateInput
 from .models import ReceivedEmail as ReceivedEmail
 from .models import ReceivedEmailPage as ReceivedEmailPage
 from .models import RemovedContactSegment as RemovedContactSegment
+from .models import RemoveInboxThreadLabelInput as RemoveInboxThreadLabelInput
 from .models import RequestLog as RequestLog
 from .models import RequestLogPage as RequestLogPage
 from .models import SearchInboxThreadsInput as SearchInboxThreadsInput
@@ -181,8 +185,10 @@ from .models import TopicPage as TopicPage
 from .models import TopicReference as TopicReference
 from .models import UpdateContactInput as UpdateContactInput
 from .models import UpdateDomainInput as UpdateDomainInput
+from .models import UpdateInboxAgentInput as UpdateInboxAgentInput
 from .models import UpdateInboxInput as UpdateInboxInput
 from .models import UpdateInboxLabelInput as UpdateInboxLabelInput
+from .models import UpdateInboxThreadInput as UpdateInboxThreadInput
 from .models import UpdateSegmentInput as UpdateSegmentInput
 from .models import UpdateTopicInput as UpdateTopicInput
 from .models import UsageCounters as UsageCounters
@@ -195,6 +201,7 @@ from .models import WebhookEventAttemptPage as WebhookEventAttemptPage
 from .models import WebhookEventPage as WebhookEventPage
 from .models import WebhookPage as WebhookPage
 from .steps import new_add_contact_to_segment_step as new_add_contact_to_segment_step
+from .steps import new_add_inbox_thread_labels_step as new_add_inbox_thread_labels_step
 from .steps import new_cancel_broadcast_step as new_cancel_broadcast_step
 from .steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
 from .steps import new_delete_automation_step as new_delete_automation_step
@@ -271,12 +278,16 @@ from .steps import new_list_webhook_events_step as new_list_webhook_events_step
 from .steps import new_list_webhooks_step as new_list_webhooks_step
 from .steps import new_publish_template_step as new_publish_template_step
 from .steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
+from .steps import new_remove_inbox_thread_label_step as new_remove_inbox_thread_label_step
 from .steps import new_search_inbox_threads_step as new_search_inbox_threads_step
+from .steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
 from .steps import new_stop_automation_step as new_stop_automation_step
 from .steps import new_update_contact_step as new_update_contact_step
 from .steps import new_update_domain_step as new_update_domain_step
+from .steps import new_update_inbox_agent_step as new_update_inbox_agent_step
 from .steps import new_update_inbox_label_step as new_update_inbox_label_step
 from .steps import new_update_inbox_step as new_update_inbox_step
+from .steps import new_update_inbox_thread_step as new_update_inbox_thread_step
 from .steps import new_update_segment_step as new_update_segment_step
 from .steps import new_update_topic_step as new_update_topic_step
 from .steps import new_verify_domain_claim_step as new_verify_domain_claim_step
@@ -443,6 +454,17 @@ __all__ = [
     "UpdateInboxInput",
     "InboxReference",
     "new_update_inbox_step",
+    "UpdateInboxThreadInput",
+    "ChangeInboxThreadLabelsInput",
+    "RemoveInboxThreadLabelInput",
+    "InboxThreadLabelList",
+    "new_update_inbox_thread_step",
+    "new_add_inbox_thread_labels_step",
+    "new_set_inbox_thread_labels_step",
+    "new_remove_inbox_thread_label_step",
+    "UpdateInboxAgentInput",
+    "InboxAgentReference",
+    "new_update_inbox_agent_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

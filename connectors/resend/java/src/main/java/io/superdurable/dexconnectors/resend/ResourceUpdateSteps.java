@@ -225,4 +225,40 @@ public final class ResourceUpdateSteps {
                 mapInput,
                 UpdateInboxResult::new);
     }
+
+    /** Concrete Dex Step input for the updateInboxAgent result. */
+    public static final class UpdateInboxAgentResult extends MutationResult<InboxAgentReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public UpdateInboxAgentResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxAgentReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updateInboxAgent action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, UpdateInboxAgentInput, InboxAgentReference, UpdateInboxAgentResult>
+                    newUpdateInboxAgentStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateInboxAgentInput, InboxAgentReference> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateInboxAgentInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateInboxAgentResult::new);
+    }
 }

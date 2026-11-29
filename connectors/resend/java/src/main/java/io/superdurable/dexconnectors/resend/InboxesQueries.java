@@ -36,7 +36,7 @@ final class InboxesQueries {
                 flag(fields, "has_more"));
     }
 
-    private static InboxThreadReference decodeInboxThreadReference(JsonNode fields) {
+    static InboxThreadReference decodeInboxThreadReference(JsonNode fields) {
         return new InboxThreadReference(
                 text(field(fields, "id")), text(field(fields, "folder")), flag(fields, "read"));
     }
@@ -49,7 +49,7 @@ final class InboxesQueries {
                 text(field(fields, "created_at")));
     }
 
-    private static InboxLabelList decodeInboxLabelList(JsonNode fields) {
+    static InboxLabelList decodeInboxLabelList(JsonNode fields) {
         return new InboxLabelList(
                 records(field(fields, "data"), true, row -> decodeInboxLabel(object(row))));
     }

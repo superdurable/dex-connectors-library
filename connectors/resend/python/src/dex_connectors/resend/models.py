@@ -104,6 +104,7 @@ from ._generated.models import GetUsageInput as GetUsageInput
 from ._generated.models import GetWebhookEventInput as GetWebhookEventInput
 from ._generated.models import GetWebhookInput as GetWebhookInput
 from ._generated.models import Inbox as Inbox
+from ._generated.models import InboxAgentReference as InboxAgentReference
 from ._generated.models import InboxAgentSettings as InboxAgentSettings
 from ._generated.models import InboxDraft as InboxDraft
 from ._generated.models import InboxDraftPage as InboxDraftPage
@@ -115,6 +116,7 @@ from ._generated.models import InboxReference as InboxReference
 from ._generated.models import InboxThread as InboxThread
 from ._generated.models import InboxThreadEmail as InboxThreadEmail
 from ._generated.models import InboxThreadEmailPage as InboxThreadEmailPage
+from ._generated.models import InboxThreadLabelList as InboxThreadLabelList
 from ._generated.models import InboxThreadPage as InboxThreadPage
 from ._generated.models import InboxThreadReference as InboxThreadReference
 from ._generated.models import ListAutomationRunsInput as ListAutomationRunsInput
@@ -150,6 +152,7 @@ from ._generated.models import PublishTemplateInput as PublishTemplateInput
 from ._generated.models import ReceivedEmail as ReceivedEmail
 from ._generated.models import ReceivedEmailPage as ReceivedEmailPage
 from ._generated.models import RemovedContactSegment as RemovedContactSegment
+from ._generated.models import RemoveInboxThreadLabelInput as RemoveInboxThreadLabelInput
 from ._generated.models import RequestLog as RequestLog
 from ._generated.models import RequestLogPage as RequestLogPage
 from ._generated.models import SearchInboxThreadsInput as SearchInboxThreadsInput
@@ -168,8 +171,10 @@ from ._generated.models import TopicPage as TopicPage
 from ._generated.models import TopicReference as TopicReference
 from ._generated.models import UpdateContactInput as UpdateContactInput
 from ._generated.models import UpdateDomainInput as UpdateDomainInput
+from ._generated.models import UpdateInboxAgentInput as UpdateInboxAgentInput
 from ._generated.models import UpdateInboxInput as UpdateInboxInput
 from ._generated.models import UpdateInboxLabelInput as UpdateInboxLabelInput
+from ._generated.models import UpdateInboxThreadInput as UpdateInboxThreadInput
 from ._generated.models import UpdateSegmentInput as UpdateSegmentInput
 from ._generated.models import UpdateTopicInput as UpdateTopicInput
 from ._generated.models import UsageCounters as UsageCounters
@@ -198,3 +203,19 @@ Email.__module__ = __name__
 
 SentEmail.__doc__ = "Resend's identifier for an accepted email."
 GetEmailInput.__doc__ = "Resend email identifier returned by sendEmail."
+
+
+@dataclass(frozen=True, slots=True)
+class ChangeInboxThreadLabelsInput:
+    """Select a thread and label IDs. Replacement preserves JSON null and an explicit empty list."""
+
+    inbox_id: str = field(default="", metadata={"dex_json_name": "inboxId"})
+    """Resend inbox ID or address."""
+    thread_id: str = field(default="", metadata={"dex_json_name": "threadId"})
+    """Resend conversation thread ID."""
+    labels: tuple[str, ...] | None = None
+    """Ordered IDs to add or replace. An empty tuple removes every label during replacement."""
+
+    def __post_init__(self) -> None:
+        if self.labels is not None:
+            object.__setattr__(self, "labels", tuple(self.labels))

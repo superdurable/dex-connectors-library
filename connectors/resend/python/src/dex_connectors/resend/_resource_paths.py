@@ -631,3 +631,22 @@ def update_inbox_label(value: models.UpdateInboxLabelInput) -> str:
 
 def update_inbox(value: models.UpdateInboxInput) -> str:
     return f"/inboxes/{_segment(value.id)}"
+
+
+def update_inbox_thread(value: models.UpdateInboxThreadInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/threads/{_segment(value.thread_id)}"
+
+
+def change_inbox_thread_labels(value: models.ChangeInboxThreadLabelsInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/threads/{_segment(value.thread_id)}/labels"
+
+
+def remove_inbox_thread_label(value: models.RemoveInboxThreadLabelInput) -> str:
+    return (
+        f"/inboxes/{_segment(value.inbox_id)}/threads/{_segment(value.thread_id)}"
+        f"/labels/{_segment(value.label_id)}"
+    )
+
+
+def update_inbox_agent(value: models.UpdateInboxAgentInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/agent"

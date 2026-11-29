@@ -86,6 +86,11 @@ import { UpdateSegmentFlow } from './update-segment.js';
 import { UpdateTopicFlow } from './update-topic.js';
 import { UpdateInboxLabelFlow } from './update-inbox-label.js';
 import { UpdateInboxFlow } from './update-inbox.js';
+import { UpdateInboxThreadFlow } from './update-inbox-thread.js';
+import { AddInboxThreadLabelsFlow } from './add-inbox-thread-labels.js';
+import { SetInboxThreadLabelsFlow } from './set-inbox-thread-labels.js';
+import { RemoveInboxThreadLabelFlow } from './remove-inbox-thread-label.js';
+import { UpdateInboxAgentFlow } from './update-inbox-agent.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -146,6 +151,11 @@ export function resourceFlows(connection: Connection) {
     updateTopic: new UpdateTopicFlow(connection),
     updateInboxLabel: new UpdateInboxLabelFlow(connection),
     updateInbox: new UpdateInboxFlow(connection),
+    updateInboxThread: new UpdateInboxThreadFlow(connection),
+    addInboxThreadLabels: new AddInboxThreadLabelsFlow(connection),
+    setInboxThreadLabels: new SetInboxThreadLabelsFlow(connection),
+    removeInboxThreadLabel: new RemoveInboxThreadLabelFlow(connection),
+    updateInboxAgent: new UpdateInboxAgentFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

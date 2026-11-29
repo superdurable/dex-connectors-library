@@ -954,6 +954,81 @@ class Client:
             request_fields=_update_fields.update_inbox,
         )
 
+    def update_inbox_thread(self) -> Mutation[models.UpdateInboxThreadInput, models.InboxThreadReference]:
+        """Bind the updateInboxThread mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_INBOX_THREAD_DEFINITION,
+            models.UpdateInboxThreadInput,
+            models.InboxThreadReference,
+            _resource_paths.update_inbox_thread,
+            _resource_fields.decode_updated_thread,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_inbox_thread,
+        )
+
+    def add_inbox_thread_labels(
+        self,
+    ) -> Mutation[models.ChangeInboxThreadLabelsInput, models.InboxThreadLabelList]:
+        """Bind the addInboxThreadLabels mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.ADD_INBOX_THREAD_LABELS_DEFINITION,
+            models.ChangeInboxThreadLabelsInput,
+            models.InboxThreadLabelList,
+            _resource_paths.change_inbox_thread_labels,
+            _resource_fields.decode_thread_labels,
+            method="POST",
+            success_branch="updated",
+            request_fields=_update_fields.add_inbox_thread_labels,
+        )
+
+    def set_inbox_thread_labels(
+        self,
+    ) -> Mutation[models.ChangeInboxThreadLabelsInput, models.InboxThreadLabelList]:
+        """Bind the setInboxThreadLabels mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.SET_INBOX_THREAD_LABELS_DEFINITION,
+            models.ChangeInboxThreadLabelsInput,
+            models.InboxThreadLabelList,
+            _resource_paths.change_inbox_thread_labels,
+            _resource_fields.decode_thread_labels,
+            method="PUT",
+            success_branch="updated",
+            request_fields=_update_fields.set_inbox_thread_labels,
+        )
+
+    def remove_inbox_thread_label(
+        self,
+    ) -> Mutation[models.RemoveInboxThreadLabelInput, models.InboxThreadLabelList]:
+        """Bind the removeInboxThreadLabel mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.REMOVE_INBOX_THREAD_LABEL_DEFINITION,
+            models.RemoveInboxThreadLabelInput,
+            models.InboxThreadLabelList,
+            _resource_paths.remove_inbox_thread_label,
+            _resource_fields.decode_thread_labels,
+            method="DELETE",
+            success_branch="updated",
+        )
+
+    def update_inbox_agent(self) -> Mutation[models.UpdateInboxAgentInput, models.InboxAgentReference]:
+        """Bind the updateInboxAgent mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_INBOX_AGENT_DEFINITION,
+            models.UpdateInboxAgentInput,
+            models.InboxAgentReference,
+            _resource_paths.update_inbox_agent,
+            _resource_fields.decode_inbox_agent_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_inbox_agent,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(

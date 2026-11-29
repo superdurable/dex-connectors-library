@@ -43,6 +43,8 @@ ADAPTER = conformance.PythonOperationAdapter(
         http_client,
     ),
     input_types={
+        "addInboxThreadLabels": connector.ChangeInboxThreadLabelsInput,
+        "setInboxThreadLabels": connector.ChangeInboxThreadLabelsInput,
         "addContactToSegment": connector.ContactSegmentInput,
         "removeContactFromSegment": connector.ContactSegmentInput,
     },

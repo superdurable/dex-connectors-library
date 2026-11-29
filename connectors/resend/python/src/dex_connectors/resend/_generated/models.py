@@ -2593,3 +2593,97 @@ class InboxReference:
 
 
 setattr(InboxReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateInboxThreadInput replaces read state or folder.
+@dataclass(frozen=True, slots=True)
+class UpdateInboxThreadInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+    # Read marks all emails read or unread when supplied.
+    read: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Folder moves the thread to inbox, archive, spam, or trash.
+    folder: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateInboxThreadInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ChangeInboxThreadLabelsInput supplies a thread and label IDs.
+@dataclass(frozen=True, slots=True)
+class ChangeInboxThreadLabelsInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+    # Labels are provider label IDs; an empty set is allowed only for replacement.
+    labels: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'labels', _replace_nil_slices(self.labels, 1))
+
+
+ChangeInboxThreadLabelsInput.__annotations__['labels'] = tuple[str, ...] | None
+ChangeInboxThreadLabelsInput.__dataclass_fields__['labels'].type = tuple[str, ...] | None
+setattr(ChangeInboxThreadLabelsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxThreadLabelList contains labels after a change.
+@dataclass(frozen=True, slots=True)
+class InboxThreadLabelList:
+    # Data contains label metadata.
+    data: tuple[InboxLabel, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+InboxThreadLabelList.__annotations__['data'] = tuple[InboxLabel, ...] | None
+InboxThreadLabelList.__dataclass_fields__['data'].type = tuple[InboxLabel, ...] | None
+setattr(InboxThreadLabelList, '__module__', 'dex_connectors.resend.models')
+
+
+# RemoveInboxThreadLabelInput identifies one label to remove.
+@dataclass(frozen=True, slots=True)
+class RemoveInboxThreadLabelInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+    # LabelID is the provider label ID.
+    label_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'labelId'})
+
+
+setattr(RemoveInboxThreadLabelInput, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateInboxAgentInput replaces selected agent settings.
+@dataclass(frozen=True, slots=True)
+class UpdateInboxAgentInput:
+    # InboxID is the inbox ID or email address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # Instructions replaces the agent instructions when non-nil; do not include secrets.
+    instructions: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # ClearInstructions removes existing instructions.
+    clear_instructions: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'clearInstructions', 'dex_json_omit_default': True})
+    # Tone replaces the agent's writing tone when non-nil.
+    tone: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # ClearTone removes an existing tone.
+    clear_tone: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'clearTone', 'dex_json_omit_default': True})
+    # Actions replaces the enabled action set when non-nil; empty disables all.
+    actions: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateInboxAgentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxAgentReference identifies changed agent settings.
+@dataclass(frozen=True, slots=True)
+class InboxAgentReference:
+    # ID is the provider agent ID.
+    id: str = ''
+
+
+setattr(InboxAgentReference, '__module__', 'dex_connectors.resend.models')

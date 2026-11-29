@@ -58,10 +58,11 @@ impl Mutation for UpdateContactOperation {
                 "invalid Resend contact identifier",
             );
         };
-        self.0.patch_resource(
+        self.0.update_resource(
             call,
             "updateContact",
             &path,
+            "PATCH",
             input.update_fields(),
             |fields| {
                 crate::resource_actions::acknowledged_id(fields).map(|id| ContactReference { id })
@@ -135,7 +136,7 @@ impl Mutation for UpdateDomainOperation {
             );
         };
         self.0
-            .patch_resource(call, "updateDomain", &path, body, |fields| {
+            .update_resource(call, "updateDomain", &path, "PATCH", body, |fields| {
                 crate::resource_actions::acknowledged_id(fields).map(|id| DomainReference { id })
             })
     }
@@ -194,7 +195,7 @@ impl Mutation for UpdateSegmentOperation {
             );
         };
         self.0
-            .patch_resource(call, "updateSegment", &path, body, |fields| {
+            .update_resource(call, "updateSegment", &path, "PATCH", body, |fields| {
                 crate::resource_actions::acknowledged_id(fields).map(|id| SegmentReference { id })
             })
     }
@@ -260,7 +261,7 @@ impl Mutation for UpdateTopicOperation {
             );
         };
         self.0
-            .patch_resource(call, "updateTopic", &path, body, |fields| {
+            .update_resource(call, "updateTopic", &path, "PATCH", body, |fields| {
                 crate::resource_actions::acknowledged_id(fields).map(|id| TopicReference { id })
             })
     }
@@ -331,7 +332,7 @@ impl Mutation for UpdateInboxLabelOperation {
             );
         };
         self.0
-            .patch_resource(call, "updateInboxLabel", &path, body, |fields| {
+            .update_resource(call, "updateInboxLabel", &path, "PATCH", body, |fields| {
                 crate::resource_actions::acknowledged_id(fields)
                     .map(|id| InboxLabelReference { id })
             })
@@ -496,7 +497,7 @@ impl Mutation for UpdateInboxOperation {
             );
         };
         self.0
-            .patch_resource(call, "updateInbox", &path, body, |fields| {
+            .update_resource(call, "updateInbox", &path, "PATCH", body, |fields| {
                 crate::resource_actions::acknowledged_id(fields).map(|id| InboxReference { id })
             })
     }
@@ -524,6 +525,131 @@ impl UpdateInboxInput {
         }
         if let Some(from_name) = &self.from_name {
             fields.insert("from_name".into(), json!(from_name));
+        }
+        (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}
+/// Wire fields for UpdateInboxAgentInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateInboxAgentInput {
+    /// InboxID is the inbox ID or email address.
+    #[serde(rename = "inboxId")]
+    pub inbox_id: String,
+    /// Instructions replaces the agent instructions when non-nil; do not include secrets.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub instructions: Option<String>,
+    /// ClearInstructions removes existing instructions.
+    #[serde(rename = "clearInstructions")]
+    pub clear_instructions: bool,
+    /// Tone replaces the agent's writing tone when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tone: Option<String>,
+    /// ClearTone removes an existing tone.
+    #[serde(rename = "clearTone")]
+    pub clear_tone: bool,
+    /// Actions replaces the enabled action set when non-nil; empty disables all.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actions: Option<Vec<String>>,
+}
+/// Wire fields for InboxAgentReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct InboxAgentReference {
+    /// ID is the provider agent ID.
+    pub id: String,
+}
+
+impl UpdateInboxAgentInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/inboxes/{}/agent", segment(&self.inbox_id)?))
+    }
+}
+/// The updateInboxAgent mutation bound to a Resend client.
+pub struct UpdateInboxAgentOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateInboxAgentOperation {
+    type Input = UpdateInboxAgentInput;
+    type Output = InboxAgentReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateInboxAgent::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateInboxAgent",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .update_resource(call, "updateInboxAgent", &path, "PATCH", body, |fields| {
+                crate::resource_actions::acknowledged_id(fields)
+                    .map(|id| InboxAgentReference { id })
+            })
+    }
+}
+/// Bind updateInboxAgent to a named Resend connection and its branch targets.
+pub fn new_update_inbox_agent_step<I>(
+    config: MutationStepConfig<I, UpdateInboxAgentOperation>,
+) -> Result<MutationStep<I, UpdateInboxAgentOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+impl UpdateInboxAgentInput {
+    fn update_fields(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if self.clear_instructions && self.instructions.is_some()
+            || self.clear_tone && self.tone.is_some()
+        {
+            return None;
+        }
+        if self.clear_instructions {
+            fields.insert("instructions".into(), Value::Null);
+        } else if let Some(instructions) = &self.instructions {
+            if instructions.trim().is_empty() {
+                return None;
+            }
+            fields.insert("instructions".into(), json!(instructions));
+        }
+        if self.clear_tone {
+            fields.insert("tone".into(), Value::Null);
+        } else if let Some(tone) = &self.tone {
+            if !matches!(
+                tone.as_str(),
+                "concise_professional"
+                    | "concise_casual"
+                    | "expanded_professional"
+                    | "expanded_casual"
+            ) {
+                return None;
+            }
+            fields.insert("tone".into(), json!(tone));
+        }
+        if let Some(actions) = &self.actions {
+            if actions.iter().any(|action| {
+                !matches!(
+                    action.as_str(),
+                    "draft_reply"
+                        | "forward_thread"
+                        | "add_labels"
+                        | "assign_thread"
+                        | "mark_as_spam"
+                        | "archive"
+                        | "move_to_trash"
+                )
+            }) {
+                return None;
+            }
+            fields.insert("actions".into(), json!(actions));
         }
         (!fields.is_empty()).then_some(Value::Object(fields))
     }

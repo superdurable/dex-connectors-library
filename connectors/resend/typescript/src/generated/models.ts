@@ -1341,6 +1341,26 @@ export interface InboxAgentSettings {
   /** Actions contains enabled provider action names. */
   "actions": Array<string> | null;
 }
+/** UpdateInboxAgentInput replaces selected agent settings. */
+export interface UpdateInboxAgentInput {
+  /** InboxID is the inbox ID or email address. */
+  "inboxId": string;
+  /** Instructions replaces the agent instructions when non-nil; do not include secrets. */
+  "instructions"?: string | undefined;
+  /** ClearInstructions removes existing instructions. */
+  "clearInstructions"?: boolean | undefined;
+  /** Tone replaces the agent's writing tone when non-nil. */
+  "tone"?: string | undefined;
+  /** ClearTone removes an existing tone. */
+  "clearTone"?: boolean | undefined;
+  /** Actions replaces the enabled action set when non-nil; empty disables all. */
+  "actions"?: Array<string> | null | undefined;
+}
+/** InboxAgentReference identifies changed agent settings. */
+export interface InboxAgentReference {
+  /** ID is the provider agent ID. */
+  "id": string;
+}
 /** ListInboxLabelsInput selects all labels on one inbox. */
 export interface ListInboxLabelsInput {
   /** InboxID is the inbox ID or email address. */
@@ -1486,6 +1506,17 @@ export interface InboxThreadReference {
   /** Read reports whether all messages are read after a change. */
   "read": boolean;
 }
+/** UpdateInboxThreadInput replaces read state or folder. */
+export interface UpdateInboxThreadInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+  /** Read marks all emails read or unread when supplied. */
+  "read"?: boolean | undefined;
+  /** Folder moves the thread to inbox, archive, spam, or trash. */
+  "folder"?: string | undefined;
+}
 /** DeleteInboxThreadInput identifies a thread to move to trash. */
 export interface DeleteInboxThreadInput {
   /** InboxID is the inbox ID or address. */
@@ -1499,6 +1530,29 @@ export interface DeletedInboxThread {
   "id": string;
   /** Deleted is true when this call moved the thread. */
   "deleted": boolean;
+}
+/** ChangeInboxThreadLabelsInput supplies a thread and label IDs. */
+export interface ChangeInboxThreadLabelsInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+  /** Labels are provider label IDs; an empty set is allowed only for replacement. */
+  "labels": Array<string> | null;
+}
+/** InboxThreadLabelList contains labels after a change. */
+export interface InboxThreadLabelList {
+  /** Data contains label metadata. */
+  "data": Array<InboxLabel> | null;
+}
+/** RemoveInboxThreadLabelInput identifies one label to remove. */
+export interface RemoveInboxThreadLabelInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+  /** LabelID is the provider label ID. */
+  "labelId": string;
 }
 /** ListInboxThreadEmailsInput selects a page of thread email metadata. */
 export interface ListInboxThreadEmailsInput {
@@ -2619,6 +2673,21 @@ export const InboxAgentSettingsSchema = z.strictObject({
   "actions": z.array(z.string()).nullable(),
 }) satisfies z.ZodType<InboxAgentSettings>;
 
+/** Runtime validator for UpdateInboxAgentInput. */
+export const UpdateInboxAgentInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "instructions": z.string().optional(),
+  "clearInstructions": z.boolean().optional(),
+  "tone": z.string().optional(),
+  "clearTone": z.boolean().optional(),
+  "actions": z.array(z.string()).nullable().optional(),
+}) satisfies z.ZodType<UpdateInboxAgentInput>;
+
+/** Runtime validator for InboxAgentReference. */
+export const InboxAgentReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<InboxAgentReference>;
+
 /** Runtime validator for ListInboxLabelsInput. */
 export const ListInboxLabelsInputSchema = z.strictObject({
   "inboxId": z.string(),
@@ -2724,6 +2793,14 @@ export const InboxThreadReferenceSchema = z.strictObject({
   "read": z.boolean(),
 }) satisfies z.ZodType<InboxThreadReference>;
 
+/** Runtime validator for UpdateInboxThreadInput. */
+export const UpdateInboxThreadInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+  "read": z.boolean().optional(),
+  "folder": z.string().optional(),
+}) satisfies z.ZodType<UpdateInboxThreadInput>;
+
 /** Runtime validator for DeleteInboxThreadInput. */
 export const DeleteInboxThreadInputSchema = z.strictObject({
   "inboxId": z.string(),
@@ -2735,6 +2812,25 @@ export const DeletedInboxThreadSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedInboxThread>;
+
+/** Runtime validator for ChangeInboxThreadLabelsInput. */
+export const ChangeInboxThreadLabelsInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+  "labels": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<ChangeInboxThreadLabelsInput>;
+
+/** Runtime validator for InboxThreadLabelList. */
+export const InboxThreadLabelListSchema = z.strictObject({
+  "data": z.array(InboxLabelSchema).nullable(),
+}) satisfies z.ZodType<InboxThreadLabelList>;
+
+/** Runtime validator for RemoveInboxThreadLabelInput. */
+export const RemoveInboxThreadLabelInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+  "labelId": z.string(),
+}) satisfies z.ZodType<RemoveInboxThreadLabelInput>;
 
 /** Runtime validator for ListInboxThreadEmailsInput. */
 export const ListInboxThreadEmailsInputSchema = z.strictObject({

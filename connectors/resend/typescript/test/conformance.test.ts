@@ -290,6 +290,22 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client.updateInboxLabel().invoke(call, models.UpdateInboxLabelInputSchema.parse(scenario.input));
   if (scenario.operation === 'updateInbox')
     return client.updateInbox().invoke(call, models.UpdateInboxInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateInboxThread')
+    return client.updateInboxThread().invoke(call, models.UpdateInboxThreadInputSchema.parse(scenario.input));
+  if (scenario.operation === 'addInboxThreadLabels')
+    return client
+      .addInboxThreadLabels()
+      .invoke(call, models.ChangeInboxThreadLabelsInputSchema.parse({ labels: null, ...scenario.input }));
+  if (scenario.operation === 'setInboxThreadLabels')
+    return client
+      .setInboxThreadLabels()
+      .invoke(call, models.ChangeInboxThreadLabelsInputSchema.parse({ labels: null, ...scenario.input }));
+  if (scenario.operation === 'removeInboxThreadLabel')
+    return client
+      .removeInboxThreadLabel()
+      .invoke(call, models.RemoveInboxThreadLabelInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateInboxAgent')
+    return client.updateInboxAgent().invoke(call, models.UpdateInboxAgentInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

@@ -104,6 +104,11 @@ UPDATE_SEGMENT_OPERATION_ID = "updateSegment"
 UPDATE_TOPIC_OPERATION_ID = "updateTopic"
 UPDATE_INBOX_LABEL_OPERATION_ID = "updateInboxLabel"
 UPDATE_INBOX_OPERATION_ID = "updateInbox"
+UPDATE_INBOX_THREAD_OPERATION_ID = "updateInboxThread"
+ADD_INBOX_THREAD_LABELS_OPERATION_ID = "addInboxThreadLabels"
+SET_INBOX_THREAD_LABELS_OPERATION_ID = "setInboxThreadLabels"
+REMOVE_INBOX_THREAD_LABEL_OPERATION_ID = "removeInboxThreadLabel"
+UPDATE_INBOX_AGENT_OPERATION_ID = "updateInboxAgent"
 ADDED = "added"
 CANCELLED = "cancelled"
 DEFECT = "defect"
@@ -1488,6 +1493,86 @@ UPDATE_INBOX_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_INBOX_OPERATION_ID),
     (
         BranchDefinition(UPDATED, "Resend completed the inbox request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_INBOX_THREAD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_INBOX_THREAD_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+ADD_INBOX_THREAD_LABELS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, ADD_INBOX_THREAD_LABELS_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+SET_INBOX_THREAD_LABELS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SET_INBOX_THREAD_LABELS_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+REMOVE_INBOX_THREAD_LABEL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REMOVE_INBOX_THREAD_LABEL_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_INBOX_AGENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_INBOX_AGENT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend updated agent settings.", False),
         BranchDefinition(NOT_FOUND, "The inbox does not exist.", True),
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),

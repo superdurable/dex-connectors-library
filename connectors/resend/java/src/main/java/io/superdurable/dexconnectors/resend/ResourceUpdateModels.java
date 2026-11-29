@@ -277,4 +277,64 @@ public final class ResourceUpdateModels {
             this.id = id == null ? "" : id;
         }
     }
+
+    /** Wire fields for UpdateInboxAgentInput. */
+    public static final class UpdateInboxAgentInput {
+        /** InboxID is the inbox ID or email address. */
+        @JsonProperty("inboxId")
+        public final String inboxId;
+
+        /** Instructions replaces the agent instructions when non-nil; do not include secrets. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("instructions")
+        public final String instructions;
+
+        /** ClearInstructions removes existing instructions. */
+        @JsonProperty("clearInstructions")
+        public final boolean clearInstructions;
+
+        /** Tone replaces the agent's writing tone when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("tone")
+        public final String tone;
+
+        /** ClearTone removes an existing tone. */
+        @JsonProperty("clearTone")
+        public final boolean clearTone;
+
+        /** Actions replaces the enabled action set when non-nil; empty disables all. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("actions")
+        public final java.util.List<String> actions;
+
+        /** Restore UpdateInboxAgentInput from wire fields. */
+        @JsonCreator
+        public UpdateInboxAgentInput(
+                @JsonProperty("inboxId") String inboxId,
+                @JsonProperty("instructions") String instructions,
+                @JsonProperty("clearInstructions") boolean clearInstructions,
+                @JsonProperty("tone") String tone,
+                @JsonProperty("clearTone") boolean clearTone,
+                @JsonProperty("actions") java.util.List<String> actions) {
+            this.inboxId = inboxId == null ? "" : inboxId;
+            this.instructions = instructions;
+            this.clearInstructions = clearInstructions;
+            this.tone = tone;
+            this.clearTone = clearTone;
+            this.actions = actions;
+        }
+    }
+
+    /** Wire fields for InboxAgentReference. */
+    public static final class InboxAgentReference {
+        /** ID is the provider agent ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** Restore InboxAgentReference from wire fields. */
+        @JsonCreator
+        public InboxAgentReference(@JsonProperty("id") String id) {
+            this.id = id == null ? "" : id;
+        }
+    }
 }

@@ -19,6 +19,7 @@ from ._generated.steps import (
     StepInput as StepInput,
 )
 from ._generated.steps import new_add_contact_to_segment_step as new_add_contact_to_segment_step
+from ._generated.steps import new_add_inbox_thread_labels_step as new_add_inbox_thread_labels_step
 from ._generated.steps import new_cancel_broadcast_step as new_cancel_broadcast_step
 from ._generated.steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
 from ._generated.steps import new_delete_automation_step as new_delete_automation_step
@@ -99,15 +100,19 @@ from ._generated.steps import new_list_webhook_events_step as new_list_webhook_e
 from ._generated.steps import new_list_webhooks_step as new_list_webhooks_step
 from ._generated.steps import new_publish_template_step as new_publish_template_step
 from ._generated.steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
+from ._generated.steps import new_remove_inbox_thread_label_step as new_remove_inbox_thread_label_step
 from ._generated.steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 from ._generated.steps import (
     new_send_email_step as new_send_email_step,
 )
+from ._generated.steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
 from ._generated.steps import new_stop_automation_step as new_stop_automation_step
 from ._generated.steps import new_update_contact_step as new_update_contact_step
 from ._generated.steps import new_update_domain_step as new_update_domain_step
+from ._generated.steps import new_update_inbox_agent_step as new_update_inbox_agent_step
 from ._generated.steps import new_update_inbox_label_step as new_update_inbox_label_step
 from ._generated.steps import new_update_inbox_step as new_update_inbox_step
+from ._generated.steps import new_update_inbox_thread_step as new_update_inbox_thread_step
 from ._generated.steps import new_update_segment_step as new_update_segment_step
 from ._generated.steps import new_update_topic_step as new_update_topic_step
 from ._generated.steps import new_verify_domain_claim_step as new_verify_domain_claim_step

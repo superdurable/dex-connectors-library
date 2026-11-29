@@ -143,7 +143,9 @@ fn decode_inbox_page(fields: &ProviderFields) -> Option<InboxPage> {
         has_more: fields.value_or_default("has_more")?,
     })
 }
-fn decode_inbox_thread_reference(fields: &ProviderFields) -> Option<InboxThreadReference> {
+pub(super) fn decode_inbox_thread_reference(
+    fields: &ProviderFields,
+) -> Option<InboxThreadReference> {
     Some(InboxThreadReference {
         id: fields.value_or_default("id")?,
         folder: fields.value_or_default("folder")?,
@@ -158,7 +160,7 @@ fn decode_inbox_label(fields: &ProviderFields) -> Option<InboxLabel> {
         created_at: fields.value_or_default("created_at")?,
     })
 }
-fn decode_inbox_label_list(fields: &ProviderFields) -> Option<InboxLabelList> {
+pub(super) fn decode_inbox_label_list(fields: &ProviderFields) -> Option<InboxLabelList> {
     Some(InboxLabelList {
         data: fields.records("data", true, decode_inbox_label)?,
     })

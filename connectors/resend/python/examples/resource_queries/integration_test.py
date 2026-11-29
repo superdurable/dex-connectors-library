@@ -36,6 +36,9 @@ class _Request(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         self._reply()
 
+    def do_PUT(self) -> None:
+        self._reply()
+
     def do_PATCH(self) -> None:
         self._reply()
 
@@ -125,10 +128,14 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
         async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
             for operation, flow in flows.items():
                 row = scenarios[operation]
-                input_type = (
-                    resend.ContactSegmentInput
-                    if operation in {"addContactToSegment", "removeContactFromSegment"}
-                    else getattr(resend, operation[:1].upper() + operation[1:] + "Input")
+                shared_input_types = {
+                    "addContactToSegment": resend.ContactSegmentInput,
+                    "removeContactFromSegment": resend.ContactSegmentInput,
+                    "addInboxThreadLabels": resend.ChangeInboxThreadLabelsInput,
+                    "setInboxThreadLabels": resend.ChangeInboxThreadLabelsInput,
+                }
+                input_type = shared_input_types.get(operation) or getattr(
+                    resend, operation[:1].upper() + operation[1:] + "Input"
                 )
                 payload = (
                     dex.CodecRegistry()

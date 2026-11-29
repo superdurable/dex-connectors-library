@@ -257,6 +257,17 @@ fn replay_go_worker_queries() {
             "updateTopic" => replay_mutation(client.update_topic(), &call, scenario),
             "updateInboxLabel" => replay_mutation(client.update_inbox_label(), &call, scenario),
             "updateInbox" => replay_mutation(client.update_inbox(), &call, scenario),
+            "updateInboxThread" => replay_mutation(client.update_inbox_thread(), &call, scenario),
+            "addInboxThreadLabels" => {
+                replay_mutation(client.add_inbox_thread_labels(), &call, scenario)
+            }
+            "setInboxThreadLabels" => {
+                replay_mutation(client.set_inbox_thread_labels(), &call, scenario)
+            }
+            "removeInboxThreadLabel" => {
+                replay_mutation(client.remove_inbox_thread_label(), &call, scenario)
+            }
+            "updateInboxAgent" => replay_mutation(client.update_inbox_agent(), &call, scenario),
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {

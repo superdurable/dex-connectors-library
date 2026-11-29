@@ -23,6 +23,7 @@ import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
+import io.superdurable.dexconnectors.resend.ThreadModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
@@ -601,6 +602,46 @@ class ConnectorConformanceTest {
                                 client.updateInbox(),
                                 call,
                                 JSON.treeToValue(input, UpdateInboxInput.class),
+                                scenario);
+                break;
+            case "updateInboxThread":
+                attempt =
+                        mutationAttempt(
+                                client.updateInboxThread(),
+                                call,
+                                JSON.treeToValue(input, UpdateInboxThreadInput.class),
+                                scenario);
+                break;
+            case "addInboxThreadLabels":
+                attempt =
+                        mutationAttempt(
+                                client.addInboxThreadLabels(),
+                                call,
+                                JSON.treeToValue(input, ChangeInboxThreadLabelsInput.class),
+                                scenario);
+                break;
+            case "setInboxThreadLabels":
+                attempt =
+                        mutationAttempt(
+                                client.setInboxThreadLabels(),
+                                call,
+                                JSON.treeToValue(input, ChangeInboxThreadLabelsInput.class),
+                                scenario);
+                break;
+            case "removeInboxThreadLabel":
+                attempt =
+                        mutationAttempt(
+                                client.removeInboxThreadLabel(),
+                                call,
+                                JSON.treeToValue(input, RemoveInboxThreadLabelInput.class),
+                                scenario);
+                break;
+            case "updateInboxAgent":
+                attempt =
+                        mutationAttempt(
+                                client.updateInboxAgent(),
+                                call,
+                                JSON.treeToValue(input, UpdateInboxAgentInput.class),
                                 scenario);
                 break;
             case "getLog":

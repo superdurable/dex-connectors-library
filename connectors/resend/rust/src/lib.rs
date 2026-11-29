@@ -30,6 +30,8 @@ mod event_queries;
 pub use event_queries::*;
 mod reporting_queries;
 pub use reporting_queries::*;
+mod thread_mutations;
+pub use thread_mutations::*;
 mod resource_updates;
 pub use resource_updates::*;
 mod resource_actions;
@@ -535,6 +537,26 @@ impl Client {
     pub fn update_inbox(self: &Arc<Self>) -> UpdateInboxOperation {
         UpdateInboxOperation(self.clone())
     }
+    /// Bind updateInboxThread to this client.
+    pub fn update_inbox_thread(self: &Arc<Self>) -> UpdateInboxThreadOperation {
+        UpdateInboxThreadOperation(self.clone())
+    }
+    /// Bind addInboxThreadLabels to this client.
+    pub fn add_inbox_thread_labels(self: &Arc<Self>) -> AddInboxThreadLabelsOperation {
+        AddInboxThreadLabelsOperation(self.clone())
+    }
+    /// Bind setInboxThreadLabels to this client.
+    pub fn set_inbox_thread_labels(self: &Arc<Self>) -> SetInboxThreadLabelsOperation {
+        SetInboxThreadLabelsOperation(self.clone())
+    }
+    /// Bind removeInboxThreadLabel to this client.
+    pub fn remove_inbox_thread_label(self: &Arc<Self>) -> RemoveInboxThreadLabelOperation {
+        RemoveInboxThreadLabelOperation(self.clone())
+    }
+    /// Bind updateInboxAgent to this client.
+    pub fn update_inbox_agent(self: &Arc<Self>) -> UpdateInboxAgentOperation {
+        UpdateInboxAgentOperation(self.clone())
+    }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
         GetLogOperation(self.clone())
@@ -574,16 +596,17 @@ impl Client {
         )
     }
 
-    fn patch_resource<Output: Default>(
+    fn update_resource<Output: Default>(
         &self,
         call: &Call<'_>,
         operation: &str,
         path: &str,
+        method: &str,
         fields: serde_json::Value,
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> sdk::MutationAttempt<Output> {
         let response =
-            self.resource_response(call, "PATCH", path, Some(fields.to_string().into_bytes()));
+            self.resource_response(call, method, path, Some(fields.to_string().into_bytes()));
         self.finish_mutation(operation, response, "updated", decode)
     }
 

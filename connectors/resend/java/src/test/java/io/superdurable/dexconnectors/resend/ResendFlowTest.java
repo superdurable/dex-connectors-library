@@ -25,6 +25,7 @@ import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
+import io.superdurable.dexconnectors.resend.ThreadModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
 
@@ -679,6 +680,40 @@ class ResendFlowTest {
                             cases.get("updateInbox"),
                             UpdateInboxInput.class,
                             InboxReference.class);
+                    verify(
+                            dex,
+                            UpdateInboxThreadFlow.class.cast(
+                                    byType.get(UpdateInboxThreadFlow.class)),
+                            cases.get("updateInboxThread"),
+                            UpdateInboxThreadInput.class,
+                            InboxThreadReference.class);
+                    verify(
+                            dex,
+                            AddInboxThreadLabelsFlow.class.cast(
+                                    byType.get(AddInboxThreadLabelsFlow.class)),
+                            cases.get("addInboxThreadLabels"),
+                            ChangeInboxThreadLabelsInput.class,
+                            InboxThreadLabelList.class);
+                    verify(
+                            dex,
+                            SetInboxThreadLabelsFlow.class.cast(
+                                    byType.get(SetInboxThreadLabelsFlow.class)),
+                            cases.get("setInboxThreadLabels"),
+                            ChangeInboxThreadLabelsInput.class,
+                            InboxThreadLabelList.class);
+                    verify(
+                            dex,
+                            RemoveInboxThreadLabelFlow.class.cast(
+                                    byType.get(RemoveInboxThreadLabelFlow.class)),
+                            cases.get("removeInboxThreadLabel"),
+                            RemoveInboxThreadLabelInput.class,
+                            InboxThreadLabelList.class);
+                    verify(
+                            dex,
+                            UpdateInboxAgentFlow.class.cast(byType.get(UpdateInboxAgentFlow.class)),
+                            cases.get("updateInboxAgent"),
+                            UpdateInboxAgentInput.class,
+                            InboxAgentReference.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

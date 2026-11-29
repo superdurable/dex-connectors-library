@@ -33,7 +33,7 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
     private readonly path: (input: I) => string,
     private readonly decode: (value: unknown) => O,
     private readonly empty: () => O,
-    private readonly method: 'POST' | 'DELETE' | 'PATCH' = 'DELETE',
+    private readonly method: 'POST' | 'DELETE' | 'PATCH' | 'PUT' = 'DELETE',
     private readonly successBranch: string = 'deleted',
     private readonly requestFields?: (value: I) => Record<string, unknown>,
   ) {}

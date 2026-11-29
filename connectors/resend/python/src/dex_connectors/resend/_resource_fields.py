@@ -942,3 +942,18 @@ def decode_inbox_label_reference(value: object) -> models.InboxLabelReference:
 
 def decode_inbox_reference(value: object) -> models.InboxReference:
     return models.InboxReference(id=_acknowledged_resource_id(value))
+
+
+def decode_updated_thread(value: object) -> models.InboxThreadReference:
+    thread = decode_inbox_thread_reference(value)
+    if not thread.id:
+        raise ValueError("missing updated thread identifier")
+    return thread
+
+
+def decode_thread_labels(value: object) -> models.InboxThreadLabelList:
+    return models.InboxThreadLabelList(data=decode_inbox_label_list(value).data)
+
+
+def decode_inbox_agent_reference(value: object) -> models.InboxAgentReference:
+    return models.InboxAgentReference(id=_acknowledged_resource_id(value))
