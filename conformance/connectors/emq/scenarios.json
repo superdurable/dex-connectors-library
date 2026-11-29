@@ -445,6 +445,565 @@
       "input": {},
       "name": "listDeployments-missing-key",
       "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":0,\"tps\":0,\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"status\":\"stopped\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "deployments": [
+            {
+              "connections": 0,
+              "createdAt": "",
+              "deploymentId": "mdfba81f",
+              "deploymentName": "deployment-mdfba81f",
+              "deploymentType": "serverless",
+              "platform": "",
+              "projectName": "",
+              "region": "",
+              "status": "stopped",
+              "tps": 0,
+              "version": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-minimal-zero-capacity",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":1000,\"createAt\":\"2024-11-21 02:51\",\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"platform\":\"AWS\",\"projectName\":\"default\",\"region\":\"N. Virginia (us-east-1)\",\"status\":\"stopped\",\"version\":\"v5\",\"private\":\"private-data\"},{\"connections\":1000,\"tps\":1000,\"deploymentID\":\"another\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"status\":\"stopped\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "deployments": [
+            {
+              "connections": 1000,
+              "createdAt": "2024-11-21 02:51",
+              "deploymentId": "mdfba81f",
+              "deploymentName": "deployment-mdfba81f",
+              "deploymentType": "serverless",
+              "platform": "AWS",
+              "projectName": "default",
+              "region": "N. Virginia (us-east-1)",
+              "status": "stopped",
+              "tps": 1000,
+              "version": "v5"
+            },
+            {
+              "connections": 1000,
+              "createdAt": "",
+              "deploymentId": "another",
+              "deploymentName": "deployment-mdfba81f",
+              "deploymentType": "serverless",
+              "platform": "",
+              "projectName": "",
+              "region": "",
+              "status": "stopped",
+              "tps": 1000,
+              "version": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-ordered-page",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"CONNECTIONS\":1000,\"TPS\":1000,\"CREATEAT\":\"2024-11-21 02:51\",\"DEPLOYMENTID\":\"mdfba81f\",\"DEPLOYMENTNAME\":\"deployment-mdfba81f\",\"DEPLOYMENTTYPE\":\"serverless\",\"PLATFORM\":\"AWS\",\"PROJECTNAME\":\"default\",\"REGION\":\"N. Virginia (us-east-1)\",\"STATUS\":\"stopped\",\"VERSION\":\"v5\",\"PRIVATE\":\"private-data\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "deployments": [
+            {
+              "connections": 1000,
+              "createdAt": "2024-11-21 02:51",
+              "deploymentId": "mdfba81f",
+              "deploymentName": "deployment-mdfba81f",
+              "deploymentType": "serverless",
+              "platform": "AWS",
+              "projectName": "default",
+              "region": "N. Virginia (us-east-1)",
+              "status": "stopped",
+              "tps": 1000,
+              "version": "v5"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-case-insensitive-fields",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":1000,\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"status\":\"stopped\",\"region\":null,\"version\":null,\"createAt\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "deployments": [
+            {
+              "connections": 1000,
+              "createdAt": "",
+              "deploymentId": "mdfba81f",
+              "deploymentName": "deployment-mdfba81f",
+              "deploymentType": "serverless",
+              "platform": "",
+              "projectName": "",
+              "region": "",
+              "status": "stopped",
+              "tps": 1000,
+              "version": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-null-optional-text",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":1000,\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"status\":\"stopped\",\"platform\":17}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deployments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-invalid-optional-text",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"status\":\"stopped\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deployments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-missing-capacity",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":1e3,\"createAt\":\"2024-11-21 02:51\",\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"platform\":\"AWS\",\"projectName\":\"default\",\"region\":\"N. Virginia (us-east-1)\",\"status\":\"stopped\",\"version\":\"v5\",\"private\":\"private-data\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deployments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-exponent-capacity",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":9223372036854775808,\"createAt\":\"2024-11-21 02:51\",\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"platform\":\"AWS\",\"projectName\":\"default\",\"region\":\"N. Virginia (us-east-1)\",\"status\":\"stopped\",\"version\":\"v5\",\"private\":\"private-data\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deployments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-capacity-overflow",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":1000,\"createAt\":\"2024-11-21 02:51\",\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"platform\":\"AWS\",\"projectName\":\"default\",\"region\":\"N. Virginia (us-east-1)\",\"status\":\"stopped\",\"version\":\"v5\",\"private\":\"private-data\"}] null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deployments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-trailing-value",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "﻿[{\"connections\":1000,\"tps\":1000,\"createAt\":\"2024-11-21 02:51\",\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"platform\":\"AWS\",\"projectName\":\"default\",\"region\":\"N. Virginia (us-east-1)\",\"status\":\"stopped\",\"version\":\"v5\",\"private\":\"private-data\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deployments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-utf8-bom",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[null]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "deployments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-null-row",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":1000,\"createAt\":\"2024-11-21 02:51\",\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"platform\":\"AWS\",\"projectName\":\"default\",\"region\":\"N. Virginia (us-east-1)\",\"status\":\"stopped\",\"version\":\"v5\",\"private\":\"private-data\"}]",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-rate-limit-smallLimit",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":1000,\"createAt\":\"2024-11-21 02:51\",\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"platform\":\"AWS\",\"projectName\":\"default\",\"region\":\"N. Virginia (us-east-1)\",\"status\":\"stopped\",\"version\":\"v5\",\"private\":\"private-data\"}]",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-server-error-smallLimit",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "8da7fb0b-4714-577d-80d5-4d1a6b6ac557",
+      "exchanges": [
+        {
+          "body": "[{\"connections\":1000,\"tps\":1000,\"createAt\":\"2024-11-21 02:51\",\"deploymentID\":\"mdfba81f\",\"deploymentName\":\"deployment-mdfba81f\",\"deploymentType\":\"serverless\",\"platform\":\"AWS\",\"projectName\":\"default\",\"region\":\"N. Virginia (us-east-1)\",\"status\":\"stopped\",\"version\":\"v5\",\"private\":\"private-data\"}]",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/public_api/v1/deployments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic dGVzdC1wbGF0Zm9ybS1rZXk6dGVzdC1wbGF0Zm9ybS1zZWNyZXQ="
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "deployments": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listDeployments-forbidden-smallLimit",
+      "operation": "listDeployments"
     }
   ],
   "schemaVersion": 1

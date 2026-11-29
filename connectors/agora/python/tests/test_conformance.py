@@ -21,13 +21,20 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     agora,
     lambda http_client, recorder: agora.Client(
-        agora.Config(base_url="http://127.0.0.1:12345"),
+        agora.Config(
+            base_url="http://127.0.0.1:12345",
+            max_response_bytes=16
+            if recorder.scenario["name"].endswith(("-oversized", "-smallLimit"))
+            else 65536,
+        ),
         conformance.static_credentials(
             CONNECTION,
             agora.Credentials(
                 "1234567890abcdef1234567890abcdef", "customer-id", sdk.SecretString("customer-secret")
             ),
-        ) if recorder.scenario["name"] != "listRunningAgents-defect" else sdk.StaticCredentialProvider({}),
+        )
+        if recorder.scenario["name"] != "listRunningAgents-defect"
+        else sdk.StaticCredentialProvider({}),
         http_client,
     ),
 )

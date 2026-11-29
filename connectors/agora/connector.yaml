@@ -10,8 +10,10 @@ metadata:
 spec:
   provider: agora
   languages:
-    python: {version: v0.1.0, operations: [listRunningAgents], triggers: []}
-    typescript: {version: v0.1.0, operations: [listRunningAgents], triggers: []}
+    java: {version: v0.1.0, operations: [listRunningAgents], triggers: []}
+    rust: {version: v0.1.0, operations: [listRunningAgents], triggers: []}
+    python: {version: v0.1.1, operations: [listRunningAgents], triggers: []}
+    typescript: {version: v0.1.1, operations: [listRunningAgents], triggers: []}
   codegen:
     go:
       package: agora

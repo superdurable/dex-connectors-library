@@ -61,7 +61,10 @@ class Client:
         if not isinstance(config.platform_endpoint, str) or config.platform_endpoint.endswith("/"):
             raise ValueError("EMQX Cloud Platform endpoint must end in /public_api/v1")
         endpoint = validate_base_url(config.platform_endpoint)
-        if urlsplit(endpoint).path != "/public_api/v1":
+        parsed = urlsplit(config.platform_endpoint)
+        if parsed.path != "/public_api/v1" or (
+            parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1", "::1")
+        ):
             raise ValueError("EMQX Cloud Platform endpoint must end in /public_api/v1")
         self.endpoint = endpoint
         self.max_response_bytes = config.max_response_bytes
@@ -162,8 +165,8 @@ def _valid_basic_credential(value: object) -> bool:
 
 def _decode_deployments(body: bytes) -> ListDeploymentsOutput | None:
     try:
-        wire: Any = json.loads(body.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
+        wire: Any = json.loads(body.decode("utf-8", errors="replace"), parse_constant=_invalid_json_number)
+    except (ValueError, RecursionError):
         return None
     if not isinstance(wire, list):
         return None
@@ -171,16 +174,17 @@ def _decode_deployments(body: bytes) -> ListDeploymentsOutput | None:
     for item in wire:
         if not isinstance(item, dict):
             return None
+        item = {key.lower(): value for key, value in item.items()}
         try:
-            deployment_id = _json_string(item.get("deploymentID"))
-            deployment_name = _json_string(item.get("deploymentName"))
-            deployment_type = _json_string(item.get("deploymentType"))
-            project_name = _json_string(item.get("projectName"))
+            deployment_id = _json_string(item.get("deploymentid"))
+            deployment_name = _json_string(item.get("deploymentname"))
+            deployment_type = _json_string(item.get("deploymenttype"))
+            project_name = _json_string(item.get("projectname"))
             region = _json_string(item.get("region"))
             status = _json_string(item.get("status"))
             version = _json_string(item.get("version"))
             platform = _json_string(item.get("platform"))
-            created_at = _json_string(item.get("createAt"))
+            created_at = _json_string(item.get("createat"))
         except TypeError:
             return None
         connections = item.get("connections")
@@ -212,6 +216,10 @@ def _decode_deployments(body: bytes) -> ListDeploymentsOutput | None:
             )
         )
     return ListDeploymentsOutput(tuple(deployments))
+
+
+def _invalid_json_number(value: str) -> None:
+    raise ValueError("invalid JSON number")
 
 
 def _json_string(value: object) -> str:

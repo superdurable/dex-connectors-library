@@ -23,7 +23,11 @@ ADAPTER = conformance.PythonOperationAdapter(
     lambda http_client, recorder: emq.Client(
         emq.Config(
             platform_endpoint="http://127.0.0.1:12345/public_api/v1",
-            max_response_bytes=64 if recorder.scenario["name"] == "listDeployments-oversize" else 1048576,
+            max_response_bytes=64
+            if recorder.scenario["name"] == "listDeployments-oversize"
+            else 16
+            if recorder.scenario["name"].endswith("-smallLimit")
+            else 1048576,
         ),
         conformance.static_credentials(
             CONNECTION,

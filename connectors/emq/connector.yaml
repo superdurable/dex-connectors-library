@@ -10,13 +10,15 @@ metadata:
 spec:
   provider: emq
   languages:
+    java: {version: v0.1.0, operations: [listDeployments], triggers: []}
+    rust: {version: v0.1.0, operations: [listDeployments], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.1.1
       package: dex-connector-emq
       operations: [listDeployments]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-emq"
       operations: [listDeployments]
       triggers: []

@@ -7,6 +7,7 @@ import json
 import re
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 from dex_connectors.sdk import (
@@ -55,7 +56,7 @@ class Client:
         if config is None or credentials is None:
             raise ValueError("Agora configuration and credential source are required")
         self.base_url = validate_base_url(config.base_url)
-        if httpx.URL(self.base_url).path not in ("", "/"):
+        if urlsplit(config.base_url).path.rstrip("/") != "":
             raise ValueError("Agora API URL must be a host root")
         if config.timeout_seconds <= 0 or config.max_response_bytes <= 0:
             raise ValueError("Agora timeout and response limit must be positive")
@@ -103,12 +104,7 @@ class ListRunningAgentsOperation:
             or not secret
         ):
             return _branch(DEFECT, FailureKind.AUTHENTICATION, "Agora credentials are unavailable or invalid")
-        endpoint = (
-            self.client.base_url
-            + "/api/conversational-ai-agent/v2/projects/"
-            + app_id
-            + "/agents"
-        )
+        endpoint = self.client.base_url + "/api/conversational-ai-agent/v2/projects/" + app_id + "/agents"
         try:
             encoded = base64.b64encode(f"{customer_id}:{secret}".encode()).decode("ascii")
             request = self.client.http_client.build_request(
@@ -128,14 +124,16 @@ class ListRunningAgentsOperation:
                 body = await read_bounded_body(response, self.client.max_response_bytes)
             except BodyTooLargeError:
                 return _branch(
-                    INVALID_RESPONSE, FailureKind.RESPONSE_TOO_LARGE,
+                    INVALID_RESPONSE,
+                    FailureKind.RESPONSE_TOO_LARGE,
                     "Agora response exceeded the configured limit",
                 )
             except ProviderTransportError:
                 return _retry(FailureKind.TRANSPORT, "Agora response was interrupted")
             if status != 200:
                 return _branch(
-                    PROVIDER_REJECTED, FailureKind.PROVIDER_REJECTION,
+                    PROVIDER_REJECTED,
+                    FailureKind.PROVIDER_REJECTION,
                     f"Agora rejected HTTP {status}",
                 )
             try:
@@ -155,25 +153,35 @@ def _valid_customer_id(value: object) -> bool:
     )
 
 
+def _provider_object(fields: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.lower(): value for name, value in fields}
+
+
+def _invalid_json_number(value: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
 def _decode_agents(body: bytes) -> RunningAgents:
-    document: Any = json.loads(body.decode("utf-8"))
+    document: Any = json.loads(
+        body.decode("utf-8"), object_pairs_hook=_provider_object, parse_constant=_invalid_json_number
+    )
     if not isinstance(document, dict) or document.get("status") != "ok":
         raise ValueError("invalid status")
     data = document.get("data")
     meta = document.get("meta")
     if not isinstance(data, dict) or not isinstance(meta, dict):
         raise ValueError("missing page")
-    count = data.get("count")
+    count = data.get("count") if data.get("count") is not None else 0
     rows = data.get("list")
-    total = meta.get("total")
-    cursor = meta.get("cursor", "")
+    total = meta.get("total") if meta.get("total") is not None else 0
+    cursor = meta.get("cursor") if meta.get("cursor") is not None else ""
     if (
         type(count) is not int
         or not isinstance(rows, list)
         or not 0 <= count <= 20
         or count != len(rows)
         or type(total) is not int
-        or total < count
+        or not count <= total <= (1 << 63) - 1
         or not isinstance(cursor, str)
     ):
         raise ValueError("inconsistent page")
@@ -189,7 +197,7 @@ def _decode_agents(body: bytes) -> RunningAgents:
             or not agent_id
             or status != "RUNNING"
             or type(started) is not int
-            or started <= 0
+            or not 0 < started <= (1 << 63) - 1
         ):
             raise ValueError("invalid agent")
         agents.append(RunningAgent(agent_id, status, started))

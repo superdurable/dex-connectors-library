@@ -15,7 +15,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 async function invokeEmq(scenario: Scenario, recorder: ExchangeRecorder) {
   const apiKey = scenario.name.endsWith('missing-key') ? '' : 'test-platform-key';
   const credentials: Array<[typeof connection, { platformApiKey: SecretString; platformApiSecret: SecretString }]> = [[connection, { platformApiKey: new SecretString(apiKey), platformApiSecret: new SecretString('test-platform-secret') }]];
-  const client = new EmqClient({ platformEndpoint: 'https://cloud.emqx.com/public_api/v1', maxResponseBytes: scenario.name.endsWith('oversize') ? 8 : 1048576 }, new StaticCredentialProvider(credentials), {
+  const client = new EmqClient({ platformEndpoint: 'https://cloud.emqx.com/public_api/v1', maxResponseBytes: scenario.name.endsWith('oversize') ? 64 : scenario.name.endsWith('-smallLimit') ? 16 : 1048576 }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {
