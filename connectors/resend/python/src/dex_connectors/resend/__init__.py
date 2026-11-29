@@ -178,6 +178,8 @@ from .models import SearchInboxThreadsInput as SearchInboxThreadsInput
 from .models import Segment as Segment
 from .models import SegmentPage as SegmentPage
 from .models import SegmentReference as SegmentReference
+from .models import SendBatchEmailsInput as SendBatchEmailsInput
+from .models import SentEmailPage as SentEmailPage
 from .models import StopAutomationInput as StopAutomationInput
 from .models import Suppression as Suppression
 from .models import SuppressionPage as SuppressionPage
@@ -293,6 +295,7 @@ from .steps import new_publish_template_step as new_publish_template_step
 from .steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
 from .steps import new_remove_inbox_thread_label_step as new_remove_inbox_thread_label_step
 from .steps import new_search_inbox_threads_step as new_search_inbox_threads_step
+from .steps import new_send_batch_emails_step as new_send_batch_emails_step
 from .steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
 from .steps import new_stop_automation_step as new_stop_automation_step
 from .steps import new_update_broadcast_step as new_update_broadcast_step
@@ -619,6 +622,9 @@ __all__ = [
     "new_connection_with_operations",
     "new_get_email_step",
     "new_project_connection",
+    "SendBatchEmailsInput",
+    "SentEmailPage",
+    "new_send_batch_emails_step",
     "new_send_email_step",
     "CONNECTOR_ID",
     "DEFECT",

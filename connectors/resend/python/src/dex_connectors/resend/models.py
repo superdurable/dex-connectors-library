@@ -164,6 +164,7 @@ from ._generated.models import Segment as Segment
 from ._generated.models import SegmentPage as SegmentPage
 from ._generated.models import SegmentReference as SegmentReference
 from ._generated.models import SentEmail as SentEmail
+from ._generated.models import SentEmailPage as SentEmailPage
 from ._generated.models import StopAutomationInput as StopAutomationInput
 from ._generated.models import Suppression as Suppression
 from ._generated.models import SuppressionPage as SuppressionPage
@@ -209,6 +210,13 @@ class SendEmailInput:
     to: tuple[str, ...] = ()
     subject: str = ""
     html: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class SendBatchEmailsInput:
+    """Submit one to 100 public SendEmailInput messages in delivery order."""
+
+    emails: tuple[SendEmailInput, ...] = ()
 
 
 Email.__module__ = __name__

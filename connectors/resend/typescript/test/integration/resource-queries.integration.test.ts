@@ -26,6 +26,7 @@ interface RecordedRead {
     path: string;
     query?: Record<string, string[]>;
     body: string;
+    keyMode: string;
     requestBody?: unknown;
   }[];
 }
@@ -58,6 +59,7 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
   for (const row of rows) if (row.name.endsWith('-workerUpdate')) cases.set(row.operation, row);
   const replies = new Map<string, string>();
   const expectedBodies = new Map<string, unknown>();
+  const deliveryKeys = new Map<string, string | undefined>();
   const attempts = new Map<string, number>();
   const server = createServer(async (request, response) => {
     const uri = new URL(request.url ?? '/', 'http://localhost');
@@ -65,6 +67,22 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     const reply = replies.get(route);
     if (!reply || request.headers.authorization !== 'Bearer test-secret-token') {
       response.writeHead(400).end();
+      return;
+    }
+    const sentKey = request.headers['idempotency-key'];
+    if (deliveryKeys.has(route)) {
+      if (
+        typeof sentKey !== 'string' ||
+        !sentKey ||
+        sentKey.length > 256 ||
+        (deliveryKeys.get(route) !== undefined && deliveryKeys.get(route) !== sentKey)
+      ) {
+        response.writeHead(422).end();
+        return;
+      }
+      deliveryKeys.set(route, sentKey);
+    } else if (sentKey !== undefined) {
+      response.writeHead(422).end();
       return;
     }
     if (expectedBodies.has(route)) {
@@ -120,6 +138,7 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       ),
     );
     expect(replies.has(path)).toBe(false);
+    if (exchange.keyMode === 'derived') deliveryKeys.set(path, undefined);
     replies.set(path, exchange.body);
     if (exchange.requestBody !== undefined) expectedBodies.set(path, exchange.requestBody);
   }
@@ -244,6 +263,7 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     await verify('updateBroadcast', flows.updateBroadcast, models.UpdateBroadcastInputSchema);
     await verify('updateWebhook', flows.updateWebhook, models.UpdateWebhookInputSchema);
     await verify('updateInboxDraft', flows.updateInboxDraft, models.UpdateInboxDraftInputSchema);
+    await verify('sendBatchEmails', flows.sendBatchEmails, models.SendBatchEmailsInputSchema);
     await verify('updateEvent', flows.updateEvent, models.UpdateEventInputSchema);
     await verify('updateScheduledEmail', flows.updateScheduledEmail, models.UpdateScheduledEmailInputSchema);
     await verify(

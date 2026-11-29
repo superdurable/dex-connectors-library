@@ -230,6 +230,16 @@ export interface SentEmail {
   /** ID is the provider's stable resource identifier. */
   "id": string;
 }
+/** SendBatchEmailsInput contains up to 100 emails to send together. */
+export interface SendBatchEmailsInput {
+  /** Emails are the keyed batch messages, in response order. */
+  "emails": Array<SendEmailInput> | null;
+}
+/** SentEmailPage contains the provider IDs for one accepted batch. */
+export interface SentEmailPage {
+  /** Data contains one ID for every input email in the same order. */
+  "data": Array<SentEmail> | null;
+}
 /** GetEmailInput identifies one sent email. */
 export interface GetEmailInput {
   /** ID is the provider's stable resource identifier. */
@@ -1896,6 +1906,16 @@ export const SendEmailInputSchema = z.strictObject({
 export const SentEmailSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<SentEmail>;
+
+/** Runtime validator for SendBatchEmailsInput. */
+export const SendBatchEmailsInputSchema = z.strictObject({
+  "emails": z.array(SendEmailInputSchema).nullable(),
+}) satisfies z.ZodType<SendBatchEmailsInput>;
+
+/** Runtime validator for SentEmailPage. */
+export const SentEmailPageSchema = z.strictObject({
+  "data": z.array(SentEmailSchema).nullable(),
+}) satisfies z.ZodType<SentEmailPage>;
 
 /** Runtime validator for GetEmailInput. */
 export const GetEmailInputSchema = z.strictObject({

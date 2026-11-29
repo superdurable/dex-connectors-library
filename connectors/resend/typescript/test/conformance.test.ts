@@ -74,6 +74,20 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     { flowId: 'provider-test', cancellationSignal: new AbortController().signal },
     noProgress,
   ) as Call;
+  if (scenario.operation === 'sendBatchEmails') {
+    const operation = client.sendBatchEmails();
+    return invokeProductionMutation(
+      operation,
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(
+          recording as Mutation<models.SendBatchEmailsInput, models.SentEmailPage>,
+          call,
+          models.SendBatchEmailsInputSchema.parse(scenario.input),
+        ),
+      (error) => error instanceof RetryError,
+    );
+  }
   if (scenario.operation === 'sendEmail') {
     const operation = client.sendEmail() as Mutation<SendEmailInput, { id: string }>;
     return invokeProductionMutation(

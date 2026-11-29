@@ -78607,6 +78607,4215 @@
       },
       "name": "updateContactTopics-badTopicRecord",
       "operation": "updateContactTopics"
+    },
+    {
+      "callId": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "exchanges": [
+        {
+          "body": "{}",
+          "derivedKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails",
+          "requestBody": {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "input": {
+        "from": "Acme \u003chello@example.test\u003e",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "subject": "Welcome",
+        "to": [
+          "reader@example.test"
+        ]
+      },
+      "name": "sendEmail-unverified-refusal",
+      "operation": "sendEmail"
+    },
+    {
+      "callId": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "exchanges": [
+        {
+          "body": "{\"NAME\": \"validation_error\"}",
+          "derivedKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails",
+          "requestBody": {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "input": {
+        "from": "Acme \u003chello@example.test\u003e",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "subject": "Welcome",
+        "to": [
+          "reader@example.test"
+        ]
+      },
+      "name": "sendEmail-refused-not-found",
+      "operation": "sendEmail"
+    },
+    {
+      "callId": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "exchanges": [
+        {
+          "body": "{\"name\": \"bad\", \"id\": \"mail\"}",
+          "derivedKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails",
+          "requestBody": {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "input": {
+        "from": "Acme \u003chello@example.test\u003e",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "subject": "Welcome",
+        "to": [
+          "reader@example.test"
+        ]
+      },
+      "name": "sendEmail-contradictory-refusal",
+      "operation": "sendEmail"
+    },
+    {
+      "callId": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "exchanges": [
+        {
+          "body": "{\"name\": \"conflict\"}",
+          "derivedKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails",
+          "requestBody": {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "input": {
+        "from": "Acme \u003chello@example.test\u003e",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "subject": "Welcome",
+        "to": [
+          "reader@example.test"
+        ]
+      },
+      "name": "sendEmail-ambiguous-conflict",
+      "operation": "sendEmail"
+    },
+    {
+      "callId": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "exchanges": [
+        {
+          "body": "{}",
+          "derivedKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails",
+          "requestBody": {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "input": {
+        "from": "Acme \u003chello@example.test\u003e",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "subject": "Welcome",
+        "to": [
+          "reader@example.test"
+        ]
+      },
+      "name": "sendEmail-request-timeout",
+      "operation": "sendEmail"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-unverified-refusal",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"NAME\": \"validation_error\"}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-refused-not-found",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"name\": \"bad\", \"id\": \"mail\"}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-contradictory-refusal",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"name\": \"conflict\"}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-ambiguous-conflict",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-request-timeout",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"accepted-1\"}",
+          "derivedKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails",
+          "requestBody": {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "output": {
+          "id": "accepted-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9c1ffc54-efb6-5a25-b326-2433e539f842",
+      "input": {
+        "from": "Acme \u003chello@example.test\u003e",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "subject": "Welcome",
+        "to": [
+          "reader@example.test"
+        ]
+      },
+      "name": "sendEmail-casefold-id",
+      "operation": "sendEmail"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"DATA\": [{\"ID\": \"z\"}, {\"id\": \"a\"}]}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "id": "z"
+            },
+            {
+              "id": "a"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-casefold-ordered-ids",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"id\": \"first\"}]}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-missing-acknowledgement",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"id\": \"first\"}, {\"id\": \"\"}]}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-empty-second-id",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"id\": \"0\"}, {\"id\": \"1\"}, {\"id\": \"2\"}]}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-extra-acknowledgement",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"id\": \"first\"}, null]}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-null-row",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-hundred-and-one",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test",
+              "one@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-fifty-one-recipients",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              ""
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-space-recipient",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"id\": \"ordered-0\"}, {\"id\": \"ordered-1\"}, {\"id\": \"ordered-2\"}, {\"id\": \"ordered-3\"}, {\"id\": \"ordered-4\"}, {\"id\": \"ordered-5\"}, {\"id\": \"ordered-6\"}, {\"id\": \"ordered-7\"}, {\"id\": \"ordered-8\"}, {\"id\": \"ordered-9\"}, {\"id\": \"ordered-10\"}, {\"id\": \"ordered-11\"}, {\"id\": \"ordered-12\"}, {\"id\": \"ordered-13\"}, {\"id\": \"ordered-14\"}, {\"id\": \"ordered-15\"}, {\"id\": \"ordered-16\"}, {\"id\": \"ordered-17\"}, {\"id\": \"ordered-18\"}, {\"id\": \"ordered-19\"}, {\"id\": \"ordered-20\"}, {\"id\": \"ordered-21\"}, {\"id\": \"ordered-22\"}, {\"id\": \"ordered-23\"}, {\"id\": \"ordered-24\"}, {\"id\": \"ordered-25\"}, {\"id\": \"ordered-26\"}, {\"id\": \"ordered-27\"}, {\"id\": \"ordered-28\"}, {\"id\": \"ordered-29\"}, {\"id\": \"ordered-30\"}, {\"id\": \"ordered-31\"}, {\"id\": \"ordered-32\"}, {\"id\": \"ordered-33\"}, {\"id\": \"ordered-34\"}, {\"id\": \"ordered-35\"}, {\"id\": \"ordered-36\"}, {\"id\": \"ordered-37\"}, {\"id\": \"ordered-38\"}, {\"id\": \"ordered-39\"}, {\"id\": \"ordered-40\"}, {\"id\": \"ordered-41\"}, {\"id\": \"ordered-42\"}, {\"id\": \"ordered-43\"}, {\"id\": \"ordered-44\"}, {\"id\": \"ordered-45\"}, {\"id\": \"ordered-46\"}, {\"id\": \"ordered-47\"}, {\"id\": \"ordered-48\"}, {\"id\": \"ordered-49\"}, {\"id\": \"ordered-50\"}, {\"id\": \"ordered-51\"}, {\"id\": \"ordered-52\"}, {\"id\": \"ordered-53\"}, {\"id\": \"ordered-54\"}, {\"id\": \"ordered-55\"}, {\"id\": \"ordered-56\"}, {\"id\": \"ordered-57\"}, {\"id\": \"ordered-58\"}, {\"id\": \"ordered-59\"}, {\"id\": \"ordered-60\"}, {\"id\": \"ordered-61\"}, {\"id\": \"ordered-62\"}, {\"id\": \"ordered-63\"}, {\"id\": \"ordered-64\"}, {\"id\": \"ordered-65\"}, {\"id\": \"ordered-66\"}, {\"id\": \"ordered-67\"}, {\"id\": \"ordered-68\"}, {\"id\": \"ordered-69\"}, {\"id\": \"ordered-70\"}, {\"id\": \"ordered-71\"}, {\"id\": \"ordered-72\"}, {\"id\": \"ordered-73\"}, {\"id\": \"ordered-74\"}, {\"id\": \"ordered-75\"}, {\"id\": \"ordered-76\"}, {\"id\": \"ordered-77\"}, {\"id\": \"ordered-78\"}, {\"id\": \"ordered-79\"}, {\"id\": \"ordered-80\"}, {\"id\": \"ordered-81\"}, {\"id\": \"ordered-82\"}, {\"id\": \"ordered-83\"}, {\"id\": \"ordered-84\"}, {\"id\": \"ordered-85\"}, {\"id\": \"ordered-86\"}, {\"id\": \"ordered-87\"}, {\"id\": \"ordered-88\"}, {\"id\": \"ordered-89\"}, {\"id\": \"ordered-90\"}, {\"id\": \"ordered-91\"}, {\"id\": \"ordered-92\"}, {\"id\": \"ordered-93\"}, {\"id\": \"ordered-94\"}, {\"id\": \"ordered-95\"}, {\"id\": \"ordered-96\"}, {\"id\": \"ordered-97\"}, {\"id\": \"ordered-98\"}, {\"id\": \"ordered-99\"}]}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "reader@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "id": "ordered-0"
+            },
+            {
+              "id": "ordered-1"
+            },
+            {
+              "id": "ordered-2"
+            },
+            {
+              "id": "ordered-3"
+            },
+            {
+              "id": "ordered-4"
+            },
+            {
+              "id": "ordered-5"
+            },
+            {
+              "id": "ordered-6"
+            },
+            {
+              "id": "ordered-7"
+            },
+            {
+              "id": "ordered-8"
+            },
+            {
+              "id": "ordered-9"
+            },
+            {
+              "id": "ordered-10"
+            },
+            {
+              "id": "ordered-11"
+            },
+            {
+              "id": "ordered-12"
+            },
+            {
+              "id": "ordered-13"
+            },
+            {
+              "id": "ordered-14"
+            },
+            {
+              "id": "ordered-15"
+            },
+            {
+              "id": "ordered-16"
+            },
+            {
+              "id": "ordered-17"
+            },
+            {
+              "id": "ordered-18"
+            },
+            {
+              "id": "ordered-19"
+            },
+            {
+              "id": "ordered-20"
+            },
+            {
+              "id": "ordered-21"
+            },
+            {
+              "id": "ordered-22"
+            },
+            {
+              "id": "ordered-23"
+            },
+            {
+              "id": "ordered-24"
+            },
+            {
+              "id": "ordered-25"
+            },
+            {
+              "id": "ordered-26"
+            },
+            {
+              "id": "ordered-27"
+            },
+            {
+              "id": "ordered-28"
+            },
+            {
+              "id": "ordered-29"
+            },
+            {
+              "id": "ordered-30"
+            },
+            {
+              "id": "ordered-31"
+            },
+            {
+              "id": "ordered-32"
+            },
+            {
+              "id": "ordered-33"
+            },
+            {
+              "id": "ordered-34"
+            },
+            {
+              "id": "ordered-35"
+            },
+            {
+              "id": "ordered-36"
+            },
+            {
+              "id": "ordered-37"
+            },
+            {
+              "id": "ordered-38"
+            },
+            {
+              "id": "ordered-39"
+            },
+            {
+              "id": "ordered-40"
+            },
+            {
+              "id": "ordered-41"
+            },
+            {
+              "id": "ordered-42"
+            },
+            {
+              "id": "ordered-43"
+            },
+            {
+              "id": "ordered-44"
+            },
+            {
+              "id": "ordered-45"
+            },
+            {
+              "id": "ordered-46"
+            },
+            {
+              "id": "ordered-47"
+            },
+            {
+              "id": "ordered-48"
+            },
+            {
+              "id": "ordered-49"
+            },
+            {
+              "id": "ordered-50"
+            },
+            {
+              "id": "ordered-51"
+            },
+            {
+              "id": "ordered-52"
+            },
+            {
+              "id": "ordered-53"
+            },
+            {
+              "id": "ordered-54"
+            },
+            {
+              "id": "ordered-55"
+            },
+            {
+              "id": "ordered-56"
+            },
+            {
+              "id": "ordered-57"
+            },
+            {
+              "id": "ordered-58"
+            },
+            {
+              "id": "ordered-59"
+            },
+            {
+              "id": "ordered-60"
+            },
+            {
+              "id": "ordered-61"
+            },
+            {
+              "id": "ordered-62"
+            },
+            {
+              "id": "ordered-63"
+            },
+            {
+              "id": "ordered-64"
+            },
+            {
+              "id": "ordered-65"
+            },
+            {
+              "id": "ordered-66"
+            },
+            {
+              "id": "ordered-67"
+            },
+            {
+              "id": "ordered-68"
+            },
+            {
+              "id": "ordered-69"
+            },
+            {
+              "id": "ordered-70"
+            },
+            {
+              "id": "ordered-71"
+            },
+            {
+              "id": "ordered-72"
+            },
+            {
+              "id": "ordered-73"
+            },
+            {
+              "id": "ordered-74"
+            },
+            {
+              "id": "ordered-75"
+            },
+            {
+              "id": "ordered-76"
+            },
+            {
+              "id": "ordered-77"
+            },
+            {
+              "id": "ordered-78"
+            },
+            {
+              "id": "ordered-79"
+            },
+            {
+              "id": "ordered-80"
+            },
+            {
+              "id": "ordered-81"
+            },
+            {
+              "id": "ordered-82"
+            },
+            {
+              "id": "ordered-83"
+            },
+            {
+              "id": "ordered-84"
+            },
+            {
+              "id": "ordered-85"
+            },
+            {
+              "id": "ordered-86"
+            },
+            {
+              "id": "ordered-87"
+            },
+            {
+              "id": "ordered-88"
+            },
+            {
+              "id": "ordered-89"
+            },
+            {
+              "id": "ordered-90"
+            },
+            {
+              "id": "ordered-91"
+            },
+            {
+              "id": "ordered-92"
+            },
+            {
+              "id": "ordered-93"
+            },
+            {
+              "id": "ordered-94"
+            },
+            {
+              "id": "ordered-95"
+            },
+            {
+              "id": "ordered-96"
+            },
+            {
+              "id": "ordered-97"
+            },
+            {
+              "id": "ordered-98"
+            },
+            {
+              "id": "ordered-99"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "reader@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-max-batch",
+      "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"email-1\"},{\"id\":\"email-2\"}]}",
+          "derivedKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/emails/batch",
+          "requestBody": [
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHello\u003c/p\u003e",
+              "subject": "Welcome",
+              "to": [
+                "mail-0@example.test",
+                "mail-1@example.test",
+                "mail-2@example.test",
+                "mail-3@example.test",
+                "mail-4@example.test",
+                "mail-5@example.test",
+                "mail-6@example.test",
+                "mail-7@example.test",
+                "mail-8@example.test",
+                "mail-9@example.test",
+                "mail-10@example.test",
+                "mail-11@example.test",
+                "mail-12@example.test",
+                "mail-13@example.test",
+                "mail-14@example.test",
+                "mail-15@example.test",
+                "mail-16@example.test",
+                "mail-17@example.test",
+                "mail-18@example.test",
+                "mail-19@example.test",
+                "mail-20@example.test",
+                "mail-21@example.test",
+                "mail-22@example.test",
+                "mail-23@example.test",
+                "mail-24@example.test",
+                "mail-25@example.test",
+                "mail-26@example.test",
+                "mail-27@example.test",
+                "mail-28@example.test",
+                "mail-29@example.test",
+                "mail-30@example.test",
+                "mail-31@example.test",
+                "mail-32@example.test",
+                "mail-33@example.test",
+                "mail-34@example.test",
+                "mail-35@example.test",
+                "mail-36@example.test",
+                "mail-37@example.test",
+                "mail-38@example.test",
+                "mail-39@example.test",
+                "mail-40@example.test",
+                "mail-41@example.test",
+                "mail-42@example.test",
+                "mail-43@example.test",
+                "mail-44@example.test",
+                "mail-45@example.test",
+                "mail-46@example.test",
+                "mail-47@example.test",
+                "mail-48@example.test",
+                "mail-49@example.test"
+              ]
+            },
+            {
+              "from": "Acme \u003chello@example.test\u003e",
+              "html": "\u003cp\u003eHi\u003c/p\u003e",
+              "subject": "Follow up",
+              "to": [
+                "second@example.test"
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "id": "email-1"
+            },
+            {
+              "id": "email-2"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a58cccf9-7459-5303-8c9d-0fe4b5499a20",
+      "input": {
+        "emails": [
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "subject": "Welcome",
+            "to": [
+              "mail-0@example.test",
+              "mail-1@example.test",
+              "mail-2@example.test",
+              "mail-3@example.test",
+              "mail-4@example.test",
+              "mail-5@example.test",
+              "mail-6@example.test",
+              "mail-7@example.test",
+              "mail-8@example.test",
+              "mail-9@example.test",
+              "mail-10@example.test",
+              "mail-11@example.test",
+              "mail-12@example.test",
+              "mail-13@example.test",
+              "mail-14@example.test",
+              "mail-15@example.test",
+              "mail-16@example.test",
+              "mail-17@example.test",
+              "mail-18@example.test",
+              "mail-19@example.test",
+              "mail-20@example.test",
+              "mail-21@example.test",
+              "mail-22@example.test",
+              "mail-23@example.test",
+              "mail-24@example.test",
+              "mail-25@example.test",
+              "mail-26@example.test",
+              "mail-27@example.test",
+              "mail-28@example.test",
+              "mail-29@example.test",
+              "mail-30@example.test",
+              "mail-31@example.test",
+              "mail-32@example.test",
+              "mail-33@example.test",
+              "mail-34@example.test",
+              "mail-35@example.test",
+              "mail-36@example.test",
+              "mail-37@example.test",
+              "mail-38@example.test",
+              "mail-39@example.test",
+              "mail-40@example.test",
+              "mail-41@example.test",
+              "mail-42@example.test",
+              "mail-43@example.test",
+              "mail-44@example.test",
+              "mail-45@example.test",
+              "mail-46@example.test",
+              "mail-47@example.test",
+              "mail-48@example.test",
+              "mail-49@example.test"
+            ]
+          },
+          {
+            "from": "Acme \u003chello@example.test\u003e",
+            "html": "\u003cp\u003eHi\u003c/p\u003e",
+            "subject": "Follow up",
+            "to": [
+              "second@example.test"
+            ]
+          }
+        ]
+      },
+      "name": "sendBatchEmails-max-recipients",
+      "operation": "sendBatchEmails"
     }
   ],
   "schemaVersion": 1

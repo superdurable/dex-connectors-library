@@ -125,6 +125,22 @@ class Client:
         """Bind the keyed send Mutation to this client."""
         return SendEmailOperation(self)
 
+    def send_batch_emails(self) -> Mutation[models.SendBatchEmailsInput, models.SentEmailPage]:
+        """Deliver up to 100 ordered messages under one provider idempotency key."""
+        return _ResourceMutation(
+            self,
+            definitions.SEND_BATCH_EMAILS_DEFINITION,
+            models.SendBatchEmailsInput,
+            models.SentEmailPage,
+            lambda batch: "/emails/batch",
+            _resource_fields.decode_sent_email_page,
+            method="POST",
+            success_branch="sent",
+            uses_provider_key=True,
+            request_fields=_batch_fields,
+            verify_acknowledgement=_batch_size,
+        )
+
     def get_email(self) -> "GetEmailOperation":
         """Bind the email lookup Query to this client."""
         return GetEmailOperation(self)
@@ -1419,103 +1435,6 @@ class Client:
         return response
 
 
-class SendEmailOperation:
-    """Send one email keyed by the stable Dex call idempotency key."""
-
-    def __init__(self, client: Client) -> None:
-        if client is None:
-            raise ValueError("Resend client is required")
-        self.client = client
-
-    def definition(self) -> MutationDefinition:
-        """Return manifest identity, branches, and retry defaults."""
-        return SEND_EMAIL_DEFINITION
-
-    def idempotency_key(self, call_id: CallID, input: SendEmailInput) -> IdempotencyKey:
-        """Use the stable connector call ID as Resend's Idempotency-Key."""
-        return IdempotencyKey(call_id)
-
-    async def invoke(self, call: Call, input: SendEmailInput) -> MutationAttempt[SentEmail]:
-        """Validate, send once with the idempotency key, then select a branch or retry."""
-        operation = SEND_EMAIL_OPERATION_ID
-        empty = SentEmail()
-        if (
-            not isinstance(input, SendEmailInput)
-            or any(not isinstance(value, str) for value in (input.from_address, input.subject, input.html))
-            or not isinstance(input.to, (tuple, list))
-            or any(not isinstance(recipient, str) for recipient in input.to)
-        ):
-            return _mutation_branch(
-                operation, DEFECT, empty, FailureKind.VALIDATION, "email input is invalid"
-            )
-        if not input.from_address or not input.to or not input.subject or not input.html:
-            return _mutation_branch(
-                operation, DEFECT, empty, FailureKind.VALIDATION, "from, to, subject, and html are required"
-            )
-        if any(not recipient for recipient in input.to):
-            return _mutation_branch(
-                operation, DEFECT, empty, FailureKind.VALIDATION, "recipient cannot be blank"
-            )
-        key = str(call.idempotency_key)
-        if not key or len(key) > 256:
-            return _mutation_branch(
-                operation, DEFECT, empty, FailureKind.VALIDATION, "idempotency key is invalid"
-            )
-        body = json.dumps(
-            {"from": input.from_address, "to": list(input.to), "subject": input.subject, "html": input.html}
-        ).encode()
-        try:
-            response = await self.client._send(call, "POST", "/emails", body, {"Idempotency-Key": key})
-        except ProviderTransportError:
-            return MutationAttempt.retry(
-                _failure(operation, FailureKind.AVAILABILITY, "provider request failed")
-            )
-        if response == _CREDENTIALS_TEMPORARILY_UNAVAILABLE:
-            return MutationAttempt.retry(_failure(operation, FailureKind.AVAILABILITY, response))
-        if isinstance(response, str):
-            return _mutation_branch(operation, DEFECT, empty, FailureKind.AUTHENTICATION, response)
-        try:
-            status = response.status_code
-            if status == 429 or status == 408 or status >= 500:
-                kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
-                return MutationAttempt.retry(
-                    _failure(operation, kind, _retry_message(status)), _retry_after_seconds(response)
-                )
-            if status not in (200, 201, 202) and status not in _DEFINITE_REFUSAL_STATUSES:
-                # The Idempotency-Key makes a resend replay the first send, so an unknown answer retries.
-                return MutationAttempt.retry(
-                    _failure(
-                        operation,
-                        FailureKind.AVAILABILITY,
-                        f"provider answered HTTP {status}, so the outcome is unknown",
-                    )
-                )
-            if status not in (200, 201, 202):
-                return _mutation_branch(
-                    operation,
-                    PROVIDER_REJECTED,
-                    empty,
-                    FailureKind.PROVIDER_REJECTION,
-                    f"provider rejected the request with HTTP {status}",
-                )
-            content = await _read_success_body(self.client, response)
-            if isinstance(content, FailureKind):
-                if content == FailureKind.AVAILABILITY:
-                    return MutationAttempt.retry(
-                        _failure(operation, content, "provider response was interrupted")
-                    )
-                return MutationAttempt.retry(_failure(operation, content, _invalid_message(content)))
-            try:
-                sent = SentEmail(_required_string(_decode_object(content), "id"))
-            except (ValueError, TypeError, UnicodeDecodeError):
-                return MutationAttempt.retry(
-                    _failure(operation, FailureKind.PROTOCOL, _invalid_message(FailureKind.PROTOCOL))
-                )
-            return MutationAttempt.branch_result(SENT, sent, Receipt())
-        finally:
-            await response.aclose()
-
-
 class _ResourceMutation(Generic[Input, Output]):
     def __init__(
         self,
@@ -1528,7 +1447,9 @@ class _ResourceMutation(Generic[Input, Output]):
         *,
         method: str = "DELETE",
         success_branch: str = "deleted",
-        request_fields: Callable[[Input], dict[str, object]] | None = None,
+        uses_provider_key: bool = False,
+        verify_acknowledgement: Callable[[Input, Output], None] | None = None,
+        request_fields: Callable[[Input], object] | None = None,
     ) -> None:
         self.client = client
         self._definition = definition
@@ -1536,6 +1457,8 @@ class _ResourceMutation(Generic[Input, Output]):
         self._empty = empty
         self._path = path
         self._decode = decode
+        self._uses_provider_key = uses_provider_key
+        self._verify_acknowledgement = verify_acknowledgement
         self._method = method
         self._success_branch = success_branch
         self._request_fields = request_fields
@@ -1551,6 +1474,12 @@ class _ResourceMutation(Generic[Input, Output]):
         try:
             if not isinstance(input, self._input_type):
                 raise ValueError("invalid Resend input")
+            headers: dict[str, str] = {}
+            if self._uses_provider_key:
+                key = str(call.idempotency_key or "")
+                if not key or len(key.encode()) > 256:
+                    raise ValueError("invalid provider idempotency key")
+                headers["Idempotency-Key"] = key
             path = self._path(input)
             body = (
                 json.dumps(self._request_fields(input), ensure_ascii=False, separators=(",", ":")).encode()
@@ -1566,7 +1495,7 @@ class _ResourceMutation(Generic[Input, Output]):
                 "invalid Resend resource selection or fields",
             )
         try:
-            response = await self.client._send(call, self._method, path, body, {})
+            response = await self.client._send(call, self._method, path, body, headers)
         except ProviderTransportError:
             return MutationAttempt.retry(
                 _failure(operation, FailureKind.AVAILABILITY, "provider request failed")
@@ -1593,7 +1522,9 @@ class _ResourceMutation(Generic[Input, Output]):
                         except (ValueError, TypeError):
                             refused = False
                         if refused:
-                            if status == 404:
+                            if status == 404 and any(
+                                branch.id == NOT_FOUND for branch in (self._definition.branches or ())
+                            ):
                                 return _mutation_branch(
                                     operation,
                                     NOT_FOUND,
@@ -1625,6 +1556,8 @@ class _ResourceMutation(Generic[Input, Output]):
                 return MutationAttempt.retry(_failure(operation, content, message))
             try:
                 value = self._decode(json.loads(content, parse_constant=_reject_json_constant))
+                if self._verify_acknowledgement is not None:
+                    self._verify_acknowledgement(input, value)
             except (ValueError, TypeError):
                 return MutationAttempt.retry(
                     _failure(operation, FailureKind.PROTOCOL, _invalid_message(FailureKind.PROTOCOL))
@@ -1632,6 +1565,58 @@ class _ResourceMutation(Generic[Input, Output]):
             return MutationAttempt.branch_result(self._success_branch, value, Receipt())
         finally:
             await response.aclose()
+
+
+def _email_fields(message: SendEmailInput, batch: bool) -> dict[str, object]:
+    def present(value: object) -> bool:
+        return isinstance(value, str) and bool(value.strip(_resource_paths._GO_SPACE) if batch else value)
+
+    if (
+        not isinstance(message, SendEmailInput)
+        or not all(present(field) for field in (message.from_address, message.subject, message.html))
+        or not isinstance(message.to, (tuple, list))
+        or not message.to
+        or (batch and len(message.to) > 50)
+        or not all(present(address) for address in message.to)
+    ):
+        raise ValueError("invalid email fields")
+    return {
+        "from": message.from_address,
+        "to": list(message.to),
+        "subject": message.subject,
+        "html": message.html,
+    }
+
+
+def _batch_fields(batch: models.SendBatchEmailsInput) -> list[dict[str, object]]:
+    if not isinstance(batch.emails, (tuple, list)) or not 1 <= len(batch.emails) <= 100:
+        raise ValueError("invalid email batch size")
+    return [_email_fields(message, True) for message in batch.emails]
+
+
+def _batch_size(batch: models.SendBatchEmailsInput, page: models.SentEmailPage) -> None:
+    if len(page.data) != len(batch.emails):
+        raise ValueError("batch acknowledgement count differs")
+
+
+class SendEmailOperation(_ResourceMutation[SendEmailInput, SentEmail]):
+    """Send one HTML message keyed by the stable Dex call idempotency key."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Resend client is required")
+        super().__init__(
+            client,
+            SEND_EMAIL_DEFINITION,
+            SendEmailInput,
+            SentEmail,
+            lambda message: "/emails",
+            _resource_fields.decode_sent_email,
+            method="POST",
+            success_branch="sent",
+            uses_provider_key=True,
+            request_fields=lambda message: _email_fields(message, False),
+        )
 
 
 class _ResourceQuery(Generic[Input, Output]):

@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 41 resource mutations on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 41 resource mutations on the static `resend` connection. All five languages also implement `sendEmail` and `sendBatchEmails`.
 
 | Resource | Queries |
 | --- | --- |
@@ -96,7 +96,7 @@ The draft update examples show how to bind the operation to a Worker. [Python](p
 
 The domain update examples use the static `resend` connection. [Python](python/examples/resource_queries/update_domain.py) · [TypeScript](typescript/examples/resource-queries/update-domain.ts) · [Java](java/examples/io/superdurable/dexconnectors/resend/UpdateDomainFlow.java) · [Rust](rust/examples/update_domain.rs)
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 99 resource Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 101 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 
@@ -302,6 +302,8 @@ the provider ID of every queued email in input order. The operation uses the
 retry overrides shorter than that retention period. See
 [Resend batch sending](https://resend.com/docs/api-reference/emails/send-batch-emails)
 and the runnable [`send-batch-emails` Flow](go/examples/send-batch-emails/README.md).
+
+The batch operation checks the acknowledgement count before selecting the sent branch and preserves the provider’s ID order. After a timeout or an ambiguous acknowledgement, Dex retries with the same provider key. A structured refusal such as an HTTP 422 with a Resend error name selects `providerRejected`. The runnable examples use the static `resend` connection. [Go](go/examples/send-batch-emails/) · [Python](python/examples/resource_queries/send_batch_emails.py) · [TypeScript](typescript/examples/resource-queries/send-batch-emails.ts) · [Java](java/examples/io/superdurable/dexconnectors/resend/SendBatchEmailsFlow.java) · [Rust](rust/examples/send_batch_emails.rs)
 
 ## Authorization
 

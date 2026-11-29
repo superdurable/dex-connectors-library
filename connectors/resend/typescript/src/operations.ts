@@ -16,12 +16,14 @@ import {
   type QueryAttempt,
 } from '@superdurable/connectors-sdk';
 import { parseRetryAfter } from '@superdurable/connectors-sdk/providerhttp';
-import { GetEmailDefinition, SendEmailDefinition } from './generated/definitions.js';
+import { GetEmailDefinition, SendBatchEmailsDefinition, SendEmailDefinition } from './generated/definitions.js';
 import { parseJSONNumberTokens } from './generated/models.js';
-import type { Email, GetEmailInput, SendEmailInput, SentEmail } from './generated/models.js';
+import type { Email, GetEmailInput, SendBatchEmailsInput, SendEmailInput, SentEmail, SentEmailPage } from './generated/models.js';
 import * as routes from './resource-paths.js';
 import * as records from './resource-fields.js';
 import type { ResendClient, ResendResponse } from './client.js';
+
+const definiteRefusalStatuses: ReadonlySet<number> = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
 
 const emptySent: SentEmail = { id: '' };
 
@@ -31,11 +33,12 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
     private readonly client: ResendClient,
     private readonly contract: MutationDefinition,
     private readonly path: (input: I) => string,
-    private readonly decode: (value: unknown) => O,
+    private readonly decode: (value: unknown, input: I) => O,
     private readonly empty: () => O,
     private readonly method: 'POST' | 'DELETE' | 'PATCH' | 'PUT' = 'DELETE',
     private readonly successBranch: string = 'deleted',
-    private readonly requestFields?: (value: I) => Record<string, unknown>,
+    private readonly requestFields?: (value: I) => unknown,
+    private readonly usesProviderKey = false,
   ) {}
 
   definition(): MutationDefinition {
@@ -50,6 +53,8 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
     let path: string;
     let body: Uint8Array | undefined;
     try {
+      if (this.usesProviderKey && (!call.idempotencyKey || Buffer.byteLength(call.idempotencyKey) > 256))
+        throw new RangeError('invalid provider idempotency key');
       path = this.path(input);
       if (this.requestFields) body = new TextEncoder().encode(JSON.stringify(this.requestFields(input)));
     } catch {
@@ -68,7 +73,7 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
     if (!apiKey) return credentialDefect(operation, this.empty());
     let response: ResendResponse;
     try {
-      response = await this.client.exchange(call, apiKey, this.method, path, body, false);
+      response = await this.client.exchange(call, apiKey, this.method, path, body, this.usesProviderKey);
     } catch {
       return newMutationRetry(failure(operation, 'AVAILABILITY', 'provider request failed'));
     }
@@ -80,7 +85,7 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
         !response.isTooLarge &&
         hasResendRefusal(response.body)
       ) {
-        if (response.status === 404)
+        if (response.status === 404 && this.contract.branches?.some((branch) => branch.id === 'notFound'))
           return newMutationBranch(
             'notFound',
             this.empty(),
@@ -111,7 +116,7 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
         failure(operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit'),
       );
     try {
-      return newMutationBranch(this.successBranch, this.decode(decodeObject(response.body)), {});
+      return newMutationBranch(this.successBranch, this.decode(decodeObject(response.body), input), {});
     } catch {
       return newMutationRetry(failure(operation, 'PROTOCOL', 'provider response is incomplete or malformed'));
     }
@@ -127,99 +132,63 @@ function hasResendRefusal(body: Uint8Array): boolean {
 }
 
 /** Send one email with the stable Dex call ID as Resend's idempotency key. */
-export class SendEmailOperation implements Mutation<SendEmailInput, SentEmail> {
-  /** Bind a validated Resend client. */ constructor(private readonly client: ResendClient) {}
-  /** Return the generated operation contract. */ definition() {
-    return SendEmailDefinition;
-  }
-  /** Derive the provider key from the stable call ID. */ idempotencyKey(callId: string): string {
-    return callId;
-  }
-  /** Validate, send, and classify one attempt. */
-  async invoke(call: Call, input: SendEmailInput): Promise<MutationAttempt<SentEmail>> {
-    const operation = 'sendEmail';
-    if (!input || !input.from || !input.to?.length || !input.subject || !input.html)
-      return newMutationBranch(
-        'defect',
-        emptySent,
-        {},
-        failure(operation, 'VALIDATION', 'from, to, subject, and html are required'),
-      );
-    if (input.to.some((recipient) => !recipient))
-      return newMutationBranch(
-        'defect',
-        emptySent,
-        {},
-        failure(operation, 'VALIDATION', 'recipient cannot be blank'),
-      );
-    if (!call.idempotencyKey || Buffer.byteLength(call.idempotencyKey) > 256)
-      return newMutationBranch(
-        'defect',
-        emptySent,
-        {},
-        failure(operation, 'VALIDATION', 'idempotency key is invalid'),
-      );
-    const { apiKey, isTransient } = await this.client.resolveAPIKeyResolution(call);
-    if (isTransient)
-      return newMutationRetry(
-        failure(
-          operation,
-          'AVAILABILITY',
-          'connection credentials are temporarily unavailable; nothing was sent',
-        ),
-      );
-    if (!apiKey) return credentialDefect(operation, emptySent);
-    let response: ResendResponse;
-    try {
-      response = await this.client.exchange(
-        call,
-        apiKey,
-        'POST',
-        '/emails',
-        Buffer.from(
-          JSON.stringify({ from: input.from, to: input.to, subject: input.subject, html: input.html }),
-        ),
-      );
-    } catch {
-      return newMutationRetry(failure(operation, 'AVAILABILITY', 'provider request failed'));
-    }
-    const retry = retryResponse(operation, response);
-    if (retry) return newMutationRetry(retry.failure, retry.delay);
-    // The Idempotency-Key makes a resend replay the first send, so an unknown answer, including 409, retries.
-    if (![200, 201, 202].includes(response.status) && !definiteRefusalStatuses.has(response.status))
-      return newMutationRetry(
-        failure(
-          operation,
-          'AVAILABILITY',
-          `provider answered HTTP ${response.status}, so the outcome is unknown`,
-        ),
-      );
-    if (![200, 201, 202].includes(response.status))
-      return newMutationBranch(
-        'providerRejected',
-        emptySent,
-        {},
-        failure(
-          operation,
-          'PROVIDER_REJECTION',
-          `provider rejected the request with HTTP ${response.status}`,
-        ),
-      );
-    if (response.isTooLarge)
-      return newMutationRetry(
-        failure(operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit'),
-      );
-    try {
-      const document = decodeObject(response.body);
-      if (typeof document.id !== 'string' || !document.id) throw new TypeError('email ID missing');
-      return newMutationBranch('sent', { id: document.id }, {});
-    } catch {
-      return newMutationRetry(failure(operation, 'PROTOCOL', 'provider response is incomplete or malformed'));
-    }
+export class SendEmailOperation extends ResendResourceMutation<SendEmailInput, SentEmail> {
+  /** Bind one single-message delivery to a Resend client. */
+  constructor(client: ResendClient) {
+    super(
+      client,
+      SendEmailDefinition,
+      () => '/emails',
+      records.decodeEmailReference,
+      () => emptySent,
+      'POST',
+      'sent',
+      (input) => emailFields(input, false),
+      true,
+    );
   }
 }
 
-const definiteRefusalStatuses: ReadonlySet<number> = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
+/** Deliver up to 100 ordered messages under a stable provider key. */
+export class SendBatchEmailsOperation extends ResendResourceMutation<SendBatchEmailsInput, SentEmailPage> {
+  /** Bind batch delivery to a Resend client. */
+  constructor(client: ResendClient) {
+    super(
+      client,
+      SendBatchEmailsDefinition,
+      () => '/emails/batch',
+      (value, input) => {
+        const data = records.decodeSentEmailPage(value);
+        if (data.length !== input.emails?.length) throw new RangeError('batch acknowledgement count differs');
+        return { data };
+      },
+      () => ({ data: [] }),
+      'POST',
+      'sent',
+      (input) => {
+        if (!Array.isArray(input?.emails) || input.emails.length < 1 || input.emails.length > 100)
+          throw new RangeError('invalid email batch size');
+        return input.emails.map((message) => emailFields(message, true));
+      },
+      true,
+    );
+  }
+}
+
+function emailFields(message: SendEmailInput, batch: boolean) {
+  const present = (value: unknown) =>
+    typeof value === 'string' && value.length > 0 && (!batch || !/^\p{White_Space}*$/u.test(value));
+  if (
+    !message ||
+    ![message.from, message.subject, message.html].every(present) ||
+    !Array.isArray(message.to) ||
+    !message.to.length ||
+    (batch && message.to.length > 50) ||
+    !message.to.every(present)
+  )
+    throw new TypeError('invalid email fields');
+  return { from: message.from, to: message.to, subject: message.subject, html: message.html };
+}
 
 /** Bind a projected Resend read to its generated operation definition. */
 export class ResendResourceQuery<I, O> implements Query<I, O> {

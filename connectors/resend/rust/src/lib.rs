@@ -34,7 +34,9 @@ mod thread_mutations;
 pub use thread_mutations::*;
 mod resource_updates;
 pub use resource_updates::*;
+mod email_delivery;
 mod resource_actions;
+pub use email_delivery::*;
 pub use resource_actions::*;
 mod resource_deletions;
 pub use resource_deletions::*;
@@ -585,6 +587,14 @@ impl Client {
     pub fn update_contact_topics(self: &Arc<Self>) -> UpdateContactTopicsOperation {
         UpdateContactTopicsOperation(self.clone())
     }
+    /// Bind sendEmail to this client.
+    pub fn send_email(self: &Arc<Self>) -> SendEmailOperation {
+        SendEmailOperation(self.clone())
+    }
+    /// Bind sendBatchEmails to this client.
+    pub fn send_batch_emails(self: &Arc<Self>) -> SendBatchEmailsOperation {
+        SendBatchEmailsOperation(self.clone())
+    }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
         GetLogOperation(self.clone())
@@ -618,8 +628,9 @@ impl Client {
     ) -> sdk::MutationAttempt<Output> {
         self.finish_mutation(
             operation,
-            self.resource_response(call, method, path, None),
+            self.resource_response(call, method, path, None, None),
             success_branch,
+            true,
             decode,
         )
     }
@@ -633,9 +644,14 @@ impl Client {
         fields: serde_json::Value,
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> sdk::MutationAttempt<Output> {
-        let response =
-            self.resource_response(call, method, path, Some(fields.to_string().into_bytes()));
-        self.finish_mutation(operation, response, "updated", decode)
+        let response = self.resource_response(
+            call,
+            method,
+            path,
+            Some(fields.to_string().into_bytes()),
+            None,
+        );
+        self.finish_mutation(operation, response, "updated", true, decode)
     }
 
     fn finish_mutation<Output: Default>(
@@ -643,6 +659,7 @@ impl Client {
         operation: &str,
         response: Result<sdk::providerhttp::ProviderHttpResponse, ResourceRequestFailure>,
         success_branch: &str,
+        has_not_found_branch: bool,
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> sdk::MutationAttempt<Output> {
         let mut response = match response {
@@ -676,7 +693,7 @@ impl Client {
                                 .is_some_and(|id| id.is_empty())
                     })
             {
-                if status == 404 {
+                if status == 404 && has_not_found_branch {
                     return mutation_failure(
                         operation,
                         "notFound",
@@ -742,7 +759,7 @@ impl Client {
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> QueryAttempt<Output> {
         let operation = definition.operation.operation_id.as_str();
-        let mut response = match self.resource_response(call, "GET", path, None) {
+        let mut response = match self.resource_response(call, "GET", path, None, None) {
             Ok(response) => response,
             Err(ResourceRequestFailure::Authentication) => {
                 return failed(
@@ -815,6 +832,7 @@ impl Client {
         method: &str,
         path: &str,
         body: Option<Vec<u8>>,
+        provider_key: Option<&str>,
     ) -> Result<sdk::providerhttp::ProviderHttpResponse, ResourceRequestFailure> {
         use ResourceRequestFailure::{Authentication, Retry};
         let credentials = match self.credentials.resolve(call) {
@@ -840,6 +858,9 @@ impl Client {
             )
             .header("Accept", "application/json")
             .header("User-Agent", "superdurable-resend/0.1");
+        if let Some(key) = provider_key {
+            request = request.header("Idempotency-Key", key);
+        }
         if let Some(body) = body {
             request = request
                 .header("Content-Type", "application/json")

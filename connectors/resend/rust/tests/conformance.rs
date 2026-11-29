@@ -35,7 +35,7 @@ impl ProviderHttpTransport for RecordedProvider {
             .unwrap()
             .pop_front()
             .expect(&self.scenario);
-        assert_eq!(exchange["keyMode"], "absent", "{}", self.scenario);
+
         assert_eq!(exchange["method"], request.method, "{}", self.scenario);
         let (endpoint, query) = request.url.split_once('?').unwrap_or((&request.url, ""));
         assert_eq!(
@@ -59,11 +59,19 @@ impl ProviderHttpTransport for RecordedProvider {
             "{}",
             self.scenario
         );
-        let headers: BTreeMap<_, _> = request
+        let mut headers: BTreeMap<_, _> = request
             .headers
             .iter()
             .map(|(key, value)| (key, vec![value]))
             .collect();
+        if exchange["keyMode"] == "derived" {
+            let key = headers
+                .remove(&"Idempotency-Key".to_owned())
+                .expect("provider key");
+            assert_eq!(key, vec![exchange["derivedKey"].as_str().unwrap()]);
+        } else {
+            assert_eq!(exchange["keyMode"], "absent");
+        }
         assert_eq!(
             json!(headers),
             exchange["requestHeaders"],
@@ -166,6 +174,9 @@ fn replay_go_worker_queries() {
             OperationRef::new("resend", operation),
         )
         .unwrap();
+        let call = call.with_idempotency_key(dex_connectors_sdk::IdempotencyKey::new(
+            scenario["idempotencyKey"].as_str().unwrap_or(""),
+        ));
         match operation {
             "getEmail" => replay(client.get_email(), &call, scenario),
             "listEmails" => replay(client.list_emails(), &call, scenario),
@@ -281,6 +292,8 @@ fn replay_go_worker_queries() {
             "updateContactTopics" => {
                 replay_mutation(client.update_contact_topics(), &call, scenario)
             }
+            "sendEmail" => replay_mutation(client.send_email(), &call, scenario),
+            "sendBatchEmails" => replay_mutation(client.send_batch_emails(), &call, scenario),
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {

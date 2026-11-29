@@ -28,6 +28,7 @@ class _RecordedProvider(ThreadingHTTPServer):
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Request)
         self.replies: dict[Key, bytes] = {}
+        self.delivery_keys: dict[Key, str | None] = {}
         self.expected_bodies: dict[Key, object] = {}
         self.attempts: dict[Key, int] = {}
 
@@ -55,6 +56,19 @@ class _Request(BaseHTTPRequestHandler):
         body = provider.replies.get(key)
         if self.headers.get("Authorization") != "Bearer test-secret-token" or body is None:
             self.send_error(400)
+            return
+        sent_key = self.headers.get("Idempotency-Key")
+        if key in provider.delivery_keys:
+            if (
+                not sent_key
+                or len(sent_key) > 256
+                or (provider.delivery_keys[key] is not None and provider.delivery_keys[key] != sent_key)
+            ):
+                self.send_error(422, "unstable idempotency key")
+                return
+            provider.delivery_keys[key] = sent_key
+        elif sent_key is not None:
+            self.send_error(422, "unexpected idempotency key")
             return
         if key in provider.expected_bodies:
             length = int(self.headers.get("Content-Length", "0"))
@@ -121,6 +135,8 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
             )
             key = (exchange["method"], exchange["path"], query)
             assert key not in provider.replies
+            if exchange["keyMode"] == "derived":
+                provider.delivery_keys[key] = None
             provider.replies[key] = exchange["body"].encode()
             if "requestBody" in exchange:
                 provider.expected_bodies[key] = exchange["requestBody"]

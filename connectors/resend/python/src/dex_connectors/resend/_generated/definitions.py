@@ -116,6 +116,7 @@ UPDATE_EVENT_OPERATION_ID = "updateEvent"
 UPDATE_SCHEDULED_EMAIL_OPERATION_ID = "updateScheduledEmail"
 UPDATE_CONTACT_PROPERTY_OPERATION_ID = "updateContactProperty"
 UPDATE_CONTACT_TOPICS_OPERATION_ID = "updateContactTopics"
+SEND_BATCH_EMAILS_OPERATION_ID = "sendBatchEmails"
 ADDED = "added"
 CANCELLED = "cancelled"
 DEFECT = "defect"
@@ -1696,6 +1697,21 @@ UPDATE_CONTACT_TOPICS_DEFINITION = MutationDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
         BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+SEND_BATCH_EMAILS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SEND_BATCH_EMAILS_OPERATION_ID),
+    (
+        BranchDefinition(SENT, "Resend accepted the batch.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the batch.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

@@ -221,7 +221,7 @@ async def test_send_email_transport_failure_retries() -> None:
     "response",
     [
         httpx.Response(422, json={"name": "validation_error"}),
-        httpx.Response(401),
+        httpx.Response(401, json={"name": "invalid_api_key"}),
     ],
 )
 async def test_send_email_definite_rejections(response: httpx.Response) -> None:
@@ -234,6 +234,7 @@ async def test_send_email_definite_rejections(response: httpx.Response) -> None:
 @pytest.mark.parametrize(
     ("response", "kind"),
     [
+        (httpx.Response(401), FailureKind.AVAILABILITY),
         (httpx.Response(200, json={}), FailureKind.PROTOCOL),
         (httpx.Response(200, content=b"not json"), FailureKind.PROTOCOL),
         (httpx.Response(200, json={"id": "x" * 64}), FailureKind.RESPONSE_TOO_LARGE),

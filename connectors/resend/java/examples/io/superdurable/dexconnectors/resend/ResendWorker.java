@@ -132,6 +132,8 @@ public final class ResendWorker {
                 new UpdateScheduledEmailFlow(client.updateScheduledEmail()),
                 new UpdateContactPropertyFlow(client.updateContactProperty()),
                 new UpdateContactTopicsFlow(client.updateContactTopics()),
+                new SendEmailFlow(client.sendEmail()),
+                new SendBatchEmailsFlow(client.sendBatchEmails()),
                 new GetLogFlow(client.getLog()),
                 new ListLogsFlow(client.listLogs()),
                 new ListBroadcastClickedLinksFlow(client.listBroadcastClickedLinks()),

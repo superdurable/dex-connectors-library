@@ -121,6 +121,7 @@ class _OperationBindings(TypedDict, total=False):
     update_broadcast: Mutation[models.UpdateBroadcastInput, models.BroadcastReference]
     update_webhook: Mutation[models.UpdateWebhookInput, models.WebhookReference]
     update_inbox_draft: Mutation[models.UpdateInboxDraftInput, models.InboxDraftReference]
+    send_batch_emails: Mutation[models.SendBatchEmailsInput, models.SentEmailPage]
     update_event: Mutation[models.UpdateEventInput, models.EventReference]
     update_scheduled_email: Mutation[models.UpdateScheduledEmailInput, models.EmailReference]
     update_contact_property: Mutation[models.UpdateContactPropertyInput, models.ContactPropertyReference]
@@ -611,6 +612,12 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.update_inbox_draft,
                 definitions.UPDATE_INBOX_DRAFT_DEFINITION,
+            ),
+            send_batch_emails=_mutation(
+                queries.get("send_batch_emails"),
+                client,
+                Client.send_batch_emails,
+                definitions.SEND_BATCH_EMAILS_DEFINITION,
             ),
             update_event=_mutation(
                 queries.get("update_event"), client, Client.update_event, definitions.UPDATE_EVENT_DEFINITION

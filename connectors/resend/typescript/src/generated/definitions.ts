@@ -269,6 +269,35 @@ export const SendEmailDefinition: MutationDefinition = {
 /** Manifest metadata for sendEmail. */
 export const SendEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for sendBatchEmails. */
+export const SendBatchEmailsBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend accepted the batch. */
+export const SendBatchEmailsBranchSent = SendBatchEmailsBranch.Sent;
+/** Resend definitively rejected the batch. */
+export const SendBatchEmailsBranchProviderRejected = SendBatchEmailsBranch.ProviderRejected;
+/** Resend returned malformed or oversized JSON. */
+export const SendBatchEmailsBranchInvalidResponse = SendBatchEmailsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SendBatchEmailsBranchDefect = SendBatchEmailsBranch.Defect;
+/** Manifest definition for sendBatchEmails. */
+export const SendBatchEmailsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendBatchEmails" },
+  branches: [
+    { id: "sent", description: "Resend accepted the batch." },
+    { id: "providerRejected", description: "Resend definitively rejected the batch.", optional: true },
+    { id: "invalidResponse", description: "Resend returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for sendBatchEmails. */
+export const SendBatchEmailsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getEmail. */
 export const GetEmailBranch = {
   Found: "found",

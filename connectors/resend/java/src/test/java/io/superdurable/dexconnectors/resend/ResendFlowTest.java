@@ -15,6 +15,7 @@ import io.superdurable.dexconnectors.resend.AutomationsModels.*;
 import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
 import io.superdurable.dexconnectors.resend.ContactPropertyModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
+import io.superdurable.dexconnectors.resend.EmailDeliveryModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
@@ -64,6 +65,7 @@ class ResendFlowTest {
                 cases.put(op, row);
             }
         }
+        Map<String, String> deliveryKeys = new ConcurrentHashMap<>();
         Map<String, Integer> attempts = new ConcurrentHashMap<>();
         try (java.io.InputStream manifest =
                 getClass()
@@ -115,6 +117,20 @@ class ResendFlowTest {
                                             .getBytes(StandardCharsets.UTF_8);
                             exchange.sendResponseHeaders(422, rejected.length);
                             exchange.getResponseBody().write(rejected);
+                            return;
+                        }
+                        String key = exchange.getRequestHeaders().getFirst("Idempotency-Key");
+                        if ("derived".equals(reply.path("keyMode").asText())) {
+                            if (key == null
+                                    || key.isEmpty()
+                                    || key.length() > 256
+                                    || !key.equals(
+                                            deliveryKeys.computeIfAbsent(path, ignored -> key))) {
+                                exchange.sendResponseHeaders(422, -1);
+                                return;
+                            }
+                        } else if (key != null) {
+                            exchange.sendResponseHeaders(422, -1);
                             return;
                         }
                         byte[] body = reply.get("body").asText().getBytes(StandardCharsets.UTF_8);
@@ -759,6 +775,18 @@ class ResendFlowTest {
                             cases.get("updateContactTopics"),
                             UpdateContactTopicsInput.class,
                             UpdatedContactTopics.class);
+                    verify(
+                            dex,
+                            SendEmailFlow.class.cast(byType.get(SendEmailFlow.class)),
+                            cases.get("sendEmail"),
+                            SendEmailInput.class,
+                            SentEmail.class);
+                    verify(
+                            dex,
+                            SendBatchEmailsFlow.class.cast(byType.get(SendBatchEmailsFlow.class)),
+                            cases.get("sendBatchEmails"),
+                            SendBatchEmailsInput.class,
+                            SentEmailPage.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

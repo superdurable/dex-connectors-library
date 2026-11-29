@@ -430,6 +430,168 @@
       }
     },
     {
+      "name": "newSendEmailStep",
+      "kind": "mutation",
+      "operationId": "sendEmail",
+      "inputType": "SendEmailInput",
+      "description": "SendEmail through the Resend public JSON API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEmailInput is the exact payload sent once per keyed email operation.",
+        "properties": {
+          "from": {
+            "description": "From is the verified sender email address.",
+            "type": "string"
+          },
+          "html": {
+            "description": "HTML is the HTML email body.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the email subject.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To contains recipient email addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "html",
+          "subject",
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendBatchEmailsStep",
+      "kind": "mutation",
+      "operationId": "sendBatchEmails",
+      "inputType": "SendBatchEmailsInput",
+      "description": "Send up to 100 emails with one provider idempotency key.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "SendEmailInput": {
+            "additionalProperties": false,
+            "description": "SendEmailInput is the exact payload sent once per keyed email operation.",
+            "properties": {
+              "from": {
+                "description": "From is the verified sender email address.",
+                "type": "string"
+              },
+              "html": {
+                "description": "HTML is the HTML email body.",
+                "type": "string"
+              },
+              "subject": {
+                "description": "Subject is the email subject.",
+                "type": "string"
+              },
+              "to": {
+                "description": "To contains recipient email addresses.",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "html",
+              "subject",
+              "to"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "SendBatchEmailsInput contains up to 100 emails to send together.",
+        "properties": {
+          "emails": {
+            "description": "Emails are the keyed batch messages, in response order.",
+            "items": {
+              "$ref": "#/$defs/SendEmailInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "emails"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetEmailStep",
       "kind": "query",
       "operationId": "getEmail",

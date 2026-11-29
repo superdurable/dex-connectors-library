@@ -88,6 +88,7 @@ from .publish_template import PublishTemplateFlow
 from .remove_contact_from_segment import RemoveContactFromSegmentFlow
 from .remove_inbox_thread_label import RemoveInboxThreadLabelFlow
 from .search_inbox_threads import SearchInboxThreadsFlow
+from .send_batch_emails import SendBatchEmailsFlow
 from .set_inbox_thread_labels import SetInboxThreadLabelsFlow
 from .stop_automation import StopAutomationFlow
 from .update_broadcast import UpdateBroadcastFlow
@@ -187,6 +188,7 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "updateBroadcast": UpdateBroadcastFlow(connection),
         "updateWebhook": UpdateWebhookFlow(connection),
         "updateInboxDraft": UpdateInboxDraftFlow(connection),
+        "sendBatchEmails": SendBatchEmailsFlow(connection),
         "updateEvent": UpdateEventFlow(connection),
         "updateScheduledEmail": UpdateScheduledEmailFlow(connection),
         "updateContactProperty": UpdateContactPropertyFlow(connection),

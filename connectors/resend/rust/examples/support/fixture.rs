@@ -40,6 +40,7 @@ where
     let project = dex_connectors_sdk::projectconfig::load_dex_web_project(settings.path())?;
     let client = Arc::new(Client::from_project(&project, "resend")?);
     let provider = std::thread::spawn(move || {
+        let mut first_key = None;
         for status in [503, 200] {
             let mut request = server
                 .recv_timeout(Duration::from_secs(30))
@@ -79,6 +80,18 @@ where
                     .find(|header| header.field.as_str().as_str().eq_ignore_ascii_case(key))
                     .unwrap();
                 assert_eq!(sent.value.as_str(), expected[0].as_str().unwrap());
+            }
+            let key = request
+                .headers()
+                .iter()
+                .find(|header| header.field.equiv("Idempotency-Key"))
+                .map(|header| header.value.as_str());
+            if exchange["keyMode"] == "derived" {
+                let key = key.expect("keyed delivery");
+                assert!(!key.is_empty() && key.len() <= 256);
+                assert_eq!(first_key.get_or_insert_with(|| key.to_owned()), key);
+            } else {
+                assert!(key.is_none());
             }
             request
                 .respond(

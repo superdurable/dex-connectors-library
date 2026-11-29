@@ -102,6 +102,7 @@ from ._generated.steps import new_publish_template_step as new_publish_template_
 from ._generated.steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
 from ._generated.steps import new_remove_inbox_thread_label_step as new_remove_inbox_thread_label_step
 from ._generated.steps import new_search_inbox_threads_step as new_search_inbox_threads_step
+from ._generated.steps import new_send_batch_emails_step as new_send_batch_emails_step
 from ._generated.steps import (
     new_send_email_step as new_send_email_step,
 )

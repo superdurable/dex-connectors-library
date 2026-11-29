@@ -10,6 +10,7 @@ import io.superdurable.dexconnectors.resend.AutomationsModels.*;
 import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
 import io.superdurable.dexconnectors.resend.ContactPropertyModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
+import io.superdurable.dexconnectors.resend.EmailDeliveryModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
@@ -1295,13 +1296,48 @@ public final class ResendClient {
         return id;
     }
 
+    /** Deliver one message under a stable provider key across Dex retries. */
+    public Mutation<SendEmailInput, SentEmail> sendEmail() {
+        return new ResourceMutation<>(
+                "sendEmail",
+                new SentEmail(""),
+                input -> input != null && input.valid(false) ? "/emails" : null,
+                "POST",
+                "sent",
+                (input, fields) -> new SentEmail(requiredResourceId(fields, "id")),
+                JSON::valueToTree,
+                true);
+    }
+
+    /** Deliver an ordered batch under a stable provider key across Dex retries. */
+    public Mutation<SendBatchEmailsInput, SentEmailPage> sendBatchEmails() {
+        return new ResourceMutation<>(
+                "sendBatchEmails",
+                new SentEmailPage(Collections.emptyList()),
+                input -> input != null && input.valid() ? "/emails/batch" : null,
+                "POST",
+                "sent",
+                (input, fields) -> {
+                    JsonNode data = field(fields, "data");
+                    if (data == null || !data.isArray() || data.size() != input.emails.size())
+                        throw new IllegalArgumentException();
+                    List<SentEmail> ids = new ArrayList<>();
+                    for (JsonNode row : data)
+                        ids.add(new SentEmail(requiredResourceId(object(row), "id")));
+                    return new SentEmailPage(ids);
+                },
+                input -> JSON.valueToTree(input.emails),
+                true);
+    }
+
     private final class ResourceMutation<I, O> implements Mutation<I, O> {
         private final String operation;
         private final O empty;
         private final Function<I, String> path;
         private final String method;
         private final String successBranch;
-        private final Function<JsonNode, O> decode;
+        private final BiFunction<I, JsonNode, O> decode;
+        private final boolean usesProviderKey;
         private final Function<I, JsonNode> requestFields;
 
         ResourceMutation(
@@ -1343,6 +1379,27 @@ public final class ResendClient {
                 String successBranch,
                 Function<JsonNode, O> decode,
                 Function<I, JsonNode> requestFields) {
+            this(
+                    operation,
+                    empty,
+                    path,
+                    method,
+                    successBranch,
+                    (input, fields) -> decode.apply(fields),
+                    requestFields,
+                    false);
+        }
+
+        ResourceMutation(
+                String operation,
+                O empty,
+                Function<I, String> path,
+                String method,
+                String successBranch,
+                BiFunction<I, JsonNode, O> decode,
+                Function<I, JsonNode> requestFields,
+                boolean usesProviderKey) {
+            this.usesProviderKey = usesProviderKey;
             this.requestFields = requestFields;
             this.operation = operation;
             this.empty = empty;
@@ -1365,6 +1422,12 @@ public final class ResendClient {
             if (route == null)
                 return failed(
                         "defect", FailureKind.VALIDATION, "invalid Resend resource identifier");
+            String key = usesProviderKey ? call.getIdempotencyKey() : null;
+            if (usesProviderKey
+                    && (key == null
+                            || key.isEmpty()
+                            || key.getBytes(StandardCharsets.UTF_8).length > 256))
+                return failed("defect", FailureKind.VALIDATION, "invalid provider idempotency key");
             byte[] bodyBytes = null;
             if (requestFields != null) {
                 try {
@@ -1374,7 +1437,7 @@ public final class ResendClient {
                 }
             }
             try (ProviderHttpResponse response =
-                    transport.send(resourceRequest(call, method, route, bodyBytes))) {
+                    transport.send(resourceRequest(call, method, route, bodyBytes, key))) {
                 int status = response.getStatusCode();
                 if (status == 429 || status == 408 || status >= 500) {
                     Duration delay =
@@ -1401,7 +1464,9 @@ public final class ResendClient {
                                     || status == 415
                                     || status == 422)
                             && hasRefusalName(response)) {
-                        if (status == 404)
+                        if (status == 404
+                                && definition().getBranches().stream()
+                                        .anyMatch(branch -> "notFound".equals(branch.getId())))
                             return failed(
                                     "notFound",
                                     FailureKind.NOT_FOUND,
@@ -1421,7 +1486,7 @@ public final class ResendClient {
                     JsonNode fields = JSON.readTree(new String(body, StandardCharsets.UTF_8));
                     if (fields == null || !fields.isObject()) throw new IllegalArgumentException();
                     return MutationAttempt.branch(
-                            successBranch, decode.apply(fields), Receipt.empty());
+                            successBranch, decode.apply(input, fields), Receipt.empty());
                 } catch (IOException | IllegalArgumentException malformed) {
                     return retry(
                             FailureKind.PROTOCOL,
@@ -1511,7 +1576,7 @@ public final class ResendClient {
             if (route == null)
                 return failed("defect", FailureKind.VALIDATION, "invalid Resend query input");
             try (ProviderHttpResponse response =
-                    transport.send(resourceRequest(call, "GET", route, null))) {
+                    transport.send(resourceRequest(call, "GET", route, null, null))) {
                 int status = response.getStatusCode();
                 if (status == 429 || status == 408 || status >= 500) {
                     Duration delay =
@@ -1577,7 +1642,8 @@ public final class ResendClient {
         }
     }
 
-    private ProviderHttpRequest resourceRequest(Call call, String method, String route, byte[] body)
+    private ProviderHttpRequest resourceRequest(
+            Call call, String method, String route, byte[] body, String keyHeader)
             throws ResourceCredentialFailure, InterruptedException {
         SecretString key;
         try {
@@ -1600,6 +1666,7 @@ public final class ResendClient {
                         .header("Authorization", "Bearer " + key.reveal())
                         .header("Accept", "application/json")
                         .header("User-Agent", "superdurable-resend/0.1");
+        if (keyHeader != null) request.header("Idempotency-Key", keyHeader);
         if (body != null) request.header("Content-Type", "application/json").body(body);
         return request.build();
     }

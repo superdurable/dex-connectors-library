@@ -2879,3 +2879,33 @@ class UpdatedContactTopics:
 UpdatedContactTopics.__annotations__['topics'] = tuple[ContactTopicSubscription, ...] | None
 UpdatedContactTopics.__dataclass_fields__['topics'].type = tuple[ContactTopicSubscription, ...] | None
 setattr(UpdatedContactTopics, '__module__', 'dex_connectors.resend.models')
+
+
+# SendBatchEmailsInput contains up to 100 emails to send together.
+@dataclass(frozen=True, slots=True)
+class SendBatchEmailsInput:
+    # Emails are the keyed batch messages, in response order.
+    emails: tuple[SendEmailInput, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'emails', _replace_nil_slices(self.emails, 1))
+
+
+SendBatchEmailsInput.__annotations__['emails'] = tuple[SendEmailInput, ...] | None
+SendBatchEmailsInput.__dataclass_fields__['emails'].type = tuple[SendEmailInput, ...] | None
+setattr(SendBatchEmailsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SentEmailPage contains the provider IDs for one accepted batch.
+@dataclass(frozen=True, slots=True)
+class SentEmailPage:
+    # Data contains one ID for every input email in the same order.
+    data: tuple[SentEmail, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+SentEmailPage.__annotations__['data'] = tuple[SentEmail, ...] | None
+SentEmailPage.__dataclass_fields__['data'].type = tuple[SentEmail, ...] | None
+setattr(SentEmailPage, '__module__', 'dex_connectors.resend.models')

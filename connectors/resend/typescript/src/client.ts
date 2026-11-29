@@ -26,6 +26,7 @@ import {
   ResendResourceMutation,
   ResendResourceQuery,
   GetEmailOperation,
+  SendBatchEmailsOperation,
   SendEmailOperation,
 } from './operations.js';
 
@@ -1163,7 +1164,11 @@ export class ResendClient {
       records.decodeInboxPage,
     );
   }
-  /** Bind the keyed send mutation. */
+  /** Bind delivery of an ordered batch under one provider key. */
+  sendBatchEmails(): SendBatchEmailsOperation {
+    return new SendBatchEmailsOperation(this);
+  }
+  /** Bind delivery of one message under a stable provider key. */
   sendEmail(): SendEmailOperation {
     return new SendEmailOperation(this);
   }

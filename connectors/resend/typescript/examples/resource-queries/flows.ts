@@ -94,6 +94,7 @@ import { UpdateInboxAgentFlow } from './update-inbox-agent.js';
 import { UpdateBroadcastFlow } from './update-broadcast.js';
 import { UpdateWebhookFlow } from './update-webhook.js';
 import { UpdateInboxDraftFlow } from './update-inbox-draft.js';
+import { SendBatchEmailsFlow } from './send-batch-emails.js';
 import { UpdateEventFlow } from './update-event.js';
 import { UpdateScheduledEmailFlow } from './update-scheduled-email.js';
 import { UpdateContactPropertyFlow } from './update-contact-property.js';
@@ -166,6 +167,7 @@ export function resourceFlows(connection: Connection) {
     updateBroadcast: new UpdateBroadcastFlow(connection),
     updateWebhook: new UpdateWebhookFlow(connection),
     updateInboxDraft: new UpdateInboxDraftFlow(connection),
+    sendBatchEmails: new SendBatchEmailsFlow(connection),
     updateEvent: new UpdateEventFlow(connection),
     updateScheduledEmail: new UpdateScheduledEmailFlow(connection),
     updateContactProperty: new UpdateContactPropertyFlow(connection),

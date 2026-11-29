@@ -13,6 +13,7 @@ import io.superdurable.dexconnectors.resend.AutomationsModels.*;
 import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
 import io.superdurable.dexconnectors.resend.ContactPropertyModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
+import io.superdurable.dexconnectors.resend.EmailDeliveryModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
@@ -77,7 +78,11 @@ class ConnectorConformanceTest {
         assertEquals(
                 scenario.get("idempotencyKey").asText(),
                 operation.idempotencyKey(call.getId(), input));
-        MutationAttempt<O> attempt = operation.invoke(call, input);
+        MutationAttempt<O> attempt =
+                operation.invoke(
+                        io.superdurable.dexconnectors.sdk.RecordedMutationCall.withProviderKey(
+                                call, operation.idempotencyKey(call.getId(), input)),
+                        input);
         assertNotEquals(MutationAttempt.Kind.UNCERTAIN, attempt.getKind());
         if (attempt.getKind() == MutationAttempt.Kind.RETRY)
             return QueryAttempt.retry(attempt.getFailure(), attempt.getRetryAfter());
@@ -700,6 +705,22 @@ class ConnectorConformanceTest {
                                 JSON.treeToValue(input, UpdateContactTopicsInput.class),
                                 scenario);
                 break;
+            case "sendEmail":
+                attempt =
+                        mutationAttempt(
+                                client.sendEmail(),
+                                call,
+                                JSON.treeToValue(input, SendEmailInput.class),
+                                scenario);
+                break;
+            case "sendBatchEmails":
+                attempt =
+                        mutationAttempt(
+                                client.sendBatchEmails(),
+                                call,
+                                JSON.treeToValue(input, SendBatchEmailsInput.class),
+                                scenario);
+                break;
             case "getLog":
                 attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));
                 break;
@@ -800,7 +821,7 @@ class ConnectorConformanceTest {
         public ProviderHttpResponse send(ProviderHttpRequest request) throws IOException {
             JsonNode exchange = exchanges.get(attempted++);
             assertNotNull(exchange, "unexpected request");
-            assertEquals("absent", exchange.get("keyMode").asText());
+
             assertEquals(exchange.get("method").asText(), request.getMethod());
             String[] url = request.getUrl().split("\\?", 2);
             assertTrue(url[0].startsWith(origin + "/"));
@@ -821,6 +842,11 @@ class ConnectorConformanceTest {
             Map<String, List<String>> headers = new LinkedHashMap<>();
             request.getHeaders()
                     .forEach((name, value) -> headers.put(name, Collections.singletonList(value)));
+            if (exchange.required("keyMode").asText().equals("derived")) {
+                assertEquals(
+                        Collections.singletonList(exchange.required("derivedKey").asText()),
+                        headers.remove("Idempotency-Key"));
+            } else assertEquals("absent", exchange.required("keyMode").asText());
             assertEquals(exchange.get("requestHeaders"), JSON.valueToTree(headers));
             if (exchange.has("requestBody")) {
                 assertNotNull(request.getBody());

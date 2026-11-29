@@ -866,6 +866,12 @@ export function decodeDomainReference(value: unknown): Models.DomainReference {
   return { id };
 }
 
+export function decodeSentEmailPage(value: unknown): Models.SentEmail[] {
+  const data = fields(value).data;
+  if (!Array.isArray(data)) throw new TypeError('missing batch acknowledgements');
+  return data.map(decodeEmailReference);
+}
+
 export function decodeEmailReference(value: unknown): Models.EmailReference {
   const id = acknowledgedResourceId(value);
   return { id };

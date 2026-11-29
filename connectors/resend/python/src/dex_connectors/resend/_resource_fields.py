@@ -895,6 +895,17 @@ def decode_domain_reference(value: object) -> models.DomainReference:
     return models.DomainReference(id=identifier)
 
 
+def decode_sent_email(value: object) -> models.SentEmail:
+    return models.SentEmail(_acknowledged_resource_id(value))
+
+
+def decode_sent_email_page(value: object) -> models.SentEmailPage:
+    rows = _object(value).get("data")
+    if not isinstance(rows, list):
+        raise ValueError("missing batch acknowledgements")
+    return models.SentEmailPage(tuple(decode_sent_email(row) for row in rows))
+
+
 def decode_email_reference(value: object) -> models.EmailReference:
     identifier = _acknowledged_resource_id(value)
     return models.EmailReference(id=identifier)
