@@ -105,54 +105,42 @@ class GetPatentValuationOperation:
         )
 
     def _decode(
-        self, wire: object, input: GetPatentValuationInput
-    ) -> GetPatentValuationOutput | QueryAttempt[GetPatentValuationOutput] | None:
-        if (
-            not isinstance(wire, dict)
-            or not isinstance(wire.get("status"), bool)
-            or type(wire.get("error_code")) is not int
-        ):
-            return None
-        code = wire["error_code"]
-        if not wire["status"] or code != 0:
+        self, body: bytes, publication_number: str, delay: float
+    ) -> QueryAttempt[GetPatentValuationOutput]:
+        try:
+            fields = json.loads(
+                body.decode("utf-8", errors="replace"),
+                object_hook=lambda values: {key.casefold(): value for key, value in values.items()},
+                parse_constant=_reject_constant,
+            )
+            if not isinstance(fields, dict) or not isinstance(fields.get("status"), bool):
+                raise ValueError
+            code = _integer(fields.get("error_code"))
+            rows = fields.get("data")
+            if rows is None:
+                rows = []
+            if not isinstance(rows, list):
+                raise ValueError
+            valuations = [_valuation(row) for row in rows]
+        except (ValueError, RecursionError):
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        if not fields["status"] or code != 0:
             if code in {67200000, 67200001, 67200002}:
-                return self._retry(FailureKind.RATE_LIMIT)
+                return self._retry(FailureKind.RATE_LIMIT, delay)
             if code in {68300005, 68300008, 67200100}:
-                return self._retry(FailureKind.AVAILABILITY)
+                return self._retry(FailureKind.AVAILABILITY, delay)
             return self._branch("providerRejected", FailureKind.PROVIDER_REJECTION)
-        data = wire.get("data")
-        if data is None or data == []:
+        if not valuations:
             return self._branch("noData", FailureKind.NOT_FOUND)
-        if not isinstance(data, list) or len(data) != 1 or not isinstance(data[0], dict):
-            return None
-        item = data[0]
-        valuation = item.get("patsnap_patent_valuation")
+        value = valuations[0]
         if (
-            not isinstance(valuation, dict)
-            or item.get("pn") != input.publication_number
-            or not isinstance(item.get("patent_id"), str)
-            or not item["patent_id"]
+            len(valuations) != 1
+            or value is None
+            or value.publication_number != publication_number
+            or not value.patent_id
         ):
-            return None
-        fields = {
-            "patent_value": "patent_value_usd",
-            "patsnap_legal": "legal_score",
-            "patsnap_market": "market_score",
-            "patsnap_economy": "economy_score",
-            "patsnap_strategic": "strategic_score",
-            "patsnap_technology": "technology_score",
-        }
-        scores = {}
-        for wire_name, model_name in fields.items():
-            value = valuation.get(wire_name, 0)
-            if type(value) is not int:
-                return None
-            scores[model_name] = value
-        return GetPatentValuationOutput(
-            publication_number=input.publication_number,
-            patent_id=item["patent_id"],
-            **scores,
-        )
+            return self._branch("invalidResponse", FailureKind.PROTOCOL)
+        return QueryAttempt.branch_result("found", value, Receipt())
 
     async def invoke(
         self, call: Call, input: GetPatentValuationInput
@@ -199,13 +187,46 @@ class GetPatentValuationOperation:
                 return self._retry(FailureKind.AVAILABILITY)
         finally:
             await response.aclose()
-        try:
-            wire = json.loads(body)
-        except (ValueError, UnicodeDecodeError):
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        result = self._decode(wire, input)
-        if isinstance(result, QueryAttempt):
-            return result
-        if result is None:
-            return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        return QueryAttempt.branch_result("found", result, Receipt())
+        return self._decode(body, input.publication_number, delay)
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _integer(value: object) -> int:
+    if type(value) is not int or not -(1 << 63) <= value < 1 << 63:
+        raise ValueError("invalid valuation integer")
+    return value
+
+
+def _valuation(row: object) -> GetPatentValuationOutput | None:
+    if row is None:
+        return None
+    if not isinstance(row, dict):
+        raise ValueError
+    number, patent_id = row.get("pn"), row.get("patent_id")
+    if (number is not None and not isinstance(number, str)) or (
+        patent_id is not None and not isinstance(patent_id, str)
+    ):
+        raise ValueError
+    scores = row.get("patsnap_patent_valuation")
+    if scores is None:
+        return None
+    if not isinstance(scores, dict):
+        raise ValueError
+
+    def score(field: str) -> int:
+        value = scores.get(field)
+        return 0 if value is None else _integer(value)
+
+    return GetPatentValuationOutput(
+        publication_number=number or "",
+        patent_id=patent_id or "",
+        patent_value_usd=score("patent_value"),
+        legal_score=score("patsnap_legal"),
+        market_score=score("patsnap_market"),
+        economy_score=score("patsnap_economy"),
+        strategic_score=score("patsnap_strategic"),
+        technology_score=score("patsnap_technology"),
+    )

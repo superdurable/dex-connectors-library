@@ -23,7 +23,7 @@ def create_client(http_client: httpx.AsyncClient, recorder: conformance.Exchange
     """Build a credential-safe client for each Go recording."""
     scenario_name = recorder.scenario["name"]
     credentials = connector.Credentials(
-        sdk.SecretString("" if scenario_name.endswith("-defect") else "sk-private")
+        sdk.SecretString("invalid-prefix" if scenario_name.endswith("-bad-key") else "sk-private")
     )
     return connector.Client(
         connector.Config(max_response_bytes=16 if scenario_name.endswith("-oversized") else 1048576),

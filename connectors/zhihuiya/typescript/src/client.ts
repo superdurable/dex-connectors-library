@@ -21,8 +21,8 @@ export class ZhihuiyaClient {
   /** Validate request limits without contacting Zhihuiya. */
   constructor(config: Config, readonly credentials: CredentialProvider<Credentials>, options: ZhihuiyaClientOptions = {}) {
     if (!config || !credentials) throw new TypeError('Zhihuiya configuration and credentials are required');
-    this.timeoutMs = config.timeoutMs ?? 15_000;
-    this.maxResponseBytes = config.maxResponseBytes ?? 1_048_576;
+    this.timeoutMs = config.timeoutMs ?? 10_000;
+    this.maxResponseBytes = config.maxResponseBytes ?? 262_144;
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0 || this.maxResponseBytes > (16 << 20)) throw new TypeError('Zhihuiya request limits are invalid');
     this.send = options.send ?? sendProviderRequest;
   }
@@ -56,28 +56,55 @@ export class GetPatentValuationOperation implements Query<GetPatentValuationInpu
     }
     if (response.status !== 200) return classifyStatus(response.status, response.headers);
     if (response.body.length > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
-    let document: unknown;
-    try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; }
-    catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(document) || typeof document.status !== 'boolean' || !Number.isInteger(document.error_code)) return branch('invalidResponse', 'PROTOCOL');
-    const errorCode = document.error_code as number;
-    if (!document.status || errorCode !== 0) {
-      const delay = retryDelay(response.headers);
-      if ([67200000, 67200001, 67200002].includes(errorCode)) return retry('RATE_LIMIT', delay);
-      if ([68300005, 68300008, 67200100].includes(errorCode)) return retry('AVAILABILITY', delay);
-      return branch('providerRejected', 'PROVIDER_REJECTION');
+    try {
+      return decodeValuation(response, input.publicationNumber);
+    } catch {
+      return branch('invalidResponse', 'PROTOCOL');
     }
-    if (!Array.isArray(document.data)) return branch('invalidResponse', 'PROTOCOL');
-    if (document.data.length === 0) return branch('noData', 'NOT_FOUND');
-    if (document.data.length !== 1 || !isRecord(document.data[0])) return branch('invalidResponse', 'PROTOCOL');
-    const patent = document.data[0];
-    if (patent.pn !== input.publicationNumber || typeof patent.patent_id !== 'string' || !patent.patent_id || !isRecord(patent.patsnap_patent_valuation)) return branch('invalidResponse', 'PROTOCOL');
-    const valuation = patent.patsnap_patent_valuation;
-    const values = ['patent_value', 'patsnap_legal', 'patsnap_market', 'patsnap_economy', 'patsnap_strategic', 'patsnap_technology'].map(field => integerOrZero(valuation[field]));
-    if (values.some(value => value === undefined)) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('found', { publicationNumber: patent.pn, patentID: patent.patent_id,
-      patentValueUSD: values[0]!, legalScore: values[1]!, marketScore: values[2]!, economyScore: values[3]!, strategicScore: values[4]!, technologyScore: values[5]! });
   }
+}
+
+function decodeValuation(response: ProviderResponse, number: string): QueryAttempt<GetPatentValuationOutput> {
+  const document: unknown = JSON.parse(new TextDecoder('utf-8', {ignoreBOM: true}).decode(response.body),
+    (_key: string, value: unknown, context?: {source?: string}) => {
+      if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key.toLowerCase().replace(/ſ/g, 's'), item]));
+      if (typeof value !== 'number' || !context?.source) return value;
+      if (!/^-?\d+$/.test(context.source)) return NaN;
+      const exact = BigInt(context.source);
+      return exact < -(1n << 63n) || exact >= 1n << 63n ? NaN : value;
+    });
+  if (!isRecord(document) || typeof document.status !== 'boolean' || typeof document.error_code !== 'number' || !Number.isInteger(document.error_code)) throw new Error('invalid valuation status');
+  const rows: unknown = document.data ?? [];
+  if (!Array.isArray(rows)) throw new Error('invalid valuation data');
+  const items = rows.map(decodePatent);
+  const code = document.error_code;
+  if (!document.status || code !== 0) {
+    const delay = retryDelay(response.headers);
+    if ([67200000, 67200001, 67200002].includes(code)) return retry('RATE_LIMIT', delay);
+    if ([68300005, 68300008, 67200100].includes(code)) return retry('AVAILABILITY', delay);
+    return branch('providerRejected', 'PROVIDER_REJECTION');
+  }
+  if (!items.length) return branch('noData', 'NOT_FOUND');
+  const value = items[0];
+  if (items.length !== 1 || !value || value.publicationNumber !== number || !value.patentID) throw new Error('unexpected patent');
+  return newQueryBranch('found', value);
+}
+
+function decodePatent(row: unknown): GetPatentValuationOutput | undefined {
+  if (row == null) return undefined;
+  if (!isRecord(row)) throw new Error('invalid patent record');
+  const publicationNumber = row.pn ?? '', patentID = row.patent_id ?? '';
+  if (typeof publicationNumber !== 'string' || typeof patentID !== 'string') throw new Error('invalid patent identifiers');
+  const scores = row.patsnap_patent_valuation;
+  if (scores == null) return undefined;
+  if (!isRecord(scores)) throw new Error('invalid patent scores');
+  function score(name: string): number {
+    const value: unknown = (scores as Record<string, unknown>)[name] ?? 0;
+    if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new Error('invalid patent score');
+    return value;
+  }
+  return {publicationNumber, patentID, patentValueUSD: score('patent_value'), legalScore: score('patsnap_legal'),
+    marketScore: score('patsnap_market'), economyScore: score('patsnap_economy'), strategicScore: score('patsnap_strategic'), technologyScore: score('patsnap_technology')};
 }
 
 function classifyStatus(status: number, headers: ProviderResponse['headers']): QueryAttempt<GetPatentValuationOutput> {
@@ -87,8 +114,7 @@ function classifyStatus(status: number, headers: ProviderResponse['headers']): Q
   const kind: Failure['kind'] = status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION';
   return branch('providerRejected', kind);
 }
-function retryDelay(headers: ProviderResponse['headers']): number { const value = headers['retry-after']; return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? ''); }
-function integerOrZero(value: unknown): number | undefined { if (value === undefined) return 0; return typeof value === 'number' && Number.isSafeInteger(value) ? value : undefined; }
+function retryDelay(headers: ProviderResponse['headers']): number { const value = Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1]; return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? ''); }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function isValidAPIKey(value: string): boolean { return value.startsWith('sk-') && value.length <= 1024 && /^[!-~]+$/.test(value); }
 function failure(kind: Failure['kind']): Failure { return { provider: 'zhihuiya', operation: 'getPatentValuation', kind, message: 'Zhihuiya patent valuation failed' }; }

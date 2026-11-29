@@ -426,6 +426,2547 @@
       },
       "name": "getPatentValuation-defect",
       "operation": "getPatentValuation"
+    },
+    {
+      "callId": "03b486c0-e9c9-5448-90e5-12470ee1a2cf",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP00000\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP00000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "economyScore": 23,
+          "legalScore": 71,
+          "marketScore": 18,
+          "patentID": "patent-1",
+          "patentValueUSD": 43000,
+          "publicationNumber": "JP00000",
+          "strategicScore": 71,
+          "technologyScore": 28
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP00000"
+      },
+      "name": "getPatentValuation-number-minimum",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "4c65fa4f-4a51-5279-ad9e-2dee2e6f9815",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"CN000000000000000000000000\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "CN000000000000000000000000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "economyScore": 23,
+          "legalScore": 71,
+          "marketScore": 18,
+          "patentID": "patent-1",
+          "patentValueUSD": 43000,
+          "publicationNumber": "CN000000000000000000000000",
+          "strategicScore": 71,
+          "technologyScore": 28
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "CN000000000000000000000000"
+      },
+      "name": "getPatentValuation-number-maximum",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "b6ca83e1-e36e-5968-ad10-46f5c9206007",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP0000"
+      },
+      "name": "getPatentValuation-number-short",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "ae08824a-4da7-58fb-a8ea-0612cbaa304b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "CN0000000000000000000000000"
+      },
+      "name": "getPatentValuation-number-long",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "115b6bdf-ae66-56b2-8859-f5660ed4b9a4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "jp000000"
+      },
+      "name": "getPatentValuation-number-lowercase",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "3f6f6c42-ef00-5059-9322-fcb4809d44cb",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": " JP00000"
+      },
+      "name": "getPatentValuation-number-spaces",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "21ba95b5-ab64-5589-ad54-e4ec739a2084",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP00000\n"
+      },
+      "name": "getPatentValuation-number-newline",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "289554fd-a61e-5839-80e6-7d76298fdabd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP文0000"
+      },
+      "name": "getPatentValuation-number-unicode",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "b7b2d1df-710e-5180-9d48-4438ef2345ba",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 301
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-301",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "e13d4908-5fdc-57ec-8eb0-b54bb97eccf9",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-400",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "859a6216-b0f3-5ee8-ab05-8ab3d6d11b16",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-401",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "0443393c-2a2a-5392-b2f9-356254b1e03f",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-403",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "cba6080b-3316-5a04-87dc-2e48059876b6",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-404",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "5f8d11ae-3019-5673-aba6-09025eb0fd8f",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-408",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "0e174197-b08b-5144-a7ef-8826d9f174c9",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-429",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "0b0563fc-0567-54cc-aaf5-2985389784fc",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-500",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "13567e5b-3389-5976-9d3e-d1fba9698785",
+      "exchanges": [
+        {
+          "body": "ignored",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-503",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "7260b4e6-cc92-54ef-a954-a9bec13aa932",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":67200000}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-system-67200000",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "6fbe3fd5-331a-5976-aa1e-2b2a2bc0beb3",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":67200001}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-system-67200001",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "49d958a0-e53b-5205-8abe-ad3da8a98350",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":67200002}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-system-67200002",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "cf33e5ac-9d06-51be-a412-19df2375f59a",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":68300005}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-system-68300005",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "e802b16f-5038-5e4c-952f-83b1f37f94d8",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":68300008}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-system-68300008",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "0c36500b-24ad-5df8-8ce1-0dc42a0aa085",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":67200100}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 6000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-system-67200100",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "4476ed1d-0da0-5b79-abdd-3532b8da5026",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":-1}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-system--1",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "0a9a53c5-52d6-528a-bf96-c3a715f0667e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":19}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-system-19",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "949e2e76-1dd8-592f-84dd-c7279e5bdb76",
+      "exchanges": [
+        {
+          "body": "{\"data\":null,\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-no-data",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "70e60dc1-c02f-599d-ad0e-418a6a212345",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-missing-data",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "933de7a4-05d8-571a-82c9-5fa8b017b773",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}},{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-duplicate",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "3599b874-d883-52d9-939f-dd4a38a8bcb3",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"US00000\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-mismatched",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "2b8be830-927f-53cb-8088-01ff6ece3a9e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-missing-id",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "adbac415-9f4c-5976-b5f8-0369763ea4a4",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":null}],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-unvalued",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "952d6b4f-4696-56c1-955a-adc0f7c2090e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{}}],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "patent-1",
+          "patentValueUSD": 0,
+          "publicationNumber": "JP6012277B2",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-zero-scores",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "e772af40-5f5e-582a-a920-8ff99c8506f5",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":-43000,\"patsnap_legal\":-71,\"patsnap_market\":-18,\"patsnap_economy\":-23,\"patsnap_strategic\":-71,\"patsnap_technology\":-28}}],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "economyScore": -23,
+          "legalScore": -71,
+          "marketScore": -18,
+          "patentID": "patent-1",
+          "patentValueUSD": -43000,
+          "publicationNumber": "JP6012277B2",
+          "strategicScore": -71,
+          "technologyScore": -28
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-negative-scores",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "062af7fc-8926-5ff0-a19d-ce77690fdac5",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patsnap_legal\":\"bad\"}}],\"status\":false,\"error_code\":67200000}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-bad-score-on-rate-limit",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "4f2a4204-ef2a-58ff-9195-d898b39d5cb8",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-absent-status",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "51886c57-e3da-552e-a96c-44e1a65a2e92",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-null-code",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "12f825e9-b6f3-5278-b7a8-87f87c64748a",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":1,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-bad-status",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "92ab98c2-2740-500d-97fa-e2a162c78951",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":\"0\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-bad-code",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "87bc0754-5484-5f27-9d14-f989fc177418",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0,\"token\":\"unrelated-field-discarded\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "economyScore": 23,
+          "legalScore": 71,
+          "marketScore": 18,
+          "patentID": "patent-1",
+          "patentValueUSD": 43000,
+          "publicationNumber": "JP6012277B2",
+          "strategicScore": 71,
+          "technologyScore": 28
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-extra-response-data",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "d2c44f17-9c95-5f0f-b2da-aa90df0c975a",
+      "exchanges": [
+        {
+          "body": "{\"data\":[null],\"status\":true,\"error_code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-with-null-row",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "afa66e8d-ef5e-56b5-9734-713614f1d0e4",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-null-envelope",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "90c497c4-ad11-518e-b738-418a8bb7c1ef",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"STATUS\":true,\"ERROR_CODE\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "economyScore": 23,
+          "legalScore": 71,
+          "marketScore": 18,
+          "patentID": "patent-1",
+          "patentValueUSD": 43000,
+          "publicationNumber": "JP6012277B2",
+          "strategicScore": 71,
+          "technologyScore": 28
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-folded-envelope",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "794caae6-f049-5e3e-86b1-d5f952489062",
+      "exchanges": [
+        {
+          "body": "{}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-trailing-document",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "af920109-64a0-5c0c-afc5-1ab2fec6afb7",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"pn\": \"JP6012277B2\", \"patent_id\": \"patent-1\", \"patsnap_patent_valuation\": {\"patent_value\": 43000.0, \"patsnap_legal\": 71, \"patsnap_market\": 18, \"patsnap_economy\": 23, \"patsnap_strategic\": 71, \"patsnap_technology\": 28}}], \"status\": true, \"error_code\": 0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-fractional-integer",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "01c6a224-1f7c-536d-8642-7069ee8e6fb3",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"pn\": \"JP6012277B2\", \"patent_id\": \"patent-1\", \"patsnap_patent_valuation\": {\"patent_value\": 9223372036854775808, \"patsnap_legal\": 71, \"patsnap_market\": 18, \"patsnap_economy\": 23, \"patsnap_strategic\": 71, \"patsnap_technology\": 28}}], \"status\": true, \"error_code\": 0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-overflow",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "830acc39-d181-5960-b921-0f382ac34def",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-200-oversized",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "76122859-600e-55df-ab96-9a3daced7b1c",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-403-oversized",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "c5f8e504-bb34-5570-b95f-7ec69147fd19",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-404-oversized",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "dfbf98c5-dbe4-5aff-b859-cba828b634d5",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-408-oversized",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "076bda29-b75f-503e-88d7-104e0695c2b2",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-429-oversized",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "2c73558a-5705-5fc3-b6af-3a05bb94c5ff",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-http-503-oversized",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "66090b43-f239-5575-84f0-9575befe481e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":null,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "economyScore": 23,
+          "legalScore": 71,
+          "marketScore": 18,
+          "patentID": "patent-1",
+          "patentValueUSD": 43000,
+          "publicationNumber": "JP6012277B2",
+          "strategicScore": 0,
+          "technologyScore": 28
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-null-score",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "a03adbf0-600b-515e-9bde-941e8166801e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":\"patent-1\",\"patsnap_patent_valuation\":{\"patent_value\":9007199254740991,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":true,\"error_code\":0}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "economyScore": 23,
+          "legalScore": 71,
+          "marketScore": 18,
+          "patentID": "patent-1",
+          "patentValueUSD": 9007199254740991,
+          "publicationNumber": "JP6012277B2",
+          "strategicScore": 71,
+          "technologyScore": 28
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-wide-exact",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "5e513675-55b8-5c8a-b2cc-228bb3a23353",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":null,\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":23}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-empty-id-on-rejection",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "d9d2c413-0560-561a-b840-4f2003514232",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"pn\":\"JP6012277B2\",\"patent_id\":34,\"patsnap_patent_valuation\":{\"patent_value\":43000,\"patsnap_legal\":71,\"patsnap_market\":18,\"patsnap_economy\":23,\"patsnap_strategic\":71,\"patsnap_technology\":28}}],\"status\":false,\"error_code\":23}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/patent-valuation-data/patent_valuation",
+          "query": {
+            "patent_number": [
+              "JP6012277B2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sk-private"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-bad-id-on-rejection",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "8aef7f05-48ba-5656-8fcf-50f31d9ee932",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "JP6012277B2"
+      },
+      "name": "getPatentValuation-valid-number-bad-key",
+      "operation": "getPatentValuation"
+    },
+    {
+      "callId": "d81576dd-afc3-546d-bf46-7d5813dcb45c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "economyScore": 0,
+          "legalScore": 0,
+          "marketScore": 0,
+          "patentID": "",
+          "patentValueUSD": 0,
+          "publicationNumber": "",
+          "strategicScore": 0,
+          "technologyScore": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "publicationNumber": "xx"
+      },
+      "name": "getPatentValuation-invalid-number-bad-key",
+      "operation": "getPatentValuation"
     }
   ],
   "schemaVersion": 1
