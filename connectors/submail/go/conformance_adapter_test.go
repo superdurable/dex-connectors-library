@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/superdurable/dex-connectors-library/sdkgo"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -19,8 +20,15 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	if scenario.Name == "getSMSBalance-defect" {
 		appID, appKey = "", ""
 	}
+	if scenario.Name == "getSMSBalance-encoded-form" {
+		appID, appKey = "app+20%", "test&key+中文="
+	}
 	credentials := Credentials{AppID: appID, AppKey: sdkgo.NewSecretString(appKey)}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	config := Config{BaseURL: endpoint}
+	if strings.HasPrefix(scenario.Name, "getSMSBalance-oversized") {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getSMSBalance": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetSMSBalance(), testConnection),

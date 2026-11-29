@@ -17,7 +17,10 @@ import dex_connectors.submail as connector
 
 from .flow import CONNECTION_NAME, ProviderQueryFlow
 
-SUCCESS_BODY = '{"status":"success","balance":"9410","transactional_balance":"9775"}'
+SUCCESS_BODY = (
+    '{"status":"success","balance":"000000000000000000000000000019",'
+    '"transactional_balance":"999999999999999999999999999999"}'
+)
 
 
 @pytest.mark.asyncio
@@ -56,7 +59,8 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(connector.SMSBalance)
-                assert output.general_credits
+                assert output.general_credits == "000000000000000000000000000019"
+                assert output.transactional_credits == "999999999999999999999999999999"
                 assert len(requests) == 2
         finally:
             await worker.stop()

@@ -269,6 +269,1014 @@
       "input": {},
       "name": "getSMSBalance-defect",
       "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000008",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"000000000000000000000000000019\",\"transactional_balance\":\"999999999999999999999999999999\",\"other\":\"test-app-key\",\"code\":null}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "generalCredits": "000000000000000000000000000019",
+          "transactionalCredits": "999999999999999999999999999999"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-precision",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000009",
+      "exchanges": [
+        {
+          "body": "{\"STATUS\":\"success\",\"BALANCE\":\"000000000000000000000000000019\",\"TRANSACTIONAL_BALANCE\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "generalCredits": "000000000000000000000000000019",
+          "transactionalCredits": "999999999999999999999999999999"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-mixed-case",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000010",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"1111111111111111111111111111111\",\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-overlong",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000011",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":0,\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-numeric-credit",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000012",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"000000000000000000000000000019\",\"transactional_balance\":\"\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-blank",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000013",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"+5\",\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-signed",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000014",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"９\",\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-non-ascii",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000015",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"9.0\",\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-float-credit",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000016",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":null,\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-null-credit",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000017",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"000000000000000000000000000019\",\"transactional_balance\":\"999999999999999999999999999999\",\"code\":19}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-corrupt-code",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000018",
+      "exchanges": [
+        {
+          "body": "{\"status\":true,\"balance\":\"000000000000000000000000000019\",\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-invalid-status",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000019",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"error\",\"balance\":\"000000000000000000000000000019\",\"transactional_balance\":\"999999999999999999999999999999\",\"code\":\"401\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-provider-error",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000020",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"error\",\"balance\":{},\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-invalid-error-envelope",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000021",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"pending\",\"balance\":\"000000000000000000000000000019\",\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-unknown-status",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000022",
+      "exchanges": [
+        {
+          "body": "{\"status\": \"success\", \"balance\": \"000000000000000000000000000019\", \"transactional_balance\": \"999999999999999999999999999999\"}{}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-trailing",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000023",
+      "exchanges": [
+        {
+          "body": "﻿{\"status\": \"success\", \"balance\": \"000000000000000000000000000019\", \"transactional_balance\": \"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-bom",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000024",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"000000000000000000000000000019\",\"transactional_balance\":\"999999999999999999999999999999\"}",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-oversized",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000025",
+      "exchanges": [
+        {
+          "body": "response exceeds sixteen bytes",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-oversized-refusal",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000026",
+      "exchanges": [
+        {
+          "body": "response exceeds sixteen bytes",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-oversized-throttle",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000027",
+      "exchanges": [
+        {
+          "body": "",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 5000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-timeout",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000028",
+      "exchanges": [
+        {
+          "body": "",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-redirect",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000029",
+      "exchanges": [
+        {
+          "body": "",
+          "form": {
+            "appid": [
+              "test-app-id"
+            ],
+            "signature": [
+              "test-app-key"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "generalCredits": "",
+          "transactionalCredits": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-forbidden",
+      "operation": "getSMSBalance"
+    },
+    {
+      "callId": "f19bc53f-c741-5469-a3bd-fd2a1a000030",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"success\",\"balance\":\"9410\",\"transactional_balance\":\"9775\"}",
+          "form": {
+            "appid": [
+              "app+20%"
+            ],
+            "signature": [
+              "test\u0026key+中文="
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/balance/sms.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "generalCredits": "9410",
+          "transactionalCredits": "9775"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "getSMSBalance-encoded-form",
+      "operation": "getSMSBalance"
     }
   ],
   "schemaVersion": 1

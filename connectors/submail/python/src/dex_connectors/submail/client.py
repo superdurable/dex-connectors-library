@@ -23,6 +23,7 @@ from dex_connectors.sdk.providerhttp import (
     parse_retry_after,
     read_bounded_body,
     send_traced,
+    validate_base_url,
 )
 
 from ._generated.config import Config as Config
@@ -52,25 +53,24 @@ def _valid_secret(value: str, limit: int) -> bool:
 
 
 def _valid_base_url(value: str) -> str:
-    parsed = urlsplit(value)
-    if (
-        parsed.scheme != "https"
-        or not parsed.hostname
-        or parsed.username
-        or parsed.password
-        or parsed.query
-        or parsed.fragment
-        or parsed.path not in ("", "/")
-    ):
-        raise ValueError("invalid HTTPS provider base URL")
-    return value.rstrip("/")
+    root = validate_base_url(value)
+    if urlsplit(root).path:
+        raise ValueError("SUBMAIL API URL must be a host root")
+    return root
 
 
 def _json_object(body: bytes) -> dict[str, object]:
-    wire = json.loads(body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+    wire = json.loads(body.decode("utf-8"), parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
     if not isinstance(wire, dict):
         raise ValueError("invalid JSON object")
-    return wire
+    fields: dict[str, object] = {}
+    for key, value in wire.items():
+        name = key.lower()
+        if name in ("status", "balance", "transactional_balance", "code") and value is not None:
+            if not isinstance(value, str):
+                raise ValueError("invalid balance field")
+            fields[name] = value
+    return fields
 
 
 def _branch(branch: str, kind: FailureKind, message: str) -> QueryAttempt[SMSBalance]:
@@ -95,16 +95,19 @@ class Client:
         if (
             config is None
             or credentials is None
-            or config.timeout_seconds <= 0
-            or not 0 < config.max_response_bytes <= 16 << 20
+            or config.timeout_seconds < 0
+            or config.max_response_bytes < 0
         ):
             raise ValueError("Submail configuration and credential source are required")
 
-        self.base_url = _valid_base_url(config.base_url)
+        defaults = Config()
+        self.base_url = _valid_base_url(config.base_url or defaults.base_url)
 
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or defaults.max_response_bytes
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or defaults.timeout_seconds
+        )
         self._owns_client = http_client is None
 
     def get_sms_balance(self) -> "GetSMSBalanceOperation":
