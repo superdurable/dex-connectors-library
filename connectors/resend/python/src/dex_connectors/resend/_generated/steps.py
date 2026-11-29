@@ -17,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import AccountUsage, Automation, AutomationPage, AutomationRun, AutomationRunPage, AutomationStatus, Broadcast, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, ChangeInboxThreadLabelsInput, Contact, ContactImport, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactReference, ContactSegmentInput, ContactSegmentReference, ContactTopicPage, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainPage, DomainReference, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentReference, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabelList, InboxLabelReference, InboxPage, InboxReference, InboxThreadEmail, InboxThreadEmailPage, InboxThreadLabelList, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemoveInboxThreadLabelInput, RemovedContactSegment, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SegmentReference, SendEmailInput, SentEmail, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, Topic, TopicPage, TopicReference, UpdateContactInput, UpdateDomainInput, UpdateInboxAgentInput, UpdateInboxInput, UpdateInboxLabelInput, UpdateInboxThreadInput, UpdateSegmentInput, UpdateTopicInput, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
+from ..models import AccountUsage, Automation, AutomationPage, AutomationRun, AutomationRunPage, AutomationStatus, Broadcast, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, ChangeInboxThreadLabelsInput, Contact, ContactImport, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactReference, ContactSegmentInput, ContactSegmentReference, ContactTopicPage, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainPage, DomainReference, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, EventReference, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentReference, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxDraftReference, InboxLabelList, InboxLabelReference, InboxPage, InboxReference, InboxThreadEmail, InboxThreadEmailPage, InboxThreadLabelList, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemoveInboxThreadLabelInput, RemovedContactSegment, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SegmentReference, SendEmailInput, SentEmail, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, Topic, TopicPage, TopicReference, UpdateBroadcastInput, UpdateContactInput, UpdateDomainInput, UpdateEventInput, UpdateInboxAgentInput, UpdateInboxDraftInput, UpdateInboxInput, UpdateInboxLabelInput, UpdateInboxThreadInput, UpdateSegmentInput, UpdateTopicInput, UpdateWebhookInput, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage, WebhookReference
 
 StepInput = TypeVar("StepInput")
 
@@ -4865,6 +4865,218 @@ def new_update_inbox_agent_step(
     )
 
 setattr(new_update_inbox_agent_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_update_broadcast_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], UpdateBroadcastInput],
+    updated: dex.StepTarget[MutationResult[BroadcastReference]],
+    not_found: dex.StepTarget[MutationResult[BroadcastReference]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[BroadcastReference]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[BroadcastReference]] | None = None,
+    defect: dex.StepTarget[MutationResult[BroadcastReference]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[BroadcastReference]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> MutationStep[StepInput, UpdateBroadcastInput, BroadcastReference]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "updated": updated,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "update_broadcast"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_update_broadcast_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_update_webhook_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], UpdateWebhookInput],
+    updated: dex.StepTarget[MutationResult[WebhookReference]],
+    not_found: dex.StepTarget[MutationResult[WebhookReference]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[WebhookReference]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[WebhookReference]] | None = None,
+    defect: dex.StepTarget[MutationResult[WebhookReference]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[WebhookReference]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> MutationStep[StepInput, UpdateWebhookInput, WebhookReference]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "updated": updated,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "update_webhook"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_update_webhook_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_update_inbox_draft_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], UpdateInboxDraftInput],
+    updated: dex.StepTarget[MutationResult[InboxDraftReference]],
+    not_found: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
+    defect: dex.StepTarget[MutationResult[InboxDraftReference]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[InboxDraftReference]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> MutationStep[StepInput, UpdateInboxDraftInput, InboxDraftReference]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "updated": updated,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "update_inbox_draft"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_update_inbox_draft_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_update_event_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], UpdateEventInput],
+    updated: dex.StepTarget[MutationResult[EventReference]],
+    not_found: dex.StepTarget[MutationResult[EventReference]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[EventReference]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[EventReference]] | None = None,
+    defect: dex.StepTarget[MutationResult[EventReference]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[EventReference]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> MutationStep[StepInput, UpdateEventInput, EventReference]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "updated": updated,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "update_event"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_update_event_step, '__module__', 'dex_connectors.resend.steps')
 
 
 def _bound_operation(connection: Connection, operation_name: str) -> Any:

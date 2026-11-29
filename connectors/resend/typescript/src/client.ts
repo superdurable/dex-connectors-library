@@ -1030,6 +1030,58 @@ export class ResendClient {
       updates.updateInboxAgent,
     );
   }
+  /** Bind the updateBroadcast mutation to this client. */
+  updateBroadcast(): Mutation<Models.UpdateBroadcastInput, Models.BroadcastReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateBroadcastDefinition,
+      routes.updateBroadcast,
+      records.decodeBroadcastReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateBroadcast,
+    );
+  }
+  /** Bind the updateWebhook mutation to this client. */
+  updateWebhook(): Mutation<Models.UpdateWebhookInput, Models.WebhookReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateWebhookDefinition,
+      routes.updateWebhook,
+      records.decodeWebhookReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateWebhook,
+    );
+  }
+  /** Bind the updateInboxDraft mutation to this client. */
+  updateInboxDraft(): Mutation<Models.UpdateInboxDraftInput, Models.InboxDraftReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateInboxDraftDefinition,
+      routes.updateInboxDraft,
+      records.decodeInboxDraftReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateInboxDraft,
+    );
+  }
+  /** Bind the updateEvent mutation to this client. */
+  updateEvent(): Mutation<Models.UpdateEventInput, Models.EventReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateEventDefinition,
+      routes.updateEvent,
+      records.decodeEventReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateEvent,
+    );
+  }
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

@@ -148,4 +148,111 @@ final class ResourceUpdateFields {
         }
         return selected(fields);
     }
+
+    static ObjectNode broadcast(UpdateBroadcastInput input) {
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        if (input.name != null) {
+            if (isBlank(input.name)) throw new IllegalArgumentException("invalid name setting");
+            fields.put("name", input.name);
+        }
+        if (input.segmentId != null) {
+            if (isBlank(input.segmentId))
+                throw new IllegalArgumentException("invalid segment_id setting");
+            fields.put("segment_id", input.segmentId);
+        }
+        if (input.from != null) {
+            if (isBlank(input.from)) throw new IllegalArgumentException("invalid from setting");
+            fields.put("from", input.from);
+        }
+        if (input.subject != null) {
+            if (isBlank(input.subject))
+                throw new IllegalArgumentException("invalid subject setting");
+            fields.put("subject", input.subject);
+        }
+        if (input.replyTo != null) {
+            input.replyTo.forEach(fields.putArray("reply_to")::add);
+        }
+        if (input.previewText != null) {
+            fields.put("preview_text", input.previewText);
+        }
+        if (input.html != null) {
+            fields.put("html", input.html);
+        }
+        if (input.text != null) {
+            fields.put("text", input.text);
+        }
+        if (input.topicId != null) {
+            fields.put("topic_id", input.topicId);
+        }
+        return selected(fields);
+    }
+
+    static ObjectNode webhook(UpdateWebhookInput input) {
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        if (input.endpoint != null) {
+            if (!input.endpoint.startsWith("https://"))
+                throw new IllegalArgumentException("invalid endpoint setting");
+            fields.put("endpoint", input.endpoint);
+        }
+        if (input.events != null) {
+            if (input.events.isEmpty())
+                throw new IllegalArgumentException("invalid events setting");
+            input.events.forEach(fields.putArray("events")::add);
+        }
+        if (input.status != null) {
+            if (!("enabled".equals(input.status) || "disabled".equals(input.status)))
+                throw new IllegalArgumentException("invalid status setting");
+            fields.put("status", input.status);
+        }
+        return selected(fields);
+    }
+
+    static ObjectNode inboxDraft(UpdateInboxDraftInput input) {
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        if (input.to != null) {
+            if (input.to.stream().anyMatch(ResendClient::isBlank))
+                throw new IllegalArgumentException("invalid to setting");
+            input.to.forEach(fields.putArray("to")::add);
+        }
+        if (input.cc != null) {
+            if (input.cc.stream().anyMatch(ResendClient::isBlank))
+                throw new IllegalArgumentException("invalid cc setting");
+            input.cc.forEach(fields.putArray("cc")::add);
+        }
+        if (input.bcc != null) {
+            if (input.bcc.stream().anyMatch(ResendClient::isBlank))
+                throw new IllegalArgumentException("invalid bcc setting");
+            input.bcc.forEach(fields.putArray("bcc")::add);
+        }
+        if (input.subject != null) {
+            fields.put("subject", input.subject);
+        }
+        if (input.text != null) {
+            fields.put("text", input.text);
+        }
+        if (input.html != null) {
+            fields.put("html", input.html);
+        }
+        return selected(fields);
+    }
+
+    static ObjectNode event(UpdateEventInput input) {
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        if (input.schema == null) {
+            if (!input.clearSchema)
+                throw new IllegalArgumentException("select a schema to replace or clear");
+            return fields.putNull("schema");
+        }
+        if (input.clearSchema)
+            throw new IllegalArgumentException("cannot replace and clear the schema together");
+        ObjectNode schema = fields.putObject("schema");
+        input.schema.forEach((key, kind) -> {
+            if (isBlank(key)
+                    || !java.util.Arrays.asList("string", "number", "boolean", "date")
+                            .contains(kind))
+                throw new IllegalArgumentException("invalid event schema field");
+            schema.put(key, kind);
+        });
+        return fields;
+    }
 }

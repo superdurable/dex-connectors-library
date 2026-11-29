@@ -716,6 +716,30 @@ class ResendFlowTest {
                             InboxAgentReference.class);
                     verify(
                             dex,
+                            UpdateBroadcastFlow.class.cast(byType.get(UpdateBroadcastFlow.class)),
+                            cases.get("updateBroadcast"),
+                            UpdateBroadcastInput.class,
+                            BroadcastReference.class);
+                    verify(
+                            dex,
+                            UpdateWebhookFlow.class.cast(byType.get(UpdateWebhookFlow.class)),
+                            cases.get("updateWebhook"),
+                            UpdateWebhookInput.class,
+                            WebhookReference.class);
+                    verify(
+                            dex,
+                            UpdateInboxDraftFlow.class.cast(byType.get(UpdateInboxDraftFlow.class)),
+                            cases.get("updateInboxDraft"),
+                            UpdateInboxDraftInput.class,
+                            InboxDraftReference.class);
+                    verify(
+                            dex,
+                            UpdateEventFlow.class.cast(byType.get(UpdateEventFlow.class)),
+                            cases.get("updateEvent"),
+                            UpdateEventInput.class,
+                            EventReference.class);
+                    verify(
+                            dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
                             cases.get("getLog"),
                             GetLogInput.class,

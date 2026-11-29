@@ -268,6 +268,10 @@ fn replay_go_worker_queries() {
                 replay_mutation(client.remove_inbox_thread_label(), &call, scenario)
             }
             "updateInboxAgent" => replay_mutation(client.update_inbox_agent(), &call, scenario),
+            "updateBroadcast" => replay_mutation(client.update_broadcast(), &call, scenario),
+            "updateWebhook" => replay_mutation(client.update_webhook(), &call, scenario),
+            "updateInboxDraft" => replay_mutation(client.update_inbox_draft(), &call, scenario),
+            "updateEvent" => replay_mutation(client.update_event(), &call, scenario),
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {

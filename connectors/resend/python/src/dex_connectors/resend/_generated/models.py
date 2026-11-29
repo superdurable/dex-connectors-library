@@ -2687,3 +2687,115 @@ class InboxAgentReference:
 
 
 setattr(InboxAgentReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateBroadcastInput sets selected absolute draft fields.
+@dataclass(frozen=True, slots=True)
+class UpdateBroadcastInput:
+    # ID is the draft broadcast ID.
+    id: str = ''
+    # Name replaces the draft name when non-nil.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # SegmentID replaces the target segment when non-nil.
+    segment_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'segmentId', 'dex_json_omit_default': True})
+    # From replaces the verified sender when non-nil.
+    from_: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'from', 'dex_json_omit_default': True})
+    # Subject replaces the subject when non-nil.
+    subject: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # ReplyTo replaces reply addresses when non-nil; an empty slice clears them.
+    reply_to: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'replyTo', 'dex_json_omit_default': True})
+    # PreviewText replaces preview text when non-nil; blank clears it.
+    preview_text: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'previewText', 'dex_json_omit_default': True})
+    # HTML replaces the HTML body when non-nil; blank clears it.
+    html: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Text replaces the plain-text body when non-nil; blank clears it.
+    text: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # TopicID replaces the topic scope when non-nil; blank clears it.
+    topic_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'topicId', 'dex_json_omit_default': True})
+
+
+setattr(UpdateBroadcastInput, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateWebhookInput replaces selected absolute webhook fields.
+@dataclass(frozen=True, slots=True)
+class UpdateWebhookInput:
+    # ID is the webhook ID.
+    id: str = ''
+    # Endpoint replaces the receiver URL when non-nil.
+    endpoint: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Events replaces subscriptions when non-nil.
+    events: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Status is enabled or disabled when non-nil.
+    status: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateWebhookInput, '__module__', 'dex_connectors.resend.models')
+
+
+# WebhookReference identifies a created or changed webhook.
+@dataclass(frozen=True, slots=True)
+class WebhookReference:
+    # ID is the provider webhook ID.
+    id: str = ''
+
+
+setattr(WebhookReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateInboxDraftInput replaces selected absolute draft fields.
+@dataclass(frozen=True, slots=True)
+class UpdateInboxDraftInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # DraftID is the draft ID.
+    draft_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'draftId'})
+    # To replaces recipients when non-nil; empty clears them.
+    to: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Cc replaces CC recipients when non-nil.
+    cc: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Bcc replaces BCC recipients when non-nil.
+    bcc: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Subject replaces the subject when non-nil.
+    subject: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Text replaces the plain-text body when non-nil.
+    text: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Html replaces the HTML body when non-nil.
+    html: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateInboxDraftInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxDraftReference identifies a created or updated draft.
+@dataclass(frozen=True, slots=True)
+class InboxDraftReference:
+    # ID is the provider draft ID.
+    id: str = ''
+
+
+setattr(InboxDraftReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateEventInput replaces an event type's payload schema.
+@dataclass(frozen=True, slots=True)
+class UpdateEventInput:
+    # Identifier is the event ID or name.
+    identifier: str = ''
+    # Schema replaces the flat field map when non-nil.
+    schema: dict[str, str] | None = None
+    # ClearSchema removes the provider schema instead of replacing it.
+    clear_schema: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'clearSchema', 'dex_json_omit_default': True})
+
+
+setattr(UpdateEventInput, '__module__', 'dex_connectors.resend.models')
+
+
+# EventReference identifies a created or changed event type.
+@dataclass(frozen=True, slots=True)
+class EventReference:
+    # ID is the provider event ID.
+    id: str = ''
+
+
+setattr(EventReference, '__module__', 'dex_connectors.resend.models')

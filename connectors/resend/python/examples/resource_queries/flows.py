@@ -90,14 +90,18 @@ from .remove_inbox_thread_label import RemoveInboxThreadLabelFlow
 from .search_inbox_threads import SearchInboxThreadsFlow
 from .set_inbox_thread_labels import SetInboxThreadLabelsFlow
 from .stop_automation import StopAutomationFlow
+from .update_broadcast import UpdateBroadcastFlow
 from .update_contact import UpdateContactFlow
 from .update_domain import UpdateDomainFlow
+from .update_event import UpdateEventFlow
 from .update_inbox import UpdateInboxFlow
 from .update_inbox_agent import UpdateInboxAgentFlow
+from .update_inbox_draft import UpdateInboxDraftFlow
 from .update_inbox_label import UpdateInboxLabelFlow
 from .update_inbox_thread import UpdateInboxThreadFlow
 from .update_segment import UpdateSegmentFlow
 from .update_topic import UpdateTopicFlow
+from .update_webhook import UpdateWebhookFlow
 from .verify_domain import VerifyDomainFlow
 from .verify_domain_claim import VerifyDomainClaimFlow
 
@@ -177,6 +181,10 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "setInboxThreadLabels": SetInboxThreadLabelsFlow(connection),
         "removeInboxThreadLabel": RemoveInboxThreadLabelFlow(connection),
         "updateInboxAgent": UpdateInboxAgentFlow(connection),
+        "updateBroadcast": UpdateBroadcastFlow(connection),
+        "updateWebhook": UpdateWebhookFlow(connection),
+        "updateInboxDraft": UpdateInboxDraftFlow(connection),
+        "updateEvent": UpdateEventFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

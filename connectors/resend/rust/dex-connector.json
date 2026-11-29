@@ -2009,6 +2009,102 @@
       }
     },
     {
+      "name": "new_update_broadcast_step",
+      "kind": "mutation",
+      "operationId": "updateBroadcast",
+      "inputType": "UpdateBroadcastInput",
+      "description": "Update Broadcast through the Resend Broadcasts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateBroadcastInput sets selected absolute draft fields.",
+        "properties": {
+          "from": {
+            "description": "From replaces the verified sender when non-nil.",
+            "type": "string"
+          },
+          "html": {
+            "description": "HTML replaces the HTML body when non-nil; blank clears it.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the draft broadcast ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the draft name when non-nil.",
+            "type": "string"
+          },
+          "previewText": {
+            "description": "PreviewText replaces preview text when non-nil; blank clears it.",
+            "type": "string"
+          },
+          "replyTo": {
+            "description": "ReplyTo replaces reply addresses when non-nil; an empty slice clears them.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "segmentId": {
+            "description": "SegmentID replaces the target segment when non-nil.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject replaces the subject when non-nil.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text replaces the plain-text body when non-nil; blank clears it.",
+            "type": "string"
+          },
+          "topicId": {
+            "description": "TopicID replaces the topic scope when non-nil; blank clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_broadcast_step",
       "kind": "mutation",
       "operationId": "deleteBroadcast",
@@ -3080,6 +3176,78 @@
       }
     },
     {
+      "name": "new_update_webhook_step",
+      "kind": "mutation",
+      "operationId": "updateWebhook",
+      "inputType": "UpdateWebhookInput",
+      "description": "Replace selected absolute webhook subscription fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateWebhookInput replaces selected absolute webhook fields.",
+        "properties": {
+          "endpoint": {
+            "description": "Endpoint replaces the receiver URL when non-nil.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Events replaces subscriptions when non-nil.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "ID is the webhook ID.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is enabled or disabled when non-nil.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_webhook_step",
       "kind": "mutation",
       "operationId": "deleteWebhook",
@@ -3412,6 +3580,75 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_event_step",
+      "kind": "mutation",
+      "operationId": "updateEvent",
+      "inputType": "UpdateEventInput",
+      "description": "Replace or clear an event type's flat payload schema.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateEventInput replaces an event type's payload schema.",
+        "properties": {
+          "clearSchema": {
+            "description": "ClearSchema removes the provider schema instead of replacing it.",
+            "type": "boolean"
+          },
+          "identifier": {
+            "description": "Identifier is the event ID or name.",
+            "type": "string"
+          },
+          "schema": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Schema replaces the flat field map when non-nil.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "identifier",
+          "schema"
+        ],
         "type": "object"
       }
     },
@@ -5191,6 +5428,107 @@
           "inboxId": {
             "description": "InboxID is the inbox ID or address.",
             "type": "string"
+          }
+        },
+        "required": [
+          "draftId",
+          "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_inbox_draft_step",
+      "kind": "mutation",
+      "operationId": "updateInboxDraft",
+      "inputType": "UpdateInboxDraftInput",
+      "description": "UpdateInboxDraft on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInboxDraftInput replaces selected absolute draft fields.",
+        "properties": {
+          "bcc": {
+            "description": "Bcc replaces BCC recipients when non-nil.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "cc": {
+            "description": "Cc replaces CC recipients when non-nil.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "draftId": {
+            "description": "DraftID is the draft ID.",
+            "type": "string"
+          },
+          "html": {
+            "description": "Html replaces the HTML body when non-nil.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject replaces the subject when non-nil.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text replaces the plain-text body when non-nil.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To replaces recipients when non-nil; empty clears them.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [

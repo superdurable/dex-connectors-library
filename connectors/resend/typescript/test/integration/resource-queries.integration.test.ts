@@ -241,6 +241,10 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       models.RemoveInboxThreadLabelInputSchema,
     );
     await verify('updateInboxAgent', flows.updateInboxAgent, models.UpdateInboxAgentInputSchema);
+    await verify('updateBroadcast', flows.updateBroadcast, models.UpdateBroadcastInputSchema);
+    await verify('updateWebhook', flows.updateWebhook, models.UpdateWebhookInputSchema);
+    await verify('updateInboxDraft', flows.updateInboxDraft, models.UpdateInboxDraftInputSchema);
+    await verify('updateEvent', flows.updateEvent, models.UpdateEventInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

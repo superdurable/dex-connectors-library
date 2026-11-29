@@ -1029,6 +1029,62 @@ class Client:
             request_fields=_update_fields.update_inbox_agent,
         )
 
+    def update_broadcast(self) -> Mutation[models.UpdateBroadcastInput, models.BroadcastReference]:
+        """Bind the updateBroadcast mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_BROADCAST_DEFINITION,
+            models.UpdateBroadcastInput,
+            models.BroadcastReference,
+            _resource_paths.update_broadcast,
+            _resource_fields.decode_broadcast_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_broadcast,
+        )
+
+    def update_webhook(self) -> Mutation[models.UpdateWebhookInput, models.WebhookReference]:
+        """Bind the updateWebhook mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_WEBHOOK_DEFINITION,
+            models.UpdateWebhookInput,
+            models.WebhookReference,
+            _resource_paths.update_webhook,
+            _resource_fields.decode_webhook_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_webhook,
+        )
+
+    def update_inbox_draft(self) -> Mutation[models.UpdateInboxDraftInput, models.InboxDraftReference]:
+        """Bind the updateInboxDraft mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_INBOX_DRAFT_DEFINITION,
+            models.UpdateInboxDraftInput,
+            models.InboxDraftReference,
+            _resource_paths.update_inbox_draft,
+            _resource_fields.decode_inbox_draft_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_inbox_draft,
+        )
+
+    def update_event(self) -> Mutation[models.UpdateEventInput, models.EventReference]:
+        """Bind the updateEvent mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_EVENT_DEFINITION,
+            models.UpdateEventInput,
+            models.EventReference,
+            _resource_paths.update_event,
+            _resource_fields.decode_event_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_event,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(

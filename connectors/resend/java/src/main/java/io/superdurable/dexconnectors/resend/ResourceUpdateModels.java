@@ -337,4 +337,244 @@ public final class ResourceUpdateModels {
             this.id = id == null ? "" : id;
         }
     }
+
+    /** Wire fields for UpdateBroadcastInput. */
+    public static final class UpdateBroadcastInput {
+        /** ID is the draft broadcast ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** Name replaces the draft name when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("name")
+        public final String name;
+
+        /** SegmentID replaces the target segment when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("segmentId")
+        public final String segmentId;
+
+        /** From replaces the verified sender when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("from")
+        public final String from;
+
+        /** Subject replaces the subject when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("subject")
+        public final String subject;
+
+        /** ReplyTo replaces reply addresses when non-nil; an empty slice clears them. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("replyTo")
+        public final java.util.List<String> replyTo;
+
+        /** PreviewText replaces preview text when non-nil; blank clears it. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("previewText")
+        public final String previewText;
+
+        /** HTML replaces the HTML body when non-nil; blank clears it. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("html")
+        public final String html;
+
+        /** Text replaces the plain-text body when non-nil; blank clears it. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("text")
+        public final String text;
+
+        /** TopicID replaces the topic scope when non-nil; blank clears it. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("topicId")
+        public final String topicId;
+
+        /** Restore UpdateBroadcastInput from wire fields. */
+        @JsonCreator
+        public UpdateBroadcastInput(
+                @JsonProperty("id") String id,
+                @JsonProperty("name") String name,
+                @JsonProperty("segmentId") String segmentId,
+                @JsonProperty("from") String from,
+                @JsonProperty("subject") String subject,
+                @JsonProperty("replyTo") java.util.List<String> replyTo,
+                @JsonProperty("previewText") String previewText,
+                @JsonProperty("html") String html,
+                @JsonProperty("text") String text,
+                @JsonProperty("topicId") String topicId) {
+            this.id = id == null ? "" : id;
+            this.name = name;
+            this.segmentId = segmentId;
+            this.from = from;
+            this.subject = subject;
+            this.replyTo = replyTo;
+            this.previewText = previewText;
+            this.html = html;
+            this.text = text;
+            this.topicId = topicId;
+        }
+    }
+
+    /** Wire fields for UpdateWebhookInput. */
+    public static final class UpdateWebhookInput {
+        /** ID is the webhook ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** Endpoint replaces the receiver URL when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("endpoint")
+        public final String endpoint;
+
+        /** Events replaces subscriptions when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("events")
+        public final java.util.List<String> events;
+
+        /** Status is enabled or disabled when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("status")
+        public final String status;
+
+        /** Restore UpdateWebhookInput from wire fields. */
+        @JsonCreator
+        public UpdateWebhookInput(
+                @JsonProperty("id") String id,
+                @JsonProperty("endpoint") String endpoint,
+                @JsonProperty("events") java.util.List<String> events,
+                @JsonProperty("status") String status) {
+            this.id = id == null ? "" : id;
+            this.endpoint = endpoint;
+            this.events = events;
+            this.status = status;
+        }
+    }
+
+    /** Wire fields for WebhookReference. */
+    public static final class WebhookReference {
+        /** ID is the provider webhook ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** Restore WebhookReference from wire fields. */
+        @JsonCreator
+        public WebhookReference(@JsonProperty("id") String id) {
+            this.id = id == null ? "" : id;
+        }
+    }
+
+    /** Wire fields for UpdateInboxDraftInput. */
+    public static final class UpdateInboxDraftInput {
+        /** InboxID is the inbox ID or address. */
+        @JsonProperty("inboxId")
+        public final String inboxId;
+
+        /** DraftID is the draft ID. */
+        @JsonProperty("draftId")
+        public final String draftId;
+
+        /** To replaces recipients when non-nil; empty clears them. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("to")
+        public final java.util.List<String> to;
+
+        /** Cc replaces CC recipients when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("cc")
+        public final java.util.List<String> cc;
+
+        /** Bcc replaces BCC recipients when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("bcc")
+        public final java.util.List<String> bcc;
+
+        /** Subject replaces the subject when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("subject")
+        public final String subject;
+
+        /** Text replaces the plain-text body when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("text")
+        public final String text;
+
+        /** Html replaces the HTML body when non-nil. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("html")
+        public final String html;
+
+        /** Restore UpdateInboxDraftInput from wire fields. */
+        @JsonCreator
+        public UpdateInboxDraftInput(
+                @JsonProperty("inboxId") String inboxId,
+                @JsonProperty("draftId") String draftId,
+                @JsonProperty("to") java.util.List<String> to,
+                @JsonProperty("cc") java.util.List<String> cc,
+                @JsonProperty("bcc") java.util.List<String> bcc,
+                @JsonProperty("subject") String subject,
+                @JsonProperty("text") String text,
+                @JsonProperty("html") String html) {
+            this.inboxId = inboxId == null ? "" : inboxId;
+            this.draftId = draftId == null ? "" : draftId;
+            this.to = to;
+            this.cc = cc;
+            this.bcc = bcc;
+            this.subject = subject;
+            this.text = text;
+            this.html = html;
+        }
+    }
+
+    /** Wire fields for InboxDraftReference. */
+    public static final class InboxDraftReference {
+        /** ID is the provider draft ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** Restore InboxDraftReference from wire fields. */
+        @JsonCreator
+        public InboxDraftReference(@JsonProperty("id") String id) {
+            this.id = id == null ? "" : id;
+        }
+    }
+
+    /** Wire fields for UpdateEventInput. */
+    public static final class UpdateEventInput {
+        /** Identifier is the event ID or name. */
+        @JsonProperty("identifier")
+        public final String identifier;
+
+        /** Schema replaces the flat field map when non-nil. */
+        @JsonProperty("schema")
+        public final java.util.Map<String, String> schema;
+
+        /** ClearSchema removes the provider schema instead of replacing it. */
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+        @JsonProperty("clearSchema")
+        public final boolean clearSchema;
+
+        /** Restore UpdateEventInput from wire fields. */
+        @JsonCreator
+        public UpdateEventInput(
+                @JsonProperty("identifier") String identifier,
+                @JsonProperty("schema") java.util.Map<String, String> schema,
+                @JsonProperty("clearSchema") boolean clearSchema) {
+            this.identifier = identifier == null ? "" : identifier;
+            this.schema = schema;
+            this.clearSchema = clearSchema;
+        }
+    }
+
+    /** Wire fields for EventReference. */
+    public static final class EventReference {
+        /** ID is the provider event ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** Restore EventReference from wire fields. */
+        @JsonCreator
+        public EventReference(@JsonProperty("id") String id) {
+            this.id = id == null ? "" : id;
+        }
+    }
 }

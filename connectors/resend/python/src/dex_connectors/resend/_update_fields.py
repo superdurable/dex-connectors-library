@@ -169,3 +169,93 @@ def update_inbox_agent(value: models.UpdateInboxAgentInput) -> dict[str, object]
     if not fields:
         raise ValueError("no agent settings selected")
     return fields
+
+
+def update_broadcast(value: models.UpdateBroadcastInput) -> dict[str, object]:
+    fields: dict[str, object] = {}
+    if value.name is not None:
+        if not value.name.strip(_GO_SPACE):
+            raise ValueError("invalid name setting")
+        fields["name"] = value.name
+    if value.segment_id is not None:
+        if not value.segment_id.strip(_GO_SPACE):
+            raise ValueError("invalid segment_id setting")
+        fields["segment_id"] = value.segment_id
+    if value.from_ is not None:
+        if not value.from_.strip(_GO_SPACE):
+            raise ValueError("invalid from setting")
+        fields["from"] = value.from_
+    if value.subject is not None:
+        if not value.subject.strip(_GO_SPACE):
+            raise ValueError("invalid subject setting")
+        fields["subject"] = value.subject
+    if value.reply_to is not None:
+        fields["reply_to"] = value.reply_to
+    if value.preview_text is not None:
+        fields["preview_text"] = value.preview_text
+    if value.html is not None:
+        fields["html"] = value.html
+    if value.text is not None:
+        fields["text"] = value.text
+    if value.topic_id is not None:
+        fields["topic_id"] = value.topic_id
+    if not fields:
+        raise ValueError("no update fields selected")
+    return fields
+
+
+def update_webhook(value: models.UpdateWebhookInput) -> dict[str, object]:
+    fields: dict[str, object] = {}
+    if value.endpoint is not None:
+        if not value.endpoint.startswith("https://"):
+            raise ValueError("invalid endpoint setting")
+        fields["endpoint"] = value.endpoint
+    if value.events is not None:
+        if not value.events:
+            raise ValueError("invalid events setting")
+        fields["events"] = value.events
+    if value.status is not None:
+        if value.status not in ("enabled", "disabled"):
+            raise ValueError("invalid status setting")
+        fields["status"] = value.status
+    if not fields:
+        raise ValueError("no update fields selected")
+    return fields
+
+
+def update_inbox_draft(value: models.UpdateInboxDraftInput) -> dict[str, object]:
+    fields: dict[str, object] = {}
+    if value.to is not None:
+        if any(not address.strip(_GO_SPACE) for address in value.to):
+            raise ValueError("invalid to setting")
+        fields["to"] = value.to
+    if value.cc is not None:
+        if any(not address.strip(_GO_SPACE) for address in value.cc):
+            raise ValueError("invalid cc setting")
+        fields["cc"] = value.cc
+    if value.bcc is not None:
+        if any(not address.strip(_GO_SPACE) for address in value.bcc):
+            raise ValueError("invalid bcc setting")
+        fields["bcc"] = value.bcc
+    if value.subject is not None:
+        fields["subject"] = value.subject
+    if value.text is not None:
+        fields["text"] = value.text
+    if value.html is not None:
+        fields["html"] = value.html
+    if not fields:
+        raise ValueError("no update fields selected")
+    return fields
+
+
+def update_event(value: models.UpdateEventInput) -> dict[str, object]:
+    if value.schema is None:
+        if value.clear_schema:
+            return {"schema": None}
+        raise ValueError("select a schema to replace or clear")
+    if value.clear_schema or any(
+        not key.strip(_GO_SPACE) or kind not in ("string", "number", "boolean", "date")
+        for key, kind in value.schema.items()
+    ):
+        raise ValueError("invalid event schema replacement")
+    return {"schema": value.schema}

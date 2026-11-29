@@ -149,3 +149,97 @@ export function updateInboxAgent(value: Models.UpdateInboxAgentInput): Record<st
   }
   return selected(fields);
 }
+
+export function updateBroadcast(value: Models.UpdateBroadcastInput): Record<string, unknown> {
+  const fields: Record<string, unknown> = {};
+  if (value.name != null) {
+    if (isBlank(value.name)) throw new TypeError('invalid name setting');
+    fields.name = value.name;
+  }
+  if (value.segmentId != null) {
+    if (isBlank(value.segmentId)) throw new TypeError('invalid segment_id setting');
+    fields.segment_id = value.segmentId;
+  }
+  if (value.from != null) {
+    if (isBlank(value.from)) throw new TypeError('invalid from setting');
+    fields.from = value.from;
+  }
+  if (value.subject != null) {
+    if (isBlank(value.subject)) throw new TypeError('invalid subject setting');
+    fields.subject = value.subject;
+  }
+  if (value.replyTo != null) {
+    fields.reply_to = value.replyTo;
+  }
+  if (value.previewText != null) {
+    fields.preview_text = value.previewText;
+  }
+  if (value.html != null) {
+    fields.html = value.html;
+  }
+  if (value.text != null) {
+    fields.text = value.text;
+  }
+  if (value.topicId != null) {
+    fields.topic_id = value.topicId;
+  }
+  return selected(fields);
+}
+
+export function updateWebhook(value: Models.UpdateWebhookInput): Record<string, unknown> {
+  const fields: Record<string, unknown> = {};
+  if (value.endpoint != null) {
+    if (!value.endpoint.startsWith('https://')) throw new TypeError('invalid endpoint setting');
+    fields.endpoint = value.endpoint;
+  }
+  if (value.events != null) {
+    if (value.events.length === 0) throw new TypeError('invalid events setting');
+    fields.events = value.events;
+  }
+  if (value.status != null) {
+    if (!['enabled', 'disabled'].includes(value.status)) throw new TypeError('invalid status setting');
+    fields.status = value.status;
+  }
+  return selected(fields);
+}
+
+export function updateInboxDraft(value: Models.UpdateInboxDraftInput): Record<string, unknown> {
+  const fields: Record<string, unknown> = {};
+  if (value.to != null) {
+    if (value.to.some(isBlank)) throw new TypeError('invalid to setting');
+    fields.to = value.to;
+  }
+  if (value.cc != null) {
+    if (value.cc.some(isBlank)) throw new TypeError('invalid cc setting');
+    fields.cc = value.cc;
+  }
+  if (value.bcc != null) {
+    if (value.bcc.some(isBlank)) throw new TypeError('invalid bcc setting');
+    fields.bcc = value.bcc;
+  }
+  if (value.subject != null) {
+    fields.subject = value.subject;
+  }
+  if (value.text != null) {
+    fields.text = value.text;
+  }
+  if (value.html != null) {
+    fields.html = value.html;
+  }
+  return selected(fields);
+}
+
+export function updateEvent(value: Models.UpdateEventInput): Record<string, unknown> {
+  if (value.schema == null) {
+    if (value.clearSchema) return { schema: null };
+    throw new TypeError('select a schema to replace or clear');
+  }
+  if (
+    value.clearSchema ||
+    Object.entries(value.schema).some(
+      ([key, kind]) => isBlank(key) || !['string', 'number', 'boolean', 'date'].includes(kind),
+    )
+  )
+    throw new TypeError('invalid event schema replacement');
+  return { schema: value.schema };
+}

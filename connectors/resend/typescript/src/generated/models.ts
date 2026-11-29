@@ -712,6 +712,34 @@ export interface BroadcastPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** UpdateBroadcastInput sets selected absolute draft fields. */
+export interface UpdateBroadcastInput {
+  /** ID is the draft broadcast ID. */
+  "id": string;
+  /** Name replaces the draft name when non-nil. */
+  "name"?: string | undefined;
+  /** SegmentID replaces the target segment when non-nil. */
+  "segmentId"?: string | undefined;
+  /** From replaces the verified sender when non-nil. */
+  "from"?: string | undefined;
+  /** Subject replaces the subject when non-nil. */
+  "subject"?: string | undefined;
+  /** ReplyTo replaces reply addresses when non-nil; an empty slice clears them. */
+  "replyTo"?: Array<string> | null | undefined;
+  /** PreviewText replaces preview text when non-nil; blank clears it. */
+  "previewText"?: string | undefined;
+  /** HTML replaces the HTML body when non-nil; blank clears it. */
+  "html"?: string | undefined;
+  /** Text replaces the plain-text body when non-nil; blank clears it. */
+  "text"?: string | undefined;
+  /** TopicID replaces the topic scope when non-nil; blank clears it. */
+  "topicId"?: string | undefined;
+}
+/** BroadcastReference identifies a changed broadcast. */
+export interface BroadcastReference {
+  /** ID is the stable provider broadcast ID. */
+  "id": string;
+}
 /** DeleteBroadcastInput selects a draft broadcast for deletion. */
 export interface DeleteBroadcastInput {
   /** ID is the draft broadcast ID. */
@@ -727,11 +755,6 @@ export interface DeletedBroadcast {
 /** CancelBroadcastInput selects a scheduled or queued broadcast. */
 export interface CancelBroadcastInput {
   /** ID is the broadcast ID. */
-  "id": string;
-}
-/** BroadcastReference identifies a changed broadcast. */
-export interface BroadcastReference {
-  /** ID is the stable provider broadcast ID. */
   "id": string;
 }
 /** ListBroadcastRecipientsInput filters recipients by event. */
@@ -1044,6 +1067,22 @@ export interface WebhookPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** UpdateWebhookInput replaces selected absolute webhook fields. */
+export interface UpdateWebhookInput {
+  /** ID is the webhook ID. */
+  "id": string;
+  /** Endpoint replaces the receiver URL when non-nil. */
+  "endpoint"?: string | undefined;
+  /** Events replaces subscriptions when non-nil. */
+  "events"?: Array<string> | null | undefined;
+  /** Status is enabled or disabled when non-nil. */
+  "status"?: string | undefined;
+}
+/** WebhookReference identifies a created or changed webhook. */
+export interface WebhookReference {
+  /** ID is the provider webhook ID. */
+  "id": string;
+}
 /** DeleteWebhookInput selects a webhook for removal. */
 export interface DeleteWebhookInput {
   /** ID is the webhook ID. */
@@ -1150,6 +1189,20 @@ export interface EventPage {
   "data": Array<Event> | null;
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
+}
+/** UpdateEventInput replaces an event type's payload schema. */
+export interface UpdateEventInput {
+  /** Identifier is the event ID or name. */
+  "identifier": string;
+  /** Schema replaces the flat field map when non-nil. */
+  "schema": { [key: string]: string } | null;
+  /** ClearSchema removes the provider schema instead of replacing it. */
+  "clearSchema"?: boolean | undefined;
+}
+/** EventReference identifies a created or changed event type. */
+export interface EventReference {
+  /** ID is the provider event ID. */
+  "id": string;
 }
 /** DeleteEventInput selects an event type for removal. */
 export interface DeleteEventInput {
@@ -1643,6 +1696,30 @@ export interface GetInboxDraftInput {
   "inboxId": string;
   /** DraftID is the draft ID. */
   "draftId": string;
+}
+/** UpdateInboxDraftInput replaces selected absolute draft fields. */
+export interface UpdateInboxDraftInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** DraftID is the draft ID. */
+  "draftId": string;
+  /** To replaces recipients when non-nil; empty clears them. */
+  "to"?: Array<string> | null | undefined;
+  /** Cc replaces CC recipients when non-nil. */
+  "cc"?: Array<string> | null | undefined;
+  /** Bcc replaces BCC recipients when non-nil. */
+  "bcc"?: Array<string> | null | undefined;
+  /** Subject replaces the subject when non-nil. */
+  "subject"?: string | undefined;
+  /** Text replaces the plain-text body when non-nil. */
+  "text"?: string | undefined;
+  /** Html replaces the HTML body when non-nil. */
+  "html"?: string | undefined;
+}
+/** InboxDraftReference identifies a created or updated draft. */
+export interface InboxDraftReference {
+  /** ID is the provider draft ID. */
+  "id": string;
 }
 /** DeleteInboxDraftInput identifies a draft to discard. */
 export interface DeleteInboxDraftInput {
@@ -2161,6 +2238,25 @@ export const BroadcastPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<BroadcastPage>;
 
+/** Runtime validator for UpdateBroadcastInput. */
+export const UpdateBroadcastInputSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string().optional(),
+  "segmentId": z.string().optional(),
+  "from": z.string().optional(),
+  "subject": z.string().optional(),
+  "replyTo": z.array(z.string()).nullable().optional(),
+  "previewText": z.string().optional(),
+  "html": z.string().optional(),
+  "text": z.string().optional(),
+  "topicId": z.string().optional(),
+}) satisfies z.ZodType<UpdateBroadcastInput>;
+
+/** Runtime validator for BroadcastReference. */
+export const BroadcastReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<BroadcastReference>;
+
 /** Runtime validator for DeleteBroadcastInput. */
 export const DeleteBroadcastInputSchema = z.strictObject({
   "id": z.string(),
@@ -2176,11 +2272,6 @@ export const DeletedBroadcastSchema = z.strictObject({
 export const CancelBroadcastInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<CancelBroadcastInput>;
-
-/** Runtime validator for BroadcastReference. */
-export const BroadcastReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<BroadcastReference>;
 
 /** Runtime validator for ListBroadcastRecipientsInput. */
 export const ListBroadcastRecipientsInputSchema = z.strictObject({
@@ -2432,6 +2523,19 @@ export const WebhookPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<WebhookPage>;
 
+/** Runtime validator for UpdateWebhookInput. */
+export const UpdateWebhookInputSchema = z.strictObject({
+  "id": z.string(),
+  "endpoint": z.string().optional(),
+  "events": z.array(z.string()).nullable().optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<UpdateWebhookInput>;
+
+/** Runtime validator for WebhookReference. */
+export const WebhookReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<WebhookReference>;
+
 /** Runtime validator for DeleteWebhookInput. */
 export const DeleteWebhookInputSchema = z.strictObject({
   "id": z.string(),
@@ -2517,6 +2621,18 @@ export const EventPageSchema = z.strictObject({
   "data": z.array(EventSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<EventPage>;
+
+/** Runtime validator for UpdateEventInput. */
+export const UpdateEventInputSchema = z.strictObject({
+  "identifier": z.string(),
+  "schema": z.record(z.string(), z.string()).nullable(),
+  "clearSchema": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateEventInput>;
+
+/** Runtime validator for EventReference. */
+export const EventReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<EventReference>;
 
 /** Runtime validator for DeleteEventInput. */
 export const DeleteEventInputSchema = z.strictObject({
@@ -2896,6 +3012,23 @@ export const GetInboxDraftInputSchema = z.strictObject({
   "inboxId": z.string(),
   "draftId": z.string(),
 }) satisfies z.ZodType<GetInboxDraftInput>;
+
+/** Runtime validator for UpdateInboxDraftInput. */
+export const UpdateInboxDraftInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "draftId": z.string(),
+  "to": z.array(z.string()).nullable().optional(),
+  "cc": z.array(z.string()).nullable().optional(),
+  "bcc": z.array(z.string()).nullable().optional(),
+  "subject": z.string().optional(),
+  "text": z.string().optional(),
+  "html": z.string().optional(),
+}) satisfies z.ZodType<UpdateInboxDraftInput>;
+
+/** Runtime validator for InboxDraftReference. */
+export const InboxDraftReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<InboxDraftReference>;
 
 /** Runtime validator for DeleteInboxDraftInput. */
 export const DeleteInboxDraftInputSchema = z.strictObject({

@@ -650,3 +650,19 @@ def remove_inbox_thread_label(value: models.RemoveInboxThreadLabelInput) -> str:
 
 def update_inbox_agent(value: models.UpdateInboxAgentInput) -> str:
     return f"/inboxes/{_segment(value.inbox_id)}/agent"
+
+
+def update_broadcast(value: models.UpdateBroadcastInput) -> str:
+    return f"/broadcasts/{_segment(value.id)}"
+
+
+def update_webhook(value: models.UpdateWebhookInput) -> str:
+    return f"/webhooks/{_segment(value.id)}"
+
+
+def update_inbox_draft(value: models.UpdateInboxDraftInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/drafts/{_segment(value.draft_id)}"
+
+
+def update_event(value: models.UpdateEventInput) -> str:
+    return f"/events/{_segment(value.identifier)}"

@@ -957,3 +957,15 @@ def decode_thread_labels(value: object) -> models.InboxThreadLabelList:
 
 def decode_inbox_agent_reference(value: object) -> models.InboxAgentReference:
     return models.InboxAgentReference(id=_acknowledged_resource_id(value))
+
+
+def decode_webhook_reference(value: object) -> models.WebhookReference:
+    return models.WebhookReference(id=_acknowledged_resource_id(value))
+
+
+def decode_inbox_draft_reference(value: object) -> models.InboxDraftReference:
+    return models.InboxDraftReference(id=_acknowledged_resource_id(value))
+
+
+def decode_event_reference(value: object) -> models.EventReference:
+    return models.EventReference(id=_acknowledged_resource_id(value))

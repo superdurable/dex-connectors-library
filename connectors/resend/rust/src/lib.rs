@@ -557,6 +557,22 @@ impl Client {
     pub fn update_inbox_agent(self: &Arc<Self>) -> UpdateInboxAgentOperation {
         UpdateInboxAgentOperation(self.clone())
     }
+    /// Bind updateBroadcast to this client.
+    pub fn update_broadcast(self: &Arc<Self>) -> UpdateBroadcastOperation {
+        UpdateBroadcastOperation(self.clone())
+    }
+    /// Bind updateWebhook to this client.
+    pub fn update_webhook(self: &Arc<Self>) -> UpdateWebhookOperation {
+        UpdateWebhookOperation(self.clone())
+    }
+    /// Bind updateInboxDraft to this client.
+    pub fn update_inbox_draft(self: &Arc<Self>) -> UpdateInboxDraftOperation {
+        UpdateInboxDraftOperation(self.clone())
+    }
+    /// Bind updateEvent to this client.
+    pub fn update_event(self: &Arc<Self>) -> UpdateEventOperation {
+        UpdateEventOperation(self.clone())
+    }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
         GetLogOperation(self.clone())

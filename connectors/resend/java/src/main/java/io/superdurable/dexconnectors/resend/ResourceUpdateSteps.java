@@ -5,6 +5,7 @@ package io.superdurable.dexconnectors.resend;
 
 import com.fasterxml.jackson.annotation.*;
 
+import io.superdurable.dexconnectors.resend.ResourceActionModels.BroadcastReference;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.DomainReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.sdk.*;
@@ -260,5 +261,147 @@ public final class ResourceUpdateSteps {
                 connection,
                 mapInput,
                 UpdateInboxAgentResult::new);
+    }
+
+    /** Concrete Dex Step input for the updateBroadcast result. */
+    public static final class UpdateBroadcastResult extends MutationResult<BroadcastReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public UpdateBroadcastResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") BroadcastReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updateBroadcast action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, UpdateBroadcastInput, BroadcastReference, UpdateBroadcastResult>
+                    newUpdateBroadcastStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateBroadcastInput, BroadcastReference> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateBroadcastInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateBroadcastResult::new);
+    }
+
+    /** Concrete Dex Step input for the updateWebhook result. */
+    public static final class UpdateWebhookResult extends MutationResult<WebhookReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public UpdateWebhookResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") WebhookReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updateWebhook action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateWebhookInput, WebhookReference, UpdateWebhookResult>
+                    newUpdateWebhookStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateWebhookInput, WebhookReference> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateWebhookInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateWebhookResult::new);
+    }
+
+    /** Concrete Dex Step input for the updateInboxDraft result. */
+    public static final class UpdateInboxDraftResult extends MutationResult<InboxDraftReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public UpdateInboxDraftResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxDraftReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updateInboxDraft action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, UpdateInboxDraftInput, InboxDraftReference, UpdateInboxDraftResult>
+                    newUpdateInboxDraftStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateInboxDraftInput, InboxDraftReference> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateInboxDraftInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateInboxDraftResult::new);
+    }
+
+    /** Concrete Dex Step input for the updateEvent result. */
+    public static final class UpdateEventResult extends MutationResult<EventReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public UpdateEventResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EventReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updateEvent action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateEventInput, EventReference, UpdateEventResult>
+                    newUpdateEventStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateEventInput, EventReference> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateEventInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateEventResult::new);
     }
 }

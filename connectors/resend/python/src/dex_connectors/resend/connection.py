@@ -118,6 +118,10 @@ class _OperationBindings(TypedDict, total=False):
     set_inbox_thread_labels: Mutation[models.ChangeInboxThreadLabelsInput, models.InboxThreadLabelList]
     remove_inbox_thread_label: Mutation[models.RemoveInboxThreadLabelInput, models.InboxThreadLabelList]
     update_inbox_agent: Mutation[models.UpdateInboxAgentInput, models.InboxAgentReference]
+    update_broadcast: Mutation[models.UpdateBroadcastInput, models.BroadcastReference]
+    update_webhook: Mutation[models.UpdateWebhookInput, models.WebhookReference]
+    update_inbox_draft: Mutation[models.UpdateInboxDraftInput, models.InboxDraftReference]
+    update_event: Mutation[models.UpdateEventInput, models.EventReference]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -586,6 +590,27 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.update_inbox_agent,
                 definitions.UPDATE_INBOX_AGENT_DEFINITION,
+            ),
+            update_broadcast=_mutation(
+                queries.get("update_broadcast"),
+                client,
+                Client.update_broadcast,
+                definitions.UPDATE_BROADCAST_DEFINITION,
+            ),
+            update_webhook=_mutation(
+                queries.get("update_webhook"),
+                client,
+                Client.update_webhook,
+                definitions.UPDATE_WEBHOOK_DEFINITION,
+            ),
+            update_inbox_draft=_mutation(
+                queries.get("update_inbox_draft"),
+                client,
+                Client.update_inbox_draft,
+                definitions.UPDATE_INBOX_DRAFT_DEFINITION,
+            ),
+            update_event=_mutation(
+                queries.get("update_event"), client, Client.update_event, definitions.UPDATE_EVENT_DEFINITION
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

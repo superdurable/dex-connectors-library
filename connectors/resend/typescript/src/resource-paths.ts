@@ -668,3 +668,19 @@ export function removeInboxThreadLabel(value: Models.RemoveInboxThreadLabelInput
 export function updateInboxAgent(value: Models.UpdateInboxAgentInput): string {
   return `/inboxes/${segment(value.inboxId)}/agent`;
 }
+
+export function updateBroadcast(value: Models.UpdateBroadcastInput): string {
+  return `/broadcasts/${segment(value.id)}`;
+}
+
+export function updateWebhook(value: Models.UpdateWebhookInput): string {
+  return `/webhooks/${segment(value.id)}`;
+}
+
+export function updateInboxDraft(value: Models.UpdateInboxDraftInput): string {
+  return `/inboxes/${segment(value.inboxId)}/drafts/${segment(value.draftId)}`;
+}
+
+export function updateEvent(value: Models.UpdateEventInput): string {
+  return `/events/${segment(value.identifier)}`;
+}

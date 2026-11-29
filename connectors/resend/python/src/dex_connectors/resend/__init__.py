@@ -91,6 +91,7 @@ from .models import EmailPage as EmailPage
 from .models import EmailReference as EmailReference
 from .models import Event as Event
 from .models import EventPage as EventPage
+from .models import EventReference as EventReference
 from .models import GetAutomationInput as GetAutomationInput
 from .models import GetAutomationRunInput as GetAutomationRunInput
 from .models import GetBroadcastInput as GetBroadcastInput
@@ -123,6 +124,7 @@ from .models import InboxAgentReference as InboxAgentReference
 from .models import InboxAgentSettings as InboxAgentSettings
 from .models import InboxDraft as InboxDraft
 from .models import InboxDraftPage as InboxDraftPage
+from .models import InboxDraftReference as InboxDraftReference
 from .models import InboxLabel as InboxLabel
 from .models import InboxLabelList as InboxLabelList
 from .models import InboxLabelReference as InboxLabelReference
@@ -183,14 +185,18 @@ from .models import TemplateReference as TemplateReference
 from .models import Topic as Topic
 from .models import TopicPage as TopicPage
 from .models import TopicReference as TopicReference
+from .models import UpdateBroadcastInput as UpdateBroadcastInput
 from .models import UpdateContactInput as UpdateContactInput
 from .models import UpdateDomainInput as UpdateDomainInput
+from .models import UpdateEventInput as UpdateEventInput
 from .models import UpdateInboxAgentInput as UpdateInboxAgentInput
+from .models import UpdateInboxDraftInput as UpdateInboxDraftInput
 from .models import UpdateInboxInput as UpdateInboxInput
 from .models import UpdateInboxLabelInput as UpdateInboxLabelInput
 from .models import UpdateInboxThreadInput as UpdateInboxThreadInput
 from .models import UpdateSegmentInput as UpdateSegmentInput
 from .models import UpdateTopicInput as UpdateTopicInput
+from .models import UpdateWebhookInput as UpdateWebhookInput
 from .models import UsageCounters as UsageCounters
 from .models import VerifyDomainClaimInput as VerifyDomainClaimInput
 from .models import VerifyDomainInput as VerifyDomainInput
@@ -200,6 +206,7 @@ from .models import WebhookEventAttempt as WebhookEventAttempt
 from .models import WebhookEventAttemptPage as WebhookEventAttemptPage
 from .models import WebhookEventPage as WebhookEventPage
 from .models import WebhookPage as WebhookPage
+from .models import WebhookReference as WebhookReference
 from .steps import new_add_contact_to_segment_step as new_add_contact_to_segment_step
 from .steps import new_add_inbox_thread_labels_step as new_add_inbox_thread_labels_step
 from .steps import new_cancel_broadcast_step as new_cancel_broadcast_step
@@ -282,14 +289,18 @@ from .steps import new_remove_inbox_thread_label_step as new_remove_inbox_thread
 from .steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 from .steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
 from .steps import new_stop_automation_step as new_stop_automation_step
+from .steps import new_update_broadcast_step as new_update_broadcast_step
 from .steps import new_update_contact_step as new_update_contact_step
 from .steps import new_update_domain_step as new_update_domain_step
+from .steps import new_update_event_step as new_update_event_step
 from .steps import new_update_inbox_agent_step as new_update_inbox_agent_step
+from .steps import new_update_inbox_draft_step as new_update_inbox_draft_step
 from .steps import new_update_inbox_label_step as new_update_inbox_label_step
 from .steps import new_update_inbox_step as new_update_inbox_step
 from .steps import new_update_inbox_thread_step as new_update_inbox_thread_step
 from .steps import new_update_segment_step as new_update_segment_step
 from .steps import new_update_topic_step as new_update_topic_step
+from .steps import new_update_webhook_step as new_update_webhook_step
 from .steps import new_verify_domain_claim_step as new_verify_domain_claim_step
 from .steps import new_verify_domain_step as new_verify_domain_step
 
@@ -465,6 +476,17 @@ __all__ = [
     "UpdateInboxAgentInput",
     "InboxAgentReference",
     "new_update_inbox_agent_step",
+    "UpdateBroadcastInput",
+    "UpdateWebhookInput",
+    "UpdateInboxDraftInput",
+    "WebhookReference",
+    "InboxDraftReference",
+    "new_update_broadcast_step",
+    "new_update_webhook_step",
+    "new_update_inbox_draft_step",
+    "UpdateEventInput",
+    "EventReference",
+    "new_update_event_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

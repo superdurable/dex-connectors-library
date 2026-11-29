@@ -75,6 +75,7 @@ from ._generated.models import EmailPage as EmailPage
 from ._generated.models import EmailReference as EmailReference
 from ._generated.models import Event as Event
 from ._generated.models import EventPage as EventPage
+from ._generated.models import EventReference as EventReference
 from ._generated.models import GetAutomationInput as GetAutomationInput
 from ._generated.models import GetAutomationRunInput as GetAutomationRunInput
 from ._generated.models import GetBroadcastInput as GetBroadcastInput
@@ -108,6 +109,7 @@ from ._generated.models import InboxAgentReference as InboxAgentReference
 from ._generated.models import InboxAgentSettings as InboxAgentSettings
 from ._generated.models import InboxDraft as InboxDraft
 from ._generated.models import InboxDraftPage as InboxDraftPage
+from ._generated.models import InboxDraftReference as InboxDraftReference
 from ._generated.models import InboxLabel as InboxLabel
 from ._generated.models import InboxLabelList as InboxLabelList
 from ._generated.models import InboxLabelReference as InboxLabelReference
@@ -169,14 +171,18 @@ from ._generated.models import TemplateReference as TemplateReference
 from ._generated.models import Topic as Topic
 from ._generated.models import TopicPage as TopicPage
 from ._generated.models import TopicReference as TopicReference
+from ._generated.models import UpdateBroadcastInput as UpdateBroadcastInput
 from ._generated.models import UpdateContactInput as UpdateContactInput
 from ._generated.models import UpdateDomainInput as UpdateDomainInput
+from ._generated.models import UpdateEventInput as UpdateEventInput
 from ._generated.models import UpdateInboxAgentInput as UpdateInboxAgentInput
+from ._generated.models import UpdateInboxDraftInput as UpdateInboxDraftInput
 from ._generated.models import UpdateInboxInput as UpdateInboxInput
 from ._generated.models import UpdateInboxLabelInput as UpdateInboxLabelInput
 from ._generated.models import UpdateInboxThreadInput as UpdateInboxThreadInput
 from ._generated.models import UpdateSegmentInput as UpdateSegmentInput
 from ._generated.models import UpdateTopicInput as UpdateTopicInput
+from ._generated.models import UpdateWebhookInput as UpdateWebhookInput
 from ._generated.models import UsageCounters as UsageCounters
 from ._generated.models import VerifyDomainClaimInput as VerifyDomainClaimInput
 from ._generated.models import VerifyDomainInput as VerifyDomainInput
@@ -186,6 +192,7 @@ from ._generated.models import WebhookEventAttempt as WebhookEventAttempt
 from ._generated.models import WebhookEventAttemptPage as WebhookEventAttemptPage
 from ._generated.models import WebhookEventPage as WebhookEventPage
 from ._generated.models import WebhookPage as WebhookPage
+from ._generated.models import WebhookReference as WebhookReference
 
 
 @dataclass(frozen=True, slots=True)

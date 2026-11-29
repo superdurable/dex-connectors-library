@@ -1146,6 +1146,69 @@ public final class ResendClient {
                 ResourceUpdateFields::inboxAgent);
     }
 
+    /** Bind the updateBroadcast mutation to this client. */
+    public Mutation<UpdateBroadcastInput, BroadcastReference> updateBroadcast() {
+        return new ResourceMutation<>(
+                "updateBroadcast",
+                new BroadcastReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/broadcasts/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new BroadcastReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::broadcast);
+    }
+
+    /** Bind the updateWebhook mutation to this client. */
+    public Mutation<UpdateWebhookInput, WebhookReference> updateWebhook() {
+        return new ResourceMutation<>(
+                "updateWebhook",
+                new WebhookReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/webhooks/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new WebhookReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::webhook);
+    }
+
+    /** Bind the updateInboxDraft mutation to this client. */
+    public Mutation<UpdateInboxDraftInput, InboxDraftReference> updateInboxDraft() {
+        return new ResourceMutation<>(
+                "updateInboxDraft",
+                new InboxDraftReference(""),
+                input ->
+                        input == null || isBlank(input.inboxId) || isBlank(input.draftId)
+                                ? null
+                                : "/inboxes/"
+                                        + escape(input.inboxId, false)
+                                        + "/drafts/"
+                                        + escape(input.draftId, false),
+                "PATCH",
+                "updated",
+                fields -> new InboxDraftReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::inboxDraft);
+    }
+
+    /** Bind the updateEvent mutation to this client. */
+    public Mutation<UpdateEventInput, EventReference> updateEvent() {
+        return new ResourceMutation<>(
+                "updateEvent",
+                new EventReference(""),
+                input ->
+                        input == null || isBlank(input.identifier)
+                                ? null
+                                : "/events/" + escape(input.identifier, false),
+                "PATCH",
+                "updated",
+                fields -> new EventReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::event);
+    }
+
     /** Bind the getLog query using this client's settings. */
     public Query<GetLogInput, RequestLog> getLog() {
         return AccountReadsQueries.getLog(this);

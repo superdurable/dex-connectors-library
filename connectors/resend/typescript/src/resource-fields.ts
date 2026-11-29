@@ -922,3 +922,15 @@ export function decodeThreadLabels(value: unknown): Models.InboxThreadLabelList 
 export function decodeInboxAgentReference(value: unknown): Models.InboxAgentReference {
   return { id: acknowledgedResourceId(value) };
 }
+
+export function decodeWebhookReference(value: unknown): Models.WebhookReference {
+  return { id: acknowledgedResourceId(value) };
+}
+
+export function decodeInboxDraftReference(value: unknown): Models.InboxDraftReference {
+  return { id: acknowledgedResourceId(value) };
+}
+
+export function decodeEventReference(value: unknown): Models.EventReference {
+  return { id: acknowledgedResourceId(value) };
+}

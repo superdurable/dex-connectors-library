@@ -1145,6 +1145,39 @@ export const ListBroadcastsDefinition: QueryDefinition = {
 /** Manifest metadata for listBroadcasts. */
 export const ListBroadcastsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateBroadcast. */
+export const UpdateBroadcastBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend updated the broadcast. */
+export const UpdateBroadcastBranchUpdated = UpdateBroadcastBranch.Updated;
+/** The broadcast does not exist. */
+export const UpdateBroadcastBranchNotFound = UpdateBroadcastBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateBroadcastBranchProviderRejected = UpdateBroadcastBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateBroadcastBranchInvalidResponse = UpdateBroadcastBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const UpdateBroadcastBranchDefect = UpdateBroadcastBranch.Defect;
+/** Manifest definition for updateBroadcast. */
+export const UpdateBroadcastDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateBroadcast" },
+  branches: [
+    { id: "updated", description: "Resend updated the broadcast." },
+    { id: "notFound", description: "The broadcast does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateBroadcast. */
+export const UpdateBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteBroadcast. */
 export const DeleteBroadcastBranch = {
   Deleted: "deleted",
@@ -1769,6 +1802,39 @@ export const ListWebhooksDefinition: QueryDefinition = {
 /** Manifest metadata for listWebhooks. */
 export const ListWebhooksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateWebhook. */
+export const UpdateWebhookBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the webhook request. */
+export const UpdateWebhookBranchUpdated = UpdateWebhookBranch.Updated;
+/** The webhook resource does not exist. */
+export const UpdateWebhookBranchNotFound = UpdateWebhookBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateWebhookBranchProviderRejected = UpdateWebhookBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateWebhookBranchInvalidResponse = UpdateWebhookBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateWebhookBranchDefect = UpdateWebhookBranch.Defect;
+/** Manifest definition for updateWebhook. */
+export const UpdateWebhookDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateWebhook" },
+  branches: [
+    { id: "updated", description: "Resend completed the webhook request." },
+    { id: "notFound", description: "The webhook resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateWebhook. */
+export const UpdateWebhookMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteWebhook. */
 export const DeleteWebhookBranch = {
   Deleted: "deleted",
@@ -1954,6 +2020,39 @@ export const ListEventsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listEvents. */
 export const ListEventsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateEvent. */
+export const UpdateEventBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the event request. */
+export const UpdateEventBranchUpdated = UpdateEventBranch.Updated;
+/** The event does not exist. */
+export const UpdateEventBranchNotFound = UpdateEventBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateEventBranchProviderRejected = UpdateEventBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateEventBranchInvalidResponse = UpdateEventBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateEventBranchDefect = UpdateEventBranch.Defect;
+/** Manifest definition for updateEvent. */
+export const UpdateEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateEvent" },
+  branches: [
+    { id: "updated", description: "Resend completed the event request." },
+    { id: "notFound", description: "The event does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateEvent. */
+export const UpdateEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteEvent. */
 export const DeleteEventBranch = {
@@ -2866,6 +2965,39 @@ export const GetInboxDraftDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getInboxDraft. */
 export const GetInboxDraftMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateInboxDraft. */
+export const UpdateInboxDraftBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the draft request. */
+export const UpdateInboxDraftBranchUpdated = UpdateInboxDraftBranch.Updated;
+/** The draft resource does not exist. */
+export const UpdateInboxDraftBranchNotFound = UpdateInboxDraftBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateInboxDraftBranchProviderRejected = UpdateInboxDraftBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateInboxDraftBranchInvalidResponse = UpdateInboxDraftBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateInboxDraftBranchDefect = UpdateInboxDraftBranch.Defect;
+/** Manifest definition for updateInboxDraft. */
+export const UpdateInboxDraftDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateInboxDraft" },
+  branches: [
+    { id: "updated", description: "Resend completed the draft request." },
+    { id: "notFound", description: "The draft resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateInboxDraft. */
+export const UpdateInboxDraftMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteInboxDraft. */
 export const DeleteInboxDraftBranch = {

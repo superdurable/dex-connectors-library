@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+use crate::BroadcastReference;
 use crate::{Client, DomainReference, generated_definitions, resource_query_parameters::segment};
 use dex_connectors_sdk::{
     Call, CallId, FailureKind, IdempotencyKey, Mutation, MutationAttempt, MutationDefinition,
@@ -652,5 +653,420 @@ impl UpdateInboxAgentInput {
             fields.insert("actions".into(), json!(actions));
         }
         (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}
+/// Wire fields for UpdateBroadcastInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateBroadcastInput {
+    /// ID is the draft broadcast ID.
+    pub id: String,
+    /// Name replaces the draft name when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// SegmentID replaces the target segment when non-nil.
+    #[serde(rename = "segmentId")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub segment_id: Option<String>,
+    /// From replaces the verified sender when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// Subject replaces the subject when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject: Option<String>,
+    /// ReplyTo replaces reply addresses when non-nil; an empty slice clears them.
+    #[serde(rename = "replyTo")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<Vec<String>>,
+    /// PreviewText replaces preview text when non-nil; blank clears it.
+    #[serde(rename = "previewText")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preview_text: Option<String>,
+    /// HTML replaces the HTML body when non-nil; blank clears it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub html: Option<String>,
+    /// Text replaces the plain-text body when non-nil; blank clears it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// TopicID replaces the topic scope when non-nil; blank clears it.
+    #[serde(rename = "topicId")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub topic_id: Option<String>,
+}
+
+impl UpdateBroadcastInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/broadcasts/{}", segment(&self.id)?))
+    }
+}
+/// The updateBroadcast mutation bound to a Resend client.
+pub struct UpdateBroadcastOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateBroadcastOperation {
+    type Input = UpdateBroadcastInput;
+    type Output = BroadcastReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateBroadcast::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateBroadcast",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .update_resource(call, "updateBroadcast", &path, "PATCH", body, |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| BroadcastReference { id })
+            })
+    }
+}
+/// Bind updateBroadcast to a named Resend connection and its branch targets.
+pub fn new_update_broadcast_step<I>(
+    config: MutationStepConfig<I, UpdateBroadcastOperation>,
+) -> Result<MutationStep<I, UpdateBroadcastOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+/// Wire fields for UpdateWebhookInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateWebhookInput {
+    /// ID is the webhook ID.
+    pub id: String,
+    /// Endpoint replaces the receiver URL when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub endpoint: Option<String>,
+    /// Events replaces subscriptions when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub events: Option<Vec<String>>,
+    /// Status is enabled or disabled when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+}
+/// Wire fields for WebhookReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct WebhookReference {
+    /// ID is the provider webhook ID.
+    pub id: String,
+}
+
+impl UpdateWebhookInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/webhooks/{}", segment(&self.id)?))
+    }
+}
+/// The updateWebhook mutation bound to a Resend client.
+pub struct UpdateWebhookOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateWebhookOperation {
+    type Input = UpdateWebhookInput;
+    type Output = WebhookReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateWebhook::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateWebhook",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .update_resource(call, "updateWebhook", &path, "PATCH", body, |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| WebhookReference { id })
+            })
+    }
+}
+/// Bind updateWebhook to a named Resend connection and its branch targets.
+pub fn new_update_webhook_step<I>(
+    config: MutationStepConfig<I, UpdateWebhookOperation>,
+) -> Result<MutationStep<I, UpdateWebhookOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+/// Wire fields for UpdateInboxDraftInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateInboxDraftInput {
+    /// InboxID is the inbox ID or address.
+    #[serde(rename = "inboxId")]
+    pub inbox_id: String,
+    /// DraftID is the draft ID.
+    #[serde(rename = "draftId")]
+    pub draft_id: String,
+    /// To replaces recipients when non-nil; empty clears them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<Vec<String>>,
+    /// Cc replaces CC recipients when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cc: Option<Vec<String>>,
+    /// Bcc replaces BCC recipients when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bcc: Option<Vec<String>>,
+    /// Subject replaces the subject when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject: Option<String>,
+    /// Text replaces the plain-text body when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// Html replaces the HTML body when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub html: Option<String>,
+}
+/// Wire fields for InboxDraftReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct InboxDraftReference {
+    /// ID is the provider draft ID.
+    pub id: String,
+}
+
+impl UpdateInboxDraftInput {
+    fn path(&self) -> Option<String> {
+        Some(format!(
+            "/inboxes/{}/drafts/{}",
+            segment(&self.inbox_id)?,
+            segment(&self.draft_id)?
+        ))
+    }
+}
+/// The updateInboxDraft mutation bound to a Resend client.
+pub struct UpdateInboxDraftOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateInboxDraftOperation {
+    type Input = UpdateInboxDraftInput;
+    type Output = InboxDraftReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateInboxDraft::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateInboxDraft",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .update_resource(call, "updateInboxDraft", &path, "PATCH", body, |fields| {
+                crate::resource_actions::acknowledged_id(fields)
+                    .map(|id| InboxDraftReference { id })
+            })
+    }
+}
+/// Bind updateInboxDraft to a named Resend connection and its branch targets.
+pub fn new_update_inbox_draft_step<I>(
+    config: MutationStepConfig<I, UpdateInboxDraftOperation>,
+) -> Result<MutationStep<I, UpdateInboxDraftOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+impl UpdateBroadcastInput {
+    fn update_fields(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(value) = &self.name {
+            if value.trim().is_empty() {
+                return None;
+            }
+            fields.insert("name".into(), json!(value));
+        }
+        if let Some(value) = &self.segment_id {
+            if value.trim().is_empty() {
+                return None;
+            }
+            fields.insert("segment_id".into(), json!(value));
+        }
+        if let Some(value) = &self.from {
+            if value.trim().is_empty() {
+                return None;
+            }
+            fields.insert("from".into(), json!(value));
+        }
+        if let Some(value) = &self.subject {
+            if value.trim().is_empty() {
+                return None;
+            }
+            fields.insert("subject".into(), json!(value));
+        }
+        if let Some(value) = &self.reply_to {
+            fields.insert("reply_to".into(), json!(value));
+        }
+        if let Some(value) = &self.preview_text {
+            fields.insert("preview_text".into(), json!(value));
+        }
+        if let Some(value) = &self.html {
+            fields.insert("html".into(), json!(value));
+        }
+        if let Some(value) = &self.text {
+            fields.insert("text".into(), json!(value));
+        }
+        if let Some(value) = &self.topic_id {
+            fields.insert("topic_id".into(), json!(value));
+        }
+        (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}
+
+impl UpdateWebhookInput {
+    fn update_fields(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(value) = &self.endpoint {
+            if !value.starts_with("https://") {
+                return None;
+            }
+            fields.insert("endpoint".into(), json!(value));
+        }
+        if let Some(value) = &self.events {
+            if value.is_empty() {
+                return None;
+            }
+            fields.insert("events".into(), json!(value));
+        }
+        if let Some(value) = &self.status {
+            if !matches!(value.as_str(), "enabled" | "disabled") {
+                return None;
+            }
+            fields.insert("status".into(), json!(value));
+        }
+        (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}
+
+impl UpdateInboxDraftInput {
+    fn update_fields(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(value) = &self.to {
+            if value.iter().any(|address| address.trim().is_empty()) {
+                return None;
+            }
+            fields.insert("to".into(), json!(value));
+        }
+        if let Some(value) = &self.cc {
+            if value.iter().any(|address| address.trim().is_empty()) {
+                return None;
+            }
+            fields.insert("cc".into(), json!(value));
+        }
+        if let Some(value) = &self.bcc {
+            if value.iter().any(|address| address.trim().is_empty()) {
+                return None;
+            }
+            fields.insert("bcc".into(), json!(value));
+        }
+        if let Some(value) = &self.subject {
+            fields.insert("subject".into(), json!(value));
+        }
+        if let Some(value) = &self.text {
+            fields.insert("text".into(), json!(value));
+        }
+        if let Some(value) = &self.html {
+            fields.insert("html".into(), json!(value));
+        }
+        (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}
+/// Wire fields for UpdateEventInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateEventInput {
+    /// Identifier is the event ID or name.
+    pub identifier: String,
+    /// Schema replaces the flat field map when non-nil.
+    pub schema: Option<std::collections::BTreeMap<String, String>>,
+    /// ClearSchema removes the provider schema instead of replacing it.
+    #[serde(rename = "clearSchema", skip_serializing_if = "std::ops::Not::not")]
+    pub clear_schema: bool,
+}
+/// Wire fields for EventReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct EventReference {
+    /// ID is the provider event ID.
+    pub id: String,
+}
+
+impl UpdateEventInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/events/{}", segment(&self.identifier)?))
+    }
+}
+/// The updateEvent mutation bound to a Resend client.
+pub struct UpdateEventOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateEventOperation {
+    type Input = UpdateEventInput;
+    type Output = EventReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateEvent::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateEvent",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .update_resource(call, "updateEvent", &path, "PATCH", body, |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| EventReference { id })
+            })
+    }
+}
+/// Bind updateEvent to a named Resend connection and its branch targets.
+pub fn new_update_event_step<I>(
+    config: MutationStepConfig<I, UpdateEventOperation>,
+) -> Result<MutationStep<I, UpdateEventOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+impl UpdateEventInput {
+    fn update_fields(&self) -> Option<Value> {
+        match (&self.schema, self.clear_schema) {
+            (None, true) => Some(json!({"schema":null})),
+            (Some(schema), false)
+                if schema.iter().all(|(key, kind)| {
+                    !key.trim().is_empty()
+                        && matches!(kind.as_str(), "string" | "number" | "boolean" | "date")
+                }) =>
+            {
+                Some(json!({"schema":schema}))
+            }
+            _ => None,
+        }
     }
 }

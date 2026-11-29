@@ -109,6 +109,10 @@ ADD_INBOX_THREAD_LABELS_OPERATION_ID = "addInboxThreadLabels"
 SET_INBOX_THREAD_LABELS_OPERATION_ID = "setInboxThreadLabels"
 REMOVE_INBOX_THREAD_LABEL_OPERATION_ID = "removeInboxThreadLabel"
 UPDATE_INBOX_AGENT_OPERATION_ID = "updateInboxAgent"
+UPDATE_BROADCAST_OPERATION_ID = "updateBroadcast"
+UPDATE_WEBHOOK_OPERATION_ID = "updateWebhook"
+UPDATE_INBOX_DRAFT_OPERATION_ID = "updateInboxDraft"
+UPDATE_EVENT_OPERATION_ID = "updateEvent"
 ADDED = "added"
 CANCELLED = "cancelled"
 DEFECT = "defect"
@@ -1574,6 +1578,70 @@ UPDATE_INBOX_AGENT_DEFINITION = MutationDefinition(
     (
         BranchDefinition(UPDATED, "Resend updated agent settings.", False),
         BranchDefinition(NOT_FOUND, "The inbox does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_BROADCAST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_BROADCAST_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend updated the broadcast.", False),
+        BranchDefinition(NOT_FOUND, "The broadcast does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_WEBHOOK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_WEBHOOK_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the webhook request.", False),
+        BranchDefinition(NOT_FOUND, "The webhook resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_INBOX_DRAFT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_INBOX_DRAFT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the draft request.", False),
+        BranchDefinition(NOT_FOUND, "The draft resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_EVENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_EVENT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the event request.", False),
+        BranchDefinition(NOT_FOUND, "The event does not exist.", True),
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),

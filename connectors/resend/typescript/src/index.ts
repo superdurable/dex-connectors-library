@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 export * from './generated/models.js';
+export { UpdateEventInputSchema } from './event-schema.js';
 export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection } from './generated/connection.js';
