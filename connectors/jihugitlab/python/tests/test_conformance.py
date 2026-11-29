@@ -21,9 +21,16 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     jihugitlab,
     lambda http_client, recorder: jihugitlab.Client(
-        jihugitlab.Config(),
+        jihugitlab.Config(max_response_bytes=16)
+        if recorder.scenario["name"].endswith("-oversized")
+        else jihugitlab.Config(),
         conformance.static_credentials(
-            CONNECTION, jihugitlab.Credentials(sdk.SecretString("private-test-key"))
+            CONNECTION,
+            jihugitlab.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-invalidKey") else "private-test-key"
+                )
+            ),
         ),
         http_client,
     ),

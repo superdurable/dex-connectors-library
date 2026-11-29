@@ -129,6 +129,11 @@ func (operation ListMemberProjectsOperation) Invoke(call sdkgo.Call, input ListM
 			return projectCatalogBranch(ListMemberProjectsBranchInvalidResponse, sdkgo.FailureProtocol, "JiHu GitLab returned invalid pagination data")
 		}
 	}
+	for _, project := range projects {
+		if strings.Contains(project.Name, credentials.APIKey.Reveal()) || strings.Contains(project.Path, credentials.APIKey.Reveal()) {
+			return projectCatalogBranch(ListMemberProjectsBranchDefect, sdkgo.FailureAuthentication, "JiHu GitLab returned the connection credential")
+		}
+	}
 	return sdkgo.NewQueryBranch(ListMemberProjectsBranchListed, ListMemberProjectsOutput{Projects: projects, NextPage: nextPage}, nil, sdkgo.Receipt{})
 }
 func isValidAPIKey(value string) bool {

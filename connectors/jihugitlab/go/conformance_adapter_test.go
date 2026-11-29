@@ -18,7 +18,15 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	t.Helper()
 	credentials := Credentials{APIKey: sdkgo.NewSecretString(testAPIKey)}
 
-	client, err := New(Config{}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	if scenario.Name == "listMemberProjects-invalidKey" {
+		credentials = Credentials{}
+	}
+	config := Config{}
+	if scenario.Name == "listMemberProjects-oversized" {
+		config.MaxResponseBytes = 16
+	}
+
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"listMemberProjects": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.ListMemberProjects(), testConnection),

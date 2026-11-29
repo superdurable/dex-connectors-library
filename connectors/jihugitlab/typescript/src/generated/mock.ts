@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ListMemberProjectsInput, MemberProject, ListMemberProjectsOutput } from './models.js';
-import { ListMemberProjectsInputSchema, MemberProjectSchema, ListMemberProjectsOutputSchema } from './models.js';
+import { parseExactIntegerJSON, ListMemberProjectsInputSchema, MemberProjectSchema, ListMemberProjectsOutputSchema } from './models.js';
 import { ProviderID, ListMemberProjectsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -38,7 +38,7 @@ export function listMemberProjectsDefect(value: ListMemberProjectsOutput, failur
 export function listMemberProjectsRetry(failure: Failure, retryAfterMs = 0): Case<ListMemberProjectsOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario sampleMemberProjects for listMemberProjects. */
 export function listMemberProjectsSampleMemberProjects(): Case<ListMemberProjectsOutput> {
-  const value = ListMemberProjectsOutputSchema.parse({"nextPage":0,"projects":[{"id":42,"name":"Example Project","path":"example-group/example-project"}]});
+  const value = ListMemberProjectsOutputSchema.parse(parseExactIntegerJSON("{\"nextPage\":0,\"projects\":[{\"id\":42,\"name\":\"Example Project\",\"path\":\"example-group/example-project\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listMemberProjects scenario. */
