@@ -1743,3 +1743,115 @@ class BroadcastRecipientPage:
 BroadcastRecipientPage.__annotations__['data'] = tuple[BroadcastRecipient, ...] | None
 BroadcastRecipientPage.__dataclass_fields__['data'].type = tuple[BroadcastRecipient, ...] | None
 setattr(BroadcastRecipientPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetContactPropertyInput selects a contact property.
+@dataclass(frozen=True, slots=True)
+class GetContactPropertyInput:
+    # ID is the property ID.
+    id: str = ''
+
+
+setattr(GetContactPropertyInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactProperty contains a typed property definition.
+@dataclass(frozen=True, slots=True)
+class ContactProperty:
+    # ID is the stable provider property ID.
+    id: str = ''
+    # Key is the contact property identifier.
+    key: str = ''
+    # Type is string or number.
+    type: str = ''
+    # FallbackValue is the provider's default string or number.
+    fallback_value: Any = None
+
+
+setattr(ContactProperty, '__module__', 'dex_connectors.resend.models')
+
+
+# ListContactPropertiesInput selects a bounded property page.
+@dataclass(frozen=True, slots=True)
+class ListContactPropertiesInput:
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive property ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListContactPropertiesInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactPropertyPage contains one property page.
+@dataclass(frozen=True, slots=True)
+class ContactPropertyPage:
+    # Data contains property definitions.
+    data: tuple[ContactProperty, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+ContactPropertyPage.__annotations__['data'] = tuple[ContactProperty, ...] | None
+ContactPropertyPage.__dataclass_fields__['data'].type = tuple[ContactProperty, ...] | None
+setattr(ContactPropertyPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetEventInput selects an event type by ID or name.
+@dataclass(frozen=True, slots=True)
+class GetEventInput:
+    # Identifier is the event ID or name.
+    identifier: str = ''
+
+
+setattr(GetEventInput, '__module__', 'dex_connectors.resend.models')
+
+
+# Event contains an automation event type and its schema.
+@dataclass(frozen=True, slots=True)
+class Event:
+    # ID is the event ID.
+    id: str = ''
+    # Name is the event name.
+    name: str = ''
+    # Schema maps payload keys to supported types.
+    schema: dict[str, str] | None = None
+    # CreatedAt is the creation timestamp.
+    created_at: str = ''
+    # UpdatedAt is the optional update timestamp.
+    updated_at: str = ''
+
+
+setattr(Event, '__module__', 'dex_connectors.resend.models')
+
+
+# ListEventsInput selects one event type page.
+@dataclass(frozen=True, slots=True)
+class ListEventsInput:
+    # Limit is the page size from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive event cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListEventsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# EventPage contains one event type page.
+@dataclass(frozen=True, slots=True)
+class EventPage:
+    # Data contains event type summaries.
+    data: tuple[Event, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+EventPage.__annotations__['data'] = tuple[Event, ...] | None
+EventPage.__dataclass_fields__['data'].type = tuple[Event, ...] | None
+setattr(EventPage, '__module__', 'dex_connectors.resend.models')

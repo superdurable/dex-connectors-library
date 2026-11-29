@@ -210,6 +210,18 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client
       .listBroadcastRecipients()
       .invoke(call, models.ListBroadcastRecipientsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getContactProperty')
+    return client
+      .getContactProperty()
+      .invoke(call, models.GetContactPropertyInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listContactProperties')
+    return client
+      .listContactProperties()
+      .invoke(call, models.ListContactPropertiesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getEvent')
+    return client.getEvent().invoke(call, models.GetEventInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listEvents')
+    return client.listEvents().invoke(call, models.ListEventsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, ListEmailAttachmentsInput, EmailAttachment, EmailAttachmentPage, GetEmailAttachmentInput, ListReceivedEmailsInput, ReceivedEmail, ReceivedEmailPage, GetReceivedEmailInput, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, ListSegmentContactsInput, Contact, ContactPage, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, ListContactImportsInput, ContactImportCounts, ContactImport, ContactImportPage, GetContactImportInput, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, ListBroadcastRecipientsInput, BroadcastRecipient, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLink, BroadcastClickedLinkPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, ListLogsInput, RequestLog, RequestLogPage, GetLogInput, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, ListWebhookEventAttemptsInput, WebhookEventAttempt, WebhookEventAttemptPage, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxInput, Inbox, ListInboxesInput, InboxPage, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, ListInboxThreadsInput, InboxThread, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, ListInboxThreadEmailsInput, InboxThreadEmail, InboxThreadEmailPage, GetInboxThreadEmailInput, ListInboxDraftsInput, InboxDraft, InboxDraftPage, GetInboxDraftInput, GetDomainClaimInput, DomainClaimRecord, DomainClaim } from './models.js';
-import { parseExactIntegerJSON, SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, ListEmailAttachmentsInputSchema, EmailAttachmentSchema, EmailAttachmentPageSchema, GetEmailAttachmentInputSchema, ListReceivedEmailsInputSchema, ReceivedEmailSchema, ReceivedEmailPageSchema, GetReceivedEmailInputSchema, ListReceivedEmailAttachmentsInputSchema, GetReceivedEmailAttachmentInputSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, ListContactImportsInputSchema, ContactImportCountsSchema, ContactImportSchema, ContactImportPageSchema, GetContactImportInputSchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, ListBroadcastRecipientsInputSchema, BroadcastRecipientSchema, BroadcastRecipientPageSchema, ListBroadcastClickedLinksInputSchema, BroadcastClickedLinkSchema, BroadcastClickedLinkPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, ListLogsInputSchema, RequestLogSchema, RequestLogPageSchema, GetLogInputSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, ListWebhookEventAttemptsInputSchema, WebhookEventAttemptSchema, WebhookEventAttemptPageSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxInputSchema, InboxSchema, ListInboxesInputSchema, InboxPageSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, ListInboxThreadsInputSchema, InboxThreadSchema, InboxThreadPageSchema, SearchInboxThreadsInputSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, ListInboxThreadEmailsInputSchema, InboxThreadEmailSchema, InboxThreadEmailPageSchema, GetInboxThreadEmailInputSchema, ListInboxDraftsInputSchema, InboxDraftSchema, InboxDraftPageSchema, GetInboxDraftInputSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema } from './models.js';
-import { ProviderID, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, ListEmailAttachmentsDefinition, GetEmailAttachmentDefinition, ListReceivedEmailsDefinition, GetReceivedEmailDefinition, ListReceivedEmailAttachmentsDefinition, GetReceivedEmailAttachmentDefinition, GetSegmentDefinition, ListSegmentsDefinition, ListSegmentContactsDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, ListContactImportsDefinition, GetContactImportDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, ListBroadcastRecipientsDefinition, ListBroadcastClickedLinksDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, ListLogsDefinition, GetLogDefinition, GetTemplateDefinition, ListTemplatesDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, ListWebhookEventAttemptsDefinition, GetAutomationDefinition, ListAutomationsDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxDefinition, ListInboxesDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, ListInboxThreadsDefinition, SearchInboxThreadsDefinition, GetInboxThreadDefinition, ListInboxThreadEmailsDefinition, GetInboxThreadEmailDefinition, ListInboxDraftsDefinition, GetInboxDraftDefinition, GetDomainClaimDefinition } from './definitions.js';
+import type { SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, ListEmailAttachmentsInput, EmailAttachment, EmailAttachmentPage, GetEmailAttachmentInput, ListReceivedEmailsInput, ReceivedEmail, ReceivedEmailPage, GetReceivedEmailInput, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, ListSegmentContactsInput, Contact, ContactPage, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, ListContactImportsInput, ContactImportCounts, ContactImport, ContactImportPage, GetContactImportInput, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, ListBroadcastRecipientsInput, BroadcastRecipient, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLink, BroadcastClickedLinkPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, ListLogsInput, RequestLog, RequestLogPage, GetLogInput, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, ListWebhookEventAttemptsInput, WebhookEventAttempt, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxInput, Inbox, ListInboxesInput, InboxPage, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, ListInboxThreadsInput, InboxThread, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, ListInboxThreadEmailsInput, InboxThreadEmail, InboxThreadEmailPage, GetInboxThreadEmailInput, ListInboxDraftsInput, InboxDraft, InboxDraftPage, GetInboxDraftInput, GetDomainClaimInput, DomainClaimRecord, DomainClaim } from './models.js';
+import { parseExactIntegerJSON, SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, ListEmailAttachmentsInputSchema, EmailAttachmentSchema, EmailAttachmentPageSchema, GetEmailAttachmentInputSchema, ListReceivedEmailsInputSchema, ReceivedEmailSchema, ReceivedEmailPageSchema, GetReceivedEmailInputSchema, ListReceivedEmailAttachmentsInputSchema, GetReceivedEmailAttachmentInputSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, ListContactImportsInputSchema, ContactImportCountsSchema, ContactImportSchema, ContactImportPageSchema, GetContactImportInputSchema, GetContactPropertyInputSchema, ContactPropertySchema, ListContactPropertiesInputSchema, ContactPropertyPageSchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, ListBroadcastRecipientsInputSchema, BroadcastRecipientSchema, BroadcastRecipientPageSchema, ListBroadcastClickedLinksInputSchema, BroadcastClickedLinkSchema, BroadcastClickedLinkPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, ListLogsInputSchema, RequestLogSchema, RequestLogPageSchema, GetLogInputSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, ListWebhookEventAttemptsInputSchema, WebhookEventAttemptSchema, WebhookEventAttemptPageSchema, GetEventInputSchema, EventSchema, ListEventsInputSchema, EventPageSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxInputSchema, InboxSchema, ListInboxesInputSchema, InboxPageSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, ListInboxThreadsInputSchema, InboxThreadSchema, InboxThreadPageSchema, SearchInboxThreadsInputSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, ListInboxThreadEmailsInputSchema, InboxThreadEmailSchema, InboxThreadEmailPageSchema, GetInboxThreadEmailInputSchema, ListInboxDraftsInputSchema, InboxDraftSchema, InboxDraftPageSchema, GetInboxDraftInputSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema } from './models.js';
+import { ProviderID, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, ListEmailAttachmentsDefinition, GetEmailAttachmentDefinition, ListReceivedEmailsDefinition, GetReceivedEmailDefinition, ListReceivedEmailAttachmentsDefinition, GetReceivedEmailAttachmentDefinition, GetSegmentDefinition, ListSegmentsDefinition, ListSegmentContactsDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, ListContactImportsDefinition, GetContactImportDefinition, GetContactPropertyDefinition, ListContactPropertiesDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, ListBroadcastRecipientsDefinition, ListBroadcastClickedLinksDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, ListLogsDefinition, GetLogDefinition, GetTemplateDefinition, ListTemplatesDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, ListWebhookEventAttemptsDefinition, GetEventDefinition, ListEventsDefinition, GetAutomationDefinition, ListAutomationsDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxDefinition, ListInboxesDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, ListInboxThreadsDefinition, SearchInboxThreadsDefinition, GetInboxThreadDefinition, ListInboxThreadEmailsDefinition, GetInboxThreadEmailDefinition, ListInboxDraftsDefinition, GetInboxDraftDefinition, GetDomainClaimDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SendEmailInput in scripted cases. */
@@ -195,6 +195,25 @@ export const emptyContactImportPage: ContactImportPage = ContactImportPageSchema
 /** Go zero value for GetContactImportInput in scripted cases. */
 export const emptyGetContactImportInput: GetContactImportInput = GetContactImportInputSchema.parse({
   "id": '',
+});
+/** Go zero value for GetContactPropertyInput in scripted cases. */
+export const emptyGetContactPropertyInput: GetContactPropertyInput = GetContactPropertyInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for ContactProperty in scripted cases. */
+export const emptyContactProperty: ContactProperty = ContactPropertySchema.parse({
+  "id": '',
+  "key": '',
+  "type": '',
+  "fallback_value": null,
+});
+/** Go zero value for ListContactPropertiesInput in scripted cases. */
+export const emptyListContactPropertiesInput: ListContactPropertiesInput = ListContactPropertiesInputSchema.parse({
+});
+/** Go zero value for ContactPropertyPage in scripted cases. */
+export const emptyContactPropertyPage: ContactPropertyPage = ContactPropertyPageSchema.parse({
+  "data": [],
+  "has_more": false,
 });
 /** Go zero value for GetBroadcastInput in scripted cases. */
 export const emptyGetBroadcastInput: GetBroadcastInput = GetBroadcastInputSchema.parse({
@@ -402,6 +421,26 @@ export const emptyWebhookEventAttempt: WebhookEventAttempt = WebhookEventAttempt
 });
 /** Go zero value for WebhookEventAttemptPage in scripted cases. */
 export const emptyWebhookEventAttemptPage: WebhookEventAttemptPage = WebhookEventAttemptPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetEventInput in scripted cases. */
+export const emptyGetEventInput: GetEventInput = GetEventInputSchema.parse({
+  "identifier": '',
+});
+/** Go zero value for Event in scripted cases. */
+export const emptyEvent: Event = EventSchema.parse({
+  "id": '',
+  "name": '',
+  "schema": {},
+  "created_at": '',
+  "updated_at": '',
+});
+/** Go zero value for ListEventsInput in scripted cases. */
+export const emptyListEventsInput: ListEventsInput = ListEventsInputSchema.parse({
+});
+/** Go zero value for EventPage in scripted cases. */
+export const emptyEventPage: EventPage = EventPageSchema.parse({
   "data": [],
   "has_more": false,
 });
@@ -945,6 +984,44 @@ export function getContactImportGetContactImportDefault(): Case<ContactImport> {
 export function getContactImportDefault(): Case<ContactImport> { return getContactImportGetContactImportDefault(); }
 
 /** Script the found branch. */
+export function getContactPropertyFound(value: ContactProperty, failure?: Failure): Case<ContactProperty> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContactPropertyNotFound(value: ContactProperty, failure?: Failure): Case<ContactProperty> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContactPropertyProviderRejected(value: ContactProperty, failure?: Failure): Case<ContactProperty> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContactPropertyInvalidResponse(value: ContactProperty, failure?: Failure): Case<ContactProperty> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContactPropertyDefect(value: ContactProperty, failure?: Failure): Case<ContactProperty> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContactProperty. */
+export function getContactPropertyRetry(failure: Failure, retryAfterMs = 0): Case<ContactProperty> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getContactPropertyDefault for getContactProperty. */
+export function getContactPropertyGetContactPropertyDefault(): Case<ContactProperty> {
+  const value = ContactPropertySchema.parse(parseExactIntegerJSON("{\"fallback_value\":\"Acme\",\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\"}"));
+  return branchCase("found", value);
+}
+/** Default getContactProperty scenario. */
+export function getContactPropertyDefault(): Case<ContactProperty> { return getContactPropertyGetContactPropertyDefault(); }
+
+/** Script the listed branch. */
+export function listContactPropertiesListed(value: ContactPropertyPage, failure?: Failure): Case<ContactPropertyPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactPropertiesProviderRejected(value: ContactPropertyPage, failure?: Failure): Case<ContactPropertyPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactPropertiesInvalidResponse(value: ContactPropertyPage, failure?: Failure): Case<ContactPropertyPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactPropertiesDefect(value: ContactPropertyPage, failure?: Failure): Case<ContactPropertyPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContactProperties. */
+export function listContactPropertiesRetry(failure: Failure, retryAfterMs = 0): Case<ContactPropertyPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listContactPropertiesDefault for listContactProperties. */
+export function listContactPropertiesListContactPropertiesDefault(): Case<ContactPropertyPage> {
+  const value = ContactPropertyPageSchema.parse(parseExactIntegerJSON("{\"data\":[{\"fallback_value\":\"Acme\",\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\"}],\"has_more\":false}"));
+  return branchCase("listed", value);
+}
+/** Default listContactProperties scenario. */
+export function listContactPropertiesDefault(): Case<ContactPropertyPage> { return listContactPropertiesListContactPropertiesDefault(); }
+
+/** Script the found branch. */
 export function getBroadcastFound(value: Broadcast, failure?: Failure): Case<Broadcast> { return branchCase("found", value, failure); }
 /** Script the notFound branch. */
 export function getBroadcastNotFound(value: Broadcast, failure?: Failure): Case<Broadcast> { return branchCase("notFound", value, failure); }
@@ -1303,6 +1380,44 @@ export function listWebhookEventAttemptsListWebhookEventAttemptsDefault(): Case<
 export function listWebhookEventAttemptsDefault(): Case<WebhookEventAttemptPage> { return listWebhookEventAttemptsListWebhookEventAttemptsDefault(); }
 
 /** Script the found branch. */
+export function getEventFound(value: Event, failure?: Failure): Case<Event> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEventNotFound(value: Event, failure?: Failure): Case<Event> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEventProviderRejected(value: Event, failure?: Failure): Case<Event> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEventInvalidResponse(value: Event, failure?: Failure): Case<Event> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEventDefect(value: Event, failure?: Failure): Case<Event> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEvent. */
+export function getEventRetry(failure: Failure, retryAfterMs = 0): Case<Event> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getEventDefault for getEvent. */
+export function getEventGetEventDefault(): Case<Event> {
+  const value = EventSchema.parse(parseExactIntegerJSON("{\"created_at\":\"\",\"id\":\"event-1\",\"name\":\"order.paid\",\"schema\":{\"total\":\"number\"},\"updated_at\":\"\"}"));
+  return branchCase("found", value);
+}
+/** Default getEvent scenario. */
+export function getEventDefault(): Case<Event> { return getEventGetEventDefault(); }
+
+/** Script the listed branch. */
+export function listEventsListed(value: EventPage, failure?: Failure): Case<EventPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEventsProviderRejected(value: EventPage, failure?: Failure): Case<EventPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEventsInvalidResponse(value: EventPage, failure?: Failure): Case<EventPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEventsDefect(value: EventPage, failure?: Failure): Case<EventPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEvents. */
+export function listEventsRetry(failure: Failure, retryAfterMs = 0): Case<EventPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listEventsDefault for listEvents. */
+export function listEventsListEventsDefault(): Case<EventPage> {
+  const value = EventPageSchema.parse(parseExactIntegerJSON("{\"data\":[{\"created_at\":\"\",\"id\":\"event-1\",\"name\":\"order.paid\",\"schema\":{\"total\":\"number\"},\"updated_at\":\"\"}],\"has_more\":false}"));
+  return branchCase("listed", value);
+}
+/** Default listEvents scenario. */
+export function listEventsDefault(): Case<EventPage> { return listEventsListEventsDefault(); }
+
+/** Script the found branch. */
 export function getAutomationFound(value: Automation, failure?: Failure): Case<Automation> { return branchCase("found", value, failure); }
 /** Script the notFound branch. */
 export function getAutomationNotFound(value: Automation, failure?: Failure): Case<Automation> { return branchCase("notFound", value, failure); }
@@ -1636,6 +1751,8 @@ export class GeneratedMock implements Operations {
   readonly #getContactTopics: MockQuery<GetContactTopicsInput, ContactTopicPage>;
   readonly #listContactImports: MockQuery<ListContactImportsInput, ContactImportPage>;
   readonly #getContactImport: MockQuery<GetContactImportInput, ContactImport>;
+  readonly #getContactProperty: MockQuery<GetContactPropertyInput, ContactProperty>;
+  readonly #listContactProperties: MockQuery<ListContactPropertiesInput, ContactPropertyPage>;
   readonly #getBroadcast: MockQuery<GetBroadcastInput, Broadcast>;
   readonly #listBroadcasts: MockQuery<ListBroadcastsInput, BroadcastPage>;
   readonly #listBroadcastRecipients: MockQuery<ListBroadcastRecipientsInput, BroadcastRecipientPage>;
@@ -1655,6 +1772,8 @@ export class GeneratedMock implements Operations {
   readonly #listWebhookEvents: MockQuery<ListWebhookEventsInput, WebhookEventPage>;
   readonly #getWebhookEvent: MockQuery<GetWebhookEventInput, WebhookEvent>;
   readonly #listWebhookEventAttempts: MockQuery<ListWebhookEventAttemptsInput, WebhookEventAttemptPage>;
+  readonly #getEvent: MockQuery<GetEventInput, Event>;
+  readonly #listEvents: MockQuery<ListEventsInput, EventPage>;
   readonly #getAutomation: MockQuery<GetAutomationInput, Automation>;
   readonly #listAutomations: MockQuery<ListAutomationsInput, AutomationPage>;
   readonly #listAutomationRuns: MockQuery<ListAutomationRunsInput, AutomationRunPage>;
@@ -1692,6 +1811,8 @@ export class GeneratedMock implements Operations {
     this.#getContactTopics = newQuery<GetContactTopicsInput, ContactTopicPage>(GetContactTopicsDefinition).default(getContactTopicsDefault());
     this.#listContactImports = newQuery<ListContactImportsInput, ContactImportPage>(ListContactImportsDefinition).default(listContactImportsDefault());
     this.#getContactImport = newQuery<GetContactImportInput, ContactImport>(GetContactImportDefinition).default(getContactImportDefault());
+    this.#getContactProperty = newQuery<GetContactPropertyInput, ContactProperty>(GetContactPropertyDefinition).default(getContactPropertyDefault());
+    this.#listContactProperties = newQuery<ListContactPropertiesInput, ContactPropertyPage>(ListContactPropertiesDefinition).default(listContactPropertiesDefault());
     this.#getBroadcast = newQuery<GetBroadcastInput, Broadcast>(GetBroadcastDefinition).default(getBroadcastDefault());
     this.#listBroadcasts = newQuery<ListBroadcastsInput, BroadcastPage>(ListBroadcastsDefinition).default(listBroadcastsDefault());
     this.#listBroadcastRecipients = newQuery<ListBroadcastRecipientsInput, BroadcastRecipientPage>(ListBroadcastRecipientsDefinition).default(listBroadcastRecipientsDefault());
@@ -1711,6 +1832,8 @@ export class GeneratedMock implements Operations {
     this.#listWebhookEvents = newQuery<ListWebhookEventsInput, WebhookEventPage>(ListWebhookEventsDefinition).default(listWebhookEventsDefault());
     this.#getWebhookEvent = newQuery<GetWebhookEventInput, WebhookEvent>(GetWebhookEventDefinition).default(getWebhookEventDefault());
     this.#listWebhookEventAttempts = newQuery<ListWebhookEventAttemptsInput, WebhookEventAttemptPage>(ListWebhookEventAttemptsDefinition).default(listWebhookEventAttemptsDefault());
+    this.#getEvent = newQuery<GetEventInput, Event>(GetEventDefinition).default(getEventDefault());
+    this.#listEvents = newQuery<ListEventsInput, EventPage>(ListEventsDefinition).default(listEventsDefault());
     this.#getAutomation = newQuery<GetAutomationInput, Automation>(GetAutomationDefinition).default(getAutomationDefault());
     this.#listAutomations = newQuery<ListAutomationsInput, AutomationPage>(ListAutomationsDefinition).default(listAutomationsDefault());
     this.#listAutomationRuns = newQuery<ListAutomationRunsInput, AutomationRunPage>(ListAutomationRunsDefinition).default(listAutomationRunsDefault());
@@ -1749,6 +1872,8 @@ export class GeneratedMock implements Operations {
   getContactTopics(): MockQuery<GetContactTopicsInput, ContactTopicPage> { return this.#getContactTopics; }
   listContactImports(): MockQuery<ListContactImportsInput, ContactImportPage> { return this.#listContactImports; }
   getContactImport(): MockQuery<GetContactImportInput, ContactImport> { return this.#getContactImport; }
+  getContactProperty(): MockQuery<GetContactPropertyInput, ContactProperty> { return this.#getContactProperty; }
+  listContactProperties(): MockQuery<ListContactPropertiesInput, ContactPropertyPage> { return this.#listContactProperties; }
   getBroadcast(): MockQuery<GetBroadcastInput, Broadcast> { return this.#getBroadcast; }
   listBroadcasts(): MockQuery<ListBroadcastsInput, BroadcastPage> { return this.#listBroadcasts; }
   listBroadcastRecipients(): MockQuery<ListBroadcastRecipientsInput, BroadcastRecipientPage> { return this.#listBroadcastRecipients; }
@@ -1768,6 +1893,8 @@ export class GeneratedMock implements Operations {
   listWebhookEvents(): MockQuery<ListWebhookEventsInput, WebhookEventPage> { return this.#listWebhookEvents; }
   getWebhookEvent(): MockQuery<GetWebhookEventInput, WebhookEvent> { return this.#getWebhookEvent; }
   listWebhookEventAttempts(): MockQuery<ListWebhookEventAttemptsInput, WebhookEventAttemptPage> { return this.#listWebhookEventAttempts; }
+  getEvent(): MockQuery<GetEventInput, Event> { return this.#getEvent; }
+  listEvents(): MockQuery<ListEventsInput, EventPage> { return this.#listEvents; }
   getAutomation(): MockQuery<GetAutomationInput, Automation> { return this.#getAutomation; }
   listAutomations(): MockQuery<ListAutomationsInput, AutomationPage> { return this.#listAutomations; }
   listAutomationRuns(): MockQuery<ListAutomationRunsInput, AutomationRunPage> { return this.#listAutomationRuns; }
@@ -1803,6 +1930,8 @@ export class GeneratedMock implements Operations {
     this.#getContactTopics.assertNoFailures();
     this.#listContactImports.assertNoFailures();
     this.#getContactImport.assertNoFailures();
+    this.#getContactProperty.assertNoFailures();
+    this.#listContactProperties.assertNoFailures();
     this.#getBroadcast.assertNoFailures();
     this.#listBroadcasts.assertNoFailures();
     this.#listBroadcastRecipients.assertNoFailures();
@@ -1822,6 +1951,8 @@ export class GeneratedMock implements Operations {
     this.#listWebhookEvents.assertNoFailures();
     this.#getWebhookEvent.assertNoFailures();
     this.#listWebhookEventAttempts.assertNoFailures();
+    this.#getEvent.assertNoFailures();
+    this.#listEvents.assertNoFailures();
     this.#getAutomation.assertNoFailures();
     this.#listAutomations.assertNoFailures();
     this.#listAutomationRuns.assertNoFailures();

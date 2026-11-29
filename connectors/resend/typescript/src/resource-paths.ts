@@ -412,3 +412,23 @@ export function listBroadcastRecipients(input: Models.ListBroadcastRecipientsInp
     bounce_type: input.bounceType ?? '',
   });
 }
+
+/** Build the getContactProperty provider route. */
+export function getContactProperty(input: Models.GetContactPropertyInput): string {
+  return '/contact-properties/' + segment(input.id);
+}
+
+/** Build the listContactProperties provider route. */
+export function listContactProperties(input: Models.ListContactPropertiesInput): string {
+  return '/contact-properties' + page(input.limit, input.after);
+}
+
+/** Build the getEvent provider route. */
+export function getEvent(input: Models.GetEventInput): string {
+  return '/events/' + segment(input.identifier);
+}
+
+/** Build the listEvents provider route. */
+export function listEvents(input: Models.ListEventsInput): string {
+  return '/events' + page(input.limit, input.after);
+}

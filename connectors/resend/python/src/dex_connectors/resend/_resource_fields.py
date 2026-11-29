@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: MIT
 """Decode only public Resend fields with Go's scalar and collection defaults."""
 
+import math
 from collections.abc import Callable
+from decimal import Decimal
 from typing import TypeVar
 
 from . import models
@@ -15,7 +17,7 @@ def _object(value: object) -> dict[str, object]:
         return {}
     if not isinstance(value, dict):
         raise ValueError("invalid Resend record")
-    return value
+    return {key.lower(): field for key, field in value.items()}
 
 
 def _text(value: object) -> str:
@@ -649,3 +651,71 @@ def decode_broadcast_recipient_page(value: object) -> models.BroadcastRecipientP
         data=_items(fields.get("data"), decode_broadcast_recipient, required=True),
         has_more=_flag(fields.get("has_more")),
     )
+
+
+def decode_contact_property(value: object) -> models.ContactProperty:
+    """Project the provider record onto the public ContactProperty fields."""
+    fields = _object(value)
+    return models.ContactProperty(
+        id=_text(fields.get("id")),
+        key=_text(fields.get("key")),
+        type=_text(fields.get("type")),
+        fallback_value=_property_fallback(fields.get("fallback_value")),
+    )
+
+
+def decode_contact_property_page(value: object) -> models.ContactPropertyPage:
+    """Project the provider record onto the public ContactPropertyPage fields."""
+    fields = _object(value)
+    return models.ContactPropertyPage(
+        data=_items(fields.get("data"), decode_contact_property, required=True),
+        has_more=_flag(fields.get("has_more")),
+    )
+
+
+def decode_event(value: object) -> models.Event:
+    """Project the provider record onto the public Event fields."""
+    fields = _object(value)
+    return models.Event(
+        id=_text(fields.get("id")),
+        name=_text(fields.get("name")),
+        schema=_event_schema(fields.get("schema")),
+        created_at=_text(fields.get("created_at")),
+        updated_at=_text(fields.get("updated_at")),
+    )
+
+
+def decode_event_page(value: object) -> models.EventPage:
+    """Project the provider record onto the public EventPage fields."""
+    fields = _object(value)
+    return models.EventPage(
+        data=_items(fields.get("data"), decode_event, required=True),
+        has_more=_flag(fields.get("has_more")),
+    )
+
+
+def _event_schema(value: object) -> dict[str, str]:
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError("invalid Resend event schema")
+    return {key: _text(field) for key, field in value.items()}
+
+
+def _property_fallback(value: object) -> object:
+    if isinstance(value, dict):
+        return {key: _property_fallback(field) for key, field in value.items()}
+    if isinstance(value, list):
+        return [_property_fallback(item) for item in value]
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        try:
+            number = float(value)
+        except OverflowError as error:
+            raise ValueError("invalid Resend fallback number") from error
+        if not math.isfinite(number):
+            raise ValueError("invalid Resend fallback number")
+        # Go decodes untyped numbers as binary64 and writes integral values below 1e21 in decimal.
+        if number.is_integer() and abs(number) < 1e21:
+            return int(Decimal(str(number)))
+        return number
+    return value

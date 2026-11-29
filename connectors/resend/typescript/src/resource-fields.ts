@@ -625,3 +625,61 @@ export function decodeBroadcastRecipientPage(value: unknown): Models.BroadcastRe
     has_more: flag(row.has_more),
   };
 }
+
+/** Read the public ContactProperty fields from a Resend response. */
+export function decodeContactProperty(value: unknown): Models.ContactProperty {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    key: text(row.key),
+    type: text(row.type),
+    fallback_value: propertyFallback(row.fallback_value),
+  };
+}
+
+/** Read the public ContactPropertyPage fields from a Resend response. */
+export function decodeContactPropertyPage(value: unknown): Models.ContactPropertyPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeContactProperty, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public Event fields from a Resend response. */
+export function decodeEvent(value: unknown): Models.Event {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    name: text(row.name),
+    schema: eventSchema(row.schema),
+    created_at: text(row.created_at),
+    updated_at: text(row.updated_at),
+  };
+}
+
+/** Read the public EventPage fields from a Resend response. */
+export function decodeEventPage(value: unknown): Models.EventPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeEvent, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+function eventSchema(value: unknown): Record<string, string> {
+  if (value == null) return {};
+  if (typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype)
+    throw new TypeError('invalid Resend event schema');
+  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, text(field)]));
+}
+
+function propertyFallback(value: unknown): unknown {
+  if (value == null) return null;
+  // Parse the original numeric tokens as binary64, including numbers nested inside fallback records.
+  return JSON.parse(JSON.stringify(value), (_key, field: unknown) => {
+    if (typeof field === 'number' && !Number.isFinite(field))
+      throw new TypeError('invalid Resend fallback number');
+    return field;
+  });
+}

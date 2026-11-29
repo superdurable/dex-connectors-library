@@ -438,6 +438,36 @@ export interface GetContactImportInput {
   /** ID is the import ID. */
   "id": string;
 }
+/** GetContactPropertyInput selects a contact property. */
+export interface GetContactPropertyInput {
+  /** ID is the property ID. */
+  "id": string;
+}
+/** ContactProperty contains a typed property definition. */
+export interface ContactProperty {
+  /** ID is the stable provider property ID. */
+  "id": string;
+  /** Key is the contact property identifier. */
+  "key": string;
+  /** Type is string or number. */
+  "type": string;
+  /** FallbackValue is the provider's default string or number. */
+  "fallback_value": unknown | null;
+}
+/** ListContactPropertiesInput selects a bounded property page. */
+export interface ListContactPropertiesInput {
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive property ID cursor. */
+  "after"?: string | undefined;
+}
+/** ContactPropertyPage contains one property page. */
+export interface ContactPropertyPage {
+  /** Data contains property definitions. */
+  "data": Array<ContactProperty> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
 /** GetBroadcastInput selects a broadcast. */
 export interface GetBroadcastInput {
   /** ID is the broadcast ID. */
@@ -786,6 +816,38 @@ export interface WebhookEventAttempt {
 export interface WebhookEventAttemptPage {
   /** Data contains delivery status metadata. */
   "data": Array<WebhookEventAttempt> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetEventInput selects an event type by ID or name. */
+export interface GetEventInput {
+  /** Identifier is the event ID or name. */
+  "identifier": string;
+}
+/** Event contains an automation event type and its schema. */
+export interface Event {
+  /** ID is the event ID. */
+  "id": string;
+  /** Name is the event name. */
+  "name": string;
+  /** Schema maps payload keys to supported types. */
+  "schema": { [key: string]: string } | null;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+  /** UpdatedAt is the optional update timestamp. */
+  "updated_at": string;
+}
+/** ListEventsInput selects one event type page. */
+export interface ListEventsInput {
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive event cursor. */
+  "after"?: string | undefined;
+}
+/** EventPage contains one event type page. */
+export interface EventPage {
+  /** Data contains event type summaries. */
+  "data": Array<Event> | null;
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
@@ -1398,6 +1460,31 @@ export const GetContactImportInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<GetContactImportInput>;
 
+/** Runtime validator for GetContactPropertyInput. */
+export const GetContactPropertyInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetContactPropertyInput>;
+
+/** Runtime validator for ContactProperty. */
+export const ContactPropertySchema = z.strictObject({
+  "id": z.string(),
+  "key": z.string(),
+  "type": z.string(),
+  "fallback_value": z.unknown().nullable(),
+}) satisfies z.ZodType<ContactProperty>;
+
+/** Runtime validator for ListContactPropertiesInput. */
+export const ListContactPropertiesInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListContactPropertiesInput>;
+
+/** Runtime validator for ContactPropertyPage. */
+export const ContactPropertyPageSchema = z.strictObject({
+  "data": z.array(ContactPropertySchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<ContactPropertyPage>;
+
 /** Runtime validator for GetBroadcastInput. */
 export const GetBroadcastInputSchema = z.strictObject({
   "id": z.string(),
@@ -1670,6 +1757,32 @@ export const WebhookEventAttemptPageSchema = z.strictObject({
   "data": z.array(WebhookEventAttemptSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<WebhookEventAttemptPage>;
+
+/** Runtime validator for GetEventInput. */
+export const GetEventInputSchema = z.strictObject({
+  "identifier": z.string(),
+}) satisfies z.ZodType<GetEventInput>;
+
+/** Runtime validator for Event. */
+export const EventSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "schema": z.record(z.string(), z.string()).nullable(),
+  "created_at": z.string(),
+  "updated_at": z.string(),
+}) satisfies z.ZodType<Event>;
+
+/** Runtime validator for ListEventsInput. */
+export const ListEventsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListEventsInput>;
+
+/** Runtime validator for EventPage. */
+export const EventPageSchema = z.strictObject({
+  "data": z.array(EventSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<EventPage>;
 
 /** Runtime validator for GetAutomationInput. */
 export const GetAutomationInputSchema = z.strictObject({

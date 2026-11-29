@@ -51,6 +51,10 @@ import { GetInboxThreadEmailFlow } from './get-inbox-thread-email.js';
 import { ListInboxDraftsFlow } from './list-inbox-drafts.js';
 import { GetInboxDraftFlow } from './get-inbox-draft.js';
 import { ListBroadcastRecipientsFlow } from './list-broadcast-recipients.js';
+import { GetContactPropertyFlow } from './get-contact-property.js';
+import { ListContactPropertiesFlow } from './list-contact-properties.js';
+import { GetEventFlow } from './get-event.js';
+import { ListEventsFlow } from './list-events.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -76,6 +80,10 @@ export function resourceFlows(connection: Connection) {
     listInboxDrafts: new ListInboxDraftsFlow(connection),
     getInboxDraft: new GetInboxDraftFlow(connection),
     listBroadcastRecipients: new ListBroadcastRecipientsFlow(connection),
+    getContactProperty: new GetContactPropertyFlow(connection),
+    listContactProperties: new ListContactPropertiesFlow(connection),
+    getEvent: new GetEventFlow(connection),
+    listEvents: new ListEventsFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

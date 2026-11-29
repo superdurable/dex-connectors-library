@@ -152,6 +152,14 @@ it('retries every resource query over HTTP and returns its recorded Go output th
       flows.listBroadcastRecipients,
       models.ListBroadcastRecipientsInputSchema,
     );
+    await verify('getContactProperty', flows.getContactProperty, models.GetContactPropertyInputSchema);
+    await verify(
+      'listContactProperties',
+      flows.listContactProperties,
+      models.ListContactPropertiesInputSchema,
+    );
+    await verify('getEvent', flows.getEvent, models.GetEventInputSchema);
+    await verify('listEvents', flows.listEvents, models.ListEventsInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

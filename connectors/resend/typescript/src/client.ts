@@ -569,6 +569,48 @@ export class ResendClient {
       records.decodeBroadcastRecipientPage,
     );
   }
+  /** Bind the getContactProperty query to this client. */
+  getContactProperty(): Query<Models.GetContactPropertyInput, Models.ContactProperty> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetContactPropertyDefinition,
+      'found',
+      routes.getContactProperty,
+      records.decodeContactProperty,
+      ['id', 'key', 'type'],
+    );
+  }
+  /** Bind the listContactProperties query to this client. */
+  listContactProperties(): Query<Models.ListContactPropertiesInput, Models.ContactPropertyPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListContactPropertiesDefinition,
+      'listed',
+      routes.listContactProperties,
+      records.decodeContactPropertyPage,
+    );
+  }
+  /** Bind the getEvent query to this client. */
+  getEvent(): Query<Models.GetEventInput, Models.Event> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetEventDefinition,
+      'found',
+      routes.getEvent,
+      records.decodeEvent,
+      ['id'],
+    );
+  }
+  /** Bind the listEvents query to this client. */
+  listEvents(): Query<Models.ListEventsInput, Models.EventPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListEventsDefinition,
+      'listed',
+      routes.listEvents,
+      records.decodeEventPage,
+    );
+  }
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

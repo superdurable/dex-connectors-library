@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactTopic, ContactTopicPage, Domain, DomainClaim, DomainClaimRecord, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabel, InboxLabelList, InboxPage, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION, SENT
+from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactTopic, ContactTopicPage, Domain, DomainClaim, DomainClaimRecord, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, Event, EventPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabel, InboxLabelList, InboxPage, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
+from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION, SENT
 
 def send_email_sent(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
     return Case.branch_result(SENT, value, failure)
@@ -1746,6 +1746,136 @@ def list_broadcast_recipients_default() -> Case[BroadcastRecipientPage]:
 
 setattr(list_broadcast_recipients_default, '__module__', "dex_connectors.resend.resendmock")
 
+def get_contact_property_found(value: ContactProperty, failure: Failure | None = None) -> Case[ContactProperty]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_contact_property_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_property_not_found(value: ContactProperty, failure: Failure | None = None) -> Case[ContactProperty]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_contact_property_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_property_provider_rejected(value: ContactProperty, failure: Failure | None = None) -> Case[ContactProperty]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_contact_property_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_property_invalid_response(value: ContactProperty, failure: Failure | None = None) -> Case[ContactProperty]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_contact_property_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_property_defect(value: ContactProperty, failure: Failure | None = None) -> Case[ContactProperty]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_contact_property_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_property_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactProperty]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_contact_property_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_contact_property_default() -> Case[ContactProperty]:
+    return Case.branch_result(FOUND, ContactProperty(id='property-1', key='company_name', type='string', fallback_value='Acme'))
+
+setattr(get_contact_property_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_properties_listed(value: ContactPropertyPage, failure: Failure | None = None) -> Case[ContactPropertyPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_contact_properties_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_properties_provider_rejected(value: ContactPropertyPage, failure: Failure | None = None) -> Case[ContactPropertyPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_contact_properties_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_properties_invalid_response(value: ContactPropertyPage, failure: Failure | None = None) -> Case[ContactPropertyPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_contact_properties_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_properties_defect(value: ContactPropertyPage, failure: Failure | None = None) -> Case[ContactPropertyPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_contact_properties_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_properties_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactPropertyPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_contact_properties_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_contact_properties_default() -> Case[ContactPropertyPage]:
+    return Case.branch_result(LISTED, ContactPropertyPage(data=(ContactProperty(id='property-1', key='company_name', type='string', fallback_value='Acme'),), has_more=False))
+
+setattr(list_contact_properties_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_event_found(value: Event, failure: Failure | None = None) -> Case[Event]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_event_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_event_not_found(value: Event, failure: Failure | None = None) -> Case[Event]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_event_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_event_provider_rejected(value: Event, failure: Failure | None = None) -> Case[Event]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_event_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_event_invalid_response(value: Event, failure: Failure | None = None) -> Case[Event]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_event_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_event_defect(value: Event, failure: Failure | None = None) -> Case[Event]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_event_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_event_retry(failure: Failure, after_seconds: float = 0) -> Case[Event]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_event_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_event_default() -> Case[Event]:
+    return Case.branch_result(FOUND, Event(id='event-1', name='order.paid', schema={'total': 'number'}))
+
+setattr(get_event_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_events_listed(value: EventPage, failure: Failure | None = None) -> Case[EventPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_events_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_events_provider_rejected(value: EventPage, failure: Failure | None = None) -> Case[EventPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_events_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_events_invalid_response(value: EventPage, failure: Failure | None = None) -> Case[EventPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_events_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_events_defect(value: EventPage, failure: Failure | None = None) -> Case[EventPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_events_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_events_retry(failure: Failure, after_seconds: float = 0) -> Case[EventPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_events_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_events_default() -> Case[EventPage]:
+    return Case.branch_result(LISTED, EventPage(data=(Event(id='event-1', name='order.paid', schema={'total': 'number'}),), has_more=False))
+
+setattr(list_events_default, '__module__', "dex_connectors.resend.resendmock")
+
 
 class Mock:
 
@@ -1856,6 +1986,14 @@ class Mock:
         self.get_inbox_draft_script.default(get_inbox_draft_default())
         self.list_broadcast_recipients_script: Query[ListBroadcastRecipientsInput, BroadcastRecipientPage] = Query(LIST_BROADCAST_RECIPIENTS_DEFINITION)
         self.list_broadcast_recipients_script.default(list_broadcast_recipients_default())
+        self.get_contact_property_script: Query[GetContactPropertyInput, ContactProperty] = Query(GET_CONTACT_PROPERTY_DEFINITION)
+        self.get_contact_property_script.default(get_contact_property_default())
+        self.list_contact_properties_script: Query[ListContactPropertiesInput, ContactPropertyPage] = Query(LIST_CONTACT_PROPERTIES_DEFINITION)
+        self.list_contact_properties_script.default(list_contact_properties_default())
+        self.get_event_script: Query[GetEventInput, Event] = Query(GET_EVENT_DEFINITION)
+        self.get_event_script.default(get_event_default())
+        self.list_events_script: Query[ListEventsInput, EventPage] = Query(LIST_EVENTS_DEFINITION)
+        self.list_events_script.default(list_events_default())
         self._connection = new_connection_with_operations(
             send_email=self.send_email_script,
             get_email=self.get_email_script,
@@ -1910,6 +2048,10 @@ class Mock:
             list_inbox_drafts=self.list_inbox_drafts_script,
             get_inbox_draft=self.get_inbox_draft_script,
             list_broadcast_recipients=self.list_broadcast_recipients_script,
+            get_contact_property=self.get_contact_property_script,
+            list_contact_properties=self.list_contact_properties_script,
+            get_event=self.get_event_script,
+            list_events=self.list_events_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -2267,4 +2409,30 @@ __all__ = [
     "list_broadcast_recipients_defect",
     "list_broadcast_recipients_retry",
     "list_broadcast_recipients_default",
+    "get_contact_property_found",
+    "get_contact_property_not_found",
+    "get_contact_property_provider_rejected",
+    "get_contact_property_invalid_response",
+    "get_contact_property_defect",
+    "get_contact_property_retry",
+    "get_contact_property_default",
+    "list_contact_properties_listed",
+    "list_contact_properties_provider_rejected",
+    "list_contact_properties_invalid_response",
+    "list_contact_properties_defect",
+    "list_contact_properties_retry",
+    "list_contact_properties_default",
+    "get_event_found",
+    "get_event_not_found",
+    "get_event_provider_rejected",
+    "get_event_invalid_response",
+    "get_event_defect",
+    "get_event_retry",
+    "get_event_default",
+    "list_events_listed",
+    "list_events_provider_rejected",
+    "list_events_invalid_response",
+    "list_events_defect",
+    "list_events_retry",
+    "list_events_default",
 ]

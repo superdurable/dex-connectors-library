@@ -34,6 +34,8 @@ from .models import ContactImport as ContactImport
 from .models import ContactImportCounts as ContactImportCounts
 from .models import ContactImportPage as ContactImportPage
 from .models import ContactPage as ContactPage
+from .models import ContactProperty as ContactProperty
+from .models import ContactPropertyPage as ContactPropertyPage
 from .models import ContactTopic as ContactTopic
 from .models import ContactTopicPage as ContactTopicPage
 from .models import Domain as Domain
@@ -44,15 +46,19 @@ from .models import Email, GetEmailInput, SendEmailInput, SentEmail
 from .models import EmailAttachment as EmailAttachment
 from .models import EmailAttachmentPage as EmailAttachmentPage
 from .models import EmailPage as EmailPage
+from .models import Event as Event
+from .models import EventPage as EventPage
 from .models import GetAutomationInput as GetAutomationInput
 from .models import GetAutomationRunInput as GetAutomationRunInput
 from .models import GetBroadcastInput as GetBroadcastInput
 from .models import GetContactImportInput as GetContactImportInput
 from .models import GetContactInput as GetContactInput
+from .models import GetContactPropertyInput as GetContactPropertyInput
 from .models import GetContactTopicsInput as GetContactTopicsInput
 from .models import GetDomainClaimInput as GetDomainClaimInput
 from .models import GetDomainInput as GetDomainInput
 from .models import GetEmailAttachmentInput as GetEmailAttachmentInput
+from .models import GetEventInput as GetEventInput
 from .models import GetInboxAgentInput as GetInboxAgentInput
 from .models import GetInboxDraftInput as GetInboxDraftInput
 from .models import GetInboxInput as GetInboxInput
@@ -85,11 +91,13 @@ from .models import ListBroadcastClickedLinksInput as ListBroadcastClickedLinksI
 from .models import ListBroadcastRecipientsInput as ListBroadcastRecipientsInput
 from .models import ListBroadcastsInput as ListBroadcastsInput
 from .models import ListContactImportsInput as ListContactImportsInput
+from .models import ListContactPropertiesInput as ListContactPropertiesInput
 from .models import ListContactSegmentsInput as ListContactSegmentsInput
 from .models import ListContactsInput as ListContactsInput
 from .models import ListDomainsInput as ListDomainsInput
 from .models import ListEmailAttachmentsInput as ListEmailAttachmentsInput
 from .models import ListEmailsInput as ListEmailsInput
+from .models import ListEventsInput as ListEventsInput
 from .models import ListInboxDraftsInput as ListInboxDraftsInput
 from .models import ListInboxesInput as ListInboxesInput
 from .models import ListInboxLabelsInput as ListInboxLabelsInput
@@ -129,12 +137,14 @@ from .steps import new_get_automation_run_step as new_get_automation_run_step
 from .steps import new_get_automation_step as new_get_automation_step
 from .steps import new_get_broadcast_step as new_get_broadcast_step
 from .steps import new_get_contact_import_step as new_get_contact_import_step
+from .steps import new_get_contact_property_step as new_get_contact_property_step
 from .steps import new_get_contact_step as new_get_contact_step
 from .steps import new_get_contact_topics_step as new_get_contact_topics_step
 from .steps import new_get_domain_claim_step as new_get_domain_claim_step
 from .steps import new_get_domain_step as new_get_domain_step
 from .steps import new_get_email_attachment_step as new_get_email_attachment_step
 from .steps import new_get_email_step, new_send_email_step
+from .steps import new_get_event_step as new_get_event_step
 from .steps import new_get_inbox_agent_step as new_get_inbox_agent_step
 from .steps import new_get_inbox_draft_step as new_get_inbox_draft_step
 from .steps import new_get_inbox_step as new_get_inbox_step
@@ -155,11 +165,13 @@ from .steps import new_list_broadcast_clicked_links_step as new_list_broadcast_c
 from .steps import new_list_broadcast_recipients_step as new_list_broadcast_recipients_step
 from .steps import new_list_broadcasts_step as new_list_broadcasts_step
 from .steps import new_list_contact_imports_step as new_list_contact_imports_step
+from .steps import new_list_contact_properties_step as new_list_contact_properties_step
 from .steps import new_list_contact_segments_step as new_list_contact_segments_step
 from .steps import new_list_contacts_step as new_list_contacts_step
 from .steps import new_list_domains_step as new_list_domains_step
 from .steps import new_list_email_attachments_step as new_list_email_attachments_step
 from .steps import new_list_emails_step as new_list_emails_step
+from .steps import new_list_events_step as new_list_events_step
 from .steps import new_list_inbox_drafts_step as new_list_inbox_drafts_step
 from .steps import new_list_inbox_labels_step as new_list_inbox_labels_step
 from .steps import new_list_inbox_thread_emails_step as new_list_inbox_thread_emails_step
@@ -235,6 +247,18 @@ __all__ = [
     "new_list_inbox_drafts_step",
     "new_get_inbox_draft_step",
     "new_list_broadcast_recipients_step",
+    "GetContactPropertyInput",
+    "ListContactPropertiesInput",
+    "GetEventInput",
+    "ListEventsInput",
+    "ContactProperty",
+    "ContactPropertyPage",
+    "Event",
+    "EventPage",
+    "new_get_contact_property_step",
+    "new_list_contact_properties_step",
+    "new_get_event_step",
+    "new_list_events_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

@@ -8,8 +8,10 @@ import com.fasterxml.jackson.databind.*;
 import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
 import io.superdurable.dexconnectors.resend.AutomationsModels.*;
 import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
+import io.superdurable.dexconnectors.resend.ContactPropertyModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
@@ -561,6 +563,26 @@ public final class ResendClient {
     /** Bind the listBroadcastRecipients Query to this client. */
     public Query<ListBroadcastRecipientsInput, BroadcastRecipientPage> listBroadcastRecipients() {
         return BroadcastRecipientQueries.listBroadcastRecipients(this);
+    }
+
+    /** Bind the getContactProperty Query to this client. */
+    public Query<GetContactPropertyInput, ContactProperty> getContactProperty() {
+        return ContactPropertyQueries.getContactProperty(this);
+    }
+
+    /** Bind the listContactProperties Query to this client. */
+    public Query<ListContactPropertiesInput, ContactPropertyPage> listContactProperties() {
+        return ContactPropertyQueries.listContactProperties(this);
+    }
+
+    /** Bind the getEvent Query to this client. */
+    public Query<GetEventInput, Event> getEvent() {
+        return EventQueries.getEvent(this);
+    }
+
+    /** Bind the listEvents Query to this client. */
+    public Query<ListEventsInput, EventPage> listEvents() {
+        return EventQueries.listEvents(this);
     }
 
     /** Bind the getLog query using this client's settings. */

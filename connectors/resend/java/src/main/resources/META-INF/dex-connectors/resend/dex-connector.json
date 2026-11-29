@@ -940,6 +940,110 @@
       }
     },
     {
+      "name": "newGetContactPropertyStep",
+      "kind": "query",
+      "operationId": "getContactProperty",
+      "inputType": "GetContactPropertyInput",
+      "description": "Get Contact Property through the Resend Contact Properties API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContactPropertyInput selects a contact property.",
+        "properties": {
+          "id": {
+            "description": "ID is the property ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactPropertiesStep",
+      "kind": "query",
+      "operationId": "listContactProperties",
+      "inputType": "ListContactPropertiesInput",
+      "description": "List Contact Properties through the Resend Contact Properties API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactPropertiesInput selects a bounded property page.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive property ID cursor.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetBroadcastStep",
       "kind": "query",
       "operationId": "getBroadcast",
@@ -1973,6 +2077,110 @@
           "eventId",
           "webhookId"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEventStep",
+      "kind": "query",
+      "operationId": "getEvent",
+      "inputType": "GetEventInput",
+      "description": "Retrieve one automation event type.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEventInput selects an event type by ID or name.",
+        "properties": {
+          "identifier": {
+            "description": "Identifier is the event ID or name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListEventsStep",
+      "kind": "query",
+      "operationId": "listEvents",
+      "inputType": "ListEventsInput",
+      "description": "List automation event types.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEventsInput selects one event type page.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive event cursor.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          }
+        },
         "type": "object"
       }
     },

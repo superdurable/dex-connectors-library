@@ -13,11 +13,13 @@ from .get_automation_run import GetAutomationRunFlow
 from .get_broadcast import GetBroadcastFlow
 from .get_contact import GetContactFlow
 from .get_contact_import import GetContactImportFlow
+from .get_contact_property import GetContactPropertyFlow
 from .get_contact_topics import GetContactTopicsFlow
 from .get_domain import GetDomainFlow
 from .get_domain_claim import GetDomainClaimFlow
 from .get_email import GetEmailFlow
 from .get_email_attachment import GetEmailAttachmentFlow
+from .get_event import GetEventFlow
 from .get_inbox import GetInboxFlow
 from .get_inbox_agent import GetInboxAgentFlow
 from .get_inbox_draft import GetInboxDraftFlow
@@ -38,11 +40,13 @@ from .list_broadcast_clicked_links import ListBroadcastClickedLinksFlow
 from .list_broadcast_recipients import ListBroadcastRecipientsFlow
 from .list_broadcasts import ListBroadcastsFlow
 from .list_contact_imports import ListContactImportsFlow
+from .list_contact_properties import ListContactPropertiesFlow
 from .list_contact_segments import ListContactSegmentsFlow
 from .list_contacts import ListContactsFlow
 from .list_domains import ListDomainsFlow
 from .list_email_attachments import ListEmailAttachmentsFlow
 from .list_emails import ListEmailsFlow
+from .list_events import ListEventsFlow
 from .list_inbox_drafts import ListInboxDraftsFlow
 from .list_inbox_labels import ListInboxLabelsFlow
 from .list_inbox_thread_emails import ListInboxThreadEmailsFlow
@@ -97,6 +101,10 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "listInboxDrafts": ListInboxDraftsFlow(connection),
         "getInboxDraft": GetInboxDraftFlow(connection),
         "listBroadcastRecipients": ListBroadcastRecipientsFlow(connection),
+        "getContactProperty": GetContactPropertyFlow(connection),
+        "listContactProperties": ListContactPropertiesFlow(connection),
+        "getEvent": GetEventFlow(connection),
+        "listEvents": ListEventsFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

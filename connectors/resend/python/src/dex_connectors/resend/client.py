@@ -521,6 +521,56 @@ class Client:
             "listed",
         )
 
+    def get_contact_property(self) -> Query[models.GetContactPropertyInput, models.ContactProperty]:
+        """Bind the getContactProperty query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_CONTACT_PROPERTY_DEFINITION,
+            models.GetContactPropertyInput,
+            models.ContactProperty,
+            _resource_paths.get_contact_property,
+            _resource_fields.decode_contact_property,
+            "found",
+            ("id", "key", "type"),
+        )
+
+    def list_contact_properties(self) -> Query[models.ListContactPropertiesInput, models.ContactPropertyPage]:
+        """Bind the listContactProperties query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_CONTACT_PROPERTIES_DEFINITION,
+            models.ListContactPropertiesInput,
+            models.ContactPropertyPage,
+            _resource_paths.list_contact_properties,
+            _resource_fields.decode_contact_property_page,
+            "listed",
+        )
+
+    def get_event(self) -> Query[models.GetEventInput, models.Event]:
+        """Bind the getEvent query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_EVENT_DEFINITION,
+            models.GetEventInput,
+            lambda: models.Event(schema={}),
+            _resource_paths.get_event,
+            _resource_fields.decode_event,
+            "found",
+            ("id",),
+        )
+
+    def list_events(self) -> Query[models.ListEventsInput, models.EventPage]:
+        """Bind the listEvents query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_EVENTS_DEFINITION,
+            models.ListEventsInput,
+            models.EventPage,
+            _resource_paths.list_events,
+            _resource_fields.decode_event_page,
+            "listed",
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -986,7 +1036,6 @@ class _ResourceQuery(Generic[Input, Output]):
             try:
                 document = json.loads(
                     content,
-                    object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
                     parse_constant=_reject_json_constant,
                 )
                 if not isinstance(document, dict):

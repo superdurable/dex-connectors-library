@@ -563,6 +563,68 @@ export const GetContactImportDefinition: QueryDefinition = {
 /** Manifest metadata for getContactImport. */
 export const GetContactImportMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for getContactProperty. */
+export const GetContactPropertyBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend found the contact property. */
+export const GetContactPropertyBranchFound = GetContactPropertyBranch.Found;
+/** The property does not exist. */
+export const GetContactPropertyBranchNotFound = GetContactPropertyBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const GetContactPropertyBranchProviderRejected = GetContactPropertyBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const GetContactPropertyBranchInvalidResponse = GetContactPropertyBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const GetContactPropertyBranchDefect = GetContactPropertyBranch.Defect;
+/** Manifest definition for getContactProperty. */
+export const GetContactPropertyDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContactProperty" },
+  branches: [
+    { id: "found", description: "Resend found the contact property." },
+    { id: "notFound", description: "The property does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContactProperty. */
+export const GetContactPropertyMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContactProperties. */
+export const ListContactPropertiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend listed the contact property. */
+export const ListContactPropertiesBranchListed = ListContactPropertiesBranch.Listed;
+/** Resend definitively rejected the request. */
+export const ListContactPropertiesBranchProviderRejected = ListContactPropertiesBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const ListContactPropertiesBranchInvalidResponse = ListContactPropertiesBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const ListContactPropertiesBranchDefect = ListContactPropertiesBranch.Defect;
+/** Manifest definition for listContactProperties. */
+export const ListContactPropertiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContactProperties" },
+  branches: [
+    { id: "listed", description: "Resend listed the contact property." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContactProperties. */
+export const ListContactPropertiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getBroadcast. */
 export const GetBroadcastBranch = {
   Found: "found",
@@ -1145,6 +1207,68 @@ export const ListWebhookEventAttemptsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listWebhookEventAttempts. */
 export const ListWebhookEventAttemptsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getEvent. */
+export const GetEventBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the event request. */
+export const GetEventBranchFound = GetEventBranch.Found;
+/** The event does not exist. */
+export const GetEventBranchNotFound = GetEventBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const GetEventBranchProviderRejected = GetEventBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const GetEventBranchInvalidResponse = GetEventBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetEventBranchDefect = GetEventBranch.Defect;
+/** Manifest definition for getEvent. */
+export const GetEventDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEvent" },
+  branches: [
+    { id: "found", description: "Resend completed the event request." },
+    { id: "notFound", description: "The event does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEvent. */
+export const GetEventMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listEvents. */
+export const ListEventsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the event request. */
+export const ListEventsBranchListed = ListEventsBranch.Listed;
+/** Resend definitively rejected the request. */
+export const ListEventsBranchProviderRejected = ListEventsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const ListEventsBranchInvalidResponse = ListEventsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListEventsBranchDefect = ListEventsBranch.Defect;
+/** Manifest definition for listEvents. */
+export const ListEventsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEvents" },
+  branches: [
+    { id: "listed", description: "Resend completed the event request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEvents. */
+export const ListEventsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getAutomation. */
 export const GetAutomationBranch = {

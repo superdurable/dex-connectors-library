@@ -69,6 +69,10 @@ GET_INBOX_THREAD_EMAIL_OPERATION_ID = "getInboxThreadEmail"
 LIST_INBOX_DRAFTS_OPERATION_ID = "listInboxDrafts"
 GET_INBOX_DRAFT_OPERATION_ID = "getInboxDraft"
 LIST_BROADCAST_RECIPIENTS_OPERATION_ID = "listBroadcastRecipients"
+GET_CONTACT_PROPERTY_OPERATION_ID = "getContactProperty"
+LIST_CONTACT_PROPERTIES_OPERATION_ID = "listContactProperties"
+GET_EVENT_OPERATION_ID = "getEvent"
+LIST_EVENTS_OPERATION_ID = "listEvents"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
@@ -893,6 +897,68 @@ LIST_BROADCAST_RECIPIENTS_DEFINITION = QueryDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
         BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_CONTACT_PROPERTY_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_CONTACT_PROPERTY_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Resend found the contact property.", False),
+        BranchDefinition(NOT_FOUND, "The property does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CONTACT_PROPERTIES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CONTACT_PROPERTIES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Resend listed the contact property.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_EVENT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_EVENT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Resend completed the event request.", False),
+        BranchDefinition(NOT_FOUND, "The event does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_EVENTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_EVENTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Resend completed the event request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

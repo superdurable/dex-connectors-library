@@ -15881,7 +15881,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\",\"fallback_value\":\"Acme\"}",
+          "body": "{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":9223372036854775807}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -15904,10 +15904,10 @@
         "branch": "found",
         "failureKind": "",
         "output": {
-          "fallback_value": "Acme",
-          "id": "property-1",
-          "key": "company_name",
-          "type": "string"
+          "fallback_value": 9223372036854776000,
+          "id": "property-test",
+          "key": "campaign",
+          "type": "number"
         },
         "requestCount": 1,
         "retry": false,
@@ -16010,7 +16010,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\",\"fallback_value\":\"Acme\"}",
+          "body": "[]",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -16030,13 +16030,13 @@
         }
       ],
       "expected": {
-        "branch": "found",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "fallback_value": "Acme",
-          "id": "property-1",
-          "key": "company_name",
-          "type": "string"
+          "fallback_value": null,
+          "id": "",
+          "key": "",
+          "type": ""
         },
         "requestCount": 1,
         "retry": false,
@@ -16185,7 +16185,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"data\":[{\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\",\"fallback_value\":\"Acme\"}],\"has_more\":false}",
+          "body": "{\"data\":[{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":{\"Upper\":null,\"upper\":[false,3.25,{\"X\":42}],\"__proto__\":\"regular key\"}}]}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -16218,10 +16218,20 @@
         "output": {
           "data": [
             {
-              "fallback_value": "Acme",
-              "id": "property-1",
-              "key": "company_name",
-              "type": "string"
+              "fallback_value": {
+                "Upper": null,
+                "__proto__": "regular key",
+                "upper": [
+                  false,
+                  3.25,
+                  {
+                    "X": 42
+                  }
+                ]
+              },
+              "id": "property-test",
+              "key": "campaign",
+              "type": "number"
             }
           ],
           "has_more": false
@@ -16292,7 +16302,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"data\":[{\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\",\"fallback_value\":\"Acme\"}],\"has_more\":false}",
+          "body": "[]",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -16320,17 +16330,10 @@
         }
       ],
       "expected": {
-        "branch": "listed",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "data": [
-            {
-              "fallback_value": "Acme",
-              "id": "property-1",
-              "key": "company_name",
-              "type": "string"
-            }
-          ],
+          "data": [],
           "has_more": false
         },
         "requestCount": 1,
@@ -32276,7 +32279,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"object\":\"event\",\"id\":\"event-1\",\"name\":\"order.paid\",\"schema\":{\"total\":\"number\",\"customer\":\"string\"},\"created_at\":\"2026-11-16T00:00:00Z\"}",
+          "body": "{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":{\"OrderID\":\"number\",\"orderId\":\"string\",\"__proto__\":\"string\",\"Ä\":\"number\",\"empty\":null}}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -32299,12 +32302,15 @@
         "branch": "found",
         "failureKind": "",
         "output": {
-          "created_at": "2026-11-16T00:00:00Z",
-          "id": "event-1",
+          "created_at": "",
+          "id": "event-test",
           "name": "order.paid",
           "schema": {
-            "customer": "string",
-            "total": "number"
+            "OrderID": "number",
+            "__proto__": "string",
+            "empty": "",
+            "orderId": "string",
+            "Ä": "number"
           },
           "updated_at": ""
         },
@@ -32588,7 +32594,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"event\",\"id\":\"event-1\",\"name\":\"order.paid\",\"schema\":{\"total\":\"number\",\"customer\":\"string\"},\"created_at\":\"2026-11-16T00:00:00Z\"}],\"has_more\":false}",
+          "body": "{\"data\":[{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":{\"OrderID\":\"number\",\"orderId\":\"string\",\"__proto__\":\"string\",\"Ä\":\"number\",\"empty\":null}}]}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -32621,12 +32627,15 @@
         "output": {
           "data": [
             {
-              "created_at": "2026-11-16T00:00:00Z",
-              "id": "event-1",
+              "created_at": "",
+              "id": "event-test",
               "name": "order.paid",
               "schema": {
-                "customer": "string",
-                "total": "number"
+                "OrderID": "number",
+                "__proto__": "string",
+                "empty": "",
+                "orderId": "string",
+                "Ä": "number"
               },
               "updated_at": ""
             }
@@ -57898,6 +57907,1831 @@
       },
       "name": "listBroadcastRecipients-fractionalCount",
       "operation": "listBroadcastRecipients"
+    },
+    {
+      "callId": "8d23312b-a909-55e7-9252-c1f6a551b348",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\",\"fallback_value\":\"Acme\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/a/b +@;?",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fallback_value": "Acme",
+          "id": "property-1",
+          "key": "company_name",
+          "type": "string"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "a/b +@;?"
+      },
+      "name": "getContactProperty-escapedId",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "8f7652ad-04f6-5f5a-92e5-c1527e066571",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "fallback_value": null,
+          "id": "",
+          "key": "",
+          "type": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "　"
+      },
+      "name": "getContactProperty-blankId",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "32053cc7-2312-5516-98ab-267d3f2b50cb",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"event\",\"id\":\"event-1\",\"name\":\"order.paid\",\"schema\":{\"total\":\"number\",\"customer\":\"string\"},\"created_at\":\"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/a/b +@;?",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "created_at": "2026-11-16T00:00:00Z",
+          "id": "event-1",
+          "name": "order.paid",
+          "schema": {
+            "customer": "string",
+            "total": "number"
+          },
+          "updated_at": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "identifier": "a/b +@;?"
+      },
+      "name": "getEvent-escapedId",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "1a6a06e2-6c42-534f-a97c-10a3693fd0eb",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "created_at": "",
+          "id": "",
+          "name": "",
+          "schema": {},
+          "updated_at": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "identifier": "　"
+      },
+      "name": "getEvent-blankId",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "cef3b0cd-7b17-5218-9461-d8e71203fa83",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\",\"fallback_value\":\"Acme\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "acct+1/?"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "fallback_value": "Acme",
+              "id": "property-1",
+              "key": "company_name",
+              "type": "string"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "acct+1/?",
+        "limit": 0
+      },
+      "name": "listContactProperties-cursorWithoutLimit",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "99625e68-7225-5bea-ad5d-56f251b0f7a8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 101
+      },
+      "name": "listContactProperties-tooManyRows",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "e66f05ad-c6fb-5cbe-bc7b-ee0741779276",
+      "exchanges": [
+        {
+          "body": "{\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-nullPage",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "c283ea5f-7014-5263-9731-c1d57e99004e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-emptyPage",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "3ccadb7c-1b4c-5f2a-9c2e-ed14d0f7ae32",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"event\",\"id\":\"event-1\",\"name\":\"order.paid\",\"schema\":{\"total\":\"number\",\"customer\":\"string\"},\"created_at\":\"2026-11-16T00:00:00Z\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "acct+1/?"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "created_at": "2026-11-16T00:00:00Z",
+              "id": "event-1",
+              "name": "order.paid",
+              "schema": {
+                "customer": "string",
+                "total": "number"
+              },
+              "updated_at": ""
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "acct+1/?",
+        "limit": 0
+      },
+      "name": "listEvents-cursorWithoutLimit",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "52b83160-0f31-5cf8-8125-0a5853da229b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "event-0",
+        "limit": 101
+      },
+      "name": "listEvents-tooManyRows",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "37c16519-10c5-54af-ad00-3e15d75b8dba",
+      "exchanges": [
+        {
+          "body": "{\"data\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "event-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "event-0",
+        "limit": 10
+      },
+      "name": "listEvents-nullPage",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "74218069-cc62-54ff-a60f-a3c63f55bd5b",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "event-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "event-0",
+        "limit": 10
+      },
+      "name": "listEvents-emptyPage",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "71dc2e04-9c9a-5fc8-a6d2-4b9e87039d59",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"event\",\"id\":\"event-1\",\"name\":\"order.paid\",\"schema\":{\"total\":\"number\",\"customer\":\"string\"},\"created_at\":\"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/event-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "created_at": "2026-11-16T00:00:00Z",
+          "id": "event-1",
+          "name": "order.paid",
+          "schema": {
+            "customer": "string",
+            "total": "number"
+          },
+          "updated_at": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "identifier": "event-1"
+      },
+      "name": "getEvent-payloadSchema",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "74c693d9-c412-55b3-9e6f-01496305fdbe",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/event-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "created_at": "",
+          "id": "event-test",
+          "name": "order.paid",
+          "schema": {},
+          "updated_at": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "identifier": "event-1"
+      },
+      "name": "getEvent-emptySchema",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "69863829-a962-5386-8b55-0d9e30697fe0",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/event-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "created_at": "",
+          "id": "event-test",
+          "name": "order.paid",
+          "schema": {},
+          "updated_at": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "identifier": "event-1"
+      },
+      "name": "getEvent-nullSchema",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "e1bf4259-a1ae-52b0-8fcf-aca17e4004d3",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/event-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "created_at": "",
+          "id": "",
+          "name": "",
+          "schema": {},
+          "updated_at": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "identifier": "event-1"
+      },
+      "name": "getEvent-wrongSchema",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "da3b5dfc-db00-5cd4-bba4-ca14a15feb36",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":{\"COUNT\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events/event-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "created_at": "",
+          "id": "",
+          "name": "",
+          "schema": {},
+          "updated_at": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "identifier": "event-1"
+      },
+      "name": "getEvent-wrongSchemaValue",
+      "operation": "getEvent"
+    },
+    {
+      "callId": "f06b24ce-935d-5e82-baab-f19ad364f464",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"event\",\"id\":\"event-1\",\"name\":\"order.paid\",\"schema\":{\"total\":\"number\",\"customer\":\"string\"},\"created_at\":\"2026-11-16T00:00:00Z\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "event-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "created_at": "2026-11-16T00:00:00Z",
+              "id": "event-1",
+              "name": "order.paid",
+              "schema": {
+                "customer": "string",
+                "total": "number"
+              },
+              "updated_at": ""
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "event-0",
+        "limit": 10
+      },
+      "name": "listEvents-payloadSchema",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "7659da6d-de62-557d-9a02-de4dc701fcb0",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":{}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "event-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "created_at": "",
+              "id": "event-test",
+              "name": "order.paid",
+              "schema": {},
+              "updated_at": ""
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "event-0",
+        "limit": 10
+      },
+      "name": "listEvents-emptySchema",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "e44409ba-33e4-5d56-8275-448e2682609f",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "event-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "created_at": "",
+              "id": "event-test",
+              "name": "order.paid",
+              "schema": {},
+              "updated_at": ""
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "event-0",
+        "limit": 10
+      },
+      "name": "listEvents-nullSchema",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "44ddc0df-a7a9-5362-958b-ed16d662f93c",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":[]}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "event-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "event-0",
+        "limit": 10
+      },
+      "name": "listEvents-wrongSchema",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "1c3c1489-80a5-5c53-a059-aa106b86a3e9",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"ID\":\"event-test\",\"Name\":\"order.paid\",\"SCHEMA\":{\"COUNT\":1}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "event-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "event-0",
+        "limit": 10
+      },
+      "name": "listEvents-wrongSchemaValue",
+      "operation": "listEvents"
+    },
+    {
+      "callId": "03ea8652-ab05-5511-a88a-4906282606c7",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":-1.25}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fallback_value": -1.25,
+          "id": "property-test",
+          "key": "campaign",
+          "type": "number"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-fractionalFallback",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "080bf7a0-e406-54f0-9333-3c2fa4505979",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":9007199254740993}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fallback_value": 9007199254740992,
+          "id": "property-test",
+          "key": "campaign",
+          "type": "number"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-binary64Fallback",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "8615e382-897a-5523-9f96-b1fb868acbfe",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\",\"fallback_value\":\"Acme\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fallback_value": "Acme",
+          "id": "property-1",
+          "key": "company_name",
+          "type": "string"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-stringFallback",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "b12369fe-7147-5cac-8471-61dc91e1957d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":{\"Upper\":null,\"upper\":[false,3.25,{\"X\":42}],\"__proto__\":\"regular key\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fallback_value": {
+            "Upper": null,
+            "__proto__": "regular key",
+            "upper": [
+              false,
+              3.25,
+              {
+                "X": 42
+              }
+            ]
+          },
+          "id": "property-test",
+          "key": "campaign",
+          "type": "number"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-structuredFallback",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "43ecacd4-3ae1-5852-bde5-7328c468bc8d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fallback_value": null,
+          "id": "property-test",
+          "key": "campaign",
+          "type": "number"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-nullFallback",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "916ca454-eb75-52a8-8c14-547279a83ae8",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "fallback_value": true,
+          "id": "property-test",
+          "key": "campaign",
+          "type": "number"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-flagFallback",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "c40df602-cd61-5822-8714-ca834042036f",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"property-test\", \"key\": \"campaign\", \"type\": \"number\", \"fallback_value\": 1e309}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fallback_value": null,
+          "id": "",
+          "key": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-outOfRangeFallback",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "15e2e1c5-4dda-54c5-b9bd-277ce5ad2b5d",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":-1.25}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "fallback_value": -1.25,
+              "id": "property-test",
+              "key": "campaign",
+              "type": "number"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-fractionalFallback",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "0d382c63-b31f-59b8-b492-41ed191db84c",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":9007199254740993}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "fallback_value": 9007199254740992,
+              "id": "property-test",
+              "key": "campaign",
+              "type": "number"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-binary64Fallback",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "a0aac813-b758-56e2-a290-c1a421d25fb7",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":9223372036854775807}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "fallback_value": 9223372036854776000,
+              "id": "property-test",
+              "key": "campaign",
+              "type": "number"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-roundedCounter",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "210097ba-d629-50f2-a62e-cd75adfbe998",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"property-1\",\"key\":\"company_name\",\"type\":\"string\",\"fallback_value\":\"Acme\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "fallback_value": "Acme",
+              "id": "property-1",
+              "key": "company_name",
+              "type": "string"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-stringFallback",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "669fb033-576c-5fb6-a383-d986e4b36d96",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "fallback_value": null,
+              "id": "property-test",
+              "key": "campaign",
+              "type": "number"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-nullFallback",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "ee75ab77-0492-52a5-8f9d-569e897d4056",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"property-test\",\"key\":\"campaign\",\"type\":\"number\",\"fallback_value\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "fallback_value": true,
+              "id": "property-test",
+              "key": "campaign",
+              "type": "number"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-flagFallback",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "abed4870-80bb-5feb-af01-d932f5fd0aef",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"id\": \"property-test\", \"key\": \"campaign\", \"type\": \"number\", \"fallback_value\": 1e309}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties",
+          "query": {
+            "after": [
+              "property-0"
+            ],
+            "limit": [
+              "10"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "property-0",
+        "limit": 10
+      },
+      "name": "listContactProperties-outOfRangeFallback",
+      "operation": "listContactProperties"
+    },
+    {
+      "callId": "1c5fdeb3-efe3-5a7e-a8c8-0fea3040bcc1",
+      "exchanges": [
+        {
+          "body": "{\"key\":\"campaign\",\"type\":\"number\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fallback_value": null,
+          "id": "",
+          "key": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-missingId",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "20597a85-185d-5b04-ae34-248d724c081f",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-test\",\"type\":\"number\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fallback_value": null,
+          "id": "",
+          "key": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-missingKey",
+      "operation": "getContactProperty"
+    },
+    {
+      "callId": "88bedcd6-21a9-5ac1-a3fe-3488c2aec1cf",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"property-test\",\"key\":\"campaign\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contact-properties/property-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "fallback_value": null,
+          "id": "",
+          "key": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "id": "property-1"
+      },
+      "name": "getContactProperty-missingType",
+      "operation": "getContactProperty"
     }
   ],
   "schemaVersion": 1

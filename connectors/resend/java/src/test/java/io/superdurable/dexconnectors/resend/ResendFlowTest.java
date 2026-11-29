@@ -13,8 +13,10 @@ import io.superdurable.dex.*;
 import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
 import io.superdurable.dexconnectors.resend.AutomationsModels.*;
 import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
+import io.superdurable.dexconnectors.resend.ContactPropertyModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
@@ -434,6 +436,32 @@ class ResendFlowTest {
                             cases.get("listBroadcastRecipients"),
                             ListBroadcastRecipientsInput.class,
                             BroadcastRecipientPage.class);
+                    verify(
+                            dex,
+                            GetContactPropertyFlow.class.cast(
+                                    byType.get(GetContactPropertyFlow.class)),
+                            cases.get("getContactProperty"),
+                            GetContactPropertyInput.class,
+                            ContactProperty.class);
+                    verify(
+                            dex,
+                            ListContactPropertiesFlow.class.cast(
+                                    byType.get(ListContactPropertiesFlow.class)),
+                            cases.get("listContactProperties"),
+                            ListContactPropertiesInput.class,
+                            ContactPropertyPage.class);
+                    verify(
+                            dex,
+                            GetEventFlow.class.cast(byType.get(GetEventFlow.class)),
+                            cases.get("getEvent"),
+                            GetEventInput.class,
+                            Event.class);
+                    verify(
+                            dex,
+                            ListEventsFlow.class.cast(byType.get(ListEventsFlow.class)),
+                            cases.get("listEvents"),
+                            ListEventsInput.class,
+                            EventPage.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

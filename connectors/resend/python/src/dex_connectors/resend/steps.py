@@ -22,6 +22,7 @@ from ._generated.steps import new_get_automation_run_step as new_get_automation_
 from ._generated.steps import new_get_automation_step as new_get_automation_step
 from ._generated.steps import new_get_broadcast_step as new_get_broadcast_step
 from ._generated.steps import new_get_contact_import_step as new_get_contact_import_step
+from ._generated.steps import new_get_contact_property_step as new_get_contact_property_step
 from ._generated.steps import new_get_contact_step as new_get_contact_step
 from ._generated.steps import new_get_contact_topics_step as new_get_contact_topics_step
 from ._generated.steps import new_get_domain_claim_step as new_get_domain_claim_step
@@ -30,6 +31,7 @@ from ._generated.steps import new_get_email_attachment_step as new_get_email_att
 from ._generated.steps import (
     new_get_email_step as new_get_email_step,
 )
+from ._generated.steps import new_get_event_step as new_get_event_step
 from ._generated.steps import new_get_inbox_agent_step as new_get_inbox_agent_step
 from ._generated.steps import new_get_inbox_draft_step as new_get_inbox_draft_step
 from ._generated.steps import new_get_inbox_step as new_get_inbox_step
@@ -50,11 +52,13 @@ from ._generated.steps import new_list_broadcast_clicked_links_step as new_list_
 from ._generated.steps import new_list_broadcast_recipients_step as new_list_broadcast_recipients_step
 from ._generated.steps import new_list_broadcasts_step as new_list_broadcasts_step
 from ._generated.steps import new_list_contact_imports_step as new_list_contact_imports_step
+from ._generated.steps import new_list_contact_properties_step as new_list_contact_properties_step
 from ._generated.steps import new_list_contact_segments_step as new_list_contact_segments_step
 from ._generated.steps import new_list_contacts_step as new_list_contacts_step
 from ._generated.steps import new_list_domains_step as new_list_domains_step
 from ._generated.steps import new_list_email_attachments_step as new_list_email_attachments_step
 from ._generated.steps import new_list_emails_step as new_list_emails_step
+from ._generated.steps import new_list_events_step as new_list_events_step
 from ._generated.steps import new_list_inbox_drafts_step as new_list_inbox_drafts_step
 from ._generated.steps import new_list_inbox_labels_step as new_list_inbox_labels_step
 from ._generated.steps import new_list_inbox_thread_emails_step as new_list_inbox_thread_emails_step

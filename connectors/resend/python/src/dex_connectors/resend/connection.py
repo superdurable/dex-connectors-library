@@ -71,6 +71,10 @@ class _QueryBindings(TypedDict, total=False):
     list_inbox_drafts: Query[models.ListInboxDraftsInput, models.InboxDraftPage]
     get_inbox_draft: Query[models.GetInboxDraftInput, models.InboxDraft]
     list_broadcast_recipients: Query[models.ListBroadcastRecipientsInput, models.BroadcastRecipientPage]
+    get_contact_property: Query[models.GetContactPropertyInput, models.ContactProperty]
+    list_contact_properties: Query[models.ListContactPropertiesInput, models.ContactPropertyPage]
+    get_event: Query[models.GetEventInput, models.Event]
+    list_events: Query[models.ListEventsInput, models.EventPage]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -296,6 +300,24 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.list_broadcast_recipients,
                 definitions.LIST_BROADCAST_RECIPIENTS_DEFINITION,
+            ),
+            get_contact_property=_query(
+                queries.get("get_contact_property"),
+                client,
+                Client.get_contact_property,
+                definitions.GET_CONTACT_PROPERTY_DEFINITION,
+            ),
+            list_contact_properties=_query(
+                queries.get("list_contact_properties"),
+                client,
+                Client.list_contact_properties,
+                definitions.LIST_CONTACT_PROPERTIES_DEFINITION,
+            ),
+            get_event=_query(
+                queries.get("get_event"), client, Client.get_event, definitions.GET_EVENT_DEFINITION
+            ),
+            list_events=_query(
+                queries.get("list_events"), client, Client.list_events, definitions.LIST_EVENTS_DEFINITION
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

@@ -402,3 +402,23 @@ def list_broadcast_recipients(value: models.ListBroadcastRecipientsInput) -> str
         "bounce_type": value.bounce_type,
     }
     return _filtered_path(f"/broadcasts/{_segment(value.id)}/recipients", fields)
+
+
+def get_contact_property(value: models.GetContactPropertyInput) -> str:
+    """Build the getContactProperty provider route."""
+    return f"/contact-properties/{_segment(value.id)}"
+
+
+def list_contact_properties(value: models.ListContactPropertiesInput) -> str:
+    """Build the listContactProperties provider route."""
+    return "/contact-properties" + _page(value.limit, value.after)
+
+
+def get_event(value: models.GetEventInput) -> str:
+    """Build the getEvent provider route."""
+    return f"/events/{_segment(value.identifier)}"
+
+
+def list_events(value: models.ListEventsInput) -> str:
+    """Build the listEvents provider route."""
+    return "/events" + _page(value.limit, value.after)

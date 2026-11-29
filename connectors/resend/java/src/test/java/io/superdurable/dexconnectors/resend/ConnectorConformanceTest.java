@@ -11,8 +11,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
 import io.superdurable.dexconnectors.resend.AutomationsModels.*;
 import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
+import io.superdurable.dexconnectors.resend.ContactPropertyModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
@@ -313,6 +315,30 @@ class ConnectorConformanceTest {
                                         call,
                                         JSON.treeToValue(
                                                 input, ListBroadcastRecipientsInput.class));
+                break;
+            case "getContactProperty":
+                attempt =
+                        client.getContactProperty()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, GetContactPropertyInput.class));
+                break;
+            case "listContactProperties":
+                attempt =
+                        client.listContactProperties()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListContactPropertiesInput.class));
+                break;
+            case "getEvent":
+                attempt =
+                        client.getEvent()
+                                .invoke(call, JSON.treeToValue(input, GetEventInput.class));
+                break;
+            case "listEvents":
+                attempt =
+                        client.listEvents()
+                                .invoke(call, JSON.treeToValue(input, ListEventsInput.class));
                 break;
             case "getLog":
                 attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));

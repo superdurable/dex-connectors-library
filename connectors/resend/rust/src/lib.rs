@@ -24,6 +24,10 @@ mod inbox_message_queries;
 pub use inbox_message_queries::*;
 mod broadcast_recipient_queries;
 pub use broadcast_recipient_queries::*;
+mod contact_property_queries;
+pub use contact_property_queries::*;
+mod event_queries;
+pub use event_queries::*;
 mod queries;
 mod resource_query_parameters;
 use dex_connectors_sdk as sdk;
@@ -382,6 +386,22 @@ impl Client {
     /// Bind the listBroadcastRecipients query to this client.
     pub fn list_broadcast_recipients(self: &Arc<Self>) -> ListBroadcastRecipientsOperation {
         ListBroadcastRecipientsOperation(self.clone())
+    }
+    /// Bind the getContactProperty query to this client.
+    pub fn get_contact_property(self: &Arc<Self>) -> GetContactPropertyOperation {
+        GetContactPropertyOperation(self.clone())
+    }
+    /// Bind the listContactProperties query to this client.
+    pub fn list_contact_properties(self: &Arc<Self>) -> ListContactPropertiesOperation {
+        ListContactPropertiesOperation(self.clone())
+    }
+    /// Bind the getEvent query to this client.
+    pub fn get_event(self: &Arc<Self>) -> GetEventOperation {
+        GetEventOperation(self.clone())
+    }
+    /// Bind the listEvents query to this client.
+    pub fn list_events(self: &Arc<Self>) -> ListEventsOperation {
+        ListEventsOperation(self.clone())
     }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {

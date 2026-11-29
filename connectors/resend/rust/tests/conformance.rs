@@ -208,6 +208,10 @@ fn replay_go_worker_queries() {
             "listBroadcastRecipients" => {
                 replay(client.list_broadcast_recipients(), &call, scenario)
             }
+            "getContactProperty" => replay(client.get_contact_property(), &call, scenario),
+            "listContactProperties" => replay(client.list_contact_properties(), &call, scenario),
+            "getEvent" => replay(client.get_event(), &call, scenario),
+            "listEvents" => replay(client.list_events(), &call, scenario),
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {
