@@ -578,12 +578,13 @@ class PythonOperationAdapter:
     def __init__(self, connector_id: str, connection: sdk.ConnectionRef, module: object,
                  create_client: Callable[[httpx.AsyncClient, ExchangeRecorder], object],
                  operation_types: dict[str, type] | None = None, with_context: bool = False,
-                 decode_input_with_dex: bool = False) -> None:
+                 decode_input_with_dex: bool = False, input_types: dict[str, type] | None = None) -> None:
         self.connector_id = connector_id
         self.connection = connection
         self.module = module
         self.create_client = create_client
         self.operation_types = operation_types or {}
+        self.input_types = input_types or {}
         self.with_context = with_context
         self.decode_input_with_dex = decode_input_with_dex
 
@@ -595,7 +596,9 @@ class PythonOperationAdapter:
             client = self.create_client(http_client, recorder)
             operation = (self.operation_types[operation_name](client) if operation_name in self.operation_types
                          else getattr(client, self._snake_case(operation_name))())
-            input_type = getattr(self.module, operation_name[0].upper() + operation_name[1:] + "Input")
+            input_type = self.input_types.get(operation_name) or getattr(
+                self.module, operation_name[0].upper() + operation_name[1:] + "Input"
+            )
             if self.decode_input_with_dex:
                 payload = Value(WireKind.JSON, json.dumps(scenario["input"]))
                 input_value = CodecRegistry().resolve(input_type).decode(payload)

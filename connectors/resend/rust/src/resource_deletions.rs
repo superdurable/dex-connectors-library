@@ -53,7 +53,7 @@ impl Mutation for DeleteContactOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteContact",
                 "defect",
                 FailureKind::Validation,
@@ -113,7 +113,7 @@ impl Mutation for DeleteDomainOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteDomain",
                 "defect",
                 FailureKind::Validation,
@@ -173,7 +173,7 @@ impl Mutation for DeleteTopicOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteTopic",
                 "defect",
                 FailureKind::Validation,
@@ -233,7 +233,7 @@ impl Mutation for DeleteSegmentOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteSegment",
                 "defect",
                 FailureKind::Validation,
@@ -293,7 +293,7 @@ impl Mutation for DeleteContactPropertyOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteContactProperty",
                 "defect",
                 FailureKind::Validation,
@@ -354,7 +354,7 @@ impl Mutation for DeleteBroadcastOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteBroadcast",
                 "defect",
                 FailureKind::Validation,
@@ -414,7 +414,7 @@ impl Mutation for DeleteTemplateOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteTemplate",
                 "defect",
                 FailureKind::Validation,
@@ -474,7 +474,7 @@ impl Mutation for DeleteSuppressionOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteSuppression",
                 "defect",
                 FailureKind::Validation,
@@ -534,7 +534,7 @@ impl Mutation for DeleteWebhookOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteWebhook",
                 "defect",
                 FailureKind::Validation,
@@ -594,7 +594,7 @@ impl Mutation for DeleteEventOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteEvent",
                 "defect",
                 FailureKind::Validation,
@@ -654,7 +654,7 @@ impl Mutation for DeleteAutomationOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteAutomation",
                 "defect",
                 FailureKind::Validation,
@@ -714,7 +714,7 @@ impl Mutation for DeleteInboxOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteInbox",
                 "defect",
                 FailureKind::Validation,
@@ -778,7 +778,7 @@ impl Mutation for DeleteInboxLabelOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteInboxLabel",
                 "defect",
                 FailureKind::Validation,
@@ -846,7 +846,7 @@ impl Mutation for DeleteInboxThreadOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteInboxThread",
                 "defect",
                 FailureKind::Validation,
@@ -914,7 +914,7 @@ impl Mutation for DeleteInboxDraftOperation {
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
         let Some(path) = input.route() else {
-            return crate::deletion_failure(
+            return crate::mutation_failure(
                 "deleteInboxDraft",
                 "defect",
                 FailureKind::Validation,

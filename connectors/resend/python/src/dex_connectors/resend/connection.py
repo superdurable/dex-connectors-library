@@ -99,6 +99,14 @@ class _OperationBindings(TypedDict, total=False):
     delete_inbox_label: Mutation[models.DeleteInboxLabelInput, models.DeletedInboxLabel]
     delete_inbox_thread: Mutation[models.DeleteInboxThreadInput, models.DeletedInboxThread]
     delete_inbox_draft: Mutation[models.DeleteInboxDraftInput, models.DeletedInboxDraft]
+    stop_automation: Mutation[models.StopAutomationInput, models.AutomationStatus]
+    publish_template: Mutation[models.PublishTemplateInput, models.TemplateReference]
+    cancel_broadcast: Mutation[models.CancelBroadcastInput, models.BroadcastReference]
+    verify_domain: Mutation[models.VerifyDomainInput, models.DomainReference]
+    cancel_scheduled_email: Mutation[models.CancelScheduledEmailInput, models.EmailReference]
+    verify_domain_claim: Mutation[models.VerifyDomainClaimInput, models.DomainClaim]
+    add_contact_to_segment: Mutation[models.ContactSegmentInput, models.ContactSegmentReference]
+    remove_contact_from_segment: Mutation[models.ContactSegmentInput, models.RemovedContactSegment]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -459,6 +467,54 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.delete_inbox_draft,
                 definitions.DELETE_INBOX_DRAFT_DEFINITION,
+            ),
+            stop_automation=_mutation(
+                queries.get("stop_automation"),
+                client,
+                Client.stop_automation,
+                definitions.STOP_AUTOMATION_DEFINITION,
+            ),
+            publish_template=_mutation(
+                queries.get("publish_template"),
+                client,
+                Client.publish_template,
+                definitions.PUBLISH_TEMPLATE_DEFINITION,
+            ),
+            cancel_broadcast=_mutation(
+                queries.get("cancel_broadcast"),
+                client,
+                Client.cancel_broadcast,
+                definitions.CANCEL_BROADCAST_DEFINITION,
+            ),
+            verify_domain=_mutation(
+                queries.get("verify_domain"),
+                client,
+                Client.verify_domain,
+                definitions.VERIFY_DOMAIN_DEFINITION,
+            ),
+            cancel_scheduled_email=_mutation(
+                queries.get("cancel_scheduled_email"),
+                client,
+                Client.cancel_scheduled_email,
+                definitions.CANCEL_SCHEDULED_EMAIL_DEFINITION,
+            ),
+            verify_domain_claim=_mutation(
+                queries.get("verify_domain_claim"),
+                client,
+                Client.verify_domain_claim,
+                definitions.VERIFY_DOMAIN_CLAIM_DEFINITION,
+            ),
+            add_contact_to_segment=_mutation(
+                queries.get("add_contact_to_segment"),
+                client,
+                Client.add_contact_to_segment,
+                definitions.ADD_CONTACT_TO_SEGMENT_DEFINITION,
+            ),
+            remove_contact_from_segment=_mutation(
+                queries.get("remove_contact_from_segment"),
+                client,
+                Client.remove_contact_from_segment,
+                definitions.REMOVE_CONTACT_FROM_SEGMENT_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

@@ -72,6 +72,14 @@ import { DeleteInboxFlow } from './delete-inbox.js';
 import { DeleteInboxLabelFlow } from './delete-inbox-label.js';
 import { DeleteInboxThreadFlow } from './delete-inbox-thread.js';
 import { DeleteInboxDraftFlow } from './delete-inbox-draft.js';
+import { StopAutomationFlow } from './stop-automation.js';
+import { PublishTemplateFlow } from './publish-template.js';
+import { CancelBroadcastFlow } from './cancel-broadcast.js';
+import { VerifyDomainFlow } from './verify-domain.js';
+import { CancelScheduledEmailFlow } from './cancel-scheduled-email.js';
+import { VerifyDomainClaimFlow } from './verify-domain-claim.js';
+import { AddContactToSegmentFlow } from './add-contact-to-segment.js';
+import { RemoveContactFromSegmentFlow } from './remove-contact-from-segment.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -118,6 +126,14 @@ export function resourceFlows(connection: Connection) {
     deleteInboxLabel: new DeleteInboxLabelFlow(connection),
     deleteInboxThread: new DeleteInboxThreadFlow(connection),
     deleteInboxDraft: new DeleteInboxDraftFlow(connection),
+    stopAutomation: new StopAutomationFlow(connection),
+    publishTemplate: new PublishTemplateFlow(connection),
+    cancelBroadcast: new CancelBroadcastFlow(connection),
+    verifyDomain: new VerifyDomainFlow(connection),
+    cancelScheduledEmail: new CancelScheduledEmailFlow(connection),
+    verifyDomainClaim: new VerifyDomainClaimFlow(connection),
+    addContactToSegment: new AddContactToSegmentFlow(connection),
+    removeContactFromSegment: new RemoveContactFromSegmentFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

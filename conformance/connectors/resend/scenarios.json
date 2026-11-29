@@ -63791,6 +63791,2640 @@
       },
       "name": "deleteInboxDraft-malformedFlag",
       "operation": "deleteInboxDraft"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-1\",\"status\":\"disabled\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/nested/item +@?#/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "stopped",
+        "failureKind": "",
+        "output": {
+          "id": "automation-1",
+          "status": "disabled"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "nested/item +@?#"
+      },
+      "name": "stopAutomation-escapedActionResource",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"disabled\",\"name\":\"example.test\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "stopAutomation-acknowledgementWithoutId",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\",\"extra\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "stopAutomation-namedActionRefusal",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\",\"id\":\"exists\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "stopAutomation-ambiguousActionNotFound",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"conflict\"}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "stopAutomation-unknownActionConflict",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-1\",\"status\":\"disabled\",\"padding\":\"ppppppppppppppppppppppppp\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "stopAutomation-smallLimit",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"template-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/nested/item +@?#/publish",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "published",
+        "failureKind": "",
+        "output": {
+          "id": "template-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "input": {
+        "id": "nested/item +@?#"
+      },
+      "name": "publishTemplate-escapedActionResource",
+      "operation": "publishTemplate"
+    },
+    {
+      "callId": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"disabled\",\"name\":\"example.test\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/publish",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "publishTemplate-acknowledgementWithoutId",
+      "operation": "publishTemplate"
+    },
+    {
+      "callId": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\",\"extra\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/publish",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "publishTemplate-namedActionRefusal",
+      "operation": "publishTemplate"
+    },
+    {
+      "callId": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\",\"id\":\"exists\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/publish",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "publishTemplate-ambiguousActionNotFound",
+      "operation": "publishTemplate"
+    },
+    {
+      "callId": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"conflict\"}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/publish",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "publishTemplate-unknownActionConflict",
+      "operation": "publishTemplate"
+    },
+    {
+      "callId": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"template-1\",\"padding\":\"ppppppppppppppppppppppppp\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/publish",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "publishTemplate-smallLimit",
+      "operation": "publishTemplate"
+    },
+    {
+      "callId": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"broadcast-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/nested/item +@?#/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "cancelled",
+        "failureKind": "",
+        "output": {
+          "id": "broadcast-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "input": {
+        "id": "nested/item +@?#"
+      },
+      "name": "cancelBroadcast-escapedActionResource",
+      "operation": "cancelBroadcast"
+    },
+    {
+      "callId": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"disabled\",\"name\":\"example.test\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "cancelBroadcast-acknowledgementWithoutId",
+      "operation": "cancelBroadcast"
+    },
+    {
+      "callId": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\",\"extra\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "cancelBroadcast-namedActionRefusal",
+      "operation": "cancelBroadcast"
+    },
+    {
+      "callId": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\",\"id\":\"exists\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "cancelBroadcast-ambiguousActionNotFound",
+      "operation": "cancelBroadcast"
+    },
+    {
+      "callId": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"conflict\"}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "cancelBroadcast-unknownActionConflict",
+      "operation": "cancelBroadcast"
+    },
+    {
+      "callId": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"broadcast-1\",\"padding\":\"ppppppppppppppppppppppppp\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "cancelBroadcast-smallLimit",
+      "operation": "cancelBroadcast"
+    },
+    {
+      "callId": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"domain\",\"id\":\"domain-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/nested/item +@?#/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "verificationStarted",
+        "failureKind": "",
+        "output": {
+          "id": "domain-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "input": {
+        "id": "nested/item +@?#"
+      },
+      "name": "verifyDomain-escapedActionResource",
+      "operation": "verifyDomain"
+    },
+    {
+      "callId": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"disabled\",\"name\":\"example.test\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "input": {
+        "id": "domain-1"
+      },
+      "name": "verifyDomain-acknowledgementWithoutId",
+      "operation": "verifyDomain"
+    },
+    {
+      "callId": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\",\"extra\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "input": {
+        "id": "domain-1"
+      },
+      "name": "verifyDomain-namedActionRefusal",
+      "operation": "verifyDomain"
+    },
+    {
+      "callId": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\",\"id\":\"exists\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "input": {
+        "id": "domain-1"
+      },
+      "name": "verifyDomain-ambiguousActionNotFound",
+      "operation": "verifyDomain"
+    },
+    {
+      "callId": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"conflict\"}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "input": {
+        "id": "domain-1"
+      },
+      "name": "verifyDomain-unknownActionConflict",
+      "operation": "verifyDomain"
+    },
+    {
+      "callId": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"domain\",\"id\":\"domain-1\",\"padding\":\"ppppppppppppppppppppppppp\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "input": {
+        "id": "domain-1"
+      },
+      "name": "verifyDomain-smallLimit",
+      "operation": "verifyDomain"
+    },
+    {
+      "callId": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"email-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/emails/nested/item +@?#/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "cancelled",
+        "failureKind": "",
+        "output": {
+          "id": "email-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "input": {
+        "id": "nested/item +@?#"
+      },
+      "name": "cancelScheduledEmail-escapedActionResource",
+      "operation": "cancelScheduledEmail"
+    },
+    {
+      "callId": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"disabled\",\"name\":\"example.test\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/emails/email-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "input": {
+        "id": "email-1"
+      },
+      "name": "cancelScheduledEmail-acknowledgementWithoutId",
+      "operation": "cancelScheduledEmail"
+    },
+    {
+      "callId": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\",\"extra\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/emails/email-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "input": {
+        "id": "email-1"
+      },
+      "name": "cancelScheduledEmail-namedActionRefusal",
+      "operation": "cancelScheduledEmail"
+    },
+    {
+      "callId": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\",\"id\":\"exists\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/emails/email-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "input": {
+        "id": "email-1"
+      },
+      "name": "cancelScheduledEmail-ambiguousActionNotFound",
+      "operation": "cancelScheduledEmail"
+    },
+    {
+      "callId": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"conflict\"}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/emails/email-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "input": {
+        "id": "email-1"
+      },
+      "name": "cancelScheduledEmail-unknownActionConflict",
+      "operation": "cancelScheduledEmail"
+    },
+    {
+      "callId": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"email-1\",\"padding\":\"ppppppppppppppppppppppppp\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/emails/email-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "input": {
+        "id": "email-1"
+      },
+      "name": "cancelScheduledEmail-smallLimit",
+      "operation": "cancelScheduledEmail"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"domain_claim\",\"id\":\"claim-1\",\"name\":\"example.test\",\"status\":\"pending\",\"domain_id\":\"domain-1\",\"region\":\"eu-west-1\",\"record\":{\"type\":\"TXT\",\"name\":\"example.test\",\"value\":\"resend-domain-verification=example\",\"ttl\":\"Auto\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/nested/item +@?#/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "verificationStarted",
+        "failureKind": "",
+        "output": {
+          "domain_id": "domain-1",
+          "id": "claim-1",
+          "name": "example.test",
+          "record": {
+            "name": "example.test",
+            "ttl": "Auto",
+            "type": "TXT",
+            "value": "resend-domain-verification=example"
+          },
+          "region": "eu-west-1",
+          "status": "pending"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "nested/item +@?#"
+      },
+      "name": "verifyDomainClaim-escapedActionResource",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"disabled\",\"name\":\"example.test\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "domain-1"
+      },
+      "name": "verifyDomainClaim-acknowledgementWithoutId",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"forbidden\",\"extra\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "domain_id": "",
+          "id": "",
+          "name": "",
+          "record": {
+            "name": "",
+            "ttl": "",
+            "type": "",
+            "value": ""
+          },
+          "region": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "domain-1"
+      },
+      "name": "verifyDomainClaim-namedActionRefusal",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\",\"id\":\"exists\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "domain-1"
+      },
+      "name": "verifyDomainClaim-ambiguousActionNotFound",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"conflict\"}",
+          "headers": {
+            "Retry-After": "6"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "domain-1"
+      },
+      "name": "verifyDomainClaim-unknownActionConflict",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"domain_claim\",\"id\":\"claim-1\",\"name\":\"example.test\",\"status\":\"pending\",\"domain_id\":\"domain-1\",\"region\":\"eu-west-1\",\"record\":{\"type\":\"TXT\",\"name\":\"example.test\",\"value\":\"resend-domain-verification=example\",\"ttl\":\"Auto\"},\"padding\":\"ppppppppppppppppppppppppp\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "domain-1"
+      },
+      "name": "verifyDomainClaim-smallLimit",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"automation-1\",\"status\":\"enabled\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "stopAutomation-notDisabled",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"auto\",\"STATUS\":\"disabled\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "stopped",
+        "failureKind": "",
+        "output": {
+          "id": "auto",
+          "status": "disabled"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "stopAutomation-legacyUppercaseFields",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"claim-1\",\"record\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "domain-1"
+      },
+      "name": "verifyDomainClaim-missingClaimName",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"claim-1\",\"name\":\"example.test\",\"record\":{\"ttl\":15}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "domain-1"
+      },
+      "name": "verifyDomainClaim-malformedClaimRecord",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "exchanges": [
+        {
+          "body": "{\"id\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/publish",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "publishTemplate-malformedReference",
+      "operation": "publishTemplate"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":\"contact-1\",\"segment_id\":\"segment-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts/first+test@e/x/segments/组/#?",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "output": {
+          "contact_id": "contact-1",
+          "segment_id": "segment-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "first+test@e/x",
+        "segmentId": "组/#?"
+      },
+      "name": "addContactToSegment-escapedMembership",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "contact_id": "",
+          "segment_id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "",
+        "segmentId": "segment-1"
+      },
+      "name": "addContactToSegment-emptyContact",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "contact_id": "",
+          "segment_id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": " "
+      },
+      "name": "addContactToSegment-emptySegment",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"refused\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "contact_id": "",
+          "segment_id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "addContactToSegment-namedMembershipRefusal",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"resource\",\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "addContactToSegment-ambiguousAbsentMembership",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":\"contact-1\",\"segment_id\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "addContactToSegment-missingSegmentId",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":true,\"segment_id\":\"segment-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "addContactToSegment-invalidContactId",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":\"contact-1\",\"segment_id\":\"segment-1\",\"padding\":\"xxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "addContactToSegment-smallLimit",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":\"contact-1\",\"segment_id\":\"segment-1\",\"deleted\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/first+test@e/x/segments/组/#?",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "removed",
+        "failureKind": "",
+        "output": {
+          "contact_id": "contact-1",
+          "deleted": true,
+          "segment_id": "segment-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "first+test@e/x",
+        "segmentId": "组/#?"
+      },
+      "name": "removeContactFromSegment-escapedMembership",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "contact_id": "",
+          "deleted": false,
+          "segment_id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-emptyContact",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "contact_id": "",
+          "deleted": false,
+          "segment_id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": " "
+      },
+      "name": "removeContactFromSegment-emptySegment",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"refused\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "contact_id": "",
+          "deleted": false,
+          "segment_id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-namedMembershipRefusal",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"resource\",\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-ambiguousAbsentMembership",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":\"contact-1\",\"segment_id\":null,\"deleted\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-missingSegmentId",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":true,\"segment_id\":\"segment-1\",\"deleted\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-invalidContactId",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":\"contact-1\",\"segment_id\":\"segment-1\",\"deleted\":true,\"padding\":\"xxxxxxxxxxxxxxxxxxxx\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-smallLimit",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":\"contact-1\",\"segment_id\":\"segment-1\",\"deleted\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-removalNotConfirmed",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"contact_id\":\"contact-1\",\"segment_id\":\"segment-1\",\"deleted\":\"true\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-malformedRemovalFlag",
+      "operation": "removeContactFromSegment"
+    },
+    {
+      "callId": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/stop",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5ef5cafb-a4cb-50e4-8eba-f231c533abb8",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "stopAutomation-namedNotFound",
+      "operation": "stopAutomation"
+    },
+    {
+      "callId": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/publish",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a99c2cea-8008-59cd-8c20-6e2230b0f626",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "publishTemplate-namedNotFound",
+      "operation": "publishTemplate"
+    },
+    {
+      "callId": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "049c3e23-c3c4-5088-bdbc-80850e81ab63",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "cancelBroadcast-namedNotFound",
+      "operation": "cancelBroadcast"
+    },
+    {
+      "callId": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3539b9d1-c4cf-520a-8ca2-d281fc3346c8",
+      "input": {
+        "id": "domain-1"
+      },
+      "name": "verifyDomain-namedNotFound",
+      "operation": "verifyDomain"
+    },
+    {
+      "callId": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/emails/email-1/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2bc7e3a7-20df-58fa-b251-5e587b3fa89b",
+      "input": {
+        "id": "email-1"
+      },
+      "name": "cancelScheduledEmail-namedNotFound",
+      "operation": "cancelScheduledEmail"
+    },
+    {
+      "callId": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/domains/domain-1/claim/verify",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "domain_id": "",
+          "id": "",
+          "name": "",
+          "record": {
+            "name": "",
+            "ttl": "",
+            "type": "",
+            "value": ""
+          },
+          "region": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0a642e59-e684-5654-8214-05ae5c3c87ac",
+      "input": {
+        "domainId": "domain-1"
+      },
+      "name": "verifyDomainClaim-namedNotFound",
+      "operation": "verifyDomainClaim"
+    },
+    {
+      "callId": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "contact_id": "",
+          "segment_id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7eafbe43-27be-5e33-accf-30e864bfc8a9",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "addContactToSegment-namedNotFound",
+      "operation": "addContactToSegment"
+    },
+    {
+      "callId": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "exchanges": [
+        {
+          "body": "{\"NAME\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/contacts/contact-1/segments/segment-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "contact_id": "",
+          "deleted": false,
+          "segment_id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ab481b7a-bda0-5c63-aff8-ea59914ba6f7",
+      "input": {
+        "contactId": "contact-1",
+        "segmentId": "segment-1"
+      },
+      "name": "removeContactFromSegment-namedNotFound",
+      "operation": "removeContactFromSegment"
     }
   ],
   "schemaVersion": 1

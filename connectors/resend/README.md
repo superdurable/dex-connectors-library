@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 15 resource deletion mutations on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 23 resource mutations on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
 
 | Resource | Queries |
 | --- | --- |
@@ -57,7 +57,20 @@ All five languages expose deletion Steps for contacts, domains, topics, segments
 
 Each example accepts its typed operation input, including the parent resource identifiers for nested lookups. For example, the attachment Flow takes `emailId` and `attachmentId`, and `getContact` takes an ID or email in `idOrEmail`. Paged queries accept an optional `limit` and exclusive `after` cursor. A domain cursor requires a positive limit. Inbox labels return a single list. Automation and contact-import pages accept an optional `status`, automation runs also accept comma-separated statuses, and suppression pages accept an optional `origin`. The connection needs read access to the selected resource.
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) reads `RESEND_API_KEY` from its environment. Run `./gradlew resendWorker` in `java/` to serve all 73 resource Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+Seven resource actions use a bodyless POST. Removing a contact from a segment uses DELETE and requires a positive deletion acknowledgement. Each Step escapes the supplied resource ID as a single URL path segment. A successful stop requires the automation status `disabled`. Domain claim verification requires the claim ID and name. An incomplete acknowledgement retries within the Step policy.
+
+| Operation | Successful branch |
+| --- | --- |
+| `stopAutomation` | `stopped` |
+| `publishTemplate` | `published` |
+| `cancelBroadcast` | `cancelled` |
+| `verifyDomain` | `verificationStarted` |
+| `cancelScheduledEmail` | `cancelled` |
+| `verifyDomainClaim` | `verificationStarted` |
+| `addContactToSegment` | `added` |
+| `removeContactFromSegment` | `removed` |
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 81 resource Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

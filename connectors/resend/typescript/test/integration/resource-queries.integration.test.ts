@@ -183,6 +183,18 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     await verify('deleteInboxLabel', flows.deleteInboxLabel, models.DeleteInboxLabelInputSchema);
     await verify('deleteInboxThread', flows.deleteInboxThread, models.DeleteInboxThreadInputSchema);
     await verify('deleteInboxDraft', flows.deleteInboxDraft, models.DeleteInboxDraftInputSchema);
+    await verify('stopAutomation', flows.stopAutomation, models.StopAutomationInputSchema);
+    await verify('publishTemplate', flows.publishTemplate, models.PublishTemplateInputSchema);
+    await verify('cancelBroadcast', flows.cancelBroadcast, models.CancelBroadcastInputSchema);
+    await verify('verifyDomain', flows.verifyDomain, models.VerifyDomainInputSchema);
+    await verify('cancelScheduledEmail', flows.cancelScheduledEmail, models.CancelScheduledEmailInputSchema);
+    await verify('verifyDomainClaim', flows.verifyDomainClaim, models.VerifyDomainClaimInputSchema);
+    await verify('addContactToSegment', flows.addContactToSegment, models.ContactSegmentInputSchema);
+    await verify(
+      'removeContactFromSegment',
+      flows.removeContactFromSegment,
+      models.ContactSegmentInputSchema,
+    );
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

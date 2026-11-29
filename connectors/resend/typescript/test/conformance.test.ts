@@ -258,6 +258,26 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client.deleteInboxThread().invoke(call, models.DeleteInboxThreadInputSchema.parse(scenario.input));
   if (scenario.operation === 'deleteInboxDraft')
     return client.deleteInboxDraft().invoke(call, models.DeleteInboxDraftInputSchema.parse(scenario.input));
+  if (scenario.operation === 'stopAutomation')
+    return client.stopAutomation().invoke(call, models.StopAutomationInputSchema.parse(scenario.input));
+  if (scenario.operation === 'publishTemplate')
+    return client.publishTemplate().invoke(call, models.PublishTemplateInputSchema.parse(scenario.input));
+  if (scenario.operation === 'cancelBroadcast')
+    return client.cancelBroadcast().invoke(call, models.CancelBroadcastInputSchema.parse(scenario.input));
+  if (scenario.operation === 'verifyDomain')
+    return client.verifyDomain().invoke(call, models.VerifyDomainInputSchema.parse(scenario.input));
+  if (scenario.operation === 'cancelScheduledEmail')
+    return client
+      .cancelScheduledEmail()
+      .invoke(call, models.CancelScheduledEmailInputSchema.parse(scenario.input));
+  if (scenario.operation === 'verifyDomainClaim')
+    return client.verifyDomainClaim().invoke(call, models.VerifyDomainClaimInputSchema.parse(scenario.input));
+  if (scenario.operation === 'addContactToSegment')
+    return client.addContactToSegment().invoke(call, models.ContactSegmentInputSchema.parse(scenario.input));
+  if (scenario.operation === 'removeContactFromSegment')
+    return client
+      .removeContactFromSegment()
+      .invoke(call, models.ContactSegmentInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

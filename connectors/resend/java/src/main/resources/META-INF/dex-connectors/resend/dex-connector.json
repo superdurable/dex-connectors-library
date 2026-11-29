@@ -116,6 +116,114 @@
       }
     },
     {
+      "name": "newVerifyDomainStep",
+      "kind": "mutation",
+      "operationId": "verifyDomain",
+      "inputType": "VerifyDomainInput",
+      "description": "Start or restart Resend's asynchronous DNS verification cycle.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "verificationStarted",
+          "field": "verificationStarted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "VerifyDomainInput selects a domain for DNS verification.",
+        "properties": {
+          "id": {
+            "description": "ID is the domain ID from Resend's Domains page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelScheduledEmailStep",
+      "kind": "mutation",
+      "operationId": "cancelScheduledEmail",
+      "inputType": "CancelScheduledEmailInput",
+      "description": "Cancel a scheduled email before delivery.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelScheduledEmailInput selects one scheduled email.",
+        "properties": {
+          "id": {
+            "description": "ID is the scheduled email ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetEmailStep",
       "kind": "query",
       "operationId": "getEmail",
@@ -1022,6 +1130,124 @@
       }
     },
     {
+      "name": "newAddContactToSegmentStep",
+      "kind": "mutation",
+      "operationId": "addContactToSegment",
+      "inputType": "ContactSegmentInput",
+      "description": "Add Contact To Segment through the Resend Contacts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContactSegmentInput identifies a contact and segment membership.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the contact ID or email address.",
+            "type": "string"
+          },
+          "segmentId": {
+            "description": "SegmentID is the segment ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "segmentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemoveContactFromSegmentStep",
+      "kind": "mutation",
+      "operationId": "removeContactFromSegment",
+      "inputType": "ContactSegmentInput",
+      "description": "Remove Contact From Segment through the Resend Contacts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ContactSegmentInput identifies a contact and segment membership.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the contact ID or email address.",
+            "type": "string"
+          },
+          "segmentId": {
+            "description": "SegmentID is the segment ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "segmentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListContactSegmentsStep",
       "kind": "query",
       "operationId": "listContactSegments",
@@ -1555,6 +1781,60 @@
         "properties": {
           "id": {
             "description": "ID is the draft broadcast ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelBroadcastStep",
+      "kind": "mutation",
+      "operationId": "cancelBroadcast",
+      "inputType": "CancelBroadcastInput",
+      "description": "Cancel Broadcast through the Resend Broadcasts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelBroadcastInput selects a scheduled or queued broadcast.",
+        "properties": {
+          "id": {
+            "description": "ID is the broadcast ID.",
             "type": "string"
           }
         },
@@ -2195,6 +2475,60 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "DeleteTemplateInput selects a template for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the template ID or alias.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newPublishTemplateStep",
+      "kind": "mutation",
+      "operationId": "publishTemplate",
+      "inputType": "PublishTemplateInput",
+      "description": "Publish the current draft version of an email template.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "published",
+          "field": "published",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PublishTemplateInput selects a draft for publication.",
         "properties": {
           "id": {
             "description": "ID is the template ID or alias.",
@@ -3013,6 +3347,60 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "DeleteAutomationInput selects an automation for removal.",
+        "properties": {
+          "id": {
+            "description": "ID is the automation ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newStopAutomationStep",
+      "kind": "mutation",
+      "operationId": "stopAutomation",
+      "inputType": "StopAutomationInput",
+      "description": "Stop and disable an automation.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "stopped",
+          "field": "stopped",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "StopAutomationInput selects an automation to disable.",
         "properties": {
           "id": {
             "description": "ID is the automation ID.",
@@ -4161,6 +4549,60 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetDomainClaimInput selects a placeholder domain's latest claim.",
+        "properties": {
+          "domainId": {
+            "description": "DomainID is the placeholder domain ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domainId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newVerifyDomainClaimStep",
+      "kind": "mutation",
+      "operationId": "verifyDomainClaim",
+      "inputType": "VerifyDomainClaimInput",
+      "description": "VerifyDomainClaim using the Resend domain claim API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "verificationStarted",
+          "field": "verificationStarted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "VerifyDomainClaimInput selects a claim for asynchronous DNS verification.",
         "properties": {
           "domainId": {
             "description": "DomainID is the placeholder domain ID.",

@@ -600,3 +600,31 @@ export function deleteInboxThread(value: Models.DeleteInboxThreadInput): string 
 export function deleteInboxDraft(value: Models.DeleteInboxDraftInput): string {
   return `/inboxes/${segment(value.inboxId)}/drafts/${segment(value.draftId)}`;
 }
+
+export function stopAutomation(value: Models.StopAutomationInput): string {
+  return `/automations/${segment(value.id)}/stop`;
+}
+
+export function publishTemplate(value: Models.PublishTemplateInput): string {
+  return `/templates/${segment(value.id)}/publish`;
+}
+
+export function cancelBroadcast(value: Models.CancelBroadcastInput): string {
+  return `/broadcasts/${segment(value.id)}/cancel`;
+}
+
+export function verifyDomain(value: Models.VerifyDomainInput): string {
+  return `/domains/${segment(value.id)}/verify`;
+}
+
+export function cancelScheduledEmail(value: Models.CancelScheduledEmailInput): string {
+  return `/emails/${segment(value.id)}/cancel`;
+}
+
+export function verifyDomainClaim(value: Models.VerifyDomainClaimInput): string {
+  return `/domains/${segment(value.domainId)}/claim/verify`;
+}
+
+export function contactSegment(value: Models.ContactSegmentInput): string {
+  return `/contacts/${segment(value.contactId)}/segments/${segment(value.segmentId)}`;
+}

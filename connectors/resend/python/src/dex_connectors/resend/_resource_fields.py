@@ -862,3 +862,63 @@ def decode_deleted_inbox_thread(value: object) -> models.DeletedInboxThread:
 
 def decode_deleted_inbox_draft(value: object) -> models.DeletedInboxDraft:
     return models.DeletedInboxDraft(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def _acknowledged_resource_id(value: object) -> str:
+    fields = _object(value)
+    identifier = _text(fields.get("id"))
+    if not identifier:
+        raise ValueError("missing Resend resource identifier")
+    return identifier
+
+
+def decode_automation_status(value: object) -> models.AutomationStatus:
+    identifier = _acknowledged_resource_id(value)
+    status = _text(_object(value).get("status"))
+    if status != "disabled":
+        raise ValueError("automation stop was not acknowledged")
+    return models.AutomationStatus(id=identifier, status=status)
+
+
+def decode_template_reference(value: object) -> models.TemplateReference:
+    identifier = _acknowledged_resource_id(value)
+    return models.TemplateReference(id=identifier)
+
+
+def decode_broadcast_reference(value: object) -> models.BroadcastReference:
+    identifier = _acknowledged_resource_id(value)
+    return models.BroadcastReference(id=identifier)
+
+
+def decode_domain_reference(value: object) -> models.DomainReference:
+    identifier = _acknowledged_resource_id(value)
+    return models.DomainReference(id=identifier)
+
+
+def decode_email_reference(value: object) -> models.EmailReference:
+    identifier = _acknowledged_resource_id(value)
+    return models.EmailReference(id=identifier)
+
+
+def decode_verified_domain_claim(value: object) -> models.DomainClaim:
+    claim = decode_domain_claim(value)
+    if not claim.id or not claim.name:
+        raise ValueError("incomplete domain claim")
+    return claim
+
+
+def decode_contact_segment_reference(value: object) -> models.ContactSegmentReference:
+    fields = _object(value)
+    contact_id, segment_id = _text(fields.get("contact_id")), _text(fields.get("segment_id"))
+    if not contact_id or not segment_id:
+        raise ValueError("incomplete segment membership")
+    return models.ContactSegmentReference(contact_id, segment_id)
+
+
+def decode_removed_contact_segment(value: object) -> models.RemovedContactSegment:
+    reference = decode_contact_segment_reference(value)
+    if not _flag(_object(value).get("deleted")):
+        raise ValueError("segment membership removal was not acknowledged")
+    return models.RemovedContactSegment(
+        contact_id=reference.contact_id, segment_id=reference.segment_id, deleted=True
+    )

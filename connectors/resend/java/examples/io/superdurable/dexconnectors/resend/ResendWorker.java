@@ -4,22 +4,30 @@
 package io.superdurable.dexconnectors.resend;
 
 import io.superdurable.dex.*;
+import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import io.superdurable.dexconnectors.sdk.SecretString;
 
 import java.nio.file.Files;
 import java.util.Arrays;
 
-/** Serve read-only Flows bound to the named Resend connection. */
+/** Serve the resource Flows bound to the named Resend connection. */
 public final class ResendWorker {
     private ResendWorker() {}
 
-    /** Read RESEND_API_KEY from the environment and poll DEX_FLOW_SERVICE_ADDRESS. */
+    /** Serve the project connection or use an explicitly supplied RESEND_API_KEY. */
     public static void main(String[] args) throws Exception {
-        SecretString key =
-                new SecretString(
-                        java.util.Objects.requireNonNull(
-                                System.getenv("RESEND_API_KEY"), "RESEND_API_KEY is required"));
-        ResendClient client = new ResendClient(call -> key);
+        String token = System.getenv("RESEND_API_KEY");
+        if (token != null) {
+            SecretString key = new SecretString(token);
+            serve(new ResendClient(call -> key));
+            return;
+        }
+        try (HostedProjectStorage storage = HostedProjectStorage.open(System.getenv())) {
+            serve(ResendClient.fromProject(storage.load(), "resend"));
+        }
+    }
+
+    private static void serve(ResendClient client) throws Exception {
         Registry registry = new Registry(flows(client));
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         try (BlobCache cache =
@@ -98,6 +106,14 @@ public final class ResendWorker {
                 new DeleteInboxLabelFlow(client.deleteInboxLabel()),
                 new DeleteInboxThreadFlow(client.deleteInboxThread()),
                 new DeleteInboxDraftFlow(client.deleteInboxDraft()),
+                new StopAutomationFlow(client.stopAutomation()),
+                new PublishTemplateFlow(client.publishTemplate()),
+                new CancelBroadcastFlow(client.cancelBroadcast()),
+                new VerifyDomainFlow(client.verifyDomain()),
+                new CancelScheduledEmailFlow(client.cancelScheduledEmail()),
+                new VerifyDomainClaimFlow(client.verifyDomainClaim()),
+                new AddContactToSegmentFlow(client.addContactToSegment()),
+                new RemoveContactFromSegmentFlow(client.removeContactFromSegment()),
                 new GetLogFlow(client.getLog()),
                 new ListLogsFlow(client.listLogs()),
                 new ListBroadcastClickedLinksFlow(client.listBroadcastClickedLinks()),

@@ -2297,3 +2297,153 @@ class DeletedInboxDraft:
 
 
 setattr(DeletedInboxDraft, '__module__', 'dex_connectors.resend.models')
+
+
+# StopAutomationInput selects an automation to disable.
+@dataclass(frozen=True, slots=True)
+class StopAutomationInput:
+    # ID is the automation ID.
+    id: str = ''
+
+
+setattr(StopAutomationInput, '__module__', 'dex_connectors.resend.models')
+
+
+# AutomationStatus reports the state after stopping.
+@dataclass(frozen=True, slots=True)
+class AutomationStatus:
+    # ID is the automation ID.
+    id: str = ''
+    # Status is the resulting disabled state.
+    status: str = ''
+
+
+setattr(AutomationStatus, '__module__', 'dex_connectors.resend.models')
+
+
+# PublishTemplateInput selects a draft for publication.
+@dataclass(frozen=True, slots=True)
+class PublishTemplateInput:
+    # ID is the template ID or alias.
+    id: str = ''
+
+
+setattr(PublishTemplateInput, '__module__', 'dex_connectors.resend.models')
+
+
+# TemplateReference identifies a created or changed template.
+@dataclass(frozen=True, slots=True)
+class TemplateReference:
+    # ID is the stable provider template ID.
+    id: str = ''
+
+
+setattr(TemplateReference, '__module__', 'dex_connectors.resend.models')
+
+
+# CancelBroadcastInput selects a scheduled or queued broadcast.
+@dataclass(frozen=True, slots=True)
+class CancelBroadcastInput:
+    # ID is the broadcast ID.
+    id: str = ''
+
+
+setattr(CancelBroadcastInput, '__module__', 'dex_connectors.resend.models')
+
+
+# BroadcastReference identifies a changed broadcast.
+@dataclass(frozen=True, slots=True)
+class BroadcastReference:
+    # ID is the stable provider broadcast ID.
+    id: str = ''
+
+
+setattr(BroadcastReference, '__module__', 'dex_connectors.resend.models')
+
+
+# VerifyDomainInput selects a domain for DNS verification.
+@dataclass(frozen=True, slots=True)
+class VerifyDomainInput:
+    # ID is the domain ID from Resend's Domains page.
+    id: str = ''
+
+
+setattr(VerifyDomainInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DomainReference identifies a newly created domain.
+@dataclass(frozen=True, slots=True)
+class DomainReference:
+    # ID is the stable Resend domain ID.
+    id: str = ''
+
+
+setattr(DomainReference, '__module__', 'dex_connectors.resend.models')
+
+
+# CancelScheduledEmailInput selects one scheduled email.
+@dataclass(frozen=True, slots=True)
+class CancelScheduledEmailInput:
+    # ID is the scheduled email ID.
+    id: str = ''
+
+
+setattr(CancelScheduledEmailInput, '__module__', 'dex_connectors.resend.models')
+
+
+# EmailReference identifies a changed scheduled email.
+@dataclass(frozen=True, slots=True)
+class EmailReference:
+    # ID is the changed scheduled email's identifier.
+    id: str = ''
+
+
+setattr(EmailReference, '__module__', 'dex_connectors.resend.models')
+
+
+# VerifyDomainClaimInput selects a claim for asynchronous DNS verification.
+@dataclass(frozen=True, slots=True)
+class VerifyDomainClaimInput:
+    # DomainID is the placeholder domain ID.
+    domain_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'domainId'})
+
+
+setattr(VerifyDomainClaimInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactSegmentInput identifies a contact and segment membership.
+@dataclass(frozen=True, slots=True)
+class ContactSegmentInput:
+    # ContactID is the contact ID or email address.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # SegmentID is the segment ID.
+    segment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'segmentId'})
+
+
+setattr(ContactSegmentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactSegmentReference identifies an added segment membership.
+@dataclass(frozen=True, slots=True)
+class ContactSegmentReference:
+    # ContactID is the provider contact ID.
+    contact_id: str = ''
+    # SegmentID is the provider segment ID.
+    segment_id: str = ''
+
+
+setattr(ContactSegmentReference, '__module__', 'dex_connectors.resend.models')
+
+
+# RemovedContactSegment records a removed segment membership.
+@dataclass(frozen=True, slots=True)
+class RemovedContactSegment:
+    # ContactID is the provider contact ID.
+    contact_id: str = ''
+    # SegmentID is the provider segment ID.
+    segment_id: str = ''
+    # Deleted confirms that removal succeeded.
+    deleted: bool = False
+
+
+setattr(RemovedContactSegment, '__module__', 'dex_connectors.resend.models')

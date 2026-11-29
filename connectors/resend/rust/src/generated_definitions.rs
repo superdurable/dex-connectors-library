@@ -53,6 +53,56 @@ impl DeleteDomain {
     }
 }
 
+pub struct VerifyDomain;
+
+impl VerifyDomain {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"verifyDomain"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"verificationStarted", r"Resend started or confirmed verification.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The domain does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected verification.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct CancelScheduledEmail;
+
+impl CancelScheduledEmail {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"cancelScheduledEmail"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"cancelled", r"Resend cancelled the scheduled email.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The email does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected cancellation.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct GetEmail;
 
 impl GetEmail {
@@ -417,6 +467,56 @@ impl ListSegmentContacts {
     }
 }
 
+pub struct AddContactToSegment;
+
+impl AddContactToSegment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"addContactToSegment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"added", r"Resend added the contact relation.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The contact relation does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct RemoveContactFromSegment;
+
+impl RemoveContactFromSegment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"removeContactFromSegment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"removed", r"Resend removed the contact relation.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The contact relation does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListContactSegments;
 
 impl ListContactSegments {
@@ -630,6 +730,31 @@ impl DeleteBroadcast {
             operation: sdk::OperationRef::new(r"resend", r"deleteBroadcast"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"deleted", r"Resend deleted the broadcast.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The broadcast does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct CancelBroadcast;
+
+impl CancelBroadcast {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"cancelBroadcast"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"cancelled", r"Resend cancelled the broadcast.", false),
                 sdk::BranchDefinition::new(r"notFound", r"The broadcast does not exist.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
@@ -901,6 +1026,31 @@ impl DeleteTemplate {
             operation: sdk::OperationRef::new(r"resend", r"deleteTemplate"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"deleted", r"Resend completed the template request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The template does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct PublishTemplate;
+
+impl PublishTemplate {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"publishTemplate"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"published", r"Resend completed the template request.", false),
                 sdk::BranchDefinition::new(r"notFound", r"The template does not exist.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
@@ -1248,6 +1398,31 @@ impl DeleteAutomation {
             operation: sdk::OperationRef::new(r"resend", r"deleteAutomation"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"deleted", r"Resend completed the automation request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The automation resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct StopAutomation;
+
+impl StopAutomation {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"stopAutomation"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"stopped", r"Resend completed the automation request.", false),
                 sdk::BranchDefinition::new(r"notFound", r"The automation resource does not exist.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
@@ -1681,6 +1856,31 @@ impl GetDomainClaim {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct VerifyDomainClaim;
+
+impl VerifyDomainClaim {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"verifyDomainClaim"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"verificationStarted", r"Resend completed the claim request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The claim does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }

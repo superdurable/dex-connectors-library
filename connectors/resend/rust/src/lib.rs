@@ -30,6 +30,8 @@ mod event_queries;
 pub use event_queries::*;
 mod reporting_queries;
 pub use reporting_queries::*;
+mod resource_actions;
+pub use resource_actions::*;
 mod resource_deletions;
 pub use resource_deletions::*;
 mod queries;
@@ -475,6 +477,38 @@ impl Client {
     pub fn delete_inbox_draft(self: &Arc<Self>) -> DeleteInboxDraftOperation {
         DeleteInboxDraftOperation(self.clone())
     }
+    /// Bind stopAutomation to this client.
+    pub fn stop_automation(self: &Arc<Self>) -> StopAutomationOperation {
+        StopAutomationOperation(self.clone())
+    }
+    /// Bind publishTemplate to this client.
+    pub fn publish_template(self: &Arc<Self>) -> PublishTemplateOperation {
+        PublishTemplateOperation(self.clone())
+    }
+    /// Bind cancelBroadcast to this client.
+    pub fn cancel_broadcast(self: &Arc<Self>) -> CancelBroadcastOperation {
+        CancelBroadcastOperation(self.clone())
+    }
+    /// Bind verifyDomain to this client.
+    pub fn verify_domain(self: &Arc<Self>) -> VerifyDomainOperation {
+        VerifyDomainOperation(self.clone())
+    }
+    /// Bind cancelScheduledEmail to this client.
+    pub fn cancel_scheduled_email(self: &Arc<Self>) -> CancelScheduledEmailOperation {
+        CancelScheduledEmailOperation(self.clone())
+    }
+    /// Bind verifyDomainClaim to this client.
+    pub fn verify_domain_claim(self: &Arc<Self>) -> VerifyDomainClaimOperation {
+        VerifyDomainClaimOperation(self.clone())
+    }
+    /// Bind addContactToSegment to this client.
+    pub fn add_contact_to_segment(self: &Arc<Self>) -> AddContactToSegmentOperation {
+        AddContactToSegmentOperation(self.clone())
+    }
+    /// Bind removeContactFromSegment to this client.
+    pub fn remove_contact_from_segment(self: &Arc<Self>) -> RemoveContactFromSegmentOperation {
+        RemoveContactFromSegmentOperation(self.clone())
+    }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
         GetLogOperation(self.clone())
@@ -494,10 +528,22 @@ impl Client {
         path: &str,
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> sdk::MutationAttempt<Output> {
-        let mut response = match self.resource_response(call, "DELETE", path) {
+        self.mutate_resource(call, operation, path, "DELETE", "deleted", decode)
+    }
+
+    fn mutate_resource<Output: Default>(
+        &self,
+        call: &Call<'_>,
+        operation: &str,
+        path: &str,
+        method: &str,
+        success_branch: &str,
+        decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
+    ) -> sdk::MutationAttempt<Output> {
+        let mut response = match self.resource_response(call, method, path) {
             Ok(response) => response,
             Err(ResourceRequestFailure::Authentication) => {
-                return deletion_failure(
+                return mutation_failure(
                     operation,
                     "defect",
                     FailureKind::Authentication,
@@ -505,7 +551,7 @@ impl Client {
                 );
             }
             Err(ResourceRequestFailure::Retry(kind, message, delay)) => {
-                return deletion_retry(operation, kind, message, delay);
+                return mutation_retry(operation, kind, message, delay);
             }
         };
         let status = response.status();
@@ -526,21 +572,21 @@ impl Client {
                     })
             {
                 if status == 404 {
-                    return deletion_failure(
+                    return mutation_failure(
                         operation,
                         "notFound",
                         FailureKind::NotFound,
                         "provider resource was not found",
                     );
                 }
-                return deletion_failure(
+                return mutation_failure(
                     operation,
                     "providerRejected",
                     FailureKind::ProviderRejection,
                     &format!("provider rejected the request with HTTP {status}"),
                 );
             }
-            return deletion_retry(
+            return mutation_retry(
                 operation,
                 FailureKind::Availability,
                 &format!("provider answered HTTP {status}, so the outcome is unknown"),
@@ -550,7 +596,7 @@ impl Client {
         let body = match read_bounded_body(&mut response, self.max_response_bytes) {
             Ok(bytes) => bytes,
             Err(ProviderHttpError::BodyTooLarge(_)) => {
-                return deletion_retry(
+                return mutation_retry(
                     operation,
                     FailureKind::ResponseTooLarge,
                     "provider response exceeded the configured limit",
@@ -558,7 +604,7 @@ impl Client {
                 );
             }
             Err(_) => {
-                return deletion_retry(
+                return mutation_retry(
                     operation,
                     FailureKind::Availability,
                     "provider response was interrupted",
@@ -571,8 +617,10 @@ impl Client {
             .as_ref()
             .and_then(decode)
         {
-            Some(value) => sdk::MutationAttempt::branch("deleted", value, Receipt::default(), None),
-            None => deletion_retry(
+            Some(value) => {
+                sdk::MutationAttempt::branch(success_branch, value, Receipt::default(), None)
+            }
+            None => mutation_retry(
                 operation,
                 FailureKind::Protocol,
                 "provider response is incomplete or malformed",
@@ -770,7 +818,7 @@ fn retry<Output>(
     QueryAttempt::retry(Failure::new(kind, "resend", operation, message), delay)
 }
 
-fn deletion_failure<Output: Default>(
+fn mutation_failure<Output: Default>(
     operation: &str,
     branch: &str,
     kind: FailureKind,
@@ -783,7 +831,7 @@ fn deletion_failure<Output: Default>(
         Some(Failure::new(kind, "resend", operation, message)),
     )
 }
-fn deletion_retry<Output>(
+fn mutation_retry<Output>(
     operation: &str,
     kind: FailureKind,
     message: &str,

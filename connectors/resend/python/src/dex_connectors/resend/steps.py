@@ -18,6 +18,9 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_add_contact_to_segment_step as new_add_contact_to_segment_step
+from ._generated.steps import new_cancel_broadcast_step as new_cancel_broadcast_step
+from ._generated.steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
 from ._generated.steps import new_delete_automation_step as new_delete_automation_step
 from ._generated.steps import new_delete_broadcast_step as new_delete_broadcast_step
 from ._generated.steps import new_delete_contact_property_step as new_delete_contact_property_step
@@ -94,10 +97,15 @@ from ._generated.steps import new_list_topics_step as new_list_topics_step
 from ._generated.steps import new_list_webhook_event_attempts_step as new_list_webhook_event_attempts_step
 from ._generated.steps import new_list_webhook_events_step as new_list_webhook_events_step
 from ._generated.steps import new_list_webhooks_step as new_list_webhooks_step
+from ._generated.steps import new_publish_template_step as new_publish_template_step
+from ._generated.steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
 from ._generated.steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 from ._generated.steps import (
     new_send_email_step as new_send_email_step,
 )
+from ._generated.steps import new_stop_automation_step as new_stop_automation_step
+from ._generated.steps import new_verify_domain_claim_step as new_verify_domain_claim_step
+from ._generated.steps import new_verify_domain_step as new_verify_domain_step
 from .connection import Connection as Connection
 from .models import Email as Email
 from .models import GetEmailInput as GetEmailInput

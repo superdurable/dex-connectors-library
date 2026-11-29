@@ -599,7 +599,7 @@ class Client:
 
     def delete_contact(self) -> Mutation[models.DeleteContactInput, models.DeletedContact]:
         """Bind the deleteContact mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_CONTACT_DEFINITION,
             models.DeleteContactInput,
@@ -610,7 +610,7 @@ class Client:
 
     def delete_domain(self) -> Mutation[models.DeleteDomainInput, models.DeletedDomain]:
         """Bind the deleteDomain mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_DOMAIN_DEFINITION,
             models.DeleteDomainInput,
@@ -621,7 +621,7 @@ class Client:
 
     def delete_topic(self) -> Mutation[models.DeleteTopicInput, models.DeletedTopic]:
         """Bind the deleteTopic mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_TOPIC_DEFINITION,
             models.DeleteTopicInput,
@@ -632,7 +632,7 @@ class Client:
 
     def delete_segment(self) -> Mutation[models.DeleteSegmentInput, models.DeletedSegment]:
         """Bind the deleteSegment mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_SEGMENT_DEFINITION,
             models.DeleteSegmentInput,
@@ -645,7 +645,7 @@ class Client:
         self,
     ) -> Mutation[models.DeleteContactPropertyInput, models.DeletedContactProperty]:
         """Bind the deleteContactProperty mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_CONTACT_PROPERTY_DEFINITION,
             models.DeleteContactPropertyInput,
@@ -656,7 +656,7 @@ class Client:
 
     def delete_broadcast(self) -> Mutation[models.DeleteBroadcastInput, models.DeletedBroadcast]:
         """Bind the deleteBroadcast mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_BROADCAST_DEFINITION,
             models.DeleteBroadcastInput,
@@ -667,7 +667,7 @@ class Client:
 
     def delete_template(self) -> Mutation[models.DeleteTemplateInput, models.DeletedTemplate]:
         """Bind the deleteTemplate mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_TEMPLATE_DEFINITION,
             models.DeleteTemplateInput,
@@ -678,7 +678,7 @@ class Client:
 
     def delete_suppression(self) -> Mutation[models.DeleteSuppressionInput, models.DeletedSuppression]:
         """Bind the deleteSuppression mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_SUPPRESSION_DEFINITION,
             models.DeleteSuppressionInput,
@@ -689,7 +689,7 @@ class Client:
 
     def delete_webhook(self) -> Mutation[models.DeleteWebhookInput, models.DeletedWebhook]:
         """Bind the deleteWebhook mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_WEBHOOK_DEFINITION,
             models.DeleteWebhookInput,
@@ -700,7 +700,7 @@ class Client:
 
     def delete_event(self) -> Mutation[models.DeleteEventInput, models.DeletedEvent]:
         """Bind the deleteEvent mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_EVENT_DEFINITION,
             models.DeleteEventInput,
@@ -711,7 +711,7 @@ class Client:
 
     def delete_automation(self) -> Mutation[models.DeleteAutomationInput, models.DeletedAutomation]:
         """Bind the deleteAutomation mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_AUTOMATION_DEFINITION,
             models.DeleteAutomationInput,
@@ -722,7 +722,7 @@ class Client:
 
     def delete_inbox(self) -> Mutation[models.DeleteInboxInput, models.DeletedInbox]:
         """Bind the deleteInbox mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_INBOX_DEFINITION,
             models.DeleteInboxInput,
@@ -733,7 +733,7 @@ class Client:
 
     def delete_inbox_label(self) -> Mutation[models.DeleteInboxLabelInput, models.DeletedInboxLabel]:
         """Bind the deleteInboxLabel mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_INBOX_LABEL_DEFINITION,
             models.DeleteInboxLabelInput,
@@ -744,7 +744,7 @@ class Client:
 
     def delete_inbox_thread(self) -> Mutation[models.DeleteInboxThreadInput, models.DeletedInboxThread]:
         """Bind the deleteInboxThread mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_INBOX_THREAD_DEFINITION,
             models.DeleteInboxThreadInput,
@@ -755,13 +755,119 @@ class Client:
 
     def delete_inbox_draft(self) -> Mutation[models.DeleteInboxDraftInput, models.DeletedInboxDraft]:
         """Bind the deleteInboxDraft mutation to this client."""
-        return _ResourceDeletion(
+        return _ResourceMutation(
             self,
             definitions.DELETE_INBOX_DRAFT_DEFINITION,
             models.DeleteInboxDraftInput,
             models.DeletedInboxDraft,
             _resource_paths.delete_inbox_draft,
             _resource_fields.decode_deleted_inbox_draft,
+        )
+
+    def stop_automation(self) -> Mutation[models.StopAutomationInput, models.AutomationStatus]:
+        """Bind the stopAutomation mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.STOP_AUTOMATION_DEFINITION,
+            models.StopAutomationInput,
+            models.AutomationStatus,
+            _resource_paths.stop_automation,
+            _resource_fields.decode_automation_status,
+            method="POST",
+            success_branch="stopped",
+        )
+
+    def publish_template(self) -> Mutation[models.PublishTemplateInput, models.TemplateReference]:
+        """Bind the publishTemplate mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.PUBLISH_TEMPLATE_DEFINITION,
+            models.PublishTemplateInput,
+            models.TemplateReference,
+            _resource_paths.publish_template,
+            _resource_fields.decode_template_reference,
+            method="POST",
+            success_branch="published",
+        )
+
+    def cancel_broadcast(self) -> Mutation[models.CancelBroadcastInput, models.BroadcastReference]:
+        """Bind the cancelBroadcast mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.CANCEL_BROADCAST_DEFINITION,
+            models.CancelBroadcastInput,
+            models.BroadcastReference,
+            _resource_paths.cancel_broadcast,
+            _resource_fields.decode_broadcast_reference,
+            method="POST",
+            success_branch="cancelled",
+        )
+
+    def verify_domain(self) -> Mutation[models.VerifyDomainInput, models.DomainReference]:
+        """Bind the verifyDomain mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.VERIFY_DOMAIN_DEFINITION,
+            models.VerifyDomainInput,
+            models.DomainReference,
+            _resource_paths.verify_domain,
+            _resource_fields.decode_domain_reference,
+            method="POST",
+            success_branch="verificationStarted",
+        )
+
+    def cancel_scheduled_email(self) -> Mutation[models.CancelScheduledEmailInput, models.EmailReference]:
+        """Bind the cancelScheduledEmail mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.CANCEL_SCHEDULED_EMAIL_DEFINITION,
+            models.CancelScheduledEmailInput,
+            models.EmailReference,
+            _resource_paths.cancel_scheduled_email,
+            _resource_fields.decode_email_reference,
+            method="POST",
+            success_branch="cancelled",
+        )
+
+    def verify_domain_claim(self) -> Mutation[models.VerifyDomainClaimInput, models.DomainClaim]:
+        """Bind the verifyDomainClaim mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.VERIFY_DOMAIN_CLAIM_DEFINITION,
+            models.VerifyDomainClaimInput,
+            models.DomainClaim,
+            _resource_paths.verify_domain_claim,
+            _resource_fields.decode_verified_domain_claim,
+            method="POST",
+            success_branch="verificationStarted",
+        )
+
+    def add_contact_to_segment(self) -> Mutation[models.ContactSegmentInput, models.ContactSegmentReference]:
+        """Bind the addContactToSegment mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.ADD_CONTACT_TO_SEGMENT_DEFINITION,
+            models.ContactSegmentInput,
+            models.ContactSegmentReference,
+            _resource_paths.contact_segment,
+            _resource_fields.decode_contact_segment_reference,
+            method="POST",
+            success_branch="added",
+        )
+
+    def remove_contact_from_segment(
+        self,
+    ) -> Mutation[models.ContactSegmentInput, models.RemovedContactSegment]:
+        """Bind the removeContactFromSegment mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.REMOVE_CONTACT_FROM_SEGMENT_DEFINITION,
+            models.ContactSegmentInput,
+            models.RemovedContactSegment,
+            _resource_paths.contact_segment,
+            _resource_fields.decode_removed_contact_segment,
+            method="DELETE",
+            success_branch="removed",
         )
 
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
@@ -1151,7 +1257,7 @@ class SendEmailOperation:
             await response.aclose()
 
 
-class _ResourceDeletion(Generic[Input, Output]):
+class _ResourceMutation(Generic[Input, Output]):
     def __init__(
         self,
         client: Client,
@@ -1160,6 +1266,9 @@ class _ResourceDeletion(Generic[Input, Output]):
         empty: Callable[[], Output],
         path: Callable[[Input], str],
         decode: Callable[[object], Output],
+        *,
+        method: str = "DELETE",
+        success_branch: str = "deleted",
     ) -> None:
         self.client = client
         self._definition = definition
@@ -1167,6 +1276,8 @@ class _ResourceDeletion(Generic[Input, Output]):
         self._empty = empty
         self._path = path
         self._decode = decode
+        self._method = method
+        self._success_branch = success_branch
 
     def definition(self) -> MutationDefinition:
         return self._definition
@@ -1185,7 +1296,7 @@ class _ResourceDeletion(Generic[Input, Output]):
                 operation, DEFECT, self._empty(), FailureKind.VALIDATION, "invalid Resend resource identifier"
             )
         try:
-            response = await self.client._send(call, "DELETE", path, None, {})
+            response = await self.client._send(call, self._method, path, None, {})
         except ProviderTransportError:
             return MutationAttempt.retry(
                 _failure(operation, FailureKind.AVAILABILITY, "provider request failed")
@@ -1248,7 +1359,7 @@ class _ResourceDeletion(Generic[Input, Output]):
                 return MutationAttempt.retry(
                     _failure(operation, FailureKind.PROTOCOL, _invalid_message(FailureKind.PROTOCOL))
                 )
-            return MutationAttempt.branch_result("deleted", value, Receipt())
+            return MutationAttempt.branch_result(self._success_branch, value, Receipt())
         finally:
             await response.aclose()
 

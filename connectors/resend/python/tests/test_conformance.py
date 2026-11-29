@@ -42,6 +42,10 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    input_types={
+        "addContactToSegment": connector.ContactSegmentInput,
+        "removeContactFromSegment": connector.ContactSegmentInput,
+    },
 )
 
 

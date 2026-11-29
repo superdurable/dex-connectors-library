@@ -8,6 +8,9 @@ import dex
 
 from dex_connectors.resend import Connection
 
+from .add_contact_to_segment import AddContactToSegmentFlow
+from .cancel_broadcast import CancelBroadcastFlow
+from .cancel_scheduled_email import CancelScheduledEmailFlow
 from .delete_automation import DeleteAutomationFlow
 from .delete_broadcast import DeleteBroadcastFlow
 from .delete_contact import DeleteContactFlow
@@ -80,7 +83,12 @@ from .list_topics import ListTopicsFlow
 from .list_webhook_event_attempts import ListWebhookEventAttemptsFlow
 from .list_webhook_events import ListWebhookEventsFlow
 from .list_webhooks import ListWebhooksFlow
+from .publish_template import PublishTemplateFlow
+from .remove_contact_from_segment import RemoveContactFromSegmentFlow
 from .search_inbox_threads import SearchInboxThreadsFlow
+from .stop_automation import StopAutomationFlow
+from .verify_domain import VerifyDomainFlow
+from .verify_domain_claim import VerifyDomainClaimFlow
 
 
 def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
@@ -139,6 +147,14 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "deleteInboxLabel": DeleteInboxLabelFlow(connection),
         "deleteInboxThread": DeleteInboxThreadFlow(connection),
         "deleteInboxDraft": DeleteInboxDraftFlow(connection),
+        "stopAutomation": StopAutomationFlow(connection),
+        "publishTemplate": PublishTemplateFlow(connection),
+        "cancelBroadcast": CancelBroadcastFlow(connection),
+        "verifyDomain": VerifyDomainFlow(connection),
+        "cancelScheduledEmail": CancelScheduledEmailFlow(connection),
+        "verifyDomainClaim": VerifyDomainClaimFlow(connection),
+        "addContactToSegment": AddContactToSegmentFlow(connection),
+        "removeContactFromSegment": RemoveContactFromSegmentFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

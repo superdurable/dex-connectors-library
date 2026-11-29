@@ -124,7 +124,7 @@ fn decode_domain_claim_record(fields: &ProviderFields) -> Option<DomainClaimReco
         ttl: fields.value_or_default("ttl")?,
     })
 }
-fn decode_domain_claim(fields: &ProviderFields) -> Option<DomainClaim> {
+pub(crate) fn decode_domain_claim(fields: &ProviderFields) -> Option<DomainClaim> {
     Some(DomainClaim {
         id: fields.value_or_default("id")?,
         name: fields.value_or_default("name")?,

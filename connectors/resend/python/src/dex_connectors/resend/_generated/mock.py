@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AccountUsage, AccountUsageEmails, Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactTopic, ContactTopicPage, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainClaimRecord, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, Event, EventPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabel, InboxLabelList, InboxPage, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, UsageCounters, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
-from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_AUTOMATION_DEFINITION, DELETE_BROADCAST_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_PROPERTY_DEFINITION, DELETE_DOMAIN_DEFINITION, DELETE_EVENT_DEFINITION, DELETE_INBOX_DEFINITION, DELETE_INBOX_DRAFT_DEFINITION, DELETE_INBOX_LABEL_DEFINITION, DELETE_INBOX_THREAD_DEFINITION, DELETE_SEGMENT_DEFINITION, DELETE_SUPPRESSION_DEFINITION, DELETE_TEMPLATE_DEFINITION, DELETE_TOPIC_DEFINITION, DELETE_WEBHOOK_DEFINITION, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION, SENT
+from ..models import AccountUsage, AccountUsageEmails, Automation, AutomationPage, AutomationRun, AutomationRunPage, AutomationStatus, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactSegmentInput, ContactSegmentReference, ContactTopic, ContactTopicPage, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainClaimRecord, DomainPage, DomainReference, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabel, InboxLabelList, InboxPage, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemovedContactSegment, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, Topic, TopicPage, UsageCounters, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
+from .definitions import CONNECTOR_ID, ADDED, ADD_CONTACT_TO_SEGMENT_DEFINITION, CANCELLED, CANCEL_BROADCAST_DEFINITION, CANCEL_SCHEDULED_EMAIL_DEFINITION, DEFECT, DELETED, DELETE_AUTOMATION_DEFINITION, DELETE_BROADCAST_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_PROPERTY_DEFINITION, DELETE_DOMAIN_DEFINITION, DELETE_EVENT_DEFINITION, DELETE_INBOX_DEFINITION, DELETE_INBOX_DRAFT_DEFINITION, DELETE_INBOX_LABEL_DEFINITION, DELETE_INBOX_THREAD_DEFINITION, DELETE_SEGMENT_DEFINITION, DELETE_SUPPRESSION_DEFINITION, DELETE_TEMPLATE_DEFINITION, DELETE_TOPIC_DEFINITION, DELETE_WEBHOOK_DEFINITION, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, PUBLISHED, PUBLISH_TEMPLATE_DEFINITION, REMOVED, REMOVE_CONTACT_FROM_SEGMENT_DEFINITION, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION, SENT, STOPPED, STOP_AUTOMATION_DEFINITION, VERIFICATION_STARTED, VERIFY_DOMAIN_CLAIM_DEFINITION, VERIFY_DOMAIN_DEFINITION
 
 def send_email_sent(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
     return Case.branch_result(SENT, value, failure)
@@ -2461,6 +2461,286 @@ def delete_inbox_draft_default() -> Case[DeletedInboxDraft]:
 
 setattr(delete_inbox_draft_default, '__module__', "dex_connectors.resend.resendmock")
 
+def stop_automation_stopped(value: AutomationStatus, failure: Failure | None = None) -> Case[AutomationStatus]:
+    return Case.branch_result(STOPPED, value, failure)
+
+setattr(stop_automation_stopped, '__module__', "dex_connectors.resend.resendmock")
+
+def stop_automation_not_found(value: AutomationStatus, failure: Failure | None = None) -> Case[AutomationStatus]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(stop_automation_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def stop_automation_provider_rejected(value: AutomationStatus, failure: Failure | None = None) -> Case[AutomationStatus]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(stop_automation_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def stop_automation_invalid_response(value: AutomationStatus, failure: Failure | None = None) -> Case[AutomationStatus]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(stop_automation_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def stop_automation_defect(value: AutomationStatus, failure: Failure | None = None) -> Case[AutomationStatus]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(stop_automation_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def stop_automation_retry(failure: Failure, after_seconds: float = 0) -> Case[AutomationStatus]:
+    return Case.retry(failure, after_seconds)
+
+setattr(stop_automation_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def stop_automation_default() -> Case[AutomationStatus]:
+    return Case.branch_result(STOPPED, AutomationStatus(id='automation-1', status='disabled'))
+
+setattr(stop_automation_default, '__module__', "dex_connectors.resend.resendmock")
+
+def publish_template_published(value: TemplateReference, failure: Failure | None = None) -> Case[TemplateReference]:
+    return Case.branch_result(PUBLISHED, value, failure)
+
+setattr(publish_template_published, '__module__', "dex_connectors.resend.resendmock")
+
+def publish_template_not_found(value: TemplateReference, failure: Failure | None = None) -> Case[TemplateReference]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(publish_template_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def publish_template_provider_rejected(value: TemplateReference, failure: Failure | None = None) -> Case[TemplateReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(publish_template_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def publish_template_invalid_response(value: TemplateReference, failure: Failure | None = None) -> Case[TemplateReference]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(publish_template_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def publish_template_defect(value: TemplateReference, failure: Failure | None = None) -> Case[TemplateReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(publish_template_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def publish_template_retry(failure: Failure, after_seconds: float = 0) -> Case[TemplateReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(publish_template_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def publish_template_default() -> Case[TemplateReference]:
+    return Case.branch_result(PUBLISHED, TemplateReference(id='template-1'))
+
+setattr(publish_template_default, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_broadcast_cancelled(value: BroadcastReference, failure: Failure | None = None) -> Case[BroadcastReference]:
+    return Case.branch_result(CANCELLED, value, failure)
+
+setattr(cancel_broadcast_cancelled, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_broadcast_not_found(value: BroadcastReference, failure: Failure | None = None) -> Case[BroadcastReference]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(cancel_broadcast_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_broadcast_provider_rejected(value: BroadcastReference, failure: Failure | None = None) -> Case[BroadcastReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(cancel_broadcast_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_broadcast_invalid_response(value: BroadcastReference, failure: Failure | None = None) -> Case[BroadcastReference]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(cancel_broadcast_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_broadcast_defect(value: BroadcastReference, failure: Failure | None = None) -> Case[BroadcastReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(cancel_broadcast_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_broadcast_retry(failure: Failure, after_seconds: float = 0) -> Case[BroadcastReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(cancel_broadcast_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_broadcast_default() -> Case[BroadcastReference]:
+    return Case.branch_result(CANCELLED, BroadcastReference(id='broadcast-1'))
+
+setattr(cancel_broadcast_default, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_verification_started(value: DomainReference, failure: Failure | None = None) -> Case[DomainReference]:
+    return Case.branch_result(VERIFICATION_STARTED, value, failure)
+
+setattr(verify_domain_verification_started, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_not_found(value: DomainReference, failure: Failure | None = None) -> Case[DomainReference]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(verify_domain_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_provider_rejected(value: DomainReference, failure: Failure | None = None) -> Case[DomainReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(verify_domain_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_invalid_response(value: DomainReference, failure: Failure | None = None) -> Case[DomainReference]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(verify_domain_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_defect(value: DomainReference, failure: Failure | None = None) -> Case[DomainReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(verify_domain_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_retry(failure: Failure, after_seconds: float = 0) -> Case[DomainReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(verify_domain_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_default() -> Case[DomainReference]:
+    return Case.branch_result(VERIFICATION_STARTED, DomainReference(id='domain-1'))
+
+setattr(verify_domain_default, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_scheduled_email_cancelled(value: EmailReference, failure: Failure | None = None) -> Case[EmailReference]:
+    return Case.branch_result(CANCELLED, value, failure)
+
+setattr(cancel_scheduled_email_cancelled, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_scheduled_email_not_found(value: EmailReference, failure: Failure | None = None) -> Case[EmailReference]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(cancel_scheduled_email_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_scheduled_email_provider_rejected(value: EmailReference, failure: Failure | None = None) -> Case[EmailReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(cancel_scheduled_email_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_scheduled_email_invalid_response(value: EmailReference, failure: Failure | None = None) -> Case[EmailReference]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(cancel_scheduled_email_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_scheduled_email_defect(value: EmailReference, failure: Failure | None = None) -> Case[EmailReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(cancel_scheduled_email_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_scheduled_email_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(cancel_scheduled_email_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def cancel_scheduled_email_default() -> Case[EmailReference]:
+    return Case.branch_result(CANCELLED, EmailReference(id='email-1'))
+
+setattr(cancel_scheduled_email_default, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_claim_verification_started(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(VERIFICATION_STARTED, value, failure)
+
+setattr(verify_domain_claim_verification_started, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_claim_not_found(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(verify_domain_claim_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_claim_provider_rejected(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(verify_domain_claim_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_claim_invalid_response(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(verify_domain_claim_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_claim_defect(value: DomainClaim, failure: Failure | None = None) -> Case[DomainClaim]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(verify_domain_claim_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_claim_retry(failure: Failure, after_seconds: float = 0) -> Case[DomainClaim]:
+    return Case.retry(failure, after_seconds)
+
+setattr(verify_domain_claim_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def verify_domain_claim_default() -> Case[DomainClaim]:
+    return Case.branch_result(VERIFICATION_STARTED, DomainClaim(id='claim-1', name='example.test', status='pending', domain_id='domain-1', region='us-east-1', record=DomainClaimRecord(type='TXT', name='example.test', value='resend-domain-verification=example', ttl='Auto')))
+
+setattr(verify_domain_claim_default, '__module__', "dex_connectors.resend.resendmock")
+
+def add_contact_to_segment_added(value: ContactSegmentReference, failure: Failure | None = None) -> Case[ContactSegmentReference]:
+    return Case.branch_result(ADDED, value, failure)
+
+setattr(add_contact_to_segment_added, '__module__', "dex_connectors.resend.resendmock")
+
+def add_contact_to_segment_not_found(value: ContactSegmentReference, failure: Failure | None = None) -> Case[ContactSegmentReference]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(add_contact_to_segment_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def add_contact_to_segment_provider_rejected(value: ContactSegmentReference, failure: Failure | None = None) -> Case[ContactSegmentReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(add_contact_to_segment_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def add_contact_to_segment_invalid_response(value: ContactSegmentReference, failure: Failure | None = None) -> Case[ContactSegmentReference]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(add_contact_to_segment_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def add_contact_to_segment_defect(value: ContactSegmentReference, failure: Failure | None = None) -> Case[ContactSegmentReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(add_contact_to_segment_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def add_contact_to_segment_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactSegmentReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(add_contact_to_segment_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def add_contact_to_segment_default() -> Case[ContactSegmentReference]:
+    return Case.branch_result(ADDED, ContactSegmentReference(contact_id='contact-1', segment_id='segment-1'))
+
+setattr(add_contact_to_segment_default, '__module__', "dex_connectors.resend.resendmock")
+
+def remove_contact_from_segment_removed(value: RemovedContactSegment, failure: Failure | None = None) -> Case[RemovedContactSegment]:
+    return Case.branch_result(REMOVED, value, failure)
+
+setattr(remove_contact_from_segment_removed, '__module__', "dex_connectors.resend.resendmock")
+
+def remove_contact_from_segment_not_found(value: RemovedContactSegment, failure: Failure | None = None) -> Case[RemovedContactSegment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(remove_contact_from_segment_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def remove_contact_from_segment_provider_rejected(value: RemovedContactSegment, failure: Failure | None = None) -> Case[RemovedContactSegment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(remove_contact_from_segment_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def remove_contact_from_segment_invalid_response(value: RemovedContactSegment, failure: Failure | None = None) -> Case[RemovedContactSegment]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(remove_contact_from_segment_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def remove_contact_from_segment_defect(value: RemovedContactSegment, failure: Failure | None = None) -> Case[RemovedContactSegment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(remove_contact_from_segment_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def remove_contact_from_segment_retry(failure: Failure, after_seconds: float = 0) -> Case[RemovedContactSegment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(remove_contact_from_segment_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def remove_contact_from_segment_default() -> Case[RemovedContactSegment]:
+    return Case.branch_result(REMOVED, RemovedContactSegment(contact_id='contact-1', segment_id='segment-1', deleted=True))
+
+setattr(remove_contact_from_segment_default, '__module__', "dex_connectors.resend.resendmock")
+
 
 class Mock:
 
@@ -2613,6 +2893,22 @@ class Mock:
         self.delete_inbox_thread_script.default(delete_inbox_thread_default())
         self.delete_inbox_draft_script: Mutation[DeleteInboxDraftInput, DeletedInboxDraft] = Mutation(DELETE_INBOX_DRAFT_DEFINITION)
         self.delete_inbox_draft_script.default(delete_inbox_draft_default())
+        self.stop_automation_script: Mutation[StopAutomationInput, AutomationStatus] = Mutation(STOP_AUTOMATION_DEFINITION)
+        self.stop_automation_script.default(stop_automation_default())
+        self.publish_template_script: Mutation[PublishTemplateInput, TemplateReference] = Mutation(PUBLISH_TEMPLATE_DEFINITION)
+        self.publish_template_script.default(publish_template_default())
+        self.cancel_broadcast_script: Mutation[CancelBroadcastInput, BroadcastReference] = Mutation(CANCEL_BROADCAST_DEFINITION)
+        self.cancel_broadcast_script.default(cancel_broadcast_default())
+        self.verify_domain_script: Mutation[VerifyDomainInput, DomainReference] = Mutation(VERIFY_DOMAIN_DEFINITION)
+        self.verify_domain_script.default(verify_domain_default())
+        self.cancel_scheduled_email_script: Mutation[CancelScheduledEmailInput, EmailReference] = Mutation(CANCEL_SCHEDULED_EMAIL_DEFINITION)
+        self.cancel_scheduled_email_script.default(cancel_scheduled_email_default())
+        self.verify_domain_claim_script: Mutation[VerifyDomainClaimInput, DomainClaim] = Mutation(VERIFY_DOMAIN_CLAIM_DEFINITION)
+        self.verify_domain_claim_script.default(verify_domain_claim_default())
+        self.add_contact_to_segment_script: Mutation[ContactSegmentInput, ContactSegmentReference] = Mutation(ADD_CONTACT_TO_SEGMENT_DEFINITION)
+        self.add_contact_to_segment_script.default(add_contact_to_segment_default())
+        self.remove_contact_from_segment_script: Mutation[ContactSegmentInput, RemovedContactSegment] = Mutation(REMOVE_CONTACT_FROM_SEGMENT_DEFINITION)
+        self.remove_contact_from_segment_script.default(remove_contact_from_segment_default())
         self._connection = new_connection_with_operations(
             send_email=self.send_email_script,
             get_email=self.get_email_script,
@@ -2688,6 +2984,14 @@ class Mock:
             delete_inbox_label=self.delete_inbox_label_script,
             delete_inbox_thread=self.delete_inbox_thread_script,
             delete_inbox_draft=self.delete_inbox_draft_script,
+            stop_automation=self.stop_automation_script,
+            publish_template=self.publish_template_script,
+            cancel_broadcast=self.cancel_broadcast_script,
+            verify_domain=self.verify_domain_script,
+            cancel_scheduled_email=self.cancel_scheduled_email_script,
+            verify_domain_claim=self.verify_domain_claim_script,
+            add_contact_to_segment=self.add_contact_to_segment_script,
+            remove_contact_from_segment=self.remove_contact_from_segment_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -3188,4 +3492,60 @@ __all__ = [
     "delete_inbox_draft_defect",
     "delete_inbox_draft_retry",
     "delete_inbox_draft_default",
+    "stop_automation_stopped",
+    "stop_automation_not_found",
+    "stop_automation_provider_rejected",
+    "stop_automation_invalid_response",
+    "stop_automation_defect",
+    "stop_automation_retry",
+    "stop_automation_default",
+    "publish_template_published",
+    "publish_template_not_found",
+    "publish_template_provider_rejected",
+    "publish_template_invalid_response",
+    "publish_template_defect",
+    "publish_template_retry",
+    "publish_template_default",
+    "cancel_broadcast_cancelled",
+    "cancel_broadcast_not_found",
+    "cancel_broadcast_provider_rejected",
+    "cancel_broadcast_invalid_response",
+    "cancel_broadcast_defect",
+    "cancel_broadcast_retry",
+    "cancel_broadcast_default",
+    "verify_domain_verification_started",
+    "verify_domain_not_found",
+    "verify_domain_provider_rejected",
+    "verify_domain_invalid_response",
+    "verify_domain_defect",
+    "verify_domain_retry",
+    "verify_domain_default",
+    "cancel_scheduled_email_cancelled",
+    "cancel_scheduled_email_not_found",
+    "cancel_scheduled_email_provider_rejected",
+    "cancel_scheduled_email_invalid_response",
+    "cancel_scheduled_email_defect",
+    "cancel_scheduled_email_retry",
+    "cancel_scheduled_email_default",
+    "verify_domain_claim_verification_started",
+    "verify_domain_claim_not_found",
+    "verify_domain_claim_provider_rejected",
+    "verify_domain_claim_invalid_response",
+    "verify_domain_claim_defect",
+    "verify_domain_claim_retry",
+    "verify_domain_claim_default",
+    "add_contact_to_segment_added",
+    "add_contact_to_segment_not_found",
+    "add_contact_to_segment_provider_rejected",
+    "add_contact_to_segment_invalid_response",
+    "add_contact_to_segment_defect",
+    "add_contact_to_segment_retry",
+    "add_contact_to_segment_default",
+    "remove_contact_from_segment_removed",
+    "remove_contact_from_segment_not_found",
+    "remove_contact_from_segment_provider_rejected",
+    "remove_contact_from_segment_invalid_response",
+    "remove_contact_from_segment_defect",
+    "remove_contact_from_segment_retry",
+    "remove_contact_from_segment_default",
 ]

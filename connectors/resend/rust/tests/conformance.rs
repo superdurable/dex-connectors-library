@@ -214,23 +214,37 @@ fn replay_go_worker_queries() {
             "listEvents" => replay(client.list_events(), &call, scenario),
             "getUsage" => replay(client.get_usage(), &call, scenario),
             "getEmailMetrics" => replay(client.get_email_metrics(), &call, scenario),
-            "deleteContact" => replay_deletion(client.delete_contact(), &call, scenario),
-            "deleteDomain" => replay_deletion(client.delete_domain(), &call, scenario),
-            "deleteTopic" => replay_deletion(client.delete_topic(), &call, scenario),
-            "deleteSegment" => replay_deletion(client.delete_segment(), &call, scenario),
+            "deleteContact" => replay_mutation(client.delete_contact(), &call, scenario),
+            "deleteDomain" => replay_mutation(client.delete_domain(), &call, scenario),
+            "deleteTopic" => replay_mutation(client.delete_topic(), &call, scenario),
+            "deleteSegment" => replay_mutation(client.delete_segment(), &call, scenario),
             "deleteContactProperty" => {
-                replay_deletion(client.delete_contact_property(), &call, scenario)
+                replay_mutation(client.delete_contact_property(), &call, scenario)
             }
-            "deleteBroadcast" => replay_deletion(client.delete_broadcast(), &call, scenario),
-            "deleteTemplate" => replay_deletion(client.delete_template(), &call, scenario),
-            "deleteSuppression" => replay_deletion(client.delete_suppression(), &call, scenario),
-            "deleteWebhook" => replay_deletion(client.delete_webhook(), &call, scenario),
-            "deleteEvent" => replay_deletion(client.delete_event(), &call, scenario),
-            "deleteAutomation" => replay_deletion(client.delete_automation(), &call, scenario),
-            "deleteInbox" => replay_deletion(client.delete_inbox(), &call, scenario),
-            "deleteInboxLabel" => replay_deletion(client.delete_inbox_label(), &call, scenario),
-            "deleteInboxThread" => replay_deletion(client.delete_inbox_thread(), &call, scenario),
-            "deleteInboxDraft" => replay_deletion(client.delete_inbox_draft(), &call, scenario),
+            "deleteBroadcast" => replay_mutation(client.delete_broadcast(), &call, scenario),
+            "deleteTemplate" => replay_mutation(client.delete_template(), &call, scenario),
+            "deleteSuppression" => replay_mutation(client.delete_suppression(), &call, scenario),
+            "deleteWebhook" => replay_mutation(client.delete_webhook(), &call, scenario),
+            "deleteEvent" => replay_mutation(client.delete_event(), &call, scenario),
+            "deleteAutomation" => replay_mutation(client.delete_automation(), &call, scenario),
+            "deleteInbox" => replay_mutation(client.delete_inbox(), &call, scenario),
+            "deleteInboxLabel" => replay_mutation(client.delete_inbox_label(), &call, scenario),
+            "deleteInboxThread" => replay_mutation(client.delete_inbox_thread(), &call, scenario),
+            "deleteInboxDraft" => replay_mutation(client.delete_inbox_draft(), &call, scenario),
+            "stopAutomation" => replay_mutation(client.stop_automation(), &call, scenario),
+            "publishTemplate" => replay_mutation(client.publish_template(), &call, scenario),
+            "cancelBroadcast" => replay_mutation(client.cancel_broadcast(), &call, scenario),
+            "verifyDomain" => replay_mutation(client.verify_domain(), &call, scenario),
+            "cancelScheduledEmail" => {
+                replay_mutation(client.cancel_scheduled_email(), &call, scenario)
+            }
+            "verifyDomainClaim" => replay_mutation(client.verify_domain_claim(), &call, scenario),
+            "addContactToSegment" => {
+                replay_mutation(client.add_contact_to_segment(), &call, scenario)
+            }
+            "removeContactFromSegment" => {
+                replay_mutation(client.remove_contact_from_segment(), &call, scenario)
+            }
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {
@@ -268,7 +282,7 @@ where
     assert_attempt(operation.invoke(call, &input), scenario);
 }
 
-fn replay_deletion<M: dex_connectors_sdk::Mutation>(operation: M, call: &Call<'_>, scenario: &Value)
+fn replay_mutation<M: dex_connectors_sdk::Mutation>(operation: M, call: &Call<'_>, scenario: &Value)
 where
     M::Input: serde::de::DeserializeOwned,
     M::Output: serde::Serialize,

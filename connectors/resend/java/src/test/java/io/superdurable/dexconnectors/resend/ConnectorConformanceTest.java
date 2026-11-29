@@ -19,6 +19,7 @@ import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
@@ -68,7 +69,7 @@ class ConnectorConformanceTest {
         return tests;
     }
 
-    private static <I, O> QueryAttempt<O> deletionAttempt(
+    private static <I, O> QueryAttempt<O> mutationAttempt(
             Mutation<I, O> operation, Call call, I input, JsonNode scenario)
             throws InterruptedException {
         assertEquals(
@@ -371,7 +372,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteContact":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteContact(),
                                 call,
                                 JSON.treeToValue(input, DeleteContactInput.class),
@@ -379,7 +380,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteDomain":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteDomain(),
                                 call,
                                 JSON.treeToValue(input, DeleteDomainInput.class),
@@ -387,7 +388,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteTopic":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteTopic(),
                                 call,
                                 JSON.treeToValue(input, DeleteTopicInput.class),
@@ -395,7 +396,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteSegment":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteSegment(),
                                 call,
                                 JSON.treeToValue(input, DeleteSegmentInput.class),
@@ -403,7 +404,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteContactProperty":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteContactProperty(),
                                 call,
                                 JSON.treeToValue(input, DeleteContactPropertyInput.class),
@@ -411,7 +412,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteBroadcast":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteBroadcast(),
                                 call,
                                 JSON.treeToValue(input, DeleteBroadcastInput.class),
@@ -419,7 +420,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteTemplate":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteTemplate(),
                                 call,
                                 JSON.treeToValue(input, DeleteTemplateInput.class),
@@ -427,7 +428,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteSuppression":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteSuppression(),
                                 call,
                                 JSON.treeToValue(input, DeleteSuppressionInput.class),
@@ -435,7 +436,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteWebhook":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteWebhook(),
                                 call,
                                 JSON.treeToValue(input, DeleteWebhookInput.class),
@@ -443,7 +444,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteEvent":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteEvent(),
                                 call,
                                 JSON.treeToValue(input, DeleteEventInput.class),
@@ -451,7 +452,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteAutomation":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteAutomation(),
                                 call,
                                 JSON.treeToValue(input, DeleteAutomationInput.class),
@@ -459,7 +460,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteInbox":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteInbox(),
                                 call,
                                 JSON.treeToValue(input, DeleteInboxInput.class),
@@ -467,7 +468,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteInboxLabel":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteInboxLabel(),
                                 call,
                                 JSON.treeToValue(input, DeleteInboxLabelInput.class),
@@ -475,7 +476,7 @@ class ConnectorConformanceTest {
                 break;
             case "deleteInboxThread":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteInboxThread(),
                                 call,
                                 JSON.treeToValue(input, DeleteInboxThreadInput.class),
@@ -483,10 +484,74 @@ class ConnectorConformanceTest {
                 break;
             case "deleteInboxDraft":
                 attempt =
-                        deletionAttempt(
+                        mutationAttempt(
                                 client.deleteInboxDraft(),
                                 call,
                                 JSON.treeToValue(input, DeleteInboxDraftInput.class),
+                                scenario);
+                break;
+            case "stopAutomation":
+                attempt =
+                        mutationAttempt(
+                                client.stopAutomation(),
+                                call,
+                                JSON.treeToValue(input, StopAutomationInput.class),
+                                scenario);
+                break;
+            case "publishTemplate":
+                attempt =
+                        mutationAttempt(
+                                client.publishTemplate(),
+                                call,
+                                JSON.treeToValue(input, PublishTemplateInput.class),
+                                scenario);
+                break;
+            case "cancelBroadcast":
+                attempt =
+                        mutationAttempt(
+                                client.cancelBroadcast(),
+                                call,
+                                JSON.treeToValue(input, CancelBroadcastInput.class),
+                                scenario);
+                break;
+            case "verifyDomain":
+                attempt =
+                        mutationAttempt(
+                                client.verifyDomain(),
+                                call,
+                                JSON.treeToValue(input, VerifyDomainInput.class),
+                                scenario);
+                break;
+            case "cancelScheduledEmail":
+                attempt =
+                        mutationAttempt(
+                                client.cancelScheduledEmail(),
+                                call,
+                                JSON.treeToValue(input, CancelScheduledEmailInput.class),
+                                scenario);
+                break;
+            case "verifyDomainClaim":
+                attempt =
+                        mutationAttempt(
+                                client.verifyDomainClaim(),
+                                call,
+                                JSON.treeToValue(input, VerifyDomainClaimInput.class),
+                                scenario);
+                break;
+            case "addContactToSegment":
+                attempt =
+                        mutationAttempt(
+                                client.addContactToSegment(),
+                                call,
+                                JSON.treeToValue(input, ContactSegmentInput.class),
+                                scenario);
+                break;
+            case "removeContactFromSegment":
+                attempt =
+                        mutationAttempt(
+                                client.removeContactFromSegment(),
+                                call,
+                                JSON.treeToValue(input, ContactSegmentInput.class),
                                 scenario);
                 break;
             case "getLog":

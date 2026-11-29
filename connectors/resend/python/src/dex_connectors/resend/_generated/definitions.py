@@ -90,6 +90,16 @@ DELETE_INBOX_OPERATION_ID = "deleteInbox"
 DELETE_INBOX_LABEL_OPERATION_ID = "deleteInboxLabel"
 DELETE_INBOX_THREAD_OPERATION_ID = "deleteInboxThread"
 DELETE_INBOX_DRAFT_OPERATION_ID = "deleteInboxDraft"
+STOP_AUTOMATION_OPERATION_ID = "stopAutomation"
+PUBLISH_TEMPLATE_OPERATION_ID = "publishTemplate"
+CANCEL_BROADCAST_OPERATION_ID = "cancelBroadcast"
+VERIFY_DOMAIN_OPERATION_ID = "verifyDomain"
+CANCEL_SCHEDULED_EMAIL_OPERATION_ID = "cancelScheduledEmail"
+VERIFY_DOMAIN_CLAIM_OPERATION_ID = "verifyDomainClaim"
+ADD_CONTACT_TO_SEGMENT_OPERATION_ID = "addContactToSegment"
+REMOVE_CONTACT_FROM_SEGMENT_OPERATION_ID = "removeContactFromSegment"
+ADDED = "added"
+CANCELLED = "cancelled"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -97,7 +107,11 @@ INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+PUBLISHED = "published"
+REMOVED = "removed"
 SENT = "sent"
+STOPPED = "stopped"
+VERIFICATION_STARTED = "verificationStarted"
 
 SEND_EMAIL_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, SEND_EMAIL_OPERATION_ID),
@@ -1247,6 +1261,134 @@ DELETE_INBOX_DRAFT_DEFINITION = MutationDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+STOP_AUTOMATION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, STOP_AUTOMATION_OPERATION_ID),
+    (
+        BranchDefinition(STOPPED, "Resend completed the automation request.", False),
+        BranchDefinition(NOT_FOUND, "The automation resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+PUBLISH_TEMPLATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, PUBLISH_TEMPLATE_OPERATION_ID),
+    (
+        BranchDefinition(PUBLISHED, "Resend completed the template request.", False),
+        BranchDefinition(NOT_FOUND, "The template does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+CANCEL_BROADCAST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CANCEL_BROADCAST_OPERATION_ID),
+    (
+        BranchDefinition(CANCELLED, "Resend cancelled the broadcast.", False),
+        BranchDefinition(NOT_FOUND, "The broadcast does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+VERIFY_DOMAIN_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, VERIFY_DOMAIN_OPERATION_ID),
+    (
+        BranchDefinition(VERIFICATION_STARTED, "Resend started or confirmed verification.", False),
+        BranchDefinition(NOT_FOUND, "The domain does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected verification.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+CANCEL_SCHEDULED_EMAIL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CANCEL_SCHEDULED_EMAIL_OPERATION_ID),
+    (
+        BranchDefinition(CANCELLED, "Resend cancelled the scheduled email.", False),
+        BranchDefinition(NOT_FOUND, "The email does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected cancellation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+VERIFY_DOMAIN_CLAIM_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, VERIFY_DOMAIN_CLAIM_OPERATION_ID),
+    (
+        BranchDefinition(VERIFICATION_STARTED, "Resend completed the claim request.", False),
+        BranchDefinition(NOT_FOUND, "The claim does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+ADD_CONTACT_TO_SEGMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, ADD_CONTACT_TO_SEGMENT_OPERATION_ID),
+    (
+        BranchDefinition(ADDED, "Resend added the contact relation.", False),
+        BranchDefinition(NOT_FOUND, "The contact relation does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+REMOVE_CONTACT_FROM_SEGMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REMOVE_CONTACT_FROM_SEGMENT_OPERATION_ID),
+    (
+        BranchDefinition(REMOVED, "Resend removed the contact relation.", False),
+        BranchDefinition(NOT_FOUND, "The contact relation does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

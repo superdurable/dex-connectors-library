@@ -25,12 +25,16 @@ from .models import Automation as Automation
 from .models import AutomationPage as AutomationPage
 from .models import AutomationRun as AutomationRun
 from .models import AutomationRunPage as AutomationRunPage
+from .models import AutomationStatus as AutomationStatus
 from .models import Broadcast as Broadcast
 from .models import BroadcastClickedLink as BroadcastClickedLink
 from .models import BroadcastClickedLinkPage as BroadcastClickedLinkPage
 from .models import BroadcastPage as BroadcastPage
 from .models import BroadcastRecipient as BroadcastRecipient
 from .models import BroadcastRecipientPage as BroadcastRecipientPage
+from .models import BroadcastReference as BroadcastReference
+from .models import CancelBroadcastInput as CancelBroadcastInput
+from .models import CancelScheduledEmailInput as CancelScheduledEmailInput
 from .models import Contact as Contact
 from .models import ContactImport as ContactImport
 from .models import ContactImportCounts as ContactImportCounts
@@ -38,6 +42,8 @@ from .models import ContactImportPage as ContactImportPage
 from .models import ContactPage as ContactPage
 from .models import ContactProperty as ContactProperty
 from .models import ContactPropertyPage as ContactPropertyPage
+from .models import ContactSegmentInput as ContactSegmentInput
+from .models import ContactSegmentReference as ContactSegmentReference
 from .models import ContactTopic as ContactTopic
 from .models import ContactTopicPage as ContactTopicPage
 from .models import DeleteAutomationInput as DeleteAutomationInput
@@ -74,11 +80,13 @@ from .models import Domain as Domain
 from .models import DomainClaim as DomainClaim
 from .models import DomainClaimRecord as DomainClaimRecord
 from .models import DomainPage as DomainPage
+from .models import DomainReference as DomainReference
 from .models import Email, GetEmailInput, SendEmailInput, SentEmail
 from .models import EmailAttachment as EmailAttachment
 from .models import EmailAttachmentPage as EmailAttachmentPage
 from .models import EmailMetrics as EmailMetrics
 from .models import EmailPage as EmailPage
+from .models import EmailReference as EmailReference
 from .models import Event as Event
 from .models import EventPage as EventPage
 from .models import GetAutomationInput as GetAutomationInput
@@ -149,26 +157,35 @@ from .models import ListTopicsInput as ListTopicsInput
 from .models import ListWebhookEventAttemptsInput as ListWebhookEventAttemptsInput
 from .models import ListWebhookEventsInput as ListWebhookEventsInput
 from .models import ListWebhooksInput as ListWebhooksInput
+from .models import PublishTemplateInput as PublishTemplateInput
 from .models import ReceivedEmail as ReceivedEmail
 from .models import ReceivedEmailPage as ReceivedEmailPage
+from .models import RemovedContactSegment as RemovedContactSegment
 from .models import RequestLog as RequestLog
 from .models import RequestLogPage as RequestLogPage
 from .models import SearchInboxThreadsInput as SearchInboxThreadsInput
 from .models import Segment as Segment
 from .models import SegmentPage as SegmentPage
+from .models import StopAutomationInput as StopAutomationInput
 from .models import Suppression as Suppression
 from .models import SuppressionPage as SuppressionPage
 from .models import Template as Template
 from .models import TemplatePage as TemplatePage
+from .models import TemplateReference as TemplateReference
 from .models import Topic as Topic
 from .models import TopicPage as TopicPage
 from .models import UsageCounters as UsageCounters
+from .models import VerifyDomainClaimInput as VerifyDomainClaimInput
+from .models import VerifyDomainInput as VerifyDomainInput
 from .models import Webhook as Webhook
 from .models import WebhookEvent as WebhookEvent
 from .models import WebhookEventAttempt as WebhookEventAttempt
 from .models import WebhookEventAttemptPage as WebhookEventAttemptPage
 from .models import WebhookEventPage as WebhookEventPage
 from .models import WebhookPage as WebhookPage
+from .steps import new_add_contact_to_segment_step as new_add_contact_to_segment_step
+from .steps import new_cancel_broadcast_step as new_cancel_broadcast_step
+from .steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
 from .steps import new_delete_automation_step as new_delete_automation_step
 from .steps import new_delete_broadcast_step as new_delete_broadcast_step
 from .steps import new_delete_contact_property_step as new_delete_contact_property_step
@@ -241,7 +258,12 @@ from .steps import new_list_topics_step as new_list_topics_step
 from .steps import new_list_webhook_event_attempts_step as new_list_webhook_event_attempts_step
 from .steps import new_list_webhook_events_step as new_list_webhook_events_step
 from .steps import new_list_webhooks_step as new_list_webhooks_step
+from .steps import new_publish_template_step as new_publish_template_step
+from .steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
 from .steps import new_search_inbox_threads_step as new_search_inbox_threads_step
+from .steps import new_stop_automation_step as new_stop_automation_step
+from .steps import new_verify_domain_claim_step as new_verify_domain_claim_step
+from .steps import new_verify_domain_step as new_verify_domain_step
 
 __all__ = [
     "Automation",
@@ -365,6 +387,28 @@ __all__ = [
     "new_delete_inbox_label_step",
     "new_delete_inbox_thread_step",
     "new_delete_inbox_draft_step",
+    "StopAutomationInput",
+    "PublishTemplateInput",
+    "CancelBroadcastInput",
+    "VerifyDomainInput",
+    "CancelScheduledEmailInput",
+    "VerifyDomainClaimInput",
+    "AutomationStatus",
+    "TemplateReference",
+    "BroadcastReference",
+    "DomainReference",
+    "EmailReference",
+    "new_stop_automation_step",
+    "new_publish_template_step",
+    "new_cancel_broadcast_step",
+    "new_verify_domain_step",
+    "new_cancel_scheduled_email_step",
+    "new_verify_domain_claim_step",
+    "ContactSegmentInput",
+    "ContactSegmentReference",
+    "RemovedContactSegment",
+    "new_add_contact_to_segment_step",
+    "new_remove_contact_from_segment_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

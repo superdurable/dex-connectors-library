@@ -16,6 +16,7 @@ import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
@@ -30,14 +31,14 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/** Bind read-only Resend operations to per-attempt credentials and a bounded transport. */
+/** Bind Resend operations to per-attempt credentials and a bounded transport. */
 public final class ResendClient {
     private static final String ORIGIN = "https://api.resend.com";
     private static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private static final Map<String, QueryDefinition> DEFINITIONS =
             loadDefinitions(QueryDefinition.class);
-    private static final Map<String, MutationDefinition> DELETIONS =
+    private static final Map<String, MutationDefinition> MUTATIONS =
             loadDefinitions(MutationDefinition.class);
     private final String baseUrl;
     private final CredentialProvider<SecretString> credentials;
@@ -637,7 +638,7 @@ public final class ResendClient {
 
     /** Bind the deleteContact mutation to this client. */
     public Mutation<DeleteContactInput, DeletedContact> deleteContact() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteContact",
                 new DeletedContact("", false),
                 input ->
@@ -651,7 +652,7 @@ public final class ResendClient {
 
     /** Bind the deleteDomain mutation to this client. */
     public Mutation<DeleteDomainInput, DeletedDomain> deleteDomain() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteDomain",
                 new DeletedDomain("", false),
                 input ->
@@ -665,7 +666,7 @@ public final class ResendClient {
 
     /** Bind the deleteTopic mutation to this client. */
     public Mutation<DeleteTopicInput, DeletedTopic> deleteTopic() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteTopic",
                 new DeletedTopic("", false),
                 input ->
@@ -679,7 +680,7 @@ public final class ResendClient {
 
     /** Bind the deleteSegment mutation to this client. */
     public Mutation<DeleteSegmentInput, DeletedSegment> deleteSegment() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteSegment",
                 new DeletedSegment("", false),
                 input ->
@@ -693,7 +694,7 @@ public final class ResendClient {
 
     /** Bind the deleteContactProperty mutation to this client. */
     public Mutation<DeleteContactPropertyInput, DeletedContactProperty> deleteContactProperty() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteContactProperty",
                 new DeletedContactProperty("", false),
                 input ->
@@ -707,7 +708,7 @@ public final class ResendClient {
 
     /** Bind the deleteBroadcast mutation to this client. */
     public Mutation<DeleteBroadcastInput, DeletedBroadcast> deleteBroadcast() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteBroadcast",
                 new DeletedBroadcast("", false),
                 input ->
@@ -721,7 +722,7 @@ public final class ResendClient {
 
     /** Bind the deleteTemplate mutation to this client. */
     public Mutation<DeleteTemplateInput, DeletedTemplate> deleteTemplate() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteTemplate",
                 new DeletedTemplate("", false),
                 input ->
@@ -735,7 +736,7 @@ public final class ResendClient {
 
     /** Bind the deleteSuppression mutation to this client. */
     public Mutation<DeleteSuppressionInput, DeletedSuppression> deleteSuppression() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteSuppression",
                 new DeletedSuppression("", false),
                 input ->
@@ -749,7 +750,7 @@ public final class ResendClient {
 
     /** Bind the deleteWebhook mutation to this client. */
     public Mutation<DeleteWebhookInput, DeletedWebhook> deleteWebhook() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteWebhook",
                 new DeletedWebhook("", false),
                 input ->
@@ -763,7 +764,7 @@ public final class ResendClient {
 
     /** Bind the deleteEvent mutation to this client. */
     public Mutation<DeleteEventInput, DeletedEvent> deleteEvent() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteEvent",
                 new DeletedEvent("", false),
                 input ->
@@ -777,7 +778,7 @@ public final class ResendClient {
 
     /** Bind the deleteAutomation mutation to this client. */
     public Mutation<DeleteAutomationInput, DeletedAutomation> deleteAutomation() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteAutomation",
                 new DeletedAutomation("", false),
                 input ->
@@ -791,7 +792,7 @@ public final class ResendClient {
 
     /** Bind the deleteInbox mutation to this client. */
     public Mutation<DeleteInboxInput, DeletedInbox> deleteInbox() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteInbox",
                 new DeletedInbox("", false),
                 input ->
@@ -805,7 +806,7 @@ public final class ResendClient {
 
     /** Bind the deleteInboxLabel mutation to this client. */
     public Mutation<DeleteInboxLabelInput, DeletedInboxLabel> deleteInboxLabel() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteInboxLabel",
                 new DeletedInboxLabel("", false),
                 input ->
@@ -822,7 +823,7 @@ public final class ResendClient {
 
     /** Bind the deleteInboxThread mutation to this client. */
     public Mutation<DeleteInboxThreadInput, DeletedInboxThread> deleteInboxThread() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteInboxThread",
                 new DeletedInboxThread("", false),
                 input ->
@@ -839,7 +840,7 @@ public final class ResendClient {
 
     /** Bind the deleteInboxDraft mutation to this client. */
     public Mutation<DeleteInboxDraftInput, DeletedInboxDraft> deleteInboxDraft() {
-        return new ResourceDeletion<>(
+        return new ResourceMutation<>(
                 "deleteInboxDraft",
                 new DeletedInboxDraft("", false),
                 input ->
@@ -852,6 +853,132 @@ public final class ResendClient {
                 "id",
                 true,
                 DeletedInboxDraft::new);
+    }
+
+    /** Bind the stopAutomation mutation to this client. */
+    public Mutation<StopAutomationInput, AutomationStatus> stopAutomation() {
+        return new ResourceMutation<>(
+                "stopAutomation",
+                new AutomationStatus("", ""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/automations/" + escape(input.id, false) + "/stop",
+                "POST",
+                "stopped",
+                fields -> {
+                    String status = text(field(fields, "status"));
+                    if (!"disabled".equals(status)) throw new IllegalArgumentException();
+                    return new AutomationStatus(requiredResourceId(fields, "id"), status);
+                });
+    }
+
+    /** Bind the publishTemplate mutation to this client. */
+    public Mutation<PublishTemplateInput, TemplateReference> publishTemplate() {
+        return new ResourceMutation<>(
+                "publishTemplate",
+                new TemplateReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/templates/" + escape(input.id, false) + "/publish",
+                "POST",
+                "published",
+                fields -> new TemplateReference(requiredResourceId(fields, "id")));
+    }
+
+    /** Bind the cancelBroadcast mutation to this client. */
+    public Mutation<CancelBroadcastInput, BroadcastReference> cancelBroadcast() {
+        return new ResourceMutation<>(
+                "cancelBroadcast",
+                new BroadcastReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/broadcasts/" + escape(input.id, false) + "/cancel",
+                "POST",
+                "cancelled",
+                fields -> new BroadcastReference(requiredResourceId(fields, "id")));
+    }
+
+    /** Bind the verifyDomain mutation to this client. */
+    public Mutation<VerifyDomainInput, DomainReference> verifyDomain() {
+        return new ResourceMutation<>(
+                "verifyDomain",
+                new DomainReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/domains/" + escape(input.id, false) + "/verify",
+                "POST",
+                "verificationStarted",
+                fields -> new DomainReference(requiredResourceId(fields, "id")));
+    }
+
+    /** Bind the cancelScheduledEmail mutation to this client. */
+    public Mutation<CancelScheduledEmailInput, EmailReference> cancelScheduledEmail() {
+        return new ResourceMutation<>(
+                "cancelScheduledEmail",
+                new EmailReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/emails/" + escape(input.id, false) + "/cancel",
+                "POST",
+                "cancelled",
+                fields -> new EmailReference(requiredResourceId(fields, "id")));
+    }
+
+    /** Bind the verifyDomainClaim mutation to this client. */
+    public Mutation<VerifyDomainClaimInput, DomainClaim> verifyDomainClaim() {
+        return new ResourceMutation<>(
+                "verifyDomainClaim",
+                new DomainClaim("", "", "", "", "", new DomainClaimRecord("", "", "", "")),
+                input ->
+                        input == null || isBlank(input.domainId)
+                                ? null
+                                : "/domains/" + escape(input.domainId, false) + "/claim/verify",
+                "POST",
+                "verificationStarted",
+                fields -> {
+                    DomainClaim claim = AccountReadsQueries.decodeDomainClaim(fields);
+                    if (claim.id.isEmpty() || claim.name.isEmpty())
+                        throw new IllegalArgumentException();
+                    return claim;
+                });
+    }
+
+    /** Bind the addContactToSegment mutation to this client. */
+    public Mutation<ContactSegmentInput, ContactSegmentReference> addContactToSegment() {
+        return new ResourceMutation<>(
+                "addContactToSegment",
+                new ContactSegmentReference("", ""),
+                ResendClient::contactSegmentPath,
+                "POST",
+                "added",
+                fields ->
+                        new ContactSegmentReference(
+                                requiredResourceId(fields, "contact_id"),
+                                requiredResourceId(fields, "segment_id")));
+    }
+
+    /** Bind the removeContactFromSegment mutation to this client. */
+    public Mutation<ContactSegmentInput, RemovedContactSegment> removeContactFromSegment() {
+        return new ResourceMutation<>(
+                "removeContactFromSegment",
+                new RemovedContactSegment("", "", false),
+                ResendClient::contactSegmentPath,
+                "DELETE",
+                "removed",
+                fields -> {
+                    if (!flag(fields, "deleted"))
+                        throw new IllegalArgumentException(
+                                "segment membership removal was not acknowledged");
+                    return new RemovedContactSegment(
+                            requiredResourceId(fields, "contact_id"),
+                            requiredResourceId(fields, "segment_id"),
+                            true);
+                });
     }
 
     /** Bind the getLog query using this client's settings. */
@@ -870,31 +997,66 @@ public final class ResendClient {
         return AccountReadsQueries.listBroadcastClickedLinks(this);
     }
 
-    private final class ResourceDeletion<I, O> implements Mutation<I, O> {
+    private static String contactSegmentPath(ContactSegmentInput input) {
+        if (input == null || isBlank(input.contactId) || isBlank(input.segmentId)) return null;
+        return "/contacts/"
+                + escape(input.contactId, false)
+                + "/segments/"
+                + escape(input.segmentId, false);
+    }
+
+    private static String requiredResourceId(JsonNode fields, String key) {
+        String id = text(field(fields, key));
+        if (id.isEmpty()) throw new IllegalArgumentException("missing Resend resource identifier");
+        return id;
+    }
+
+    private final class ResourceMutation<I, O> implements Mutation<I, O> {
         private final String operation;
         private final O empty;
         private final Function<I, String> path;
-        private final String identifierField;
-        private final boolean requireDeleted;
-        private final BiFunction<String, Boolean, O> acknowledgement;
+        private final String method;
+        private final String successBranch;
+        private final Function<JsonNode, O> decode;
 
-        ResourceDeletion(
+        ResourceMutation(
                 String operation,
                 O empty,
                 Function<I, String> path,
                 String identifierField,
                 boolean requireDeleted,
                 BiFunction<String, Boolean, O> acknowledgement) {
+            this(
+                    operation,
+                    empty,
+                    path,
+                    "DELETE",
+                    "deleted",
+                    fields -> {
+                        String id = requiredResourceId(fields, identifierField);
+                        boolean deleted = flag(fields, "deleted");
+                        if (requireDeleted && !deleted) throw new IllegalArgumentException();
+                        return acknowledgement.apply(id, deleted);
+                    });
+        }
+
+        ResourceMutation(
+                String operation,
+                O empty,
+                Function<I, String> path,
+                String method,
+                String successBranch,
+                Function<JsonNode, O> decode) {
             this.operation = operation;
             this.empty = empty;
             this.path = path;
-            this.identifierField = identifierField;
-            this.requireDeleted = requireDeleted;
-            this.acknowledgement = acknowledgement;
+            this.method = method;
+            this.successBranch = successBranch;
+            this.decode = decode;
         }
 
         public MutationDefinition definition() {
-            return DELETIONS.get(operation);
+            return MUTATIONS.get(operation);
         }
 
         public String idempotencyKey(CallId id, I input) {
@@ -907,7 +1069,7 @@ public final class ResendClient {
                 return failed(
                         "defect", FailureKind.VALIDATION, "invalid Resend resource identifier");
             try (ProviderHttpResponse response =
-                    transport.send(resourceRequest(call, "DELETE", route))) {
+                    transport.send(resourceRequest(call, method, route))) {
                 int status = response.getStatusCode();
                 if (status == 429 || status == 408 || status >= 500) {
                     Duration delay =
@@ -953,12 +1115,8 @@ public final class ResendClient {
                 try {
                     JsonNode fields = JSON.readTree(new String(body, StandardCharsets.UTF_8));
                     if (fields == null || !fields.isObject()) throw new IllegalArgumentException();
-                    String id = text(field(fields, identifierField));
-                    boolean deleted = flag(fields, "deleted");
-                    if (id.isEmpty() || (requireDeleted && !deleted))
-                        throw new IllegalArgumentException();
                     return MutationAttempt.branch(
-                            "deleted", acknowledgement.apply(id, deleted), Receipt.empty());
+                            successBranch, decode.apply(fields), Receipt.empty());
                 } catch (IOException | IllegalArgumentException malformed) {
                     return retry(
                             FailureKind.PROTOCOL,

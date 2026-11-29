@@ -21,6 +21,7 @@ import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
@@ -577,6 +578,58 @@ class ResendFlowTest {
                             cases.get("deleteInboxDraft"),
                             DeleteInboxDraftInput.class,
                             DeletedInboxDraft.class);
+                    verify(
+                            dex,
+                            StopAutomationFlow.class.cast(byType.get(StopAutomationFlow.class)),
+                            cases.get("stopAutomation"),
+                            StopAutomationInput.class,
+                            AutomationStatus.class);
+                    verify(
+                            dex,
+                            PublishTemplateFlow.class.cast(byType.get(PublishTemplateFlow.class)),
+                            cases.get("publishTemplate"),
+                            PublishTemplateInput.class,
+                            TemplateReference.class);
+                    verify(
+                            dex,
+                            CancelBroadcastFlow.class.cast(byType.get(CancelBroadcastFlow.class)),
+                            cases.get("cancelBroadcast"),
+                            CancelBroadcastInput.class,
+                            BroadcastReference.class);
+                    verify(
+                            dex,
+                            VerifyDomainFlow.class.cast(byType.get(VerifyDomainFlow.class)),
+                            cases.get("verifyDomain"),
+                            VerifyDomainInput.class,
+                            DomainReference.class);
+                    verify(
+                            dex,
+                            CancelScheduledEmailFlow.class.cast(
+                                    byType.get(CancelScheduledEmailFlow.class)),
+                            cases.get("cancelScheduledEmail"),
+                            CancelScheduledEmailInput.class,
+                            EmailReference.class);
+                    verify(
+                            dex,
+                            VerifyDomainClaimFlow.class.cast(
+                                    byType.get(VerifyDomainClaimFlow.class)),
+                            cases.get("verifyDomainClaim"),
+                            VerifyDomainClaimInput.class,
+                            DomainClaim.class);
+                    verify(
+                            dex,
+                            AddContactToSegmentFlow.class.cast(
+                                    byType.get(AddContactToSegmentFlow.class)),
+                            cases.get("addContactToSegment"),
+                            ContactSegmentInput.class,
+                            ContactSegmentReference.class);
+                    verify(
+                            dex,
+                            RemoveContactFromSegmentFlow.class.cast(
+                                    byType.get(RemoveContactFromSegmentFlow.class)),
+                            cases.get("removeContactFromSegment"),
+                            ContactSegmentInput.class,
+                            RemovedContactSegment.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

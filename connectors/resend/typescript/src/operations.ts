@@ -25,14 +25,16 @@ import type { ResendClient, ResendResponse } from './client.js';
 
 const emptySent: SentEmail = { id: '' };
 
-/** Bind an idempotent resource deletion and validate its provider acknowledgement. */
-export class ResendResourceDeletion<I, O> implements Mutation<I, O> {
+/** Bind an idempotent resource mutation and validate its provider acknowledgement. */
+export class ResendResourceMutation<I, O> implements Mutation<I, O> {
   constructor(
     private readonly client: ResendClient,
     private readonly contract: MutationDefinition,
     private readonly path: (input: I) => string,
     private readonly decode: (value: unknown) => O,
     private readonly empty: () => O,
+    private readonly method: 'POST' | 'DELETE' = 'DELETE',
+    private readonly successBranch: string = 'deleted',
   ) {}
 
   definition(): MutationDefinition {
@@ -63,7 +65,7 @@ export class ResendResourceDeletion<I, O> implements Mutation<I, O> {
     if (!apiKey) return credentialDefect(operation, this.empty());
     let response: ResendResponse;
     try {
-      response = await this.client.exchange(call, apiKey, 'DELETE', path);
+      response = await this.client.exchange(call, apiKey, this.method, path, undefined, false);
     } catch {
       return newMutationRetry(failure(operation, 'AVAILABILITY', 'provider request failed'));
     }
@@ -106,7 +108,7 @@ export class ResendResourceDeletion<I, O> implements Mutation<I, O> {
         failure(operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit'),
       );
     try {
-      return newMutationBranch('deleted', this.decode(decodeObject(response.body)), {});
+      return newMutationBranch(this.successBranch, this.decode(decodeObject(response.body)), {});
     } catch {
       return newMutationRetry(failure(operation, 'PROTOCOL', 'provider response is incomplete or malformed'));
     }

@@ -579,3 +579,31 @@ def delete_inbox_thread(value: models.DeleteInboxThreadInput) -> str:
 
 def delete_inbox_draft(value: models.DeleteInboxDraftInput) -> str:
     return f"/inboxes/{_segment(value.inbox_id)}/drafts/{_segment(value.draft_id)}"
+
+
+def stop_automation(value: models.StopAutomationInput) -> str:
+    return f"/automations/{_segment(value.id)}/stop"
+
+
+def publish_template(value: models.PublishTemplateInput) -> str:
+    return f"/templates/{_segment(value.id)}/publish"
+
+
+def cancel_broadcast(value: models.CancelBroadcastInput) -> str:
+    return f"/broadcasts/{_segment(value.id)}/cancel"
+
+
+def verify_domain(value: models.VerifyDomainInput) -> str:
+    return f"/domains/{_segment(value.id)}/verify"
+
+
+def cancel_scheduled_email(value: models.CancelScheduledEmailInput) -> str:
+    return f"/emails/{_segment(value.id)}/cancel"
+
+
+def verify_domain_claim(value: models.VerifyDomainClaimInput) -> str:
+    return f"/domains/{_segment(value.domain_id)}/claim/verify"
+
+
+def contact_segment(value: models.ContactSegmentInput) -> str:
+    return f"/contacts/{_segment(value.contact_id)}/segments/{_segment(value.segment_id)}"

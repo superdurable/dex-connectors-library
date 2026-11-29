@@ -23,7 +23,7 @@ final class AccountReadsQueries {
                 text(field(fields, "ttl")));
     }
 
-    private static DomainClaim decodeDomainClaim(JsonNode fields) {
+    static DomainClaim decodeDomainClaim(JsonNode fields) {
         return new DomainClaim(
                 text(field(fields, "id")),
                 text(field(fields, "name")),

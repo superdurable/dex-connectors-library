@@ -154,6 +154,26 @@ export interface DeletedDomain {
   /** Deleted confirms that Resend accepted deletion. */
   "deleted": boolean;
 }
+/** VerifyDomainInput selects a domain for DNS verification. */
+export interface VerifyDomainInput {
+  /** ID is the domain ID from Resend's Domains page. */
+  "id": string;
+}
+/** DomainReference identifies a newly created domain. */
+export interface DomainReference {
+  /** ID is the stable Resend domain ID. */
+  "id": string;
+}
+/** CancelScheduledEmailInput selects one scheduled email. */
+export interface CancelScheduledEmailInput {
+  /** ID is the scheduled email ID. */
+  "id": string;
+}
+/** EmailReference identifies a changed scheduled email. */
+export interface EmailReference {
+  /** ID is the changed scheduled email's identifier. */
+  "id": string;
+}
 /** SendEmailInput is the exact payload sent once per keyed email operation. */
 export interface SendEmailInput {
   /** From is the verified sender email address. */
@@ -441,6 +461,29 @@ export interface ContactPage {
   /** HasMore reports whether another page is available. */
   "has_more": boolean;
 }
+/** ContactSegmentInput identifies a contact and segment membership. */
+export interface ContactSegmentInput {
+  /** ContactID is the contact ID or email address. */
+  "contactId": string;
+  /** SegmentID is the segment ID. */
+  "segmentId": string;
+}
+/** ContactSegmentReference identifies an added segment membership. */
+export interface ContactSegmentReference {
+  /** ContactID is the provider contact ID. */
+  "contact_id": string;
+  /** SegmentID is the provider segment ID. */
+  "segment_id": string;
+}
+/** RemovedContactSegment records a removed segment membership. */
+export interface RemovedContactSegment {
+  /** ContactID is the provider contact ID. */
+  "contact_id": string;
+  /** SegmentID is the provider segment ID. */
+  "segment_id": string;
+  /** Deleted confirms that removal succeeded. */
+  "deleted": boolean;
+}
 /** ListContactSegmentsInput selects a contact's segment page. */
 export interface ListContactSegmentsInput {
   /** ContactID is the contact ID or email address. */
@@ -619,6 +662,16 @@ export interface DeletedBroadcast {
   "id": string;
   /** Deleted confirms that deletion succeeded. */
   "deleted": boolean;
+}
+/** CancelBroadcastInput selects a scheduled or queued broadcast. */
+export interface CancelBroadcastInput {
+  /** ID is the broadcast ID. */
+  "id": string;
+}
+/** BroadcastReference identifies a changed broadcast. */
+export interface BroadcastReference {
+  /** ID is the stable provider broadcast ID. */
+  "id": string;
 }
 /** ListBroadcastRecipientsInput filters recipients by event. */
 export interface ListBroadcastRecipientsInput {
@@ -841,6 +894,16 @@ export interface DeletedTemplate {
   "id": string;
   /** Deleted confirms the deletion. */
   "deleted": boolean;
+}
+/** PublishTemplateInput selects a draft for publication. */
+export interface PublishTemplateInput {
+  /** ID is the template ID or alias. */
+  "id": string;
+}
+/** TemplateReference identifies a created or changed template. */
+export interface TemplateReference {
+  /** ID is the stable provider template ID. */
+  "id": string;
 }
 /** ListSuppressionsInput selects one page, optionally filtered by origin. */
 export interface ListSuppressionsInput {
@@ -1084,6 +1147,18 @@ export interface DeletedAutomation {
   "id": string;
   /** Deleted confirms removal. */
   "deleted": boolean;
+}
+/** StopAutomationInput selects an automation to disable. */
+export interface StopAutomationInput {
+  /** ID is the automation ID. */
+  "id": string;
+}
+/** AutomationStatus reports the state after stopping. */
+export interface AutomationStatus {
+  /** ID is the automation ID. */
+  "id": string;
+  /** Status is the resulting disabled state. */
+  "status": string;
 }
 /** ListAutomationRunsInput selects a run page. */
 export interface ListAutomationRunsInput {
@@ -1469,6 +1544,11 @@ export interface DomainClaim {
   /** Record is the public DNS TXT challenge. */
   "record": DomainClaimRecord;
 }
+/** VerifyDomainClaimInput selects a claim for asynchronous DNS verification. */
+export interface VerifyDomainClaimInput {
+  /** DomainID is the placeholder domain ID. */
+  "domainId": string;
+}
 
 /** Runtime validator for DeleteContactInput. */
 export const DeleteContactInputSchema = z.strictObject({
@@ -1491,6 +1571,26 @@ export const DeletedDomainSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedDomain>;
+
+/** Runtime validator for VerifyDomainInput. */
+export const VerifyDomainInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<VerifyDomainInput>;
+
+/** Runtime validator for DomainReference. */
+export const DomainReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DomainReference>;
+
+/** Runtime validator for CancelScheduledEmailInput. */
+export const CancelScheduledEmailInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<CancelScheduledEmailInput>;
+
+/** Runtime validator for EmailReference. */
+export const EmailReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<EmailReference>;
 
 /** Runtime validator for SendEmailInput. */
 export const SendEmailInputSchema = z.strictObject({
@@ -1718,6 +1818,25 @@ export const ContactPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<ContactPage>;
 
+/** Runtime validator for ContactSegmentInput. */
+export const ContactSegmentInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "segmentId": z.string(),
+}) satisfies z.ZodType<ContactSegmentInput>;
+
+/** Runtime validator for ContactSegmentReference. */
+export const ContactSegmentReferenceSchema = z.strictObject({
+  "contact_id": z.string(),
+  "segment_id": z.string(),
+}) satisfies z.ZodType<ContactSegmentReference>;
+
+/** Runtime validator for RemovedContactSegment. */
+export const RemovedContactSegmentSchema = z.strictObject({
+  "contact_id": z.string(),
+  "segment_id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<RemovedContactSegment>;
+
 /** Runtime validator for ListContactSegmentsInput. */
 export const ListContactSegmentsInputSchema = z.strictObject({
   "contactId": z.string(),
@@ -1859,6 +1978,16 @@ export const DeletedBroadcastSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedBroadcast>;
+
+/** Runtime validator for CancelBroadcastInput. */
+export const CancelBroadcastInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<CancelBroadcastInput>;
+
+/** Runtime validator for BroadcastReference. */
+export const BroadcastReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<BroadcastReference>;
 
 /** Runtime validator for ListBroadcastRecipientsInput. */
 export const ListBroadcastRecipientsInputSchema = z.strictObject({
@@ -2035,6 +2164,16 @@ export const DeletedTemplateSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedTemplate>;
+
+/** Runtime validator for PublishTemplateInput. */
+export const PublishTemplateInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<PublishTemplateInput>;
+
+/** Runtime validator for TemplateReference. */
+export const TemplateReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<TemplateReference>;
 
 /** Runtime validator for ListSuppressionsInput. */
 export const ListSuppressionsInputSchema = z.strictObject({
@@ -2234,6 +2373,17 @@ export const DeletedAutomationSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedAutomation>;
+
+/** Runtime validator for StopAutomationInput. */
+export const StopAutomationInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<StopAutomationInput>;
+
+/** Runtime validator for AutomationStatus. */
+export const AutomationStatusSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<AutomationStatus>;
 
 /** Runtime validator for ListAutomationRunsInput. */
 export const ListAutomationRunsInputSchema = z.strictObject({
@@ -2521,3 +2671,8 @@ export const DomainClaimSchema = z.strictObject({
   "region": z.string(),
   "record": DomainClaimRecordSchema,
 }) satisfies z.ZodType<DomainClaim>;
+
+/** Runtime validator for VerifyDomainClaimInput. */
+export const VerifyDomainClaimInputSchema = z.strictObject({
+  "domainId": z.string(),
+}) satisfies z.ZodType<VerifyDomainClaimInput>;

@@ -836,3 +836,56 @@ export function decodeDeletedInboxDraft(value: unknown): Models.DeletedInboxDraf
   const [identifier, deleted] = deletionFields(value, 'id', true);
   return { id: identifier, deleted };
 }
+
+function acknowledgedResourceId(value: unknown): string {
+  const row = fields(value);
+  const id = text(row.id);
+  if (!id) throw new TypeError('missing Resend resource identifier');
+  return id;
+}
+
+export function decodeAutomationStatus(value: unknown): Models.AutomationStatus {
+  const id = acknowledgedResourceId(value);
+  const status = text(fields(value).status);
+  if (status !== 'disabled') throw new TypeError('automation stop was not acknowledged');
+  return { id, status };
+}
+
+export function decodeTemplateReference(value: unknown): Models.TemplateReference {
+  const id = acknowledgedResourceId(value);
+  return { id };
+}
+
+export function decodeBroadcastReference(value: unknown): Models.BroadcastReference {
+  const id = acknowledgedResourceId(value);
+  return { id };
+}
+
+export function decodeDomainReference(value: unknown): Models.DomainReference {
+  const id = acknowledgedResourceId(value);
+  return { id };
+}
+
+export function decodeEmailReference(value: unknown): Models.EmailReference {
+  const id = acknowledgedResourceId(value);
+  return { id };
+}
+
+export function decodeVerifiedDomainClaim(value: unknown): Models.DomainClaim {
+  const claim = decodeDomainClaim(value);
+  if (!claim.id || !claim.name) throw new TypeError('incomplete domain claim');
+  return claim;
+}
+
+export function decodeContactSegmentReference(value: unknown): Models.ContactSegmentReference {
+  const row = fields(value),
+    contact_id = text(row.contact_id),
+    segment_id = text(row.segment_id);
+  if (!contact_id || !segment_id) throw new TypeError('incomplete segment membership');
+  return { contact_id, segment_id };
+}
+export function decodeRemovedContactSegment(value: unknown): Models.RemovedContactSegment {
+  const reference = decodeContactSegmentReference(value);
+  if (!flag(fields(value).deleted)) throw new TypeError('segment membership removal was not acknowledged');
+  return { ...reference, deleted: true };
+}

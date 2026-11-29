@@ -23,7 +23,7 @@ import {
 import { z } from 'zod';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
 import {
-  ResendResourceDeletion,
+  ResendResourceMutation,
   ResendResourceQuery,
   GetEmailOperation,
   SendEmailOperation,
@@ -643,7 +643,7 @@ export class ResendClient {
   }
   /** Bind the deleteContact mutation to this client. */
   deleteContact(): Mutation<Models.DeleteContactInput, Models.DeletedContact> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteContactDefinition,
       routes.deleteContact,
@@ -653,7 +653,7 @@ export class ResendClient {
   }
   /** Bind the deleteDomain mutation to this client. */
   deleteDomain(): Mutation<Models.DeleteDomainInput, Models.DeletedDomain> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteDomainDefinition,
       routes.deleteDomain,
@@ -663,7 +663,7 @@ export class ResendClient {
   }
   /** Bind the deleteTopic mutation to this client. */
   deleteTopic(): Mutation<Models.DeleteTopicInput, Models.DeletedTopic> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteTopicDefinition,
       routes.deleteTopic,
@@ -673,7 +673,7 @@ export class ResendClient {
   }
   /** Bind the deleteSegment mutation to this client. */
   deleteSegment(): Mutation<Models.DeleteSegmentInput, Models.DeletedSegment> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteSegmentDefinition,
       routes.deleteSegment,
@@ -683,7 +683,7 @@ export class ResendClient {
   }
   /** Bind the deleteContactProperty mutation to this client. */
   deleteContactProperty(): Mutation<Models.DeleteContactPropertyInput, Models.DeletedContactProperty> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteContactPropertyDefinition,
       routes.deleteContactProperty,
@@ -693,7 +693,7 @@ export class ResendClient {
   }
   /** Bind the deleteBroadcast mutation to this client. */
   deleteBroadcast(): Mutation<Models.DeleteBroadcastInput, Models.DeletedBroadcast> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteBroadcastDefinition,
       routes.deleteBroadcast,
@@ -703,7 +703,7 @@ export class ResendClient {
   }
   /** Bind the deleteTemplate mutation to this client. */
   deleteTemplate(): Mutation<Models.DeleteTemplateInput, Models.DeletedTemplate> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteTemplateDefinition,
       routes.deleteTemplate,
@@ -713,7 +713,7 @@ export class ResendClient {
   }
   /** Bind the deleteSuppression mutation to this client. */
   deleteSuppression(): Mutation<Models.DeleteSuppressionInput, Models.DeletedSuppression> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteSuppressionDefinition,
       routes.deleteSuppression,
@@ -723,7 +723,7 @@ export class ResendClient {
   }
   /** Bind the deleteWebhook mutation to this client. */
   deleteWebhook(): Mutation<Models.DeleteWebhookInput, Models.DeletedWebhook> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteWebhookDefinition,
       routes.deleteWebhook,
@@ -733,7 +733,7 @@ export class ResendClient {
   }
   /** Bind the deleteEvent mutation to this client. */
   deleteEvent(): Mutation<Models.DeleteEventInput, Models.DeletedEvent> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteEventDefinition,
       routes.deleteEvent,
@@ -743,7 +743,7 @@ export class ResendClient {
   }
   /** Bind the deleteAutomation mutation to this client. */
   deleteAutomation(): Mutation<Models.DeleteAutomationInput, Models.DeletedAutomation> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteAutomationDefinition,
       routes.deleteAutomation,
@@ -753,7 +753,7 @@ export class ResendClient {
   }
   /** Bind the deleteInbox mutation to this client. */
   deleteInbox(): Mutation<Models.DeleteInboxInput, Models.DeletedInbox> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteInboxDefinition,
       routes.deleteInbox,
@@ -763,7 +763,7 @@ export class ResendClient {
   }
   /** Bind the deleteInboxLabel mutation to this client. */
   deleteInboxLabel(): Mutation<Models.DeleteInboxLabelInput, Models.DeletedInboxLabel> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteInboxLabelDefinition,
       routes.deleteInboxLabel,
@@ -773,7 +773,7 @@ export class ResendClient {
   }
   /** Bind the deleteInboxThread mutation to this client. */
   deleteInboxThread(): Mutation<Models.DeleteInboxThreadInput, Models.DeletedInboxThread> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteInboxThreadDefinition,
       routes.deleteInboxThread,
@@ -783,12 +783,108 @@ export class ResendClient {
   }
   /** Bind the deleteInboxDraft mutation to this client. */
   deleteInboxDraft(): Mutation<Models.DeleteInboxDraftInput, Models.DeletedInboxDraft> {
-    return new ResendResourceDeletion(
+    return new ResendResourceMutation(
       this,
       definitions.DeleteInboxDraftDefinition,
       routes.deleteInboxDraft,
       records.decodeDeletedInboxDraft,
       () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the stopAutomation mutation to this client. */
+  stopAutomation(): Mutation<Models.StopAutomationInput, Models.AutomationStatus> {
+    return new ResendResourceMutation(
+      this,
+      definitions.StopAutomationDefinition,
+      routes.stopAutomation,
+      records.decodeAutomationStatus,
+      () => ({ id: '', status: '' }),
+      'POST',
+      'stopped',
+    );
+  }
+  /** Bind the publishTemplate mutation to this client. */
+  publishTemplate(): Mutation<Models.PublishTemplateInput, Models.TemplateReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.PublishTemplateDefinition,
+      routes.publishTemplate,
+      records.decodeTemplateReference,
+      () => ({ id: '' }),
+      'POST',
+      'published',
+    );
+  }
+  /** Bind the cancelBroadcast mutation to this client. */
+  cancelBroadcast(): Mutation<Models.CancelBroadcastInput, Models.BroadcastReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.CancelBroadcastDefinition,
+      routes.cancelBroadcast,
+      records.decodeBroadcastReference,
+      () => ({ id: '' }),
+      'POST',
+      'cancelled',
+    );
+  }
+  /** Bind the verifyDomain mutation to this client. */
+  verifyDomain(): Mutation<Models.VerifyDomainInput, Models.DomainReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.VerifyDomainDefinition,
+      routes.verifyDomain,
+      records.decodeDomainReference,
+      () => ({ id: '' }),
+      'POST',
+      'verificationStarted',
+    );
+  }
+  /** Bind the cancelScheduledEmail mutation to this client. */
+  cancelScheduledEmail(): Mutation<Models.CancelScheduledEmailInput, Models.EmailReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.CancelScheduledEmailDefinition,
+      routes.cancelScheduledEmail,
+      records.decodeEmailReference,
+      () => ({ id: '' }),
+      'POST',
+      'cancelled',
+    );
+  }
+  /** Bind the verifyDomainClaim mutation to this client. */
+  verifyDomainClaim(): Mutation<Models.VerifyDomainClaimInput, Models.DomainClaim> {
+    return new ResendResourceMutation(
+      this,
+      definitions.VerifyDomainClaimDefinition,
+      routes.verifyDomainClaim,
+      records.decodeVerifiedDomainClaim,
+      () => records.decodeDomainClaim({}),
+      'POST',
+      'verificationStarted',
+    );
+  }
+  /** Bind the addContactToSegment mutation to this client. */
+  addContactToSegment(): Mutation<Models.ContactSegmentInput, Models.ContactSegmentReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.AddContactToSegmentDefinition,
+      routes.contactSegment,
+      records.decodeContactSegmentReference,
+      () => ({ contact_id: '', segment_id: '' }),
+      'POST',
+      'added',
+    );
+  }
+  /** Bind the removeContactFromSegment mutation to this client. */
+  removeContactFromSegment(): Mutation<Models.ContactSegmentInput, Models.RemovedContactSegment> {
+    return new ResendResourceMutation(
+      this,
+      definitions.RemoveContactFromSegmentDefinition,
+      routes.contactSegment,
+      records.decodeRemovedContactSegment,
+      () => ({ contact_id: '', segment_id: '', deleted: false }),
+      'DELETE',
+      'removed',
     );
   }
   /** Bind the getLog query to this client. */
@@ -872,6 +968,7 @@ export class ResendClient {
     method: 'GET' | 'POST' | 'DELETE',
     path: string,
     body?: Uint8Array,
+    sendIdempotencyKey = method === 'POST',
   ): Promise<ResendResponse> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${apiKey}`,
@@ -879,7 +976,7 @@ export class ResendClient {
       'User-Agent': 'superdurable-resend/0.1',
     };
     if (body) headers['Content-Type'] = 'application/json';
-    if (method === 'POST') headers['Idempotency-Key'] = call.idempotencyKey ?? '';
+    if (sendIdempotencyKey) headers['Idempotency-Key'] = call.idempotencyKey ?? '';
     const request: ProviderRequest = {
       url: this.endpoint + path,
       method,
