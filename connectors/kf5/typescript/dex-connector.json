@@ -1,10 +1,10 @@
 {
   "connectorId": "kf5",
-  "releaseTag": "connectors/kf5/go/v0.1.0",
+  "releaseTag": "connectors/kf5/go/v0.1.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-kf5",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {

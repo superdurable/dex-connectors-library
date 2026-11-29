@@ -1,0 +1,47 @@
+{
+  "getConversation": {
+    "branches": [
+      {
+        "description": "Meiqia returned conversation metadata.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Meiqia did not find the conversation.",
+        "id": "noData",
+        "optional": true
+      },
+      {
+        "description": "Meiqia rejected authorization, permission, or the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Meiqia returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local token or conversation ID is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "meiqia",
+      "operationId": "getConversation"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

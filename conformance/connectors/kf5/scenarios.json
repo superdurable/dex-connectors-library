@@ -293,6 +293,839 @@
       },
       "name": "getTicket-transport",
       "operation": "getTicket"
+    },
+    {
+      "callId": "e0af4c6a-1e01-5278-a59d-bc162a319f91",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":9223372036854775807,\"status\":\"open\",\"priority\":\"normal\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/9223372036854775807.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "createdAt": "2026-11-13 10:00:00",
+          "priority": "normal",
+          "status": "open",
+          "ticketID": 9223372036854775807,
+          "type": "question",
+          "updatedAt": "2026-11-13 11:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 9223372036854775807
+      },
+      "name": "getTicket-wide-id",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "c744ec07-50d6-5e98-a337-c0489278c4e1",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":124,\"status\":\"open\",\"priority\":\"normal\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-wrong-id",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "d7c62bcb-d07f-539a-9b74-3a2bb478a3f9",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":123.0,\"status\":\"open\",\"priority\":\"normal\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-fractional-id",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "fc00f1ef-35bb-57ee-9f81-abd0f81e6ad3",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":123,\"status\":\"open\",\"priority\":\"normal\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-oversized",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "a02da221-c009-549a-9e05-5c57b6e7da8a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-missing-token",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "548d10a8-11d5-51fe-bc76-522cee1d9534",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":123,\"status\":\"open\",\"priority\":\"界界界界界界界界界界界\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-unicode-limit",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "9a26de02-b179-5a20-9a5e-744cc3804993",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":123,\"status\":\"open\",\"priority\":\"界界界界界界界界界界\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "createdAt": "2026-11-13 10:00:00",
+          "priority": "界界界界界界界界界界",
+          "status": "open",
+          "ticketID": 123,
+          "type": "question",
+          "updatedAt": "2026-11-13 11:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-exact-byte-limit",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "5eab7443-3084-59c5-90a3-228925da2318",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":123,\"status\":\"open\",\"priority\":null,\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "createdAt": "2026-11-13 10:00:00",
+          "priority": "",
+          "status": "open",
+          "ticketID": 123,
+          "type": "question",
+          "updatedAt": "2026-11-13 11:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-null-optional",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "3bb0808c-e646-5325-adfe-9d67092efbcc",
+      "exchanges": [
+        {
+          "body": "{\"ticket\": {\"id\": 123, \"status\": \"open\", \"priority\": \"private-\\u0074oken\", \"type\": \"question\", \"created_at\": \"2026-11-13 10:00:00\", \"updated_at\": \"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-credential-echo",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "198f242c-f62e-5a41-a72e-be5b6f934ed4",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":123,\"status\":\"open\",\"priority\":\"agent@example.com\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-email-echo",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "d86623a6-fe52-552c-bb7f-8e0c578c694b",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":123,\"status\":\"deleted\",\"priority\":\"normal\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-bad-status",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "d33782c6-396a-5851-ba70-e924f0a686a0",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-forbidden",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "26049acf-dcde-56e8-9a6b-ea0d29109050",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-timeout",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "0527869f-289a-5a57-8f0a-f3fb77514d09",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-conflict",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "02220140-775f-5749-8ceb-87872ffaa3f3",
+      "exchanges": [
+        {
+          "body": "{\"TICKET\":{\"ID\":123,\"STATUS\":\"open\",\"PRIORITY\":\"normal\",\"TYPE\":\"question\",\"CREATED_AT\":\"2026-11-13 10:00:00\",\"UPDATED_AT\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "createdAt": "2026-11-13 10:00:00",
+          "priority": "normal",
+          "status": "open",
+          "ticketID": 123,
+          "type": "question",
+          "updatedAt": "2026-11-13 11:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-provider-casing",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "5d3483a5-5a07-5c4c-b36c-3906472144ee",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": -1
+      },
+      "name": "getTicket-negative-id",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "e2b67578-923f-5dbc-9b15-e97bd1f27d8b",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":123,\"status\":\"open\",\"priority\":\"normal\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\",\"description\":{\"undisclosed\":\"private-token\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "createdAt": "2026-11-13 10:00:00",
+          "priority": "normal",
+          "status": "open",
+          "ticketID": 123,
+          "type": "question",
+          "updatedAt": "2026-11-13 11:00:00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-ignored-credential",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "0188f8ca-000d-5766-ae7e-2cbd185c9605",
+      "exchanges": [
+        {
+          "body": "{\"ticket\":{\"id\":9223372036854775807,\"status\":\"open\",\"priority\":\"normal\",\"type\":\"question\",\"created_at\":\"2026-11-13 10:00:00\",\"updated_at\":\"2026-11-13 11:00:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/9223372036854775806.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 9223372036854775806
+      },
+      "name": "getTicket-adjacent-wide-id",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "bffe77eb-7ba9-59ed-9862-0bd40fde8ccf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-bad-token",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "1dc7be58-b33f-5367-bd9b-c85aa9fab9a1",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apiv2/tickets/123.json",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YWdlbnRAZXhhbXBsZS5jb20vdG9rZW46cHJpdmF0ZS10b2tlbg=="
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-unauthorized",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "f2623975-28a5-5733-8092-160de78ab743",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-invalid-tenant",
+      "operation": "getTicket"
+    },
+    {
+      "callId": "205bbd1d-70be-5797-a420-29ab49bfbb39",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "createdAt": "",
+          "priority": "",
+          "status": "",
+          "ticketID": 0,
+          "type": "",
+          "updatedAt": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "ticketID": 123
+      },
+      "name": "getTicket-invalid-email",
+      "operation": "getTicket"
     }
   ],
   "schemaVersion": 1

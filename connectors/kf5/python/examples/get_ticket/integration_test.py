@@ -22,9 +22,11 @@ from .flow import CONNECTION_NAME, GetTicketFlow
 async def test_get_ticket_retries_503(tmp_path: Path) -> None:
     """Run the checked-in Flow across Dex retry and persistence boundaries."""
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
+    ticket_id = 2**63 - 1
     requests: list[httpx.Request] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == f"https://agent.kf5.com/apiv2/tickets/{ticket_id}.json"
         requests.append(request)
         if len(requests) == 1:
             return httpx.Response(503)
@@ -32,7 +34,7 @@ async def test_get_ticket_retries_503(tmp_path: Path) -> None:
             200,
             json={
                 "ticket": {
-                    "id": 123,
+                    "id": ticket_id,
                     "status": "open",
                     "priority": "normal",
                     "type": "question",
@@ -56,10 +58,11 @@ async def test_get_ticket_retries_503(tmp_path: Path) -> None:
             await worker.wait_pull_registered(timeout=15)
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"kf5-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetTicketInput(ticket_id=123))
+                await client.start_flow(flow, flow_id, GetTicketInput(ticket_id=ticket_id))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(GetTicketOutput)
+                assert output.ticket_id == ticket_id
                 assert output.status == "open"
                 assert len(requests) == 2
         finally:

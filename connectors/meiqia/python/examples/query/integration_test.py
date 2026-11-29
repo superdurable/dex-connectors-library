@@ -29,20 +29,24 @@ from .flow import CONNECTION_NAME, MeiqiaGetConversationFlow
 async def test_query_retries_503_and_persists_result(tmp_path: Path) -> None:
     """Commit the typed output after an availability retry."""
     server_address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
+    conversation_id = 2**63 - 1
     requests: list[httpx.Request] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == f"https://api.meiqia.com/v1/conversations/{conversation_id}"
         requests.append(request)
         if len(requests) == 1:
             return httpx.Response(503)
         return httpx.Response(
             200,
-            content=(
-                '{"conv_id":123,"conv_start_tm":"2026-11-13 10:00:00","conv_e'
-                'nd_tm":"2026-11-13 10:20:00","main_channel":"web","conv_cont'
-                'ent":[{"content":"private message"}],"client_info":{"name":"'
-                'private"}}'
-            ),
+            json={
+                "conv_id": conversation_id,
+                "conv_start_tm": "2026-11-13 10:00:00",
+                "conv_end_tm": "2026-11-13 10:20:00",
+                "main_channel": "web",
+                "conv_content": [{"content": "private message"}],
+                "client_info": {"name": "private"},
+            },
         )
 
     reference = ConnectionRef("meiqia", CONNECTION_NAME)
@@ -61,10 +65,10 @@ async def test_query_retries_503_and_persists_result(tmp_path: Path) -> None:
                 registry, cache, dex.ClientOptions(server_address=server_address)
             ) as client:
                 flow_id = f"meiqia-python-{uuid4().hex}"
-                await client.start_flow(flow, flow_id, GetConversationInput(123))
+                await client.start_flow(flow, flow_id, GetConversationInput(conversation_id))
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
-                assert isinstance(result.single_output(GetConversationOutput), GetConversationOutput)
+                assert result.single_output(GetConversationOutput).conversation_id == conversation_id
                 assert len(requests) == 2
         finally:
             await worker.stop()

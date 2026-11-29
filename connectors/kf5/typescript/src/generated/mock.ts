@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetTicketInput, GetTicketOutput } from './models.js';
-import { GetTicketInputSchema, GetTicketOutputSchema } from './models.js';
+import { parseExactIntegerJSON, GetTicketInputSchema, GetTicketOutputSchema } from './models.js';
 import { ProviderID, ConnectorID, GetTicketDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -37,7 +37,7 @@ export function getTicketDefect(value: GetTicketOutput, failure?: Failure): Case
 export function getTicketRetry(failure: Failure, retryAfterMs = 0): Case<GetTicketOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario openTicket for getTicket. */
 export function getTicketOpenTicket(): Case<GetTicketOutput> {
-  const value = GetTicketOutputSchema.parse({"createdAt":"2026-11-13 10:00:00","priority":"normal","status":"open","ticketID":123,"type":"question","updatedAt":"2026-11-13 11:00:00"});
+  const value = GetTicketOutputSchema.parse(parseExactIntegerJSON("{\"createdAt\":\"2026-11-13 10:00:00\",\"priority\":\"normal\",\"status\":\"open\",\"ticketID\":123,\"type\":\"question\",\"updatedAt\":\"2026-11-13 11:00:00\"}"));
   return branchCase("found", value);
 }
 /** Default getTicket scenario. */

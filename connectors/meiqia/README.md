@@ -9,3 +9,7 @@ The [runnable Dex example](go/examples/get-conversation/) uses a synthetic mock 
 The [Python getConversation example](python/examples/) provides a runnable Dex Worker and local conformance replay.
 
 The [TypeScript getConversation example](typescript/examples/basic/) runs a Dex Worker and Client, with Go-recorded provider scenarios replayed by the package tests.
+
+## Java and Rust
+
+The [Java package](java/README.md) and [Rust crate](rust/README.md) implement `getConversation` with the same 64-bit IDs and branches as Go. Each includes a runnable Worker for the `meiqia` project connection. A provider that returns connection credentials in a selected metadata field causes `defect` before the field can enter Flow state.

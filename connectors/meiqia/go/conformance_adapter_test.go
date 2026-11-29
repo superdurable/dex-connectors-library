@@ -16,8 +16,19 @@ const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
-	credentials := Credentials{AccessToken: sdkgo.NewSecretString("private-token")}
-	client, err := New(Config{}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	config := Config{}
+	if scenario.Name == "getConversation-oversized" {
+		config.MaxResponseBytes = 16
+	}
+	token := "private-token"
+	if scenario.Name == "getConversation-missing-token" {
+		token = ""
+	}
+	if scenario.Name == "getConversation-bad-token" {
+		token = "invalid token"
+	}
+	credentials := Credentials{AccessToken: sdkgo.NewSecretString(token)}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getConversation": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetConversation(), testConnection),

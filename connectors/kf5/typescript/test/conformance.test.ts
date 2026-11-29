@@ -8,13 +8,21 @@ import { KF5Client } from '../src/client.js';
 import { GetTicketInputSchema } from '../src/generated/models.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/kf5/scenarios.json', import.meta.url));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/kf5/scenarios.json', import.meta.url), { exactIntegerInputs: true });
 const connection = { provider: 'kf5', name: 'kf5' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeKF5, ''));
 
 async function invokeKF5(scenario: Scenario, recorder: ExchangeRecorder) {
-  const credentials: Array<[typeof connection, { apiToken: SecretString; email: SecretString; subdomain: string }]> = [[connection, { apiToken: new SecretString('private-token'), email: new SecretString('agent@example.com'), subdomain: 'test-tenant' }]];
-  const client = new KF5Client({ maxResponseBytes: 1_048_576 }, new StaticCredentialProvider(credentials), {
+  const token = new Map([
+    ['getTicket-missing-token', ''],
+    ['getTicket-bad-token', 'invalid token'],
+  ]).get(scenario.name) ?? 'private-token';
+  const credentials = new StaticCredentialProvider([[connection, {
+    subdomain: scenario.name === 'getTicket-invalid-tenant' ? 'a.b' : 'sample',
+    email: new SecretString(scenario.name === 'getTicket-invalid-email' ? 'x@y@z' : 'agent@example.com'),
+    apiToken: new SecretString(token),
+  }]]);
+  const client = new KF5Client({ maxResponseBytes: scenario.name.endsWith("-oversized") ? 16 : 262144 }, credentials, {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {
