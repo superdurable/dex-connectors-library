@@ -1,0 +1,427 @@
+{
+  "connectorId": "chargebee",
+  "releaseTag": "connectors/chargebee/go/v0.2.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-chargebee",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_get_event_step",
+      "kind": "query",
+      "operationId": "getEvent",
+      "inputType": "GetEventInput",
+      "description": "Read recent event ID, type, and time without event content.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEventInput selects one recent Chargebee event by ID.",
+        "properties": {
+          "eventId": {
+            "description": "EventID is the ID shown in Chargebee Events or returned by listEvents.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_events_step",
+      "kind": "query",
+      "operationId": "listEvents",
+      "inputType": "ListEventsInput",
+      "description": "List event IDs, types, and times in one page without event content.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEventsInput selects one page of Chargebee events.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 to 100; zero uses the provider default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is Chargebee's opaque next_offset; blank begins at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_subscriptions_step",
+      "kind": "query",
+      "operationId": "listSubscriptions",
+      "inputType": "ListSubscriptionsInput",
+      "description": "List subscription IDs, statuses, and currencies in one page.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscriptionsInput selects one page of subscriptions.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 to 100; zero uses the provider default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is Chargebee's opaque next_offset; blank begins at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_customer_step",
+      "kind": "query",
+      "operationId": "getCustomer",
+      "inputType": "GetCustomerInput",
+      "description": "Read a customer's ID and email without payment data.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomerInput selects one customer by ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the ID shown in Chargebee Customers or returned by the API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_customers_step",
+      "kind": "query",
+      "operationId": "listCustomers",
+      "inputType": "ListCustomersInput",
+      "description": "List customer IDs and email addresses in one page.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomersInput selects one page of customers.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 to 100; zero uses the provider default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is Chargebee's opaque next_offset; blank begins at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_invoice_step",
+      "kind": "query",
+      "operationId": "getInvoice",
+      "inputType": "GetInvoiceInput",
+      "description": "Read invoice ID, status, currency, and total without payment details.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInvoiceInput selects one invoice by ID.",
+        "properties": {
+          "invoiceId": {
+            "description": "InvoiceID is the ID shown in Chargebee Invoices or returned by the API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_invoices_step",
+      "kind": "query",
+      "operationId": "listInvoices",
+      "inputType": "ListInvoicesInput",
+      "description": "List invoice status and total in one page.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInvoicesInput selects one page of invoices.",
+        "properties": {
+          "limit": {
+            "description": "Limit is 1 to 100; zero uses the provider default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is Chargebee's opaque next_offset; blank begins at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_subscription_step",
+      "kind": "query",
+      "operationId": "getSubscription",
+      "inputType": "GetSubscriptionInput",
+      "description": "Read one subscription's ID, status, and currency code without customer or payment details.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSubscriptionInput selects a subscription by its non-secret Chargebee ID.",
+        "properties": {
+          "subscriptionId": {
+            "description": "SubscriptionID is the ID shown in Chargebee Subscriptions or returned by the API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: chargebee
   languages:
+    java: {version: v0.1.0, operations: [getSubscription, listSubscriptions, getCustomer, listCustomers, getInvoice, listInvoices, getEvent, listEvents], triggers: []}
+    rust: {version: v0.1.0, operations: [getSubscription, listSubscriptions, getCustomer, listCustomers, getInvoice, listInvoices, getEvent, listEvents], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-chargebee
