@@ -27,6 +27,32 @@ import {
   DeleteDealInputSchema,
   DeleteEcommerceCustomerInputSchema,
   DeleteTagInputSchema,
+  UpdateAccountInputSchema,
+  type UpdateAccountInput,
+  UpdateAccountContactInputSchema,
+  type UpdateAccountContactInput,
+  UpdateConnectionInputSchema,
+  type UpdateConnectionInput,
+  UpdateContactInputSchema,
+  type UpdateContactInput,
+  SyncContactInputSchema,
+  type SyncContactInput,
+  UpdateDealInputSchema,
+  type UpdateDealInput,
+  UpdateDealNoteInputSchema,
+  type UpdateDealNoteInput,
+  UpdateEcommerceCustomerInputSchema,
+  type UpdateEcommerceCustomerInput,
+  UpdateTagInputSchema,
+  type UpdateTagInput,
+  type AccountContactAssociation,
+  type AccountMetadata,
+  type ConnectionMetadata,
+  type ContactMetadata,
+  type DealMetadata,
+  type DealNoteMetadata,
+  type EcommerceCustomerMetadata,
+  type TagMetadata,
   type AccountContactDeletion,
   type AccountDeletion,
   type ConnectionDeletion,
@@ -88,6 +114,15 @@ const scenarios = loadScenarios(
     'deleteDeal',
     'deleteEcommerceCustomer',
     'deleteTag',
+    'updateAccount',
+    'updateAccountContact',
+    'updateConnection',
+    'updateContact',
+    'syncContact',
+    'updateDeal',
+    'updateDealNote',
+    'updateEcommerceCustomer',
+    'updateTag',
 
     'listDeals',
     'getDeal',
@@ -249,6 +284,94 @@ async function invokeActiveCampaign(
       client.deleteTag(),
       scenario.idempotencyKey!,
       (recording) => runMutation(recording as Mutation<DeleteTagInput, TagDeletion>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'updateAccount') {
+    const input = UpdateAccountInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.updateAccount(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<UpdateAccountInput, AccountMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'updateAccountContact') {
+    const input = UpdateAccountContactInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.updateAccountContact(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(recording as Mutation<UpdateAccountContactInput, AccountContactAssociation>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'updateConnection') {
+    const input = UpdateConnectionInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.updateConnection(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(recording as Mutation<UpdateConnectionInput, ConnectionMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'updateContact') {
+    const input = UpdateContactInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.updateContact(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<UpdateContactInput, ContactMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'syncContact') {
+    const input = SyncContactInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.syncContact(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<SyncContactInput, ContactMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'updateDeal') {
+    const input = UpdateDealInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.updateDeal(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<UpdateDealInput, DealMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'updateDealNote') {
+    const input = UpdateDealNoteInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.updateDealNote(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<UpdateDealNoteInput, DealNoteMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'updateEcommerceCustomer') {
+    const input = UpdateEcommerceCustomerInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.updateEcommerceCustomer(),
+      scenario.idempotencyKey!,
+      (recording) =>
+        runMutation(
+          recording as Mutation<UpdateEcommerceCustomerInput, EcommerceCustomerMetadata>,
+          call,
+          input,
+        ),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'updateTag') {
+    const input = UpdateTagInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.updateTag(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<UpdateTagInput, TagMetadata>, call, input),
       (error) => error instanceof RetryError,
     );
   }

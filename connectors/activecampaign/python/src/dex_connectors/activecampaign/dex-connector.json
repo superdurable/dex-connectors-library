@@ -406,6 +406,68 @@
       }
     },
     {
+      "name": "new_update_ecommerce_customer_step",
+      "kind": "mutation",
+      "operationId": "updateEcommerceCustomer",
+      "inputType": "UpdateEcommerceCustomerInput",
+      "description": "Replace selected ecommerce customer identity fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateEcommerceCustomerInput replaces a store customer's identity fields.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the numeric provider customer ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email replaces the customer email when supplied.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID replaces the store customer ID when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_ecommerce_customer_step",
       "kind": "mutation",
       "operationId": "deleteEcommerceCustomer",
@@ -557,6 +619,76 @@
         "properties": {
           "connectionId": {
             "description": "ConnectionID is the numeric provider connection ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_connection_step",
+      "kind": "mutation",
+      "operationId": "updateConnection",
+      "inputType": "UpdateConnectionInput",
+      "description": "Replace selected ecommerce connection fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateConnectionInput replaces selected ecommerce connection fields.",
+        "properties": {
+          "connectionId": {
+            "description": "ConnectionID is the numeric provider connection ID.",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "ExternalID replaces the store identifier when supplied.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID replaces the assigned contact list when supplied.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name when supplied.",
+            "type": "string"
+          },
+          "service": {
+            "description": "Service replaces the integration service name when supplied.",
             "type": "string"
           }
         },
@@ -728,6 +860,68 @@
       }
     },
     {
+      "name": "new_update_account_contact_step",
+      "kind": "mutation",
+      "operationId": "updateAccountContact",
+      "inputType": "UpdateAccountContactInput",
+      "description": "Replace a link's job title or move it to another account.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAccountContactInput replaces a link's job title or account assignment.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID moves the contact to this numeric account when supplied.",
+            "type": "string"
+          },
+          "associationId": {
+            "description": "AssociationID is the numeric link ID.",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "JobTitle replaces the contact's role; blank clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "associationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_account_contact_step",
       "kind": "mutation",
       "operationId": "deleteAccountContact",
@@ -871,6 +1065,68 @@
         "properties": {
           "accountId": {
             "description": "AccountID is the numeric CRM account ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_account_step",
+      "kind": "mutation",
+      "operationId": "updateAccount",
+      "inputType": "UpdateAccountInput",
+      "description": "Replace a CRM account's selected fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateAccountInput replaces selected account fields by numeric ID.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is the numeric CRM account ID.",
+            "type": "string"
+          },
+          "accountUrl": {
+            "description": "AccountURL replaces the website when supplied; blank clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the name when supplied.",
             "type": "string"
           }
         },
@@ -1152,6 +1408,70 @@
       }
     },
     {
+      "name": "new_update_deal_note_step",
+      "kind": "mutation",
+      "operationId": "updateDealNote",
+      "inputType": "UpdateDealNoteInput",
+      "description": "Replace one deal note's text by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDealNoteInput replaces an existing deal note's text.",
+        "properties": {
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          },
+          "noteId": {
+            "description": "NoteID is the numeric provider note ID.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the complete replacement note body.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId",
+          "noteId",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_deals_step",
       "kind": "query",
       "operationId": "listDeals",
@@ -1247,6 +1567,80 @@
           "dealId": {
             "description": "DealID is the provider ID from a Deals page or API.",
             "type": "string"
+          }
+        },
+        "required": [
+          "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_deal_step",
+      "kind": "mutation",
+      "operationId": "updateDeal",
+      "inputType": "UpdateDealInput",
+      "description": "Set absolute deal fields by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDealInput replaces selected absolute fields on one deal.",
+        "properties": {
+          "currency": {
+            "description": "Currency replaces the three-letter ISO currency code when supplied.",
+            "type": "string"
+          },
+          "dealId": {
+            "description": "DealID is the numeric provider deal ID.",
+            "type": "string"
+          },
+          "stageId": {
+            "description": "StageID moves the deal to this numeric stage when supplied.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status replaces the status: 0 open, 1 won, or 2 lost.",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Title replaces the deal title when supplied.",
+            "type": "string"
+          },
+          "valueMinor": {
+            "description": "ValueMinor replaces the deal value in minor currency units when supplied.",
+            "type": "integer"
           }
         },
         "required": [
@@ -1403,6 +1797,70 @@
           }
         },
         "required": [
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_tag_step",
+      "kind": "mutation",
+      "operationId": "updateTag",
+      "inputType": "UpdateTagInput",
+      "description": "Set a contact tag definition's name and description by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTagInput replaces a contact tag's name and description by ID.",
+        "properties": {
+          "description": {
+            "description": "Description is the complete replacement description; blank clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the complete replacement tag name.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the numeric provider tag ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "name",
           "tagId"
         ],
         "type": "object"
@@ -1656,6 +2114,129 @@
         "properties": {
           "contactId": {
             "description": "ContactID is the numeric ID from the Contacts page or API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_sync_contact_step",
+      "kind": "mutation",
+      "operationId": "syncContact",
+      "inputType": "SyncContactInput",
+      "description": "Create or update one contact by email, returning its stable ID and names.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "synced",
+          "field": "synced",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SyncContactInput creates or updates a contact identified by its email address.",
+        "properties": {
+          "email": {
+            "description": "Email is the contact's email address and the upsert identity.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the given name when supplied; nil leaves it unchanged.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the family name when supplied; nil leaves it unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_step",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Set one contact's email or names by numeric contact ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces selected contact fields by provider ID.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric ID shown by ActiveCampaign's Contacts page.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email replaces the email when supplied; nil leaves it unchanged.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the given name when supplied; nil leaves it unchanged.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the family name when supplied; nil leaves it unchanged.",
             "type": "string"
           }
         },

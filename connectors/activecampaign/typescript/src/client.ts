@@ -4,8 +4,8 @@
 import { isIP } from 'node:net';
 import { newMutationBranch, newMutationRetry, type MutationDefinition, type MutationAttempt, type Mutation, SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListDealsDefinition, GetDealDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, DeleteAccountDefinition, DeleteAccountContactDefinition, DeleteConnectionDefinition, DeleteDealDefinition, DeleteEcommerceCustomerDefinition, DeleteTagDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
-import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, DealMetadata, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetDealInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListProductsForEcommerceOrderInput, AccountContactDeletion, AccountDeletion, ConnectionDeletion, DealDeletion, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, TagDeletion, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
+import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListDealsDefinition, GetDealDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, DeleteAccountDefinition, DeleteAccountContactDefinition, DeleteConnectionDefinition, DeleteDealDefinition, DeleteEcommerceCustomerDefinition, DeleteTagDefinition, UpdateAccountDefinition, UpdateAccountContactDefinition, UpdateConnectionDefinition, UpdateContactDefinition, SyncContactDefinition, UpdateDealDefinition, UpdateDealNoteDefinition, UpdateEcommerceCustomerDefinition, UpdateTagDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
+import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, DealMetadata, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetDealInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListProductsForEcommerceOrderInput, AccountContactDeletion, AccountDeletion, ConnectionDeletion, DealDeletion, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, TagDeletion, UpdateAccountInput, UpdateAccountContactInput, UpdateConnectionInput, UpdateContactInput, SyncContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
 
 const numericId = /^[0-9]{1,24}$/;
 const countString = /^\+?[0-9]+$/;
@@ -33,74 +33,130 @@ export class ActiveCampaignClient {
   private readonly sendRequest: (request: ProviderRequest) => Promise<ProviderResponse>;
 
   /** Validate account configuration without contacting ActiveCampaign. */
-  constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>, options: ActiveCampaignClientOptions = {}) {
+  constructor(
+    config: Config,
+    private readonly credentials: CredentialProvider<Credentials>,
+    options: ActiveCampaignClientOptions = {},
+  ) {
     if (!credentials) throw new TypeError('ActiveCampaign credential source is required');
     this.baseUrl = validateBaseURL(config.baseUrl);
     this.timeoutMs = config.timeoutMs || 15_000;
     this.maxResponseBytes = config.maxResponseBytes || 1_048_576;
-    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0) throw new TypeError('ActiveCampaign timeout is invalid');
-    if (!Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0) throw new TypeError('ActiveCampaign response limit is invalid');
+    if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0)
+      throw new TypeError('ActiveCampaign timeout is invalid');
+    if (!Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0)
+      throw new TypeError('ActiveCampaign response limit is invalid');
     this.sendRequest = options.send ?? sendProviderRequest;
   }
 
-  /** Bind the contact page Query. */ listContacts(): ListContactsOperation { return new ListContactsOperation(this); }
-  /** Bind the contact metadata Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
+  /** Bind the contact page Query. */ listContacts(): ListContactsOperation {
+    return new ListContactsOperation(this);
+  }
+  /** Bind the contact metadata Query. */ getContact(): GetContactOperation {
+    return new GetContactOperation(this);
+  }
 
   /** Bind the listAccounts Query. */
-  listAccounts(): ListAccountsOperation { return new ListAccountsOperation(this); }
+  listAccounts(): ListAccountsOperation {
+    return new ListAccountsOperation(this);
+  }
 
   /** Bind the getAccount Query. */
-  getAccount(): GetAccountOperation { return new GetAccountOperation(this); }
+  getAccount(): GetAccountOperation {
+    return new GetAccountOperation(this);
+  }
 
   /** Bind the listTags Query. */
-  listTags(): ListTagsOperation { return new ListTagsOperation(this); }
+  listTags(): ListTagsOperation {
+    return new ListTagsOperation(this);
+  }
 
   /** Bind the getTag Query. */
-  getTag(): GetTagOperation { return new GetTagOperation(this); }
+  getTag(): GetTagOperation {
+    return new GetTagOperation(this);
+  }
 
   /** Bind the listLists Query. */
-  listLists(): ListListsOperation { return new ListListsOperation(this); }
+  listLists(): ListListsOperation {
+    return new ListListsOperation(this);
+  }
 
   /** Bind the getList Query. */
-  getList(): GetListOperation { return new GetListOperation(this); }
+  getList(): GetListOperation {
+    return new GetListOperation(this);
+  }
 
   /** Bind the listDealNotes Query. */
-  listDealNotes(): ListDealNotesOperation { return new ListDealNotesOperation(this); }
+  listDealNotes(): ListDealNotesOperation {
+    return new ListDealNotesOperation(this);
+  }
 
   /** Bind the getDealNote Query. */
-  getDealNote(): GetDealNoteOperation { return new GetDealNoteOperation(this); }
+  getDealNote(): GetDealNoteOperation {
+    return new GetDealNoteOperation(this);
+  }
 
   /** Bind the listAccountContacts Query. */
-  listAccountContacts(): ListAccountContactsOperation { return new ListAccountContactsOperation(this); }
+  listAccountContacts(): ListAccountContactsOperation {
+    return new ListAccountContactsOperation(this);
+  }
   /** Bind the getAccountContact Query. */
-  getAccountContact(): GetAccountContactOperation { return new GetAccountContactOperation(this); }
+  getAccountContact(): GetAccountContactOperation {
+    return new GetAccountContactOperation(this);
+  }
   /** Bind the listContactListMemberships Query. */
-  listContactListMemberships(): ListContactListMembershipsOperation { return new ListContactListMembershipsOperation(this); }
+  listContactListMemberships(): ListContactListMembershipsOperation {
+    return new ListContactListMembershipsOperation(this);
+  }
   /** Bind the listContactTags Query. */
-  listContactTags(): ListContactTagsOperation { return new ListContactTagsOperation(this); }
+  listContactTags(): ListContactTagsOperation {
+    return new ListContactTagsOperation(this);
+  }
   /** Bind the listConnections Query. */
-  listConnections(): ListConnectionsOperation { return new ListConnectionsOperation(this); }
+  listConnections(): ListConnectionsOperation {
+    return new ListConnectionsOperation(this);
+  }
   /** Bind the getConnection Query. */
-  getConnection(): GetConnectionOperation { return new GetConnectionOperation(this); }
+  getConnection(): GetConnectionOperation {
+    return new GetConnectionOperation(this);
+  }
 
   /** Bind the listDeals Query. */
-  listDeals(): ListDealsOperation { return new ListDealsOperation(this); }
+  listDeals(): ListDealsOperation {
+    return new ListDealsOperation(this);
+  }
   /** Bind the getDeal Query. */
-  getDeal(): GetDealOperation { return new GetDealOperation(this); }
+  getDeal(): GetDealOperation {
+    return new GetDealOperation(this);
+  }
   /** Bind the listEcommerceCustomers Query. */
-  listEcommerceCustomers(): ListEcommerceCustomersOperation { return new ListEcommerceCustomersOperation(this); }
+  listEcommerceCustomers(): ListEcommerceCustomersOperation {
+    return new ListEcommerceCustomersOperation(this);
+  }
   /** Bind the getEcommerceCustomer Query. */
-  getEcommerceCustomer(): GetEcommerceCustomerOperation { return new GetEcommerceCustomerOperation(this); }
+  getEcommerceCustomer(): GetEcommerceCustomerOperation {
+    return new GetEcommerceCustomerOperation(this);
+  }
   /** Bind the listEcommerceOrders Query. */
-  listEcommerceOrders(): ListEcommerceOrdersOperation { return new ListEcommerceOrdersOperation(this); }
+  listEcommerceOrders(): ListEcommerceOrdersOperation {
+    return new ListEcommerceOrdersOperation(this);
+  }
   /** Bind the getEcommerceOrder Query. */
-  getEcommerceOrder(): GetEcommerceOrderOperation { return new GetEcommerceOrderOperation(this); }
+  getEcommerceOrder(): GetEcommerceOrderOperation {
+    return new GetEcommerceOrderOperation(this);
+  }
   /** Bind the listEcommerceOrderProducts Query. */
-  listEcommerceOrderProducts(): ListEcommerceOrderProductsOperation { return new ListEcommerceOrderProductsOperation(this); }
+  listEcommerceOrderProducts(): ListEcommerceOrderProductsOperation {
+    return new ListEcommerceOrderProductsOperation(this);
+  }
   /** Bind the getEcommerceOrderProduct Query. */
-  getEcommerceOrderProduct(): GetEcommerceOrderProductOperation { return new GetEcommerceOrderProductOperation(this); }
+  getEcommerceOrderProduct(): GetEcommerceOrderProductOperation {
+    return new GetEcommerceOrderProductOperation(this);
+  }
   /** Bind the listProductsForEcommerceOrder Query. */
-  listProductsForEcommerceOrder(): ListProductsForEcommerceOrderOperation { return new ListProductsForEcommerceOrderOperation(this); }
+  listProductsForEcommerceOrder(): ListProductsForEcommerceOrderOperation {
+    return new ListProductsForEcommerceOrderOperation(this);
+  }
 
   /** Bind the deleteAccount Mutation. */
   deleteAccount(): DeleteAccountOperation {
@@ -131,7 +187,8 @@ export class ActiveCampaignClient {
     call: Call,
     operation: string,
     path: string,
-    method: 'GET' | 'DELETE',
+    method: 'GET' | 'DELETE' | 'PUT' | 'POST',
+    payload?: Record<string, Record<string, unknown>>,
   ): Promise<ProviderOutcome | { response: ProviderResponse; tooLarge?: boolean }> {
     let apiKey: string;
     try {
@@ -151,7 +208,12 @@ export class ActiveCampaignClient {
     const request: ProviderRequest = {
       url: `${this.baseUrl}${path}`,
       method,
-      headers: { Accept: 'application/json', 'Api-Token': apiKey },
+      headers: {
+        Accept: 'application/json',
+        'Api-Token': apiKey,
+        ...(payload ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(payload ? { body: Buffer.from(JSON.stringify(payload)) } : {}),
       maxResponseBytes: this.maxResponseBytes,
       timeoutMs: this.timeoutMs,
       addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
@@ -165,6 +227,77 @@ export class ActiveCampaignClient {
         return { response, tooLarge: true };
       } else
         return { retry: true, failure: failure(operation, 'TRANSPORT', 'ActiveCampaign request failed') };
+    }
+  }
+
+  /** Write absolute resource fields and return the provider-confirmed resource and receipt. */
+  async writeResource<Output extends { id: string }>(
+    call: Call,
+    operation: string,
+    method: 'PUT' | 'POST',
+    path: string,
+    field: string,
+    replacements: Record<string, unknown>,
+    project: (row: Record<string, unknown>) => Output,
+    empty: Output,
+    expectedId = '',
+  ): Promise<MutationAttempt<Output>> {
+    const transport = failure(operation, 'TRANSPORT', 'ActiveCampaign request failed');
+    const result = await this.request(call, operation, path, method, { [field]: replacements });
+    if (!('response' in result)) return newMutationRetry(transport);
+    const { status, body, headers } = result.response;
+    if (status === 429 || status === 503)
+      return newMutationRetry(
+        failure(
+          operation,
+          status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY',
+          'ActiveCampaign returned HTTP ' + status,
+        ),
+        parseRetryAfter(headerValue(headers['retry-after'])),
+      );
+    const accepted =
+      status === 200 || (status === 201 && ['syncContact', 'updateContact', 'updateTag'].includes(operation));
+    const tooLarge = result.tooLarge || body.length > this.maxResponseBytes;
+    if (!accepted) {
+      if (
+        (status < 200 || status >= 300) &&
+        (tooLarge || call.context.attempt > 1 || !isDefiniteRefusal(status, body))
+      )
+        return newMutationRetry(transport);
+      if (status === 404 && operation !== 'syncContact')
+        return newMutationBranch(
+          'notFound',
+          empty,
+          {},
+          failure(operation, 'NOT_FOUND', 'ActiveCampaign did not find the resource'),
+        );
+      return newMutationBranch(
+        'providerRejected',
+        empty,
+        {},
+        failure(operation, 'PROVIDER_REJECTION', 'ActiveCampaign rejected HTTP ' + status),
+      );
+    }
+    if (tooLarge)
+      return newMutationRetry(
+        operation === 'updateAccount'
+          ? transport
+          : failure(operation, 'RESPONSE_TOO_LARGE', 'ActiveCampaign response exceeded the configured limit'),
+      );
+    try {
+      const document =
+        operation === 'updateDeal' ? integerDocument('value', 'status', 'total')(body) : parseJSON(body);
+      const value = project(record(record(document)[field.toLowerCase()]));
+      if (expectedId && value.id !== expectedId) throw new TypeError('unexpected resource ID');
+      return newMutationBranch(operation === 'syncContact' ? 'synced' : 'updated', value, {
+        callId: call.id,
+        idempotencyKey: call.idempotencyKey,
+        provider: 'activecampaign',
+        providerObjectId: value.id,
+        observedAt: new Date().toISOString(),
+      });
+    } catch {
+      return newMutationRetry(failure(operation, 'PROTOCOL', 'ActiveCampaign returned invalid JSON'));
     }
   }
 
@@ -230,6 +363,43 @@ export class ActiveCampaignClient {
       providerObjectId: resourceId,
       observedAt: new Date().toISOString(),
     });
+  }
+
+  /** Bind the updateAccount Mutation. */
+  updateAccount(): UpdateAccountOperation {
+    return new UpdateAccountOperation(this);
+  }
+  /** Bind the updateAccountContact Mutation. */
+  updateAccountContact(): UpdateAccountContactOperation {
+    return new UpdateAccountContactOperation(this);
+  }
+  /** Bind the updateConnection Mutation. */
+  updateConnection(): UpdateConnectionOperation {
+    return new UpdateConnectionOperation(this);
+  }
+  /** Bind the updateContact Mutation. */
+  updateContact(): UpdateContactOperation {
+    return new UpdateContactOperation(this);
+  }
+  /** Bind the syncContact Mutation. */
+  syncContact(): SyncContactOperation {
+    return new SyncContactOperation(this);
+  }
+  /** Bind the updateDeal Mutation. */
+  updateDeal(): UpdateDealOperation {
+    return new UpdateDealOperation(this);
+  }
+  /** Bind the updateDealNote Mutation. */
+  updateDealNote(): UpdateDealNoteOperation {
+    return new UpdateDealNoteOperation(this);
+  }
+  /** Bind the updateEcommerceCustomer Mutation. */
+  updateEcommerceCustomer(): UpdateEcommerceCustomerOperation {
+    return new UpdateEcommerceCustomerOperation(this);
+  }
+  /** Bind the updateTag Mutation. */
+  updateTag(): UpdateTagOperation {
+    return new UpdateTagOperation(this);
   }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
@@ -1462,6 +1632,425 @@ export class DeleteTagOperation implements Mutation<DeleteTagInput, TagDeletion>
       'tag',
       { tagId: input.tagId, deleted: true },
       { tagId: '', deleted: false },
+    );
+  }
+}
+
+function writeContact(row: Record<string, unknown>): ContactMetadata {
+  return {
+    id: identifier(row),
+    email: text(row, 'email'),
+    firstName: text(row, 'firstName'),
+    lastName: text(row, 'lastName'),
+  };
+}
+
+function validAccountUrl(value: string): boolean {
+  if (!value) return true;
+  if (
+    [...value].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127) ||
+    /%(?![0-9a-fA-F]{2})/u.test(value)
+  )
+    return false;
+  const parts = /^https:\/\/([^/?#]+)(?:\/[^?#]*)?(?:\?)?(?:#)?$/iu.exec(value);
+  return !!parts && !/[ @<>^|\\{}]/u.test(parts[1]!) && /^(?:\[[^\]]+\]|[^:]+)(?::[0-9]*)?$/u.test(parts[1]!);
+}
+
+function validUpdateLabel(value: string): boolean {
+  return !!value.trim() && Buffer.byteLength(value) <= 250 && !/[\r\n]/u.test(value);
+}
+
+/** Replace selected account fields by provider ID. */
+export class UpdateAccountOperation implements Mutation<UpdateAccountInput, AccountMetadata> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated updateAccount contract. */
+  definition(): MutationDefinition {
+    return UpdateAccountDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed account. */
+  async invoke(call: Call, input: UpdateAccountInput): Promise<MutationAttempt<AccountMetadata>> {
+    const empty: AccountMetadata = { id: '', name: '', accountUrl: '' };
+    if (
+      !isNumericId(input.accountId) ||
+      (input.name === undefined && input.accountUrl === undefined) ||
+      (input.name !== undefined && !validUpdateLabel(input.name)) ||
+      (input.accountUrl !== undefined && !validAccountUrl(input.accountUrl))
+    )
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('updateAccount', 'VALIDATION', 'invalid account replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'updateAccount',
+      'PUT',
+      '/accounts/' + input.accountId,
+      'account',
+      { name: input.name, accountUrl: input.accountUrl },
+      account,
+      empty,
+      input.accountId,
+    );
+  }
+}
+
+/** Replace selected accountContact fields by provider ID. */
+export class UpdateAccountContactOperation implements Mutation<
+  UpdateAccountContactInput,
+  AccountContactAssociation
+> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated updateAccountContact contract. */
+  definition(): MutationDefinition {
+    return UpdateAccountContactDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed accountContact. */
+  async invoke(
+    call: Call,
+    input: UpdateAccountContactInput,
+  ): Promise<MutationAttempt<AccountContactAssociation>> {
+    const empty: AccountContactAssociation = { id: '', accountId: '', contactId: '', jobTitle: '' };
+    if (
+      !isNumericId(input.associationId) ||
+      (input.accountId === undefined && input.jobTitle === undefined) ||
+      (input.accountId !== undefined && !isNumericId(input.accountId)) ||
+      (input.jobTitle !== undefined &&
+        !(Buffer.byteLength(input.jobTitle) <= 250 && !/[\r\n]/u.test(input.jobTitle)))
+    )
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('updateAccountContact', 'VALIDATION', 'invalid accountContact replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'updateAccountContact',
+      'PUT',
+      '/accountContacts/' + input.associationId,
+      'accountContact',
+      { account: input.accountId, jobTitle: input.jobTitle },
+      accountContact,
+      empty,
+      input.associationId,
+    );
+  }
+}
+
+/** Replace selected connection fields by provider ID. */
+export class UpdateConnectionOperation implements Mutation<UpdateConnectionInput, ConnectionMetadata> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated updateConnection contract. */
+  definition(): MutationDefinition {
+    return UpdateConnectionDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed connection. */
+  async invoke(call: Call, input: UpdateConnectionInput): Promise<MutationAttempt<ConnectionMetadata>> {
+    const empty: ConnectionMetadata = { id: '', service: '', externalId: '', name: '', listId: '' };
+    if (
+      !isNumericId(input.connectionId) ||
+      (input.service === undefined &&
+        input.externalId === undefined &&
+        input.name === undefined &&
+        input.listId === undefined) ||
+      (input.service !== undefined && !validUpdateLabel(input.service)) ||
+      (input.externalId !== undefined && !validUpdateLabel(input.externalId)) ||
+      (input.name !== undefined && !validUpdateLabel(input.name)) ||
+      (input.listId !== undefined && !isNumericId(input.listId))
+    )
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('updateConnection', 'VALIDATION', 'invalid connection replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'updateConnection',
+      'PUT',
+      '/connections/' + input.connectionId,
+      'connection',
+      { service: input.service, externalid: input.externalId, name: input.name, listId: input.listId },
+      commerceConnection,
+      empty,
+      input.connectionId,
+    );
+  }
+}
+
+/** Replace selected contact fields by provider ID. */
+export class UpdateContactOperation implements Mutation<UpdateContactInput, ContactMetadata> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated updateContact contract. */
+  definition(): MutationDefinition {
+    return UpdateContactDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed contact. */
+  async invoke(call: Call, input: UpdateContactInput): Promise<MutationAttempt<ContactMetadata>> {
+    const empty: ContactMetadata = { id: '', email: '', firstName: '', lastName: '' };
+    if (
+      !isNumericId(input.contactId) ||
+      (input.email === undefined && input.firstName === undefined && input.lastName === undefined) ||
+      (input.email !== undefined && !validCustomerEmail(input.email))
+    )
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('updateContact', 'VALIDATION', 'invalid contact replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'updateContact',
+      'PUT',
+      '/contacts/' + input.contactId,
+      'contact',
+      { email: input.email, firstName: input.firstName, lastName: input.lastName },
+      writeContact,
+      empty,
+    );
+  }
+}
+
+/** Upsert a contact by email. */
+export class SyncContactOperation implements Mutation<SyncContactInput, ContactMetadata> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated syncContact contract. */
+  definition(): MutationDefinition {
+    return SyncContactDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed contact. */
+  async invoke(call: Call, input: SyncContactInput): Promise<MutationAttempt<ContactMetadata>> {
+    const empty: ContactMetadata = { id: '', email: '', firstName: '', lastName: '' };
+    if (!validCustomerEmail(input.email))
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('syncContact', 'VALIDATION', 'invalid contact replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'syncContact',
+      'POST',
+      '/contact/sync',
+      'contact',
+      { email: input.email, firstName: input.firstName, lastName: input.lastName },
+      writeContact,
+      empty,
+    );
+  }
+}
+
+/** Replace selected deal fields by provider ID. */
+export class UpdateDealOperation implements Mutation<UpdateDealInput, DealMetadata> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated updateDeal contract. */
+  definition(): MutationDefinition {
+    return UpdateDealDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed deal. */
+  async invoke(call: Call, input: UpdateDealInput): Promise<MutationAttempt<DealMetadata>> {
+    const empty: DealMetadata = {
+      id: '',
+      title: '',
+      contactId: '',
+      stageId: '',
+      valueMinor: 0,
+      currency: '',
+      status: 0,
+    };
+    if (
+      !isNumericId(input.dealId) ||
+      (input.title === undefined &&
+        input.stageId === undefined &&
+        input.valueMinor === undefined &&
+        input.currency === undefined &&
+        input.status === undefined) ||
+      (input.title !== undefined && !(input.title.trim() && Buffer.byteLength(input.title) <= 250)) ||
+      (input.stageId !== undefined && !isNumericId(input.stageId)) ||
+      (input.valueMinor !== undefined && !isNonnegativeInteger(input.valueMinor)) ||
+      (input.currency !== undefined &&
+        !(/^[A-Z]{3}$/u.test(input.currency) && input.currency.length === 3)) ||
+      (input.status !== undefined && !(isNonnegativeInteger(input.status) && input.status <= 2))
+    )
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('updateDeal', 'VALIDATION', 'invalid deal replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'updateDeal',
+      'PUT',
+      '/deals/' + input.dealId,
+      'deal',
+      {
+        title: input.title,
+        stage: input.stageId,
+        value: input.valueMinor,
+        currency: input.currency?.toLowerCase(),
+        status: input.status,
+      },
+      deal,
+      empty,
+    );
+  }
+}
+
+/** Replace selected note fields by provider ID. */
+export class UpdateDealNoteOperation implements Mutation<UpdateDealNoteInput, DealNoteMetadata> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated updateDealNote contract. */
+  definition(): MutationDefinition {
+    return UpdateDealNoteDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed note. */
+  async invoke(call: Call, input: UpdateDealNoteInput): Promise<MutationAttempt<DealNoteMetadata>> {
+    const empty: DealNoteMetadata = { id: '', dealId: '', text: '' };
+    if (
+      !isNumericId(input.dealId) ||
+      !isNumericId(input.noteId) ||
+      !(input.text.trim() && Buffer.byteLength(input.text) <= 100000)
+    )
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('updateDealNote', 'VALIDATION', 'invalid note replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'updateDealNote',
+      'PUT',
+      '/deals/' + input.dealId + '/notes/' + input.noteId,
+      'note',
+      { note: input.text },
+      (row) => dealNote(row, input.dealId),
+      empty,
+    );
+  }
+}
+
+/** Replace selected ecomCustomer fields by provider ID. */
+export class UpdateEcommerceCustomerOperation implements Mutation<
+  UpdateEcommerceCustomerInput,
+  EcommerceCustomerMetadata
+> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated updateEcommerceCustomer contract. */
+  definition(): MutationDefinition {
+    return UpdateEcommerceCustomerDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed ecomCustomer. */
+  async invoke(
+    call: Call,
+    input: UpdateEcommerceCustomerInput,
+  ): Promise<MutationAttempt<EcommerceCustomerMetadata>> {
+    const empty: EcommerceCustomerMetadata = { id: '', connectionId: '', externalId: '', email: '' };
+    if (
+      !isNumericId(input.customerId) ||
+      (input.externalId === undefined && input.email === undefined) ||
+      (input.externalId !== undefined && !validUpdateLabel(input.externalId)) ||
+      (input.email !== undefined && !validCustomerEmail(input.email))
+    )
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('updateEcommerceCustomer', 'VALIDATION', 'invalid ecomCustomer replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'updateEcommerceCustomer',
+      'PUT',
+      '/ecomCustomers/' + input.customerId,
+      'ecomCustomer',
+      { externalid: input.externalId, email: input.email },
+      customer,
+      empty,
+      input.customerId,
+    );
+  }
+}
+
+/** Replace selected tag fields by provider ID. */
+export class UpdateTagOperation implements Mutation<UpdateTagInput, TagMetadata> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated updateTag contract. */
+  definition(): MutationDefinition {
+    return UpdateTagDefinition;
+  }
+  /** Use the stable Dex Call ID across attempts. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply the supplied fields and return the confirmed tag. */
+  async invoke(call: Call, input: UpdateTagInput): Promise<MutationAttempt<TagMetadata>> {
+    const empty: TagMetadata = { id: '', name: '', description: '', tagType: '' };
+    if (
+      !isNumericId(input.tagId) ||
+      !(input.name.length > 0 && input.name.length <= 250 && !/[,\r\n<>\ufffd\ud800-\udfff]/.test(input.name))
+    )
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure('updateTag', 'VALIDATION', 'invalid tag replacement fields'),
+      );
+    return this.client.writeResource(
+      call,
+      'updateTag',
+      'PUT',
+      '/tags/' + input.tagId,
+      'tag',
+      { tag: input.name, description: input.description, tagType: 'contact' },
+      tag,
+      empty,
     );
   }
 }

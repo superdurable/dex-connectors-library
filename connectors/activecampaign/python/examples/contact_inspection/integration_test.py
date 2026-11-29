@@ -12,7 +12,7 @@ from uuid import uuid4
 import dex
 import httpx
 import pytest
-from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProvider
+from dex_connectors.sdk import ConnectionRef, Receipt, SecretString, StaticCredentialProvider
 
 from dex_connectors.activecampaign import (
     Client,
@@ -55,6 +55,7 @@ from .ecommerce_order_product_inspection import (
 from .flow import CONNECTION_NAME, ContactInspectionFlow
 from .list_inspection import ListInspection, ListInspectionFlow, ListPageSelection
 from .resource_deletion import DeletionSelection, ResourceDeletionFlow
+from .resource_update import ResourceUpdateFlow, UpdateSelection
 from .tag_inspection import TagInspection, TagInspectionFlow, TagPageSelection
 
 
@@ -304,6 +305,97 @@ async def test_deletion_receipt_after_ambiguous_retry(tmp_path, resource, collec
                 assert outcome.status == dex.FlowStatus.COMPLETED, outcome.error_message
                 assert outcome.single_output(str) == "718"
                 assert calls == [("DELETE", f"/api/3/{collection}/718")] * 3
+        finally:
+            await worker.stop()
+            await worker_task
+            cache.close()
+            await connection.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("operation", "resource", "id_field", "input_field", "envelope", "wire_field"),
+    [
+        ("updateAccount", "account", "accountId", "name", "account", "name"),
+        ("updateAccountContact", "accountContact", "associationId", "jobTitle", "accountContact", "jobTitle"),
+        ("updateConnection", "connection", "connectionId", "name", "connection", "name"),
+        ("updateContact", "contact", "contactId", "firstName", "contact", "firstName"),
+        ("syncContact", "contactByEmail", "", "email", "contact", "email"),
+        ("updateDeal", "deal", "dealId", "title", "deal", "title"),
+        ("updateDealNote", "dealNote", "dealId", "text", "note", "note"),
+        (
+            "updateEcommerceCustomer",
+            "ecommerceCustomer",
+            "customerId",
+            "externalId",
+            "ecomCustomer",
+            "externalid",
+        ),
+        ("updateTag", "tag", "tagId", "name", "tag", "tag"),
+    ],
+)
+async def test_replacement_receipt_after_retry(
+    tmp_path, operation, resource, id_field, input_field, envelope, wire_field
+):
+    """Retry identical absolute field values and complete with the confirmed provider identity."""
+    fixture = Path(
+        os.environ.get(
+            "CONNECTOR_CONFORMANCE_FIXTURE",
+            Path(__file__).resolve().parents[5] / "conformance/connectors/activecampaign/scenarios.json",
+        )
+    )
+    recordings = {s["name"]: s for s in json.loads(fixture.read_text())["scenarios"]}
+    scenario = recordings[operation + "-success"]
+    exchange = scenario["exchanges"][0]
+    source = scenario["input"]
+    selection = UpdateSelection(
+        resource,
+        source[input_field],
+        source.get(id_field, ""),
+        source.get("noteId", ""),
+        source.get("description", ""),
+    )
+    fields = {wire_field: selection.replacement}
+    if resource == "tag":
+        fields.update(tagType="contact", description=source["description"])
+    calls = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        calls.append((request.method, request.url.path, json.loads(request.content)))
+        assert request.headers["Api-Token"] == "synthetic-api-key"
+        assert request.headers["Content-Type"] == "application/json"
+        assert "Idempotency-Key" not in request.headers
+        if len(calls) == 1:
+            return httpx.Response(503)
+        return httpx.Response(exchange["status"], content=exchange["body"])
+
+    reference = ConnectionRef("activecampaign", CONNECTION_NAME)
+    address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
+        provider = Client(
+            Config(base_url="http://127.0.0.1:12345/api/3"),
+            StaticCredentialProvider({reference: Credentials(SecretString("synthetic-api-key"))}),
+            http_client,
+        )
+        connection = new_connection(provider, reference)
+        flow = ResourceUpdateFlow(connection)
+        registry = dex.Registry([flow], allow_async_handlers=True)
+        cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
+        worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
+        worker_task = asyncio.create_task(worker.start())
+        try:
+            await worker.wait_pull_registered(timeout=15)
+            async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
+                flow_id = f"activecampaign-write-{uuid4().hex}"
+                await client.start_flow(flow, flow_id, selection)
+                outcome = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
+                assert outcome.status == dex.FlowStatus.COMPLETED, outcome.error_message
+                receipt = outcome.single_output(Receipt)
+                assert receipt.call_id and receipt.call_id == receipt.idempotency_key
+                assert receipt.provider == "activecampaign"
+                assert receipt.provider_object_id == scenario["expected"]["output"]["id"]
+                assert receipt.observed_at
+                assert calls == [(exchange["method"], "/api/3" + exchange["path"], {envelope: fields})] * 2
         finally:
             await worker.stop()
             await worker_task

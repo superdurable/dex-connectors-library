@@ -922,3 +922,141 @@ class TagDeletion:
 
 
 setattr(TagDeletion, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpdateAccountInput replaces selected account fields by numeric ID.
+@dataclass(frozen=True, slots=True)
+class UpdateAccountInput:
+    # AccountID is the numeric CRM account ID.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # Name replaces the name when supplied.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # AccountURL replaces the website when supplied; blank clears it.
+    account_url: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'accountUrl', 'dex_json_omit_default': True})
+
+
+setattr(UpdateAccountInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpdateAccountContactInput replaces a link's job title or account assignment.
+@dataclass(frozen=True, slots=True)
+class UpdateAccountContactInput:
+    # AssociationID is the numeric link ID.
+    association_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'associationId'})
+    # AccountID moves the contact to this numeric account when supplied.
+    account_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'accountId', 'dex_json_omit_default': True})
+    # JobTitle replaces the contact's role; blank clears it.
+    job_title: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'jobTitle', 'dex_json_omit_default': True})
+
+
+setattr(UpdateAccountContactInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpdateConnectionInput replaces selected ecommerce connection fields.
+@dataclass(frozen=True, slots=True)
+class UpdateConnectionInput:
+    # ConnectionID is the numeric provider connection ID.
+    connection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'connectionId'})
+    # Service replaces the integration service name when supplied.
+    service: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # ExternalID replaces the store identifier when supplied.
+    external_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+    # Name replaces the display name when supplied.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # ListID replaces the assigned contact list when supplied.
+    list_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'listId', 'dex_json_omit_default': True})
+
+
+setattr(UpdateConnectionInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpdateContactInput replaces selected contact fields by provider ID.
+@dataclass(frozen=True, slots=True)
+class UpdateContactInput:
+    # ContactID is the numeric ID shown by ActiveCampaign's Contacts page.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Email replaces the email when supplied; nil leaves it unchanged.
+    email: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # FirstName replaces the given name when supplied; nil leaves it unchanged.
+    first_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'firstName', 'dex_json_omit_default': True})
+    # LastName replaces the family name when supplied; nil leaves it unchanged.
+    last_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'lastName', 'dex_json_omit_default': True})
+
+
+setattr(UpdateContactInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# SyncContactInput creates or updates a contact identified by its email address.
+@dataclass(frozen=True, slots=True)
+class SyncContactInput:
+    # Email is the contact's email address and the upsert identity.
+    email: str = ''
+    # FirstName replaces the given name when supplied; nil leaves it unchanged.
+    first_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'firstName', 'dex_json_omit_default': True})
+    # LastName replaces the family name when supplied; nil leaves it unchanged.
+    last_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'lastName', 'dex_json_omit_default': True})
+
+
+setattr(SyncContactInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpdateDealInput replaces selected absolute fields on one deal.
+@dataclass(frozen=True, slots=True)
+class UpdateDealInput:
+    # DealID is the numeric provider deal ID.
+    deal_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'dealId'})
+    # Title replaces the deal title when supplied.
+    title: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # StageID moves the deal to this numeric stage when supplied.
+    stage_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'stageId', 'dex_json_omit_default': True})
+    # ValueMinor replaces the deal value in minor currency units when supplied.
+    value_minor: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'valueMinor', 'dex_json_omit_default': True})
+    # Currency replaces the three-letter ISO currency code when supplied.
+    currency: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Status replaces the status: 0 open, 1 won, or 2 lost.
+    status: int | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateDealInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpdateDealNoteInput replaces an existing deal note's text.
+@dataclass(frozen=True, slots=True)
+class UpdateDealNoteInput:
+    # DealID is the numeric provider deal ID.
+    deal_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'dealId'})
+    # NoteID is the numeric provider note ID.
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+    # Text is the complete replacement note body.
+    text: str = ''
+
+
+setattr(UpdateDealNoteInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpdateEcommerceCustomerInput replaces a store customer's identity fields.
+@dataclass(frozen=True, slots=True)
+class UpdateEcommerceCustomerInput:
+    # CustomerID is the numeric provider customer ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # ExternalID replaces the store customer ID when supplied.
+    external_id: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'externalId', 'dex_json_omit_default': True})
+    # Email replaces the customer email when supplied.
+    email: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateEcommerceCustomerInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# UpdateTagInput replaces a contact tag's name and description by ID.
+@dataclass(frozen=True, slots=True)
+class UpdateTagInput:
+    # TagID is the numeric provider tag ID.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+    # Name is the complete replacement tag name.
+    name: str = ''
+    # Description is the complete replacement description; blank clears it.
+    description: str = ''
+
+
+setattr(UpdateTagInput, '__module__', 'dex_connectors.activecampaign.models')

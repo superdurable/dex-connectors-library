@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from ipaddress import ip_address
 from typing import Any, Protocol, TypeGuard, TypeVar
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import httpx
 from dex_connectors.sdk import (
@@ -70,6 +70,15 @@ from ._generated.definitions import (
     LIST_LISTS_DEFINITION,
     LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION,
     LIST_TAGS_DEFINITION,
+    SYNC_CONTACT_DEFINITION,
+    UPDATE_ACCOUNT_CONTACT_DEFINITION,
+    UPDATE_ACCOUNT_DEFINITION,
+    UPDATE_CONNECTION_DEFINITION,
+    UPDATE_CONTACT_DEFINITION,
+    UPDATE_DEAL_DEFINITION,
+    UPDATE_DEAL_NOTE_DEFINITION,
+    UPDATE_ECOMMERCE_CUSTOMER_DEFINITION,
+    UPDATE_TAG_DEFINITION,
 )
 from .models import (
     AccountContactAssociation,
@@ -132,13 +141,35 @@ from .models import (
     ListProductsForEcommerceOrderInput,
     ListsPage,
     ListTagsInput,
+    SyncContactInput,
     TagDeletion,
     TagMetadata,
     TagsPage,
+    UpdateAccountContactInput,
+    UpdateAccountInput,
+    UpdateConnectionInput,
+    UpdateContactInput,
+    UpdateDealInput,
+    UpdateDealNoteInput,
+    UpdateEcommerceCustomerInput,
+    UpdateTagInput,
 )
 
 _NUMERIC_ID = re.compile(r"[0-9]{1,24}\Z")
 _COUNT = re.compile(r"\+?[0-9]+\Z")
+WrittenResource = TypeVar(
+    "WrittenResource",
+    bound=AccountMetadata
+    | AccountContactAssociation
+    | ConnectionMetadata
+    | ContactMetadata
+    | DealMetadata
+    | DealNoteMetadata
+    | EcommerceCustomerMetadata
+    | TagMetadata,
+)
+
+
 Output = TypeVar("Output")
 
 
@@ -357,12 +388,55 @@ class Client:
         """Bind the deleteTag Mutation."""
         return DeleteTagOperation(self)
 
+    def update_account(self) -> "UpdateAccountOperation":
+        """Bind the updateAccount Mutation."""
+        return UpdateAccountOperation(self)
+
+    def update_account_contact(self) -> "UpdateAccountContactOperation":
+        """Bind the updateAccountContact Mutation."""
+        return UpdateAccountContactOperation(self)
+
+    def update_connection(self) -> "UpdateConnectionOperation":
+        """Bind the updateConnection Mutation."""
+        return UpdateConnectionOperation(self)
+
+    def update_contact(self) -> "UpdateContactOperation":
+        """Bind the updateContact Mutation."""
+        return UpdateContactOperation(self)
+
+    def sync_contact(self) -> "SyncContactOperation":
+        """Bind the syncContact Mutation."""
+        return SyncContactOperation(self)
+
+    def update_deal(self) -> "UpdateDealOperation":
+        """Bind the updateDeal Mutation."""
+        return UpdateDealOperation(self)
+
+    def update_deal_note(self) -> "UpdateDealNoteOperation":
+        """Bind the updateDealNote Mutation."""
+        return UpdateDealNoteOperation(self)
+
+    def update_ecommerce_customer(self) -> "UpdateEcommerceCustomerOperation":
+        """Bind the updateEcommerceCustomer Mutation."""
+        return UpdateEcommerceCustomerOperation(self)
+
+    def update_tag(self) -> "UpdateTagOperation":
+        """Bind the updateTag Mutation."""
+        return UpdateTagOperation(self)
+
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _request(self, call: Call, operation: str, method: str, path: str) -> httpx.Response | _Outcome:
+    async def _request(
+        self,
+        call: Call,
+        operation: str,
+        method: str,
+        path: str,
+        payload: dict[str, dict[str, object]] | None = None,
+    ) -> httpx.Response | _Outcome:
         try:
             credential = await self.credentials.resolve(call)
             token = credential.api_key.reveal()
@@ -380,6 +454,7 @@ class Client:
                 method,
                 self.base_url + path,
                 headers={"Accept": "application/json", "Api-Token": token},
+                json=payload,
             )
         except (httpx.HTTPError, ValueError):
             return _Outcome(
@@ -396,6 +471,100 @@ class Client:
                 Failure(FailureKind.TRANSPORT, "activecampaign", operation, "ActiveCampaign request failed"),
                 True,
             )
+
+    async def _write_resource(
+        self,
+        call: Call,
+        operation: str,
+        method: str,
+        path: str,
+        field: str,
+        replacements: dict[str, object],
+        project: Callable[[dict[str, Any]], WrittenResource],
+        empty: WrittenResource,
+        expected_id: str = "",
+    ) -> MutationAttempt[WrittenResource]:
+        transport = Failure(
+            FailureKind.TRANSPORT, "activecampaign", operation, "ActiveCampaign request failed"
+        )
+        response = await self._request(call, operation, method, path, {field: replacements})
+        if isinstance(response, _Outcome):
+            return MutationAttempt.retry(transport)
+        try:
+            status = response.status_code
+            if status in (429, 503):
+                delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+                kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
+                return MutationAttempt.retry(
+                    Failure(kind, "activecampaign", operation, f"ActiveCampaign returned HTTP {status}"),
+                    delay,
+                )
+            accepted = status == 200 or (
+                status == 201 and operation in ("syncContact", "updateContact", "updateTag")
+            )
+            if 200 <= status < 300 and not accepted:
+                return _mutation_rejected(operation, status, empty)
+            if not accepted and call.context is not None and call.context.attempt > 1:
+                return MutationAttempt.retry(transport)
+            try:
+                body = await read_bounded_body(response, self.max_response_bytes)
+            except BodyTooLargeError:
+                if not accepted or operation == "updateAccount":
+                    return MutationAttempt.retry(transport)
+                return MutationAttempt.retry(
+                    Failure(
+                        FailureKind.RESPONSE_TOO_LARGE,
+                        "activecampaign",
+                        operation,
+                        "ActiveCampaign response exceeded the configured limit",
+                    )
+                )
+            except ProviderTransportError:
+                return MutationAttempt.retry(transport)
+            if not accepted:
+                if not _is_definite_refusal(status, body):
+                    return MutationAttempt.retry(transport)
+                if status == 404 and operation != "syncContact":
+                    return MutationAttempt.branch_result(
+                        "notFound",
+                        empty,
+                        Receipt(),
+                        Failure(
+                            FailureKind.NOT_FOUND,
+                            "activecampaign",
+                            operation,
+                            "ActiveCampaign did not find the resource",
+                        ),
+                    )
+                return _mutation_rejected(operation, status, empty)
+            try:
+                document = _decode_document(
+                    body, _DEAL_INTEGERS if operation == "updateDeal" else frozenset()
+                )
+                value = project(_record(_record(document).get(field.lower())))
+                if expected_id and value.id != expected_id:
+                    raise ValueError("unexpected resource ID")
+            except (ValueError, RecursionError):
+                return MutationAttempt.retry(
+                    Failure(
+                        FailureKind.PROTOCOL,
+                        "activecampaign",
+                        operation,
+                        "ActiveCampaign returned invalid JSON",
+                    )
+                )
+            receipt = Receipt(
+                call_id=call.id,
+                idempotency_key=call.idempotency_key,
+                provider="activecampaign",
+                provider_object_id=value.id,
+                observed_at=datetime.now(UTC),
+            )
+            return MutationAttempt.branch_result(
+                "synced" if operation == "syncContact" else "updated", value, receipt
+            )
+        finally:
+            await response.aclose()
 
     async def _delete_resource(
         self,
@@ -431,7 +600,7 @@ class Client:
                 )
             is_success_status = status == 200 or (status == 204 and operation != "deleteTag")
             if 200 <= status < 300 and not is_success_status:
-                return _delete_rejected(operation, status, empty)
+                return _mutation_rejected(operation, status, empty)
             if not is_success_status and call.context is not None and call.context.attempt > 1:
                 return MutationAttempt.retry(transport)
             try:
@@ -453,7 +622,7 @@ class Client:
                 if not _is_definite_refusal(status, body):
                     return MutationAttempt.retry(transport)
                 if status != 404:
-                    return _delete_rejected(operation, status, empty)
+                    return _mutation_rejected(operation, status, empty)
             if status == 200 and (body or operation in ("deleteTag", "deleteDeal")):
                 try:
                     _decode_document(body, frozenset())
@@ -557,7 +726,7 @@ class Client:
             await response.aclose()
 
 
-def _delete_rejected(operation: str, status: int, empty: Output) -> MutationAttempt[Output]:
+def _mutation_rejected(operation: str, status: int, empty: Output) -> MutationAttempt[Output]:
     return MutationAttempt.branch_result(
         "providerRejected",
         empty,
@@ -1798,4 +1967,502 @@ class DeleteTagOperation:
             "tag",
             TagDeletion(tag_id=input.tag_id, deleted=True),
             TagDeletion(),
+        )
+
+
+def _write_contact(row: dict[str, Any]) -> ContactMetadata:
+    return ContactMetadata(
+        _identifier(row), _text(row, "email"), _text(row, "firstName"), _text(row, "lastName")
+    )
+
+
+def _valid_account_url(value: str) -> bool:
+    if not value:
+        return True
+    if re.search(r"[\x00-\x1f\x7f]|%(?![0-9a-fA-F]{2})", value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return (
+            parsed.scheme == "https"
+            and bool(parsed.netloc)
+            and parsed.username is None
+            and not parsed.query
+            and not parsed.fragment
+            and not re.search(r"[ <>^|\\{}]", parsed.netloc)
+            and bool(re.fullmatch(r"(?:\[[^]]+\]|[^:]+)(?::[0-9]*)?", parsed.netloc))
+        )
+    except ValueError:
+        return False
+
+
+def _valid_update_label(value: str) -> bool:
+    return bool(value.strip()) and len(value.encode()) <= 250 and "\r" not in value and "\n" not in value
+
+
+class UpdateAccountOperation:
+    """Replace selected account fields by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated updateAccount contract."""
+        return UPDATE_ACCOUNT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateAccountInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateAccountInput) -> MutationAttempt[AccountMetadata]:
+        """Apply the supplied fields and return the confirmed account."""
+        if (
+            not _is_numeric_id(input.account_id)
+            or (input.name is None and input.account_url is None)
+            or (input.name is not None and not (_valid_update_label(input.name)))
+            or (input.account_url is not None and not (_valid_account_url(input.account_url)))
+        ):
+            return MutationAttempt.branch_result(
+                "defect",
+                AccountMetadata(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION,
+                    "activecampaign",
+                    "updateAccount",
+                    "invalid account replacement fields",
+                ),
+            )
+        replacements: dict[str, object] = {}
+        if input.name is not None:
+            replacements["name"] = input.name
+        if input.account_url is not None:
+            replacements["accountUrl"] = input.account_url
+        return await self.client._write_resource(
+            call,
+            "updateAccount",
+            "PUT",
+            f"/accounts/{input.account_id}",
+            "account",
+            replacements,
+            _account,
+            AccountMetadata(),
+            input.account_id,
+        )
+
+
+class UpdateAccountContactOperation:
+    """Replace selected accountContact fields by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated updateAccountContact contract."""
+        return UPDATE_ACCOUNT_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateAccountContactInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: UpdateAccountContactInput
+    ) -> MutationAttempt[AccountContactAssociation]:
+        """Apply the supplied fields and return the confirmed accountContact."""
+        if (
+            not _is_numeric_id(input.association_id)
+            or (input.account_id is None and input.job_title is None)
+            or (input.account_id is not None and not (_is_numeric_id(input.account_id)))
+            or (
+                input.job_title is not None
+                and not (
+                    len(input.job_title.encode()) <= 250
+                    and "\r" not in input.job_title
+                    and "\n" not in input.job_title
+                )
+            )
+        ):
+            return MutationAttempt.branch_result(
+                "defect",
+                AccountContactAssociation(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION,
+                    "activecampaign",
+                    "updateAccountContact",
+                    "invalid accountContact replacement fields",
+                ),
+            )
+        replacements: dict[str, object] = {}
+        if input.account_id is not None:
+            replacements["account"] = input.account_id
+        if input.job_title is not None:
+            replacements["jobTitle"] = input.job_title
+        return await self.client._write_resource(
+            call,
+            "updateAccountContact",
+            "PUT",
+            f"/accountContacts/{input.association_id}",
+            "accountContact",
+            replacements,
+            _account_contact,
+            AccountContactAssociation(),
+            input.association_id,
+        )
+
+
+class UpdateConnectionOperation:
+    """Replace selected connection fields by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated updateConnection contract."""
+        return UPDATE_CONNECTION_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateConnectionInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateConnectionInput) -> MutationAttempt[ConnectionMetadata]:
+        """Apply the supplied fields and return the confirmed connection."""
+        if (
+            not _is_numeric_id(input.connection_id)
+            or (
+                input.service is None
+                and input.external_id is None
+                and input.name is None
+                and input.list_id is None
+            )
+            or (input.service is not None and not (_valid_update_label(input.service)))
+            or (input.external_id is not None and not (_valid_update_label(input.external_id)))
+            or (input.name is not None and not (_valid_update_label(input.name)))
+            or (input.list_id is not None and not (_is_numeric_id(input.list_id)))
+        ):
+            return MutationAttempt.branch_result(
+                "defect",
+                ConnectionMetadata(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION,
+                    "activecampaign",
+                    "updateConnection",
+                    "invalid connection replacement fields",
+                ),
+            )
+        replacements: dict[str, object] = {}
+        if input.service is not None:
+            replacements["service"] = input.service
+        if input.external_id is not None:
+            replacements["externalid"] = input.external_id
+        if input.name is not None:
+            replacements["name"] = input.name
+        if input.list_id is not None:
+            replacements["listId"] = input.list_id
+        return await self.client._write_resource(
+            call,
+            "updateConnection",
+            "PUT",
+            f"/connections/{input.connection_id}",
+            "connection",
+            replacements,
+            _commerce_connection,
+            ConnectionMetadata(),
+            input.connection_id,
+        )
+
+
+class UpdateContactOperation:
+    """Replace selected contact fields by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated updateContact contract."""
+        return UPDATE_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateContactInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateContactInput) -> MutationAttempt[ContactMetadata]:
+        """Apply the supplied fields and return the confirmed contact."""
+        if (
+            not _is_numeric_id(input.contact_id)
+            or (input.email is None and input.first_name is None and input.last_name is None)
+            or (input.email is not None and not (_valid_customer_email(input.email)))
+        ):
+            return MutationAttempt.branch_result(
+                "defect",
+                ContactMetadata(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION,
+                    "activecampaign",
+                    "updateContact",
+                    "invalid contact replacement fields",
+                ),
+            )
+        replacements: dict[str, object] = {}
+        if input.email is not None:
+            replacements["email"] = input.email
+        if input.first_name is not None:
+            replacements["firstName"] = input.first_name
+        if input.last_name is not None:
+            replacements["lastName"] = input.last_name
+        return await self.client._write_resource(
+            call,
+            "updateContact",
+            "PUT",
+            f"/contacts/{input.contact_id}",
+            "contact",
+            replacements,
+            _write_contact,
+            ContactMetadata(),
+        )
+
+
+class SyncContactOperation:
+    """Upsert a contact by email."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated syncContact contract."""
+        return SYNC_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: SyncContactInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: SyncContactInput) -> MutationAttempt[ContactMetadata]:
+        """Apply the supplied fields and return the confirmed contact."""
+        if not (_valid_customer_email(input.email)):
+            return MutationAttempt.branch_result(
+                "defect",
+                ContactMetadata(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION,
+                    "activecampaign",
+                    "syncContact",
+                    "invalid contact replacement fields",
+                ),
+            )
+        replacements: dict[str, object] = {}
+        replacements["email"] = input.email
+        if input.first_name is not None:
+            replacements["firstName"] = input.first_name
+        if input.last_name is not None:
+            replacements["lastName"] = input.last_name
+        return await self.client._write_resource(
+            call,
+            "syncContact",
+            "POST",
+            "/contact/sync",
+            "contact",
+            replacements,
+            _write_contact,
+            ContactMetadata(),
+        )
+
+
+class UpdateDealOperation:
+    """Replace selected deal fields by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated updateDeal contract."""
+        return UPDATE_DEAL_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateDealInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateDealInput) -> MutationAttempt[DealMetadata]:
+        """Apply the supplied fields and return the confirmed deal."""
+        if (
+            not _is_numeric_id(input.deal_id)
+            or (
+                input.title is None
+                and input.stage_id is None
+                and input.value_minor is None
+                and input.currency is None
+                and input.status is None
+            )
+            or (input.title is not None and not (input.title.strip() and len(input.title.encode()) <= 250))
+            or (input.stage_id is not None and not (_is_numeric_id(input.stage_id)))
+            or (
+                input.value_minor is not None
+                and not (type(input.value_minor) is int and 0 <= input.value_minor < 1 << 63)
+            )
+            or (input.currency is not None and not (re.fullmatch(r"[A-Z]{3}", input.currency)))
+            or (input.status is not None and not (type(input.status) is int and 0 <= input.status <= 2))
+        ):
+            return MutationAttempt.branch_result(
+                "defect",
+                DealMetadata(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION, "activecampaign", "updateDeal", "invalid deal replacement fields"
+                ),
+            )
+        replacements: dict[str, object] = {}
+        if input.title is not None:
+            replacements["title"] = input.title
+        if input.stage_id is not None:
+            replacements["stage"] = input.stage_id
+        if input.value_minor is not None:
+            replacements["value"] = input.value_minor
+        if input.currency is not None:
+            replacements["currency"] = input.currency.lower()
+        if input.status is not None:
+            replacements["status"] = input.status
+        return await self.client._write_resource(
+            call, "updateDeal", "PUT", f"/deals/{input.deal_id}", "deal", replacements, _deal, DealMetadata()
+        )
+
+
+class UpdateDealNoteOperation:
+    """Replace selected note fields by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated updateDealNote contract."""
+        return UPDATE_DEAL_NOTE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateDealNoteInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateDealNoteInput) -> MutationAttempt[DealNoteMetadata]:
+        """Apply the supplied fields and return the confirmed note."""
+        if (
+            not _is_numeric_id(input.deal_id)
+            or not _is_numeric_id(input.note_id)
+            or (not (input.text.strip() and len(input.text.encode()) <= 100000))
+        ):
+            return MutationAttempt.branch_result(
+                "defect",
+                DealNoteMetadata(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION,
+                    "activecampaign",
+                    "updateDealNote",
+                    "invalid note replacement fields",
+                ),
+            )
+        replacements: dict[str, object] = {}
+        replacements["note"] = input.text
+        return await self.client._write_resource(
+            call,
+            "updateDealNote",
+            "PUT",
+            f"/deals/{input.deal_id}/notes/{input.note_id}",
+            "note",
+            replacements,
+            lambda row: _deal_note(row, input.deal_id),
+            DealNoteMetadata(),
+        )
+
+
+class UpdateEcommerceCustomerOperation:
+    """Replace selected ecomCustomer fields by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated updateEcommerceCustomer contract."""
+        return UPDATE_ECOMMERCE_CUSTOMER_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateEcommerceCustomerInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: UpdateEcommerceCustomerInput
+    ) -> MutationAttempt[EcommerceCustomerMetadata]:
+        """Apply the supplied fields and return the confirmed ecomCustomer."""
+        if (
+            not _is_numeric_id(input.customer_id)
+            or (input.external_id is None and input.email is None)
+            or (input.external_id is not None and not (_valid_update_label(input.external_id)))
+            or (input.email is not None and not (_valid_customer_email(input.email)))
+        ):
+            return MutationAttempt.branch_result(
+                "defect",
+                EcommerceCustomerMetadata(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION,
+                    "activecampaign",
+                    "updateEcommerceCustomer",
+                    "invalid ecomCustomer replacement fields",
+                ),
+            )
+        replacements: dict[str, object] = {}
+        if input.external_id is not None:
+            replacements["externalid"] = input.external_id
+        if input.email is not None:
+            replacements["email"] = input.email
+        return await self.client._write_resource(
+            call,
+            "updateEcommerceCustomer",
+            "PUT",
+            f"/ecomCustomers/{input.customer_id}",
+            "ecomCustomer",
+            replacements,
+            _customer,
+            EcommerceCustomerMetadata(),
+            input.customer_id,
+        )
+
+
+class UpdateTagOperation:
+    """Replace selected tag fields by provider ID."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated updateTag contract."""
+        return UPDATE_TAG_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: UpdateTagInput) -> IdempotencyKey:
+        """Use the stable Dex Call ID across attempts."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: UpdateTagInput) -> MutationAttempt[TagMetadata]:
+        """Apply the supplied fields and return the confirmed tag."""
+        if not _is_numeric_id(input.tag_id) or (
+            not (
+                0 < len(input.name) <= 250
+                and all(
+                    ord(ch) <= 0xFFFF and ch not in ",\r\n<>\ufffd" and not 0xD800 <= ord(ch) <= 0xDFFF
+                    for ch in input.name
+                )
+            )
+        ):
+            return MutationAttempt.branch_result(
+                "defect",
+                TagMetadata(),
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION, "activecampaign", "updateTag", "invalid tag replacement fields"
+                ),
+            )
+        replacements: dict[str, object] = {"tagType": "contact"}
+        replacements["tag"] = input.name
+        replacements["description"] = input.description
+        return await self.client._write_resource(
+            call, "updateTag", "PUT", f"/tags/{input.tag_id}", "tag", replacements, _tag, TagMetadata()
         )

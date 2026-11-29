@@ -25292,6 +25292,3264 @@
       ],
       "name": "deleteTag-retry-then-not-found",
       "operation": "deleteTag"
+    },
+    {
+      "callId": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "exchanges": [
+        {
+          "body": "{\"account\":{\"id\":\"1\",\"name\":\"Example Account\",\"accountUrl\":\"https://example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accounts/1",
+          "requestBody": {
+            "account": {
+              "accountUrl": ""
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "accountUrl": "https://example.com",
+          "id": "1",
+          "name": "Example Account"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "input": {
+        "accountId": "1",
+        "accountUrl": ""
+      },
+      "name": "updateAccount-partial-field-replacement",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "exchanges": [
+        {
+          "body": "{\"account\":{\"id\":\"765\",\"name\":\"Example Account\",\"accountUrl\":\"https://example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accounts/1",
+          "requestBody": {
+            "account": {
+              "accountUrl": "https://example.com",
+              "name": "Example Account"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "input": {
+        "accountId": "1",
+        "accountUrl": "https://example.com",
+        "name": "Example Account"
+      },
+      "name": "updateAccount-different-response-id",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accounts/1",
+          "requestBody": {
+            "account": {
+              "accountUrl": "https://example.com",
+              "name": "Example Account"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "input": {
+        "accountId": "1",
+        "accountUrl": "https://example.com",
+        "name": "Example Account"
+      },
+      "name": "updateAccount-non-resource-success",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accounts/1",
+          "requestBody": {
+            "account": {
+              "accountUrl": "https://example.com",
+              "name": "Example Account"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "input": {
+        "accountId": "1",
+        "accountUrl": "https://example.com",
+        "name": "Example Account"
+      },
+      "name": "updateAccount-ambiguous-not-found",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "exchanges": [
+        {
+          "body": "{\"account\":{\"id\":\"1\",\"name\":\"Example Account\",\"accountUrl\":\"https://example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accounts/1",
+          "requestBody": {
+            "account": {
+              "accountUrl": "https://example.com",
+              "name": "Example Account"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accountUrl": "",
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "input": {
+        "accountId": "1",
+        "accountUrl": "https://example.com",
+        "name": "Example Account"
+      },
+      "name": "updateAccount-created-status",
+      "operation": "updateAccount"
+    },
+    {
+      "attempts": 2,
+      "callId": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accounts/1",
+          "requestBody": {
+            "account": {
+              "accountUrl": "https://example.com",
+              "name": "Example Account"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accounts/1",
+          "requestBody": {
+            "account": {
+              "accountUrl": "https://example.com",
+              "name": "Example Account"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "input": {
+        "accountId": "1",
+        "accountUrl": "https://example.com",
+        "name": "Example Account"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateAccount-subsequent-not-found",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "ebfecd83-89aa-570a-9740-15512735b193",
+      "exchanges": [
+        {
+          "body": "{\"accountContact\":{\"id\":\"17\",\"account\":\"2\",\"contact\":\"3\",\"jobTitle\":\"Manager\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accountContacts/17",
+          "requestBody": {
+            "accountContact": {
+              "jobTitle": ""
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "accountId": "2",
+          "contactId": "3",
+          "id": "17",
+          "jobTitle": "Manager"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ebfecd83-89aa-570a-9740-15512735b193",
+      "input": {
+        "associationId": "17",
+        "jobTitle": ""
+      },
+      "name": "updateAccountContact-partial-field-replacement",
+      "operation": "updateAccountContact"
+    },
+    {
+      "callId": "ebfecd83-89aa-570a-9740-15512735b193",
+      "exchanges": [
+        {
+          "body": "{\"accountContact\":{\"id\":\"765\",\"account\":\"2\",\"contact\":\"3\",\"jobTitle\":\"Manager\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accountContacts/17",
+          "requestBody": {
+            "accountContact": {
+              "account": "2",
+              "jobTitle": "Manager"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ebfecd83-89aa-570a-9740-15512735b193",
+      "input": {
+        "accountId": "2",
+        "associationId": "17",
+        "jobTitle": "Manager"
+      },
+      "name": "updateAccountContact-different-response-id",
+      "operation": "updateAccountContact"
+    },
+    {
+      "callId": "ebfecd83-89aa-570a-9740-15512735b193",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accountContacts/17",
+          "requestBody": {
+            "accountContact": {
+              "account": "2",
+              "jobTitle": "Manager"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ebfecd83-89aa-570a-9740-15512735b193",
+      "input": {
+        "accountId": "2",
+        "associationId": "17",
+        "jobTitle": "Manager"
+      },
+      "name": "updateAccountContact-non-resource-success",
+      "operation": "updateAccountContact"
+    },
+    {
+      "callId": "ebfecd83-89aa-570a-9740-15512735b193",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accountContacts/17",
+          "requestBody": {
+            "accountContact": {
+              "account": "2",
+              "jobTitle": "Manager"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ebfecd83-89aa-570a-9740-15512735b193",
+      "input": {
+        "accountId": "2",
+        "associationId": "17",
+        "jobTitle": "Manager"
+      },
+      "name": "updateAccountContact-ambiguous-not-found",
+      "operation": "updateAccountContact"
+    },
+    {
+      "callId": "ebfecd83-89aa-570a-9740-15512735b193",
+      "exchanges": [
+        {
+          "body": "{\"accountContact\":{\"id\":\"17\",\"account\":\"2\",\"contact\":\"3\",\"jobTitle\":\"Manager\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accountContacts/17",
+          "requestBody": {
+            "accountContact": {
+              "account": "2",
+              "jobTitle": "Manager"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accountId": "",
+          "contactId": "",
+          "id": "",
+          "jobTitle": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ebfecd83-89aa-570a-9740-15512735b193",
+      "input": {
+        "accountId": "2",
+        "associationId": "17",
+        "jobTitle": "Manager"
+      },
+      "name": "updateAccountContact-created-status",
+      "operation": "updateAccountContact"
+    },
+    {
+      "attempts": 2,
+      "callId": "ebfecd83-89aa-570a-9740-15512735b193",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accountContacts/17",
+          "requestBody": {
+            "accountContact": {
+              "account": "2",
+              "jobTitle": "Manager"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/accountContacts/17",
+          "requestBody": {
+            "accountContact": {
+              "account": "2",
+              "jobTitle": "Manager"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ebfecd83-89aa-570a-9740-15512735b193",
+      "input": {
+        "accountId": "2",
+        "associationId": "17",
+        "jobTitle": "Manager"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateAccountContact-subsequent-not-found",
+      "operation": "updateAccountContact"
+    },
+    {
+      "callId": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "exchanges": [
+        {
+          "body": "{\"connection\":{\"id\":\"1\",\"service\":\"fooCommerce\",\"externalid\":\"store-1\",\"name\":\"Store\",\"listId\":\"2\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/connections/1",
+          "requestBody": {
+            "connection": {
+              "listId": "2"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "externalId": "store-1",
+          "id": "1",
+          "listId": "2",
+          "name": "Store",
+          "service": "fooCommerce"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "input": {
+        "connectionId": "1",
+        "listId": "2"
+      },
+      "name": "updateConnection-partial-field-replacement",
+      "operation": "updateConnection"
+    },
+    {
+      "callId": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "exchanges": [
+        {
+          "body": "{\"connection\":{\"id\":\"765\",\"service\":\"fooCommerce\",\"externalid\":\"store-1\",\"name\":\"Store\",\"listId\":\"2\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/connections/1",
+          "requestBody": {
+            "connection": {
+              "externalid": "store-1",
+              "listId": "2",
+              "name": "Store",
+              "service": "fooCommerce"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "input": {
+        "connectionId": "1",
+        "externalId": "store-1",
+        "listId": "2",
+        "name": "Store",
+        "service": "fooCommerce"
+      },
+      "name": "updateConnection-different-response-id",
+      "operation": "updateConnection"
+    },
+    {
+      "callId": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/connections/1",
+          "requestBody": {
+            "connection": {
+              "externalid": "store-1",
+              "listId": "2",
+              "name": "Store",
+              "service": "fooCommerce"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "input": {
+        "connectionId": "1",
+        "externalId": "store-1",
+        "listId": "2",
+        "name": "Store",
+        "service": "fooCommerce"
+      },
+      "name": "updateConnection-non-resource-success",
+      "operation": "updateConnection"
+    },
+    {
+      "callId": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/connections/1",
+          "requestBody": {
+            "connection": {
+              "externalid": "store-1",
+              "listId": "2",
+              "name": "Store",
+              "service": "fooCommerce"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "input": {
+        "connectionId": "1",
+        "externalId": "store-1",
+        "listId": "2",
+        "name": "Store",
+        "service": "fooCommerce"
+      },
+      "name": "updateConnection-ambiguous-not-found",
+      "operation": "updateConnection"
+    },
+    {
+      "callId": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "exchanges": [
+        {
+          "body": "{\"connection\":{\"id\":\"1\",\"service\":\"fooCommerce\",\"externalid\":\"store-1\",\"name\":\"Store\",\"listId\":\"2\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/connections/1",
+          "requestBody": {
+            "connection": {
+              "externalid": "store-1",
+              "listId": "2",
+              "name": "Store",
+              "service": "fooCommerce"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "listId": "",
+          "name": "",
+          "service": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "input": {
+        "connectionId": "1",
+        "externalId": "store-1",
+        "listId": "2",
+        "name": "Store",
+        "service": "fooCommerce"
+      },
+      "name": "updateConnection-created-status",
+      "operation": "updateConnection"
+    },
+    {
+      "attempts": 2,
+      "callId": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/connections/1",
+          "requestBody": {
+            "connection": {
+              "externalid": "store-1",
+              "listId": "2",
+              "name": "Store",
+              "service": "fooCommerce"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/connections/1",
+          "requestBody": {
+            "connection": {
+              "externalid": "store-1",
+              "listId": "2",
+              "name": "Store",
+              "service": "fooCommerce"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "input": {
+        "connectionId": "1",
+        "externalId": "store-1",
+        "listId": "2",
+        "name": "Store",
+        "service": "fooCommerce"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateConnection-subsequent-not-found",
+      "operation": "updateConnection"
+    },
+    {
+      "callId": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "exchanges": [
+        {
+          "body": "{\"contact\":{\"id\":\"68\",\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/68",
+          "requestBody": {
+            "contact": {
+              "firstName": ""
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "email": "ada@example.com",
+          "firstName": "Ada",
+          "id": "68",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "input": {
+        "contactId": "68",
+        "firstName": ""
+      },
+      "name": "updateContact-partial-field-replacement",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "exchanges": [
+        {
+          "body": "{\"contact\":{\"id\":\"765\",\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/68",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "email": "ada@example.com",
+          "firstName": "Ada",
+          "id": "765",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "input": {
+        "contactId": "68",
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "updateContact-different-response-id",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/68",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "input": {
+        "contactId": "68",
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "updateContact-non-resource-success",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/68",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "input": {
+        "contactId": "68",
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "updateContact-ambiguous-not-found",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "exchanges": [
+        {
+          "body": "{\"contact\":{\"id\":\"68\",\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/68",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "email": "ada@example.com",
+          "firstName": "Ada",
+          "id": "68",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "input": {
+        "contactId": "68",
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "updateContact-created-status",
+      "operation": "updateContact"
+    },
+    {
+      "attempts": 2,
+      "callId": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/68",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/contacts/68",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "input": {
+        "contactId": "68",
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateContact-subsequent-not-found",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "exchanges": [
+        {
+          "body": "{\"contact\":{\"id\":\"68\",\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contact/sync",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "lastName": ""
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "synced",
+        "failureKind": "",
+        "output": {
+          "email": "ada@example.com",
+          "firstName": "Ada",
+          "id": "68",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "input": {
+        "email": "ada@example.com",
+        "lastName": ""
+      },
+      "name": "syncContact-partial-field-replacement",
+      "operation": "syncContact"
+    },
+    {
+      "callId": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "exchanges": [
+        {
+          "body": "{\"contact\":{\"id\":\"765\",\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contact/sync",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "synced",
+        "failureKind": "",
+        "output": {
+          "email": "ada@example.com",
+          "firstName": "Ada",
+          "id": "765",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "syncContact-different-response-id",
+      "operation": "syncContact"
+    },
+    {
+      "callId": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contact/sync",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "syncContact-non-resource-success",
+      "operation": "syncContact"
+    },
+    {
+      "callId": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contact/sync",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "syncContact-ambiguous-not-found",
+      "operation": "syncContact"
+    },
+    {
+      "callId": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "exchanges": [
+        {
+          "body": "{\"contact\":{\"id\":\"68\",\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contact/sync",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "synced",
+        "failureKind": "",
+        "output": {
+          "email": "ada@example.com",
+          "firstName": "Ada",
+          "id": "68",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "syncContact-created-status",
+      "operation": "syncContact"
+    },
+    {
+      "attempts": 2,
+      "callId": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contact/sync",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contact/sync",
+          "requestBody": {
+            "contact": {
+              "email": "ada@example.com",
+              "firstName": "Ada",
+              "lastName": "Lovelace"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "syncContact-subsequent-not-found",
+      "operation": "syncContact"
+    },
+    {
+      "callId": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "exchanges": [
+        {
+          "body": "{\"deal\":{\"id\":\"46\",\"title\":\"Renewal\",\"contact\":\"68\",\"stage\":\"2\",\"value\":\"45600\",\"currency\":\"usd\",\"status\":\"1\",\"group\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46",
+          "requestBody": {
+            "deal": {
+              "status": 0,
+              "value": 0
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "currency": "USD",
+          "id": "46",
+          "stageId": "2",
+          "status": 1,
+          "title": "Renewal",
+          "valueMinor": 45600
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "input": {
+        "dealId": "46",
+        "status": 0,
+        "valueMinor": 0
+      },
+      "name": "updateDeal-partial-field-replacement",
+      "operation": "updateDeal"
+    },
+    {
+      "callId": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "exchanges": [
+        {
+          "body": "{\"deal\":{\"id\":\"765\",\"title\":\"Renewal\",\"contact\":\"68\",\"stage\":\"2\",\"value\":\"45600\",\"currency\":\"usd\",\"status\":\"1\",\"group\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46",
+          "requestBody": {
+            "deal": {
+              "currency": "usd",
+              "stage": "2",
+              "status": 1,
+              "title": "Renewal",
+              "value": 45600
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "contactId": "68",
+          "currency": "USD",
+          "id": "765",
+          "stageId": "2",
+          "status": 1,
+          "title": "Renewal",
+          "valueMinor": 45600
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "input": {
+        "currency": "USD",
+        "dealId": "46",
+        "stageId": "2",
+        "status": 1,
+        "title": "Renewal",
+        "valueMinor": 45600
+      },
+      "name": "updateDeal-different-response-id",
+      "operation": "updateDeal"
+    },
+    {
+      "callId": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46",
+          "requestBody": {
+            "deal": {
+              "currency": "usd",
+              "stage": "2",
+              "status": 1,
+              "title": "Renewal",
+              "value": 45600
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "input": {
+        "currency": "USD",
+        "dealId": "46",
+        "stageId": "2",
+        "status": 1,
+        "title": "Renewal",
+        "valueMinor": 45600
+      },
+      "name": "updateDeal-non-resource-success",
+      "operation": "updateDeal"
+    },
+    {
+      "callId": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46",
+          "requestBody": {
+            "deal": {
+              "currency": "usd",
+              "stage": "2",
+              "status": 1,
+              "title": "Renewal",
+              "value": 45600
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "input": {
+        "currency": "USD",
+        "dealId": "46",
+        "stageId": "2",
+        "status": 1,
+        "title": "Renewal",
+        "valueMinor": 45600
+      },
+      "name": "updateDeal-ambiguous-not-found",
+      "operation": "updateDeal"
+    },
+    {
+      "callId": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "exchanges": [
+        {
+          "body": "{\"deal\":{\"id\":\"46\",\"title\":\"Renewal\",\"contact\":\"68\",\"stage\":\"2\",\"value\":\"45600\",\"currency\":\"usd\",\"status\":\"1\",\"group\":\"1\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46",
+          "requestBody": {
+            "deal": {
+              "currency": "usd",
+              "stage": "2",
+              "status": 1,
+              "title": "Renewal",
+              "value": 45600
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "input": {
+        "currency": "USD",
+        "dealId": "46",
+        "stageId": "2",
+        "status": 1,
+        "title": "Renewal",
+        "valueMinor": 45600
+      },
+      "name": "updateDeal-created-status",
+      "operation": "updateDeal"
+    },
+    {
+      "attempts": 2,
+      "callId": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46",
+          "requestBody": {
+            "deal": {
+              "currency": "usd",
+              "stage": "2",
+              "status": 1,
+              "title": "Renewal",
+              "value": 45600
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46",
+          "requestBody": {
+            "deal": {
+              "currency": "usd",
+              "stage": "2",
+              "status": 1,
+              "title": "Renewal",
+              "value": 45600
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "input": {
+        "currency": "USD",
+        "dealId": "46",
+        "stageId": "2",
+        "status": 1,
+        "title": "Renewal",
+        "valueMinor": 45600
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateDeal-subsequent-not-found",
+      "operation": "updateDeal"
+    },
+    {
+      "callId": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "exchanges": [
+        {
+          "body": "{\"note\":{\"id\":\"91\",\"relid\":\"46\",\"reltype\":\"Deal\",\"note\":\"Follow up\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46/notes/91",
+          "requestBody": {
+            "note": {
+              "note": "line one\nline two"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "dealId": "46",
+          "id": "91",
+          "text": "Follow up"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "input": {
+        "dealId": "46",
+        "noteId": "91",
+        "text": "line one\nline two"
+      },
+      "name": "updateDealNote-partial-field-replacement",
+      "operation": "updateDealNote"
+    },
+    {
+      "callId": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "exchanges": [
+        {
+          "body": "{\"note\":{\"id\":\"765\",\"relid\":\"46\",\"reltype\":\"Deal\",\"note\":\"Follow up\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46/notes/91",
+          "requestBody": {
+            "note": {
+              "note": "Follow up"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "dealId": "46",
+          "id": "765",
+          "text": "Follow up"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "input": {
+        "dealId": "46",
+        "noteId": "91",
+        "text": "Follow up"
+      },
+      "name": "updateDealNote-different-response-id",
+      "operation": "updateDealNote"
+    },
+    {
+      "callId": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46/notes/91",
+          "requestBody": {
+            "note": {
+              "note": "Follow up"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "input": {
+        "dealId": "46",
+        "noteId": "91",
+        "text": "Follow up"
+      },
+      "name": "updateDealNote-non-resource-success",
+      "operation": "updateDealNote"
+    },
+    {
+      "callId": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46/notes/91",
+          "requestBody": {
+            "note": {
+              "note": "Follow up"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "input": {
+        "dealId": "46",
+        "noteId": "91",
+        "text": "Follow up"
+      },
+      "name": "updateDealNote-ambiguous-not-found",
+      "operation": "updateDealNote"
+    },
+    {
+      "callId": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "exchanges": [
+        {
+          "body": "{\"note\":{\"id\":\"91\",\"relid\":\"46\",\"reltype\":\"Deal\",\"note\":\"Follow up\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46/notes/91",
+          "requestBody": {
+            "note": {
+              "note": "Follow up"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "dealId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "input": {
+        "dealId": "46",
+        "noteId": "91",
+        "text": "Follow up"
+      },
+      "name": "updateDealNote-created-status",
+      "operation": "updateDealNote"
+    },
+    {
+      "attempts": 2,
+      "callId": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46/notes/91",
+          "requestBody": {
+            "note": {
+              "note": "Follow up"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46/notes/91",
+          "requestBody": {
+            "note": {
+              "note": "Follow up"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "input": {
+        "dealId": "46",
+        "noteId": "91",
+        "text": "Follow up"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateDealNote-subsequent-not-found",
+      "operation": "updateDealNote"
+    },
+    {
+      "callId": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomer\":{\"id\":\"15\",\"connectionid\":\"3\",\"externalid\":\"store-customer-1\",\"email\":\"person@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/ecomCustomers/15",
+          "requestBody": {
+            "ecomCustomer": {
+              "email": "replacement@example.com"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "connectionId": "3",
+          "email": "person@example.com",
+          "externalId": "store-customer-1",
+          "id": "15"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "input": {
+        "customerId": "15",
+        "email": "replacement@example.com"
+      },
+      "name": "updateEcommerceCustomer-partial-field-replacement",
+      "operation": "updateEcommerceCustomer"
+    },
+    {
+      "callId": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomer\":{\"id\":\"765\",\"connectionid\":\"3\",\"externalid\":\"store-customer-1\",\"email\":\"person@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/ecomCustomers/15",
+          "requestBody": {
+            "ecomCustomer": {
+              "email": "person@example.com",
+              "externalid": "store-customer-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "input": {
+        "customerId": "15",
+        "email": "person@example.com",
+        "externalId": "store-customer-1"
+      },
+      "name": "updateEcommerceCustomer-different-response-id",
+      "operation": "updateEcommerceCustomer"
+    },
+    {
+      "callId": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/ecomCustomers/15",
+          "requestBody": {
+            "ecomCustomer": {
+              "email": "person@example.com",
+              "externalid": "store-customer-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "input": {
+        "customerId": "15",
+        "email": "person@example.com",
+        "externalId": "store-customer-1"
+      },
+      "name": "updateEcommerceCustomer-non-resource-success",
+      "operation": "updateEcommerceCustomer"
+    },
+    {
+      "callId": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/ecomCustomers/15",
+          "requestBody": {
+            "ecomCustomer": {
+              "email": "person@example.com",
+              "externalid": "store-customer-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "input": {
+        "customerId": "15",
+        "email": "person@example.com",
+        "externalId": "store-customer-1"
+      },
+      "name": "updateEcommerceCustomer-ambiguous-not-found",
+      "operation": "updateEcommerceCustomer"
+    },
+    {
+      "callId": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "exchanges": [
+        {
+          "body": "{\"ecomCustomer\":{\"id\":\"15\",\"connectionid\":\"3\",\"externalid\":\"store-customer-1\",\"email\":\"person@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/ecomCustomers/15",
+          "requestBody": {
+            "ecomCustomer": {
+              "email": "person@example.com",
+              "externalid": "store-customer-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "externalId": "",
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "input": {
+        "customerId": "15",
+        "email": "person@example.com",
+        "externalId": "store-customer-1"
+      },
+      "name": "updateEcommerceCustomer-created-status",
+      "operation": "updateEcommerceCustomer"
+    },
+    {
+      "attempts": 2,
+      "callId": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/ecomCustomers/15",
+          "requestBody": {
+            "ecomCustomer": {
+              "email": "person@example.com",
+              "externalid": "store-customer-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/ecomCustomers/15",
+          "requestBody": {
+            "ecomCustomer": {
+              "email": "person@example.com",
+              "externalid": "store-customer-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "input": {
+        "customerId": "15",
+        "email": "person@example.com",
+        "externalId": "store-customer-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateEcommerceCustomer-subsequent-not-found",
+      "operation": "updateEcommerceCustomer"
+    },
+    {
+      "callId": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "exchanges": [
+        {
+          "body": "{\"tag\":{\"id\":\"16\",\"tag\":\"Newsletter\",\"tagType\":\"contact\",\"description\":\"Monthly\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tags/16",
+          "requestBody": {
+            "tag": {
+              "description": "",
+              "tag": "新标签",
+              "tagType": "contact"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "description": "Monthly",
+          "id": "16",
+          "name": "Newsletter",
+          "tagType": "contact"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "input": {
+        "description": "",
+        "name": "新标签",
+        "tagId": "16"
+      },
+      "name": "updateTag-partial-field-replacement",
+      "operation": "updateTag"
+    },
+    {
+      "callId": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "exchanges": [
+        {
+          "body": "{\"tag\":{\"id\":\"765\",\"tag\":\"Newsletter\",\"tagType\":\"contact\",\"description\":\"Monthly\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tags/16",
+          "requestBody": {
+            "tag": {
+              "description": "Monthly",
+              "tag": "Newsletter",
+              "tagType": "contact"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "description": "Monthly",
+          "id": "765",
+          "name": "Newsletter",
+          "tagType": "contact"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "input": {
+        "description": "Monthly",
+        "name": "Newsletter",
+        "tagId": "16"
+      },
+      "name": "updateTag-different-response-id",
+      "operation": "updateTag"
+    },
+    {
+      "callId": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tags/16",
+          "requestBody": {
+            "tag": {
+              "description": "Monthly",
+              "tag": "Newsletter",
+              "tagType": "contact"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "input": {
+        "description": "Monthly",
+        "name": "Newsletter",
+        "tagId": "16"
+      },
+      "name": "updateTag-non-resource-success",
+      "operation": "updateTag"
+    },
+    {
+      "callId": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tags/16",
+          "requestBody": {
+            "tag": {
+              "description": "Monthly",
+              "tag": "Newsletter",
+              "tagType": "contact"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "input": {
+        "description": "Monthly",
+        "name": "Newsletter",
+        "tagId": "16"
+      },
+      "name": "updateTag-ambiguous-not-found",
+      "operation": "updateTag"
+    },
+    {
+      "callId": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "exchanges": [
+        {
+          "body": "{\"tag\":{\"id\":\"16\",\"tag\":\"Newsletter\",\"tagType\":\"contact\",\"description\":\"Monthly\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tags/16",
+          "requestBody": {
+            "tag": {
+              "description": "Monthly",
+              "tag": "Newsletter",
+              "tagType": "contact"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "description": "Monthly",
+          "id": "16",
+          "name": "Newsletter",
+          "tagType": "contact"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "input": {
+        "description": "Monthly",
+        "name": "Newsletter",
+        "tagId": "16"
+      },
+      "name": "updateTag-created-status",
+      "operation": "updateTag"
+    },
+    {
+      "attempts": 2,
+      "callId": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tags/16",
+          "requestBody": {
+            "tag": {
+              "description": "Monthly",
+              "tag": "Newsletter",
+              "tagType": "contact"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errors\":[\"absent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tags/16",
+          "requestBody": {
+            "tag": {
+              "description": "Monthly",
+              "tag": "Newsletter",
+              "tagType": "contact"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "input": {
+        "description": "Monthly",
+        "name": "Newsletter",
+        "tagId": "16"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTag-subsequent-not-found",
+      "operation": "updateTag"
+    },
+    {
+      "callId": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountUrl": "",
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fc97e2ae-f464-5ec0-8665-b2ded5a1f0a1",
+      "input": {
+        "accountId": "1",
+        "accountUrl": "https://user@example.com"
+      },
+      "name": "updateAccount-invalid-replacement-field",
+      "operation": "updateAccount"
+    },
+    {
+      "callId": "ebfecd83-89aa-570a-9740-15512735b193",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountId": "",
+          "contactId": "",
+          "id": "",
+          "jobTitle": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ebfecd83-89aa-570a-9740-15512735b193",
+      "input": {
+        "associationId": "17",
+        "jobTitle": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "name": "updateAccountContact-invalid-replacement-field",
+      "operation": "updateAccountContact"
+    },
+    {
+      "callId": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "externalId": "",
+          "id": "",
+          "listId": "",
+          "name": "",
+          "service": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a19a9d62-854d-579f-a382-1e81bf117679",
+      "input": {
+        "connectionId": "1",
+        "name": " "
+      },
+      "name": "updateConnection-invalid-replacement-field",
+      "operation": "updateConnection"
+    },
+    {
+      "callId": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "email": "",
+          "firstName": "",
+          "id": "",
+          "lastName": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "02da0d66-8503-5b29-b030-b77f5f306256",
+      "input": {
+        "contactId": "68"
+      },
+      "name": "updateContact-invalid-replacement-field",
+      "operation": "updateContact"
+    },
+    {
+      "callId": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "email": "",
+          "firstName": "",
+          "id": "",
+          "lastName": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0eede10c-3459-5f64-81dc-f00bc3dfa07f",
+      "input": {
+        "email": "Alice \u003calice@example.com\u003e"
+      },
+      "name": "syncContact-invalid-replacement-field",
+      "operation": "syncContact"
+    },
+    {
+      "callId": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "contactId": "",
+          "currency": "",
+          "id": "",
+          "stageId": "",
+          "status": 0,
+          "title": "",
+          "valueMinor": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "67393d03-7467-5b8d-987a-7fb4aeea682b",
+      "input": {
+        "currency": "usd",
+        "dealId": "46"
+      },
+      "name": "updateDeal-invalid-replacement-field",
+      "operation": "updateDeal"
+    },
+    {
+      "callId": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dealId": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "input": {
+        "dealId": "46",
+        "noteId": "91",
+        "text": " \t"
+      },
+      "name": "updateDealNote-invalid-replacement-field",
+      "operation": "updateDealNote"
+    },
+    {
+      "callId": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "connectionId": "",
+          "email": "",
+          "externalId": "",
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60cb813c-c05f-53f1-b8b2-33525195dff8",
+      "input": {
+        "customerId": "15",
+        "externalId": "\n"
+      },
+      "name": "updateEcommerceCustomer-invalid-replacement-field",
+      "operation": "updateEcommerceCustomer"
+    },
+    {
+      "callId": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "description": "",
+          "id": "",
+          "name": "",
+          "tagType": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5dba7913-07d9-5add-bdf7-8a627d6a87b9",
+      "input": {
+        "description": "",
+        "name": "😀",
+        "tagId": "16"
+      },
+      "name": "updateTag-invalid-replacement-field",
+      "operation": "updateTag"
+    },
+    {
+      "callId": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "exchanges": [
+        {
+          "body": "{\"note\": {\"id\": \"91\", \"relid\": \"999\", \"reltype\": \"Deal\", \"note\": \"Follow up\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/deals/46/notes/91",
+          "requestBody": {
+            "note": {
+              "note": "Follow up"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Token": [
+              "test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4f5352b3-4c12-575d-8ae3-ed4f2604066a",
+      "input": {
+        "dealId": "46",
+        "noteId": "91",
+        "text": "Follow up"
+      },
+      "name": "updateDealNote-different-parent",
+      "operation": "updateDealNote"
     }
   ],
   "schemaVersion": 1

@@ -62,6 +62,15 @@ from ._generated.models import ListMetadata as ListMetadata
 from ._generated.models import ListProductsForEcommerceOrderInput as ListProductsForEcommerceOrderInput
 from ._generated.models import ListsPage as ListsPage
 from ._generated.models import ListTagsInput as ListTagsInput
+from ._generated.models import SyncContactInput as SyncContactInput
 from ._generated.models import TagDeletion as TagDeletion
 from ._generated.models import TagMetadata as TagMetadata
 from ._generated.models import TagsPage as TagsPage
+from ._generated.models import UpdateAccountContactInput as UpdateAccountContactInput
+from ._generated.models import UpdateAccountInput as UpdateAccountInput
+from ._generated.models import UpdateConnectionInput as UpdateConnectionInput
+from ._generated.models import UpdateContactInput as UpdateContactInput
+from ._generated.models import UpdateDealInput as UpdateDealInput
+from ._generated.models import UpdateDealNoteInput as UpdateDealNoteInput
+from ._generated.models import UpdateEcommerceCustomerInput as UpdateEcommerceCustomerInput
+from ._generated.models import UpdateTagInput as UpdateTagInput

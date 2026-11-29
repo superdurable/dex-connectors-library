@@ -228,6 +228,39 @@ export const GetEcommerceCustomerDefinition: QueryDefinition = {
 /** Manifest metadata for getEcommerceCustomer. */
 export const GetEcommerceCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateEcommerceCustomer. */
+export const UpdateEcommerceCustomerBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the ecommerce customer operation. */
+export const UpdateEcommerceCustomerBranchUpdated = UpdateEcommerceCustomerBranch.Updated;
+/** No customer exists at the selected ID. */
+export const UpdateEcommerceCustomerBranchNotFound = UpdateEcommerceCustomerBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const UpdateEcommerceCustomerBranchProviderRejected = UpdateEcommerceCustomerBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const UpdateEcommerceCustomerBranchInvalidResponse = UpdateEcommerceCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateEcommerceCustomerBranchDefect = UpdateEcommerceCustomerBranch.Defect;
+/** Manifest definition for updateEcommerceCustomer. */
+export const UpdateEcommerceCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateEcommerceCustomer" },
+  branches: [
+    { id: "updated", description: "ActiveCampaign completed the ecommerce customer operation." },
+    { id: "notFound", description: "No customer exists at the selected ID.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateEcommerceCustomer. */
+export const UpdateEcommerceCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteEcommerceCustomer. */
 export const DeleteEcommerceCustomerBranch = {
   Deleted: "deleted",
@@ -318,6 +351,39 @@ export const GetConnectionDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getConnection. */
 export const GetConnectionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateConnection. */
+export const UpdateConnectionBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the ecommerce connection operation. */
+export const UpdateConnectionBranchUpdated = UpdateConnectionBranch.Updated;
+/** No connection exists at the selected ID. */
+export const UpdateConnectionBranchNotFound = UpdateConnectionBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const UpdateConnectionBranchProviderRejected = UpdateConnectionBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const UpdateConnectionBranchInvalidResponse = UpdateConnectionBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateConnectionBranchDefect = UpdateConnectionBranch.Defect;
+/** Manifest definition for updateConnection. */
+export const UpdateConnectionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateConnection" },
+  branches: [
+    { id: "updated", description: "ActiveCampaign completed the ecommerce connection operation." },
+    { id: "notFound", description: "No connection exists at the selected ID.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateConnection. */
+export const UpdateConnectionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteConnection. */
 export const DeleteConnectionBranch = {
@@ -410,6 +476,39 @@ export const GetAccountContactDefinition: QueryDefinition = {
 /** Manifest metadata for getAccountContact. */
 export const GetAccountContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateAccountContact. */
+export const UpdateAccountContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the contact-account link operation. */
+export const UpdateAccountContactBranchUpdated = UpdateAccountContactBranch.Updated;
+/** No link exists at the selected ID. */
+export const UpdateAccountContactBranchNotFound = UpdateAccountContactBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const UpdateAccountContactBranchProviderRejected = UpdateAccountContactBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const UpdateAccountContactBranchInvalidResponse = UpdateAccountContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateAccountContactBranchDefect = UpdateAccountContactBranch.Defect;
+/** Manifest definition for updateAccountContact. */
+export const UpdateAccountContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAccountContact" },
+  branches: [
+    { id: "updated", description: "ActiveCampaign completed the contact-account link operation." },
+    { id: "notFound", description: "No link exists at the selected ID.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateAccountContact. */
+export const UpdateAccountContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteAccountContact. */
 export const DeleteAccountContactBranch = {
   Deleted: "deleted",
@@ -500,6 +599,39 @@ export const GetAccountDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getAccount. */
 export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateAccount. */
+export const UpdateAccountBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the account operation. */
+export const UpdateAccountBranchUpdated = UpdateAccountBranch.Updated;
+/** No account exists at the selected ID. */
+export const UpdateAccountBranchNotFound = UpdateAccountBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const UpdateAccountBranchProviderRejected = UpdateAccountBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const UpdateAccountBranchInvalidResponse = UpdateAccountBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateAccountBranchDefect = UpdateAccountBranch.Defect;
+/** Manifest definition for updateAccount. */
+export const UpdateAccountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAccount" },
+  branches: [
+    { id: "updated", description: "ActiveCampaign completed the account operation." },
+    { id: "notFound", description: "No account exists at the selected ID.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateAccount. */
+export const UpdateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteAccount. */
 export const DeleteAccountBranch = {
@@ -654,6 +786,39 @@ export const GetDealNoteDefinition: QueryDefinition = {
 /** Manifest metadata for getDealNote. */
 export const GetDealNoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateDealNote. */
+export const UpdateDealNoteBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the note operation. */
+export const UpdateDealNoteBranchUpdated = UpdateDealNoteBranch.Updated;
+/** The deal or note does not exist. */
+export const UpdateDealNoteBranchNotFound = UpdateDealNoteBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const UpdateDealNoteBranchProviderRejected = UpdateDealNoteBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const UpdateDealNoteBranchInvalidResponse = UpdateDealNoteBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateDealNoteBranchDefect = UpdateDealNoteBranch.Defect;
+/** Manifest definition for updateDealNote. */
+export const UpdateDealNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateDealNote" },
+  branches: [
+    { id: "updated", description: "ActiveCampaign completed the note operation." },
+    { id: "notFound", description: "The deal or note does not exist.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateDealNote. */
+export const UpdateDealNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listDeals. */
 export const ListDealsBranch = {
   Listed: "listed",
@@ -715,6 +880,39 @@ export const GetDealDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getDeal. */
 export const GetDealMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateDeal. */
+export const UpdateDealBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign updated the deal. */
+export const UpdateDealBranchUpdated = UpdateDealBranch.Updated;
+/** The deal ID does not exist. */
+export const UpdateDealBranchNotFound = UpdateDealBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const UpdateDealBranchProviderRejected = UpdateDealBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const UpdateDealBranchInvalidResponse = UpdateDealBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateDealBranchDefect = UpdateDealBranch.Defect;
+/** Manifest definition for updateDeal. */
+export const UpdateDealDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateDeal" },
+  branches: [
+    { id: "updated", description: "ActiveCampaign updated the deal." },
+    { id: "notFound", description: "The deal ID does not exist.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateDeal. */
+export const UpdateDealMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteDeal. */
 export const DeleteDealBranch = {
@@ -806,6 +1004,39 @@ export const GetTagDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getTag. */
 export const GetTagMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateTag. */
+export const UpdateTagBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign updated the tag definition. */
+export const UpdateTagBranchUpdated = UpdateTagBranch.Updated;
+/** The tag ID does not exist. */
+export const UpdateTagBranchNotFound = UpdateTagBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const UpdateTagBranchProviderRejected = UpdateTagBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const UpdateTagBranchInvalidResponse = UpdateTagBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateTagBranchDefect = UpdateTagBranch.Defect;
+/** Manifest definition for updateTag. */
+export const UpdateTagDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTag" },
+  branches: [
+    { id: "updated", description: "ActiveCampaign updated the tag definition." },
+    { id: "notFound", description: "The tag ID does not exist.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateTag. */
+export const UpdateTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteTag. */
 export const DeleteTagBranch = {
@@ -959,3 +1190,65 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for syncContact. */
+export const SyncContactBranch = {
+  Synced: "synced",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign created or updated the contact. */
+export const SyncContactBranchSynced = SyncContactBranch.Synced;
+/** ActiveCampaign conclusively rejected the contact. */
+export const SyncContactBranchProviderRejected = SyncContactBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const SyncContactBranchInvalidResponse = SyncContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SyncContactBranchDefect = SyncContactBranch.Defect;
+/** Manifest definition for syncContact. */
+export const SyncContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "syncContact" },
+  branches: [
+    { id: "synced", description: "ActiveCampaign created or updated the contact." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the contact.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for syncContact. */
+export const SyncContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateContact. */
+export const UpdateContactBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign updated the contact. */
+export const UpdateContactBranchUpdated = UpdateContactBranch.Updated;
+/** No contact with this ID exists. */
+export const UpdateContactBranchNotFound = UpdateContactBranch.NotFound;
+/** ActiveCampaign conclusively rejected the update. */
+export const UpdateContactBranchProviderRejected = UpdateContactBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const UpdateContactBranchInvalidResponse = UpdateContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateContactBranchDefect = UpdateContactBranch.Defect;
+/** Manifest definition for updateContact. */
+export const UpdateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContact" },
+  branches: [
+    { id: "updated", description: "ActiveCampaign updated the contact." },
+    { id: "notFound", description: "No contact with this ID exists.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateContact. */
+export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

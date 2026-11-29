@@ -40,6 +40,15 @@ from ._generated.definitions import (
     LIST_LISTS_DEFINITION,
     LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION,
     LIST_TAGS_DEFINITION,
+    SYNC_CONTACT_DEFINITION,
+    UPDATE_ACCOUNT_CONTACT_DEFINITION,
+    UPDATE_ACCOUNT_DEFINITION,
+    UPDATE_CONNECTION_DEFINITION,
+    UPDATE_CONTACT_DEFINITION,
+    UPDATE_DEAL_DEFINITION,
+    UPDATE_DEAL_NOTE_DEFINITION,
+    UPDATE_ECOMMERCE_CUSTOMER_DEFINITION,
+    UPDATE_TAG_DEFINITION,
 )
 from .client import Client
 from .models import (
@@ -101,9 +110,18 @@ from .models import (
     ListProductsForEcommerceOrderInput,
     ListsPage,
     ListTagsInput,
+    SyncContactInput,
     TagDeletion,
     TagMetadata,
     TagsPage,
+    UpdateAccountContactInput,
+    UpdateAccountInput,
+    UpdateConnectionInput,
+    UpdateContactInput,
+    UpdateDealInput,
+    UpdateDealNoteInput,
+    UpdateEcommerceCustomerInput,
+    UpdateTagInput,
 )
 
 
@@ -123,6 +141,15 @@ class Connection:
         "_get_list",
         "_list_deal_notes",
         "_get_deal_note",
+        "_update_account",
+        "_update_account_contact",
+        "_update_connection",
+        "_update_contact",
+        "_sync_contact",
+        "_update_deal",
+        "_update_deal_note",
+        "_update_ecommerce_customer",
+        "_update_tag",
         "_delete_account",
         "_delete_account_contact",
         "_delete_connection",
@@ -161,6 +188,16 @@ class Connection:
         get_list: Query[GetListInput, ListMetadata] | None = None,
         list_deal_notes: Query[ListDealNotesInput, DealNotesPage] | None = None,
         get_deal_note: Query[GetDealNoteInput, DealNoteMetadata] | None = None,
+        update_account: Mutation[UpdateAccountInput, AccountMetadata] | None = None,
+        update_account_contact: Mutation[UpdateAccountContactInput, AccountContactAssociation] | None = None,
+        update_connection: Mutation[UpdateConnectionInput, ConnectionMetadata] | None = None,
+        update_contact: Mutation[UpdateContactInput, ContactMetadata] | None = None,
+        sync_contact: Mutation[SyncContactInput, ContactMetadata] | None = None,
+        update_deal: Mutation[UpdateDealInput, DealMetadata] | None = None,
+        update_deal_note: Mutation[UpdateDealNoteInput, DealNoteMetadata] | None = None,
+        update_ecommerce_customer: Mutation[UpdateEcommerceCustomerInput, EcommerceCustomerMetadata]
+        | None = None,
+        update_tag: Mutation[UpdateTagInput, TagMetadata] | None = None,
         delete_account: Mutation[DeleteAccountInput, AccountDeletion] | None = None,
         delete_account_contact: Mutation[DeleteAccountContactInput, AccountContactDeletion] | None = None,
         delete_connection: Mutation[DeleteConnectionInput, ConnectionDeletion] | None = None,
@@ -204,6 +241,15 @@ class Connection:
             (get_list, GET_LIST_DEFINITION),
             (list_deal_notes, LIST_DEAL_NOTES_DEFINITION),
             (get_deal_note, GET_DEAL_NOTE_DEFINITION),
+            (update_account, UPDATE_ACCOUNT_DEFINITION),
+            (update_account_contact, UPDATE_ACCOUNT_CONTACT_DEFINITION),
+            (update_connection, UPDATE_CONNECTION_DEFINITION),
+            (update_contact, UPDATE_CONTACT_DEFINITION),
+            (sync_contact, SYNC_CONTACT_DEFINITION),
+            (update_deal, UPDATE_DEAL_DEFINITION),
+            (update_deal_note, UPDATE_DEAL_NOTE_DEFINITION),
+            (update_ecommerce_customer, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION),
+            (update_tag, UPDATE_TAG_DEFINITION),
             (delete_account, DELETE_ACCOUNT_DEFINITION),
             (delete_account_contact, DELETE_ACCOUNT_CONTACT_DEFINITION),
             (delete_connection, DELETE_CONNECTION_DEFINITION),
@@ -240,6 +286,15 @@ class Connection:
         self._get_list = get_list
         self._list_deal_notes = list_deal_notes
         self._get_deal_note = get_deal_note
+        self._update_account = update_account
+        self._update_account_contact = update_account_contact
+        self._update_connection = update_connection
+        self._update_contact = update_contact
+        self._sync_contact = sync_contact
+        self._update_deal = update_deal
+        self._update_deal_note = update_deal_note
+        self._update_ecommerce_customer = update_ecommerce_customer
+        self._update_tag = update_tag
         self._delete_account = delete_account
         self._delete_account_contact = delete_account_contact
         self._delete_connection = delete_connection
@@ -452,6 +507,60 @@ class Connection:
             raise ValueError("deleteTag is not bound to this ActiveCampaign connection")
         return self._delete_tag
 
+    def update_account(self) -> Mutation[UpdateAccountInput, AccountMetadata]:
+        """Return the updateAccount Mutation bound to this connection."""
+        if self._update_account is None:
+            raise ValueError("updateAccount is not bound to this ActiveCampaign connection")
+        return self._update_account
+
+    def update_account_contact(self) -> Mutation[UpdateAccountContactInput, AccountContactAssociation]:
+        """Return the updateAccountContact Mutation bound to this connection."""
+        if self._update_account_contact is None:
+            raise ValueError("updateAccountContact is not bound to this ActiveCampaign connection")
+        return self._update_account_contact
+
+    def update_connection(self) -> Mutation[UpdateConnectionInput, ConnectionMetadata]:
+        """Return the updateConnection Mutation bound to this connection."""
+        if self._update_connection is None:
+            raise ValueError("updateConnection is not bound to this ActiveCampaign connection")
+        return self._update_connection
+
+    def update_contact(self) -> Mutation[UpdateContactInput, ContactMetadata]:
+        """Return the updateContact Mutation bound to this connection."""
+        if self._update_contact is None:
+            raise ValueError("updateContact is not bound to this ActiveCampaign connection")
+        return self._update_contact
+
+    def sync_contact(self) -> Mutation[SyncContactInput, ContactMetadata]:
+        """Return the syncContact Mutation bound to this connection."""
+        if self._sync_contact is None:
+            raise ValueError("syncContact is not bound to this ActiveCampaign connection")
+        return self._sync_contact
+
+    def update_deal(self) -> Mutation[UpdateDealInput, DealMetadata]:
+        """Return the updateDeal Mutation bound to this connection."""
+        if self._update_deal is None:
+            raise ValueError("updateDeal is not bound to this ActiveCampaign connection")
+        return self._update_deal
+
+    def update_deal_note(self) -> Mutation[UpdateDealNoteInput, DealNoteMetadata]:
+        """Return the updateDealNote Mutation bound to this connection."""
+        if self._update_deal_note is None:
+            raise ValueError("updateDealNote is not bound to this ActiveCampaign connection")
+        return self._update_deal_note
+
+    def update_ecommerce_customer(self) -> Mutation[UpdateEcommerceCustomerInput, EcommerceCustomerMetadata]:
+        """Return the updateEcommerceCustomer Mutation bound to this connection."""
+        if self._update_ecommerce_customer is None:
+            raise ValueError("updateEcommerceCustomer is not bound to this ActiveCampaign connection")
+        return self._update_ecommerce_customer
+
+    def update_tag(self) -> Mutation[UpdateTagInput, TagMetadata]:
+        """Return the updateTag Mutation bound to this connection."""
+        if self._update_tag is None:
+            raise ValueError("updateTag is not bound to this ActiveCampaign connection")
+        return self._update_tag
+
     async def aclose(self) -> None:
         """Close the owned HTTP transport, if this binding has one."""
         if self._client is not None:
@@ -481,6 +590,15 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         get_list=client.get_list(),
         list_deal_notes=client.list_deal_notes(),
         get_deal_note=client.get_deal_note(),
+        update_account=client.update_account(),
+        update_account_contact=client.update_account_contact(),
+        update_connection=client.update_connection(),
+        update_contact=client.update_contact(),
+        sync_contact=client.sync_contact(),
+        update_deal=client.update_deal(),
+        update_deal_note=client.update_deal_note(),
+        update_ecommerce_customer=client.update_ecommerce_customer(),
+        update_tag=client.update_tag(),
         delete_account=client.delete_account(),
         delete_account_contact=client.delete_account_contact(),
         delete_connection=client.delete_connection(),
@@ -518,6 +636,16 @@ def new_connection_with_operations(
     get_list: Query[GetListInput, ListMetadata] | None = None,
     list_deal_notes: Query[ListDealNotesInput, DealNotesPage] | None = None,
     get_deal_note: Query[GetDealNoteInput, DealNoteMetadata] | None = None,
+    update_account: Mutation[UpdateAccountInput, AccountMetadata] | None = None,
+    update_account_contact: Mutation[UpdateAccountContactInput, AccountContactAssociation] | None = None,
+    update_connection: Mutation[UpdateConnectionInput, ConnectionMetadata] | None = None,
+    update_contact: Mutation[UpdateContactInput, ContactMetadata] | None = None,
+    sync_contact: Mutation[SyncContactInput, ContactMetadata] | None = None,
+    update_deal: Mutation[UpdateDealInput, DealMetadata] | None = None,
+    update_deal_note: Mutation[UpdateDealNoteInput, DealNoteMetadata] | None = None,
+    update_ecommerce_customer: Mutation[UpdateEcommerceCustomerInput, EcommerceCustomerMetadata]
+    | None = None,
+    update_tag: Mutation[UpdateTagInput, TagMetadata] | None = None,
     delete_account: Mutation[DeleteAccountInput, AccountDeletion] | None = None,
     delete_account_contact: Mutation[DeleteAccountContactInput, AccountContactDeletion] | None = None,
     delete_connection: Mutation[DeleteConnectionInput, ConnectionDeletion] | None = None,
@@ -558,6 +686,15 @@ def new_connection_with_operations(
         get_list=get_list,
         list_deal_notes=list_deal_notes,
         get_deal_note=get_deal_note,
+        update_account=update_account,
+        update_account_contact=update_account_contact,
+        update_connection=update_connection,
+        update_contact=update_contact,
+        sync_contact=sync_contact,
+        update_deal=update_deal,
+        update_deal_note=update_deal_note,
+        update_ecommerce_customer=update_ecommerce_customer,
+        update_tag=update_tag,
         delete_account=delete_account,
         delete_account_contact=delete_account_contact,
         delete_connection=delete_connection,
@@ -600,6 +737,15 @@ def new_project_connection(
         get_list=binding.get_list(),
         list_deal_notes=binding.list_deal_notes(),
         get_deal_note=binding.get_deal_note(),
+        update_account=binding.update_account(),
+        update_account_contact=binding.update_account_contact(),
+        update_connection=binding.update_connection(),
+        update_contact=binding.update_contact(),
+        sync_contact=binding.sync_contact(),
+        update_deal=binding.update_deal(),
+        update_deal_note=binding.update_deal_note(),
+        update_ecommerce_customer=binding.update_ecommerce_customer(),
+        update_tag=binding.update_tag(),
         delete_account=binding.delete_account(),
         delete_account_contact=binding.delete_account_contact(),
         delete_connection=binding.delete_connection(),

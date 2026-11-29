@@ -16,6 +16,15 @@ export {
   GetListOperation,
   ListDealNotesOperation,
   GetDealNoteOperation,
+  UpdateAccountOperation,
+  UpdateAccountContactOperation,
+  UpdateConnectionOperation,
+  UpdateContactOperation,
+  SyncContactOperation,
+  UpdateDealOperation,
+  UpdateDealNoteOperation,
+  UpdateEcommerceCustomerOperation,
+  UpdateTagOperation,
   DeleteAccountOperation,
   DeleteAccountContactOperation,
   DeleteConnectionOperation,
@@ -92,7 +101,16 @@ export function newConnectionWithOperations(
     operations.deleteConnection &&
     operations.deleteDeal &&
     operations.deleteEcommerceCustomer &&
-    operations.deleteTag
+    operations.deleteTag &&
+    operations.updateAccount &&
+    operations.updateAccountContact &&
+    operations.updateConnection &&
+    operations.updateContact &&
+    operations.syncContact &&
+    operations.updateDeal &&
+    operations.updateDealNote &&
+    operations.updateEcommerceCustomer &&
+    operations.updateTag
   )
     return new Connection(reference, operations as Operations);
   return new Connection(reference, {
@@ -234,6 +252,51 @@ export function newConnectionWithOperations(
       if (!operations.deleteTag)
         throw new TypeError('deleteTag is not bound to this ActiveCampaign connection');
       return operations.deleteTag();
+    },
+    updateAccount: () => {
+      if (!operations.updateAccount)
+        throw new TypeError('updateAccount is not bound to this ActiveCampaign connection');
+      return operations.updateAccount();
+    },
+    updateAccountContact: () => {
+      if (!operations.updateAccountContact)
+        throw new TypeError('updateAccountContact is not bound to this ActiveCampaign connection');
+      return operations.updateAccountContact();
+    },
+    updateConnection: () => {
+      if (!operations.updateConnection)
+        throw new TypeError('updateConnection is not bound to this ActiveCampaign connection');
+      return operations.updateConnection();
+    },
+    updateContact: () => {
+      if (!operations.updateContact)
+        throw new TypeError('updateContact is not bound to this ActiveCampaign connection');
+      return operations.updateContact();
+    },
+    syncContact: () => {
+      if (!operations.syncContact)
+        throw new TypeError('syncContact is not bound to this ActiveCampaign connection');
+      return operations.syncContact();
+    },
+    updateDeal: () => {
+      if (!operations.updateDeal)
+        throw new TypeError('updateDeal is not bound to this ActiveCampaign connection');
+      return operations.updateDeal();
+    },
+    updateDealNote: () => {
+      if (!operations.updateDealNote)
+        throw new TypeError('updateDealNote is not bound to this ActiveCampaign connection');
+      return operations.updateDealNote();
+    },
+    updateEcommerceCustomer: () => {
+      if (!operations.updateEcommerceCustomer)
+        throw new TypeError('updateEcommerceCustomer is not bound to this ActiveCampaign connection');
+      return operations.updateEcommerceCustomer();
+    },
+    updateTag: () => {
+      if (!operations.updateTag)
+        throw new TypeError('updateTag is not bound to this ActiveCampaign connection');
+      return operations.updateTag();
     },
     getDealNote: () => {
       if (!operations.getDealNote)

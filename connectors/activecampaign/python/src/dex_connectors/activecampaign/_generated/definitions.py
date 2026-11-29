@@ -47,6 +47,15 @@ DELETE_CONNECTION_OPERATION_ID = "deleteConnection"
 DELETE_DEAL_OPERATION_ID = "deleteDeal"
 DELETE_ECOMMERCE_CUSTOMER_OPERATION_ID = "deleteEcommerceCustomer"
 DELETE_TAG_OPERATION_ID = "deleteTag"
+UPDATE_ACCOUNT_OPERATION_ID = "updateAccount"
+UPDATE_ACCOUNT_CONTACT_OPERATION_ID = "updateAccountContact"
+UPDATE_CONNECTION_OPERATION_ID = "updateConnection"
+UPDATE_CONTACT_OPERATION_ID = "updateContact"
+SYNC_CONTACT_OPERATION_ID = "syncContact"
+UPDATE_DEAL_OPERATION_ID = "updateDeal"
+UPDATE_DEAL_NOTE_OPERATION_ID = "updateDealNote"
+UPDATE_ECOMMERCE_CUSTOMER_OPERATION_ID = "updateEcommerceCustomer"
+UPDATE_TAG_OPERATION_ID = "updateTag"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -54,6 +63,8 @@ INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+SYNCED = "synced"
+UPDATED = "updated"
 
 LIST_CONTACTS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_CONTACTS_OPERATION_ID),
@@ -522,6 +533,149 @@ DELETE_TAG_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, DELETE_TAG_OPERATION_ID),
     (
         BranchDefinition(DELETED, "ActiveCampaign deleted the tag definition.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_ACCOUNT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_ACCOUNT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "ActiveCampaign completed the account operation.", False),
+        BranchDefinition(NOT_FOUND, "No account exists at the selected ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_ACCOUNT_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_ACCOUNT_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "ActiveCampaign completed the contact-account link operation.", False),
+        BranchDefinition(NOT_FOUND, "No link exists at the selected ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_CONNECTION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CONNECTION_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "ActiveCampaign completed the ecommerce connection operation.", False),
+        BranchDefinition(NOT_FOUND, "No connection exists at the selected ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "ActiveCampaign updated the contact.", False),
+        BranchDefinition(NOT_FOUND, "No contact with this ID exists.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the update.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+SYNC_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SYNC_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(SYNCED, "ActiveCampaign created or updated the contact.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the contact.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_DEAL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_DEAL_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "ActiveCampaign updated the deal.", False),
+        BranchDefinition(NOT_FOUND, "The deal ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_DEAL_NOTE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_DEAL_NOTE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "ActiveCampaign completed the note operation.", False),
+        BranchDefinition(NOT_FOUND, "The deal or note does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_ECOMMERCE_CUSTOMER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_ECOMMERCE_CUSTOMER_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "ActiveCampaign completed the ecommerce customer operation.", False),
+        BranchDefinition(NOT_FOUND, "No customer exists at the selected ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_TAG_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_TAG_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "ActiveCampaign updated the tag definition.", False),
+        BranchDefinition(NOT_FOUND, "The tag ID does not exist.", True),
         BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),

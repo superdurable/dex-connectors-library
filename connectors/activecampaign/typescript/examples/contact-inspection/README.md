@@ -26,6 +26,7 @@ npm run build
 npm install --prefix examples/contact-inspection --no-save --no-package-lock --ignore-scripts .
 cd examples/contact-inspection
 dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/activecampaign-ts-fdg --open=false
+dexcli visualize resource-update.ts --language typescript --schema-version 2.0 --lint app --json --out /tmp/activecampaign-update-ts-fdg --open=false
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
@@ -69,3 +70,21 @@ For Deep Data reads, omitted or zero pagination values use the provider defaults
 ## Delete one resource
 
 The Worker also registers [ActiveCampaignResourceDeletionTypeScript](resource-deletion.ts). Starting this Flow deletes the selected resource from the connected account. Supply `resourceId` as a numeric string and set `resource` to `account`, `accountContact`, `connection`, `deal`, `ecommerceCustomer`, or `tag`. For `accountContact`, use the association ID. For `tag`, the operation deletes the tag definition across contacts. The Flow returns the selected provider ID after confirmation.
+
+## Update a CRM field
+
+The Worker registers [ActiveCampaignResourceUpdateTypeScript](resource-update.ts). Supply `resource` and its `replacement` value. Use the numeric ActiveCampaign `resourceId` for updates. The email upsert uses the replacement email as its identity. For a deal note supply the deal ID in `resourceId` and the note ID in `noteId`.
+
+| Resource | Replacement applied by the example |
+| --- | --- |
+| `account` | Account name |
+| `accountContact` | Job title on the account-contact association |
+| `connection` | Ecommerce connection name |
+| `contact` | Contact first name |
+| `contactByEmail` | Create or update the contact at this email |
+| `deal` | Deal title |
+| `dealNote` | Complete deal note text |
+| `ecommerceCustomer` | External store customer ID |
+| `tag` | Tag name and the supplied `tagDescription`. A blank description clears it |
+
+The Flow returns a Dex receipt with the provider object ID and call identity. The connector sends the same fields when a Step retries.

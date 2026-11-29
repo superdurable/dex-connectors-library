@@ -187,6 +187,15 @@ export interface GetEcommerceCustomerInput {
   /** CustomerID is the numeric Deep Data customer ID. */
   "customerId": string;
 }
+/** UpdateEcommerceCustomerInput replaces a store customer's identity fields. */
+export interface UpdateEcommerceCustomerInput {
+  /** CustomerID is the numeric provider customer ID. */
+  "customerId": string;
+  /** ExternalID replaces the store customer ID when supplied. */
+  "externalId"?: string | undefined;
+  /** Email replaces the customer email when supplied. */
+  "email"?: string | undefined;
+}
 /** DeleteEcommerceCustomerInput selects one store customer for removal. */
 export interface DeleteEcommerceCustomerInput {
   /** CustomerID is the numeric provider customer ID. */
@@ -234,6 +243,19 @@ export interface ConnectionsPage {
 export interface GetConnectionInput {
   /** ConnectionID is the numeric provider connection ID. */
   "connectionId": string;
+}
+/** UpdateConnectionInput replaces selected ecommerce connection fields. */
+export interface UpdateConnectionInput {
+  /** ConnectionID is the numeric provider connection ID. */
+  "connectionId": string;
+  /** Service replaces the integration service name when supplied. */
+  "service"?: string | undefined;
+  /** ExternalID replaces the store identifier when supplied. */
+  "externalId"?: string | undefined;
+  /** Name replaces the display name when supplied. */
+  "name"?: string | undefined;
+  /** ListID replaces the assigned contact list when supplied. */
+  "listId"?: string | undefined;
 }
 /** DeleteConnectionInput selects one ecommerce connection for removal. */
 export interface DeleteConnectionInput {
@@ -285,6 +307,15 @@ export interface GetAccountContactInput {
   /** AssociationID is the numeric account-contact link ID. */
   "associationId": string;
 }
+/** UpdateAccountContactInput replaces a link's job title or account assignment. */
+export interface UpdateAccountContactInput {
+  /** AssociationID is the numeric link ID. */
+  "associationId": string;
+  /** AccountID moves the contact to this numeric account when supplied. */
+  "accountId"?: string | undefined;
+  /** JobTitle replaces the contact's role; blank clears it. */
+  "jobTitle"?: string | undefined;
+}
 /** DeleteAccountContactInput selects one link for removal. */
 export interface DeleteAccountContactInput {
   /** AssociationID is the numeric link ID. */
@@ -328,6 +359,15 @@ export interface AccountsPage {
 export interface GetAccountInput {
   /** AccountID is the numeric CRM account ID. */
   "accountId": string;
+}
+/** UpdateAccountInput replaces selected account fields by numeric ID. */
+export interface UpdateAccountInput {
+  /** AccountID is the numeric CRM account ID. */
+  "accountId": string;
+  /** Name replaces the name when supplied. */
+  "name"?: string | undefined;
+  /** AccountURL replaces the website when supplied; blank clears it. */
+  "accountUrl"?: string | undefined;
 }
 /** DeleteAccountInput selects one CRM account for deletion. */
 export interface DeleteAccountInput {
@@ -429,6 +469,15 @@ export interface GetDealNoteInput {
   /** NoteID is the provider note ID. */
   "noteId": string;
 }
+/** UpdateDealNoteInput replaces an existing deal note's text. */
+export interface UpdateDealNoteInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+  /** NoteID is the numeric provider note ID. */
+  "noteId": string;
+  /** Text is the complete replacement note body. */
+  "text": string;
+}
 /** ListDealsInput selects one offset-based page of deals. */
 export interface ListDealsInput {
   /** Offset is the zero-based number of deals to skip. */
@@ -468,6 +517,21 @@ export interface DealsPage {
 export interface GetDealInput {
   /** DealID is the provider ID from a Deals page or API. */
   "dealId": string;
+}
+/** UpdateDealInput replaces selected absolute fields on one deal. */
+export interface UpdateDealInput {
+  /** DealID is the numeric provider deal ID. */
+  "dealId": string;
+  /** Title replaces the deal title when supplied. */
+  "title"?: string | undefined;
+  /** StageID moves the deal to this numeric stage when supplied. */
+  "stageId"?: string | undefined;
+  /** ValueMinor replaces the deal value in minor currency units when supplied. */
+  "valueMinor"?: number | undefined;
+  /** Currency replaces the three-letter ISO currency code when supplied. */
+  "currency"?: string | undefined;
+  /** Status replaces the status: 0 open, 1 won, or 2 lost. */
+  "status"?: number | undefined;
 }
 /** DeleteDealInput selects one deal for removal. */
 export interface DeleteDealInput {
@@ -514,6 +578,15 @@ export interface TagsPage {
 export interface GetTagInput {
   /** TagID is the numeric ID from the Tags page or API. */
   "tagId": string;
+}
+/** UpdateTagInput replaces a contact tag's name and description by ID. */
+export interface UpdateTagInput {
+  /** TagID is the numeric provider tag ID. */
+  "tagId": string;
+  /** Name is the complete replacement tag name. */
+  "name": string;
+  /** Description is the complete replacement description; blank clears it. */
+  "description": string;
 }
 /** DeleteTagInput selects a tag definition for removal from the account and all contacts. */
 export interface DeleteTagInput {
@@ -594,6 +667,26 @@ export interface ContactsPage {
 export interface GetContactInput {
   /** ContactID is the numeric ID from the Contacts page or API. */
   "contactId": string;
+}
+/** SyncContactInput creates or updates a contact identified by its email address. */
+export interface SyncContactInput {
+  /** Email is the contact's email address and the upsert identity. */
+  "email": string;
+  /** FirstName replaces the given name when supplied; nil leaves it unchanged. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the family name when supplied; nil leaves it unchanged. */
+  "lastName"?: string | undefined;
+}
+/** UpdateContactInput replaces selected contact fields by provider ID. */
+export interface UpdateContactInput {
+  /** ContactID is the numeric ID shown by ActiveCampaign's Contacts page. */
+  "contactId": string;
+  /** Email replaces the email when supplied; nil leaves it unchanged. */
+  "email"?: string | undefined;
+  /** FirstName replaces the given name when supplied; nil leaves it unchanged. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the family name when supplied; nil leaves it unchanged. */
+  "lastName"?: string | undefined;
 }
 
 /** Runtime validator for ListEcommerceOrdersInput. */
@@ -690,6 +783,13 @@ export const GetEcommerceCustomerInputSchema = z.strictObject({
   "customerId": z.string(),
 }) satisfies z.ZodType<GetEcommerceCustomerInput>;
 
+/** Runtime validator for UpdateEcommerceCustomerInput. */
+export const UpdateEcommerceCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "externalId": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<UpdateEcommerceCustomerInput>;
+
 /** Runtime validator for DeleteEcommerceCustomerInput. */
 export const DeleteEcommerceCustomerInputSchema = z.strictObject({
   "customerId": z.string(),
@@ -728,6 +828,15 @@ export const ConnectionsPageSchema = z.strictObject({
 export const GetConnectionInputSchema = z.strictObject({
   "connectionId": z.string(),
 }) satisfies z.ZodType<GetConnectionInput>;
+
+/** Runtime validator for UpdateConnectionInput. */
+export const UpdateConnectionInputSchema = z.strictObject({
+  "connectionId": z.string(),
+  "service": z.string().optional(),
+  "externalId": z.string().optional(),
+  "name": z.string().optional(),
+  "listId": z.string().optional(),
+}) satisfies z.ZodType<UpdateConnectionInput>;
 
 /** Runtime validator for DeleteConnectionInput. */
 export const DeleteConnectionInputSchema = z.strictObject({
@@ -769,6 +878,13 @@ export const GetAccountContactInputSchema = z.strictObject({
   "associationId": z.string(),
 }) satisfies z.ZodType<GetAccountContactInput>;
 
+/** Runtime validator for UpdateAccountContactInput. */
+export const UpdateAccountContactInputSchema = z.strictObject({
+  "associationId": z.string(),
+  "accountId": z.string().optional(),
+  "jobTitle": z.string().optional(),
+}) satisfies z.ZodType<UpdateAccountContactInput>;
+
 /** Runtime validator for DeleteAccountContactInput. */
 export const DeleteAccountContactInputSchema = z.strictObject({
   "associationId": z.string(),
@@ -805,6 +921,13 @@ export const AccountsPageSchema = z.strictObject({
 export const GetAccountInputSchema = z.strictObject({
   "accountId": z.string(),
 }) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for UpdateAccountInput. */
+export const UpdateAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "name": z.string().optional(),
+  "accountUrl": z.string().optional(),
+}) satisfies z.ZodType<UpdateAccountInput>;
 
 /** Runtime validator for DeleteAccountInput. */
 export const DeleteAccountInputSchema = z.strictObject({
@@ -886,6 +1009,13 @@ export const GetDealNoteInputSchema = z.strictObject({
   "noteId": z.string(),
 }) satisfies z.ZodType<GetDealNoteInput>;
 
+/** Runtime validator for UpdateDealNoteInput. */
+export const UpdateDealNoteInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "noteId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<UpdateDealNoteInput>;
+
 /** Runtime validator for ListDealsInput. */
 export const ListDealsInputSchema = z.strictObject({
   "offset": z.number().int().optional(),
@@ -915,6 +1045,16 @@ export const DealsPageSchema = z.strictObject({
 export const GetDealInputSchema = z.strictObject({
   "dealId": z.string(),
 }) satisfies z.ZodType<GetDealInput>;
+
+/** Runtime validator for UpdateDealInput. */
+export const UpdateDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+  "title": z.string().optional(),
+  "stageId": z.string().optional(),
+  "valueMinor": z.number().int().optional(),
+  "currency": z.string().optional(),
+  "status": z.number().int().optional(),
+}) satisfies z.ZodType<UpdateDealInput>;
 
 /** Runtime validator for DeleteDealInput. */
 export const DeleteDealInputSchema = z.strictObject({
@@ -953,6 +1093,13 @@ export const TagsPageSchema = z.strictObject({
 export const GetTagInputSchema = z.strictObject({
   "tagId": z.string(),
 }) satisfies z.ZodType<GetTagInput>;
+
+/** Runtime validator for UpdateTagInput. */
+export const UpdateTagInputSchema = z.strictObject({
+  "tagId": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateTagInput>;
 
 /** Runtime validator for DeleteTagInput. */
 export const DeleteTagInputSchema = z.strictObject({
@@ -1018,3 +1165,18 @@ export const ContactsPageSchema = z.strictObject({
 export const GetContactInputSchema = z.strictObject({
   "contactId": z.string(),
 }) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for SyncContactInput. */
+export const SyncContactInputSchema = z.strictObject({
+  "email": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<SyncContactInput>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "email": z.string().optional(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<UpdateContactInput>;

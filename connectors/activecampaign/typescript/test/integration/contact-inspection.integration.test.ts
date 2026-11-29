@@ -8,7 +8,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Client, Registry, Worker, openBlobCache, stringCodec } from '@superdurable/dex';
+import { Client, Registry, Worker, openBlobCache, jsonCodec, stringCodec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { ActiveCampaignClient } from '../../src/client.js';
@@ -18,6 +18,7 @@ import { ConnectionName, ContactInspectionFlow } from '../../examples/contact-in
 import { ContactAudienceFlow } from '../../examples/contact-inspection/contact-audience.js';
 import { AccountContactInspectionFlow } from '../../examples/contact-inspection/account-contact-inspection.js';
 import { CommerceConnectionInspectionFlow } from '../../examples/contact-inspection/commerce-connection-inspection.js';
+import { ResourceUpdateFlow } from '../../examples/contact-inspection/resource-update.js';
 import { ResourceDeletionFlow } from '../../examples/contact-inspection/resource-deletion.js';
 import { DealInspectionFlow } from '../../examples/contact-inspection/deal-inspection.js';
 import { EcommerceCustomerInspectionFlow } from '../../examples/contact-inspection/ecommerce-customer-inspection.js';
@@ -291,6 +292,120 @@ it.each([
       expect(result.status, result.errorMessage).toBe('completed');
       expect(result.singleOutput(stringCodec)).toBe('718');
       expect(calls).toEqual(Array(3).fill('DELETE /api/3/' + collection + '/718'));
+    } finally {
+      await client.close();
+      await worker.close();
+      cache.close();
+      await rm(directory, { recursive: true, force: true });
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  },
+  60_000,
+);
+
+interface RecordedWrite {
+  input: Record<string, string>;
+  expected: { output: { id: string } };
+  exchanges: { method: string; path: string; body: string; status: number }[];
+}
+it.each([
+  ['updateAccount', 'account', 'accountId', 'name', 'account', 'name'],
+  ['updateAccountContact', 'accountContact', 'associationId', 'jobTitle', 'accountContact', 'jobTitle'],
+  ['updateConnection', 'connection', 'connectionId', 'name', 'connection', 'name'],
+  ['updateContact', 'contact', 'contactId', 'firstName', 'contact', 'firstName'],
+  ['syncContact', 'contactByEmail', '', 'email', 'contact', 'email'],
+  ['updateDeal', 'deal', 'dealId', 'title', 'deal', 'title'],
+  ['updateDealNote', 'dealNote', 'dealId', 'text', 'note', 'note'],
+  ['updateEcommerceCustomer', 'ecommerceCustomer', 'customerId', 'externalId', 'ecomCustomer', 'externalid'],
+  ['updateTag', 'tag', 'tagId', 'name', 'tag', 'tag'],
+])(
+  'retries %s with identical fields and returns the Dex receipt',
+  async (operation, resource, idField, inputField, envelope, wireField) => {
+    const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
+    if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running Dex service');
+    const scenario = recordings.find((entry) => entry.name === operation + '-success') as
+      (RecordedRead & RecordedWrite) | undefined;
+    if (!scenario) throw new Error('missing Go recording for ' + operation);
+    const [exchange] = scenario.exchanges as RecordedWrite['exchanges'];
+    if (!exchange) throw new Error('missing recorded exchange');
+    const selection = {
+      resource,
+      replacement: scenario.input[inputField]!,
+      resourceId: scenario.input[idField] ?? '',
+      noteId: scenario.input.noteId ?? '',
+      tagDescription: scenario.input.description ?? '',
+    };
+    const fields = {
+      [wireField]: selection.replacement,
+      ...(resource === 'tag' ? { tagType: 'contact', description: selection.tagDescription } : {}),
+    };
+    const calls: unknown[] = [];
+    const server = createServer(async (request, response) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(Buffer.from(chunk));
+      calls.push([
+        request.method,
+        request.url,
+        JSON.parse(Buffer.concat(chunks).toString()),
+        request.headers['content-type'],
+        request.headers['idempotency-key'],
+        request.headers['api-token'] === 'synthetic-api-key',
+      ]);
+      if (calls.length === 1) {
+        response.writeHead(503).end();
+        return;
+      }
+      response.writeHead(exchange.status).end(exchange.body);
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('ActiveCampaign fixture port unavailable');
+    const directory = await mkdtemp(join(tmpdir(), 'dex-activecampaign-ts-integration-'));
+    const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
+    const provider = new ActiveCampaignClient(
+      { baseUrl: `http://127.0.0.1:${address.port}/api/3` },
+      {
+        resolve: async () => ({ apiKey: new SecretString('synthetic-api-key') }),
+      },
+    );
+    const connection = newConnection(provider, { provider: 'activecampaign', name: ConnectionName });
+    const flow = new ResourceUpdateFlow(connection);
+    const registry = new Registry([flow]);
+    const worker = new Worker(registry, cache, { serverAddress: dexAddress });
+    const client = new Client(registry, cache, { serverAddress: dexAddress });
+    try {
+      await worker.start();
+      await worker.waitPullRegistered({ timeoutMs: 30_000 });
+      const flowId = 'activecampaign-write-' + randomUUID();
+      await client.startFlow(flow, flowId, selection);
+      const outcome = await client.waitForFlow(flowId, 40000);
+      expect(outcome.status, outcome.errorMessage).toBe('completed');
+      const receipt =
+        outcome.singleOutput(
+          jsonCodec<{
+            callId: string;
+            idempotencyKey: string;
+            provider: string;
+            providerObjectId: string;
+            observedAt: string;
+          }>(),
+        );
+      expect(receipt.callId).toBeTruthy();
+      expect(receipt.idempotencyKey).toBe(receipt.callId);
+      expect(receipt.provider).toBe('activecampaign');
+      expect(receipt.providerObjectId).toBe(scenario.expected.output.id);
+      expect(receipt.observedAt).toBeTruthy();
+      expect(calls).toEqual(
+        Array(2).fill([
+          exchange.method,
+          '/api/3' + exchange.path,
+          { [envelope]: fields },
+          'application/json',
+          undefined,
+          true,
+        ]),
+      );
     } finally {
       await client.close();
       await worker.close();
