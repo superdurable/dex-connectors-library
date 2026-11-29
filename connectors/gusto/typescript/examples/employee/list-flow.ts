@@ -3,7 +3,7 @@
 
 import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newListEmployeesStep, type Connection, type ListEmployeesInput, type EmployeesPage } from '@superdurable/connector-gusto';
+import { exactIntegerJSONCodec, newListEmployeesStep, type Connection, type ListEmployeesInput, type EmployeesPage } from '@superdurable/connector-gusto';
 
 const ConnectionName = 'gusto';
 const resultAttribute = new Attribute<EmployeesPage>('gusto-typescript-employee-page', jsonCodec<EmployeesPage>());
@@ -16,6 +16,7 @@ export class EmployeeListFlow implements Flow<ListEmployeesInput> {
     if (connection.reference.name !== ConnectionName) throw new TypeError('Employee connection name differs');
     this.read = newListEmployeesStep<ListEmployeesInput>({
       stepType: 'CallListEmployees',
+      inputCodec: exactIntegerJSONCodec<ListEmployeesInput>(),
       annotations: { groupId: 'provider', groupLabel: 'Gusto', explanation: 'Read one page of employees from the requested company.' },
       connection, connectionName: ConnectionName,
       mapToOperationInput: input => input, listed: new StepRef('CompleteEmployeePage'),

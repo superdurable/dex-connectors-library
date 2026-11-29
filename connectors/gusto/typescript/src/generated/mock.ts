@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ListEmployeesInput, Employee, EmployeesPage, GetEmployeeInput } from './models.js';
-import { ListEmployeesInputSchema, EmployeeSchema, EmployeesPageSchema, GetEmployeeInputSchema } from './models.js';
+import { parseExactIntegerJSON, ListEmployeesInputSchema, EmployeeSchema, EmployeesPageSchema, GetEmployeeInputSchema } from './models.js';
 import { ProviderID, ListEmployeesDefinition, GetEmployeeDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -46,7 +46,7 @@ export function listEmployeesDefect(value: EmployeesPage, failure?: Failure): Ca
 export function listEmployeesRetry(failure: Failure, retryAfterMs = 0): Case<EmployeesPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listEmployees. */
 export function listEmployeesListedDefault(): Case<EmployeesPage> {
-  const value = EmployeesPageSchema.parse({"employees":[{"companyId":"7d61f73e-a18c-46a5-88e2-2bfa894657d7","email":"ada@example.com","employeeId":"90a68db5-cb3a-4f64-bb60-c0a934ee7600","firstName":"Ada","lastName":"Lovelace"}]});
+  const value = EmployeesPageSchema.parse(parseExactIntegerJSON("{\"employees\":[{\"companyId\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"email\":\"ada@example.com\",\"employeeId\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listEmployees scenario. */
@@ -66,7 +66,7 @@ export function getEmployeeDefect(value: Employee, failure?: Failure): Case<Empl
 export function getEmployeeRetry(failure: Failure, retryAfterMs = 0): Case<Employee> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getEmployee. */
 export function getEmployeeFoundDefault(): Case<Employee> {
-  const value = EmployeeSchema.parse({"companyId":"7d61f73e-a18c-46a5-88e2-2bfa894657d7","email":"ada@example.com","employeeId":"90a68db5-cb3a-4f64-bb60-c0a934ee7600","firstName":"Ada","lastName":"Lovelace"});
+  const value = EmployeeSchema.parse(parseExactIntegerJSON("{\"companyId\":\"7d61f73e-a18c-46a5-88e2-2bfa894657d7\",\"email\":\"ada@example.com\",\"employeeId\":\"90a68db5-cb3a-4f64-bb60-c0a934ee7600\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}"));
   return branchCase("found", value);
 }
 /** Default getEmployee scenario. */

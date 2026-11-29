@@ -20,14 +20,20 @@ ADAPTER = conformance.PythonOperationAdapter(
     "gusto",
     CONNECTION,
     gusto,
-    lambda http_client, _: gusto.Client(
-        gusto.Config(redirect_uri="https://dex.example/callback", base_url="http://127.0.0.1:8848"),
+    lambda http_client, recorder: gusto.Client(
+        gusto.Config(
+            redirect_uri="https://dex.example/callback",
+            base_url="http://127.0.0.1:8848",
+            max_response_bytes=16 if recorder.scenario["name"] == "listEmployees-oversized" else 1 << 20,
+        ),
         conformance.static_credentials(
             CONNECTION,
             gusto.Credentials(
                 "synthetic-client-id",
                 sdk.SecretString("synthetic-client-secret"),
-                sdk.SecretString("test-gusto-token"),
+                sdk.SecretString(
+                    "" if recorder.scenario["name"] == "getEmployee-missing-token" else "test-gusto-token"
+                ),
                 sdk.SecretString("synthetic-refresh-token"),
             ),
         ),

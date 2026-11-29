@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from dex_connectors.sdk import Call, Failure, FailureKind, QueryAttempt, QueryDefinition, Receipt
 
@@ -67,9 +67,21 @@ def _read_failure(exchange: Exchange, operation: str, empty: _Output) -> QueryAt
     return None
 
 
+def _provider_fields(fields: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {key.lower(): value for key, value in fields}
+
+
+def _invalid_constant(value: str) -> None:
+    raise ValueError("invalid JSON numeric literal")
+
+
 def _read_json(body: bytes) -> object:
     try:
-        return json.loads(body)
+        return json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=_provider_fields,
+            parse_constant=_invalid_constant,
+        )
     except (ValueError, UnicodeDecodeError):
         return None
 

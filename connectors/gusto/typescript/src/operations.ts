@@ -3,6 +3,7 @@
 
 import { newQueryBranch, newQueryRetry, type Call, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { GetEmployeeDefinition, ListEmployeesDefinition } from './generated/definitions.js';
+import { decodeSignedInteger } from './generated/models.js';
 import type { Employee, EmployeesPage, GetEmployeeInput, ListEmployeesInput } from './generated/models.js';
 import type { GustoClient, GustoExchange } from './client.js';
 
@@ -15,7 +16,7 @@ export class GetEmployeeOperation implements Query<GetEmployeeInput, Employee> {
   /** Return the generated Query contract. */ definition(): QueryDefinition { return GetEmployeeDefinition; }
   /** Read one bounded response and project selected identity fields. */
   async invoke(call: Call, input: GetEmployeeInput): Promise<QueryAttempt<Employee>> {
-    if (!input || !employeeUUIDPattern.test(input.employeeId))
+    if (!input || typeof input.employeeId !== 'string' || !employeeUUIDPattern.test(input.employeeId))
       return branch('getEmployee', emptyEmployee(), 'defect', 'VALIDATION', 'Gusto employee UUID is invalid');
     const exchange = await this.client.get(call, `/v1/employees/${input.employeeId}`);
     const failed = classifyRead(exchange, 'getEmployee', emptyEmployee());
@@ -38,11 +39,12 @@ export class ListEmployeesOperation implements Query<ListEmployeesInput, Employe
   /** Return employee identity fields for a company and one positive page of up to 100 employees. */
   async invoke(call: Call, input: ListEmployeesInput): Promise<QueryAttempt<EmployeesPage>> {
     const empty: EmployeesPage = { employees: [] };
+    const pageNumber = positivePage(input?.page);
     if (!input || typeof input.companyId !== 'string' || !employeeUUIDPattern.test(input.companyId) ||
-        !Number.isSafeInteger(input.page) || input.page < 1 ||
-        !Number.isSafeInteger(input.perPage) || input.perPage < 1 || input.perPage > 100)
+        pageNumber === undefined ||
+        typeof input.perPage !== 'number' || !Number.isSafeInteger(input.perPage) || input.perPage < 1 || input.perPage > 100)
       return branch('listEmployees', empty, 'defect', 'VALIDATION', 'Gusto company UUID or page settings are invalid');
-    const path = `/v1/companies/${input.companyId}/employees?page=${input.page}&per=${input.perPage}`;
+    const path = `/v1/companies/${input.companyId}/employees?page=${pageNumber}&per=${input.perPage}`;
     const exchange = await this.client.get(call, path);
     const failed = classifyRead(exchange, 'listEmployees', empty);
     if (failed) return failed;
@@ -50,6 +52,14 @@ export class ListEmployeesOperation implements Query<ListEmployeesInput, Employe
     if (!page) return branch('listEmployees', empty, 'invalidResponse', 'PROTOCOL', 'Gusto returned invalid employee page JSON');
     return newQueryBranch('listed', page);
   }
+}
+
+function positivePage(value: unknown): string | undefined {
+  try {
+    const exact = decodeSignedInteger(value);
+    const text = typeof exact === 'number' ? String(exact) : exact.rawJSON;
+    return /^[1-9][0-9]*$/.test(text) ? text : undefined;
+  } catch { return undefined; }
 }
 
 function decodeEmployeesPage(document: unknown, companyId: string): EmployeesPage | undefined {
@@ -63,10 +73,12 @@ function decodeEmployeesPage(document: unknown, companyId: string): EmployeesPag
   return { employees };
 }
 
-function decodeEmployee(record: unknown): Employee | undefined {
-  if (!isObject(record) || typeof record.uuid !== 'string' || !employeeUUIDPattern.test(record.uuid) ||
-      typeof record.first_name !== 'string' || !record.first_name.trim() ||
-      typeof record.last_name !== 'string' || !record.last_name.trim() ||
+function decodeEmployee(value: unknown): Employee | undefined {
+  if (!isObject(value)) return undefined;
+  const record = Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+  if (typeof record.uuid !== 'string' || !employeeUUIDPattern.test(record.uuid) ||
+      typeof record.first_name !== 'string' || !/[^\p{White_Space}]/u.test(record.first_name) ||
+      typeof record.last_name !== 'string' || !/[^\p{White_Space}]/u.test(record.last_name) ||
       record.email != null && typeof record.email !== 'string' ||
       typeof record.company_uuid !== 'string' || !employeeUUIDPattern.test(record.company_uuid)) return undefined;
   return { employeeId: record.uuid, firstName: record.first_name,

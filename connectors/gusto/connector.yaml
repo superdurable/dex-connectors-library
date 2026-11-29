@@ -6,10 +6,12 @@ metadata:
   description: Read employees from an authorized Gusto company.
   company: Gusto
   categories: [hr-recruiting, finance-payments]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: gusto
   languages:
+    java: {version: v0.1.0, operations: [getEmployee, listEmployees], triggers: []}
+    rust: {version: v0.1.0, operations: [getEmployee, listEmployees], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-gusto
@@ -17,6 +19,7 @@ spec:
       triggers: []
     typescript:
       version: v0.2.0
+      exactIntegerModels: [ListEmployeesInput]
       package: '@superdurable/connector-gusto'
       operations: [getEmployee, listEmployees]
       triggers: []
