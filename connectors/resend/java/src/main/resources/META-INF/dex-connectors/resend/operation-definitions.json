@@ -313,6 +313,132 @@
       "heartbeatTimeout": 0
     }
   },
+  "createContactProperty": {
+    "branches": [
+      {
+        "description": "Resend created the contact property.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend may have created the property but read-back could not confirm it after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createContactProperty"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createDomain": {
+    "branches": [
+      {
+        "description": "Resend created or confirmed the domain.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend definitively rejected creation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "The send cap was reached without confirming creation.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createDomain"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createDomainClaim": {
+    "branches": [
+      {
+        "description": "Resend completed the claim request.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Bounded sends ended without confirming the claim.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createDomainClaim"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "createInbox": {
     "branches": [
       {
@@ -402,6 +528,90 @@
       "heartbeatTimeout": 0
     }
   },
+  "createInboxLabel": {
+    "branches": [
+      {
+        "description": "Resend created the label.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      },
+      {
+        "description": "Bounded sends ended without confirming creation.",
+        "id": "uncertain",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createInboxLabel"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createSegment": {
+    "branches": [
+      {
+        "description": "Resend created the requested resource.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend may have created the segment but read-back could not confirm it after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createSegment"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "createSuppression": {
     "branches": [
       {
@@ -429,6 +639,48 @@
     "operation": {
       "connectorId": "resend",
       "operationId": "createSuppression"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "createTopic": {
+    "branches": [
+      {
+        "description": "Resend created the topic.",
+        "id": "created",
+        "optional": false
+      },
+      {
+        "description": "Resend may have created the topic but read-back could not confirm it after the send cap.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "createTopic"
     },
     "repeatOnUnknown": "limited",
     "stepDefaults": {

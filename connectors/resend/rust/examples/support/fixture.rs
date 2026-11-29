@@ -52,9 +52,14 @@ where
     let update = format!("{operation}-workerUpdate");
     let success = format!("{operation}-success");
     let recovery = format!("{operation}-recover-after-lookup-outage");
+    let paginated = format!("{operation}-restart-paginated-lookup");
     let recovery_row = rows
         .iter()
-        .find(|row| !should_exhaust_cap && row["name"] == recovery);
+        .find(|row| !should_exhaust_cap && row["name"] == paginated)
+        .or_else(|| {
+            rows.iter()
+                .find(|row| !should_exhaust_cap && row["name"] == recovery)
+        });
     let row = recovery_row
         .or_else(|| rows.iter().find(|row| row["name"] == update))
         .or_else(|| rows.iter().find(|row| row["name"] == success))

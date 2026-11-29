@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { CreateContactInput, ContactReference, UpdateContactInput, DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, UpdateDomainInput, DomainReference, VerifyDomainInput, UpdateScheduledEmailInput, EmailReference, CancelScheduledEmailInput, SendEmailInput, SentEmail, SendBatchEmailsInput, SentEmailPage, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, UpdateTopicInput, TopicReference, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachmentPage, GetEmailAttachmentInput, EmailAttachment, ListReceivedEmailsInput, ReceivedEmailPage, GetReceivedEmailInput, ReceivedEmail, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, UpdateSegmentInput, SegmentReference, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, UpdateContactTopicsInput, UpdatedContactTopics, ListContactImportsInput, ContactImportPage, GetContactImportInput, ContactImport, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, UpdateContactPropertyInput, ContactPropertyReference, DeleteContactPropertyInput, DeletedContactProperty, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, UpdateBroadcastInput, BroadcastReference, DeleteBroadcastInput, DeletedBroadcast, SendBroadcastInput, CancelBroadcastInput, DuplicateBroadcastInput, ListBroadcastRecipientsInput, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLinkPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, AccountUsage, ListLogsInput, RequestLogPage, GetLogInput, RequestLog, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, UpdateTemplateInput, TemplateReference, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, DuplicateTemplateInput, CreateSuppressionInput, SuppressionReference, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, DeleteSuppressionInput, DeletedSuppression, BatchAddSuppressionsInput, SuppressionBatch, BatchRemoveSuppressionsInput, RemovedSuppressionBatch, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, UpdateWebhookInput, WebhookReference, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, ListWebhookEventAttemptsInput, WebhookEventAttemptPage, ReplayWebhookEventInput, GetEventInput, Event, ListEventsInput, EventPage, UpdateEventInput, EventReference, DeleteEventInput, DeletedEvent, SendEventInput, EventSendReference, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, UpdateAutomationInput, AutomationReference, DeleteAutomationInput, DeletedAutomation, DuplicateAutomationInput, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, CreateInboxInput, InboxReference, GetInboxInput, Inbox, ListInboxesInput, InboxPage, UpdateInboxInput, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, UpdateInboxAgentInput, InboxAgentReference, ListInboxLabelsInput, InboxLabelList, UpdateInboxLabelInput, InboxLabelReference, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, UpdateInboxThreadInput, DeleteInboxThreadInput, DeletedInboxThread, ChangeInboxThreadLabelsInput, InboxThreadLabelList, RemoveInboxThreadLabelInput, ListInboxThreadEmailsInput, InboxThreadEmailPage, GetInboxThreadEmailInput, InboxThreadEmail, ReplyInboxThreadEmailInput, SentInboxThreadEmail, ForwardInboxThreadEmailInput, ListInboxDraftsInput, InboxDraftPage, CreateInboxDraftInput, InboxDraftReference, GetInboxDraftInput, InboxDraft, UpdateInboxDraftInput, DeleteInboxDraftInput, DeletedInboxDraft, SendInboxDraftInput, SentInboxDraft, GetDomainClaimInput, DomainClaim, VerifyDomainClaimInput } from './models.js';
+import type { CreateContactInput, ContactReference, CreateDomainInput, DomainReference, UpdateContactInput, DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, UpdateDomainInput, VerifyDomainInput, UpdateScheduledEmailInput, EmailReference, CancelScheduledEmailInput, SendEmailInput, SentEmail, SendBatchEmailsInput, SentEmailPage, GetEmailInput, Email, ListEmailsInput, EmailPage, CreateTopicInput, TopicReference, GetTopicInput, Topic, ListTopicsInput, TopicPage, UpdateTopicInput, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachmentPage, GetEmailAttachmentInput, EmailAttachment, ListReceivedEmailsInput, ReceivedEmailPage, GetReceivedEmailInput, ReceivedEmail, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, CreateSegmentInput, SegmentReference, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, UpdateSegmentInput, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, UpdateContactTopicsInput, UpdatedContactTopics, ListContactImportsInput, ContactImportPage, GetContactImportInput, ContactImport, CreateContactPropertyInput, ContactPropertyReference, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, UpdateContactPropertyInput, DeleteContactPropertyInput, DeletedContactProperty, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, UpdateBroadcastInput, BroadcastReference, DeleteBroadcastInput, DeletedBroadcast, SendBroadcastInput, CancelBroadcastInput, DuplicateBroadcastInput, ListBroadcastRecipientsInput, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLinkPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, AccountUsage, ListLogsInput, RequestLogPage, GetLogInput, RequestLog, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, UpdateTemplateInput, TemplateReference, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, DuplicateTemplateInput, CreateSuppressionInput, SuppressionReference, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, DeleteSuppressionInput, DeletedSuppression, BatchAddSuppressionsInput, SuppressionBatch, BatchRemoveSuppressionsInput, RemovedSuppressionBatch, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, UpdateWebhookInput, WebhookReference, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, ListWebhookEventAttemptsInput, WebhookEventAttemptPage, ReplayWebhookEventInput, GetEventInput, Event, ListEventsInput, EventPage, UpdateEventInput, EventReference, DeleteEventInput, DeletedEvent, SendEventInput, EventSendReference, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, UpdateAutomationInput, AutomationReference, DeleteAutomationInput, DeletedAutomation, DuplicateAutomationInput, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, CreateInboxInput, InboxReference, GetInboxInput, Inbox, ListInboxesInput, InboxPage, UpdateInboxInput, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, UpdateInboxAgentInput, InboxAgentReference, ListInboxLabelsInput, InboxLabelList, CreateInboxLabelInput, InboxLabelReference, UpdateInboxLabelInput, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, UpdateInboxThreadInput, DeleteInboxThreadInput, DeletedInboxThread, ChangeInboxThreadLabelsInput, InboxThreadLabelList, RemoveInboxThreadLabelInput, ListInboxThreadEmailsInput, InboxThreadEmailPage, GetInboxThreadEmailInput, InboxThreadEmail, ReplyInboxThreadEmailInput, SentInboxThreadEmail, ForwardInboxThreadEmailInput, ListInboxDraftsInput, InboxDraftPage, CreateInboxDraftInput, InboxDraftReference, GetInboxDraftInput, InboxDraft, UpdateInboxDraftInput, DeleteInboxDraftInput, DeletedInboxDraft, SendInboxDraftInput, SentInboxDraft, CreateDomainClaimInput, DomainClaim, GetDomainClaimInput, VerifyDomainClaimInput } from './models.js';
 
 /** Configuration for the createContact connector Step. */
 export interface CreateContactStepConfig<StepInput, OperationInput = CreateContactInput, OperationOutput = ContactReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -28,6 +28,34 @@ export function newCreateContactStep<StepInput, OperationInput = CreateContactIn
   const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContact(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the createDomain connector Step. */
+export interface CreateDomainStepConfig<StepInput, OperationInput = CreateDomainInput, OperationOutput = DomainReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created or confirmed the domain. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send cap was reached without confirming creation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDomain Step from a named connection. */
+export function newCreateDomainStep<StepInput, OperationInput = CreateDomainInput, OperationOutput = DomainReference>(configuration: CreateDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDomain(), connection: connection.reference, branches: [
     goToBranch("created", created),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
@@ -394,6 +422,34 @@ export function newListEmailsStep<StepInput, OperationInput = ListEmailsInput, O
   ] });
 }
 
+/** Configuration for the createTopic connector Step. */
+export interface CreateTopicStepConfig<StepInput, OperationInput = CreateTopicInput, OperationOutput = TopicReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTopic(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the topic. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend may have created the topic but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTopic Step from a named connection. */
+export function newCreateTopicStep<StepInput, OperationInput = CreateTopicInput, OperationOutput = TopicReference>(configuration: CreateTopicStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTopic(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the getTopic connector Step. */
 export interface GetTopicStepConfig<StepInput, OperationInput = GetTopicInput, OperationOutput = Topic> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -722,6 +778,34 @@ export function newGetEmailMetricsStep<StepInput, OperationInput = GetEmailMetri
     goToBranch("found", found),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createSegment connector Step. */
+export interface CreateSegmentStepConfig<StepInput, OperationInput = CreateSegmentInput, OperationOutput = SegmentReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createSegment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the requested resource. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend may have created the segment but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createSegment Step from a named connection. */
+export function newCreateSegmentStep<StepInput, OperationInput = CreateSegmentInput, OperationOutput = SegmentReference>(configuration: CreateSegmentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createSegment(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -1097,6 +1181,34 @@ export function newGetContactImportStep<StepInput, OperationInput = GetContactIm
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createContactProperty connector Step. */
+export interface CreateContactPropertyStepConfig<StepInput, OperationInput = CreateContactPropertyInput, OperationOutput = ContactPropertyReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createContactProperty(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the contact property. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend may have created the property but read-back could not confirm it after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createContactProperty Step from a named connection. */
+export function newCreateContactPropertyStep<StepInput, OperationInput = CreateContactPropertyInput, OperationOutput = ContactPropertyReference>(configuration: CreateContactPropertyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, uncertain, providerRejected, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContactProperty(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -2977,6 +3089,34 @@ export function newListInboxLabelsStep<StepInput, OperationInput = ListInboxLabe
   ] });
 }
 
+/** Configuration for the createInboxLabel connector Step. */
+export interface CreateInboxLabelStepConfig<StepInput, OperationInput = CreateInboxLabelInput, OperationOutput = InboxLabelReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createInboxLabel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend created the label. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming creation. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createInboxLabel Step from a named connection. */
+export function newCreateInboxLabelStep<StepInput, OperationInput = CreateInboxLabelInput, OperationOutput = InboxLabelReference>(configuration: CreateInboxLabelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createInboxLabel(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
 /** Configuration for the updateInboxLabel connector Step. */
 export interface UpdateInboxLabelStepConfig<StepInput, OperationInput = UpdateInboxLabelInput, OperationOutput = InboxLabelReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -3633,6 +3773,34 @@ export function newSendInboxDraftStep<StepInput, OperationInput = SendInboxDraft
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createDomainClaim connector Step. */
+export interface CreateDomainClaimStepConfig<StepInput, OperationInput = CreateDomainClaimInput, OperationOutput = DomainClaim> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createDomainClaim(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the claim request. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Bounded sends ended without confirming the claim. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createDomainClaim Step from a named connection. */
+export function newCreateDomainClaimStep<StepInput, OperationInput = CreateDomainClaimInput, OperationOutput = DomainClaim>(configuration: CreateDomainClaimStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createDomainClaim(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
   ] });
 }
 

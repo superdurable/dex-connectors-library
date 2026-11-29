@@ -56,9 +56,15 @@ from .models import ContactTopic as ContactTopic
 from .models import ContactTopicPage as ContactTopicPage
 from .models import ContactTopicSubscription as ContactTopicSubscription
 from .models import CreateContactInput as CreateContactInput
+from .models import CreateContactPropertyInput as CreateContactPropertyInput
+from .models import CreateDomainClaimInput as CreateDomainClaimInput
+from .models import CreateDomainInput as CreateDomainInput
 from .models import CreateInboxDraftInput as CreateInboxDraftInput
 from .models import CreateInboxInput as CreateInboxInput
+from .models import CreateInboxLabelInput as CreateInboxLabelInput
+from .models import CreateSegmentInput as CreateSegmentInput
 from .models import CreateSuppressionInput as CreateSuppressionInput
+from .models import CreateTopicInput as CreateTopicInput
 from .models import DeleteAutomationInput as DeleteAutomationInput
 from .models import DeleteBroadcastInput as DeleteBroadcastInput
 from .models import DeleteContactInput as DeleteContactInput
@@ -248,10 +254,16 @@ from .steps import new_batch_add_suppressions_step as new_batch_add_suppressions
 from .steps import new_batch_remove_suppressions_step as new_batch_remove_suppressions_step
 from .steps import new_cancel_broadcast_step as new_cancel_broadcast_step
 from .steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
+from .steps import new_create_contact_property_step as new_create_contact_property_step
 from .steps import new_create_contact_step as new_create_contact_step
+from .steps import new_create_domain_claim_step as new_create_domain_claim_step
+from .steps import new_create_domain_step as new_create_domain_step
 from .steps import new_create_inbox_draft_step as new_create_inbox_draft_step
+from .steps import new_create_inbox_label_step as new_create_inbox_label_step
 from .steps import new_create_inbox_step as new_create_inbox_step
+from .steps import new_create_segment_step as new_create_segment_step
 from .steps import new_create_suppression_step as new_create_suppression_step
+from .steps import new_create_topic_step as new_create_topic_step
 from .steps import new_delete_automation_step as new_delete_automation_step
 from .steps import new_delete_broadcast_step as new_delete_broadcast_step
 from .steps import new_delete_contact_property_step as new_delete_contact_property_step
@@ -596,6 +608,18 @@ __all__ = [
     "new_create_suppression_step",
     "new_batch_add_suppressions_step",
     "new_send_broadcast_step",
+    "CreateDomainInput",
+    "CreateDomainClaimInput",
+    "CreateInboxLabelInput",
+    "CreateSegmentInput",
+    "CreateTopicInput",
+    "CreateContactPropertyInput",
+    "new_create_domain_step",
+    "new_create_domain_claim_step",
+    "new_create_inbox_label_step",
+    "new_create_segment_step",
+    "new_create_topic_step",
+    "new_create_contact_property_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

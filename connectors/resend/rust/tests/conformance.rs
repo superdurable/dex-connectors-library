@@ -200,6 +200,18 @@ fn replay_go_worker_queries() {
                 replay_limited(client.batch_add_suppressions(), &call, scenario, &recorded)
             }
             "sendBroadcast" => replay_limited(client.send_broadcast(), &call, scenario, &recorded),
+            "createDomain" => replay_limited(client.create_domain(), &call, scenario, &recorded),
+            "createDomainClaim" => {
+                replay_limited(client.create_domain_claim(), &call, scenario, &recorded)
+            }
+            "createInboxLabel" => {
+                replay_limited(client.create_inbox_label(), &call, scenario, &recorded)
+            }
+            "createSegment" => replay_limited(client.create_segment(), &call, scenario, &recorded),
+            "createTopic" => replay_limited(client.create_topic(), &call, scenario, &recorded),
+            "createContactProperty" => {
+                replay_limited(client.create_contact_property(), &call, scenario, &recorded)
+            }
             "getEmail" => replay(client.get_email(), &call, scenario),
             "listEmails" => replay(client.list_emails(), &call, scenario),
             "getTemplate" => replay(client.get_template(), &call, scenario),

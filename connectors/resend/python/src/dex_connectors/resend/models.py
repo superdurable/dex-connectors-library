@@ -42,9 +42,15 @@ from ._generated.models import ContactTopic as ContactTopic
 from ._generated.models import ContactTopicPage as ContactTopicPage
 from ._generated.models import ContactTopicSubscription as ContactTopicSubscription
 from ._generated.models import CreateContactInput as CreateContactInput
+from ._generated.models import CreateContactPropertyInput as CreateContactPropertyInput
+from ._generated.models import CreateDomainClaimInput as CreateDomainClaimInput
+from ._generated.models import CreateDomainInput as CreateDomainInput
 from ._generated.models import CreateInboxDraftInput as CreateInboxDraftInput
 from ._generated.models import CreateInboxInput as CreateInboxInput
+from ._generated.models import CreateInboxLabelInput as CreateInboxLabelInput
+from ._generated.models import CreateSegmentInput as CreateSegmentInput
 from ._generated.models import CreateSuppressionInput as CreateSuppressionInput
+from ._generated.models import CreateTopicInput as CreateTopicInput
 from ._generated.models import DeleteAutomationInput as DeleteAutomationInput
 from ._generated.models import DeleteBroadcastInput as DeleteBroadcastInput
 from ._generated.models import DeleteContactInput as DeleteContactInput

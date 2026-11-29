@@ -37,7 +37,7 @@ pub struct ContactProperty {
     /// FallbackValue is the provider's default string or number.
     pub fallback_value: serde_json::Value,
 }
-fn decode_contact_property(fields: &ProviderFields) -> Option<ContactProperty> {
+pub(super) fn decode_contact_property(fields: &ProviderFields) -> Option<ContactProperty> {
     Some(ContactProperty {
         id: fields.value_or_default("id")?,
         key: fields.value_or_default("key")?,

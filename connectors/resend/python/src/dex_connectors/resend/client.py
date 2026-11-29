@@ -4,12 +4,12 @@
 
 import functools
 import json
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
 from importlib import resources
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Protocol, TypeVar
 
 import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
@@ -1393,6 +1393,92 @@ class Client:
             accepts=lambda value, result: value.id == result.id,
         )
 
+    def create_domain(self) -> Mutation[models.CreateDomainInput, models.DomainReference]:
+        """Bind createDomain with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_DOMAIN_DEFINITION,
+            models.CreateDomainInput,
+            models.DomainReference,
+            lambda _: "/domains",
+            _resource_fields.decode_domain_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_domain,
+            read_back=_lookup_create_domain,
+        )
+
+    def create_domain_claim(self) -> Mutation[models.CreateDomainClaimInput, models.DomainClaim]:
+        """Bind createDomainClaim with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_DOMAIN_CLAIM_DEFINITION,
+            models.CreateDomainClaimInput,
+            models.DomainClaim,
+            lambda _: "/domains/claim",
+            _resource_fields.decode_verified_domain_claim,
+            success_branch="created",
+            request_fields=_update_fields.create_domain_claim,
+            read_back=_lookup_create_domain_claim,
+        )
+
+    def create_inbox_label(self) -> Mutation[models.CreateInboxLabelInput, models.InboxLabelReference]:
+        """Bind createInboxLabel with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_INBOX_LABEL_DEFINITION,
+            models.CreateInboxLabelInput,
+            models.InboxLabelReference,
+            lambda x: _resource_paths.list_inbox_labels(models.ListInboxLabelsInput(inbox_id=x.inbox_id)),
+            _resource_fields.decode_inbox_label_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_inbox_label,
+            read_back=_lookup_create_inbox_label,
+        )
+
+    def create_segment(self) -> Mutation[models.CreateSegmentInput, models.SegmentReference]:
+        """Bind createSegment with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_SEGMENT_DEFINITION,
+            models.CreateSegmentInput,
+            models.SegmentReference,
+            lambda _: "/segments",
+            _resource_fields.decode_segment_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_segment,
+            read_back=_lookup_create_segment,
+        )
+
+    def create_topic(self) -> Mutation[models.CreateTopicInput, models.TopicReference]:
+        """Bind createTopic with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_TOPIC_DEFINITION,
+            models.CreateTopicInput,
+            models.TopicReference,
+            lambda _: "/topics",
+            _resource_fields.decode_topic_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_topic,
+            read_back=_lookup_create_topic,
+        )
+
+    def create_contact_property(
+        self,
+    ) -> Mutation[models.CreateContactPropertyInput, models.ContactPropertyReference]:
+        """Bind createContactProperty with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_CONTACT_PROPERTY_DEFINITION,
+            models.CreateContactPropertyInput,
+            models.ContactPropertyReference,
+            lambda _: "/contact-properties",
+            _resource_fields.decode_contact_property_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_contact_property,
+            read_back=_lookup_create_contact_property,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -2330,7 +2416,7 @@ async def _lookup_suppression(client: Client, call: Call, data: models.CreateSup
             raise _ResourceLookupUnavailable
 
 
-def _same_email(left: str, right: str) -> bool:
+def _same_folded_text(left: str, right: str) -> bool:
     return left.translate(_simple_fold_map()) == right.translate(_simple_fold_map())
 
 
@@ -2352,7 +2438,7 @@ async def _lookup_suppression_batch(
         suppression = _resource_fields.decode_suppression(value)
         if not suppression.id or not suppression.email:
             raise _ResourceLookupUnavailable
-        if not _same_email(suppression.email, email):
+        if not _same_folded_text(suppression.email, email):
             return
 
 
@@ -2360,3 +2446,95 @@ async def _lookup_broadcast(client: Client, call: Call, data: models.SendBroadca
     value = await _lookup_resource(client, call, "/broadcasts/" + _resource_paths._segment(data.id))
     if value is not None and _resource_fields.decode_broadcast(value).id != data.id:
         raise _ResourceLookupUnavailable
+
+
+class _ResourceWithID(Protocol):
+    @property
+    def id(self) -> str: ...
+
+
+_PageRow = TypeVar("_PageRow", bound=_ResourceWithID, covariant=True)
+
+
+class _ResourcePage(Protocol[_PageRow]):
+    @property
+    def data(self) -> tuple[_PageRow, ...]: ...
+
+    @property
+    def has_more(self) -> bool: ...
+
+
+async def _collection_records(
+    client: Client, call: Call, path: str, decode_page: Callable[[object], _ResourcePage[_PageRow]]
+) -> AsyncIterator[_PageRow]:
+    cursor = ""
+    for _ in range(100):
+        value = await _lookup_resource(client, call, path + _resource_paths._page(100, cursor))
+        if value is None:
+            raise _ResourceLookupUnavailable
+        page = decode_page(value)
+        for record in page.data:
+            yield record
+        if not page.has_more:
+            return
+        if not page.data or page.data[-1].id == cursor:
+            raise _ResourceLookupUnavailable
+        cursor = page.data[-1].id
+    raise _ResourceLookupUnavailable
+
+
+async def _lookup_create_segment(client: Client, call: Call, data: models.CreateSegmentInput) -> None:
+    async for segment in _collection_records(client, call, "/segments", _resource_fields.decode_segment_page):
+        if _same_folded_text(segment.name, data.name):
+            return
+
+
+async def _lookup_create_topic(client: Client, call: Call, data: models.CreateTopicInput) -> None:
+    async for topic in _collection_records(client, call, "/topics", _resource_fields.decode_topic_page):
+        if _same_folded_text(topic.name, data.name):
+            return
+
+
+async def _lookup_create_contact_property(
+    client: Client, call: Call, data: models.CreateContactPropertyInput
+) -> None:
+    async for contact_property in _collection_records(
+        client, call, "/contact-properties", _resource_fields.decode_contact_property_page
+    ):
+        if contact_property.key == data.key:
+            return
+
+
+async def _lookup_create_domain(client: Client, call: Call, data: models.CreateDomainInput) -> None:
+    value = await _lookup_resource(client, call, "/domains")
+    if value is not None:
+        page = _resource_fields.decode_domain_page(value)
+        if page.has_more and not any(
+            domain.id and _same_folded_text(domain.name, data.name) for domain in page.data
+        ):
+            raise _ResourceLookupUnavailable
+
+
+async def _lookup_create_domain_claim(
+    client: Client, call: Call, data: models.CreateDomainClaimInput
+) -> None:
+    value = await _lookup_resource(client, call, "/domains")
+    if value is None:
+        return
+    page = _resource_fields.decode_domain_page(value)
+    for domain in page.data:
+        if _same_folded_text(domain.name, data.name):
+            path = _resource_paths.get_domain_claim(models.GetDomainClaimInput(domain_id=domain.id))
+            claim = await _lookup_resource(client, call, path)
+            if claim is not None:
+                _resource_fields.decode_verified_domain_claim(claim)
+            return
+    if page.has_more:
+        raise _ResourceLookupUnavailable
+
+
+async def _lookup_create_inbox_label(client: Client, call: Call, data: models.CreateInboxLabelInput) -> None:
+    path = _resource_paths.list_inbox_labels(models.ListInboxLabelsInput(inbox_id=data.inbox_id))
+    value = await _lookup_resource(client, call, path)
+    if value is not None:
+        _resource_fields.decode_inbox_label_list(value)

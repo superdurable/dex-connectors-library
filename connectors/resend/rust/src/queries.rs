@@ -699,7 +699,7 @@ pub(super) fn decode_contact(fields: &ProviderFields) -> Option<Contact> {
             .unwrap_or_default(),
     })
 }
-fn decode_domain(fields: &ProviderFields) -> Option<Domain> {
+pub(super) fn decode_domain(fields: &ProviderFields) -> Option<Domain> {
     Some(Domain {
         id: fields.optional::<String>("id").ok()?.unwrap_or_default(),
         name: fields.optional::<String>("name").ok()?.unwrap_or_default(),
@@ -715,7 +715,7 @@ pub(super) fn decode_segment(fields: &ProviderFields) -> Option<Segment> {
         name: fields.optional::<String>("name").ok()?.unwrap_or_default(),
     })
 }
-fn decode_topic(fields: &ProviderFields) -> Option<Topic> {
+pub(super) fn decode_topic(fields: &ProviderFields) -> Option<Topic> {
     Some(Topic {
         id: fields.optional::<String>("id").ok()?.unwrap_or_default(),
         name: fields.optional::<String>("name").ok()?.unwrap_or_default(),

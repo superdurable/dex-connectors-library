@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 60 mutations on the static `resend` connection, including `sendEmail` and `sendBatchEmails`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 66 mutations on the static `resend` connection, including `sendEmail` and `sendBatchEmails`.
 
 | Resource | Queries |
 | --- | --- |
@@ -135,7 +135,18 @@ The five operations below look up the affected resource after an ambiguous write
 | `batchAddSuppressions` | [Python](python/examples/resource_queries/batch_add_suppressions.py) | [TypeScript](typescript/examples/resource-queries/batch-add-suppressions.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/BatchAddSuppressionsFlow.java) | [Rust](rust/examples/batch_add_suppressions.rs) |
 | `sendBroadcast` | [Python](python/examples/resource_queries/send_broadcast.py) | [TypeScript](typescript/examples/resource-queries/send-broadcast.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendBroadcastFlow.java) | [Rust](rust/examples/send_broadcast.rs) |
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 118 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The following creation operations inspect Resend collections after an ambiguous write. Segment, topic and contact-property lookups follow at most 100 pages and restart at the first page after a lookup failure. Domain and domain-claim creation inspect the domain list. A matching domain name leads to a claim lookup for that domain ID. An incomplete list without a matching domain defers another write. Inbox label creation reads the labels for the specified inbox. A matching name can predate the request, so an unconfirmed write at the send limit selects `uncertain`.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `createDomain` | [Python](python/examples/resource_queries/create_domain.py) | [TypeScript](typescript/examples/resource-queries/create-domain.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateDomainFlow.java) | [Rust](rust/examples/create_domain.rs) |
+| `createDomainClaim` | [Python](python/examples/resource_queries/create_domain_claim.py) | [TypeScript](typescript/examples/resource-queries/create-domain-claim.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateDomainClaimFlow.java) | [Rust](rust/examples/create_domain_claim.rs) |
+| `createInboxLabel` | [Python](python/examples/resource_queries/create_inbox_label.py) | [TypeScript](typescript/examples/resource-queries/create-inbox-label.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateInboxLabelFlow.java) | [Rust](rust/examples/create_inbox_label.rs) |
+| `createSegment` | [Python](python/examples/resource_queries/create_segment.py) | [TypeScript](typescript/examples/resource-queries/create-segment.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateSegmentFlow.java) | [Rust](rust/examples/create_segment.rs) |
+| `createTopic` | [Python](python/examples/resource_queries/create_topic.py) | [TypeScript](typescript/examples/resource-queries/create-topic.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateTopicFlow.java) | [Rust](rust/examples/create_topic.rs) |
+| `createContactProperty` | [Python](python/examples/resource_queries/create_contact_property.py) | [TypeScript](typescript/examples/resource-queries/create-contact-property.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateContactPropertyFlow.java) | [Rust](rust/examples/create_contact_property.rs) |
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 124 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

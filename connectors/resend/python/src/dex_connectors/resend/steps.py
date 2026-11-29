@@ -24,10 +24,16 @@ from ._generated.steps import new_batch_add_suppressions_step as new_batch_add_s
 from ._generated.steps import new_batch_remove_suppressions_step as new_batch_remove_suppressions_step
 from ._generated.steps import new_cancel_broadcast_step as new_cancel_broadcast_step
 from ._generated.steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
+from ._generated.steps import new_create_contact_property_step as new_create_contact_property_step
 from ._generated.steps import new_create_contact_step as new_create_contact_step
+from ._generated.steps import new_create_domain_claim_step as new_create_domain_claim_step
+from ._generated.steps import new_create_domain_step as new_create_domain_step
 from ._generated.steps import new_create_inbox_draft_step as new_create_inbox_draft_step
+from ._generated.steps import new_create_inbox_label_step as new_create_inbox_label_step
 from ._generated.steps import new_create_inbox_step as new_create_inbox_step
+from ._generated.steps import new_create_segment_step as new_create_segment_step
 from ._generated.steps import new_create_suppression_step as new_create_suppression_step
+from ._generated.steps import new_create_topic_step as new_create_topic_step
 from ._generated.steps import new_delete_automation_step as new_delete_automation_step
 from ._generated.steps import new_delete_broadcast_step as new_delete_broadcast_step
 from ._generated.steps import new_delete_contact_property_step as new_delete_contact_property_step

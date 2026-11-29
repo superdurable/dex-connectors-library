@@ -69,3 +69,87 @@ function sameFoldedText(left: string, right: string): boolean {
 function foldCharacter(character: string): string {
   return simpleFoldMap.get(character) ?? character;
 }
+
+async function* collectionRecords<T extends { id: string }>(
+  lookup: Lookup,
+  route: (page: { limit: number; after: string }) => string,
+  decode: (value: unknown) => { data: T[] | null; has_more: boolean },
+): AsyncGenerator<T> {
+  let after = '';
+  for (let pageNumber = 0; pageNumber < 100; pageNumber++) {
+    const value = await lookup(route({ limit: 100, after }));
+    const page = decode(value);
+    if (!page.data) throw new TypeError('missing resource collection');
+    yield* page.data;
+    if (!page.has_more) return;
+    const last = page.data.at(-1);
+    if (!last || last.id === after) throw new TypeError('collection cursor did not advance');
+    after = last.id;
+  }
+  throw new TypeError('collection exceeded read-back page limit');
+}
+
+export async function createSegment(
+  lookup: Lookup,
+  input: Models.CreateSegmentInput,
+): Promise<void> {
+  for await (const segment of collectionRecords(
+    lookup,
+    routes.listSegments,
+    records.decodeSegmentPage,
+  )) {
+    if (sameFoldedText(segment.name, input.name)) return;
+  }
+}
+
+export async function createTopic(lookup: Lookup, input: Models.CreateTopicInput): Promise<void> {
+  for await (const topic of collectionRecords(lookup, routes.listTopics, records.decodeTopicPage)) {
+    if (sameFoldedText(topic.name, input.name)) return;
+  }
+}
+
+export async function createContactProperty(
+  lookup: Lookup,
+  input: Models.CreateContactPropertyInput,
+): Promise<void> {
+  for await (const property of collectionRecords(
+    lookup,
+    routes.listContactProperties,
+    records.decodeContactPropertyPage,
+  )) {
+    if (property.key === input.key) return;
+  }
+}
+
+export async function createDomain(lookup: Lookup, input: Models.CreateDomainInput): Promise<void> {
+  const value = await lookup('/domains');
+  if (value === undefined) return;
+  const page = records.decodeDomainPage(value);
+  if (
+    page.has_more &&
+    !page.data?.some((domain) => domain.id && sameFoldedText(domain.name, input.name))
+  )
+    throw new TypeError('domain lookup is incomplete');
+}
+
+export async function createDomainClaim(
+  lookup: Lookup,
+  input: Models.CreateDomainClaimInput,
+): Promise<void> {
+  const value = await lookup('/domains');
+  if (value === undefined) return;
+  const page = records.decodeDomainPage(value);
+  const domain = page.data?.find((item) => sameFoldedText(item.name, input.name));
+  if (domain) {
+    const claim = await lookup(routes.getDomainClaim({ domainId: domain.id }));
+    if (claim !== undefined) records.decodeVerifiedDomainClaim(claim);
+  } else if (page.has_more) throw new TypeError('domain lookup is incomplete');
+}
+
+export async function createInboxLabel(
+  lookup: Lookup,
+  input: Models.CreateInboxLabelInput,
+): Promise<void> {
+  const value = await lookup(routes.listInboxLabels(input));
+  if (value !== undefined) records.decodeInboxLabelList(value);
+}

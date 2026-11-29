@@ -3315,3 +3315,87 @@ class SendBroadcastInput:
 
 
 setattr(SendBroadcastInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateDomainInput creates one sending domain.
+@dataclass(frozen=True, slots=True)
+class CreateDomainInput:
+    # Name is the DNS domain name to register.
+    name: str = ''
+
+
+setattr(CreateDomainInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateDomainClaimInput begins ownership verification for a domain.
+@dataclass(frozen=True, slots=True)
+class CreateDomainClaimInput:
+    # Name is the DNS domain to claim.
+    name: str = ''
+    # Region is a Resend sending region; blank uses the provider default.
+    region: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # CustomReturnPath is the optional Return-Path subdomain.
+    custom_return_path: str = _dataclass_field(default='', metadata={'dex_json_name': 'customReturnPath', 'dex_json_omit_default': True})
+    # OpenTracking controls open tracking when non-nil.
+    open_tracking: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'openTracking', 'dex_json_omit_default': True})
+    # ClickTracking controls click tracking when non-nil.
+    click_tracking: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'clickTracking', 'dex_json_omit_default': True})
+    # TrackingSubdomain is the optional tracking DNS label.
+    tracking_subdomain: str = _dataclass_field(default='', metadata={'dex_json_name': 'trackingSubdomain', 'dex_json_omit_default': True})
+
+
+setattr(CreateDomainClaimInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateInboxLabelInput creates one named inbox label.
+@dataclass(frozen=True, slots=True)
+class CreateInboxLabelInput:
+    # InboxID is the inbox ID or email address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # Name is unique within the inbox, ignoring case.
+    name: str = ''
+    # Color is optional #RRGGBB; blank uses Resend's palette.
+    color: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateInboxLabelInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateSegmentInput creates a named contact segment.
+@dataclass(frozen=True, slots=True)
+class CreateSegmentInput:
+    # Name is the segment name.
+    name: str = ''
+
+
+setattr(CreateSegmentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateTopicInput creates a topic with an immutable default subscription.
+@dataclass(frozen=True, slots=True)
+class CreateTopicInput:
+    # Name is the topic name, up to 50 characters.
+    name: str = ''
+    # DefaultSubscription is opt_in or opt_out.
+    default_subscription: str = _dataclass_field(default='', metadata={'dex_json_name': 'defaultSubscription'})
+    # Description is optional text, up to 200 characters.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Visibility is public or private; blank uses Resend's private default.
+    visibility: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateTopicInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateContactPropertyInput creates a typed contact property.
+@dataclass(frozen=True, slots=True)
+class CreateContactPropertyInput:
+    # Key is an alphanumeric or underscore identifier, at most 50 characters.
+    key: str = ''
+    # Type is string or number and is immutable after creation.
+    type: str = ''
+    # FallbackValue is an optional string or number matching Type.
+    fallback_value: Any = _dataclass_field(default=None, metadata={'dex_json_name': 'fallbackValue', 'dex_json_omit_default': True})
+
+
+setattr(CreateContactPropertyInput, '__module__', 'dex_connectors.resend.models')

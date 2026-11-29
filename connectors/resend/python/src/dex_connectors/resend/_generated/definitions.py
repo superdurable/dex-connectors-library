@@ -135,6 +135,12 @@ CREATE_INBOX_OPERATION_ID = "createInbox"
 CREATE_SUPPRESSION_OPERATION_ID = "createSuppression"
 BATCH_ADD_SUPPRESSIONS_OPERATION_ID = "batchAddSuppressions"
 SEND_BROADCAST_OPERATION_ID = "sendBroadcast"
+CREATE_DOMAIN_OPERATION_ID = "createDomain"
+CREATE_DOMAIN_CLAIM_OPERATION_ID = "createDomainClaim"
+CREATE_INBOX_LABEL_OPERATION_ID = "createInboxLabel"
+CREATE_SEGMENT_OPERATION_ID = "createSegment"
+CREATE_TOPIC_OPERATION_ID = "createTopic"
+CREATE_CONTACT_PROPERTY_OPERATION_ID = "createContactProperty"
 ADDED = "added"
 CANCELLED = "cancelled"
 CREATED = "created"
@@ -2065,6 +2071,108 @@ SEND_BROADCAST_DEFINITION = MutationDefinition(
         BranchDefinition(INVALID_RESPONSE, "Retained for existing broadcast Flows.", True),
         BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
         BranchDefinition(UNCERTAIN, "The send may have reached Resend and cannot be attributed to this request.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_DOMAIN_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_DOMAIN_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend created or confirmed the domain.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected creation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "The send cap was reached without confirming creation.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_DOMAIN_CLAIM_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_DOMAIN_CLAIM_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend completed the claim request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the claim.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_INBOX_LABEL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_INBOX_LABEL_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend created the label.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming creation.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_SEGMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_SEGMENT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend created the requested resource.", False),
+        BranchDefinition(UNCERTAIN, "Resend may have created the segment but read-back could not confirm it after the send cap.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_TOPIC_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TOPIC_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend created the topic.", False),
+        BranchDefinition(UNCERTAIN, "Resend may have created the topic but read-back could not confirm it after the send cap.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_CONTACT_PROPERTY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CONTACT_PROPERTY_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend created the contact property.", False),
+        BranchDefinition(UNCERTAIN, "Resend may have created the property but read-back could not confirm it after the send cap.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

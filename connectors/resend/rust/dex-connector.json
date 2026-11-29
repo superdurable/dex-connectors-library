@@ -72,6 +72,55 @@
       }
     },
     {
+      "name": "new_create_domain_step",
+      "kind": "mutation",
+      "operationId": "createDomain",
+      "inputType": "CreateDomainInput",
+      "description": "Create one sending domain by DNS name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDomainInput creates one sending domain.",
+        "properties": {
+          "name": {
+            "description": "Name is the DNS domain name to register.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_update_contact_step",
       "kind": "mutation",
       "operationId": "updateContact",
@@ -760,6 +809,68 @@
       }
     },
     {
+      "name": "new_create_topic_step",
+      "kind": "mutation",
+      "operationId": "createTopic",
+      "inputType": "CreateTopicInput",
+      "description": "Create a subscription topic with its immutable default subscription.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTopicInput creates a topic with an immutable default subscription.",
+        "properties": {
+          "defaultSubscription": {
+            "description": "DefaultSubscription is opt_in or opt_out.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is optional text, up to 200 characters.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the topic name, up to 50 characters.",
+            "type": "string"
+          },
+          "visibility": {
+            "description": "Visibility is public or private; blank uses Resend's private default.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "defaultSubscription",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_topic_step",
       "kind": "query",
       "operationId": "getTopic",
@@ -1409,6 +1520,55 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_segment_step",
+      "kind": "mutation",
+      "operationId": "createSegment",
+      "inputType": "CreateSegmentInput",
+      "description": "Create Segment through the Resend Segments API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSegmentInput creates a named contact segment.",
+        "properties": {
+          "name": {
+            "description": "Name is the segment name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
         "type": "object"
       }
     },
@@ -2113,6 +2273,63 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_contact_property_step",
+      "kind": "mutation",
+      "operationId": "createContactProperty",
+      "inputType": "CreateContactPropertyInput",
+      "description": "Create Contact Property through the Resend Contact Properties API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactPropertyInput creates a typed contact property.",
+        "properties": {
+          "fallbackValue": {
+            "description": "FallbackValue is an optional string or number matching Type."
+          },
+          "key": {
+            "description": "Key is an alphanumeric or underscore identifier, at most 50 characters.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Type is string or number and is immutable after creation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type"
         ],
         "type": "object"
       }
@@ -5679,6 +5896,64 @@
       }
     },
     {
+      "name": "new_create_inbox_label_step",
+      "kind": "mutation",
+      "operationId": "createInboxLabel",
+      "inputType": "CreateInboxLabelInput",
+      "description": "Create a named inbox label.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateInboxLabelInput creates one named inbox label.",
+        "properties": {
+          "color": {
+            "description": "Color is optional #RRGGBB; blank uses Resend's palette.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or email address.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is unique within the inbox, ignoring case.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_update_inbox_label_step",
       "kind": "mutation",
       "operationId": "updateInboxLabel",
@@ -7170,6 +7445,75 @@
         "required": [
           "draftId",
           "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_domain_claim_step",
+      "kind": "mutation",
+      "operationId": "createDomainClaim",
+      "inputType": "CreateDomainClaimInput",
+      "description": "CreateDomainClaim using the Resend domain claim API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDomainClaimInput begins ownership verification for a domain.",
+        "properties": {
+          "clickTracking": {
+            "description": "ClickTracking controls click tracking when non-nil.",
+            "type": "boolean"
+          },
+          "customReturnPath": {
+            "description": "CustomReturnPath is the optional Return-Path subdomain.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the DNS domain to claim.",
+            "type": "string"
+          },
+          "openTracking": {
+            "description": "OpenTracking controls open tracking when non-nil.",
+            "type": "boolean"
+          },
+          "region": {
+            "description": "Region is a Resend sending region; blank uses the provider default.",
+            "type": "string"
+          },
+          "trackingSubdomain": {
+            "description": "TrackingSubdomain is the optional tracking DNS label.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       }

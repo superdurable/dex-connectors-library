@@ -1359,6 +1359,93 @@ export class ResendClient {
     );
   }
 
+  /** Bind createDomain with provider read-back and a bounded resend policy. */
+  createDomain(): Mutation<Models.CreateDomainInput, Models.DomainReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateDomainDefinition,
+      () => '/domains',
+      records.decodeDomainReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createDomain,
+      lookups.createDomain,
+    );
+  }
+
+  /** Bind createDomainClaim with provider read-back and a bounded resend policy. */
+  createDomainClaim(): Mutation<Models.CreateDomainClaimInput, Models.DomainClaim> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateDomainClaimDefinition,
+      () => '/domains/claim',
+      records.decodeVerifiedDomainClaim,
+      () => records.decodeDomainClaim({}),
+      'created',
+      updates.createDomainClaim,
+      lookups.createDomainClaim,
+    );
+  }
+
+  /** Bind createInboxLabel with provider read-back and a bounded resend policy. */
+  createInboxLabel(): Mutation<Models.CreateInboxLabelInput, Models.InboxLabelReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateInboxLabelDefinition,
+      routes.listInboxLabels,
+      records.decodeInboxLabelReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createInboxLabel,
+      lookups.createInboxLabel,
+    );
+  }
+
+  /** Bind createSegment with provider read-back and a bounded resend policy. */
+  createSegment(): Mutation<Models.CreateSegmentInput, Models.SegmentReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateSegmentDefinition,
+      () => '/segments',
+      records.decodeSegmentReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createSegment,
+      lookups.createSegment,
+    );
+  }
+
+  /** Bind createTopic with provider read-back and a bounded resend policy. */
+  createTopic(): Mutation<Models.CreateTopicInput, Models.TopicReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateTopicDefinition,
+      () => '/topics',
+      records.decodeTopicReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createTopic,
+      lookups.createTopic,
+    );
+  }
+
+  /** Bind createContactProperty with provider read-back and a bounded resend policy. */
+  createContactProperty(): Mutation<
+    Models.CreateContactPropertyInput,
+    Models.ContactPropertyReference
+  > {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateContactPropertyDefinition,
+      () => '/contact-properties',
+      records.decodeContactPropertyReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createContactProperty,
+      lookups.createContactProperty,
+    );
+  }
+
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

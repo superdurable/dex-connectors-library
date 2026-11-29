@@ -951,12 +951,7 @@ public final class ResendClient {
                                 : "/domains/" + escape(input.domainId, false) + "/claim/verify",
                 "POST",
                 "verificationStarted",
-                fields -> {
-                    DomainClaim claim = AccountReadsQueries.decodeDomainClaim(fields);
-                    if (claim.id.isEmpty() || claim.name.isEmpty())
-                        throw new IllegalArgumentException();
-                    return claim;
-                });
+                ResendClient::decodeCreatedClaim);
     }
 
     /** Bind the addContactToSegment mutation to this client. */
@@ -1421,6 +1416,93 @@ public final class ResendClient {
                 });
     }
 
+    /** Bind createDomain with collection read-back and bounded retries. */
+    public Mutation<CreateDomainInput, DomainReference> createDomain() {
+        return new ResourceMutation<>(
+                "createDomain",
+                new DomainReference(""),
+                input -> input == null ? null : "/domains",
+                "POST",
+                "created",
+                (input, fields) -> new DomainReference(requiredResourceId(fields, "id")),
+                input -> ResourceCreationFields.domainName(input.name),
+                false,
+                this::lookupCreateDomain);
+    }
+
+    /** Bind createDomainClaim with collection read-back and bounded retries. */
+    public Mutation<CreateDomainClaimInput, DomainClaim> createDomainClaim() {
+        return new ResourceMutation<>(
+                "createDomainClaim",
+                new DomainClaim("", "", "", "", "", new DomainClaimRecord("", "", "", "")),
+                input -> input == null ? null : "/domains/claim",
+                "POST",
+                "created",
+                (input, fields) -> decodeCreatedClaim(fields),
+                ResourceCreationFields::claim,
+                false,
+                this::lookupCreateDomainClaim);
+    }
+
+    /** Bind createInboxLabel with collection read-back and bounded retries. */
+    public Mutation<CreateInboxLabelInput, InboxLabelReference> createInboxLabel() {
+        return new ResourceMutation<>(
+                "createInboxLabel",
+                new InboxLabelReference(""),
+                input ->
+                        input == null || isBlank(input.inboxId)
+                                ? null
+                                : "/inboxes/" + encodedSegment(input.inboxId) + "/labels",
+                "POST",
+                "created",
+                (input, fields) -> new InboxLabelReference(requiredResourceId(fields, "id")),
+                ResourceCreationFields::label,
+                false,
+                this::lookupCreateInboxLabel);
+    }
+
+    /** Bind createSegment with collection read-back and bounded retries. */
+    public Mutation<CreateSegmentInput, SegmentReference> createSegment() {
+        return new ResourceMutation<>(
+                "createSegment",
+                new SegmentReference(""),
+                input -> input == null || isBlank(input.name) ? null : "/segments",
+                "POST",
+                "created",
+                (input, fields) -> new SegmentReference(requiredResourceId(fields, "id")),
+                input -> JSON.createObjectNode().put("name", input.name),
+                false,
+                this::lookupCreateSegment);
+    }
+
+    /** Bind createTopic with collection read-back and bounded retries. */
+    public Mutation<CreateTopicInput, TopicReference> createTopic() {
+        return new ResourceMutation<>(
+                "createTopic",
+                new TopicReference(""),
+                input -> input == null ? null : "/topics",
+                "POST",
+                "created",
+                (input, fields) -> new TopicReference(requiredResourceId(fields, "id")),
+                ResourceCreationFields::topic,
+                false,
+                this::lookupCreateTopic);
+    }
+
+    /** Bind createContactProperty with collection read-back and bounded retries. */
+    public Mutation<CreateContactPropertyInput, ContactPropertyReference> createContactProperty() {
+        return new ResourceMutation<>(
+                "createContactProperty",
+                new ContactPropertyReference(""),
+                input -> input == null ? null : "/contact-properties",
+                "POST",
+                "created",
+                (input, fields) -> new ContactPropertyReference(requiredResourceId(fields, "id")),
+                ResourceCreationFields::property,
+                false,
+                this::lookupCreateContactProperty);
+    }
+
     /** Bind createContact with provider read-back and bounded retries. */
     public Mutation<CreateContactInput, ContactReference> createContact() {
         return new ResourceMutation<>(
@@ -1706,6 +1788,101 @@ public final class ResendClient {
         }
     }
 
+    private static DomainClaim decodeCreatedClaim(JsonNode fields) {
+        DomainClaim claim = AccountReadsQueries.decodeDomainClaim(fields);
+        if (claim.id.isEmpty() || claim.name.isEmpty())
+            throw new IllegalArgumentException("missing domain claim identity");
+        return claim;
+    }
+
+    private <T> void scanCollection(
+            Call call,
+            String path,
+            Function<JsonNode, T> decoder,
+            Function<T, String> identifier,
+            java.util.function.Predicate<T> matches)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        String after = "";
+        for (int pageNumber = 0; pageNumber < 100; pageNumber++) {
+            JsonNode fields = lookupResource(call, path + pageQuery(100, after, false));
+            if (fields == null) throw new IOException("resource collection unavailable");
+            List<T> rows = page(fields, decoder);
+            boolean more = flag(fields, "has_more");
+            if (rows.stream().anyMatch(matches) || !more) return;
+            if (rows.isEmpty()) throw new IOException("empty page with continuation");
+            String next = identifier.apply(rows.get(rows.size() - 1));
+            if (next.equals(after)) throw new IOException("collection cursor did not advance");
+            after = next;
+        }
+        throw new IOException("collection exceeded read-back page limit");
+    }
+
+    private void lookupCreateSegment(Call call, CreateSegmentInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        scanCollection(
+                call,
+                "/segments",
+                ResendClient::decodeSegment,
+                row -> row.id,
+                row -> sameFoldedText(row.name, input.name));
+    }
+
+    private void lookupCreateTopic(Call call, CreateTopicInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        scanCollection(
+                call,
+                "/topics",
+                ResendClient::decodeTopic,
+                row -> row.id,
+                row -> sameFoldedText(row.name, input.name));
+    }
+
+    private void lookupCreateContactProperty(Call call, CreateContactPropertyInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        scanCollection(
+                call,
+                "/contact-properties",
+                ContactPropertyQueries::decodeContactProperty,
+                row -> row.id,
+                row -> row.key.equals(input.key));
+    }
+
+    private void lookupCreateInboxLabel(Call call, CreateInboxLabelInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        JsonNode fields =
+                lookupResource(call, "/inboxes/" + encodedSegment(input.inboxId) + "/labels");
+        if (fields != null) InboxesQueries.decodeInboxLabelList(fields);
+    }
+
+    private void lookupCreateDomain(Call call, CreateDomainInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        JsonNode fields = lookupResource(call, "/domains");
+        if (fields == null) return;
+        List<Domain> domains = page(fields, ResendClient::decodeDomain);
+        if (flag(fields, "has_more")
+                && domains.stream()
+                        .noneMatch(domain ->
+                                !domain.id.isEmpty() && sameFoldedText(domain.name, input.name)))
+            throw new IOException("domain lookup is incomplete");
+    }
+
+    private void lookupCreateDomainClaim(Call call, CreateDomainClaimInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        JsonNode fields = lookupResource(call, "/domains");
+        if (fields == null) return;
+        boolean more = flag(fields, "has_more");
+        for (Domain domain : page(fields, ResendClient::decodeDomain)) {
+            if (sameFoldedText(domain.name, input.name)) {
+                if (isBlank(domain.id)) throw new IOException("domain identifier is missing");
+                JsonNode claim =
+                        lookupResource(call, "/domains/" + encodedSegment(domain.id) + "/claim");
+                if (claim != null) decodeCreatedClaim(claim);
+                return;
+            }
+        }
+        if (more) throw new IOException("domain lookup is incomplete");
+    }
+
     private void lookupCreateContact(Call call, CreateContactInput input)
             throws IOException, InterruptedException, ResourceCredentialFailure {
         JsonNode fields = lookupResource(call, "/contacts/" + escape(input.email, false));
@@ -1745,11 +1922,11 @@ public final class ResendClient {
             throws IOException, InterruptedException, ResourceCredentialFailure {
         for (String email : input.emails) {
             Suppression result = lookupSuppression(call, email);
-            if (result == null || !sameEmail(result.email, email)) return;
+            if (result == null || !sameFoldedText(result.email, email)) return;
         }
     }
 
-    private static boolean sameEmail(String left, String right) {
+    private static boolean sameFoldedText(String left, String right) {
         return Arrays.equals(
                 left.codePoints().map(EmailCaseFold::foldCharacter).toArray(),
                 right.codePoints().map(EmailCaseFold::foldCharacter).toArray());

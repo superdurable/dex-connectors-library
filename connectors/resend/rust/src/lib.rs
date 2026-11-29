@@ -653,6 +653,30 @@ impl Client {
     pub fn create_contact(self: &Arc<Self>) -> CreateContactOperation {
         CreateContactOperation(self.clone())
     }
+    /// Bind createDomain to this Resend client.
+    pub fn create_domain(self: &Arc<Self>) -> CreateDomainOperation {
+        CreateDomainOperation(self.clone())
+    }
+    /// Bind createDomainClaim to this Resend client.
+    pub fn create_domain_claim(self: &Arc<Self>) -> CreateDomainClaimOperation {
+        CreateDomainClaimOperation(self.clone())
+    }
+    /// Bind createInboxLabel to this Resend client.
+    pub fn create_inbox_label(self: &Arc<Self>) -> CreateInboxLabelOperation {
+        CreateInboxLabelOperation(self.clone())
+    }
+    /// Bind createSegment to this Resend client.
+    pub fn create_segment(self: &Arc<Self>) -> CreateSegmentOperation {
+        CreateSegmentOperation(self.clone())
+    }
+    /// Bind createTopic to this Resend client.
+    pub fn create_topic(self: &Arc<Self>) -> CreateTopicOperation {
+        CreateTopicOperation(self.clone())
+    }
+    /// Bind createContactProperty to this Resend client.
+    pub fn create_contact_property(self: &Arc<Self>) -> CreateContactPropertyOperation {
+        CreateContactPropertyOperation(self.clone())
+    }
     /// Bind replyInboxThreadEmail to this client.
     pub fn reply_inbox_thread_email(self: &Arc<Self>) -> ReplyInboxThreadEmailOperation {
         ReplyInboxThreadEmailOperation(self.clone())

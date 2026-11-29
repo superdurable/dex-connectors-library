@@ -28,6 +28,7 @@ Key = tuple[str, str, tuple[tuple[str, str], ...]]
 class _RecordedProvider(ThreadingHTTPServer):
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Request)
+        self.recorded_exchanges: list[dict[str, Any]] | None = None
         self.unknown_template: Key = ("POST", "/templates/unconfirmed/duplicate", ())
         self.recovery_requests: list[str] = []
         self.replies: dict[Key, bytes] = {}
@@ -56,6 +57,27 @@ class _Request(BaseHTTPRequestHandler):
         provider = cast(_RecordedProvider, self.server)
         uri = urlsplit(self.path)
         key = (self.command, unquote(uri.path), tuple(sorted(parse_qsl(uri.query, keep_blank_values=True))))
+        if provider.recorded_exchanges is not None:
+            if not provider.recorded_exchanges:
+                self.send_error(422, "extra provider request")
+                return
+            exchange = provider.recorded_exchanges.pop(0)
+            query = tuple(sorted((k, v) for k, values in exchange.get("query", {}).items() for v in values))
+            payload = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            if (
+                key != (exchange["method"], exchange["path"], query)
+                or (json.loads(payload) if payload else None) != exchange.get("requestBody")
+                or self.headers.get("Authorization") != "Bearer test-secret-token"
+                or self.headers.get("Idempotency-Key") is not None
+            ):
+                self.send_error(422, "unexpected read-back request")
+                return
+            body = exchange["body"].encode()
+            self.send_response(exchange["status"])
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         body = provider.replies.get(key)
         if self.headers.get("Authorization") != "Bearer test-secret-token" or body is None:
             self.send_error(400)
@@ -174,6 +196,16 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
                 assert result.status == dex.FlowStatus.COMPLETED, (operation, result.error_message)
                 assert result.single_output(dict[str, Any]) == row["expected"]["output"], operation
             assert provider.attempts == dict.fromkeys(provider.replies, 2)
+            recovery = next(row for row in rows if row["name"] == "createSegment-restart-paginated-lookup")
+            provider.recorded_exchanges = recovery["exchanges"].copy()
+            flow_id = f"resend-paginated-{uuid4().hex}"
+            await client.start_flow(
+                flows["createSegment"], flow_id, resend.CreateSegmentInput(**recovery["input"])
+            )
+            result = await client.wait_for_flow(flow_id, timedelta(seconds=30))
+            assert result.single_output(dict[str, Any]) == recovery["expected"]["output"]
+            assert provider.recorded_exchanges == []
+            provider.recorded_exchanges = None
             provider.replies[("POST", "/broadcasts/recovery-broadcast/send", ())] = (
                 b'{"id":"recovery-broadcast"}'
             )

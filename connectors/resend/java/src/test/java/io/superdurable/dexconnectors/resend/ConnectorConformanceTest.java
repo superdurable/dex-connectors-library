@@ -198,6 +198,54 @@ class ConnectorConformanceTest {
                         scenario,
                         provider);
                 return;
+            case "createDomain":
+                replayLimited(
+                        client.createDomain(),
+                        call,
+                        JSON.treeToValue(input, CreateDomainInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createDomainClaim":
+                replayLimited(
+                        client.createDomainClaim(),
+                        call,
+                        JSON.treeToValue(input, CreateDomainClaimInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createInboxLabel":
+                replayLimited(
+                        client.createInboxLabel(),
+                        call,
+                        JSON.treeToValue(input, CreateInboxLabelInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createSegment":
+                replayLimited(
+                        client.createSegment(),
+                        call,
+                        JSON.treeToValue(input, CreateSegmentInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createTopic":
+                replayLimited(
+                        client.createTopic(),
+                        call,
+                        JSON.treeToValue(input, CreateTopicInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createContactProperty":
+                replayLimited(
+                        client.createContactProperty(),
+                        call,
+                        JSON.treeToValue(input, CreateContactPropertyInput.class),
+                        scenario,
+                        provider);
+                return;
             case "getEmail":
                 attempt =
                         client.getEmail()

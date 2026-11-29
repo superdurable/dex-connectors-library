@@ -143,6 +143,12 @@ class _OperationBindings(TypedDict, total=False):
     create_suppression: Mutation[models.CreateSuppressionInput, models.SuppressionReference]
     batch_add_suppressions: Mutation[models.BatchAddSuppressionsInput, models.SuppressionBatch]
     send_broadcast: Mutation[models.SendBroadcastInput, models.BroadcastReference]
+    create_domain: Mutation[models.CreateDomainInput, models.DomainReference]
+    create_domain_claim: Mutation[models.CreateDomainClaimInput, models.DomainClaim]
+    create_inbox_label: Mutation[models.CreateInboxLabelInput, models.InboxLabelReference]
+    create_segment: Mutation[models.CreateSegmentInput, models.SegmentReference]
+    create_topic: Mutation[models.CreateTopicInput, models.TopicReference]
+    create_contact_property: Mutation[models.CreateContactPropertyInput, models.ContactPropertyReference]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -752,6 +758,39 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.send_broadcast,
                 definitions.SEND_BROADCAST_DEFINITION,
+            ),
+            create_domain=_mutation(
+                queries.get("create_domain"),
+                client,
+                Client.create_domain,
+                definitions.CREATE_DOMAIN_DEFINITION,
+            ),
+            create_domain_claim=_mutation(
+                queries.get("create_domain_claim"),
+                client,
+                Client.create_domain_claim,
+                definitions.CREATE_DOMAIN_CLAIM_DEFINITION,
+            ),
+            create_inbox_label=_mutation(
+                queries.get("create_inbox_label"),
+                client,
+                Client.create_inbox_label,
+                definitions.CREATE_INBOX_LABEL_DEFINITION,
+            ),
+            create_segment=_mutation(
+                queries.get("create_segment"),
+                client,
+                Client.create_segment,
+                definitions.CREATE_SEGMENT_DEFINITION,
+            ),
+            create_topic=_mutation(
+                queries.get("create_topic"), client, Client.create_topic, definitions.CREATE_TOPIC_DEFINITION
+            ),
+            create_contact_property=_mutation(
+                queries.get("create_contact_property"),
+                client,
+                Client.create_contact_property,
+                definitions.CREATE_CONTACT_PROPERTY_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

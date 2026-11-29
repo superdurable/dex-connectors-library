@@ -27,6 +27,30 @@ impl CreateContact {
     }
 }
 
+pub struct CreateDomain;
+
+impl CreateDomain {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createDomain"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend created or confirmed the domain.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected creation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap was reached without confirming creation.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateContact;
 
 impl UpdateContact {
@@ -295,6 +319,30 @@ impl ListEmails {
     }
 }
 
+pub struct CreateTopic;
+
+impl CreateTopic {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createTopic"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend created the topic.", false),
+                sdk::BranchDefinition::new(r"uncertain", r"Resend may have created the topic but read-back could not confirm it after the send cap.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct GetTopic;
 
 impl GetTopic {
@@ -543,6 +591,30 @@ impl GetEmailMetrics {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateSegment;
+
+impl CreateSegment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createSegment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend created the requested resource.", false),
+                sdk::BranchDefinition::new(r"uncertain", r"Resend may have created the segment but read-back could not confirm it after the send cap.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }
@@ -825,6 +897,30 @@ impl GetContactImport {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateContactProperty;
+
+impl CreateContactProperty {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createContactProperty"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend created the contact property.", false),
+                sdk::BranchDefinition::new(r"uncertain", r"Resend may have created the property but read-back could not confirm it after the send cap.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }
@@ -2265,6 +2361,30 @@ impl ListInboxLabels {
     }
 }
 
+pub struct CreateInboxLabel;
+
+impl CreateInboxLabel {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createInboxLabel"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend created the label.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming creation.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateInboxLabel;
 
 impl UpdateInboxLabel {
@@ -2747,6 +2867,30 @@ impl SendInboxDraft {
             },
             repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
             max_sends: 0,
+        }
+    }
+}
+
+pub struct CreateDomainClaim;
+
+impl CreateDomainClaim {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createDomainClaim"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend completed the claim request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the claim.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }

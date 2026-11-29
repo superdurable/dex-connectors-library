@@ -23,6 +23,7 @@ interface RecordedRead {
   input: unknown;
   expected: { output: unknown };
   exchanges: {
+    status: number;
     method: string;
     path: string;
     query?: Record<string, string[]>;
@@ -59,6 +60,7 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     cases.set(scenario.operation, scenario);
   }
   for (const row of rows) if (row.name.endsWith('-workerUpdate')) cases.set(row.operation, row);
+  let recordedExchanges: RecordedRead['exchanges'] | undefined;
   const recoveryRequests: string[] = [];
   const unknownTemplate = key('POST', '/templates/unconfirmed/duplicate', []);
   const replies = new Map<string, string>();
@@ -68,6 +70,30 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
   const server = createServer(async (request, response) => {
     const uri = new URL(request.url ?? '/', 'http://localhost');
     const route = key(request.method ?? '', decodeURIComponent(uri.pathname), uri.searchParams);
+    if (recordedExchanges) {
+      const exchange = recordedExchanges.shift();
+      const query = Object.entries(exchange?.query ?? {}).flatMap(([name, values]) =>
+        values.map((value) => [name, value] as [string, string]),
+      );
+      const body = await readRequestBody(request);
+      if (
+        !exchange ||
+        route !== key(exchange.method, exchange.path, query) ||
+        request.headers.authorization !== 'Bearer test-secret-token' ||
+        request.headers['idempotency-key'] !== undefined ||
+        !isDeepStrictEqual(
+          body ? models.parseExactIntegerJSON(body) : undefined,
+          exchange.requestBody,
+        )
+      ) {
+        response.writeHead(422).end();
+        return;
+      }
+      response
+        .writeHead(exchange.status, { 'Content-Type': 'application/json' })
+        .end(exchange.body);
+      return;
+    }
     const reply = replies.get(route);
     if (!reply || request.headers.authorization !== 'Bearer test-secret-token') {
       response.writeHead(400).end();
@@ -322,6 +348,16 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       models.BatchAddSuppressionsInputSchema,
     );
     await verify('sendBroadcast', flows.sendBroadcast, models.SendBroadcastInputSchema);
+    await verify('createDomain', flows.createDomain, models.CreateDomainInputSchema);
+    await verify('createDomainClaim', flows.createDomainClaim, models.CreateDomainClaimInputSchema);
+    await verify('createInboxLabel', flows.createInboxLabel, models.CreateInboxLabelInputSchema);
+    await verify('createSegment', flows.createSegment, models.CreateSegmentInputSchema);
+    await verify('createTopic', flows.createTopic, models.CreateTopicInputSchema);
+    await verify(
+      'createContactProperty',
+      flows.createContactProperty,
+      models.CreateContactPropertyInputSchema,
+    );
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',
@@ -362,6 +398,12 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     await verify('getInboxThread', flows.getInboxThread, models.GetInboxThreadInputSchema);
     await verify('getDomainClaim', flows.getDomainClaim, models.GetDomainClaimInputSchema);
     expect(attempts).toEqual(new Map([...replies.keys()].map((k) => [k, 2])));
+    const recovery = rows.find((row) => row.name === 'createSegment-restart-paginated-lookup')!;
+    recordedExchanges = [...recovery.exchanges];
+    cases.set('createSegment', recovery);
+    await verify('createSegment', flows.createSegment, models.CreateSegmentInputSchema);
+    expect(recordedExchanges).toEqual([]);
+    recordedExchanges = undefined;
     replies.set(
       key('POST', '/broadcasts/recovery-broadcast/send', []),
       '{"id":"recovery-broadcast"}',

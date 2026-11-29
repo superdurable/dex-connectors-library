@@ -17,7 +17,9 @@ export function updateSegment(value: Models.UpdateSegmentInput): Record<string, 
   if (isBlank(value.name)) throw new TypeError('invalid segment name');
   return { name: value.name };
 }
-export function updateTopic(value: Models.UpdateTopicInput): Record<string, unknown> {
+export function updateTopic(
+  value: Pick<Models.UpdateTopicInput, 'name' | 'description' | 'visibility'>,
+): Record<string, unknown> {
   const fields: Record<string, unknown> = {};
   if (value.name != null) {
     if (isBlank(value.name) || Buffer.byteLength(value.name) > 50) throw new TypeError('invalid topic name');
@@ -34,7 +36,9 @@ export function updateTopic(value: Models.UpdateTopicInput): Record<string, unkn
   }
   return selected(fields);
 }
-export function updateInboxLabel(value: Models.UpdateInboxLabelInput): Record<string, unknown> {
+export function updateInboxLabel(
+  value: Pick<Models.UpdateInboxLabelInput, 'name' | 'color'>,
+): Record<string, unknown> {
   const fields: Record<string, unknown> = {};
   if (value.name != null) {
     if (isBlank(value.name)) throw new TypeError('invalid label name');
@@ -280,7 +284,9 @@ const nativeJSON = JSON as typeof JSON & {
   isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
 };
 
-export function updateContactProperty(value: Models.UpdateContactPropertyInput): Record<string, unknown> {
+export function updateContactProperty(
+  value: Pick<Models.UpdateContactPropertyInput, 'fallbackValue'>,
+): Record<string, unknown> {
   const scalar = value.fallbackValue;
   const fallback = nativeJSON.isRawJSON(scalar) ? Number(scalar.rawJSON) : scalar;
   if (typeof fallback !== 'string' && !(typeof fallback === 'number' && Number.isFinite(fallback)))
@@ -425,4 +431,68 @@ export function sendBroadcast(
   return value.scheduledAt
     ? updateScheduledEmail({ ...value, scheduledAt: value.scheduledAt })
     : undefined;
+}
+
+export function createSegment(value: Models.CreateSegmentInput): Record<string, unknown> {
+  if (isBlank(value.name)) throw new TypeError('a segment name is required');
+  return { name: value.name };
+}
+
+export function createTopic(value: Models.CreateTopicInput): Record<string, unknown> {
+  if (isBlank(value.name) || !['opt_in', 'opt_out'].includes(value.defaultSubscription))
+    throw new TypeError('invalid topic name or subscription');
+  return {
+    ...updateTopic({
+      name: value.name,
+      description: value.description || undefined,
+      visibility: value.visibility || undefined,
+    }),
+    default_subscription: value.defaultSubscription,
+  };
+}
+
+export function createInboxLabel(value: Models.CreateInboxLabelInput): Record<string, unknown> {
+  if (isBlank(value.name)) throw new TypeError('a label name is required');
+  return updateInboxLabel({ name: value.name, color: value.color || undefined });
+}
+
+export function createDomain(value: Models.CreateDomainInput): Record<string, unknown> {
+  if (isBlank(value.name) || /[ /\t\n]/u.test(value.name))
+    throw new TypeError('invalid domain name');
+  return { name: value.name };
+}
+
+export function createDomainClaim(value: Models.CreateDomainClaimInput): Record<string, unknown> {
+  const fields = createDomain(value);
+  if (
+    value.region &&
+    !['us-east-1', 'eu-west-1', 'sa-east-1', 'ap-northeast-1'].includes(value.region)
+  )
+    throw new TypeError('invalid sending region');
+  if (value.region) fields.region = value.region;
+  if (value.customReturnPath) fields.custom_return_path = value.customReturnPath;
+  if (value.trackingSubdomain) fields.tracking_subdomain = value.trackingSubdomain;
+  if (value.openTracking != null) fields.open_tracking = value.openTracking;
+  if (value.clickTracking != null) fields.click_tracking = value.clickTracking;
+  return fields;
+}
+
+export function createContactProperty(
+  value: Models.CreateContactPropertyInput,
+): Record<string, unknown> {
+  if (
+    !value.key ||
+    value.key.length > 50 ||
+    /[^A-Za-z0-9_]/u.test(value.key) ||
+    !['string', 'number'].includes(value.type)
+  )
+    throw new TypeError('invalid property key or type');
+  const fields: Record<string, unknown> = { key: value.key, type: value.type };
+  if (value.fallbackValue != null) {
+    const fallback = updateContactProperty({ fallbackValue: value.fallbackValue }).fallback_value;
+    if (typeof fallback !== value.type)
+      throw new TypeError('fallback must match the property type');
+    fields.fallback_value = fallback;
+  }
+  return fields;
 }

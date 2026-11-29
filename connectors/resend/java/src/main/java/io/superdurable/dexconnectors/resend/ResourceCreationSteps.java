@@ -5,10 +5,16 @@ package io.superdurable.dexconnectors.resend;
 
 import com.fasterxml.jackson.annotation.*;
 
+import io.superdurable.dexconnectors.resend.AccountReadsModels.DomainClaim;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.BroadcastReference;
+import io.superdurable.dexconnectors.resend.ResourceActionModels.DomainReference;
 import io.superdurable.dexconnectors.resend.ResourceCreationModels.*;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.ContactPropertyReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.ContactReference;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.InboxLabelReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.InboxReference;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.SegmentReference;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.TopicReference;
 import io.superdurable.dexconnectors.sdk.*;
 
 import java.util.function.Function;
@@ -199,5 +205,225 @@ public final class ResourceCreationSteps {
                 connection,
                 mapInput,
                 SendBroadcastResult::new);
+    }
+
+    /** Concrete Dex Step input for the createDomain result. */
+    public static final class CreateDomainResult extends MutationResult<DomainReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public CreateDomainResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DomainReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createDomain action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateDomainInput, DomainReference, CreateDomainResult>
+                    newCreateDomainStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateDomainInput, DomainReference> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateDomainInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateDomainResult::new);
+    }
+
+    /** Concrete Dex Step input for the createDomainClaim result. */
+    public static final class CreateDomainClaimResult extends MutationResult<DomainClaim> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public CreateDomainClaimResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") DomainClaim value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createDomainClaim action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, CreateDomainClaimInput, DomainClaim, CreateDomainClaimResult>
+                    newCreateDomainClaimStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateDomainClaimInput, DomainClaim> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateDomainClaimInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateDomainClaimResult::new);
+    }
+
+    /** Concrete Dex Step input for the createInboxLabel result. */
+    public static final class CreateInboxLabelResult extends MutationResult<InboxLabelReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public CreateInboxLabelResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxLabelReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createInboxLabel action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, CreateInboxLabelInput, InboxLabelReference, CreateInboxLabelResult>
+                    newCreateInboxLabelStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateInboxLabelInput, InboxLabelReference> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateInboxLabelInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateInboxLabelResult::new);
+    }
+
+    /** Concrete Dex Step input for the createSegment result. */
+    public static final class CreateSegmentResult extends MutationResult<SegmentReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public CreateSegmentResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") SegmentReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createSegment action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateSegmentInput, SegmentReference, CreateSegmentResult>
+                    newCreateSegmentStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateSegmentInput, SegmentReference> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateSegmentInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateSegmentResult::new);
+    }
+
+    /** Concrete Dex Step input for the createTopic result. */
+    public static final class CreateTopicResult extends MutationResult<TopicReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public CreateTopicResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TopicReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createTopic action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateTopicInput, TopicReference, CreateTopicResult>
+                    newCreateTopicStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateTopicInput, TopicReference> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateTopicInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateTopicResult::new);
+    }
+
+    /** Concrete Dex Step input for the createContactProperty result. */
+    public static final class CreateContactPropertyResult
+            extends MutationResult<ContactPropertyReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public CreateContactPropertyResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ContactPropertyReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Bind the createContactProperty action to a named Resend connection and its branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            CreateContactPropertyInput,
+                            ContactPropertyReference,
+                            CreateContactPropertyResult>
+                    newCreateContactPropertyStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateContactPropertyInput, ContactPropertyReference>
+                                    operation,
+                            ConnectionRef connection,
+                            Function<I, CreateContactPropertyInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateContactPropertyResult::new);
     }
 }

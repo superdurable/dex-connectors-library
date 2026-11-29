@@ -432,3 +432,61 @@ def batch_add_suppressions(value: models.BatchAddSuppressionsInput) -> dict[str,
 
 def send_broadcast(value: models.SendBroadcastInput) -> dict[str, object] | None:
     return update_scheduled_email(value) if value.scheduled_at else None
+
+
+def create_segment(value: models.CreateSegmentInput) -> dict[str, object]:
+    if not value.name.strip(_GO_SPACE):
+        raise ValueError("a segment name is required")
+    return {"name": value.name}
+
+
+def create_topic(value: models.CreateTopicInput) -> dict[str, object]:
+    if value.default_subscription not in {"opt_in", "opt_out"}:
+        raise ValueError("invalid topic subscription")
+    fields = update_topic(
+        models.UpdateTopicInput(
+            name=value.name, description=value.description or None, visibility=value.visibility or None
+        )
+    )
+    fields["default_subscription"] = value.default_subscription
+    return fields
+
+
+def create_inbox_label(value: models.CreateInboxLabelInput) -> dict[str, object]:
+    return update_inbox_label(models.UpdateInboxLabelInput(name=value.name, color=value.color or None))
+
+
+def create_domain(value: models.CreateDomainInput | models.CreateDomainClaimInput) -> dict[str, object]:
+    if not value.name.strip(_GO_SPACE) or any(character in value.name for character in " /\t\n"):
+        raise ValueError("invalid domain name")
+    return {"name": value.name}
+
+
+def create_domain_claim(value: models.CreateDomainClaimInput) -> dict[str, object]:
+    fields = create_domain(value)
+    if value.region not in {"", "us-east-1", "eu-west-1", "sa-east-1", "ap-northeast-1"}:
+        raise ValueError("invalid sending region")
+    if value.region:
+        fields["region"] = value.region
+    if value.tracking_subdomain:
+        fields["tracking_subdomain"] = value.tracking_subdomain
+    if value.custom_return_path:
+        fields["custom_return_path"] = value.custom_return_path
+    if value.open_tracking is not None:
+        fields["open_tracking"] = value.open_tracking
+    if value.click_tracking is not None:
+        fields["click_tracking"] = value.click_tracking
+    return fields
+
+
+def create_contact_property(value: models.CreateContactPropertyInput) -> dict[str, object]:
+    if not re.fullmatch(r"[a-zA-Z0-9_]{1,50}", value.key) or value.type not in {"string", "number"}:
+        raise ValueError("invalid property key or type")
+    fields: dict[str, object] = {"key": value.key, "type": value.type}
+    if value.fallback_value is not None:
+        if isinstance(value.fallback_value, str) != (value.type == "string"):
+            raise ValueError("fallback must match the property type")
+        fields.update(
+            update_contact_property(models.UpdateContactPropertyInput(fallback_value=value.fallback_value))
+        )
+    return fields

@@ -15,7 +15,7 @@ import java.util.*;
 final class ContactPropertyQueries {
     private ContactPropertyQueries() {}
 
-    private static ContactProperty decodeContactProperty(JsonNode fields) {
+    static ContactProperty decodeContactProperty(JsonNode fields) {
         return new ContactProperty(
                 text(field(fields, "id")),
                 text(field(fields, "key")),

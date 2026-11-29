@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    BroadcastReference, Client, ContactReference, InboxReference, generated_definitions,
-    resource_actions::acknowledged_id, resource_query_parameters::segment,
+    BroadcastReference, Client, ContactPropertyReference, ContactReference, DomainClaim,
+    DomainReference, InboxLabelReference, InboxReference, SegmentReference, TopicReference,
+    generated_definitions, provider_fields::ProviderFields, resource_actions::acknowledged_id,
+    resource_query_parameters::segment,
 };
 use dex_connectors_sdk::{
     Call, CallId, FailureKind, IdempotencyKey, Mutation, MutationAttempt, MutationDefinition,
@@ -32,7 +34,7 @@ pub struct SuppressionBatch {
     /// Acknowledged suppressions in provider order.
     pub data: Vec<SuppressionReference>,
 }
-fn same_email(left: &str, right: &str) -> bool {
+fn same_folded_text(left: &str, right: &str) -> bool {
     left.eq_ignore_ascii_case(right)
         || left
             .chars()
@@ -314,7 +316,7 @@ impl BatchAddSuppressionsInput {
                 crate::contacts::decode_suppression(f)
                     .filter(|v| !v.email.is_empty() && !v.id.is_empty())
             })?;
-            if !result.is_some_and(|v| same_email(&v.email, email)) {
+            if !result.is_some_and(|v| same_folded_text(&v.email, email)) {
                 break;
             }
         }
@@ -444,4 +446,589 @@ pub fn new_send_broadcast_step<I>(
         ));
     }
     MutationStep::new(config)
+}
+
+/// Input for createDomain.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateDomainInput {
+    /// Name is the DNS domain name to register.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+}
+impl CreateDomainInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        valid_domain_name(&self.name)
+            .then(|| creation_request("/domains", json!({"name":self.name})))
+    }
+
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        if let Some((domains, more)) = client.lookup_resource(call, "/domains", |fields| {
+            crate::queries::decode_page(fields, crate::queries::decode_domain)
+        })? && more
+            && !domains
+                .iter()
+                .any(|domain| !domain.id.is_empty() && same_folded_text(&domain.name, &self.name))
+        {
+            return Err(());
+        }
+        Ok(())
+    }
+}
+
+/// The createDomain mutation bound to a Resend client.
+pub struct CreateDomainOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateDomainOperation {
+    type Input = CreateDomainInput;
+    type Output = DomainReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateDomain::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createDomain",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| DomainReference { id }),
+        )
+    }
+}
+/// Bind createDomain to a named Resend connection and its branch targets.
+pub fn new_create_domain_step<I>(
+    config: MutationStepConfig<I, CreateDomainOperation>,
+) -> Result<MutationStep<I, CreateDomainOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createDomainClaim.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateDomainClaimInput {
+    /// Name is the DNS domain to claim.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+    /// Region is a Resend sending region; blank uses the provider default.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub region: String,
+    /// CustomReturnPath is the optional Return-Path subdomain.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub custom_return_path: String,
+    /// OpenTracking controls open tracking when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub open_tracking: Option<bool>,
+    /// ClickTracking controls click tracking when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub click_tracking: Option<bool>,
+    /// TrackingSubdomain is the optional tracking DNS label.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub tracking_subdomain: String,
+}
+impl CreateDomainClaimInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        if !valid_domain_name(&self.name)
+            || !matches!(
+                self.region.as_str(),
+                "" | "us-east-1" | "eu-west-1" | "sa-east-1" | "ap-northeast-1"
+            )
+        {
+            return None;
+        }
+        let mut fields = json!({"name":self.name});
+        if !self.region.is_empty() {
+            fields["region"] = json!(self.region);
+        }
+        if !self.custom_return_path.is_empty() {
+            fields["custom_return_path"] = json!(self.custom_return_path);
+        }
+        if !self.tracking_subdomain.is_empty() {
+            fields["tracking_subdomain"] = json!(self.tracking_subdomain);
+        }
+        if let Some(tracking) = self.open_tracking {
+            fields["open_tracking"] = json!(tracking);
+        }
+        if let Some(tracking) = self.click_tracking {
+            fields["click_tracking"] = json!(tracking);
+        }
+        Some(creation_request("/domains/claim", fields))
+    }
+
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        let Some((domains, more)) = client.lookup_resource(call, "/domains", |fields| {
+            crate::queries::decode_page(fields, crate::queries::decode_domain)
+        })?
+        else {
+            return Ok(());
+        };
+        if let Some(domain) = domains
+            .into_iter()
+            .find(|domain| same_folded_text(&domain.name, &self.name))
+        {
+            let path = format!("/domains/{}/claim", segment(&domain.id).ok_or(())?);
+            client.lookup_resource(call, &path, decode_created_claim)?;
+        } else if more {
+            return Err(());
+        }
+        Ok(())
+    }
+}
+
+/// The createDomainClaim mutation bound to a Resend client.
+pub struct CreateDomainClaimOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateDomainClaimOperation {
+    type Input = CreateDomainClaimInput;
+    type Output = DomainClaim;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateDomainClaim::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createDomainClaim",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            decode_created_claim,
+        )
+    }
+}
+/// Bind createDomainClaim to a named Resend connection and its branch targets.
+pub fn new_create_domain_claim_step<I>(
+    config: MutationStepConfig<I, CreateDomainClaimOperation>,
+) -> Result<MutationStep<I, CreateDomainClaimOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createInboxLabel.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateInboxLabelInput {
+    /// InboxID is the inbox ID or email address.
+    #[serde(deserialize_with = "null_as_default")]
+    pub inbox_id: String,
+    /// Name is unique within the inbox, ignoring case.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+    /// Color is optional #RRGGBB; blank uses Resend's palette.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub color: String,
+}
+impl CreateInboxLabelInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/inboxes/{}/labels", segment(&self.inbox_id)?))
+    }
+
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        if self.name.trim().is_empty() {
+            return None;
+        }
+        let mut fields = json!({"name":self.name});
+        if !self.color.is_empty() {
+            let color = self.color.strip_prefix('#')?;
+            if color.len() != 6 || !color.bytes().all(|c| c.is_ascii_hexdigit()) {
+                return None;
+            }
+            fields["color"] = json!(self.color);
+        }
+        Some(creation_request(&self.path()?, fields))
+    }
+
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        client.lookup_resource(
+            call,
+            &self.path().ok_or(())?,
+            crate::inboxes::decode_inbox_label_list,
+        )?;
+        Ok(())
+    }
+}
+
+/// The createInboxLabel mutation bound to a Resend client.
+pub struct CreateInboxLabelOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateInboxLabelOperation {
+    type Input = CreateInboxLabelInput;
+    type Output = InboxLabelReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateInboxLabel::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createInboxLabel",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| InboxLabelReference { id }),
+        )
+    }
+}
+/// Bind createInboxLabel to a named Resend connection and its branch targets.
+pub fn new_create_inbox_label_step<I>(
+    config: MutationStepConfig<I, CreateInboxLabelOperation>,
+) -> Result<MutationStep<I, CreateInboxLabelOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createSegment.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateSegmentInput {
+    /// Name is the segment name.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+}
+impl CreateSegmentInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        (!self.name.trim().is_empty())
+            .then(|| creation_request("/segments", json!({"name":self.name})))
+    }
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        scan_collection(
+            client,
+            call,
+            "/segments",
+            crate::queries::decode_segment,
+            |segment| &segment.id,
+            |segment| same_folded_text(&segment.name, &self.name),
+        )
+    }
+}
+
+/// The createSegment mutation bound to a Resend client.
+pub struct CreateSegmentOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateSegmentOperation {
+    type Input = CreateSegmentInput;
+    type Output = SegmentReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateSegment::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createSegment",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| SegmentReference { id }),
+        )
+    }
+}
+/// Bind createSegment to a named Resend connection and its branch targets.
+pub fn new_create_segment_step<I>(
+    config: MutationStepConfig<I, CreateSegmentOperation>,
+) -> Result<MutationStep<I, CreateSegmentOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createTopic.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTopicInput {
+    /// Name is the topic name, up to 50 characters.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+    /// DefaultSubscription is opt_in or opt_out.
+    #[serde(deserialize_with = "null_as_default")]
+    pub default_subscription: String,
+    /// Description is optional text, up to 200 characters.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub description: String,
+    /// Visibility is public or private; blank uses Resend's private default.
+    #[serde(
+        deserialize_with = "null_as_default",
+        skip_serializing_if = "String::is_empty"
+    )]
+    pub visibility: String,
+}
+impl CreateTopicInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        if self.name.trim().is_empty()
+            || self.name.len() > 50
+            || self.description.len() > 200
+            || !matches!(self.visibility.as_str(), "" | "public" | "private")
+            || !matches!(self.default_subscription.as_str(), "opt_in" | "opt_out")
+        {
+            return None;
+        }
+        let mut fields = json!({"name":self.name,"default_subscription":self.default_subscription});
+        if !self.description.is_empty() {
+            fields["description"] = json!(self.description);
+        }
+        if !self.visibility.is_empty() {
+            fields["visibility"] = json!(self.visibility);
+        }
+        Some(creation_request("/topics", fields))
+    }
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        scan_collection(
+            client,
+            call,
+            "/topics",
+            crate::queries::decode_topic,
+            |topic| &topic.id,
+            |topic| same_folded_text(&topic.name, &self.name),
+        )
+    }
+}
+
+/// The createTopic mutation bound to a Resend client.
+pub struct CreateTopicOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateTopicOperation {
+    type Input = CreateTopicInput;
+    type Output = TopicReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateTopic::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createTopic",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| TopicReference { id }),
+        )
+    }
+}
+/// Bind createTopic to a named Resend connection and its branch targets.
+pub fn new_create_topic_step<I>(
+    config: MutationStepConfig<I, CreateTopicOperation>,
+) -> Result<MutationStep<I, CreateTopicOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createContactProperty.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateContactPropertyInput {
+    /// Key is an alphanumeric or underscore identifier, at most 50 characters.
+    #[serde(deserialize_with = "null_as_default")]
+    pub key: String,
+    /// Type is string or number and is immutable after creation.
+    #[serde(deserialize_with = "null_as_default")]
+    pub r#type: String,
+    /// FallbackValue is an optional string or number matching Type.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fallback_value: Option<serde_json::Value>,
+}
+impl CreateContactPropertyInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        if self.key.is_empty()
+            || self.key.len() > 50
+            || !self
+                .key
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'_')
+            || !matches!(self.r#type.as_str(), "string" | "number")
+        {
+            return None;
+        }
+        let mut fields = json!({"key":self.key,"type":self.r#type});
+        if let Some(fallback) = self
+            .fallback_value
+            .as_ref()
+            .filter(|value| !value.is_null())
+        {
+            if !(fallback.is_string() && self.r#type == "string"
+                || fallback.is_number() && self.r#type == "number")
+            {
+                return None;
+            }
+            fields["fallback_value"] =
+                crate::contact_property_queries::untyped_json(fallback.clone())?;
+        }
+        Some(creation_request("/contact-properties", fields))
+    }
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        scan_collection(
+            client,
+            call,
+            "/contact-properties",
+            crate::contact_property_queries::decode_contact_property,
+            |property| &property.id,
+            |property| property.key == self.key,
+        )
+    }
+}
+
+/// The createContactProperty mutation bound to a Resend client.
+pub struct CreateContactPropertyOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateContactPropertyOperation {
+    type Input = CreateContactPropertyInput;
+    type Output = ContactPropertyReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateContactProperty::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createContactProperty",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| ContactPropertyReference { id }),
+        )
+    }
+}
+/// Bind createContactProperty to a named Resend connection and its branch targets.
+pub fn new_create_contact_property_step<I>(
+    config: MutationStepConfig<I, CreateContactPropertyOperation>,
+) -> Result<MutationStep<I, CreateContactPropertyOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+fn creation_request(path: &str, body: serde_json::Value) -> (String, Option<Vec<u8>>) {
+    (path.to_owned(), Some(body.to_string().into_bytes()))
+}
+
+fn valid_domain_name(name: &str) -> bool {
+    !name.trim().is_empty() && !name.contains([' ', '/', '\t', '\n'])
+}
+
+fn decode_created_claim(fields: &ProviderFields) -> Option<DomainClaim> {
+    crate::account_reads::decode_domain_claim(fields)
+        .filter(|claim| !claim.id.is_empty() && !claim.name.is_empty())
+}
+
+fn scan_collection<Row>(
+    client: &Client,
+    call: &Call<'_>,
+    path: &str,
+    decode: impl Fn(&ProviderFields) -> Option<Row>,
+    identifier: impl Fn(&Row) -> &str,
+    matches: impl Fn(&Row) -> bool,
+) -> Result<(), ()> {
+    let mut page = crate::PageInput {
+        limit: 100,
+        after: String::new(),
+    };
+    for _ in 0..100 {
+        let query = crate::queries::page_query(&page, false).ok_or(())?;
+        let (rows, more) = client
+            .lookup_resource(call, &format!("{path}{query}"), |fields| {
+                crate::queries::decode_page(fields, &decode)
+            })?
+            .ok_or(())?;
+        if rows.iter().any(&matches) || !more {
+            return Ok(());
+        }
+        let next = identifier(rows.last().ok_or(())?);
+        if next == page.after {
+            return Err(());
+        }
+        page.after = next.to_owned();
+    }
+    Err(())
 }

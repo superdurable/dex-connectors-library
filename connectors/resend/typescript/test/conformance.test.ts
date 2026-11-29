@@ -448,6 +448,48 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder, cont
       models.SendBroadcastInputSchema.parse(scenario.input),
       scenario.idempotencyKey!,
     );
+  if (scenario.operation === 'createDomain')
+    return replayMutation(
+      client.createDomain(),
+      call,
+      models.CreateDomainInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createDomainClaim')
+    return replayMutation(
+      client.createDomainClaim(),
+      call,
+      models.CreateDomainClaimInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createInboxLabel')
+    return replayMutation(
+      client.createInboxLabel(),
+      call,
+      models.CreateInboxLabelInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createSegment')
+    return replayMutation(
+      client.createSegment(),
+      call,
+      models.CreateSegmentInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createTopic')
+    return replayMutation(
+      client.createTopic(),
+      call,
+      models.CreateTopicInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createContactProperty')
+    return replayMutation(
+      client.createContactProperty(),
+      call,
+      models.CreateContactPropertyInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

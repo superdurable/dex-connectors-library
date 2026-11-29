@@ -58,10 +58,13 @@ class ResendFlowTest {
                         .getOrDefault(
                                 "CONNECTOR_CONFORMANCE_FIXTURE",
                                 "../../../conformance/connectors/resend/scenarios.json");
+        Queue<JsonNode> paginatedExchanges = new java.util.concurrent.ConcurrentLinkedQueue<>();
         Map<String, JsonNode> cases = new HashMap<>();
         Map<String, JsonNode> replies = new HashMap<>();
         for (JsonNode row : JSON.readTree(Paths.get(fixture).toFile()).get("scenarios")) {
             String op = row.get("operation").asText();
+            if (row.get("name").asText().equals("createSegment-restart-paginated-lookup"))
+                cases.put("paginated-segment", row);
             if (row.get("name").asText().equals(op + "-success")) {
                 cases.putIfAbsent(op, row);
             } else if (row.get("name").asText().equals(op + "-workerUpdate")) {
@@ -106,6 +109,40 @@ class ResendFlowTest {
                                 exchange.getRequestMethod()
                                         + " "
                                         + requestKey(exchange.getRequestURI());
+                        JsonNode expected = paginatedExchanges.poll();
+                        if (expected != null) {
+                            Map<String, List<String>> query = new TreeMap<>();
+                            expected.path("query")
+                                    .fields()
+                                    .forEachRemaining(entry -> {
+                                        List<String> values = new ArrayList<>();
+                                        entry.getValue()
+                                                .forEach(value -> values.add(value.asText()));
+                                        query.put(entry.getKey(), values);
+                                    });
+                            assertEquals(
+                                    expected.get("method").asText()
+                                            + " "
+                                            + expected.get("path").asText()
+                                            + "?"
+                                            + query,
+                                    path);
+                            assertEquals(
+                                    "Bearer test-secret-token",
+                                    exchange.getRequestHeaders().getFirst("Authorization"));
+                            assertNull(exchange.getRequestHeaders().getFirst("Idempotency-Key"));
+                            if (expected.has("requestBody"))
+                                assertEquals(
+                                        expected.get("requestBody"),
+                                        JSON.readTree(exchange.getRequestBody()));
+                            else assertEquals(-1, exchange.getRequestBody().read());
+                            byte[] body =
+                                    expected.get("body").asText().getBytes(StandardCharsets.UTF_8);
+                            exchange.sendResponseHeaders(
+                                    expected.get("status").asInt(), body.length);
+                            exchange.getResponseBody().write(body);
+                            return;
+                        }
                         if (exchange.getRequestURI()
                                 .getPath()
                                 .startsWith("/broadcasts/recovery-broadcast")) {
@@ -933,6 +970,44 @@ class ResendFlowTest {
                             BroadcastReference.class);
                     verify(
                             dex,
+                            CreateDomainFlow.class.cast(byType.get(CreateDomainFlow.class)),
+                            cases.get("createDomain"),
+                            CreateDomainInput.class,
+                            DomainReference.class);
+                    verify(
+                            dex,
+                            CreateDomainClaimFlow.class.cast(
+                                    byType.get(CreateDomainClaimFlow.class)),
+                            cases.get("createDomainClaim"),
+                            CreateDomainClaimInput.class,
+                            DomainClaim.class);
+                    verify(
+                            dex,
+                            CreateInboxLabelFlow.class.cast(byType.get(CreateInboxLabelFlow.class)),
+                            cases.get("createInboxLabel"),
+                            CreateInboxLabelInput.class,
+                            InboxLabelReference.class);
+                    verify(
+                            dex,
+                            CreateSegmentFlow.class.cast(byType.get(CreateSegmentFlow.class)),
+                            cases.get("createSegment"),
+                            CreateSegmentInput.class,
+                            SegmentReference.class);
+                    verify(
+                            dex,
+                            CreateTopicFlow.class.cast(byType.get(CreateTopicFlow.class)),
+                            cases.get("createTopic"),
+                            CreateTopicInput.class,
+                            TopicReference.class);
+                    verify(
+                            dex,
+                            CreateContactPropertyFlow.class.cast(
+                                    byType.get(CreateContactPropertyFlow.class)),
+                            cases.get("createContactProperty"),
+                            CreateContactPropertyInput.class,
+                            ContactPropertyReference.class);
+                    verify(
+                            dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
                             cases.get("getLog"),
                             GetLogInput.class,
@@ -950,6 +1025,15 @@ class ResendFlowTest {
                             cases.get("listBroadcastClickedLinks"),
                             ListBroadcastClickedLinksInput.class,
                             BroadcastClickedLinkPage.class);
+                    JsonNode paginated = cases.get("paginated-segment");
+                    paginated.get("exchanges").forEach(paginatedExchanges::add);
+                    verify(
+                            dex,
+                            CreateSegmentFlow.class.cast(byType.get(CreateSegmentFlow.class)),
+                            paginated,
+                            CreateSegmentInput.class,
+                            SegmentReference.class);
+                    assertTrue(paginatedExchanges.isEmpty());
                     String recoveryId = "resend-read-back-" + UUID.randomUUID();
                     dex.startFlow(
                             SendBroadcastFlow.class.cast(byType.get(SendBroadcastFlow.class)),
