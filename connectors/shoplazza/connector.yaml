@@ -6,14 +6,16 @@ metadata:
   description: Read safe shop identity and currency metadata from Shoplazza.
   company: Shoplazza
   categories: [ecommerce]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   languages:
+    java: {version: v0.1.0, operations: [getShop], triggers: []}
+    rust: {version: v0.1.0, operations: [getShop], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.1.1
       operations: [getShop]
       triggers: []
-    typescript: {version: v0.1.0, operations: [getShop], triggers: []}
+    typescript: {version: v0.2.0, operations: [getShop], triggers: [], exactIntegerModels: [GetShopOutput]}
   provider: shoplazza
   codegen:
     go:

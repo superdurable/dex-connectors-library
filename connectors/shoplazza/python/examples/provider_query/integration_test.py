@@ -18,7 +18,7 @@ import dex_connectors.shoplazza as connector
 from .flow import CONNECTION_NAME, ProviderQueryFlow
 
 SUCCESS_BODY = (
-    '{"code":"0","message":"","data":{"id":42,"name":"Sample Shop","do'
+    '{"code":"0","message":"","data":{"id":9223372036854775807,"name":"Sample Shop","do'
     'main":"sample.example","currency":"USD","email":"secret@example.c'
     'om","address1":"secret"}}'
 )
@@ -34,6 +34,10 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
         assert request.url.path == "/openapi/2027-01/shop"
         if len(requests) == 1:
             return httpx.Response(503)
+        if len(requests) == 3:
+            return httpx.Response(
+                200, content=SUCCESS_BODY.replace("Sample Shop", "echo-test-shoplazza-token").encode()
+            )
         return httpx.Response(200, content=SUCCESS_BODY.encode("utf-8"))
 
     reference = sdk.ConnectionRef("shoplazza", CONNECTION_NAME)
@@ -62,8 +66,14 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(connector.GetShopOutput)
-                assert output.id
+                assert output.id == 9223372036854775807
                 assert len(requests) == 2
+                echo_id = f"shoplazza-python-echo-{uuid4().hex}"
+                await client.start_flow(flow, echo_id, connector.GetShopInput())
+                rejected = await asyncio.wait_for(client.wait_for_flow(echo_id, timedelta(seconds=25)), 30)
+                assert rejected.status == dex.FlowStatus.FAILED
+                assert "test-shoplazza-token" not in (rejected.error_message or "")
+                assert len(requests) == 3
         finally:
             await worker.stop()
             await worker_task

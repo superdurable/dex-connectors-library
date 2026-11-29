@@ -3,8 +3,8 @@
 """Shoplazza provider Query with bounded HTTP responses."""
 
 import json
+import re
 from datetime import UTC, datetime
-from urllib.parse import urlsplit
 
 import httpx
 from dex_connectors.sdk import (
@@ -51,23 +51,12 @@ def _valid_secret(value: str, limit: int) -> bool:
     )
 
 
-def _valid_base_url(value: str) -> str:
-    parsed = urlsplit(value)
-    if (
-        parsed.scheme != "https"
-        or not parsed.hostname
-        or parsed.username
-        or parsed.password
-        or parsed.query
-        or parsed.fragment
-        or parsed.path not in ("", "/")
-    ):
-        raise ValueError("invalid HTTPS provider base URL")
-    return value.rstrip("/")
-
-
 def _json_object(body: bytes) -> dict[str, object]:
-    wire = json.loads(body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+    wire = json.loads(
+        body.decode("utf-8", errors="replace"),
+        parse_constant=lambda _: (_ for _ in ()).throw(ValueError()),
+        object_pairs_hook=lambda pairs: {name.lower(): value for name, value in pairs},
+    )
     if not isinstance(wire, dict):
         raise ValueError("invalid JSON object")
     return wire
@@ -95,25 +84,22 @@ class Client:
         if (
             config is None
             or credentials is None
-            or config.timeout_seconds <= 0
-            or not 0 < config.max_response_bytes <= 16 << 20
+            or config.timeout_seconds < 0
+            or type(config.max_response_bytes) is not int
+            or config.max_response_bytes < 0
         ):
             raise ValueError("Shoplazza configuration and credential source are required")
 
         domain = config.shop_domain
-        if (
-            not domain
-            or not domain.endswith(".myshoplaza.com")
-            or ":" in domain
-            or "/" in domain
-            or any(ch.isspace() for ch in domain)
+        if not isinstance(domain, str) or not re.fullmatch(
+            r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshoplaza\.com", domain
         ):
             raise ValueError("invalid Shoplazza shop domain")
         self.base_url = "https://" + domain
 
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or 262_144
+        self.http_client = http_client or new_provider_http_client(config.timeout_seconds or 10)
         self._owns_client = http_client is None
 
     def get_shop(self) -> "GetShopOperation":
@@ -159,6 +145,11 @@ class GetShopOperation:
                 return _retry(FailureKind.RATE_LIMIT, "provider rate limited the request", delay)
             if response.status_code == 408 or response.status_code >= 500:
                 return _retry(FailureKind.AVAILABILITY, "provider is temporarily unavailable", delay)
+            if response.status_code != 200:
+                kind = FailureKind.PROVIDER_REJECTION
+                return _branch(
+                    "providerRejected", kind, "provider rejected HTTP " + str(response.status_code)
+                )
             try:
                 body = await read_bounded_body(response, self.client.max_response_bytes)
             except BodyTooLargeError:
@@ -167,17 +158,17 @@ class GetShopOperation:
                 )
             except ProviderTransportError:
                 return _retry(FailureKind.AVAILABILITY, "provider response was interrupted")
-            if response.status_code != 200:
-                kind = FailureKind.PROVIDER_REJECTION
-                return _branch(
-                    "providerRejected", kind, "provider rejected HTTP " + str(response.status_code)
-                )
             try:
                 output = self._parse(body)
             except ProviderRejection as rejection:
                 return _branch("providerRejected", rejection.kind, "provider rejected the query")
             except (ValueError, KeyError, TypeError, UnicodeDecodeError, OverflowError):
                 return _branch("invalidResponse", FailureKind.PROTOCOL, "provider returned invalid data")
+            token = credentials.access_token.reveal()
+            if any(token in field for field in (output.domain, output.name, output.currency)):
+                return _branch(
+                    "defect", FailureKind.AUTHENTICATION, "provider returned the connection credential"
+                )
             return QueryAttempt.branch_result("found", output, Receipt())
         finally:
             await response.aclose()
@@ -186,7 +177,7 @@ class GetShopOperation:
         """Build the provider request after credential and input validation."""
 
         token = credentials.access_token.reveal()
-        if not _valid_secret(token, 1024):
+        if not _valid_secret(token, 2048):
             raise ValueError("invalid access token")
         return self.client.http_client.build_request(
             "GET",
@@ -199,17 +190,20 @@ class GetShopOperation:
         """Validate the provider envelope and return only declared fields."""
 
         envelope = _json_object(body)
+        for field in ("code", "message"):
+            if envelope.get(field) is not None and not isinstance(envelope[field], str):
+                raise ValueError("invalid shop envelope")
         data = envelope["data"]
         if not isinstance(data, dict):
             raise ValueError("invalid shop")
         identifier, name, domain, currency = (data[field] for field in ("id", "name", "domain", "currency"))
         if (
-            not isinstance(identifier, int)
-            or identifier <= 0
+            type(identifier) is not int
+            or not 0 < identifier < (1 << 63)
             or not all(isinstance(value, str) for value in (name, domain, currency))
-            or not name.strip()
-            or not domain.strip()
-            or len(currency) != 3
+            or all(ch.isspace() and ch not in "\x1c\x1d\x1e\x1f" for ch in name)
+            or all(ch.isspace() and ch not in "\x1c\x1d\x1e\x1f" for ch in domain)
+            or len(currency.encode()) != 3
         ):
             raise ValueError("invalid shop fields")
         return GetShopOutput(identifier, name, domain, currency)

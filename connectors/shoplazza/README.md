@@ -14,7 +14,7 @@ GOWORK=off go test ./...
 GOWORK=off go vet ./...
 ```
 
-Provider tests use a local HTTP server. The example integration test uses a real Dex dev server and generated provider mock. Live Shoplazza authorization, `read_shop` grant, token rotation, and API behavior need verification with a user-controlled store connection.
+Provider tests use a local HTTP server. The example integration suite runs on a real Dex dev server with both the generated mock and a local HTTP provider. Live Shoplazza authorization, `read_shop` grant, token rotation, and API behavior need verification with a user-controlled store connection.
 
 ## Python
 
@@ -22,3 +22,5 @@ The `python/` package provides the `getShop` Query. Run its checked-in example f
 ## TypeScript
 
 `@superdurable/connector-shoplazza` provides the `getShop` Query and a [runnable TypeScript Dex example](typescript/examples/basic/README.md). The package replays Go-recorded provider scenarios with `npm run check`, and `npm run test:integration` verifies retry and persistence against `dexcli dev -open=false`. Real provider credentials and live API behavior have not been verified.
+
+The [Java](java/README.md) and [Rust](rust/README.md) packages implement the same query and provide project-bound Workers. All five languages keep the store ID exact through signed 64-bit JSON. If a selected store field repeats the access token, the query returns an empty `defect` result.

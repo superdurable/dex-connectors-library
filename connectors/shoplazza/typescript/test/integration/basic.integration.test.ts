@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { ShoplazzaClient } from '../../src/client.js';
-import { newConnection, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection, type GetShopOutput, type Credentials } from '../../src/index.js';
 import { ConnectionName, ShoplazzaInspectionFlow } from '../../examples/basic/flow.js';
 
 it('retries a provider 503 and persists the result through real Dex', async () => {
@@ -21,7 +21,10 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end("{\"code\":\"0\",\"message\":\"\",\"data\":{\"id\":42,\"name\":\"Sample Shop\",\"domain\":\"sample.example\",\"currency\":\"USD\",\"email\":\"secret@example.com\",\"address1\":\"secret\"}}");
+    const name = attempts === 3 ? 'echo-test-shoplazza-token' : 'Sample Shop';
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(
+      `{"code":"0","data":{"id":9223372036854775807,"name":"${name}","domain":"sample.example","currency":"USD","email":"private@example.com"}}`,
+    );
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -47,8 +50,16 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, {});
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({"currency": "USD", "domain": "sample.example", "id": 42, "name": "Sample Shop"});
+    const shop = result.singleOutput(exactIntegerJSONCodec<GetShopOutput>());
+    expect(JSON.stringify(shop.id)).toBe('9223372036854775807');
+    expect(shop).toMatchObject({ name: 'Sample Shop', domain: 'sample.example', currency: 'USD' });
     expect(attempts).toBe(2);
+    const echoId = `shoplazza-echo-${randomUUID()}`;
+    await client.startFlow(flow, echoId, {});
+    const rejected = await client.waitForFlow(echoId, 60_000);
+    expect(rejected.status).toBe('failed');
+    expect(rejected.errorMessage ?? '').not.toContain('test-shoplazza-token');
+    expect(attempts).toBe(3);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });

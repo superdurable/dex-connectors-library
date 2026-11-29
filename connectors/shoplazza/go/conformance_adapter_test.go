@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/superdurable/dex-connectors-library/sdkgo"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -20,7 +21,11 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		token = ""
 	}
 	credentials := Credentials{AccessToken: sdkgo.NewSecretString(token)}
-	client, err := New(Config{ShopDomain: "sample.myshoplaza.com"}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	config := Config{ShopDomain: "sample.myshoplaza.com"}
+	if strings.Contains(scenario.Name, "smallLimit") {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getShop": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetShop(), testConnection),

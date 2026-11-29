@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-shoplazza",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Shoplazza getShop connector for Dex TypeScript applications",
   "repository": {

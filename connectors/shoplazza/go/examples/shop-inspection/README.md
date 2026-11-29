@@ -14,3 +14,5 @@ Generate and validate Flow Definition Graph 2.0 from the checked-in source:
 ```bash
 dexcli visualize ./examples/shop-inspection/flow/workflow.go --schema-version 2.0 --json --out /tmp/shoplazza-fdg
 ```
+
+The integration suite exercises the default mock and the real connector against a local provider. It verifies that the maximum signed 64-bit store ID survives Dex persistence and a reflected access token fails the Flow.
