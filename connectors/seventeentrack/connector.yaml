@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [listTrackedShipments], triggers: []}
-    typescript: {version: v0.1.0, operations: [listTrackedShipments], triggers: []}
+    java: {version: v0.1.0, operations: [listTrackedShipments], triggers: []}
+    rust: {version: v0.1.0, operations: [listTrackedShipments], triggers: []}
+    python: {version: v0.1.1, operations: [listTrackedShipments], triggers: []}
+    typescript: {version: v0.1.1, operations: [listTrackedShipments], triggers: []}
   provider: seventeentrack
   codegen:
     go:

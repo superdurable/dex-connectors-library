@@ -12,8 +12,8 @@ const connection = { provider: 'seventeentrack', name: 'seventeentrack' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeSeventeenTrack, ''));
 
 async function invokeSeventeenTrack(scenario: Scenario, recorder: ExchangeRecorder) {
-  const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString('secretTestKey') }]]);
-  const client = new SeventeenTrackClient({}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
+  const credentials = new StaticCredentialProvider([[connection, { apiKey: new SecretString(scenario.name.endsWith('-invalidKey') ? 'invalid key' : 'secretTestKey') }]]);
+  const client = new SeventeenTrackClient(scenario.name.endsWith('-smallLimit') ? {maxResponseBytes:16} : {}, credentials, { send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'seventeentrack-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
     id: scenario.callId, connection, operation: { connectorId: 'seventeentrack', operationId: scenario.operation },

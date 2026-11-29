@@ -1,0 +1,42 @@
+{
+  "listTrackedShipments": {
+    "branches": [
+      {
+        "description": "17TRACK returned a page of registered shipments, possibly empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "17TRACK rejected the key or request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "17TRACK returned malformed or oversized tracking data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local page number or key is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "seventeentrack",
+      "operationId": "listTrackedShipments"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
