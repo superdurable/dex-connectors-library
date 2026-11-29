@@ -3461,6 +3461,288 @@
       "heartbeatTimeout": 0
     }
   },
+  "updateContact": {
+    "branches": [
+      {
+        "description": "Resend updated the contact.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The contact does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "updateContact"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateDomain": {
+    "branches": [
+      {
+        "description": "Resend updated the domain.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The domain does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the update.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "updateDomain"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateInbox": {
+    "branches": [
+      {
+        "description": "Resend completed the inbox request.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The inbox does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "updateInbox"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateInboxLabel": {
+    "branches": [
+      {
+        "description": "Resend updated the label.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The label does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "updateInboxLabel"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateSegment": {
+    "branches": [
+      {
+        "description": "Resend updated the requested resource.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The segment does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "updateSegment"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "updateTopic": {
+    "branches": [
+      {
+        "description": "Resend updated the topic.",
+        "id": "updated",
+        "optional": false
+      },
+      {
+        "description": "The topic does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Resend definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Resend returned an invalid response.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "resend",
+      "operationId": "updateTopic"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "verifyDomain": {
     "branches": [
       {

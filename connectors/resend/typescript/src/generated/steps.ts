@@ -5,7 +5,38 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, VerifyDomainInput, DomainReference, CancelScheduledEmailInput, EmailReference, SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachmentPage, GetEmailAttachmentInput, EmailAttachment, ListReceivedEmailsInput, ReceivedEmailPage, GetReceivedEmailInput, ReceivedEmail, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, ListContactImportsInput, ContactImportPage, GetContactImportInput, ContactImport, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, DeleteContactPropertyInput, DeletedContactProperty, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, DeleteBroadcastInput, DeletedBroadcast, CancelBroadcastInput, BroadcastReference, ListBroadcastRecipientsInput, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLinkPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, AccountUsage, ListLogsInput, RequestLogPage, GetLogInput, RequestLog, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, TemplateReference, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, DeleteSuppressionInput, DeletedSuppression, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, ListWebhookEventAttemptsInput, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, DeleteEventInput, DeletedEvent, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, DeleteAutomationInput, DeletedAutomation, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, GetInboxInput, Inbox, ListInboxesInput, InboxPage, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabelList, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, DeleteInboxThreadInput, DeletedInboxThread, ListInboxThreadEmailsInput, InboxThreadEmailPage, GetInboxThreadEmailInput, InboxThreadEmail, ListInboxDraftsInput, InboxDraftPage, GetInboxDraftInput, InboxDraft, DeleteInboxDraftInput, DeletedInboxDraft, GetDomainClaimInput, DomainClaim, VerifyDomainClaimInput } from './models.js';
+import type { UpdateContactInput, ContactReference, DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, UpdateDomainInput, DomainReference, VerifyDomainInput, CancelScheduledEmailInput, EmailReference, SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, UpdateTopicInput, TopicReference, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachmentPage, GetEmailAttachmentInput, EmailAttachment, ListReceivedEmailsInput, ReceivedEmailPage, GetReceivedEmailInput, ReceivedEmail, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, UpdateSegmentInput, SegmentReference, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, ListContactImportsInput, ContactImportPage, GetContactImportInput, ContactImport, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, DeleteContactPropertyInput, DeletedContactProperty, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, DeleteBroadcastInput, DeletedBroadcast, CancelBroadcastInput, BroadcastReference, ListBroadcastRecipientsInput, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLinkPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, AccountUsage, ListLogsInput, RequestLogPage, GetLogInput, RequestLog, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, TemplateReference, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, DeleteSuppressionInput, DeletedSuppression, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, ListWebhookEventAttemptsInput, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, DeleteEventInput, DeletedEvent, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, DeleteAutomationInput, DeletedAutomation, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, GetInboxInput, Inbox, ListInboxesInput, InboxPage, UpdateInboxInput, InboxReference, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabelList, UpdateInboxLabelInput, InboxLabelReference, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, DeleteInboxThreadInput, DeletedInboxThread, ListInboxThreadEmailsInput, InboxThreadEmailPage, GetInboxThreadEmailInput, InboxThreadEmail, ListInboxDraftsInput, InboxDraftPage, GetInboxDraftInput, InboxDraft, DeleteInboxDraftInput, DeletedInboxDraft, GetDomainClaimInput, DomainClaim, VerifyDomainClaimInput } from './models.js';
+
+/** Configuration for the updateContact connector Step. */
+export interface UpdateContactStepConfig<StepInput, OperationInput = UpdateContactInput, OperationOutput = ContactReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the contact. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The contact does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateContact Step from a named connection. */
+export function newUpdateContactStep<StepInput, OperationInput = UpdateContactInput, OperationOutput = ContactReference>(configuration: UpdateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateContact(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the deleteContact connector Step. */
 export interface DeleteContactStepConfig<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeletedContact> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -62,6 +93,37 @@ export function newDeleteDomainStep<StepInput, OperationInput = DeleteDomainInpu
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteDomain(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateDomain connector Step. */
+export interface UpdateDomainStepConfig<StepInput, OperationInput = UpdateDomainInput, OperationOutput = DomainReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the domain. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The domain does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateDomain Step from a named connection. */
+export function newUpdateDomainStep<StepInput, OperationInput = UpdateDomainInput, OperationOutput = DomainReference>(configuration: UpdateDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateDomain(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
@@ -271,6 +333,37 @@ export function newListTopicsStep<StepInput, OperationInput = ListTopicsInput, O
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTopics(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateTopic connector Step. */
+export interface UpdateTopicStepConfig<StepInput, OperationInput = UpdateTopicInput, OperationOutput = TopicReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateTopic(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the topic. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The topic does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateTopic Step from a named connection. */
+export function newUpdateTopicStep<StepInput, OperationInput = UpdateTopicInput, OperationOutput = TopicReference>(configuration: UpdateTopicStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateTopic(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
@@ -566,6 +659,37 @@ export function newListSegmentsStep<StepInput, OperationInput = ListSegmentsInpu
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSegments(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateSegment connector Step. */
+export interface UpdateSegmentStepConfig<StepInput, OperationInput = UpdateSegmentInput, OperationOutput = SegmentReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateSegment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the requested resource. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The segment does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateSegment Step from a named connection. */
+export function newUpdateSegmentStep<StepInput, OperationInput = UpdateSegmentInput, OperationOutput = SegmentReference>(configuration: UpdateSegmentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateSegment(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
@@ -2000,6 +2124,37 @@ export function newListInboxesStep<StepInput, OperationInput = ListInboxesInput,
   ] });
 }
 
+/** Configuration for the updateInbox connector Step. */
+export interface UpdateInboxStepConfig<StepInput, OperationInput = UpdateInboxInput, OperationOutput = InboxReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateInbox(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend completed the inbox request. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The inbox does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateInbox Step from a named connection. */
+export function newUpdateInboxStep<StepInput, OperationInput = UpdateInboxInput, OperationOutput = InboxReference>(configuration: UpdateInboxStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateInbox(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the deleteInbox connector Step. */
 export interface DeleteInboxStepConfig<StepInput, OperationInput = DeleteInboxInput, OperationOutput = DeletedInbox> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -2086,6 +2241,37 @@ export function newListInboxLabelsStep<StepInput, OperationInput = ListInboxLabe
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInboxLabels(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateInboxLabel connector Step. */
+export interface UpdateInboxLabelStepConfig<StepInput, OperationInput = UpdateInboxLabelInput, OperationOutput = InboxLabelReference> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateInboxLabel(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Resend updated the label. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The label does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend definitively rejected the request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Resend returned an invalid response. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the updateInboxLabel Step from a named connection. */
+export function newUpdateInboxLabelStep<StepInput, OperationInput = UpdateInboxLabelInput, OperationOutput = InboxLabelReference>(configuration: UpdateInboxLabelStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateInboxLabel(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

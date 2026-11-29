@@ -33,8 +33,9 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
     private readonly path: (input: I) => string,
     private readonly decode: (value: unknown) => O,
     private readonly empty: () => O,
-    private readonly method: 'POST' | 'DELETE' = 'DELETE',
+    private readonly method: 'POST' | 'DELETE' | 'PATCH' = 'DELETE',
     private readonly successBranch: string = 'deleted',
+    private readonly requestFields?: (value: I) => Record<string, unknown>,
   ) {}
 
   definition(): MutationDefinition {
@@ -47,8 +48,10 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
   async invoke(call: Call, input: I): Promise<MutationAttempt<O>> {
     const operation = this.contract.operation.operationId;
     let path: string;
+    let body: Uint8Array | undefined;
     try {
       path = this.path(input);
+      if (this.requestFields) body = new TextEncoder().encode(JSON.stringify(this.requestFields(input)));
     } catch {
       return newMutationBranch(
         'defect',
@@ -65,7 +68,7 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
     if (!apiKey) return credentialDefect(operation, this.empty());
     let response: ResendResponse;
     try {
-      response = await this.client.exchange(call, apiKey, this.method, path, undefined, false);
+      response = await this.client.exchange(call, apiKey, this.method, path, body, false);
     } catch {
       return newMutationRetry(failure(operation, 'AVAILABILITY', 'provider request failed'));
     }

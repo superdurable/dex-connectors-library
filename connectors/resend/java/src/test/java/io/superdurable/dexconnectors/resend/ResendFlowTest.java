@@ -23,6 +23,7 @@ import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
@@ -57,6 +58,8 @@ class ResendFlowTest {
         for (JsonNode row : JSON.readTree(Paths.get(fixture).toFile()).get("scenarios")) {
             String op = row.get("operation").asText();
             if (row.get("name").asText().equals(op + "-success")) {
+                cases.putIfAbsent(op, row);
+            } else if (row.get("name").asText().equals(op + "-workerUpdate")) {
                 cases.put(op, row);
             }
         }
@@ -101,6 +104,16 @@ class ResendFlowTest {
                                                 exchange.getRequestHeaders()
                                                         .getFirst("Authorization"))) {
                             exchange.sendResponseHeaders(400, -1);
+                            return;
+                        }
+                        if (reply.has("requestBody")
+                                && !reply.get("requestBody")
+                                        .equals(JSON.readTree(exchange.getRequestBody()))) {
+                            byte[] rejected =
+                                    "{\"name\":\"unexpected_request_body\"}"
+                                            .getBytes(StandardCharsets.UTF_8);
+                            exchange.sendResponseHeaders(422, rejected.length);
+                            exchange.getResponseBody().write(rejected);
                             return;
                         }
                         byte[] body = reply.get("body").asText().getBytes(StandardCharsets.UTF_8);
@@ -630,6 +643,42 @@ class ResendFlowTest {
                             cases.get("removeContactFromSegment"),
                             ContactSegmentInput.class,
                             RemovedContactSegment.class);
+                    verify(
+                            dex,
+                            UpdateContactFlow.class.cast(byType.get(UpdateContactFlow.class)),
+                            cases.get("updateContact"),
+                            UpdateContactInput.class,
+                            ContactReference.class);
+                    verify(
+                            dex,
+                            UpdateDomainFlow.class.cast(byType.get(UpdateDomainFlow.class)),
+                            cases.get("updateDomain"),
+                            UpdateDomainInput.class,
+                            DomainReference.class);
+                    verify(
+                            dex,
+                            UpdateSegmentFlow.class.cast(byType.get(UpdateSegmentFlow.class)),
+                            cases.get("updateSegment"),
+                            UpdateSegmentInput.class,
+                            SegmentReference.class);
+                    verify(
+                            dex,
+                            UpdateTopicFlow.class.cast(byType.get(UpdateTopicFlow.class)),
+                            cases.get("updateTopic"),
+                            UpdateTopicInput.class,
+                            TopicReference.class);
+                    verify(
+                            dex,
+                            UpdateInboxLabelFlow.class.cast(byType.get(UpdateInboxLabelFlow.class)),
+                            cases.get("updateInboxLabel"),
+                            UpdateInboxLabelInput.class,
+                            InboxLabelReference.class);
+                    verify(
+                            dex,
+                            UpdateInboxFlow.class.cast(byType.get(UpdateInboxFlow.class)),
+                            cases.get("updateInbox"),
+                            UpdateInboxInput.class,
+                            InboxReference.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

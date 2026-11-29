@@ -104,6 +104,12 @@ from ._generated.steps import (
     new_send_email_step as new_send_email_step,
 )
 from ._generated.steps import new_stop_automation_step as new_stop_automation_step
+from ._generated.steps import new_update_contact_step as new_update_contact_step
+from ._generated.steps import new_update_domain_step as new_update_domain_step
+from ._generated.steps import new_update_inbox_label_step as new_update_inbox_label_step
+from ._generated.steps import new_update_inbox_step as new_update_inbox_step
+from ._generated.steps import new_update_segment_step as new_update_segment_step
+from ._generated.steps import new_update_topic_step as new_update_topic_step
 from ._generated.steps import new_verify_domain_claim_step as new_verify_domain_claim_step
 from ._generated.steps import new_verify_domain_step as new_verify_domain_step
 from .connection import Connection as Connection

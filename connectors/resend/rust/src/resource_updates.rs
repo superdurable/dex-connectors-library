@@ -1,0 +1,530 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+use crate::{Client, DomainReference, generated_definitions, resource_query_parameters::segment};
+use dex_connectors_sdk::{
+    Call, CallId, FailureKind, IdempotencyKey, Mutation, MutationAttempt, MutationDefinition,
+    MutationStep, MutationStepConfig, ValidationError,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value, json};
+use std::sync::Arc;
+/// Wire fields for UpdateContactInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateContactInput {
+    /// IDOrEmail is the contact ID or email address.
+    #[serde(rename = "idOrEmail")]
+    pub id_or_email: String,
+    /// FirstName is the contact's given name; blank clears it.
+    #[serde(rename = "firstName")]
+    pub first_name: String,
+    /// LastName is the contact's family name; blank clears it.
+    #[serde(rename = "lastName")]
+    pub last_name: String,
+    /// Unsubscribed is the desired global subscription state.
+    pub unsubscribed: bool,
+}
+/// Wire fields for ContactReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct ContactReference {
+    /// ID is the changed contact's stable identifier.
+    pub id: String,
+}
+
+impl UpdateContactInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/contacts/{}", segment(&self.id_or_email)?))
+    }
+}
+/// The updateContact mutation bound to a Resend client.
+pub struct UpdateContactOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateContactOperation {
+    type Input = UpdateContactInput;
+    type Output = ContactReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateContact::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(path) = input.path() else {
+            return crate::mutation_failure(
+                "updateContact",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend contact identifier",
+            );
+        };
+        self.0.patch_resource(
+            call,
+            "updateContact",
+            &path,
+            input.update_fields(),
+            |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| ContactReference { id })
+            },
+        )
+    }
+}
+/// Bind updateContact to a named Resend connection and its branch targets.
+pub fn new_update_contact_step<I>(
+    config: MutationStepConfig<I, UpdateContactOperation>,
+) -> Result<MutationStep<I, UpdateContactOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+/// Wire fields for UpdateDomainInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateDomainInput {
+    /// ID is the domain ID from Resend's Domains page.
+    pub id: String,
+    /// OpenTracking sets whether email opens are tracked.
+    #[serde(rename = "openTracking")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub open_tracking: Option<bool>,
+    /// ClickTracking sets whether link clicks are tracked.
+    #[serde(rename = "clickTracking")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub click_tracking: Option<bool>,
+    /// TrackingSubdomain is the desired DNS label for tracking links.
+    #[serde(rename = "trackingSubdomain")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tracking_subdomain: Option<String>,
+    /// TLS is opportunistic or enforced.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tls: Option<String>,
+    /// Sending is enabled or disabled; nil preserves the current capability.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sending: Option<String>,
+    /// Receiving is enabled or disabled; nil preserves the current capability.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub receiving: Option<String>,
+}
+
+impl UpdateDomainInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/domains/{}", segment(&self.id)?))
+    }
+}
+/// The updateDomain mutation bound to a Resend client.
+pub struct UpdateDomainOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateDomainOperation {
+    type Input = UpdateDomainInput;
+    type Output = DomainReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateDomain::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateDomain",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .patch_resource(call, "updateDomain", &path, body, |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| DomainReference { id })
+            })
+    }
+}
+/// Bind updateDomain to a named Resend connection and its branch targets.
+pub fn new_update_domain_step<I>(
+    config: MutationStepConfig<I, UpdateDomainOperation>,
+) -> Result<MutationStep<I, UpdateDomainOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+/// Wire fields for UpdateSegmentInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateSegmentInput {
+    /// ID is the segment ID.
+    pub id: String,
+    /// Name is the replacement segment name.
+    pub name: String,
+}
+/// Wire fields for SegmentReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct SegmentReference {
+    /// ID is the stable provider segment ID.
+    pub id: String,
+}
+
+impl UpdateSegmentInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/segments/{}", segment(&self.id)?))
+    }
+}
+/// The updateSegment mutation bound to a Resend client.
+pub struct UpdateSegmentOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateSegmentOperation {
+    type Input = UpdateSegmentInput;
+    type Output = SegmentReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateSegment::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateSegment",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .patch_resource(call, "updateSegment", &path, body, |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| SegmentReference { id })
+            })
+    }
+}
+/// Bind updateSegment to a named Resend connection and its branch targets.
+pub fn new_update_segment_step<I>(
+    config: MutationStepConfig<I, UpdateSegmentOperation>,
+) -> Result<MutationStep<I, UpdateSegmentOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+/// Wire fields for UpdateTopicInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateTopicInput {
+    /// ID is the topic ID.
+    pub id: String,
+    /// Name changes the topic name when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Description changes the description when non-nil; blank clears it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// Visibility changes public or private visibility when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visibility: Option<String>,
+}
+/// Wire fields for TopicReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct TopicReference {
+    /// ID is the stable provider topic ID.
+    pub id: String,
+}
+
+impl UpdateTopicInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/topics/{}", segment(&self.id)?))
+    }
+}
+/// The updateTopic mutation bound to a Resend client.
+pub struct UpdateTopicOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateTopicOperation {
+    type Input = UpdateTopicInput;
+    type Output = TopicReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateTopic::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateTopic",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .patch_resource(call, "updateTopic", &path, body, |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| TopicReference { id })
+            })
+    }
+}
+/// Bind updateTopic to a named Resend connection and its branch targets.
+pub fn new_update_topic_step<I>(
+    config: MutationStepConfig<I, UpdateTopicOperation>,
+) -> Result<MutationStep<I, UpdateTopicOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+/// Wire fields for UpdateInboxLabelInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateInboxLabelInput {
+    /// InboxID is the inbox ID or email address.
+    #[serde(rename = "inboxId")]
+    pub inbox_id: String,
+    /// LabelID is the label ID.
+    #[serde(rename = "labelId")]
+    pub label_id: String,
+    /// Name replaces the label name when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Color replaces the #RRGGBB color when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+}
+/// Wire fields for InboxLabelReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct InboxLabelReference {
+    /// ID is the provider label ID.
+    pub id: String,
+}
+
+impl UpdateInboxLabelInput {
+    fn path(&self) -> Option<String> {
+        Some(format!(
+            "/inboxes/{}/labels/{}",
+            segment(&self.inbox_id)?,
+            segment(&self.label_id)?
+        ))
+    }
+}
+/// The updateInboxLabel mutation bound to a Resend client.
+pub struct UpdateInboxLabelOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateInboxLabelOperation {
+    type Input = UpdateInboxLabelInput;
+    type Output = InboxLabelReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateInboxLabel::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateInboxLabel",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .patch_resource(call, "updateInboxLabel", &path, body, |fields| {
+                crate::resource_actions::acknowledged_id(fields)
+                    .map(|id| InboxLabelReference { id })
+            })
+    }
+}
+/// Bind updateInboxLabel to a named Resend connection and its branch targets.
+pub fn new_update_inbox_label_step<I>(
+    config: MutationStepConfig<I, UpdateInboxLabelOperation>,
+) -> Result<MutationStep<I, UpdateInboxLabelOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+impl UpdateContactInput {
+    fn update_fields(&self) -> Value {
+        json!({"first_name":self.first_name,"last_name":self.last_name,"unsubscribed":self.unsubscribed})
+    }
+}
+impl UpdateSegmentInput {
+    fn update_fields(&self) -> Option<Value> {
+        (!self.name.trim().is_empty()).then(|| json!({"name":self.name}))
+    }
+}
+impl UpdateTopicInput {
+    fn update_fields(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(name) = &self.name {
+            if name.trim().is_empty() || name.len() > 50 {
+                return None;
+            }
+            fields.insert("name".into(), json!(name));
+        }
+        if let Some(description) = &self.description {
+            if description.len() > 200 {
+                return None;
+            }
+            fields.insert("description".into(), json!(description));
+        }
+        if let Some(visibility) = &self.visibility {
+            if !matches!(visibility.as_str(), "" | "public" | "private") {
+                return None;
+            }
+            fields.insert("visibility".into(), json!(visibility));
+        }
+        (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}
+impl UpdateInboxLabelInput {
+    fn update_fields(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(name) = &self.name {
+            if name.trim().is_empty() {
+                return None;
+            }
+            fields.insert("name".into(), json!(name));
+        }
+        if let Some(color) = &self.color {
+            if color.len() != 7
+                || !color.starts_with('#')
+                || !color.as_bytes()[1..].iter().all(u8::is_ascii_hexdigit)
+            {
+                return None;
+            }
+            fields.insert("color".into(), json!(color));
+        }
+        (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}
+impl UpdateDomainInput {
+    fn update_fields(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(open) = self.open_tracking {
+            fields.insert("open_tracking".into(), json!(open));
+        }
+        if let Some(click) = self.click_tracking {
+            fields.insert("click_tracking".into(), json!(click));
+        }
+        if let Some(label) = &self.tracking_subdomain {
+            if label.trim().is_empty() {
+                return None;
+            }
+            fields.insert("tracking_subdomain".into(), json!(label));
+        }
+        if let Some(tls) = &self.tls {
+            if !matches!(tls.as_str(), "enforced" | "opportunistic") {
+                return None;
+            }
+            fields.insert("tls".into(), json!(tls));
+        }
+        let mut capabilities = Map::new();
+        for (key, setting) in [
+            ("sending", self.sending.as_deref()),
+            ("receiving", self.receiving.as_deref()),
+        ] {
+            if let Some(value) = setting {
+                if !matches!(value, "enabled" | "disabled") {
+                    return None;
+                }
+                capabilities.insert(key.into(), json!(value));
+            }
+        }
+        if self.sending.as_deref() == Some("disabled")
+            && self.receiving.as_deref() == Some("disabled")
+        {
+            return None;
+        }
+        if !capabilities.is_empty() {
+            fields.insert("capabilities".into(), Value::Object(capabilities));
+        }
+        (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}
+/// Wire fields for UpdateInboxInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateInboxInput {
+    /// ID is the inbox ID or email address.
+    pub id: String,
+    /// Name replaces the internal name when non-nil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// FromName replaces the recipient-visible name; blank clears it.
+    #[serde(rename = "fromName")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from_name: Option<String>,
+}
+/// Wire fields for InboxReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct InboxReference {
+    /// ID is the provider inbox ID.
+    pub id: String,
+}
+
+impl UpdateInboxInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/inboxes/{}", segment(&self.id)?))
+    }
+}
+/// The updateInbox mutation bound to a Resend client.
+pub struct UpdateInboxOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateInboxOperation {
+    type Input = UpdateInboxInput;
+    type Output = InboxReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateInbox::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateInbox",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0
+            .patch_resource(call, "updateInbox", &path, body, |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| InboxReference { id })
+            })
+    }
+}
+/// Bind updateInbox to a named Resend connection and its branch targets.
+pub fn new_update_inbox_step<I>(
+    config: MutationStepConfig<I, UpdateInboxOperation>,
+) -> Result<MutationStep<I, UpdateInboxOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+impl UpdateInboxInput {
+    fn update_fields(&self) -> Option<Value> {
+        let mut fields = Map::new();
+        if let Some(name) = &self.name {
+            if name.trim().is_empty() {
+                return None;
+            }
+            fields.insert("name".into(), json!(name));
+        }
+        if let Some(from_name) = &self.from_name {
+            fields.insert("from_name".into(), json!(from_name));
+        }
+        (!fields.is_empty()).then_some(Value::Object(fields))
+    }
+}

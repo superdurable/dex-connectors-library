@@ -4,15 +4,19 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, VerifyDomainInput, DomainReference, CancelScheduledEmailInput, EmailReference, SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachmentPage, GetEmailAttachmentInput, EmailAttachment, ListReceivedEmailsInput, ReceivedEmailPage, GetReceivedEmailInput, ReceivedEmail, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, ListContactImportsInput, ContactImportPage, GetContactImportInput, ContactImport, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, DeleteContactPropertyInput, DeletedContactProperty, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, DeleteBroadcastInput, DeletedBroadcast, CancelBroadcastInput, BroadcastReference, ListBroadcastRecipientsInput, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLinkPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, AccountUsage, ListLogsInput, RequestLogPage, GetLogInput, RequestLog, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, TemplateReference, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, DeleteSuppressionInput, DeletedSuppression, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, ListWebhookEventAttemptsInput, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, DeleteEventInput, DeletedEvent, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, DeleteAutomationInput, DeletedAutomation, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, GetInboxInput, Inbox, ListInboxesInput, InboxPage, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabelList, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, DeleteInboxThreadInput, DeletedInboxThread, ListInboxThreadEmailsInput, InboxThreadEmailPage, GetInboxThreadEmailInput, InboxThreadEmail, ListInboxDraftsInput, InboxDraftPage, GetInboxDraftInput, InboxDraft, DeleteInboxDraftInput, DeletedInboxDraft, GetDomainClaimInput, DomainClaim, VerifyDomainClaimInput } from './models.js';
+import type { UpdateContactInput, ContactReference, DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, UpdateDomainInput, DomainReference, VerifyDomainInput, CancelScheduledEmailInput, EmailReference, SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, UpdateTopicInput, TopicReference, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachmentPage, GetEmailAttachmentInput, EmailAttachment, ListReceivedEmailsInput, ReceivedEmailPage, GetReceivedEmailInput, ReceivedEmail, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, UpdateSegmentInput, SegmentReference, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopicPage, ListContactImportsInput, ContactImportPage, GetContactImportInput, ContactImport, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, DeleteContactPropertyInput, DeletedContactProperty, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, DeleteBroadcastInput, DeletedBroadcast, CancelBroadcastInput, BroadcastReference, ListBroadcastRecipientsInput, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLinkPage, GetContactInput, Contact, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, AccountUsage, ListLogsInput, RequestLogPage, GetLogInput, RequestLog, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, TemplateReference, ListSuppressionsInput, SuppressionPage, GetSuppressionInput, Suppression, DeleteSuppressionInput, DeletedSuppression, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEventPage, GetWebhookEventInput, WebhookEvent, ListWebhookEventAttemptsInput, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, DeleteEventInput, DeletedEvent, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, DeleteAutomationInput, DeletedAutomation, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRunPage, GetAutomationRunInput, AutomationRun, GetInboxInput, Inbox, ListInboxesInput, InboxPage, UpdateInboxInput, InboxReference, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabelList, UpdateInboxLabelInput, InboxLabelReference, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, DeleteInboxThreadInput, DeletedInboxThread, ListInboxThreadEmailsInput, InboxThreadEmailPage, GetInboxThreadEmailInput, InboxThreadEmail, ListInboxDraftsInput, InboxDraftPage, GetInboxDraftInput, InboxDraft, DeleteInboxDraftInput, DeletedInboxDraft, GetDomainClaimInput, DomainClaim, VerifyDomainClaimInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke updateContact through this connection. */
+  updateContact(): Mutation<UpdateContactInput, ContactReference>;
   /** Invoke deleteContact through this connection. */
   deleteContact(): Mutation<DeleteContactInput, DeletedContact>;
   /** Invoke deleteDomain through this connection. */
   deleteDomain(): Mutation<DeleteDomainInput, DeletedDomain>;
+  /** Invoke updateDomain through this connection. */
+  updateDomain(): Mutation<UpdateDomainInput, DomainReference>;
   /** Invoke verifyDomain through this connection. */
   verifyDomain(): Mutation<VerifyDomainInput, DomainReference>;
   /** Invoke cancelScheduledEmail through this connection. */
@@ -27,6 +31,8 @@ export interface Operations {
   getTopic(): Query<GetTopicInput, Topic>;
   /** Invoke listTopics through this connection. */
   listTopics(): Query<ListTopicsInput, TopicPage>;
+  /** Invoke updateTopic through this connection. */
+  updateTopic(): Mutation<UpdateTopicInput, TopicReference>;
   /** Invoke deleteTopic through this connection. */
   deleteTopic(): Mutation<DeleteTopicInput, DeletedTopic>;
   /** Invoke listEmailAttachments through this connection. */
@@ -47,6 +53,8 @@ export interface Operations {
   getSegment(): Query<GetSegmentInput, Segment>;
   /** Invoke listSegments through this connection. */
   listSegments(): Query<ListSegmentsInput, SegmentPage>;
+  /** Invoke updateSegment through this connection. */
+  updateSegment(): Mutation<UpdateSegmentInput, SegmentReference>;
   /** Invoke deleteSegment through this connection. */
   deleteSegment(): Mutation<DeleteSegmentInput, DeletedSegment>;
   /** Invoke listSegmentContacts through this connection. */
@@ -143,12 +151,16 @@ export interface Operations {
   getInbox(): Query<GetInboxInput, Inbox>;
   /** Invoke listInboxes through this connection. */
   listInboxes(): Query<ListInboxesInput, InboxPage>;
+  /** Invoke updateInbox through this connection. */
+  updateInbox(): Mutation<UpdateInboxInput, InboxReference>;
   /** Invoke deleteInbox through this connection. */
   deleteInbox(): Mutation<DeleteInboxInput, DeletedInbox>;
   /** Invoke getInboxAgent through this connection. */
   getInboxAgent(): Query<GetInboxAgentInput, InboxAgentSettings>;
   /** Invoke listInboxLabels through this connection. */
   listInboxLabels(): Query<ListInboxLabelsInput, InboxLabelList>;
+  /** Invoke updateInboxLabel through this connection. */
+  updateInboxLabel(): Mutation<UpdateInboxLabelInput, InboxLabelReference>;
   /** Invoke deleteInboxLabel through this connection. */
   deleteInboxLabel(): Mutation<DeleteInboxLabelInput, DeletedInboxLabel>;
   /** Invoke listInboxThreads through this connection. */

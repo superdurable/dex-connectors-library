@@ -8,6 +8,75 @@
   },
   "factories": [
     {
+      "name": "new_update_contact_step",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Replace a global contact's name and subscription state.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces a contact's name and global subscription state.",
+        "properties": {
+          "firstName": {
+            "description": "FirstName is the contact's given name; blank clears it.",
+            "type": "string"
+          },
+          "idOrEmail": {
+            "description": "IDOrEmail is the contact ID or email address.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the contact's family name; blank clears it.",
+            "type": "string"
+          },
+          "unsubscribed": {
+            "description": "Unsubscribed is the desired global subscription state.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "firstName",
+          "idOrEmail",
+          "lastName",
+          "unsubscribed"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_contact_step",
       "kind": "mutation",
       "operationId": "deleteContact",
@@ -106,6 +175,84 @@
         "properties": {
           "id": {
             "description": "ID is the domain ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_domain_step",
+      "kind": "mutation",
+      "operationId": "updateDomain",
+      "inputType": "UpdateDomainInput",
+      "description": "Set absolute tracking, TLS, or capability settings on a domain.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateDomainInput sets selected absolute domain settings; nil fields are omitted.",
+        "properties": {
+          "clickTracking": {
+            "description": "ClickTracking sets whether link clicks are tracked.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "ID is the domain ID from Resend's Domains page.",
+            "type": "string"
+          },
+          "openTracking": {
+            "description": "OpenTracking sets whether email opens are tracked.",
+            "type": "boolean"
+          },
+          "receiving": {
+            "description": "Receiving is enabled or disabled; nil preserves the current capability.",
+            "type": "string"
+          },
+          "sending": {
+            "description": "Sending is enabled or disabled; nil preserves the current capability.",
+            "type": "string"
+          },
+          "tls": {
+            "description": "TLS is opportunistic or enforced.",
+            "type": "string"
+          },
+          "trackingSubdomain": {
+            "description": "TrackingSubdomain is the desired DNS label for tracking links.",
             "type": "string"
           }
         },
@@ -428,6 +575,72 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_topic_step",
+      "kind": "mutation",
+      "operationId": "updateTopic",
+      "inputType": "UpdateTopicInput",
+      "description": "Set selected absolute name, description, and visibility fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTopicInput changes selected absolute topic fields.",
+        "properties": {
+          "description": {
+            "description": "Description changes the description when non-nil; blank clears it.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the topic ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name changes the topic name when non-nil.",
+            "type": "string"
+          },
+          "visibility": {
+            "description": "Visibility changes public or private visibility when non-nil.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },
@@ -1015,6 +1228,65 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_segment_step",
+      "kind": "mutation",
+      "operationId": "updateSegment",
+      "inputType": "UpdateSegmentInput",
+      "description": "Update Segment through the Resend Segments API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSegmentInput renames a segment.",
+        "properties": {
+          "id": {
+            "description": "ID is the segment ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the replacement segment name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
         "type": "object"
       }
     },
@@ -3638,6 +3910,68 @@
       }
     },
     {
+      "name": "new_update_inbox_step",
+      "kind": "mutation",
+      "operationId": "updateInbox",
+      "inputType": "UpdateInboxInput",
+      "description": "Replace the internal or recipient-visible inbox name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInboxInput replaces selected absolute inbox names.",
+        "properties": {
+          "fromName": {
+            "description": "FromName replaces the recipient-visible name; blank clears it.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the inbox ID or email address.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the internal name when non-nil.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_inbox_step",
       "kind": "mutation",
       "operationId": "deleteInbox",
@@ -3795,6 +4129,73 @@
         },
         "required": [
           "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_inbox_label_step",
+      "kind": "mutation",
+      "operationId": "updateInboxLabel",
+      "inputType": "UpdateInboxLabelInput",
+      "description": "Replace selected absolute label fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInboxLabelInput replaces selected absolute label fields.",
+        "properties": {
+          "color": {
+            "description": "Color replaces the #RRGGBB color when non-nil.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or email address.",
+            "type": "string"
+          },
+          "labelId": {
+            "description": "LabelID is the label ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the label name when non-nil.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "labelId"
         ],
         "type": "object"
       }

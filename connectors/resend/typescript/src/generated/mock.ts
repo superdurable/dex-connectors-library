@@ -4,11 +4,22 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, VerifyDomainInput, DomainReference, CancelScheduledEmailInput, EmailReference, SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachment, EmailAttachmentPage, GetEmailAttachmentInput, ListReceivedEmailsInput, ReceivedEmail, ReceivedEmailPage, GetReceivedEmailInput, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, Contact, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, ListContactImportsInput, ContactImportCounts, ContactImport, ContactImportPage, GetContactImportInput, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, DeleteContactPropertyInput, DeletedContactProperty, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, DeleteBroadcastInput, DeletedBroadcast, CancelBroadcastInput, BroadcastReference, ListBroadcastRecipientsInput, BroadcastRecipient, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLink, BroadcastClickedLinkPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, UsageCounters, AccountUsageEmails, AccountUsage, ListLogsInput, RequestLog, RequestLogPage, GetLogInput, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, TemplateReference, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, DeleteSuppressionInput, DeletedSuppression, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, ListWebhookEventAttemptsInput, WebhookEventAttempt, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, DeleteEventInput, DeletedEvent, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, DeleteAutomationInput, DeletedAutomation, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxInput, Inbox, ListInboxesInput, InboxPage, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThread, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, DeleteInboxThreadInput, DeletedInboxThread, ListInboxThreadEmailsInput, InboxThreadEmail, InboxThreadEmailPage, GetInboxThreadEmailInput, ListInboxDraftsInput, InboxDraft, InboxDraftPage, GetInboxDraftInput, DeleteInboxDraftInput, DeletedInboxDraft, GetDomainClaimInput, DomainClaimRecord, DomainClaim, VerifyDomainClaimInput } from './models.js';
-import { parseExactIntegerJSON, DeleteContactInputSchema, DeletedContactSchema, DeleteDomainInputSchema, DeletedDomainSchema, VerifyDomainInputSchema, DomainReferenceSchema, CancelScheduledEmailInputSchema, EmailReferenceSchema, SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, DeleteTopicInputSchema, DeletedTopicSchema, ListEmailAttachmentsInputSchema, EmailAttachmentSchema, EmailAttachmentPageSchema, GetEmailAttachmentInputSchema, ListReceivedEmailsInputSchema, ReceivedEmailSchema, ReceivedEmailPageSchema, GetReceivedEmailInputSchema, ListReceivedEmailAttachmentsInputSchema, GetReceivedEmailAttachmentInputSchema, GetEmailMetricsInputSchema, EmailMetricsSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, DeleteSegmentInputSchema, DeletedSegmentSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ContactSegmentInputSchema, ContactSegmentReferenceSchema, RemovedContactSegmentSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, ListContactImportsInputSchema, ContactImportCountsSchema, ContactImportSchema, ContactImportPageSchema, GetContactImportInputSchema, GetContactPropertyInputSchema, ContactPropertySchema, ListContactPropertiesInputSchema, ContactPropertyPageSchema, DeleteContactPropertyInputSchema, DeletedContactPropertySchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, DeleteBroadcastInputSchema, DeletedBroadcastSchema, CancelBroadcastInputSchema, BroadcastReferenceSchema, ListBroadcastRecipientsInputSchema, BroadcastRecipientSchema, BroadcastRecipientPageSchema, ListBroadcastClickedLinksInputSchema, BroadcastClickedLinkSchema, BroadcastClickedLinkPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, GetUsageInputSchema, UsageCountersSchema, AccountUsageEmailsSchema, AccountUsageSchema, ListLogsInputSchema, RequestLogSchema, RequestLogPageSchema, GetLogInputSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, DeleteTemplateInputSchema, DeletedTemplateSchema, PublishTemplateInputSchema, TemplateReferenceSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, DeleteSuppressionInputSchema, DeletedSuppressionSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, DeleteWebhookInputSchema, DeletedWebhookSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, ListWebhookEventAttemptsInputSchema, WebhookEventAttemptSchema, WebhookEventAttemptPageSchema, GetEventInputSchema, EventSchema, ListEventsInputSchema, EventPageSchema, DeleteEventInputSchema, DeletedEventSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, DeleteAutomationInputSchema, DeletedAutomationSchema, StopAutomationInputSchema, AutomationStatusSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxInputSchema, InboxSchema, ListInboxesInputSchema, InboxPageSchema, DeleteInboxInputSchema, DeletedInboxSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, DeleteInboxLabelInputSchema, DeletedInboxLabelSchema, ListInboxThreadsInputSchema, InboxThreadSchema, InboxThreadPageSchema, SearchInboxThreadsInputSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, DeleteInboxThreadInputSchema, DeletedInboxThreadSchema, ListInboxThreadEmailsInputSchema, InboxThreadEmailSchema, InboxThreadEmailPageSchema, GetInboxThreadEmailInputSchema, ListInboxDraftsInputSchema, InboxDraftSchema, InboxDraftPageSchema, GetInboxDraftInputSchema, DeleteInboxDraftInputSchema, DeletedInboxDraftSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema, VerifyDomainClaimInputSchema } from './models.js';
-import { ProviderID, DeleteContactDefinition, DeleteDomainDefinition, VerifyDomainDefinition, CancelScheduledEmailDefinition, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, DeleteTopicDefinition, ListEmailAttachmentsDefinition, GetEmailAttachmentDefinition, ListReceivedEmailsDefinition, GetReceivedEmailDefinition, ListReceivedEmailAttachmentsDefinition, GetReceivedEmailAttachmentDefinition, GetEmailMetricsDefinition, GetSegmentDefinition, ListSegmentsDefinition, DeleteSegmentDefinition, ListSegmentContactsDefinition, AddContactToSegmentDefinition, RemoveContactFromSegmentDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, ListContactImportsDefinition, GetContactImportDefinition, GetContactPropertyDefinition, ListContactPropertiesDefinition, DeleteContactPropertyDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, DeleteBroadcastDefinition, CancelBroadcastDefinition, ListBroadcastRecipientsDefinition, ListBroadcastClickedLinksDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, GetUsageDefinition, ListLogsDefinition, GetLogDefinition, GetTemplateDefinition, ListTemplatesDefinition, DeleteTemplateDefinition, PublishTemplateDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, DeleteSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, DeleteWebhookDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, ListWebhookEventAttemptsDefinition, GetEventDefinition, ListEventsDefinition, DeleteEventDefinition, GetAutomationDefinition, ListAutomationsDefinition, DeleteAutomationDefinition, StopAutomationDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxDefinition, ListInboxesDefinition, DeleteInboxDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, DeleteInboxLabelDefinition, ListInboxThreadsDefinition, SearchInboxThreadsDefinition, GetInboxThreadDefinition, DeleteInboxThreadDefinition, ListInboxThreadEmailsDefinition, GetInboxThreadEmailDefinition, ListInboxDraftsDefinition, GetInboxDraftDefinition, DeleteInboxDraftDefinition, GetDomainClaimDefinition, VerifyDomainClaimDefinition } from './definitions.js';
+import type { UpdateContactInput, ContactReference, DeleteContactInput, DeletedContact, DeleteDomainInput, DeletedDomain, UpdateDomainInput, DomainReference, VerifyDomainInput, CancelScheduledEmailInput, EmailReference, SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, UpdateTopicInput, TopicReference, DeleteTopicInput, DeletedTopic, ListEmailAttachmentsInput, EmailAttachment, EmailAttachmentPage, GetEmailAttachmentInput, ListReceivedEmailsInput, ReceivedEmail, ReceivedEmailPage, GetReceivedEmailInput, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, UpdateSegmentInput, SegmentReference, DeleteSegmentInput, DeletedSegment, ListSegmentContactsInput, Contact, ContactPage, ContactSegmentInput, ContactSegmentReference, RemovedContactSegment, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, ListContactImportsInput, ContactImportCounts, ContactImport, ContactImportPage, GetContactImportInput, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, DeleteContactPropertyInput, DeletedContactProperty, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, DeleteBroadcastInput, DeletedBroadcast, CancelBroadcastInput, BroadcastReference, ListBroadcastRecipientsInput, BroadcastRecipient, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLink, BroadcastClickedLinkPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, UsageCounters, AccountUsageEmails, AccountUsage, ListLogsInput, RequestLog, RequestLogPage, GetLogInput, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, DeleteTemplateInput, DeletedTemplate, PublishTemplateInput, TemplateReference, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, DeleteSuppressionInput, DeletedSuppression, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, DeleteWebhookInput, DeletedWebhook, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, ListWebhookEventAttemptsInput, WebhookEventAttempt, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, DeleteEventInput, DeletedEvent, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, DeleteAutomationInput, DeletedAutomation, StopAutomationInput, AutomationStatus, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxInput, Inbox, ListInboxesInput, InboxPage, UpdateInboxInput, InboxReference, DeleteInboxInput, DeletedInbox, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, UpdateInboxLabelInput, InboxLabelReference, DeleteInboxLabelInput, DeletedInboxLabel, ListInboxThreadsInput, InboxThread, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, DeleteInboxThreadInput, DeletedInboxThread, ListInboxThreadEmailsInput, InboxThreadEmail, InboxThreadEmailPage, GetInboxThreadEmailInput, ListInboxDraftsInput, InboxDraft, InboxDraftPage, GetInboxDraftInput, DeleteInboxDraftInput, DeletedInboxDraft, GetDomainClaimInput, DomainClaimRecord, DomainClaim, VerifyDomainClaimInput } from './models.js';
+import { parseExactIntegerJSON, UpdateContactInputSchema, ContactReferenceSchema, DeleteContactInputSchema, DeletedContactSchema, DeleteDomainInputSchema, DeletedDomainSchema, UpdateDomainInputSchema, DomainReferenceSchema, VerifyDomainInputSchema, CancelScheduledEmailInputSchema, EmailReferenceSchema, SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, UpdateTopicInputSchema, TopicReferenceSchema, DeleteTopicInputSchema, DeletedTopicSchema, ListEmailAttachmentsInputSchema, EmailAttachmentSchema, EmailAttachmentPageSchema, GetEmailAttachmentInputSchema, ListReceivedEmailsInputSchema, ReceivedEmailSchema, ReceivedEmailPageSchema, GetReceivedEmailInputSchema, ListReceivedEmailAttachmentsInputSchema, GetReceivedEmailAttachmentInputSchema, GetEmailMetricsInputSchema, EmailMetricsSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, UpdateSegmentInputSchema, SegmentReferenceSchema, DeleteSegmentInputSchema, DeletedSegmentSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ContactSegmentInputSchema, ContactSegmentReferenceSchema, RemovedContactSegmentSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, ListContactImportsInputSchema, ContactImportCountsSchema, ContactImportSchema, ContactImportPageSchema, GetContactImportInputSchema, GetContactPropertyInputSchema, ContactPropertySchema, ListContactPropertiesInputSchema, ContactPropertyPageSchema, DeleteContactPropertyInputSchema, DeletedContactPropertySchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, DeleteBroadcastInputSchema, DeletedBroadcastSchema, CancelBroadcastInputSchema, BroadcastReferenceSchema, ListBroadcastRecipientsInputSchema, BroadcastRecipientSchema, BroadcastRecipientPageSchema, ListBroadcastClickedLinksInputSchema, BroadcastClickedLinkSchema, BroadcastClickedLinkPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, GetUsageInputSchema, UsageCountersSchema, AccountUsageEmailsSchema, AccountUsageSchema, ListLogsInputSchema, RequestLogSchema, RequestLogPageSchema, GetLogInputSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, DeleteTemplateInputSchema, DeletedTemplateSchema, PublishTemplateInputSchema, TemplateReferenceSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, DeleteSuppressionInputSchema, DeletedSuppressionSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, DeleteWebhookInputSchema, DeletedWebhookSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, ListWebhookEventAttemptsInputSchema, WebhookEventAttemptSchema, WebhookEventAttemptPageSchema, GetEventInputSchema, EventSchema, ListEventsInputSchema, EventPageSchema, DeleteEventInputSchema, DeletedEventSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, DeleteAutomationInputSchema, DeletedAutomationSchema, StopAutomationInputSchema, AutomationStatusSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxInputSchema, InboxSchema, ListInboxesInputSchema, InboxPageSchema, UpdateInboxInputSchema, InboxReferenceSchema, DeleteInboxInputSchema, DeletedInboxSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, UpdateInboxLabelInputSchema, InboxLabelReferenceSchema, DeleteInboxLabelInputSchema, DeletedInboxLabelSchema, ListInboxThreadsInputSchema, InboxThreadSchema, InboxThreadPageSchema, SearchInboxThreadsInputSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, DeleteInboxThreadInputSchema, DeletedInboxThreadSchema, ListInboxThreadEmailsInputSchema, InboxThreadEmailSchema, InboxThreadEmailPageSchema, GetInboxThreadEmailInputSchema, ListInboxDraftsInputSchema, InboxDraftSchema, InboxDraftPageSchema, GetInboxDraftInputSchema, DeleteInboxDraftInputSchema, DeletedInboxDraftSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema, VerifyDomainClaimInputSchema } from './models.js';
+import { ProviderID, UpdateContactDefinition, DeleteContactDefinition, DeleteDomainDefinition, UpdateDomainDefinition, VerifyDomainDefinition, CancelScheduledEmailDefinition, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, UpdateTopicDefinition, DeleteTopicDefinition, ListEmailAttachmentsDefinition, GetEmailAttachmentDefinition, ListReceivedEmailsDefinition, GetReceivedEmailDefinition, ListReceivedEmailAttachmentsDefinition, GetReceivedEmailAttachmentDefinition, GetEmailMetricsDefinition, GetSegmentDefinition, ListSegmentsDefinition, UpdateSegmentDefinition, DeleteSegmentDefinition, ListSegmentContactsDefinition, AddContactToSegmentDefinition, RemoveContactFromSegmentDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, ListContactImportsDefinition, GetContactImportDefinition, GetContactPropertyDefinition, ListContactPropertiesDefinition, DeleteContactPropertyDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, DeleteBroadcastDefinition, CancelBroadcastDefinition, ListBroadcastRecipientsDefinition, ListBroadcastClickedLinksDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, GetUsageDefinition, ListLogsDefinition, GetLogDefinition, GetTemplateDefinition, ListTemplatesDefinition, DeleteTemplateDefinition, PublishTemplateDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, DeleteSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, DeleteWebhookDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, ListWebhookEventAttemptsDefinition, GetEventDefinition, ListEventsDefinition, DeleteEventDefinition, GetAutomationDefinition, ListAutomationsDefinition, DeleteAutomationDefinition, StopAutomationDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxDefinition, ListInboxesDefinition, UpdateInboxDefinition, DeleteInboxDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, UpdateInboxLabelDefinition, DeleteInboxLabelDefinition, ListInboxThreadsDefinition, SearchInboxThreadsDefinition, GetInboxThreadDefinition, DeleteInboxThreadDefinition, ListInboxThreadEmailsDefinition, GetInboxThreadEmailDefinition, ListInboxDraftsDefinition, GetInboxDraftDefinition, DeleteInboxDraftDefinition, GetDomainClaimDefinition, VerifyDomainClaimDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "idOrEmail": '',
+  "firstName": '',
+  "lastName": '',
+  "unsubscribed": false,
+});
+/** Go zero value for ContactReference in scripted cases. */
+export const emptyContactReference: ContactReference = ContactReferenceSchema.parse({
+  "id": '',
+});
 /** Go zero value for DeleteContactInput in scripted cases. */
 export const emptyDeleteContactInput: DeleteContactInput = DeleteContactInputSchema.parse({
   "idOrEmail": '',
@@ -27,12 +38,16 @@ export const emptyDeletedDomain: DeletedDomain = DeletedDomainSchema.parse({
   "id": '',
   "deleted": false,
 });
-/** Go zero value for VerifyDomainInput in scripted cases. */
-export const emptyVerifyDomainInput: VerifyDomainInput = VerifyDomainInputSchema.parse({
+/** Go zero value for UpdateDomainInput in scripted cases. */
+export const emptyUpdateDomainInput: UpdateDomainInput = UpdateDomainInputSchema.parse({
   "id": '',
 });
 /** Go zero value for DomainReference in scripted cases. */
 export const emptyDomainReference: DomainReference = DomainReferenceSchema.parse({
+  "id": '',
+});
+/** Go zero value for VerifyDomainInput in scripted cases. */
+export const emptyVerifyDomainInput: VerifyDomainInput = VerifyDomainInputSchema.parse({
   "id": '',
 });
 /** Go zero value for CancelScheduledEmailInput in scripted cases. */
@@ -93,6 +108,14 @@ export const emptyListTopicsInput: ListTopicsInput = ListTopicsInputSchema.parse
 export const emptyTopicPage: TopicPage = TopicPageSchema.parse({
   "data": [],
   "has_more": false,
+});
+/** Go zero value for UpdateTopicInput in scripted cases. */
+export const emptyUpdateTopicInput: UpdateTopicInput = UpdateTopicInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for TopicReference in scripted cases. */
+export const emptyTopicReference: TopicReference = TopicReferenceSchema.parse({
+  "id": '',
 });
 /** Go zero value for DeleteTopicInput in scripted cases. */
 export const emptyDeleteTopicInput: DeleteTopicInput = DeleteTopicInputSchema.parse({
@@ -185,6 +208,15 @@ export const emptyListSegmentsInput: ListSegmentsInput = ListSegmentsInputSchema
 export const emptySegmentPage: SegmentPage = SegmentPageSchema.parse({
   "data": [],
   "has_more": false,
+});
+/** Go zero value for UpdateSegmentInput in scripted cases. */
+export const emptyUpdateSegmentInput: UpdateSegmentInput = UpdateSegmentInputSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for SegmentReference in scripted cases. */
+export const emptySegmentReference: SegmentReference = SegmentReferenceSchema.parse({
+  "id": '',
 });
 /** Go zero value for DeleteSegmentInput in scripted cases. */
 export const emptyDeleteSegmentInput: DeleteSegmentInput = DeleteSegmentInputSchema.parse({
@@ -699,6 +731,14 @@ export const emptyInboxPage: InboxPage = InboxPageSchema.parse({
   "data": [],
   "has_more": false,
 });
+/** Go zero value for UpdateInboxInput in scripted cases. */
+export const emptyUpdateInboxInput: UpdateInboxInput = UpdateInboxInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for InboxReference in scripted cases. */
+export const emptyInboxReference: InboxReference = InboxReferenceSchema.parse({
+  "id": '',
+});
 /** Go zero value for DeleteInboxInput in scripted cases. */
 export const emptyDeleteInboxInput: DeleteInboxInput = DeleteInboxInputSchema.parse({
   "id": '',
@@ -731,6 +771,15 @@ export const emptyInboxLabel: InboxLabel = InboxLabelSchema.parse({
 /** Go zero value for InboxLabelList in scripted cases. */
 export const emptyInboxLabelList: InboxLabelList = InboxLabelListSchema.parse({
   "data": [],
+});
+/** Go zero value for UpdateInboxLabelInput in scripted cases. */
+export const emptyUpdateInboxLabelInput: UpdateInboxLabelInput = UpdateInboxLabelInputSchema.parse({
+  "inboxId": '',
+  "labelId": '',
+});
+/** Go zero value for InboxLabelReference in scripted cases. */
+export const emptyInboxLabelReference: InboxLabelReference = InboxLabelReferenceSchema.parse({
+  "id": '',
 });
 /** Go zero value for DeleteInboxLabelInput in scripted cases. */
 export const emptyDeleteInboxLabelInput: DeleteInboxLabelInput = DeleteInboxLabelInputSchema.parse({
@@ -873,6 +922,26 @@ export const emptyVerifyDomainClaimInput: VerifyDomainClaimInput = VerifyDomainC
   "domainId": '',
 });
 
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactReference, failure?: Failure): Case<ContactReference> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactReference, failure?: Failure): Case<ContactReference> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactReference, failure?: Failure): Case<ContactReference> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateContactInvalidResponse(value: ContactReference, failure?: Failure): Case<ContactReference> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactReference, failure?: Failure): Case<ContactReference> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactReference> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateContactDefault for updateContact. */
+export function updateContactUpdateContactDefault(): Case<ContactReference> {
+  const value = ContactReferenceSchema.parse(parseExactIntegerJSON("{\"id\":\"contact-1\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactReference> { return updateContactUpdateContactDefault(); }
+
 /** Script the deleted branch. */
 export function deleteContactDeleted(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -912,6 +981,26 @@ export function deleteDomainDeleteDomainDefault(): Case<DeletedDomain> {
 }
 /** Default deleteDomain scenario. */
 export function deleteDomainDefault(): Case<DeletedDomain> { return deleteDomainDeleteDomainDefault(); }
+
+/** Script the updated branch. */
+export function updateDomainUpdated(value: DomainReference, failure?: Failure): Case<DomainReference> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateDomainNotFound(value: DomainReference, failure?: Failure): Case<DomainReference> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateDomainProviderRejected(value: DomainReference, failure?: Failure): Case<DomainReference> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateDomainInvalidResponse(value: DomainReference, failure?: Failure): Case<DomainReference> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateDomainDefect(value: DomainReference, failure?: Failure): Case<DomainReference> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateDomain. */
+export function updateDomainRetry(failure: Failure, retryAfterMs = 0): Case<DomainReference> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateDomainDefault for updateDomain. */
+export function updateDomainUpdateDomainDefault(): Case<DomainReference> {
+  const value = DomainReferenceSchema.parse(parseExactIntegerJSON("{\"id\":\"domain-1\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateDomain scenario. */
+export function updateDomainDefault(): Case<DomainReference> { return updateDomainUpdateDomainDefault(); }
 
 /** Script the verificationStarted branch. */
 export function verifyDomainVerificationStarted(value: DomainReference, failure?: Failure): Case<DomainReference> { return branchCase("verificationStarted", value, failure); }
@@ -1046,6 +1135,26 @@ export function listTopicsListTopicsDefault(): Case<TopicPage> {
 }
 /** Default listTopics scenario. */
 export function listTopicsDefault(): Case<TopicPage> { return listTopicsListTopicsDefault(); }
+
+/** Script the updated branch. */
+export function updateTopicUpdated(value: TopicReference, failure?: Failure): Case<TopicReference> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTopicNotFound(value: TopicReference, failure?: Failure): Case<TopicReference> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTopicProviderRejected(value: TopicReference, failure?: Failure): Case<TopicReference> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateTopicInvalidResponse(value: TopicReference, failure?: Failure): Case<TopicReference> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateTopicDefect(value: TopicReference, failure?: Failure): Case<TopicReference> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTopic. */
+export function updateTopicRetry(failure: Failure, retryAfterMs = 0): Case<TopicReference> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateTopicDefault for updateTopic. */
+export function updateTopicUpdateTopicDefault(): Case<TopicReference> {
+  const value = TopicReferenceSchema.parse(parseExactIntegerJSON("{\"id\":\"topic-1\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateTopic scenario. */
+export function updateTopicDefault(): Case<TopicReference> { return updateTopicUpdateTopicDefault(); }
 
 /** Script the deleted branch. */
 export function deleteTopicDeleted(value: DeletedTopic, failure?: Failure): Case<DeletedTopic> { return branchCase("deleted", value, failure); }
@@ -1236,6 +1345,26 @@ export function listSegmentsListSegmentsDefault(): Case<SegmentPage> {
 }
 /** Default listSegments scenario. */
 export function listSegmentsDefault(): Case<SegmentPage> { return listSegmentsListSegmentsDefault(); }
+
+/** Script the updated branch. */
+export function updateSegmentUpdated(value: SegmentReference, failure?: Failure): Case<SegmentReference> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSegmentNotFound(value: SegmentReference, failure?: Failure): Case<SegmentReference> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSegmentProviderRejected(value: SegmentReference, failure?: Failure): Case<SegmentReference> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSegmentInvalidResponse(value: SegmentReference, failure?: Failure): Case<SegmentReference> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSegmentDefect(value: SegmentReference, failure?: Failure): Case<SegmentReference> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSegment. */
+export function updateSegmentRetry(failure: Failure, retryAfterMs = 0): Case<SegmentReference> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateSegmentDefault for updateSegment. */
+export function updateSegmentUpdateSegmentDefault(): Case<SegmentReference> {
+  const value = SegmentReferenceSchema.parse(parseExactIntegerJSON("{\"id\":\"segment-1\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateSegment scenario. */
+export function updateSegmentDefault(): Case<SegmentReference> { return updateSegmentUpdateSegmentDefault(); }
 
 /** Script the deleted branch. */
 export function deleteSegmentDeleted(value: DeletedSegment, failure?: Failure): Case<DeletedSegment> { return branchCase("deleted", value, failure); }
@@ -2157,6 +2286,26 @@ export function listInboxesListInboxesDefault(): Case<InboxPage> {
 /** Default listInboxes scenario. */
 export function listInboxesDefault(): Case<InboxPage> { return listInboxesListInboxesDefault(); }
 
+/** Script the updated branch. */
+export function updateInboxUpdated(value: InboxReference, failure?: Failure): Case<InboxReference> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateInboxNotFound(value: InboxReference, failure?: Failure): Case<InboxReference> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateInboxProviderRejected(value: InboxReference, failure?: Failure): Case<InboxReference> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateInboxInvalidResponse(value: InboxReference, failure?: Failure): Case<InboxReference> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateInboxDefect(value: InboxReference, failure?: Failure): Case<InboxReference> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateInbox. */
+export function updateInboxRetry(failure: Failure, retryAfterMs = 0): Case<InboxReference> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateInboxDefault for updateInbox. */
+export function updateInboxUpdateInboxDefault(): Case<InboxReference> {
+  const value = InboxReferenceSchema.parse(parseExactIntegerJSON("{\"id\":\"inbox-1\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateInbox scenario. */
+export function updateInboxDefault(): Case<InboxReference> { return updateInboxUpdateInboxDefault(); }
+
 /** Script the deleted branch. */
 export function deleteInboxDeleted(value: DeletedInbox, failure?: Failure): Case<DeletedInbox> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -2216,6 +2365,26 @@ export function listInboxLabelsListInboxLabelsDefault(): Case<InboxLabelList> {
 }
 /** Default listInboxLabels scenario. */
 export function listInboxLabelsDefault(): Case<InboxLabelList> { return listInboxLabelsListInboxLabelsDefault(); }
+
+/** Script the updated branch. */
+export function updateInboxLabelUpdated(value: InboxLabelReference, failure?: Failure): Case<InboxLabelReference> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateInboxLabelNotFound(value: InboxLabelReference, failure?: Failure): Case<InboxLabelReference> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateInboxLabelProviderRejected(value: InboxLabelReference, failure?: Failure): Case<InboxLabelReference> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateInboxLabelInvalidResponse(value: InboxLabelReference, failure?: Failure): Case<InboxLabelReference> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateInboxLabelDefect(value: InboxLabelReference, failure?: Failure): Case<InboxLabelReference> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateInboxLabel. */
+export function updateInboxLabelRetry(failure: Failure, retryAfterMs = 0): Case<InboxLabelReference> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateInboxLabelDefault for updateInboxLabel. */
+export function updateInboxLabelUpdateInboxLabelDefault(): Case<InboxLabelReference> {
+  const value = InboxLabelReferenceSchema.parse(parseExactIntegerJSON("{\"id\":\"label-1\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateInboxLabel scenario. */
+export function updateInboxLabelDefault(): Case<InboxLabelReference> { return updateInboxLabelUpdateInboxLabelDefault(); }
 
 /** Script the deleted branch. */
 export function deleteInboxLabelDeleted(value: DeletedInboxLabel, failure?: Failure): Case<DeletedInboxLabel> { return branchCase("deleted", value, failure); }
@@ -2459,8 +2628,10 @@ export function verifyDomainClaimDefault(): Case<DomainClaim> { return verifyDom
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactReference>;
   readonly #deleteContact: MockMutation<DeleteContactInput, DeletedContact>;
   readonly #deleteDomain: MockMutation<DeleteDomainInput, DeletedDomain>;
+  readonly #updateDomain: MockMutation<UpdateDomainInput, DomainReference>;
   readonly #verifyDomain: MockMutation<VerifyDomainInput, DomainReference>;
   readonly #cancelScheduledEmail: MockMutation<CancelScheduledEmailInput, EmailReference>;
   readonly #sendEmail: MockMutation<SendEmailInput, SentEmail>;
@@ -2468,6 +2639,7 @@ export class GeneratedMock implements Operations {
   readonly #listEmails: MockQuery<ListEmailsInput, EmailPage>;
   readonly #getTopic: MockQuery<GetTopicInput, Topic>;
   readonly #listTopics: MockQuery<ListTopicsInput, TopicPage>;
+  readonly #updateTopic: MockMutation<UpdateTopicInput, TopicReference>;
   readonly #deleteTopic: MockMutation<DeleteTopicInput, DeletedTopic>;
   readonly #listEmailAttachments: MockQuery<ListEmailAttachmentsInput, EmailAttachmentPage>;
   readonly #getEmailAttachment: MockQuery<GetEmailAttachmentInput, EmailAttachment>;
@@ -2478,6 +2650,7 @@ export class GeneratedMock implements Operations {
   readonly #getEmailMetrics: MockQuery<GetEmailMetricsInput, EmailMetrics>;
   readonly #getSegment: MockQuery<GetSegmentInput, Segment>;
   readonly #listSegments: MockQuery<ListSegmentsInput, SegmentPage>;
+  readonly #updateSegment: MockMutation<UpdateSegmentInput, SegmentReference>;
   readonly #deleteSegment: MockMutation<DeleteSegmentInput, DeletedSegment>;
   readonly #listSegmentContacts: MockQuery<ListSegmentContactsInput, ContactPage>;
   readonly #addContactToSegment: MockMutation<ContactSegmentInput, ContactSegmentReference>;
@@ -2526,9 +2699,11 @@ export class GeneratedMock implements Operations {
   readonly #getAutomationRun: MockQuery<GetAutomationRunInput, AutomationRun>;
   readonly #getInbox: MockQuery<GetInboxInput, Inbox>;
   readonly #listInboxes: MockQuery<ListInboxesInput, InboxPage>;
+  readonly #updateInbox: MockMutation<UpdateInboxInput, InboxReference>;
   readonly #deleteInbox: MockMutation<DeleteInboxInput, DeletedInbox>;
   readonly #getInboxAgent: MockQuery<GetInboxAgentInput, InboxAgentSettings>;
   readonly #listInboxLabels: MockQuery<ListInboxLabelsInput, InboxLabelList>;
+  readonly #updateInboxLabel: MockMutation<UpdateInboxLabelInput, InboxLabelReference>;
   readonly #deleteInboxLabel: MockMutation<DeleteInboxLabelInput, DeletedInboxLabel>;
   readonly #listInboxThreads: MockQuery<ListInboxThreadsInput, InboxThreadPage>;
   readonly #searchInboxThreads: MockQuery<SearchInboxThreadsInput, InboxThreadPage>;
@@ -2544,8 +2719,10 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#updateContact = newMutation<UpdateContactInput, ContactReference>(UpdateContactDefinition).default(updateContactDefault());
     this.#deleteContact = newMutation<DeleteContactInput, DeletedContact>(DeleteContactDefinition).default(deleteContactDefault());
     this.#deleteDomain = newMutation<DeleteDomainInput, DeletedDomain>(DeleteDomainDefinition).default(deleteDomainDefault());
+    this.#updateDomain = newMutation<UpdateDomainInput, DomainReference>(UpdateDomainDefinition).default(updateDomainDefault());
     this.#verifyDomain = newMutation<VerifyDomainInput, DomainReference>(VerifyDomainDefinition).default(verifyDomainDefault());
     this.#cancelScheduledEmail = newMutation<CancelScheduledEmailInput, EmailReference>(CancelScheduledEmailDefinition).default(cancelScheduledEmailDefault());
     this.#sendEmail = newMutation<SendEmailInput, SentEmail>(SendEmailDefinition).default(sendEmailDefault());
@@ -2553,6 +2730,7 @@ export class GeneratedMock implements Operations {
     this.#listEmails = newQuery<ListEmailsInput, EmailPage>(ListEmailsDefinition).default(listEmailsDefault());
     this.#getTopic = newQuery<GetTopicInput, Topic>(GetTopicDefinition).default(getTopicDefault());
     this.#listTopics = newQuery<ListTopicsInput, TopicPage>(ListTopicsDefinition).default(listTopicsDefault());
+    this.#updateTopic = newMutation<UpdateTopicInput, TopicReference>(UpdateTopicDefinition).default(updateTopicDefault());
     this.#deleteTopic = newMutation<DeleteTopicInput, DeletedTopic>(DeleteTopicDefinition).default(deleteTopicDefault());
     this.#listEmailAttachments = newQuery<ListEmailAttachmentsInput, EmailAttachmentPage>(ListEmailAttachmentsDefinition).default(listEmailAttachmentsDefault());
     this.#getEmailAttachment = newQuery<GetEmailAttachmentInput, EmailAttachment>(GetEmailAttachmentDefinition).default(getEmailAttachmentDefault());
@@ -2563,6 +2741,7 @@ export class GeneratedMock implements Operations {
     this.#getEmailMetrics = newQuery<GetEmailMetricsInput, EmailMetrics>(GetEmailMetricsDefinition).default(getEmailMetricsDefault());
     this.#getSegment = newQuery<GetSegmentInput, Segment>(GetSegmentDefinition).default(getSegmentDefault());
     this.#listSegments = newQuery<ListSegmentsInput, SegmentPage>(ListSegmentsDefinition).default(listSegmentsDefault());
+    this.#updateSegment = newMutation<UpdateSegmentInput, SegmentReference>(UpdateSegmentDefinition).default(updateSegmentDefault());
     this.#deleteSegment = newMutation<DeleteSegmentInput, DeletedSegment>(DeleteSegmentDefinition).default(deleteSegmentDefault());
     this.#listSegmentContacts = newQuery<ListSegmentContactsInput, ContactPage>(ListSegmentContactsDefinition).default(listSegmentContactsDefault());
     this.#addContactToSegment = newMutation<ContactSegmentInput, ContactSegmentReference>(AddContactToSegmentDefinition).default(addContactToSegmentDefault());
@@ -2611,9 +2790,11 @@ export class GeneratedMock implements Operations {
     this.#getAutomationRun = newQuery<GetAutomationRunInput, AutomationRun>(GetAutomationRunDefinition).default(getAutomationRunDefault());
     this.#getInbox = newQuery<GetInboxInput, Inbox>(GetInboxDefinition).default(getInboxDefault());
     this.#listInboxes = newQuery<ListInboxesInput, InboxPage>(ListInboxesDefinition).default(listInboxesDefault());
+    this.#updateInbox = newMutation<UpdateInboxInput, InboxReference>(UpdateInboxDefinition).default(updateInboxDefault());
     this.#deleteInbox = newMutation<DeleteInboxInput, DeletedInbox>(DeleteInboxDefinition).default(deleteInboxDefault());
     this.#getInboxAgent = newQuery<GetInboxAgentInput, InboxAgentSettings>(GetInboxAgentDefinition).default(getInboxAgentDefault());
     this.#listInboxLabels = newQuery<ListInboxLabelsInput, InboxLabelList>(ListInboxLabelsDefinition).default(listInboxLabelsDefault());
+    this.#updateInboxLabel = newMutation<UpdateInboxLabelInput, InboxLabelReference>(UpdateInboxLabelDefinition).default(updateInboxLabelDefault());
     this.#deleteInboxLabel = newMutation<DeleteInboxLabelInput, DeletedInboxLabel>(DeleteInboxLabelDefinition).default(deleteInboxLabelDefault());
     this.#listInboxThreads = newQuery<ListInboxThreadsInput, InboxThreadPage>(ListInboxThreadsDefinition).default(listInboxThreadsDefault());
     this.#searchInboxThreads = newQuery<SearchInboxThreadsInput, InboxThreadPage>(SearchInboxThreadsDefinition).default(searchInboxThreadsDefault());
@@ -2630,8 +2811,10 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  updateContact(): MockMutation<UpdateContactInput, ContactReference> { return this.#updateContact; }
   deleteContact(): MockMutation<DeleteContactInput, DeletedContact> { return this.#deleteContact; }
   deleteDomain(): MockMutation<DeleteDomainInput, DeletedDomain> { return this.#deleteDomain; }
+  updateDomain(): MockMutation<UpdateDomainInput, DomainReference> { return this.#updateDomain; }
   verifyDomain(): MockMutation<VerifyDomainInput, DomainReference> { return this.#verifyDomain; }
   cancelScheduledEmail(): MockMutation<CancelScheduledEmailInput, EmailReference> { return this.#cancelScheduledEmail; }
   sendEmail(): MockMutation<SendEmailInput, SentEmail> { return this.#sendEmail; }
@@ -2639,6 +2822,7 @@ export class GeneratedMock implements Operations {
   listEmails(): MockQuery<ListEmailsInput, EmailPage> { return this.#listEmails; }
   getTopic(): MockQuery<GetTopicInput, Topic> { return this.#getTopic; }
   listTopics(): MockQuery<ListTopicsInput, TopicPage> { return this.#listTopics; }
+  updateTopic(): MockMutation<UpdateTopicInput, TopicReference> { return this.#updateTopic; }
   deleteTopic(): MockMutation<DeleteTopicInput, DeletedTopic> { return this.#deleteTopic; }
   listEmailAttachments(): MockQuery<ListEmailAttachmentsInput, EmailAttachmentPage> { return this.#listEmailAttachments; }
   getEmailAttachment(): MockQuery<GetEmailAttachmentInput, EmailAttachment> { return this.#getEmailAttachment; }
@@ -2649,6 +2833,7 @@ export class GeneratedMock implements Operations {
   getEmailMetrics(): MockQuery<GetEmailMetricsInput, EmailMetrics> { return this.#getEmailMetrics; }
   getSegment(): MockQuery<GetSegmentInput, Segment> { return this.#getSegment; }
   listSegments(): MockQuery<ListSegmentsInput, SegmentPage> { return this.#listSegments; }
+  updateSegment(): MockMutation<UpdateSegmentInput, SegmentReference> { return this.#updateSegment; }
   deleteSegment(): MockMutation<DeleteSegmentInput, DeletedSegment> { return this.#deleteSegment; }
   listSegmentContacts(): MockQuery<ListSegmentContactsInput, ContactPage> { return this.#listSegmentContacts; }
   addContactToSegment(): MockMutation<ContactSegmentInput, ContactSegmentReference> { return this.#addContactToSegment; }
@@ -2697,9 +2882,11 @@ export class GeneratedMock implements Operations {
   getAutomationRun(): MockQuery<GetAutomationRunInput, AutomationRun> { return this.#getAutomationRun; }
   getInbox(): MockQuery<GetInboxInput, Inbox> { return this.#getInbox; }
   listInboxes(): MockQuery<ListInboxesInput, InboxPage> { return this.#listInboxes; }
+  updateInbox(): MockMutation<UpdateInboxInput, InboxReference> { return this.#updateInbox; }
   deleteInbox(): MockMutation<DeleteInboxInput, DeletedInbox> { return this.#deleteInbox; }
   getInboxAgent(): MockQuery<GetInboxAgentInput, InboxAgentSettings> { return this.#getInboxAgent; }
   listInboxLabels(): MockQuery<ListInboxLabelsInput, InboxLabelList> { return this.#listInboxLabels; }
+  updateInboxLabel(): MockMutation<UpdateInboxLabelInput, InboxLabelReference> { return this.#updateInboxLabel; }
   deleteInboxLabel(): MockMutation<DeleteInboxLabelInput, DeletedInboxLabel> { return this.#deleteInboxLabel; }
   listInboxThreads(): MockQuery<ListInboxThreadsInput, InboxThreadPage> { return this.#listInboxThreads; }
   searchInboxThreads(): MockQuery<SearchInboxThreadsInput, InboxThreadPage> { return this.#searchInboxThreads; }
@@ -2713,8 +2900,10 @@ export class GeneratedMock implements Operations {
   getDomainClaim(): MockQuery<GetDomainClaimInput, DomainClaim> { return this.#getDomainClaim; }
   verifyDomainClaim(): MockMutation<VerifyDomainClaimInput, DomainClaim> { return this.#verifyDomainClaim; }
   assertNoFailures(): void {
+    this.#updateContact.assertNoFailures();
     this.#deleteContact.assertNoFailures();
     this.#deleteDomain.assertNoFailures();
+    this.#updateDomain.assertNoFailures();
     this.#verifyDomain.assertNoFailures();
     this.#cancelScheduledEmail.assertNoFailures();
     this.#sendEmail.assertNoFailures();
@@ -2722,6 +2911,7 @@ export class GeneratedMock implements Operations {
     this.#listEmails.assertNoFailures();
     this.#getTopic.assertNoFailures();
     this.#listTopics.assertNoFailures();
+    this.#updateTopic.assertNoFailures();
     this.#deleteTopic.assertNoFailures();
     this.#listEmailAttachments.assertNoFailures();
     this.#getEmailAttachment.assertNoFailures();
@@ -2732,6 +2922,7 @@ export class GeneratedMock implements Operations {
     this.#getEmailMetrics.assertNoFailures();
     this.#getSegment.assertNoFailures();
     this.#listSegments.assertNoFailures();
+    this.#updateSegment.assertNoFailures();
     this.#deleteSegment.assertNoFailures();
     this.#listSegmentContacts.assertNoFailures();
     this.#addContactToSegment.assertNoFailures();
@@ -2780,9 +2971,11 @@ export class GeneratedMock implements Operations {
     this.#getAutomationRun.assertNoFailures();
     this.#getInbox.assertNoFailures();
     this.#listInboxes.assertNoFailures();
+    this.#updateInbox.assertNoFailures();
     this.#deleteInbox.assertNoFailures();
     this.#getInboxAgent.assertNoFailures();
     this.#listInboxLabels.assertNoFailures();
+    this.#updateInboxLabel.assertNoFailures();
     this.#deleteInboxLabel.assertNoFailures();
     this.#listInboxThreads.assertNoFailures();
     this.#searchInboxThreads.assertNoFailures();

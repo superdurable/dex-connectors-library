@@ -12,7 +12,7 @@ use dex_connectors_sdk::{
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
-fn acknowledged_id(fields: &ProviderFields) -> Option<String> {
+pub(super) fn acknowledged_id(fields: &ProviderFields) -> Option<String> {
     let id: String = fields.value_or_default("id")?;
     (!id.is_empty()).then_some(id)
 }

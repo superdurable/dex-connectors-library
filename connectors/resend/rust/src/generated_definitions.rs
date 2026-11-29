@@ -3,6 +3,31 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct UpdateContact;
+
+impl UpdateContact {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateContact"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend updated the contact.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The contact does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the update.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteContact;
 
 impl DeleteContact {
@@ -38,6 +63,31 @@ impl DeleteDomain {
                 sdk::BranchDefinition::new(r"deleted", r"Resend deleted the domain.", false),
                 sdk::BranchDefinition::new(r"notFound", r"The domain does not exist.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the deletion.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned malformed or oversized JSON.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct UpdateDomain;
+
+impl UpdateDomain {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateDomain"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend updated the domain.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The domain does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the update.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned malformed or oversized JSON.", true),
                 sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
             ]),
@@ -189,6 +239,31 @@ impl ListTopics {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateTopic;
+
+impl UpdateTopic {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateTopic"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend updated the topic.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The topic does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -416,6 +491,31 @@ impl ListSegments {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateSegment;
+
+impl UpdateSegment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateSegment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend updated the requested resource.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The segment does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -1530,6 +1630,31 @@ impl ListInboxes {
     }
 }
 
+pub struct UpdateInbox;
+
+impl UpdateInbox {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateInbox"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend completed the inbox request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteInbox;
 
 impl DeleteInbox {
@@ -1597,6 +1722,31 @@ impl ListInboxLabels {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateInboxLabel;
+
+impl UpdateInboxLabel {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateInboxLabel"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend updated the label.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The label does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }

@@ -922,3 +922,23 @@ def decode_removed_contact_segment(value: object) -> models.RemovedContactSegmen
     return models.RemovedContactSegment(
         contact_id=reference.contact_id, segment_id=reference.segment_id, deleted=True
     )
+
+
+def decode_contact_reference(value: object) -> models.ContactReference:
+    return models.ContactReference(id=_acknowledged_resource_id(value))
+
+
+def decode_segment_reference(value: object) -> models.SegmentReference:
+    return models.SegmentReference(id=_acknowledged_resource_id(value))
+
+
+def decode_topic_reference(value: object) -> models.TopicReference:
+    return models.TopicReference(id=_acknowledged_resource_id(value))
+
+
+def decode_inbox_label_reference(value: object) -> models.InboxLabelReference:
+    return models.InboxLabelReference(id=_acknowledged_resource_id(value))
+
+
+def decode_inbox_reference(value: object) -> models.InboxReference:
+    return models.InboxReference(id=_acknowledged_resource_id(value))

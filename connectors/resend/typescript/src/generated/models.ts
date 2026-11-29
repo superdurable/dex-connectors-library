@@ -130,6 +130,22 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** UpdateContactInput replaces a contact's name and global subscription state. */
+export interface UpdateContactInput {
+  /** IDOrEmail is the contact ID or email address. */
+  "idOrEmail": string;
+  /** FirstName is the contact's given name; blank clears it. */
+  "firstName": string;
+  /** LastName is the contact's family name; blank clears it. */
+  "lastName": string;
+  /** Unsubscribed is the desired global subscription state. */
+  "unsubscribed": boolean;
+}
+/** ContactReference identifies a changed contact. */
+export interface ContactReference {
+  /** ID is the changed contact's stable identifier. */
+  "id": string;
+}
 /** DeleteContactInput selects one global contact. */
 export interface DeleteContactInput {
   /** IDOrEmail is the contact ID or email address. */
@@ -154,14 +170,31 @@ export interface DeletedDomain {
   /** Deleted confirms that Resend accepted deletion. */
   "deleted": boolean;
 }
-/** VerifyDomainInput selects a domain for DNS verification. */
-export interface VerifyDomainInput {
+/** UpdateDomainInput sets selected absolute domain settings; nil fields are omitted. */
+export interface UpdateDomainInput {
   /** ID is the domain ID from Resend's Domains page. */
   "id": string;
+  /** OpenTracking sets whether email opens are tracked. */
+  "openTracking"?: boolean | undefined;
+  /** ClickTracking sets whether link clicks are tracked. */
+  "clickTracking"?: boolean | undefined;
+  /** TrackingSubdomain is the desired DNS label for tracking links. */
+  "trackingSubdomain"?: string | undefined;
+  /** TLS is opportunistic or enforced. */
+  "tls"?: string | undefined;
+  /** Sending is enabled or disabled; nil preserves the current capability. */
+  "sending"?: string | undefined;
+  /** Receiving is enabled or disabled; nil preserves the current capability. */
+  "receiving"?: string | undefined;
 }
 /** DomainReference identifies a newly created domain. */
 export interface DomainReference {
   /** ID is the stable Resend domain ID. */
+  "id": string;
+}
+/** VerifyDomainInput selects a domain for DNS verification. */
+export interface VerifyDomainInput {
+  /** ID is the domain ID from Resend's Domains page. */
   "id": string;
 }
 /** CancelScheduledEmailInput selects one scheduled email. */
@@ -253,6 +286,22 @@ export interface TopicPage {
   "data": Array<Topic> | null;
   /** HasMore indicates that another page exists. */
   "has_more": boolean;
+}
+/** UpdateTopicInput changes selected absolute topic fields. */
+export interface UpdateTopicInput {
+  /** ID is the topic ID. */
+  "id": string;
+  /** Name changes the topic name when non-nil. */
+  "name"?: string | undefined;
+  /** Description changes the description when non-nil; blank clears it. */
+  "description"?: string | undefined;
+  /** Visibility changes public or private visibility when non-nil. */
+  "visibility"?: string | undefined;
+}
+/** TopicReference identifies a created or updated topic. */
+export interface TopicReference {
+  /** ID is the stable provider topic ID. */
+  "id": string;
 }
 /** DeleteTopicInput selects a topic for deletion. */
 export interface DeleteTopicInput {
@@ -419,6 +468,18 @@ export interface SegmentPage {
   "data": Array<Segment> | null;
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
+}
+/** UpdateSegmentInput renames a segment. */
+export interface UpdateSegmentInput {
+  /** ID is the segment ID. */
+  "id": string;
+  /** Name is the replacement segment name. */
+  "name": string;
+}
+/** SegmentReference identifies a created or updated segment. */
+export interface SegmentReference {
+  /** ID is the stable provider segment ID. */
+  "id": string;
 }
 /** DeleteSegmentInput selects a segment for deletion. */
 export interface DeleteSegmentInput {
@@ -1242,6 +1303,20 @@ export interface InboxPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** UpdateInboxInput replaces selected absolute inbox names. */
+export interface UpdateInboxInput {
+  /** ID is the inbox ID or email address. */
+  "id": string;
+  /** Name replaces the internal name when non-nil. */
+  "name"?: string | undefined;
+  /** FromName replaces the recipient-visible name; blank clears it. */
+  "fromName"?: string | undefined;
+}
+/** InboxReference identifies a created or changed inbox. */
+export interface InboxReference {
+  /** ID is the provider inbox ID. */
+  "id": string;
+}
 /** DeleteInboxInput selects an inbox for removal. */
 export interface DeleteInboxInput {
   /** ID is the inbox ID or email address. */
@@ -1286,6 +1361,22 @@ export interface InboxLabel {
 export interface InboxLabelList {
   /** Data contains the labels. */
   "data": Array<InboxLabel> | null;
+}
+/** UpdateInboxLabelInput replaces selected absolute label fields. */
+export interface UpdateInboxLabelInput {
+  /** InboxID is the inbox ID or email address. */
+  "inboxId": string;
+  /** LabelID is the label ID. */
+  "labelId": string;
+  /** Name replaces the label name when non-nil. */
+  "name"?: string | undefined;
+  /** Color replaces the #RRGGBB color when non-nil. */
+  "color"?: string | undefined;
+}
+/** InboxLabelReference identifies a created or changed label. */
+export interface InboxLabelReference {
+  /** ID is the provider label ID. */
+  "id": string;
 }
 /** DeleteInboxLabelInput selects one inbox label for removal. */
 export interface DeleteInboxLabelInput {
@@ -1550,6 +1641,19 @@ export interface VerifyDomainClaimInput {
   "domainId": string;
 }
 
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "idOrEmail": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "unsubscribed": z.boolean(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for ContactReference. */
+export const ContactReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ContactReference>;
+
 /** Runtime validator for DeleteContactInput. */
 export const DeleteContactInputSchema = z.strictObject({
   "idOrEmail": z.string(),
@@ -1572,15 +1676,26 @@ export const DeletedDomainSchema = z.strictObject({
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedDomain>;
 
-/** Runtime validator for VerifyDomainInput. */
-export const VerifyDomainInputSchema = z.strictObject({
+/** Runtime validator for UpdateDomainInput. */
+export const UpdateDomainInputSchema = z.strictObject({
   "id": z.string(),
-}) satisfies z.ZodType<VerifyDomainInput>;
+  "openTracking": z.boolean().optional(),
+  "clickTracking": z.boolean().optional(),
+  "trackingSubdomain": z.string().optional(),
+  "tls": z.string().optional(),
+  "sending": z.string().optional(),
+  "receiving": z.string().optional(),
+}) satisfies z.ZodType<UpdateDomainInput>;
 
 /** Runtime validator for DomainReference. */
 export const DomainReferenceSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<DomainReference>;
+
+/** Runtime validator for VerifyDomainInput. */
+export const VerifyDomainInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<VerifyDomainInput>;
 
 /** Runtime validator for CancelScheduledEmailInput. */
 export const CancelScheduledEmailInputSchema = z.strictObject({
@@ -1656,6 +1771,19 @@ export const TopicPageSchema = z.strictObject({
   "data": z.array(TopicSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<TopicPage>;
+
+/** Runtime validator for UpdateTopicInput. */
+export const UpdateTopicInputSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string().optional(),
+  "description": z.string().optional(),
+  "visibility": z.string().optional(),
+}) satisfies z.ZodType<UpdateTopicInput>;
+
+/** Runtime validator for TopicReference. */
+export const TopicReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<TopicReference>;
 
 /** Runtime validator for DeleteTopicInput. */
 export const DeleteTopicInputSchema = z.strictObject({
@@ -1784,6 +1912,17 @@ export const SegmentPageSchema = z.strictObject({
   "data": z.array(SegmentSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<SegmentPage>;
+
+/** Runtime validator for UpdateSegmentInput. */
+export const UpdateSegmentInputSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateSegmentInput>;
+
+/** Runtime validator for SegmentReference. */
+export const SegmentReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<SegmentReference>;
 
 /** Runtime validator for DeleteSegmentInput. */
 export const DeleteSegmentInputSchema = z.strictObject({
@@ -2446,6 +2585,18 @@ export const InboxPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<InboxPage>;
 
+/** Runtime validator for UpdateInboxInput. */
+export const UpdateInboxInputSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string().optional(),
+  "fromName": z.string().optional(),
+}) satisfies z.ZodType<UpdateInboxInput>;
+
+/** Runtime validator for InboxReference. */
+export const InboxReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<InboxReference>;
+
 /** Runtime validator for DeleteInboxInput. */
 export const DeleteInboxInputSchema = z.strictObject({
   "id": z.string(),
@@ -2485,6 +2636,19 @@ export const InboxLabelSchema = z.strictObject({
 export const InboxLabelListSchema = z.strictObject({
   "data": z.array(InboxLabelSchema).nullable(),
 }) satisfies z.ZodType<InboxLabelList>;
+
+/** Runtime validator for UpdateInboxLabelInput. */
+export const UpdateInboxLabelInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "labelId": z.string(),
+  "name": z.string().optional(),
+  "color": z.string().optional(),
+}) satisfies z.ZodType<UpdateInboxLabelInput>;
+
+/** Runtime validator for InboxLabelReference. */
+export const InboxLabelReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<InboxLabelReference>;
 
 /** Runtime validator for DeleteInboxLabelInput. */
 export const DeleteInboxLabelInputSchema = z.strictObject({

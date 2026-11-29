@@ -2447,3 +2447,149 @@ class RemovedContactSegment:
 
 
 setattr(RemovedContactSegment, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateContactInput replaces a contact's name and global subscription state.
+@dataclass(frozen=True, slots=True)
+class UpdateContactInput:
+    # IDOrEmail is the contact ID or email address.
+    id_or_email: str = _dataclass_field(default='', metadata={'dex_json_name': 'idOrEmail'})
+    # FirstName is the contact's given name; blank clears it.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    # LastName is the contact's family name; blank clears it.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    # Unsubscribed is the desired global subscription state.
+    unsubscribed: bool = False
+
+
+setattr(UpdateContactInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactReference identifies a changed contact.
+@dataclass(frozen=True, slots=True)
+class ContactReference:
+    # ID is the changed contact's stable identifier.
+    id: str = ''
+
+
+setattr(ContactReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateDomainInput sets selected absolute domain settings; nil fields are omitted.
+@dataclass(frozen=True, slots=True)
+class UpdateDomainInput:
+    # ID is the domain ID from Resend's Domains page.
+    id: str = ''
+    # OpenTracking sets whether email opens are tracked.
+    open_tracking: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'openTracking', 'dex_json_omit_default': True})
+    # ClickTracking sets whether link clicks are tracked.
+    click_tracking: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'clickTracking', 'dex_json_omit_default': True})
+    # TrackingSubdomain is the desired DNS label for tracking links.
+    tracking_subdomain: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'trackingSubdomain', 'dex_json_omit_default': True})
+    # TLS is opportunistic or enforced.
+    tls: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Sending is enabled or disabled; nil preserves the current capability.
+    sending: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Receiving is enabled or disabled; nil preserves the current capability.
+    receiving: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateDomainInput, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateSegmentInput renames a segment.
+@dataclass(frozen=True, slots=True)
+class UpdateSegmentInput:
+    # ID is the segment ID.
+    id: str = ''
+    # Name is the replacement segment name.
+    name: str = ''
+
+
+setattr(UpdateSegmentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SegmentReference identifies a created or updated segment.
+@dataclass(frozen=True, slots=True)
+class SegmentReference:
+    # ID is the stable provider segment ID.
+    id: str = ''
+
+
+setattr(SegmentReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateTopicInput changes selected absolute topic fields.
+@dataclass(frozen=True, slots=True)
+class UpdateTopicInput:
+    # ID is the topic ID.
+    id: str = ''
+    # Name changes the topic name when non-nil.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Description changes the description when non-nil; blank clears it.
+    description: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Visibility changes public or private visibility when non-nil.
+    visibility: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateTopicInput, '__module__', 'dex_connectors.resend.models')
+
+
+# TopicReference identifies a created or updated topic.
+@dataclass(frozen=True, slots=True)
+class TopicReference:
+    # ID is the stable provider topic ID.
+    id: str = ''
+
+
+setattr(TopicReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateInboxLabelInput replaces selected absolute label fields.
+@dataclass(frozen=True, slots=True)
+class UpdateInboxLabelInput:
+    # InboxID is the inbox ID or email address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # LabelID is the label ID.
+    label_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'labelId'})
+    # Name replaces the label name when non-nil.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Color replaces the #RRGGBB color when non-nil.
+    color: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateInboxLabelInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxLabelReference identifies a created or changed label.
+@dataclass(frozen=True, slots=True)
+class InboxLabelReference:
+    # ID is the provider label ID.
+    id: str = ''
+
+
+setattr(InboxLabelReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateInboxInput replaces selected absolute inbox names.
+@dataclass(frozen=True, slots=True)
+class UpdateInboxInput:
+    # ID is the inbox ID or email address.
+    id: str = ''
+    # Name replaces the internal name when non-nil.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # FromName replaces the recipient-visible name; blank clears it.
+    from_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'fromName', 'dex_json_omit_default': True})
+
+
+setattr(UpdateInboxInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxReference identifies a created or changed inbox.
+@dataclass(frozen=True, slots=True)
+class InboxReference:
+    # ID is the provider inbox ID.
+    id: str = ''
+
+
+setattr(InboxReference, '__module__', 'dex_connectors.resend.models')

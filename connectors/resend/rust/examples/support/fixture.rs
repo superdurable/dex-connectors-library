@@ -20,12 +20,13 @@ where
     F::StartInput: serde::de::DeserializeOwned,
 {
     let fixture: Value = serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
-    let name = format!("{operation}-success");
-    let row = fixture["scenarios"]
-        .as_array()
-        .unwrap()
+    let rows = fixture["scenarios"].as_array().unwrap();
+    let update = format!("{operation}-workerUpdate");
+    let success = format!("{operation}-success");
+    let row = rows
         .iter()
-        .find(|r| r["name"] == name)
+        .find(|row| row["name"] == update)
+        .or_else(|| rows.iter().find(|row| row["name"] == success))
         .unwrap();
     let input = serde_json::from_value(row["input"].clone())?;
     let exchange = row["exchanges"][0].clone();
@@ -40,7 +41,7 @@ where
     let client = Arc::new(Client::from_project(&project, "resend")?);
     let provider = std::thread::spawn(move || {
         for status in [503, 200] {
-            let request = server
+            let mut request = server
                 .recv_timeout(Duration::from_secs(30))
                 .unwrap()
                 .expect("Dex request");
@@ -66,6 +67,11 @@ where
                 json!(params),
                 exchange.get("query").cloned().unwrap_or(json!({}))
             );
+            if let Some(expected) = exchange.get("requestBody") {
+                let actual: Value =
+                    serde_json::from_reader(request.as_reader()).expect("recorded JSON request");
+                assert_eq!(&actual, expected);
+            }
             for (key, expected) in exchange["requestHeaders"].as_object().unwrap() {
                 let sent = request
                     .headers()

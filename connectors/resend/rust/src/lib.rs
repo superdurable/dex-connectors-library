@@ -30,6 +30,8 @@ mod event_queries;
 pub use event_queries::*;
 mod reporting_queries;
 pub use reporting_queries::*;
+mod resource_updates;
+pub use resource_updates::*;
 mod resource_actions;
 pub use resource_actions::*;
 mod resource_deletions;
@@ -509,6 +511,30 @@ impl Client {
     pub fn remove_contact_from_segment(self: &Arc<Self>) -> RemoveContactFromSegmentOperation {
         RemoveContactFromSegmentOperation(self.clone())
     }
+    /// Bind updateContact to this client.
+    pub fn update_contact(self: &Arc<Self>) -> UpdateContactOperation {
+        UpdateContactOperation(self.clone())
+    }
+    /// Bind updateDomain to this client.
+    pub fn update_domain(self: &Arc<Self>) -> UpdateDomainOperation {
+        UpdateDomainOperation(self.clone())
+    }
+    /// Bind updateSegment to this client.
+    pub fn update_segment(self: &Arc<Self>) -> UpdateSegmentOperation {
+        UpdateSegmentOperation(self.clone())
+    }
+    /// Bind updateTopic to this client.
+    pub fn update_topic(self: &Arc<Self>) -> UpdateTopicOperation {
+        UpdateTopicOperation(self.clone())
+    }
+    /// Bind updateInboxLabel to this client.
+    pub fn update_inbox_label(self: &Arc<Self>) -> UpdateInboxLabelOperation {
+        UpdateInboxLabelOperation(self.clone())
+    }
+    /// Bind updateInbox to this client.
+    pub fn update_inbox(self: &Arc<Self>) -> UpdateInboxOperation {
+        UpdateInboxOperation(self.clone())
+    }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
         GetLogOperation(self.clone())
@@ -540,7 +566,35 @@ impl Client {
         success_branch: &str,
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> sdk::MutationAttempt<Output> {
-        let mut response = match self.resource_response(call, method, path) {
+        self.finish_mutation(
+            operation,
+            self.resource_response(call, method, path, None),
+            success_branch,
+            decode,
+        )
+    }
+
+    fn patch_resource<Output: Default>(
+        &self,
+        call: &Call<'_>,
+        operation: &str,
+        path: &str,
+        fields: serde_json::Value,
+        decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
+    ) -> sdk::MutationAttempt<Output> {
+        let response =
+            self.resource_response(call, "PATCH", path, Some(fields.to_string().into_bytes()));
+        self.finish_mutation(operation, response, "updated", decode)
+    }
+
+    fn finish_mutation<Output: Default>(
+        &self,
+        operation: &str,
+        response: Result<sdk::providerhttp::ProviderHttpResponse, ResourceRequestFailure>,
+        success_branch: &str,
+        decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
+    ) -> sdk::MutationAttempt<Output> {
+        let mut response = match response {
             Ok(response) => response,
             Err(ResourceRequestFailure::Authentication) => {
                 return mutation_failure(
@@ -637,7 +691,7 @@ impl Client {
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> QueryAttempt<Output> {
         let operation = definition.operation.operation_id.as_str();
-        let mut response = match self.resource_response(call, "GET", path) {
+        let mut response = match self.resource_response(call, "GET", path, None) {
             Ok(response) => response,
             Err(ResourceRequestFailure::Authentication) => {
                 return failed(
@@ -709,6 +763,7 @@ impl Client {
         call: &Call<'_>,
         method: &str,
         path: &str,
+        body: Option<Vec<u8>>,
     ) -> Result<sdk::providerhttp::ProviderHttpResponse, ResourceRequestFailure> {
         use ResourceRequestFailure::{Authentication, Retry};
         let credentials = match self.credentials.resolve(call) {
@@ -727,13 +782,18 @@ impl Client {
             }
             _ => return Err(Authentication),
         };
-        let request = ProviderHttpRequest::new(method, format!("{}{path}", self.base_url))
+        let mut request = ProviderHttpRequest::new(method, format!("{}{path}", self.base_url))
             .header(
                 "Authorization",
                 format!("Bearer {}", credentials.api_key.reveal()),
             )
             .header("Accept", "application/json")
             .header("User-Agent", "superdurable-resend/0.1");
+        if let Some(body) = body {
+            request = request
+                .header("Content-Type", "application/json")
+                .body(body);
+        }
         let response = self
             .http
             .send_traced(&request)

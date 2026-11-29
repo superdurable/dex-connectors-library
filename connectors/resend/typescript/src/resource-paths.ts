@@ -628,3 +628,27 @@ export function verifyDomainClaim(value: Models.VerifyDomainClaimInput): string 
 export function contactSegment(value: Models.ContactSegmentInput): string {
   return `/contacts/${segment(value.contactId)}/segments/${segment(value.segmentId)}`;
 }
+
+export function updateContact(value: Models.UpdateContactInput): string {
+  return `/contacts/${segment(value.idOrEmail)}`;
+}
+
+export function updateDomain(value: Models.UpdateDomainInput): string {
+  return `/domains/${segment(value.id)}`;
+}
+
+export function updateSegment(value: Models.UpdateSegmentInput): string {
+  return `/segments/${segment(value.id)}`;
+}
+
+export function updateTopic(value: Models.UpdateTopicInput): string {
+  return `/topics/${segment(value.id)}`;
+}
+
+export function updateInboxLabel(value: Models.UpdateInboxLabelInput): string {
+  return `/inboxes/${segment(value.inboxId)}/labels/${segment(value.labelId)}`;
+}
+
+export function updateInbox(value: Models.UpdateInboxInput): string {
+  return `/inboxes/${segment(value.id)}`;
+}

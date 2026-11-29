@@ -607,3 +607,27 @@ def verify_domain_claim(value: models.VerifyDomainClaimInput) -> str:
 
 def contact_segment(value: models.ContactSegmentInput) -> str:
     return f"/contacts/{_segment(value.contact_id)}/segments/{_segment(value.segment_id)}"
+
+
+def update_contact(value: models.UpdateContactInput) -> str:
+    return f"/contacts/{_segment(value.id_or_email)}"
+
+
+def update_domain(value: models.UpdateDomainInput) -> str:
+    return f"/domains/{_segment(value.id)}"
+
+
+def update_segment(value: models.UpdateSegmentInput) -> str:
+    return f"/segments/{_segment(value.id)}"
+
+
+def update_topic(value: models.UpdateTopicInput) -> str:
+    return f"/topics/{_segment(value.id)}"
+
+
+def update_inbox_label(value: models.UpdateInboxLabelInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/labels/{_segment(value.label_id)}"
+
+
+def update_inbox(value: models.UpdateInboxInput) -> str:
+    return f"/inboxes/{_segment(value.id)}"

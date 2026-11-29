@@ -28,6 +28,7 @@ from ._generated.models import ContactImportPage as ContactImportPage
 from ._generated.models import ContactPage as ContactPage
 from ._generated.models import ContactProperty as ContactProperty
 from ._generated.models import ContactPropertyPage as ContactPropertyPage
+from ._generated.models import ContactReference as ContactReference
 from ._generated.models import ContactSegmentInput as ContactSegmentInput
 from ._generated.models import ContactSegmentReference as ContactSegmentReference
 from ._generated.models import ContactTopic as ContactTopic
@@ -108,7 +109,9 @@ from ._generated.models import InboxDraft as InboxDraft
 from ._generated.models import InboxDraftPage as InboxDraftPage
 from ._generated.models import InboxLabel as InboxLabel
 from ._generated.models import InboxLabelList as InboxLabelList
+from ._generated.models import InboxLabelReference as InboxLabelReference
 from ._generated.models import InboxPage as InboxPage
+from ._generated.models import InboxReference as InboxReference
 from ._generated.models import InboxThread as InboxThread
 from ._generated.models import InboxThreadEmail as InboxThreadEmail
 from ._generated.models import InboxThreadEmailPage as InboxThreadEmailPage
@@ -152,6 +155,7 @@ from ._generated.models import RequestLogPage as RequestLogPage
 from ._generated.models import SearchInboxThreadsInput as SearchInboxThreadsInput
 from ._generated.models import Segment as Segment
 from ._generated.models import SegmentPage as SegmentPage
+from ._generated.models import SegmentReference as SegmentReference
 from ._generated.models import SentEmail as SentEmail
 from ._generated.models import StopAutomationInput as StopAutomationInput
 from ._generated.models import Suppression as Suppression
@@ -161,6 +165,13 @@ from ._generated.models import TemplatePage as TemplatePage
 from ._generated.models import TemplateReference as TemplateReference
 from ._generated.models import Topic as Topic
 from ._generated.models import TopicPage as TopicPage
+from ._generated.models import TopicReference as TopicReference
+from ._generated.models import UpdateContactInput as UpdateContactInput
+from ._generated.models import UpdateDomainInput as UpdateDomainInput
+from ._generated.models import UpdateInboxInput as UpdateInboxInput
+from ._generated.models import UpdateInboxLabelInput as UpdateInboxLabelInput
+from ._generated.models import UpdateSegmentInput as UpdateSegmentInput
+from ._generated.models import UpdateTopicInput as UpdateTopicInput
 from ._generated.models import UsageCounters as UsageCounters
 from ._generated.models import VerifyDomainClaimInput as VerifyDomainClaimInput
 from ._generated.models import VerifyDomainInput as VerifyDomainInput

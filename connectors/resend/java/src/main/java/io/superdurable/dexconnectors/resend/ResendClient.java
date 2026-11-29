@@ -18,6 +18,7 @@ import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
@@ -981,6 +982,99 @@ public final class ResendClient {
                 });
     }
 
+    /** Bind the updateContact mutation to this client. */
+    public Mutation<UpdateContactInput, ContactReference> updateContact() {
+        return new ResourceMutation<>(
+                "updateContact",
+                new ContactReference(""),
+                input ->
+                        input == null || isBlank(input.idOrEmail)
+                                ? null
+                                : "/contacts/" + escape(input.idOrEmail, false),
+                "PATCH",
+                "updated",
+                fields -> new ContactReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::contact);
+    }
+
+    /** Bind the updateDomain mutation to this client. */
+    public Mutation<UpdateDomainInput, DomainReference> updateDomain() {
+        return new ResourceMutation<>(
+                "updateDomain",
+                new DomainReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/domains/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new DomainReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::domain);
+    }
+
+    /** Bind the updateSegment mutation to this client. */
+    public Mutation<UpdateSegmentInput, SegmentReference> updateSegment() {
+        return new ResourceMutation<>(
+                "updateSegment",
+                new SegmentReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/segments/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new SegmentReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::segment);
+    }
+
+    /** Bind the updateTopic mutation to this client. */
+    public Mutation<UpdateTopicInput, TopicReference> updateTopic() {
+        return new ResourceMutation<>(
+                "updateTopic",
+                new TopicReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/topics/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new TopicReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::topic);
+    }
+
+    /** Bind the updateInboxLabel mutation to this client. */
+    public Mutation<UpdateInboxLabelInput, InboxLabelReference> updateInboxLabel() {
+        return new ResourceMutation<>(
+                "updateInboxLabel",
+                new InboxLabelReference(""),
+                input ->
+                        input == null || isBlank(input.inboxId) || isBlank(input.labelId)
+                                ? null
+                                : "/inboxes/"
+                                        + escape(input.inboxId, false)
+                                        + "/labels/"
+                                        + escape(input.labelId, false),
+                "PATCH",
+                "updated",
+                fields -> new InboxLabelReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::inboxLabel);
+    }
+
+    /** Bind the updateInbox mutation to this client. */
+    public Mutation<UpdateInboxInput, InboxReference> updateInbox() {
+        return new ResourceMutation<>(
+                "updateInbox",
+                new InboxReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/inboxes/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new InboxReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::inbox);
+    }
+
     /** Bind the getLog query using this client's settings. */
     public Query<GetLogInput, RequestLog> getLog() {
         return AccountReadsQueries.getLog(this);
@@ -1018,6 +1112,7 @@ public final class ResendClient {
         private final String method;
         private final String successBranch;
         private final Function<JsonNode, O> decode;
+        private final Function<I, JsonNode> requestFields;
 
         ResourceMutation(
                 String operation,
@@ -1047,6 +1142,18 @@ public final class ResendClient {
                 String method,
                 String successBranch,
                 Function<JsonNode, O> decode) {
+            this(operation, empty, path, method, successBranch, decode, null);
+        }
+
+        ResourceMutation(
+                String operation,
+                O empty,
+                Function<I, String> path,
+                String method,
+                String successBranch,
+                Function<JsonNode, O> decode,
+                Function<I, JsonNode> requestFields) {
+            this.requestFields = requestFields;
             this.operation = operation;
             this.empty = empty;
             this.path = path;
@@ -1068,8 +1175,16 @@ public final class ResendClient {
             if (route == null)
                 return failed(
                         "defect", FailureKind.VALIDATION, "invalid Resend resource identifier");
+            byte[] bodyBytes = null;
+            if (requestFields != null) {
+                try {
+                    bodyBytes = JSON.writeValueAsBytes(requestFields.apply(input));
+                } catch (IOException | IllegalArgumentException invalid) {
+                    return failed("defect", FailureKind.VALIDATION, "invalid Resend update fields");
+                }
+            }
             try (ProviderHttpResponse response =
-                    transport.send(resourceRequest(call, method, route))) {
+                    transport.send(resourceRequest(call, method, route, bodyBytes))) {
                 int status = response.getStatusCode();
                 if (status == 429 || status == 408 || status >= 500) {
                     Duration delay =
@@ -1206,7 +1321,7 @@ public final class ResendClient {
             if (route == null)
                 return failed("defect", FailureKind.VALIDATION, "invalid Resend query input");
             try (ProviderHttpResponse response =
-                    transport.send(resourceRequest(call, "GET", route))) {
+                    transport.send(resourceRequest(call, "GET", route, null))) {
                 int status = response.getStatusCode();
                 if (status == 429 || status == 408 || status >= 500) {
                     Duration delay =
@@ -1272,7 +1387,7 @@ public final class ResendClient {
         }
     }
 
-    private ProviderHttpRequest resourceRequest(Call call, String method, String route)
+    private ProviderHttpRequest resourceRequest(Call call, String method, String route, byte[] body)
             throws ResourceCredentialFailure, InterruptedException {
         SecretString key;
         try {
@@ -1290,11 +1405,13 @@ public final class ResendClient {
             throw new ResourceCredentialFailure(
                     FailureKind.AUTHENTICATION, "connection credentials are invalid");
         }
-        return ProviderHttpRequest.newBuilder(method, baseUrl + route)
-                .header("Authorization", "Bearer " + key.reveal())
-                .header("Accept", "application/json")
-                .header("User-Agent", "superdurable-resend/0.1")
-                .build();
+        ProviderHttpRequest.Builder request =
+                ProviderHttpRequest.newBuilder(method, baseUrl + route)
+                        .header("Authorization", "Bearer " + key.reveal())
+                        .header("Accept", "application/json")
+                        .header("User-Agent", "superdurable-resend/0.1");
+        if (body != null) request.header("Content-Type", "application/json").body(body);
+        return request.build();
     }
 
     private static final class ResourceCredentialFailure extends Exception {

@@ -9,6 +9,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache, type Flow } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
+import { json as readJSONBody } from 'node:stream/consumers';
+import { isDeepStrictEqual } from 'node:util';
 import { it, expect } from 'vitest';
 import { newProjectConnection } from '@superdurable/connector-resend';
 import * as models from '@superdurable/connector-resend';
@@ -19,7 +21,13 @@ interface RecordedRead {
   operation: string;
   input: unknown;
   expected: { output: unknown };
-  exchanges: { method: string; path: string; query?: Record<string, string[]>; body: string }[];
+  exchanges: {
+    method: string;
+    path: string;
+    query?: Record<string, string[]>;
+    body: string;
+    requestBody?: unknown;
+  }[];
 }
 function key(method: string, path: string, pairs: Iterable<[string, string]>): string {
   return JSON.stringify([
@@ -47,15 +55,29 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     if (!scenario) throw new Error('missing integer-boundary scenario ' + name);
     cases.set(scenario.operation, scenario);
   }
+  for (const row of rows) if (row.name.endsWith('-workerUpdate')) cases.set(row.operation, row);
   const replies = new Map<string, string>();
+  const expectedBodies = new Map<string, unknown>();
   const attempts = new Map<string, number>();
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     const uri = new URL(request.url ?? '/', 'http://localhost');
     const route = key(request.method ?? '', decodeURIComponent(uri.pathname), uri.searchParams);
     const reply = replies.get(route);
     if (!reply || request.headers.authorization !== 'Bearer test-secret-token') {
       response.writeHead(400).end();
       return;
+    }
+    if (expectedBodies.has(route)) {
+      let actual: unknown;
+      try {
+        actual = await readJSONBody(request);
+      } catch {
+        actual = undefined;
+      }
+      if (!isDeepStrictEqual(expectedBodies.get(route), actual)) {
+        response.writeHead(422).end('{"name":"unexpected_request_body"}');
+        return;
+      }
     }
     const count = (attempts.get(route) ?? 0) + 1;
     attempts.set(route, count);
@@ -99,6 +121,7 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     );
     expect(replies.has(path)).toBe(false);
     replies.set(path, exchange.body);
+    if (exchange.requestBody !== undefined) expectedBodies.set(path, exchange.requestBody);
   }
   const cache = openBlobCache({ directory, maxBytes: 1 << 24 });
   const registry = new Registry(Object.values(flows));
@@ -195,6 +218,12 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       flows.removeContactFromSegment,
       models.ContactSegmentInputSchema,
     );
+    await verify('updateContact', flows.updateContact, models.UpdateContactInputSchema);
+    await verify('updateDomain', flows.updateDomain, models.UpdateDomainInputSchema);
+    await verify('updateSegment', flows.updateSegment, models.UpdateSegmentInputSchema);
+    await verify('updateTopic', flows.updateTopic, models.UpdateTopicInputSchema);
+    await verify('updateInboxLabel', flows.updateInboxLabel, models.UpdateInboxLabelInputSchema);
+    await verify('updateInbox', flows.updateInbox, models.UpdateInboxInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

@@ -28,11 +28,15 @@ class _RecordedProvider(ThreadingHTTPServer):
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Request)
         self.replies: dict[Key, bytes] = {}
+        self.expected_bodies: dict[Key, object] = {}
         self.attempts: dict[Key, int] = {}
 
 
 class _Request(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
+        self._reply()
+
+    def do_PATCH(self) -> None:
         self._reply()
 
     def do_POST(self) -> None:
@@ -49,6 +53,12 @@ class _Request(BaseHTTPRequestHandler):
         if self.headers.get("Authorization") != "Bearer test-secret-token" or body is None:
             self.send_error(400)
             return
+        if key in provider.expected_bodies:
+            length = int(self.headers.get("Content-Length", "0"))
+            payload = self.rfile.read(length)
+            if not payload or json.loads(payload) != provider.expected_bodies[key]:
+                self.send_error(422, "unexpected update body")
+                return
         count = provider.attempts.get(key, 0) + 1
         provider.attempts[key] = count
         self.send_response(503 if count == 1 else 200)
@@ -71,11 +81,9 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
             Path(__file__).resolve().parents[5] / "conformance/connectors/resend/scenarios.json",
         )
     )
-    scenarios = {
-        row["operation"]: row
-        for row in json.loads(fixture.read_text())["scenarios"]
-        if row["name"] == row["operation"] + "-success"
-    }
+    rows = json.loads(fixture.read_text())["scenarios"]
+    scenarios = {row["operation"]: row for row in rows if row["name"] == row["operation"] + "-success"}
+    scenarios.update({row["operation"]: row for row in rows if row["name"].endswith("-workerUpdate")})
     provider = _RecordedProvider()
     thread = Thread(target=provider.serve_forever, daemon=True)
     thread.start()
@@ -111,6 +119,8 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
             key = (exchange["method"], exchange["path"], query)
             assert key not in provider.replies
             provider.replies[key] = exchange["body"].encode()
+            if "requestBody" in exchange:
+                provider.expected_bodies[key] = exchange["requestBody"]
         await worker.wait_pull_registered(timeout=30)
         async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
             for operation, flow in flows.items():

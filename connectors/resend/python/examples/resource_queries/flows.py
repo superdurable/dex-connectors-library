@@ -87,6 +87,12 @@ from .publish_template import PublishTemplateFlow
 from .remove_contact_from_segment import RemoveContactFromSegmentFlow
 from .search_inbox_threads import SearchInboxThreadsFlow
 from .stop_automation import StopAutomationFlow
+from .update_contact import UpdateContactFlow
+from .update_domain import UpdateDomainFlow
+from .update_inbox import UpdateInboxFlow
+from .update_inbox_label import UpdateInboxLabelFlow
+from .update_segment import UpdateSegmentFlow
+from .update_topic import UpdateTopicFlow
 from .verify_domain import VerifyDomainFlow
 from .verify_domain_claim import VerifyDomainClaimFlow
 
@@ -155,6 +161,12 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "verifyDomainClaim": VerifyDomainClaimFlow(connection),
         "addContactToSegment": AddContactToSegmentFlow(connection),
         "removeContactFromSegment": RemoveContactFromSegmentFlow(connection),
+        "updateContact": UpdateContactFlow(connection),
+        "updateDomain": UpdateDomainFlow(connection),
+        "updateSegment": UpdateSegmentFlow(connection),
+        "updateTopic": UpdateTopicFlow(connection),
+        "updateInboxLabel": UpdateInboxLabelFlow(connection),
+        "updateInbox": UpdateInboxFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

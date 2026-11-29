@@ -80,6 +80,12 @@ import { CancelScheduledEmailFlow } from './cancel-scheduled-email.js';
 import { VerifyDomainClaimFlow } from './verify-domain-claim.js';
 import { AddContactToSegmentFlow } from './add-contact-to-segment.js';
 import { RemoveContactFromSegmentFlow } from './remove-contact-from-segment.js';
+import { UpdateContactFlow } from './update-contact.js';
+import { UpdateDomainFlow } from './update-domain.js';
+import { UpdateSegmentFlow } from './update-segment.js';
+import { UpdateTopicFlow } from './update-topic.js';
+import { UpdateInboxLabelFlow } from './update-inbox-label.js';
+import { UpdateInboxFlow } from './update-inbox.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -134,6 +140,12 @@ export function resourceFlows(connection: Connection) {
     verifyDomainClaim: new VerifyDomainClaimFlow(connection),
     addContactToSegment: new AddContactToSegmentFlow(connection),
     removeContactFromSegment: new RemoveContactFromSegmentFlow(connection),
+    updateContact: new UpdateContactFlow(connection),
+    updateDomain: new UpdateDomainFlow(connection),
+    updateSegment: new UpdateSegmentFlow(connection),
+    updateTopic: new UpdateTopicFlow(connection),
+    updateInboxLabel: new UpdateInboxLabelFlow(connection),
+    updateInbox: new UpdateInboxFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

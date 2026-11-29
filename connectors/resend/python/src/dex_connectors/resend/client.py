@@ -46,7 +46,7 @@ from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
 
-from . import _resource_fields, _resource_paths, models
+from . import _resource_fields, _resource_paths, _update_fields, models
 from ._generated import definitions
 from ._generated.config import (
     Config as Config,
@@ -870,6 +870,90 @@ class Client:
             success_branch="removed",
         )
 
+    def update_contact(self) -> Mutation[models.UpdateContactInput, models.ContactReference]:
+        """Bind the updateContact mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_CONTACT_DEFINITION,
+            models.UpdateContactInput,
+            models.ContactReference,
+            _resource_paths.update_contact,
+            _resource_fields.decode_contact_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_contact,
+        )
+
+    def update_domain(self) -> Mutation[models.UpdateDomainInput, models.DomainReference]:
+        """Bind the updateDomain mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_DOMAIN_DEFINITION,
+            models.UpdateDomainInput,
+            models.DomainReference,
+            _resource_paths.update_domain,
+            _resource_fields.decode_domain_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_domain,
+        )
+
+    def update_segment(self) -> Mutation[models.UpdateSegmentInput, models.SegmentReference]:
+        """Bind the updateSegment mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_SEGMENT_DEFINITION,
+            models.UpdateSegmentInput,
+            models.SegmentReference,
+            _resource_paths.update_segment,
+            _resource_fields.decode_segment_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_segment,
+        )
+
+    def update_topic(self) -> Mutation[models.UpdateTopicInput, models.TopicReference]:
+        """Bind the updateTopic mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_TOPIC_DEFINITION,
+            models.UpdateTopicInput,
+            models.TopicReference,
+            _resource_paths.update_topic,
+            _resource_fields.decode_topic_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_topic,
+        )
+
+    def update_inbox_label(self) -> Mutation[models.UpdateInboxLabelInput, models.InboxLabelReference]:
+        """Bind the updateInboxLabel mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_INBOX_LABEL_DEFINITION,
+            models.UpdateInboxLabelInput,
+            models.InboxLabelReference,
+            _resource_paths.update_inbox_label,
+            _resource_fields.decode_inbox_label_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_inbox_label,
+        )
+
+    def update_inbox(self) -> Mutation[models.UpdateInboxInput, models.InboxReference]:
+        """Bind the updateInbox mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_INBOX_DEFINITION,
+            models.UpdateInboxInput,
+            models.InboxReference,
+            _resource_paths.update_inbox,
+            _resource_fields.decode_inbox_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_inbox,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -1269,6 +1353,7 @@ class _ResourceMutation(Generic[Input, Output]):
         *,
         method: str = "DELETE",
         success_branch: str = "deleted",
+        request_fields: Callable[[Input], dict[str, object]] | None = None,
     ) -> None:
         self.client = client
         self._definition = definition
@@ -1278,6 +1363,7 @@ class _ResourceMutation(Generic[Input, Output]):
         self._decode = decode
         self._method = method
         self._success_branch = success_branch
+        self._request_fields = request_fields
 
     def definition(self) -> MutationDefinition:
         return self._definition
@@ -1291,12 +1377,21 @@ class _ResourceMutation(Generic[Input, Output]):
             if not isinstance(input, self._input_type):
                 raise ValueError("invalid Resend input")
             path = self._path(input)
+            body = (
+                json.dumps(self._request_fields(input), ensure_ascii=False, separators=(",", ":")).encode()
+                if self._request_fields
+                else None
+            )
         except (ValueError, TypeError):
             return _mutation_branch(
-                operation, DEFECT, self._empty(), FailureKind.VALIDATION, "invalid Resend resource identifier"
+                operation,
+                DEFECT,
+                self._empty(),
+                FailureKind.VALIDATION,
+                "invalid Resend resource selection or fields",
             )
         try:
-            response = await self.client._send(call, self._method, path, None, {})
+            response = await self.client._send(call, self._method, path, body, {})
         except ProviderTransportError:
             return MutationAttempt.retry(
                 _failure(operation, FailureKind.AVAILABILITY, "provider request failed")

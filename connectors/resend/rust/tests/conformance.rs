@@ -70,7 +70,13 @@ impl ProviderHttpTransport for RecordedProvider {
             "{}",
             self.scenario
         );
-        assert!(request.body.is_empty(), "{}", self.scenario);
+        if let Some(expected) = exchange.get("requestBody") {
+            let actual: Value =
+                serde_json::from_slice(&request.body).expect("recorded JSON request");
+            assert_eq!(&actual, expected, "{}", self.scenario);
+        } else {
+            assert!(request.body.is_empty(), "{}", self.scenario);
+        }
         if exchange["transportFailure"] == "before-send" {
             return Err(ProviderHttpError::Transport(ProviderTransportError::new(
                 true,
@@ -245,6 +251,12 @@ fn replay_go_worker_queries() {
             "removeContactFromSegment" => {
                 replay_mutation(client.remove_contact_from_segment(), &call, scenario)
             }
+            "updateContact" => replay_mutation(client.update_contact(), &call, scenario),
+            "updateDomain" => replay_mutation(client.update_domain(), &call, scenario),
+            "updateSegment" => replay_mutation(client.update_segment(), &call, scenario),
+            "updateTopic" => replay_mutation(client.update_topic(), &call, scenario),
+            "updateInboxLabel" => replay_mutation(client.update_inbox_label(), &call, scenario),
+            "updateInbox" => replay_mutation(client.update_inbox(), &call, scenario),
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {

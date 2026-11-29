@@ -21,6 +21,7 @@ import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
@@ -554,6 +555,54 @@ class ConnectorConformanceTest {
                                 JSON.treeToValue(input, ContactSegmentInput.class),
                                 scenario);
                 break;
+            case "updateContact":
+                attempt =
+                        mutationAttempt(
+                                client.updateContact(),
+                                call,
+                                JSON.treeToValue(input, UpdateContactInput.class),
+                                scenario);
+                break;
+            case "updateDomain":
+                attempt =
+                        mutationAttempt(
+                                client.updateDomain(),
+                                call,
+                                JSON.treeToValue(input, UpdateDomainInput.class),
+                                scenario);
+                break;
+            case "updateSegment":
+                attempt =
+                        mutationAttempt(
+                                client.updateSegment(),
+                                call,
+                                JSON.treeToValue(input, UpdateSegmentInput.class),
+                                scenario);
+                break;
+            case "updateTopic":
+                attempt =
+                        mutationAttempt(
+                                client.updateTopic(),
+                                call,
+                                JSON.treeToValue(input, UpdateTopicInput.class),
+                                scenario);
+                break;
+            case "updateInboxLabel":
+                attempt =
+                        mutationAttempt(
+                                client.updateInboxLabel(),
+                                call,
+                                JSON.treeToValue(input, UpdateInboxLabelInput.class),
+                                scenario);
+                break;
+            case "updateInbox":
+                attempt =
+                        mutationAttempt(
+                                client.updateInbox(),
+                                call,
+                                JSON.treeToValue(input, UpdateInboxInput.class),
+                                scenario);
+                break;
             case "getLog":
                 attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));
                 break;
@@ -676,7 +725,12 @@ class ConnectorConformanceTest {
             request.getHeaders()
                     .forEach((name, value) -> headers.put(name, Collections.singletonList(value)));
             assertEquals(exchange.get("requestHeaders"), JSON.valueToTree(headers));
-            assertTrue(request.getBody() == null || request.getBody().length == 0);
+            if (exchange.has("requestBody")) {
+                assertNotNull(request.getBody());
+                assertEquals(exchange.get("requestBody"), JSON.readTree(request.getBody()));
+            } else {
+                assertTrue(request.getBody() == null || request.getBody().length == 0);
+            }
             if ("before-send".equals(exchange.path("transportFailure").asText()))
                 throw new IOException("fixture");
             sent++;

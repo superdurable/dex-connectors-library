@@ -32,6 +32,7 @@ import {
 import type * as Models from './generated/models.js';
 import * as definitions from './generated/definitions.js';
 import * as routes from './resource-paths.js';
+import * as updates from './update-fields.js';
 import * as records from './resource-fields.js';
 import type { Mutation, Query } from '@superdurable/connectors-sdk';
 
@@ -887,6 +888,84 @@ export class ResendClient {
       'removed',
     );
   }
+  /** Bind the updateContact mutation to this client. */
+  updateContact(): Mutation<Models.UpdateContactInput, Models.ContactReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateContactDefinition,
+      routes.updateContact,
+      records.decodeContactReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateContact,
+    );
+  }
+  /** Bind the updateDomain mutation to this client. */
+  updateDomain(): Mutation<Models.UpdateDomainInput, Models.DomainReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateDomainDefinition,
+      routes.updateDomain,
+      records.decodeDomainReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateDomain,
+    );
+  }
+  /** Bind the updateSegment mutation to this client. */
+  updateSegment(): Mutation<Models.UpdateSegmentInput, Models.SegmentReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateSegmentDefinition,
+      routes.updateSegment,
+      records.decodeSegmentReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateSegment,
+    );
+  }
+  /** Bind the updateTopic mutation to this client. */
+  updateTopic(): Mutation<Models.UpdateTopicInput, Models.TopicReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateTopicDefinition,
+      routes.updateTopic,
+      records.decodeTopicReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateTopic,
+    );
+  }
+  /** Bind the updateInboxLabel mutation to this client. */
+  updateInboxLabel(): Mutation<Models.UpdateInboxLabelInput, Models.InboxLabelReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateInboxLabelDefinition,
+      routes.updateInboxLabel,
+      records.decodeInboxLabelReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateInboxLabel,
+    );
+  }
+  /** Bind the updateInbox mutation to this client. */
+  updateInbox(): Mutation<Models.UpdateInboxInput, Models.InboxReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateInboxDefinition,
+      routes.updateInbox,
+      records.decodeInboxReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateInbox,
+    );
+  }
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(
@@ -965,7 +1044,7 @@ export class ResendClient {
   async exchange(
     call: Call,
     apiKey: string,
-    method: 'GET' | 'POST' | 'DELETE',
+    method: 'GET' | 'POST' | 'DELETE' | 'PATCH',
     path: string,
     body?: Uint8Array,
     sendIdempotencyKey = method === 'POST',

@@ -107,6 +107,12 @@ class _OperationBindings(TypedDict, total=False):
     verify_domain_claim: Mutation[models.VerifyDomainClaimInput, models.DomainClaim]
     add_contact_to_segment: Mutation[models.ContactSegmentInput, models.ContactSegmentReference]
     remove_contact_from_segment: Mutation[models.ContactSegmentInput, models.RemovedContactSegment]
+    update_contact: Mutation[models.UpdateContactInput, models.ContactReference]
+    update_domain: Mutation[models.UpdateDomainInput, models.DomainReference]
+    update_segment: Mutation[models.UpdateSegmentInput, models.SegmentReference]
+    update_topic: Mutation[models.UpdateTopicInput, models.TopicReference]
+    update_inbox_label: Mutation[models.UpdateInboxLabelInput, models.InboxLabelReference]
+    update_inbox: Mutation[models.UpdateInboxInput, models.InboxReference]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -515,6 +521,36 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.remove_contact_from_segment,
                 definitions.REMOVE_CONTACT_FROM_SEGMENT_DEFINITION,
+            ),
+            update_contact=_mutation(
+                queries.get("update_contact"),
+                client,
+                Client.update_contact,
+                definitions.UPDATE_CONTACT_DEFINITION,
+            ),
+            update_domain=_mutation(
+                queries.get("update_domain"),
+                client,
+                Client.update_domain,
+                definitions.UPDATE_DOMAIN_DEFINITION,
+            ),
+            update_segment=_mutation(
+                queries.get("update_segment"),
+                client,
+                Client.update_segment,
+                definitions.UPDATE_SEGMENT_DEFINITION,
+            ),
+            update_topic=_mutation(
+                queries.get("update_topic"), client, Client.update_topic, definitions.UPDATE_TOPIC_DEFINITION
+            ),
+            update_inbox_label=_mutation(
+                queries.get("update_inbox_label"),
+                client,
+                Client.update_inbox_label,
+                definitions.UPDATE_INBOX_LABEL_DEFINITION,
+            ),
+            update_inbox=_mutation(
+                queries.get("update_inbox"), client, Client.update_inbox, definitions.UPDATE_INBOX_DEFINITION
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

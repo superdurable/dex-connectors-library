@@ -42,6 +42,7 @@ from .models import ContactImportPage as ContactImportPage
 from .models import ContactPage as ContactPage
 from .models import ContactProperty as ContactProperty
 from .models import ContactPropertyPage as ContactPropertyPage
+from .models import ContactReference as ContactReference
 from .models import ContactSegmentInput as ContactSegmentInput
 from .models import ContactSegmentReference as ContactSegmentReference
 from .models import ContactTopic as ContactTopic
@@ -122,7 +123,9 @@ from .models import InboxDraft as InboxDraft
 from .models import InboxDraftPage as InboxDraftPage
 from .models import InboxLabel as InboxLabel
 from .models import InboxLabelList as InboxLabelList
+from .models import InboxLabelReference as InboxLabelReference
 from .models import InboxPage as InboxPage
+from .models import InboxReference as InboxReference
 from .models import InboxThread as InboxThread
 from .models import InboxThreadEmail as InboxThreadEmail
 from .models import InboxThreadEmailPage as InboxThreadEmailPage
@@ -166,6 +169,7 @@ from .models import RequestLogPage as RequestLogPage
 from .models import SearchInboxThreadsInput as SearchInboxThreadsInput
 from .models import Segment as Segment
 from .models import SegmentPage as SegmentPage
+from .models import SegmentReference as SegmentReference
 from .models import StopAutomationInput as StopAutomationInput
 from .models import Suppression as Suppression
 from .models import SuppressionPage as SuppressionPage
@@ -174,6 +178,13 @@ from .models import TemplatePage as TemplatePage
 from .models import TemplateReference as TemplateReference
 from .models import Topic as Topic
 from .models import TopicPage as TopicPage
+from .models import TopicReference as TopicReference
+from .models import UpdateContactInput as UpdateContactInput
+from .models import UpdateDomainInput as UpdateDomainInput
+from .models import UpdateInboxInput as UpdateInboxInput
+from .models import UpdateInboxLabelInput as UpdateInboxLabelInput
+from .models import UpdateSegmentInput as UpdateSegmentInput
+from .models import UpdateTopicInput as UpdateTopicInput
 from .models import UsageCounters as UsageCounters
 from .models import VerifyDomainClaimInput as VerifyDomainClaimInput
 from .models import VerifyDomainInput as VerifyDomainInput
@@ -262,6 +273,12 @@ from .steps import new_publish_template_step as new_publish_template_step
 from .steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
 from .steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 from .steps import new_stop_automation_step as new_stop_automation_step
+from .steps import new_update_contact_step as new_update_contact_step
+from .steps import new_update_domain_step as new_update_domain_step
+from .steps import new_update_inbox_label_step as new_update_inbox_label_step
+from .steps import new_update_inbox_step as new_update_inbox_step
+from .steps import new_update_segment_step as new_update_segment_step
+from .steps import new_update_topic_step as new_update_topic_step
 from .steps import new_verify_domain_claim_step as new_verify_domain_claim_step
 from .steps import new_verify_domain_step as new_verify_domain_step
 
@@ -409,6 +426,23 @@ __all__ = [
     "RemovedContactSegment",
     "new_add_contact_to_segment_step",
     "new_remove_contact_from_segment_step",
+    "UpdateContactInput",
+    "UpdateDomainInput",
+    "UpdateSegmentInput",
+    "UpdateTopicInput",
+    "UpdateInboxLabelInput",
+    "ContactReference",
+    "SegmentReference",
+    "TopicReference",
+    "InboxLabelReference",
+    "new_update_contact_step",
+    "new_update_domain_step",
+    "new_update_segment_step",
+    "new_update_topic_step",
+    "new_update_inbox_label_step",
+    "UpdateInboxInput",
+    "InboxReference",
+    "new_update_inbox_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

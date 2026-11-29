@@ -278,6 +278,18 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client
       .removeContactFromSegment()
       .invoke(call, models.ContactSegmentInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateContact')
+    return client.updateContact().invoke(call, models.UpdateContactInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateDomain')
+    return client.updateDomain().invoke(call, models.UpdateDomainInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateSegment')
+    return client.updateSegment().invoke(call, models.UpdateSegmentInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateTopic')
+    return client.updateTopic().invoke(call, models.UpdateTopicInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateInboxLabel')
+    return client.updateInboxLabel().invoke(call, models.UpdateInboxLabelInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateInbox')
+    return client.updateInbox().invoke(call, models.UpdateInboxInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

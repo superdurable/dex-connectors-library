@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 23 resource mutations on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 29 resource mutations on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
 
 | Resource | Queries |
 | --- | --- |
@@ -70,7 +70,20 @@ Seven resource actions use a bodyless POST. Removing a contact from a segment us
 | `addContactToSegment` | `added` |
 | `removeContactFromSegment` | `removed` |
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 81 resource Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The six update Steps select `updated` when Resend returns a resource ID. They send PATCH without a provider idempotency header. Optional fields are omitted when unset. Explicit false tracking settings and supported empty strings are sent to Resend.
+
+| Operation | Fields sent |
+| --- | --- |
+| `updateContact` | Replaces first name, last name and unsubscribe status together. Empty names clear the stored values. |
+| `updateDomain` | Sends selected tracking flags, tracking subdomain, TLS mode and sending or receiving capabilities. At least one capability must remain enabled when both are supplied. |
+| `updateSegment` | Replaces the segment name. |
+| `updateTopic` | Sends selected name, description and visibility. Name and description limits are measured in UTF-8 bytes. |
+| `updateInbox` | Sends the internal name, the sender name, or both. An empty sender name clears it. |
+| `updateInboxLabel` | Sends the label name, its six-digit hexadecimal color prefixed with `#`, or both. |
+
+The domain update examples use the static `resend` connection. [Python](python/examples/resource_queries/update_domain.py) · [TypeScript](typescript/examples/resource-queries/update-domain.ts) · [Java](java/examples/io/superdurable/dexconnectors/resend/UpdateDomainFlow.java) · [Rust](rust/examples/update_domain.rs)
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 87 resource Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

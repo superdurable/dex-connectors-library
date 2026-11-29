@@ -889,3 +889,23 @@ export function decodeRemovedContactSegment(value: unknown): Models.RemovedConta
   if (!flag(fields(value).deleted)) throw new TypeError('segment membership removal was not acknowledged');
   return { ...reference, deleted: true };
 }
+
+export function decodeContactReference(value: unknown): Models.ContactReference {
+  return { id: acknowledgedResourceId(value) };
+}
+
+export function decodeSegmentReference(value: unknown): Models.SegmentReference {
+  return { id: acknowledgedResourceId(value) };
+}
+
+export function decodeTopicReference(value: unknown): Models.TopicReference {
+  return { id: acknowledgedResourceId(value) };
+}
+
+export function decodeInboxLabelReference(value: unknown): Models.InboxLabelReference {
+  return { id: acknowledgedResourceId(value) };
+}
+
+export function decodeInboxReference(value: unknown): Models.InboxReference {
+  return { id: acknowledgedResourceId(value) };
+}
