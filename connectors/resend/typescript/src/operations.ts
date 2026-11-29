@@ -16,6 +16,7 @@ import {
 } from '@superdurable/connectors-sdk';
 import { parseRetryAfter } from '@superdurable/connectors-sdk/providerhttp';
 import { GetEmailDefinition, SendEmailDefinition } from './generated/definitions.js';
+import { parseJSONNumberTokens } from './generated/models.js';
 import type { Email, GetEmailInput, SendEmailInput, SentEmail } from './generated/models.js';
 import * as routes from './resource-paths.js';
 import * as records from './resource-fields.js';
@@ -233,8 +234,8 @@ function retryResponse(
   };
 }
 function decodeObject(body: Uint8Array): Record<string, unknown> {
-  const value: unknown = JSON.parse(Buffer.from(body).toString('utf8'));
-  if (!value || typeof value !== 'object' || Array.isArray(value))
+  const value: unknown = parseJSONNumberTokens(Buffer.from(body).toString('utf8'));
+  if (!value || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype)
     throw new TypeError('invalid response object');
   return value as Record<string, unknown>;
 }

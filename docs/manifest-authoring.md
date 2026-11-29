@@ -116,6 +116,14 @@ containers then use the same record type for annotations and Dex decoding.
 Keep the compatibility module independent of generated models to avoid a
 circular import.
 
+TypeScript packages can list Go model names in
+`spec.languages.typescript.exactIntegerModels` when an integer may exceed the
+JavaScript safe range. Their `int` and `int64` fields, including fields in
+arrays or maps, use `SignedInteger`. Select each nested record that owns an
+integer field. The generated `exactIntegerJSONCodec` preserves integer tokens
+through receiving Steps, Attributes and client reads. See the runnable
+[Resend request log Flow](../connectors/resend/typescript/examples/resource-queries/get-log.ts).
+
 Runtime arguments such as `connection`, `map_to_operation_input`/
 `mapToOperationInput`, and `step_options_override`/`stepOptionsOverride`
 remain factory inputs; the Dex 1.28.0 schema has no mapping keys for them.

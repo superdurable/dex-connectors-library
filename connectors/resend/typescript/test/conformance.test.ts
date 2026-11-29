@@ -42,6 +42,19 @@ const noProgress = {
 
 it.each(scenarios)('matches Go conformance: $name', (scenario) => replay(scenario, invokeResend));
 
+it('detects a one-unit change to a Go-recorded integer outside the JavaScript safe range', async () => {
+  const scenario = scenarios.find((row) => row.name === 'getLog-null-user-agent');
+  if (!scenario) throw new Error('missing maximum status recording');
+  const adjacent = models.parseJSONNumberTokens('9223372036854775806');
+  await expect(
+    replay(structuredClone(scenario), async (row, recorder) => {
+      const attempt = await invokeResend(row, recorder);
+      if (attempt.kind !== 'branch') throw new Error('expected the recorded branch');
+      return { ...attempt, value: { ...attempt.value, response_status: adjacent } };
+    }),
+  ).rejects.toThrow(/attempt output .* differs from/);
+});
+
 async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
   const sender = (request: ProviderRequest) =>
     answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before));
@@ -141,5 +154,49 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client.getInboxThread().invoke(call, models.GetInboxThreadInputSchema.parse(scenario.input));
   if (scenario.operation === 'getDomainClaim')
     return client.getDomainClaim().invoke(call, models.GetDomainClaimInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listEmailAttachments')
+    return client
+      .listEmailAttachments()
+      .invoke(call, models.ListEmailAttachmentsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getEmailAttachment')
+    return client
+      .getEmailAttachment()
+      .invoke(call, models.GetEmailAttachmentInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listReceivedEmails')
+    return client
+      .listReceivedEmails()
+      .invoke(call, models.ListReceivedEmailsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getReceivedEmail')
+    return client.getReceivedEmail().invoke(call, models.GetReceivedEmailInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listReceivedEmailAttachments')
+    return client
+      .listReceivedEmailAttachments()
+      .invoke(call, models.ListReceivedEmailAttachmentsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getReceivedEmailAttachment')
+    return client
+      .getReceivedEmailAttachment()
+      .invoke(call, models.GetReceivedEmailAttachmentInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listContactImports')
+    return client
+      .listContactImports()
+      .invoke(call, models.ListContactImportsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getContactImport')
+    return client.getContactImport().invoke(call, models.GetContactImportInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listBroadcastClickedLinks')
+    return client
+      .listBroadcastClickedLinks()
+      .invoke(call, models.ListBroadcastClickedLinksInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listLogs')
+    return client.listLogs().invoke(call, models.ListLogsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getLog')
+    return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listWebhookEventAttempts')
+    return client
+      .listWebhookEventAttempts()
+      .invoke(call, models.ListWebhookEventAttemptsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getInbox')
+    return client.getInbox().invoke(call, models.GetInboxInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listInboxes')
+    return client.listInboxes().invoke(call, models.ListInboxesInputSchema.parse(scenario.input));
   throw new Error(`unknown Resend operation ${scenario.operation}`);
 }

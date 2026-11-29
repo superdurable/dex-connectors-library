@@ -34,9 +34,38 @@ import { ListInboxLabelsFlow } from './list-inbox-labels.js';
 import { GetInboxThreadFlow } from './get-inbox-thread.js';
 import { GetDomainClaimFlow } from './get-domain-claim.js';
 
+import { ListEmailAttachmentsFlow } from './list-email-attachments.js';
+import { GetEmailAttachmentFlow } from './get-email-attachment.js';
+import { ListReceivedEmailsFlow } from './list-received-emails.js';
+import { GetReceivedEmailFlow } from './get-received-email.js';
+import { ListReceivedEmailAttachmentsFlow } from './list-received-email-attachments.js';
+import { GetReceivedEmailAttachmentFlow } from './get-received-email-attachment.js';
+import { ListContactImportsFlow } from './list-contact-imports.js';
+import { GetContactImportFlow } from './get-contact-import.js';
+import { ListBroadcastClickedLinksFlow } from './list-broadcast-clicked-links.js';
+import { ListLogsFlow } from './list-logs.js';
+import { GetLogFlow } from './get-log.js';
+import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
+import { GetInboxFlow } from './get-inbox.js';
+import { ListInboxesFlow } from './list-inboxes.js';
+
 /** Bind the runnable resource Flows to a named Resend connection. */
 export function resourceFlows(connection: Connection) {
   return {
+    listEmailAttachments: new ListEmailAttachmentsFlow(connection),
+    getEmailAttachment: new GetEmailAttachmentFlow(connection),
+    listReceivedEmails: new ListReceivedEmailsFlow(connection),
+    getReceivedEmail: new GetReceivedEmailFlow(connection),
+    listReceivedEmailAttachments: new ListReceivedEmailAttachmentsFlow(connection),
+    getReceivedEmailAttachment: new GetReceivedEmailAttachmentFlow(connection),
+    listContactImports: new ListContactImportsFlow(connection),
+    getContactImport: new GetContactImportFlow(connection),
+    listBroadcastClickedLinks: new ListBroadcastClickedLinksFlow(connection),
+    listLogs: new ListLogsFlow(connection),
+    getLog: new GetLogFlow(connection),
+    listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
+    getInbox: new GetInboxFlow(connection),
+    listInboxes: new ListInboxesFlow(connection),
     getEmail: new GetEmailFlow(connection),
     listEmails: new ListEmailsFlow(connection),
     getTopic: new GetTopicFlow(connection),

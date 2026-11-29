@@ -621,6 +621,27 @@ func TestJavaAndRustLanguageManifestValidation(t *testing.T) {
 	}
 }
 
+func TestExactIntegerModelsRequireDistinctTypeScriptModelNames(t *testing.T) {
+	fixture, err := os.ReadFile("testdata/google-oauth.yaml")
+	require.NoError(t, err)
+	for _, testCase := range []struct{ language, models, expectedError string }{
+		{"typescript", "[Counters]", ""},
+		{"typescript", "[]", "nonempty TypeScript model selection"},
+		{"typescript", "[Counters, Counters]", "duplicate exactIntegerModels entry"},
+		{"typescript", "[bad-name]", "invalid or duplicate exactIntegerModels entry"},
+		{"python", "[Counters]", "nonempty TypeScript model selection"},
+	} {
+		block := "\n  languages:\n    %s: {version: v0.1.0, operations: [appendRows], triggers: [], exactIntegerModels: %s}\n"
+		source := strings.Replace(string(fixture), "spec:\n", "spec:"+fmt.Sprintf(block, testCase.language, testCase.models), 1)
+		_, err := schema.Decode(strings.NewReader(source))
+		if testCase.expectedError == "" {
+			require.NoError(t, err)
+		} else {
+			require.ErrorContains(t, err, testCase.expectedError)
+		}
+	}
+}
+
 func TestLanguageDeclarationAccessors(t *testing.T) {
 	var absent *schema.Languages
 	require.Nil(t, absent.DeclarationOfLanguage("java"))

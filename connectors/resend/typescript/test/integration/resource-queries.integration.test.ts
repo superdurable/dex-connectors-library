@@ -31,10 +31,15 @@ it('retries every resource query over HTTP and returns its recorded Go output th
   const fixture =
     process.env.CONNECTOR_CONFORMANCE_FIXTURE ??
     new URL('../../../../../conformance/connectors/resend/scenarios.json', import.meta.url);
-  const rows = (JSON.parse(await readFile(fixture, 'utf8')) as { scenarios: RecordedRead[] }).scenarios;
+  const rows = models
+    .exactIntegerJSONCodec<{ scenarios: RecordedRead[] }>()
+    .decode({ kind: 'json', data: await readFile(fixture, 'utf8') }).scenarios;
   const cases = new Map(
     rows.filter((row) => row.name === row.operation + '-success').map((row) => [row.operation, row]),
   );
+  const maximumStatus = rows.find((row) => row.name === 'getLog-null-user-agent');
+  if (!maximumStatus) throw new Error('missing Go recording for maximum signed integer');
+  cases.set('getLog', maximumStatus);
   const replies = new Map<string, string>();
   const attempts = new Map<string, number>();
   const server = createServer((request, response) => {
@@ -102,8 +107,38 @@ it('retries every resource query over HTTP and returns its recorded Go output th
       await client.startFlow(flow, id, schema.parse(row.input));
       const result = await client.waitForFlow(id, 30_000);
       expect(result.status, op + ': ' + result.errorMessage).toBe('completed');
-      expect(result.singleOutput()).toEqual(row.expected.output);
+      expect(result.singleOutput(models.exactIntegerJSONCodec<unknown>())).toEqual(row.expected.output);
     }
+    await verify('listEmailAttachments', flows.listEmailAttachments, models.ListEmailAttachmentsInputSchema);
+    await verify('getEmailAttachment', flows.getEmailAttachment, models.GetEmailAttachmentInputSchema);
+    await verify('listReceivedEmails', flows.listReceivedEmails, models.ListReceivedEmailsInputSchema);
+    await verify('getReceivedEmail', flows.getReceivedEmail, models.GetReceivedEmailInputSchema);
+    await verify(
+      'listReceivedEmailAttachments',
+      flows.listReceivedEmailAttachments,
+      models.ListReceivedEmailAttachmentsInputSchema,
+    );
+    await verify(
+      'getReceivedEmailAttachment',
+      flows.getReceivedEmailAttachment,
+      models.GetReceivedEmailAttachmentInputSchema,
+    );
+    await verify('listContactImports', flows.listContactImports, models.ListContactImportsInputSchema);
+    await verify('getContactImport', flows.getContactImport, models.GetContactImportInputSchema);
+    await verify(
+      'listBroadcastClickedLinks',
+      flows.listBroadcastClickedLinks,
+      models.ListBroadcastClickedLinksInputSchema,
+    );
+    await verify('listLogs', flows.listLogs, models.ListLogsInputSchema);
+    await verify('getLog', flows.getLog, models.GetLogInputSchema);
+    await verify(
+      'listWebhookEventAttempts',
+      flows.listWebhookEventAttempts,
+      models.ListWebhookEventAttemptsInputSchema,
+    );
+    await verify('getInbox', flows.getInbox, models.GetInboxInputSchema);
+    await verify('listInboxes', flows.listInboxes, models.ListInboxesInputSchema);
     await verify('getEmail', flows.getEmail, models.GetEmailInputSchema);
     await verify('listEmails', flows.listEmails, models.ListEmailsInputSchema);
     await verify('getTopic', flows.getTopic, models.GetTopicInputSchema);

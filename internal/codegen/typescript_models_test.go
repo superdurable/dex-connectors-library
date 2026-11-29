@@ -311,6 +311,28 @@ func TestSharedRequiredCredentialFieldsHasEmptyJSONArray(t *testing.T) {
 	}
 }
 
+func TestTypeScriptExactIntegerModelsPreserveNestedAndNullableIntegerTypes(t *testing.T) {
+	integer := gomodel.Type{Kind: gomodel.Int64, Nullable: true}
+	values := gomodel.Type{Kind: gomodel.List, Elem: &integer}
+	models := []gomodel.Model{
+		{Name: "Counters", Fields: []gomodel.Field{{Name: "samples", Type: gomodel.Type{Kind: gomodel.Map, Elem: &values}}}},
+		{Name: "Limits", Fields: []gomodel.Field{{Name: "limit", Type: gomodel.Type{Kind: gomodel.Int}}}},
+	}
+	manifest := schema.Manifest{Spec: schema.Spec{Languages: &schema.Languages{
+		TypeScript: &schema.LanguagePackage{ExactIntegerModels: []string{"Counters"}},
+	}}}
+	source := string(generateTypeScriptModels(manifest, models))
+	for _, contract := range []string{
+		`"samples": { [key: string]: Array<SignedInteger | null> }`,
+		`"samples": z.record(z.string(), z.array(signedIntegerSchema.nullable()))`,
+		`"limit": number`, `"limit": z.number().int()`,
+	} {
+		if !strings.Contains(source, contract) {
+			t.Errorf("missing generated contract %q", contract)
+		}
+	}
+}
+
 func TestTypeScriptModelsKeepRequiredFieldsAndLimitLazyToCycles(t *testing.T) {
 	models := []gomodel.Model{
 		{Name: "Plain", Fields: []gomodel.Field{{Name: "id", Type: gomodel.Type{Kind: gomodel.String}}, {Name: "status", Type: gomodel.Type{Kind: gomodel.Enum, EnumBase: gomodel.String, EnumValues: []string{"open", "closed"}}}}},

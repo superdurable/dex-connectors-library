@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { decodeSignedInteger } from './generated/models.js';
 import type * as Models from './generated/models.js';
 
 function fields(value: unknown): Record<string, unknown> {
   if (value == null) return {};
-  if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError('invalid Resend record');
+  if (typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype)
+    throw new TypeError('invalid Resend record');
   return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
 }
 function text(value: unknown): string {
@@ -361,5 +363,171 @@ export function decodeDomainClaim(value: unknown): Models.DomainClaim {
     domain_id: text(row.domain_id),
     region: text(row.region),
     record: decodeDomainClaimRecord(row.record),
+  };
+}
+
+/** Read the public EmailAttachment fields from a Resend response. */
+export function decodeEmailAttachment(value: unknown): Models.EmailAttachment {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    filename: text(row.filename),
+    content_type: text(row.content_type),
+    content_id: text(row.content_id),
+    content_disposition: text(row.content_disposition),
+    size: decodeSignedInteger(row.size ?? 0),
+  };
+}
+
+/** Read the public EmailAttachmentPage fields from a Resend response. */
+export function decodeEmailAttachmentPage(value: unknown): Models.EmailAttachmentPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeEmailAttachment, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public ReceivedEmail fields from a Resend response. */
+export function decodeReceivedEmail(value: unknown): Models.ReceivedEmail {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    from: text(row.from),
+    to: items(row.to, text),
+    subject: text(row.subject),
+    message_id: text(row.message_id),
+    created_at: text(row.created_at),
+    attachments: items(row.attachments, decodeEmailAttachment),
+  };
+}
+
+/** Read the public ReceivedEmailPage fields from a Resend response. */
+export function decodeReceivedEmailPage(value: unknown): Models.ReceivedEmailPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeReceivedEmail, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public ContactImportCounts fields from a Resend response. */
+export function decodeContactImportCounts(value: unknown): Models.ContactImportCounts {
+  const row = fields(value);
+  return {
+    total: decodeSignedInteger(row.total ?? 0),
+    created: decodeSignedInteger(row.created ?? 0),
+    updated: decodeSignedInteger(row.updated ?? 0),
+    skipped: decodeSignedInteger(row.skipped ?? 0),
+    failed: decodeSignedInteger(row.failed ?? 0),
+  };
+}
+
+/** Read the public ContactImport fields from a Resend response. */
+export function decodeContactImport(value: unknown): Models.ContactImport {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    status: text(row.status),
+    created_at: text(row.created_at),
+    completed_at: text(row.completed_at),
+    counts: decodeContactImportCounts(row.counts),
+  };
+}
+
+/** Read the public ContactImportPage fields from a Resend response. */
+export function decodeContactImportPage(value: unknown): Models.ContactImportPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeContactImport, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public BroadcastClickedLink fields from a Resend response. */
+export function decodeBroadcastClickedLink(value: unknown): Models.BroadcastClickedLink {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    url: text(row.url),
+    clicks: decodeSignedInteger(row.clicks ?? 0),
+    unique_clicks: decodeSignedInteger(row.unique_clicks ?? 0),
+  };
+}
+
+/** Read the public BroadcastClickedLinkPage fields from a Resend response. */
+export function decodeBroadcastClickedLinkPage(value: unknown): Models.BroadcastClickedLinkPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeBroadcastClickedLink, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public RequestLog fields from a Resend response. */
+export function decodeRequestLog(value: unknown): Models.RequestLog {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    created_at: text(row.created_at),
+    endpoint: text(row.endpoint),
+    method: text(row.method),
+    response_status: decodeSignedInteger(row.response_status ?? 0),
+    user_agent: row.user_agent == null ? null : text(row.user_agent),
+  };
+}
+
+/** Read the public RequestLogPage fields from a Resend response. */
+export function decodeRequestLogPage(value: unknown): Models.RequestLogPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeRequestLog, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public WebhookEventAttempt fields from a Resend response. */
+export function decodeWebhookEventAttempt(value: unknown): Models.WebhookEventAttempt {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    http_status_code: decodeSignedInteger(row.http_status_code ?? 0),
+    sent_at: text(row.sent_at),
+  };
+}
+
+/** Read the public WebhookEventAttemptPage fields from a Resend response. */
+export function decodeWebhookEventAttemptPage(value: unknown): Models.WebhookEventAttemptPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeWebhookEventAttempt, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public Inbox fields from a Resend response. */
+export function decodeInbox(value: unknown): Models.Inbox {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    name: text(row.name),
+    email_address: text(row.email_address),
+    domain_id: text(row.domain_id),
+    receiving_address: text(row.receiving_address),
+    from_name: text(row.from_name),
+    unread: decodeSignedInteger(row.unread ?? 0),
+    drafts: decodeSignedInteger(row.drafts ?? 0),
+    last_received: text(row.last_received),
+    created_at: text(row.created_at),
+    updated_at: text(row.updated_at),
+  };
+}
+
+/** Read the public InboxPage fields from a Resend response. */
+export function decodeInboxPage(value: unknown): Models.InboxPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeInbox, true),
+    has_more: flag(row.has_more),
   };
 }

@@ -90,6 +90,8 @@ export interface Expected {
 export interface Scenario {
   name: string; operation: string; callId: string; idempotencyKey?: string; input: RecordValue;
   exchanges: Exchange[]; expected: Expected; attempts?: number; randomSeed?: string; randomRequestFields?: string[];
+  /** Original Go output when JavaScript numbers cannot reproduce the recorded JSON. */
+  recordedOutputJSON?: string;
   intermediate?: Array<{ failureKind: string; retryAfterMs: number; exchangeCount: number; heartbeat?: unknown }>;
   priorHeartbeat?: unknown;
   fixedClock?: string;
@@ -199,9 +201,17 @@ function record(value: unknown, required: string[], optional: string[], location
   return fields;
 }
 
+function parseExactJSONIntegers(source: string): unknown {
+  const nativeJSON = JSON as typeof JSON & { rawJSON(token: string): unknown };
+  return JSON.parse(source, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && !Number.isSafeInteger(value) && context?.source && /^-?(?:0|[1-9][0-9]*)$/.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : value);
+}
+
 export function loadScenarios(url: URL): Scenario[] {
   const fixture = process.env.CONNECTOR_CONFORMANCE_FIXTURE ?? url;
-  const document = record(JSON.parse(readFileSync(fixture, 'utf8')), ['schemaVersion', 'connector', 'scenarios'], [], url.pathname);
+  const source = readFileSync(fixture, 'utf8');
+  const document = record(JSON.parse(source), ['schemaVersion', 'connector', 'scenarios'], [], url.pathname);
   if (document.schemaVersion !== 1 || typeof document.connector !== 'string' || !document.connector ||
       !Array.isArray(document.scenarios) || document.scenarios.length === 0) throw new Error('invalid scenario document');
   for (const item of document.scenarios) {
@@ -280,7 +290,15 @@ export function loadScenarios(url: URL): Scenario[] {
           const canonical = new Date(scenario.fixedClock).toISOString();
           return canonical.slice(0, 19) + (precision ? canonical.slice(19, 20 + precision) : '') + 'Z' !== scenario.fixedClock; })())) throw new Error('invalid fixed clock');
   }
-  return document.scenarios as Scenario[];
+  const scenarios = document.scenarios as Scenario[];
+  // Keep application inputs in their existing SDK types while comparing complete integer tokens on the output wire.
+  const recordings = (parseExactJSONIntegers(source) as { scenarios: Scenario[] }).scenarios;
+  for (const [index, scenario] of scenarios.entries()) {
+    if (!('output' in scenario.expected)) continue;
+    const exact = JSON.stringify(recordings[index]!.expected.output);
+    if (exact !== JSON.stringify(scenario.expected.output)) scenario.recordedOutputJSON = exact;
+  }
+  return scenarios;
 }
 
 export interface RecordedRequest { method: string; url: string; headers?: Record<string, string | string[] | undefined>; body?: string | Uint8Array | undefined }
@@ -519,7 +537,7 @@ export class ExchangeRecorder {
 }
 
 export interface ScenarioOutputCodec { encode(value: unknown): { kind: string; data: unknown } }
-function assertAttempt(attempt: { kind: string; branch?: string; failure?: { kind: string }; retryAfterMs?: number; value?: unknown }, expected: Expected, outputCodec: ScenarioOutputCodec): void {
+function assertAttempt(attempt: { kind: string; branch?: string; failure?: { kind: string }; retryAfterMs?: number; value?: unknown }, expected: Expected, outputCodec: ScenarioOutputCodec, recordedOutputJSON?: string): void {
   const kind = expected.retry ? 'retry' : expected.uncertain ? 'uncertain' : 'branch';
   if (attempt.kind !== kind || (attempt.branch ?? (attempt.kind === 'uncertain' ? 'uncertain' : '')) !== expected.branch ||
       (attempt.failure?.kind ?? '') !== expected.failureKind || (attempt.retryAfterMs ?? 0) !== expected.retryAfterMs) {
@@ -528,9 +546,11 @@ function assertAttempt(attempt: { kind: string; branch?: string; failure?: { kin
   if ('output' in expected) {
     const encoded = outputCodec.encode(attempt.value);
     if (encoded.kind !== 'json' || typeof encoded.data !== 'string') throw new Error('SDK output codec did not encode JSON');
-    const output = JSON.parse(encoded.data);
-    if (!isDeepStrictEqual(output, expected.output)) {
-      throw new Error(`attempt output ${JSON.stringify(output)} differs from ${JSON.stringify(expected.output)}`);
+    const output = parseExactJSONIntegers(encoded.data);
+    const expectedJSON = recordedOutputJSON !== undefined && isDeepStrictEqual(JSON.parse(recordedOutputJSON), expected.output)
+      ? recordedOutputJSON : JSON.stringify(expected.output);
+    if (!isDeepStrictEqual(output, parseExactJSONIntegers(expectedJSON))) {
+      throw new Error(`attempt output ${encoded.data} differs from ${expectedJSON}`);
     }
   }
 }
@@ -595,7 +615,7 @@ async function doReplay(scenario: Scenario, invoke: ScenarioInvoker, pathPrefix:
   context.hasWrittenHeartbeat = false;
   const attempt = await invoke(scenario, recorder, context);
   recorder.finish();
-  assertAttempt(attempt, scenario.expected, outputCodec);
+  assertAttempt(attempt, scenario.expected, outputCodec, scenario.recordedOutputJSON);
   if (process.env.CONNECTOR_CONFORMANCE_MUTATE_EXTRA_HEARTBEAT === scenario.name && !('heartbeat' in scenario.expected)) {
     await context.recordHeartbeat({ __extra_heartbeat__: true });
   }

@@ -1,6 +1,6 @@
 # Resend TypeScript connector
 
-`@superdurable/connector-resend` provides the `sendEmail` Mutation and 31 resource Queries. The [operation list](../README.md#resource-queries-by-language) names each supported Query.
+`@superdurable/connector-resend` provides the `sendEmail` Mutation and 45 resource Queries. The [operation list](../README.md#resource-queries-by-language) names each supported Query.
 
 Create a named `resend` connection and add the operation-specific
 `newSendEmailStep` or `newGetEmailStep` to a Dex Flow. See the runnable
@@ -18,6 +18,10 @@ forwards only `from`, `to`, `subject`, and `html` to Resend.
 
 ## Resource queries
 
-Run `npm run example:queries` to register the [31 resource query Flows](examples/resource-queries/flows.ts) on the Dex Web connection named `resend`. For example, `TypeScriptResendGetContact` takes `idOrEmail` and `TypeScriptResendListWebhookEvents` takes `webhookId` and optional pagination. The terminal Step returns the projected provider record or page.
+Run `npm run example:queries` to register the [45 resource query Flows](examples/resource-queries/flows.ts) on the Dex Web connection named `resend`. For example, `TypeScriptResendGetContact` takes `idOrEmail` and `TypeScriptResendListWebhookEvents` takes `webhookId` and optional pagination. The terminal Step returns the projected provider record or page.
 
 `npm run integration:queries` verifies every query through a real Dex Worker and a retrying local HTTP provider. Set `DEX_FLOW_SERVICE_ADDRESS` to your Dex service. To inspect a graph in an application with the package installed, run `dexcli visualize examples/resource-queries/get-contact.ts --language typescript --schema-version 2.0 --lint app --open=false`.
+
+### Signed integer results
+
+Counts, sizes and HTTP status codes use `SignedInteger`. Safe values are JavaScript numbers. Larger signed integers retain the exact JSON token and can be read with `BigInt(value.rawJSON)` after narrowing with `typeof value !== 'number'`. Use `exactIntegerJSONCodec` for receiving Steps, result Attributes and `singleOutput` when a result can contain these values. The [request log example](examples/resource-queries/get-log.ts) configures a receiving Step, and the [integration test](test/integration/resource-queries.integration.test.ts) reads back the largest signed 64-bit value from Dex.

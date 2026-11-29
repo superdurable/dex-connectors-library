@@ -127,6 +127,8 @@ type LanguagePackage struct {
 	Package string `yaml:"package,omitempty" json:"package,omitempty"`
 	// TimestampFormat selects lossless RFC 3339 nanosecond strings for Python time.Time models.
 	TimestampFormat string `yaml:"timestampFormat,omitempty" json:"timestampFormat,omitempty"`
+	// ExactIntegerModels preserves signed Go integer fields in the selected TypeScript models.
+	ExactIntegerModels []string `yaml:"exactIntegerModels,omitempty" json:"exactIntegerModels,omitempty"`
 	// Operations lists exactly the operation factories implemented by this package.
 	Operations []string `yaml:"operations" json:"operations"`
 	// Triggers lists exactly the Trigger factories implemented by this package.
@@ -135,6 +137,18 @@ type LanguagePackage struct {
 
 func validateLanguageCapabilities(name string, language *LanguagePackage, spec Spec) []string {
 	var problems []string
+	if language.ExactIntegerModels != nil {
+		if name != "typescript" || len(language.ExactIntegerModels) == 0 {
+			problems = append(problems, "exactIntegerModels requires a nonempty TypeScript model selection")
+		}
+		seen := make(map[string]bool)
+		for _, model := range language.ExactIntegerModels {
+			if !goNamePattern.MatchString(model) || seen[model] {
+				problems = append(problems, "invalid or duplicate exactIntegerModels entry: "+model)
+			}
+			seen[model] = true
+		}
+	}
 	for _, capability := range []struct {
 		field  string
 		listed []string

@@ -286,6 +286,342 @@
       }
     },
     {
+      "name": "newListEmailAttachmentsStep",
+      "kind": "query",
+      "operationId": "listEmailAttachments",
+      "inputType": "ListEmailAttachmentsInput",
+      "description": "Retrieve safe metadata for an email's attachments.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListEmailAttachmentsInput selects a page of sent-email attachments.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive attachment ID cursor.",
+            "type": "string"
+          },
+          "emailId": {
+            "description": "EmailID is the sent email ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetEmailAttachmentStep",
+      "kind": "query",
+      "operationId": "getEmailAttachment",
+      "inputType": "GetEmailAttachmentInput",
+      "description": "Retrieve safe metadata for one email attachment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEmailAttachmentInput selects a sent-email attachment.",
+        "properties": {
+          "attachmentId": {
+            "description": "AttachmentID is the attachment ID.",
+            "type": "string"
+          },
+          "emailId": {
+            "description": "EmailID is the sent email ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attachmentId",
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListReceivedEmailsStep",
+      "kind": "query",
+      "operationId": "listReceivedEmails",
+      "inputType": "ListReceivedEmailsInput",
+      "description": "Retrieve received email summaries.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListReceivedEmailsInput selects a received-email page.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive received-email ID cursor.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetReceivedEmailStep",
+      "kind": "query",
+      "operationId": "getReceivedEmail",
+      "inputType": "GetReceivedEmailInput",
+      "description": "Retrieve one received email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetReceivedEmailInput selects a received email.",
+        "properties": {
+          "id": {
+            "description": "ID is the received email ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListReceivedEmailAttachmentsStep",
+      "kind": "query",
+      "operationId": "listReceivedEmailAttachments",
+      "inputType": "ListReceivedEmailAttachmentsInput",
+      "description": "Retrieve safe metadata for an email's attachments.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListReceivedEmailAttachmentsInput selects a page of received-email attachments.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive attachment ID cursor.",
+            "type": "string"
+          },
+          "emailId": {
+            "description": "EmailID is the received email ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetReceivedEmailAttachmentStep",
+      "kind": "query",
+      "operationId": "getReceivedEmailAttachment",
+      "inputType": "GetReceivedEmailAttachmentInput",
+      "description": "Retrieve safe metadata for one email attachment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetReceivedEmailAttachmentInput selects a received-email attachment.",
+        "properties": {
+          "attachmentId": {
+            "description": "AttachmentID is the attachment ID.",
+            "type": "string"
+          },
+          "emailId": {
+            "description": "EmailID is the received email ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attachmentId",
+          "emailId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetSegmentStep",
       "kind": "query",
       "operationId": "getSegment",
@@ -566,6 +902,114 @@
       }
     },
     {
+      "name": "newListContactImportsStep",
+      "kind": "query",
+      "operationId": "listContactImports",
+      "inputType": "ListContactImportsInput",
+      "description": "Retrieve Resend contact import status and counts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactImportsInput filters a contact-import page.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive import ID cursor.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is queued, in_progress, completed, or failed; blank includes all.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetContactImportStep",
+      "kind": "query",
+      "operationId": "getContactImport",
+      "inputType": "GetContactImportInput",
+      "description": "Retrieve Resend contact import status and counts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContactImportInput selects a contact import.",
+        "properties": {
+          "id": {
+            "description": "ID is the import ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetBroadcastStep",
       "kind": "query",
       "operationId": "getBroadcast",
@@ -666,6 +1110,63 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListBroadcastClickedLinksStep",
+      "kind": "query",
+      "operationId": "listBroadcastClickedLinks",
+      "inputType": "ListBroadcastClickedLinksInput",
+      "description": "List Broadcast Clicked Links through the Resend Broadcasts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBroadcastClickedLinksInput selects a clicked-link page.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive opaque clicked-link cursor.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the broadcast ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },
@@ -874,6 +1375,110 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListLogsStep",
+      "kind": "query",
+      "operationId": "listLogs",
+      "inputType": "ListLogsInput",
+      "description": "List safe API request log metadata without request or response bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLogsInput selects one page of API request logs.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive log cursor.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetLogStep",
+      "kind": "query",
+      "operationId": "getLog",
+      "inputType": "GetLogInput",
+      "description": "Get safe API request log metadata without request or response bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetLogInput selects one API request log.",
+        "properties": {
+          "id": {
+            "description": "ID is the log ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },
@@ -1310,6 +1915,68 @@
       }
     },
     {
+      "name": "newListWebhookEventAttemptsStep",
+      "kind": "query",
+      "operationId": "listWebhookEventAttempts",
+      "inputType": "ListWebhookEventAttemptsInput",
+      "description": "List webhook delivery attempt metadata without response bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListWebhookEventAttemptsInput selects one delivery attempt page.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive attempt cursor.",
+            "type": "string"
+          },
+          "eventId": {
+            "description": "EventID is the delivery event ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          },
+          "webhookId": {
+            "description": "WebhookID is the subscription ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "webhookId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetAutomationStep",
       "kind": "query",
       "operationId": "getAutomation",
@@ -1534,6 +2201,110 @@
           "automationId",
           "runId"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetInboxStep",
+      "kind": "query",
+      "operationId": "getInbox",
+      "inputType": "GetInboxInput",
+      "description": "Retrieve inbox metadata by ID or email address.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInboxInput selects an inbox by ID or email address.",
+        "properties": {
+          "id": {
+            "description": "ID is the inbox ID or email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListInboxesStep",
+      "kind": "query",
+      "operationId": "listInboxes",
+      "inputType": "ListInboxesInput",
+      "description": "List inbox metadata.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInboxesInput selects one inbox page.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive inbox ID cursor.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          }
+        },
         "type": "object"
       }
     },

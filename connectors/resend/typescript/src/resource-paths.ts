@@ -206,3 +206,78 @@ export function getInboxThread(input: Models.GetInboxThreadInput): string {
 export function getDomainClaim(input: Models.GetDomainClaimInput): string {
   return `/domains/${segment(input.domainId)}/claim`;
 }
+
+/** Build the listEmailAttachments provider route. */
+export function listEmailAttachments(input: Models.ListEmailAttachmentsInput): string {
+  return `/emails/${segment(input.emailId)}/attachments` + page(input.limit, input.after);
+}
+
+/** Build the getEmailAttachment provider route. */
+export function getEmailAttachment(input: Models.GetEmailAttachmentInput): string {
+  return `/emails/${segment(input.emailId)}/attachments/${segment(input.attachmentId)}`;
+}
+
+/** Build the listReceivedEmails provider route. */
+export function listReceivedEmails(input: Models.ListReceivedEmailsInput): string {
+  return `/emails/receiving` + page(input.limit, input.after);
+}
+
+/** Build the getReceivedEmail provider route. */
+export function getReceivedEmail(input: Models.GetReceivedEmailInput): string {
+  return `/emails/receiving/${segment(input.id)}`;
+}
+
+/** Build the listReceivedEmailAttachments provider route. */
+export function listReceivedEmailAttachments(input: Models.ListReceivedEmailAttachmentsInput): string {
+  return `/emails/receiving/${segment(input.emailId)}/attachments` + page(input.limit, input.after);
+}
+
+/** Build the getReceivedEmailAttachment provider route. */
+export function getReceivedEmailAttachment(input: Models.GetReceivedEmailAttachmentInput): string {
+  return `/emails/receiving/${segment(input.emailId)}/attachments/${segment(input.attachmentId)}`;
+}
+
+/** Build the listContactImports provider route. */
+export function listContactImports(input: Models.ListContactImportsInput): string {
+  if (input.status && !['queued', 'in_progress', 'completed', 'failed'].includes(input.status))
+    throw new TypeError('invalid Resend status');
+  return `/contacts/imports` + page(input.limit, input.after, false, ['status', input.status]);
+}
+
+/** Build the getContactImport provider route. */
+export function getContactImport(input: Models.GetContactImportInput): string {
+  return `/contacts/imports/${segment(input.id)}`;
+}
+
+/** Build the listBroadcastClickedLinks provider route. */
+export function listBroadcastClickedLinks(input: Models.ListBroadcastClickedLinksInput): string {
+  return `/broadcasts/${segment(input.id)}/clicked-links` + page(input.limit, input.after);
+}
+
+/** Build the listLogs provider route. */
+export function listLogs(input: Models.ListLogsInput): string {
+  return `/logs` + page(input.limit, input.after);
+}
+
+/** Build the getLog provider route. */
+export function getLog(input: Models.GetLogInput): string {
+  return `/logs/${segment(input.id)}`;
+}
+
+/** Build the listWebhookEventAttempts provider route. */
+export function listWebhookEventAttempts(input: Models.ListWebhookEventAttemptsInput): string {
+  return (
+    `/webhooks/${segment(input.webhookId)}/events/${segment(input.eventId)}/attempts` +
+    page(input.limit, input.after)
+  );
+}
+
+/** Build the getInbox provider route. */
+export function getInbox(input: Models.GetInboxInput): string {
+  return `/inboxes/${segment(input.id)}`;
+}
+
+/** Build the listInboxes provider route. */
+export function listInboxes(input: Models.ListInboxesInput): string {
+  return `/inboxes` + page(input.limit, input.after);
+}

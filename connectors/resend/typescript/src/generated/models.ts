@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -144,6 +210,96 @@ export interface TopicPage {
   /** HasMore indicates that another page exists. */
   "has_more": boolean;
 }
+/** ListEmailAttachmentsInput selects a page of sent-email attachments. */
+export interface ListEmailAttachmentsInput {
+  /** EmailID is the sent email ID. */
+  "emailId": string;
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive attachment ID cursor. */
+  "after"?: string | undefined;
+}
+/** EmailAttachment contains metadata but omits Resend's signed download URL. */
+export interface EmailAttachment {
+  /** ID is the attachment ID. */
+  "id": string;
+  /** Filename is the optional original filename. */
+  "filename": string;
+  /** ContentType is the MIME content type. */
+  "content_type": string;
+  /** ContentID identifies an inline attachment. */
+  "content_id": string;
+  /** ContentDisposition is inline or attachment. */
+  "content_disposition": string;
+  /** Size is the attachment size in bytes. */
+  "size": SignedInteger;
+}
+/** EmailAttachmentPage contains attachment metadata and a continuation flag. */
+export interface EmailAttachmentPage {
+  /** Data contains attachment metadata without signed download URLs. */
+  "data": Array<EmailAttachment> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetEmailAttachmentInput selects a sent-email attachment. */
+export interface GetEmailAttachmentInput {
+  /** EmailID is the sent email ID. */
+  "emailId": string;
+  /** AttachmentID is the attachment ID. */
+  "attachmentId": string;
+}
+/** ListReceivedEmailsInput selects a received-email page. */
+export interface ListReceivedEmailsInput {
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive received-email ID cursor. */
+  "after"?: string | undefined;
+}
+/** ReceivedEmail contains safe metadata for a received email. */
+export interface ReceivedEmail {
+  /** ID is the received email ID. */
+  "id": string;
+  /** From is the sender address. */
+  "from": string;
+  /** To contains recipient addresses. */
+  "to": Array<string> | null;
+  /** Subject is the email subject. */
+  "subject": string;
+  /** MessageID is the original email Message-ID header. */
+  "message_id": string;
+  /** CreatedAt is the provider receive timestamp. */
+  "created_at": string;
+  /** Attachments contains safe attachment metadata. */
+  "attachments": Array<EmailAttachment> | null;
+}
+/** ReceivedEmailPage contains one received-email page. */
+export interface ReceivedEmailPage {
+  /** Data contains received-email metadata. */
+  "data": Array<ReceivedEmail> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetReceivedEmailInput selects a received email. */
+export interface GetReceivedEmailInput {
+  /** ID is the received email ID. */
+  "id": string;
+}
+/** ListReceivedEmailAttachmentsInput selects a page of received-email attachments. */
+export interface ListReceivedEmailAttachmentsInput {
+  /** EmailID is the received email ID. */
+  "emailId": string;
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive attachment ID cursor. */
+  "after"?: string | undefined;
+}
+/** GetReceivedEmailAttachmentInput selects a received-email attachment. */
+export interface GetReceivedEmailAttachmentInput {
+  /** EmailID is the received email ID. */
+  "emailId": string;
+  /** AttachmentID is the attachment ID. */
+  "attachmentId": string;
+}
 /** GetSegmentInput selects a segment. */
 export interface GetSegmentInput {
   /** ID is the segment ID. */
@@ -235,6 +391,53 @@ export interface ContactTopicPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** ListContactImportsInput filters a contact-import page. */
+export interface ListContactImportsInput {
+  /** Status is queued, in_progress, completed, or failed; blank includes all. */
+  "status"?: string | undefined;
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive import ID cursor. */
+  "after"?: string | undefined;
+}
+/** ContactImportCounts reports import row results. */
+export interface ContactImportCounts {
+  /** Total is the number of rows. */
+  "total": SignedInteger;
+  /** Created is the number of new contacts. */
+  "created": SignedInteger;
+  /** Updated is the number of changed contacts. */
+  "updated": SignedInteger;
+  /** Skipped is the number of ignored rows. */
+  "skipped": SignedInteger;
+  /** Failed is the number of failed rows. */
+  "failed": SignedInteger;
+}
+/** ContactImport describes a queued or completed contact import. */
+export interface ContactImport {
+  /** ID is the import ID. */
+  "id": string;
+  /** Status is queued, in_progress, completed, or failed. */
+  "status": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+  /** CompletedAt is the optional completion timestamp. */
+  "completed_at": string;
+  /** Counts reports imported row outcomes. */
+  "counts": ContactImportCounts;
+}
+/** ContactImportPage contains one import page. */
+export interface ContactImportPage {
+  /** Data contains contact import summaries. */
+  "data": Array<ContactImport> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetContactImportInput selects a contact import. */
+export interface GetContactImportInput {
+  /** ID is the import ID. */
+  "id": string;
+}
 /** GetBroadcastInput selects a broadcast. */
 export interface GetBroadcastInput {
   /** ID is the broadcast ID. */
@@ -277,6 +480,33 @@ export interface BroadcastPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** ListBroadcastClickedLinksInput selects a clicked-link page. */
+export interface ListBroadcastClickedLinksInput {
+  /** ID is the broadcast ID. */
+  "id": string;
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive opaque clicked-link cursor. */
+  "after"?: string | undefined;
+}
+/** BroadcastClickedLink counts clicks on one URL. */
+export interface BroadcastClickedLink {
+  /** ID is an opaque pagination cursor. */
+  "id": string;
+  /** URL is the clicked destination. */
+  "url": string;
+  /** Clicks is the total click count. */
+  "clicks": SignedInteger;
+  /** UniqueClicks is the distinct recipient click count. */
+  "unique_clicks": SignedInteger;
+}
+/** BroadcastClickedLinkPage contains one clicked-link page. */
+export interface BroadcastClickedLinkPage {
+  /** Data contains clicked-link counts. */
+  "data": Array<BroadcastClickedLink> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
 /** GetContactInput selects one global contact by ID or email address. */
 export interface GetContactInput {
   /** IDOrEmail is a contact ID or email address; blank is invalid. */
@@ -316,6 +546,40 @@ export interface DomainPage {
   "data": Array<Domain> | null;
   /** HasMore reports whether another page is available. */
   "has_more": boolean;
+}
+/** ListLogsInput selects one page of API request logs. */
+export interface ListLogsInput {
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive log cursor. */
+  "after"?: string | undefined;
+}
+/** RequestLog contains non-sensitive API request metadata only. */
+export interface RequestLog {
+  /** ID is the log ID. */
+  "id": string;
+  /** CreatedAt is the request timestamp. */
+  "created_at": string;
+  /** Endpoint is the called API endpoint. */
+  "endpoint": string;
+  /** Method is the HTTP verb. */
+  "method": string;
+  /** ResponseStatus is the HTTP status code. */
+  "response_status": SignedInteger;
+  /** UserAgent identifies the requesting client when available. */
+  "user_agent": string | null;
+}
+/** RequestLogPage contains one log page. */
+export interface RequestLogPage {
+  /** Data contains safe request metadata. */
+  "data": Array<RequestLog> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
+/** GetLogInput selects one API request log. */
+export interface GetLogInput {
+  /** ID is the log ID. */
+  "id": string;
 }
 /** GetTemplateInput selects a template by ID or alias. */
 export interface GetTemplateInput {
@@ -463,6 +727,33 @@ export interface GetWebhookEventInput {
   /** EventID is the delivery event ID. */
   "eventId": string;
 }
+/** ListWebhookEventAttemptsInput selects one delivery attempt page. */
+export interface ListWebhookEventAttemptsInput {
+  /** WebhookID is the subscription ID. */
+  "webhookId": string;
+  /** EventID is the delivery event ID. */
+  "eventId": string;
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive attempt cursor. */
+  "after"?: string | undefined;
+}
+/** WebhookEventAttempt contains delivery status without receiver response data. */
+export interface WebhookEventAttempt {
+  /** ID is the attempt ID. */
+  "id": string;
+  /** HTTPStatusCode is the receiver response status. */
+  "http_status_code": SignedInteger;
+  /** SentAt is the delivery timestamp. */
+  "sent_at": string;
+}
+/** WebhookEventAttemptPage contains one delivery attempt page. */
+export interface WebhookEventAttemptPage {
+  /** Data contains delivery status metadata. */
+  "data": Array<WebhookEventAttempt> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
 /** GetAutomationInput selects an automation. */
 export interface GetAutomationInput {
   /** ID is the automation ID. */
@@ -534,6 +825,50 @@ export interface GetAutomationRunInput {
   "automationId": string;
   /** RunID is the run ID. */
   "runId": string;
+}
+/** GetInboxInput selects an inbox by ID or email address. */
+export interface GetInboxInput {
+  /** ID is the inbox ID or email address. */
+  "id": string;
+}
+/** Inbox contains safe inbox metadata. */
+export interface Inbox {
+  /** ID is the inbox ID. */
+  "id": string;
+  /** Name is the internal display name. */
+  "name": string;
+  /** EmailAddress is the inbox address. */
+  "email_address": string;
+  /** DomainID is the sending domain ID. */
+  "domain_id": string;
+  /** ReceivingAddress is the optional forwarding destination. */
+  "receiving_address": string;
+  /** FromName is the recipient-visible sender name. */
+  "from_name": string;
+  /** Unread counts unread threads in the inbox folder. */
+  "unread": SignedInteger;
+  /** Drafts counts unsent drafts. */
+  "drafts": SignedInteger;
+  /** LastReceived is the newest received email timestamp. */
+  "last_received": string;
+  /** CreatedAt is the creation timestamp. */
+  "created_at": string;
+  /** UpdatedAt is the update timestamp. */
+  "updated_at": string;
+}
+/** ListInboxesInput selects one inbox page. */
+export interface ListInboxesInput {
+  /** Limit is the page size from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive inbox ID cursor. */
+  "after"?: string | undefined;
+}
+/** InboxPage contains one inbox page. */
+export interface InboxPage {
+  /** Data contains safe inbox metadata. */
+  "data": Array<Inbox> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
 }
 /** GetInboxAgentInput selects one inbox's agent settings. */
 export interface GetInboxAgentInput {
@@ -681,6 +1016,76 @@ export const TopicPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<TopicPage>;
 
+/** Runtime validator for ListEmailAttachmentsInput. */
+export const ListEmailAttachmentsInputSchema = z.strictObject({
+  "emailId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListEmailAttachmentsInput>;
+
+/** Runtime validator for EmailAttachment. */
+export const EmailAttachmentSchema = z.strictObject({
+  "id": z.string(),
+  "filename": z.string(),
+  "content_type": z.string(),
+  "content_id": z.string(),
+  "content_disposition": z.string(),
+  "size": signedIntegerSchema,
+}) satisfies z.ZodType<EmailAttachment>;
+
+/** Runtime validator for EmailAttachmentPage. */
+export const EmailAttachmentPageSchema = z.strictObject({
+  "data": z.array(EmailAttachmentSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<EmailAttachmentPage>;
+
+/** Runtime validator for GetEmailAttachmentInput. */
+export const GetEmailAttachmentInputSchema = z.strictObject({
+  "emailId": z.string(),
+  "attachmentId": z.string(),
+}) satisfies z.ZodType<GetEmailAttachmentInput>;
+
+/** Runtime validator for ListReceivedEmailsInput. */
+export const ListReceivedEmailsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListReceivedEmailsInput>;
+
+/** Runtime validator for ReceivedEmail. */
+export const ReceivedEmailSchema = z.strictObject({
+  "id": z.string(),
+  "from": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "subject": z.string(),
+  "message_id": z.string(),
+  "created_at": z.string(),
+  "attachments": z.array(EmailAttachmentSchema).nullable(),
+}) satisfies z.ZodType<ReceivedEmail>;
+
+/** Runtime validator for ReceivedEmailPage. */
+export const ReceivedEmailPageSchema = z.strictObject({
+  "data": z.array(ReceivedEmailSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<ReceivedEmailPage>;
+
+/** Runtime validator for GetReceivedEmailInput. */
+export const GetReceivedEmailInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetReceivedEmailInput>;
+
+/** Runtime validator for ListReceivedEmailAttachmentsInput. */
+export const ListReceivedEmailAttachmentsInputSchema = z.strictObject({
+  "emailId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListReceivedEmailAttachmentsInput>;
+
+/** Runtime validator for GetReceivedEmailAttachmentInput. */
+export const GetReceivedEmailAttachmentInputSchema = z.strictObject({
+  "emailId": z.string(),
+  "attachmentId": z.string(),
+}) satisfies z.ZodType<GetReceivedEmailAttachmentInput>;
+
 /** Runtime validator for GetSegmentInput. */
 export const GetSegmentInputSchema = z.strictObject({
   "id": z.string(),
@@ -754,6 +1159,42 @@ export const ContactTopicPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<ContactTopicPage>;
 
+/** Runtime validator for ListContactImportsInput. */
+export const ListContactImportsInputSchema = z.strictObject({
+  "status": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListContactImportsInput>;
+
+/** Runtime validator for ContactImportCounts. */
+export const ContactImportCountsSchema = z.strictObject({
+  "total": signedIntegerSchema,
+  "created": signedIntegerSchema,
+  "updated": signedIntegerSchema,
+  "skipped": signedIntegerSchema,
+  "failed": signedIntegerSchema,
+}) satisfies z.ZodType<ContactImportCounts>;
+
+/** Runtime validator for ContactImport. */
+export const ContactImportSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "created_at": z.string(),
+  "completed_at": z.string(),
+  "counts": ContactImportCountsSchema,
+}) satisfies z.ZodType<ContactImport>;
+
+/** Runtime validator for ContactImportPage. */
+export const ContactImportPageSchema = z.strictObject({
+  "data": z.array(ContactImportSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<ContactImportPage>;
+
+/** Runtime validator for GetContactImportInput. */
+export const GetContactImportInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetContactImportInput>;
+
 /** Runtime validator for GetBroadcastInput. */
 export const GetBroadcastInputSchema = z.strictObject({
   "id": z.string(),
@@ -784,6 +1225,27 @@ export const BroadcastPageSchema = z.strictObject({
   "data": z.array(BroadcastSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<BroadcastPage>;
+
+/** Runtime validator for ListBroadcastClickedLinksInput. */
+export const ListBroadcastClickedLinksInputSchema = z.strictObject({
+  "id": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListBroadcastClickedLinksInput>;
+
+/** Runtime validator for BroadcastClickedLink. */
+export const BroadcastClickedLinkSchema = z.strictObject({
+  "id": z.string(),
+  "url": z.string(),
+  "clicks": signedIntegerSchema,
+  "unique_clicks": signedIntegerSchema,
+}) satisfies z.ZodType<BroadcastClickedLink>;
+
+/** Runtime validator for BroadcastClickedLinkPage. */
+export const BroadcastClickedLinkPageSchema = z.strictObject({
+  "data": z.array(BroadcastClickedLinkSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<BroadcastClickedLinkPage>;
 
 /** Runtime validator for GetContactInput. */
 export const GetContactInputSchema = z.strictObject({
@@ -819,6 +1281,33 @@ export const DomainPageSchema = z.strictObject({
   "data": z.array(DomainSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<DomainPage>;
+
+/** Runtime validator for ListLogsInput. */
+export const ListLogsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListLogsInput>;
+
+/** Runtime validator for RequestLog. */
+export const RequestLogSchema = z.strictObject({
+  "id": z.string(),
+  "created_at": z.string(),
+  "endpoint": z.string(),
+  "method": z.string(),
+  "response_status": signedIntegerSchema,
+  "user_agent": z.string().nullable(),
+}) satisfies z.ZodType<RequestLog>;
+
+/** Runtime validator for RequestLogPage. */
+export const RequestLogPageSchema = z.strictObject({
+  "data": z.array(RequestLogSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<RequestLogPage>;
+
+/** Runtime validator for GetLogInput. */
+export const GetLogInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetLogInput>;
 
 /** Runtime validator for GetTemplateInput. */
 export const GetTemplateInputSchema = z.strictObject({
@@ -933,6 +1422,27 @@ export const GetWebhookEventInputSchema = z.strictObject({
   "eventId": z.string(),
 }) satisfies z.ZodType<GetWebhookEventInput>;
 
+/** Runtime validator for ListWebhookEventAttemptsInput. */
+export const ListWebhookEventAttemptsInputSchema = z.strictObject({
+  "webhookId": z.string(),
+  "eventId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListWebhookEventAttemptsInput>;
+
+/** Runtime validator for WebhookEventAttempt. */
+export const WebhookEventAttemptSchema = z.strictObject({
+  "id": z.string(),
+  "http_status_code": signedIntegerSchema,
+  "sent_at": z.string(),
+}) satisfies z.ZodType<WebhookEventAttempt>;
+
+/** Runtime validator for WebhookEventAttemptPage. */
+export const WebhookEventAttemptPageSchema = z.strictObject({
+  "data": z.array(WebhookEventAttemptSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<WebhookEventAttemptPage>;
+
 /** Runtime validator for GetAutomationInput. */
 export const GetAutomationInputSchema = z.strictObject({
   "id": z.string(),
@@ -988,6 +1498,38 @@ export const GetAutomationRunInputSchema = z.strictObject({
   "automationId": z.string(),
   "runId": z.string(),
 }) satisfies z.ZodType<GetAutomationRunInput>;
+
+/** Runtime validator for GetInboxInput. */
+export const GetInboxInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<GetInboxInput>;
+
+/** Runtime validator for Inbox. */
+export const InboxSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "email_address": z.string(),
+  "domain_id": z.string(),
+  "receiving_address": z.string(),
+  "from_name": z.string(),
+  "unread": signedIntegerSchema,
+  "drafts": signedIntegerSchema,
+  "last_received": z.string(),
+  "created_at": z.string(),
+  "updated_at": z.string(),
+}) satisfies z.ZodType<Inbox>;
+
+/** Runtime validator for ListInboxesInput. */
+export const ListInboxesInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListInboxesInput>;
+
+/** Runtime validator for InboxPage. */
+export const InboxPageSchema = z.strictObject({
+  "data": z.array(InboxSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<InboxPage>;
 
 /** Runtime validator for GetInboxAgentInput. */
 export const GetInboxAgentInputSchema = z.strictObject({

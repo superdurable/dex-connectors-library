@@ -390,6 +390,155 @@ export class ResendClient {
       ['id', 'name'],
     );
   }
+  /** Bind the listEmailAttachments query to this client. */
+  listEmailAttachments(): Query<Models.ListEmailAttachmentsInput, Models.EmailAttachmentPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListEmailAttachmentsDefinition,
+      'listed',
+      routes.listEmailAttachments,
+      records.decodeEmailAttachmentPage,
+    );
+  }
+  /** Bind the getEmailAttachment query to this client. */
+  getEmailAttachment(): Query<Models.GetEmailAttachmentInput, Models.EmailAttachment> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetEmailAttachmentDefinition,
+      'found',
+      routes.getEmailAttachment,
+      records.decodeEmailAttachment,
+      ['id'],
+    );
+  }
+  /** Bind the listReceivedEmails query to this client. */
+  listReceivedEmails(): Query<Models.ListReceivedEmailsInput, Models.ReceivedEmailPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListReceivedEmailsDefinition,
+      'listed',
+      routes.listReceivedEmails,
+      records.decodeReceivedEmailPage,
+    );
+  }
+  /** Bind the getReceivedEmail query to this client. */
+  getReceivedEmail(): Query<Models.GetReceivedEmailInput, Models.ReceivedEmail> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetReceivedEmailDefinition,
+      'found',
+      routes.getReceivedEmail,
+      records.decodeReceivedEmail,
+      ['id', 'from'],
+    );
+  }
+  /** Bind the listReceivedEmailAttachments query to this client. */
+  listReceivedEmailAttachments(): Query<
+    Models.ListReceivedEmailAttachmentsInput,
+    Models.EmailAttachmentPage
+  > {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListReceivedEmailAttachmentsDefinition,
+      'listed',
+      routes.listReceivedEmailAttachments,
+      records.decodeEmailAttachmentPage,
+    );
+  }
+  /** Bind the getReceivedEmailAttachment query to this client. */
+  getReceivedEmailAttachment(): Query<Models.GetReceivedEmailAttachmentInput, Models.EmailAttachment> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetReceivedEmailAttachmentDefinition,
+      'found',
+      routes.getReceivedEmailAttachment,
+      records.decodeEmailAttachment,
+      ['id'],
+    );
+  }
+  /** Bind the listContactImports query to this client. */
+  listContactImports(): Query<Models.ListContactImportsInput, Models.ContactImportPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListContactImportsDefinition,
+      'listed',
+      routes.listContactImports,
+      records.decodeContactImportPage,
+    );
+  }
+  /** Bind the getContactImport query to this client. */
+  getContactImport(): Query<Models.GetContactImportInput, Models.ContactImport> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetContactImportDefinition,
+      'found',
+      routes.getContactImport,
+      records.decodeContactImport,
+      ['id', 'status'],
+    );
+  }
+  /** Bind the listBroadcastClickedLinks query to this client. */
+  listBroadcastClickedLinks(): Query<Models.ListBroadcastClickedLinksInput, Models.BroadcastClickedLinkPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListBroadcastClickedLinksDefinition,
+      'listed',
+      routes.listBroadcastClickedLinks,
+      records.decodeBroadcastClickedLinkPage,
+    );
+  }
+  /** Bind the listLogs query to this client. */
+  listLogs(): Query<Models.ListLogsInput, Models.RequestLogPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListLogsDefinition,
+      'listed',
+      routes.listLogs,
+      records.decodeRequestLogPage,
+    );
+  }
+  /** Bind the getLog query to this client. */
+  getLog(): Query<Models.GetLogInput, Models.RequestLog> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetLogDefinition,
+      'found',
+      routes.getLog,
+      records.decodeRequestLog,
+      ['id'],
+    );
+  }
+  /** Bind the listWebhookEventAttempts query to this client. */
+  listWebhookEventAttempts(): Query<Models.ListWebhookEventAttemptsInput, Models.WebhookEventAttemptPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListWebhookEventAttemptsDefinition,
+      'listed',
+      routes.listWebhookEventAttempts,
+      records.decodeWebhookEventAttemptPage,
+    );
+  }
+  /** Bind the getInbox query to this client. */
+  getInbox(): Query<Models.GetInboxInput, Models.Inbox> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetInboxDefinition,
+      'found',
+      routes.getInbox,
+      records.decodeInbox,
+      ['id', 'email_address'],
+    );
+  }
+  /** Bind the listInboxes query to this client. */
+  listInboxes(): Query<Models.ListInboxesInput, Models.InboxPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListInboxesDefinition,
+      'listed',
+      routes.listInboxes,
+      records.decodeInboxPage,
+    );
+  }
   /** Bind the keyed send mutation. */
   sendEmail(): SendEmailOperation {
     return new SendEmailOperation(this);
