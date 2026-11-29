@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString, StaticCredentialProvider } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { GreenhouseClient } from '../../src/client.js';
-import { newConnection, type CandidateProfile, type Credentials } from '../../src/index.js';
+import { decodeSignedInteger, parseExactIntegerJSON, exactIntegerJSONCodec, newConnection, type CandidateProfile, type Credentials } from '../../src/index.js';
 import { ConnectionName, CandidateInspectionFlow } from '../../examples/candidate-inspection/flow.js';
 
 import { CandidateListFlow } from '../../examples/candidate-inspection/list-flow.js';
@@ -20,7 +20,7 @@ import type { CandidateProfilesPage } from '../../src/generated/models.js';
 it('retries a provider 503 and persists the candidate through real Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev service');
-  const candidateId = 53883394;
+  const candidateId = decodeSignedInteger(parseExactIntegerJSON('9223372036854775807'));
   let attempts = 0;
   const server = createServer((request, response) => {
     if (request.headers.authorization !== 'Bearer sample-access-token') { response.writeHead(401).end(); return; }
@@ -36,7 +36,7 @@ it('retries a provider 503 and persists the candidate through real Dex', async (
       response.writeHead(200, {Link: `<http://${request.headers.host}/v3/candidates?cursor=a%2B%2F%3D>; rel="next"`}).end('[{"id":7}]');
       return;
     }
-    expect(Object.fromEntries(query)).toEqual({ fields: 'id,first_name,last_name', ids: String(candidateId), per_page: '1' });
+    expect(Object.fromEntries(query)).toEqual({ fields: 'id,first_name,last_name', ids: JSON.stringify(candidateId), per_page: '1' });
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
     response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ id: candidateId, first_name: 'Sample', last_name: 'Candidate' }]));
@@ -62,20 +62,20 @@ it('retries a provider 503 and persists the candidate through real Dex', async (
     await client.startFlow(flow, flowId, { candidateId });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput<CandidateProfile>().id).toBe(candidateId);
-    expect(result.singleOutput<CandidateProfile>()).toEqual({ id: candidateId, firstName: 'Sample', lastName: 'Candidate' });
+    expect(JSON.stringify(result.singleOutput(exactIntegerJSONCodec<CandidateProfile>()).id)).toBe('9223372036854775807');
+    expect(result.singleOutput(exactIntegerJSONCodec<CandidateProfile>())).toEqual({ id: candidateId, firstName: 'Sample', lastName: 'Candidate' });
     expect(attempts).toBe(2);
     const pageId = `greenhouse-list-${randomUUID()}`;
     await client.startFlow(pageFlow, pageId, {pageSize: 2});
     const first = await client.waitForFlow(pageId, 30_000);
     expect(first.status, first.errorMessage).toBe('completed');
-    const page = first.singleOutput<CandidateProfilesPage>();
+    const page = first.singleOutput(exactIntegerJSONCodec<CandidateProfilesPage>());
     expect(page).toEqual({candidates: [{id: 7, firstName: '', lastName: ''}], nextCursor: 'a+/='});
     const lastId = `greenhouse-last-${randomUUID()}`;
     await client.startFlow(pageFlow, lastId, {cursor: page.nextCursor});
     const last = await client.waitForFlow(lastId, 30_000);
     expect(last.status, last.errorMessage).toBe('completed');
-    expect(last.singleOutput<CandidateProfilesPage>()).toEqual({candidates: []});
+    expect(last.singleOutput(exactIntegerJSONCodec<CandidateProfilesPage>())).toEqual({candidates: []});
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });

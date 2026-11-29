@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: MIT
 
 import {
-  Attribute, StepList, StepRef, gracefulComplete, jsonCodec,
+  Attribute, StepList, StepRef, gracefulComplete,
   type Context, type Flow, type PersistenceSchema, type Step, type StepDecision,
 } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
 import {
-  newListCandidatesStep, type Connection, type CandidateProfilesPage, type ListCandidatesInput,
+  exactIntegerJSONCodec, newListCandidatesStep, type Connection, type CandidateProfilesPage, type ListCandidatesInput,
 } from '@superdurable/connector-greenhouse';
 
-import { ConnectionName } from './flow.js';
-const candidateAttribute = new Attribute<CandidateProfilesPage>('greenhouse-candidate-page', jsonCodec<CandidateProfilesPage>());
+const ConnectionName = 'greenhouse';
+const candidateAttribute = new Attribute<CandidateProfilesPage>('greenhouse-candidate-page', exactIntegerJSONCodec<CandidateProfilesPage>());
 
 /** Read one page of candidate profiles through a typed Greenhouse Query. */
 export class CandidateListFlow implements Flow<ListCandidatesInput> {
@@ -42,6 +42,7 @@ export class CandidateListFlow implements Flow<ListCandidatesInput> {
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the selected candidate and complete the Flow."
 class CompleteCandidateList implements Step<QueryResult<CandidateProfilesPage>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<CandidateProfilesPage>>();
   /** Return the stable Step identity. */ getStepType(): string { return 'CompleteGreenhouseList'; }
   /** Persist and return the selected candidate. */
   execute(context: Context, result: QueryResult<CandidateProfilesPage>): StepDecision {

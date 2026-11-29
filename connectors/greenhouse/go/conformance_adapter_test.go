@@ -17,9 +17,18 @@ const conformanceFixturePathPrefix = "/v3"
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	reference := sdkgo.ConnectionRef{Provider: "greenhouse", Name: "greenhouse"}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		reference: {ClientID: "sample-client-id", ClientSecret: sdkgo.NewSecretString("sample-client-secret"), AccessToken: sdkgo.NewSecretString("sample-access-token")},
-	}, WithHTTPClient(transport))
+	config := Config{BaseURL: endpoint}
+	if scenario.Name == "listCandidates-oversized" || scenario.Name == "listCandidates-server-before-body-limit" {
+		config.MaxResponseBytes = 16
+	}
+	credentials := Credentials{ClientID: "sample-client-id", ClientSecret: sdkgo.NewSecretString("sample-client-secret"), AccessToken: sdkgo.NewSecretString("sample-access-token")}
+	switch scenario.Name {
+	case "getCandidate-shared-credential":
+		require.NoError(t, credentials.UnmarshalSharedCredential([]byte(`{"client_id":"sample-client-id","access_token":"sample-access-token"}`)))
+	case "getCandidate-missing-token":
+		credentials.AccessToken = sdkgo.NewSecretString("")
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{reference: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getCandidate":   newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetCandidate(), reference),

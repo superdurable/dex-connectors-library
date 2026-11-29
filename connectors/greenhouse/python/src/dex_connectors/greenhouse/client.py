@@ -8,7 +8,7 @@ import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, unquote_plus, urlencode, urlsplit
 
 import httpx
 from dex_connectors.sdk import (
@@ -61,8 +61,24 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Ca
     return QueryAttempt.retry(_failure(kind, message), delay)
 
 
+def _provider_fields(fields: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {key.lower(): value for key, value in fields}
+
+
+def _invalid_constant(value: str) -> None:
+    raise ValueError("invalid JSON numeric literal")
+
+
+def _read_profiles(body: bytes) -> Any:
+    return json.loads(
+        body.decode("utf-8", errors="replace"),
+        object_pairs_hook=_provider_fields,
+        parse_constant=_invalid_constant,
+    )
+
+
 def _decode_candidate(body: bytes, requested_id: int) -> tuple[CandidateProfile, bool]:
-    raw: Any = json.loads(body)
+    raw: Any = _read_profiles(body)
     if not isinstance(raw, list) or len(raw) > 1:
         raise ValueError("invalid candidate list")
     if not raw:
@@ -169,11 +185,14 @@ class Client:
                 return _Exchange(status=response.status_code, retry_after=retry_after, error="too_large")
             except ProviderTransportError:
                 return _Exchange(status=response.status_code, retry_after=retry_after, error="interrupted")
+            link = response.headers.get("Link", "")
+            if _contains_access_token(body, token) or token in link or token in unquote_plus(link):
+                return _Exchange(error="credential")
             return _Exchange(
                 status=response.status_code,
                 body=body,
                 retry_after=retry_after,
-                link=response.headers.get("Link", ""),
+                link=link,
             )
         finally:
             await response.aclose()
@@ -196,7 +215,7 @@ class GetCandidateOperation:
         if (
             not isinstance(input, GetCandidateInput)
             or type(input.candidate_id) is not int
-            or input.candidate_id <= 0
+            or not 0 < input.candidate_id < 1 << 63
         ):
             return _branch("defect", FailureKind.VALIDATION, "candidate ID must be positive")
         exchange = await self.client._get(
@@ -319,7 +338,7 @@ class ListCandidatesOperation:
 
 
 def _candidate_page(exchange: _Exchange, base_url: str) -> CandidateProfilesPage:
-    rows = json.loads(exchange.body)
+    rows = _read_profiles(exchange.body)
     if not isinstance(rows, list) or len(rows) > 500:
         raise ValueError("invalid candidate list")
     profiles = []
@@ -349,3 +368,22 @@ def _candidate_page(exchange: _Exchange, base_url: str) -> CandidateProfilesPage
             raise ValueError("invalid next cursor")
         return CandidateProfilesPage(tuple(profiles), query["cursor"][0])
     return CandidateProfilesPage(tuple(profiles))
+
+
+def _contains_access_token(body: bytes, token: str) -> bool:
+    if token.encode() in body:
+        return True
+    if b"\\" not in body:
+        return False
+    text = body.decode("utf-8", errors="replace")
+    decoder = json.JSONDecoder()
+    position = text.find('"')
+    while position >= 0:
+        try:
+            field, end = decoder.raw_decode(text, position)
+        except ValueError:
+            return False
+        if token in field:
+            return True
+        position = text.find('"', end)
+    return False

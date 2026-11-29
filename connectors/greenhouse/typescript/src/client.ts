@@ -6,6 +6,7 @@ import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oa
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetCandidateDefinition, ListCandidatesDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger } from './generated/models.js';
 import type { CandidateProfile, Config, CredentialSource, Credentials, GetCandidateInput, ListCandidatesInput, CandidateProfilesPage } from './generated/models.js';
 
 const defaultBaseURL = 'https://harvest.greenhouse.io/v3';
@@ -51,8 +52,8 @@ export class GreenhouseClient {
   listCandidates(): ListCandidatesOperation { return new ListCandidatesOperation(this); }
 
   /** Resolve the renewable token and perform one bounded candidate lookup. */
-  async get(call: Call, candidateID: number): Promise<Exchange> {
-    return this.getCandidates(call, new URLSearchParams({ fields: 'id,first_name,last_name', ids: String(candidateID), per_page: '1' }));
+  async get(call: Call, candidateID: SignedInteger): Promise<Exchange> {
+    return this.getCandidates(call, new URLSearchParams({ fields: 'id,first_name,last_name', ids: integerText(candidateID), per_page: '1' }));
   }
 
   /** Send a bounded Harvest candidates request, refreshing a rejected token once. */
@@ -95,7 +96,10 @@ export class GreenhouseClient {
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
     if (isTooLarge || response.body.length > this.maxResponseBytes)
       return { status: response.status, body: new Uint8Array(), retryAfterMs, error: 'tooLarge' };
-    return { status: response.status, body: response.body, retryAfterMs, link: header(response.headers, 'link') };
+    const link = header(response.headers, 'link');
+    if (containsAccessToken(response.body, token) || link.includes(token) ||
+        Array.from(new URLSearchParams(link)).some(([name, value]) => name.includes(token) || value.includes(token))) return emptyExchange('credential');
+    return { status: response.status, body: response.body, retryAfterMs, link };
   }
 }
 
@@ -105,9 +109,10 @@ export class GetCandidateOperation implements Query<GetCandidateInput, Candidate
   /** Return the generated Query contract. */ definition(): QueryDefinition { return GetCandidateDefinition; }
   /** Classify candidate lookup outcomes consistently with Go. */
   async invoke(call: Call, input: GetCandidateInput): Promise<QueryAttempt<CandidateProfile>> {
-    if (!Number.isSafeInteger(input?.candidateId) || input.candidateId <= 0)
+    const id = positiveCandidateId(input?.candidateId);
+    if (id === undefined)
       return terminal('defect', 'VALIDATION', 'candidate ID must be positive');
-    const exchange = await this.client.get(call, input.candidateId);
+    const exchange = await this.client.get(call, id);
     if (exchange.error === 'credential') return terminal('defect', 'AUTHENTICATION', 'Greenhouse access token is unavailable or invalid');
     if (exchange.error === 'request') return retry('TRANSPORT', 'Greenhouse request failed');
     if (exchange.status === 429) return retry('RATE_LIMIT', 'Greenhouse rate limited the request', exchange.retryAfterMs);
@@ -115,7 +120,7 @@ export class GetCandidateOperation implements Query<GetCandidateInput, Candidate
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Greenhouse did not expose the candidate');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Greenhouse rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Greenhouse response exceeded the configured limit');
-    const decoded = decodeCandidate(exchange.body, input.candidateId);
+    const decoded = decodeCandidate(exchange.body, id);
     if (decoded === undefined) return terminal('invalidResponse', 'PROTOCOL', 'Greenhouse returned invalid candidate JSON');
     if (decoded === null) return terminal('notFound', 'NOT_FOUND', 'Greenhouse did not expose the candidate');
     return newQueryBranch('found', decoded);
@@ -131,21 +136,38 @@ function header(headers: ProviderResponse['headers'], name: string): string {
   return Array.isArray(entry) ? entry[0] ?? '' : entry ?? '';
 }
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function decodeCandidate(body: Uint8Array, candidateID: number): CandidateProfile | null | undefined {
-  let raw: unknown;
-  try { raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return undefined; }
-  if (!Array.isArray(raw) || raw.length > 1) return undefined;
-  if (raw.length === 0) return null;
-  const candidate: unknown = raw[0];
-  if (!isObject(candidate) || candidate.id !== candidateID) return undefined;
-  const firstName = candidate.first_name;
-  const lastName = candidate.last_name;
-  if (firstName !== null && firstName !== undefined && typeof firstName !== 'string') return undefined;
-  if (lastName !== null && lastName !== undefined && typeof lastName !== 'string') return undefined;
-  const first = typeof firstName === 'string' ? firstName : '';
-  const last = typeof lastName === 'string' ? lastName : '';
-  if (!first.trim() && !last.trim()) return undefined;
-  return { id: candidateID, firstName: first, lastName: last };
+function integerText(integer: SignedInteger): string {
+  return typeof integer === 'number' ? String(integer) : integer.rawJSON;
+}
+function positiveCandidateId(value: unknown): SignedInteger | undefined {
+  try {
+    const exact = decodeSignedInteger(value);
+    return /^[1-9][0-9]*$/.test(integerText(exact)) ? exact : undefined;
+  } catch { return undefined; }
+}
+function candidateProfiles(body: Uint8Array, maximum: number): CandidateProfile[] | undefined {
+  let rows: unknown;
+  try { rows = parseJSONNumberTokens(Buffer.from(body).toString('utf8')); } catch { return undefined; }
+  if (!Array.isArray(rows) || rows.length > maximum) return undefined;
+  const profiles: CandidateProfile[] = [];
+  for (const row of rows) {
+    if (!isObject(row)) return undefined;
+    const fields = Object.fromEntries(Object.entries(row).map(([key, value]) => [key.toLowerCase(), value]));
+    const id = positiveCandidateId(fields.id);
+    const firstName = fields.first_name ?? '';
+    const lastName = fields.last_name ?? '';
+    if (id === undefined || typeof firstName !== 'string' || typeof lastName !== 'string') return undefined;
+    profiles.push({id, firstName, lastName});
+  }
+  return profiles;
+}
+function decodeCandidate(body: Uint8Array, candidateID: SignedInteger): CandidateProfile | null | undefined {
+  const profiles = candidateProfiles(body, 1);
+  if (!profiles) return undefined;
+  const profile = profiles[0];
+  if (!profile) return null;
+  if (integerText(profile.id) !== integerText(candidateID) || !/[^\p{White_Space}]/u.test(profile.firstName + profile.lastName)) return undefined;
+  return profile;
 }
 
 /** Read IDs and names from one page of authorized Harvest candidates. */
@@ -185,18 +207,8 @@ export class ListCandidatesOperation implements Query<ListCandidatesInput, Candi
 }
 
 function decodeCandidatePage(exchange: Exchange, baseURL: string): CandidateProfilesPage | undefined {
-  let rows: unknown;
-  try { rows = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(exchange.body)); }
-  catch { return undefined; }
-  if (!Array.isArray(rows) || rows.length > 500) return undefined;
-  const candidates: CandidateProfile[] = [];
-  for (const row of rows) {
-    if (!isObject(row) || typeof row.id !== 'number' || !Number.isSafeInteger(row.id) || row.id <= 0) return undefined;
-    const firstName = row.first_name ?? '';
-    const lastName = row.last_name ?? '';
-    if (typeof firstName !== 'string' || typeof lastName !== 'string') return undefined;
-    candidates.push({id: row.id, firstName, lastName});
-  }
+  const candidates = candidateProfiles(exchange.body, 500);
+  if (!candidates) return undefined;
   for (const entry of (exchange.link ?? '').split(',')) {
     const parts = entry.trim().split(';');
     if (parts.length !== 2 || parts[1]?.trim() !== 'rel="next"') continue;
@@ -210,4 +222,25 @@ function decodeCandidatePage(exchange: Exchange, baseURL: string): CandidateProf
     return {candidates, nextCursor: cursor};
   }
   return {candidates};
+}
+
+function containsAccessToken(body: Uint8Array, token: string): boolean {
+  const bytes = Buffer.from(body);
+  if (bytes.includes(token)) return true;
+  if (!bytes.includes(0x5c)) return false;
+  let document: unknown;
+  try { document = JSON.parse(bytes.toString('utf8')); }
+  catch { return false; }
+  const pending: unknown[] = [document];
+  while (pending.length) {
+    const value = pending.pop();
+    if (typeof value === 'string' && value.includes(token)) return true;
+    if (value !== null && typeof value === 'object') {
+      for (const [name, field] of Object.entries(value)) {
+        if (name.includes(token)) return true;
+        pending.push(field);
+      }
+    }
+  }
+  return false;
 }

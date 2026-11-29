@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ListCandidatesInput, CandidateProfile, CandidateProfilesPage, GetCandidateInput } from './models.js';
-import { ListCandidatesInputSchema, CandidateProfileSchema, CandidateProfilesPageSchema, GetCandidateInputSchema } from './models.js';
+import { parseExactIntegerJSON, ListCandidatesInputSchema, CandidateProfileSchema, CandidateProfilesPageSchema, GetCandidateInputSchema } from './models.js';
 import { ProviderID, ListCandidatesDefinition, GetCandidateDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -39,7 +39,7 @@ export function listCandidatesDefect(value: CandidateProfilesPage, failure?: Fai
 export function listCandidatesRetry(failure: Failure, retryAfterMs = 0): Case<CandidateProfilesPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listCandidates. */
 export function listCandidatesListedDefault(): Case<CandidateProfilesPage> {
-  const value = CandidateProfilesPageSchema.parse({"candidates":[{"firstName":"Sample","id":53883394,"lastName":"Candidate"}],"nextCursor":""});
+  const value = CandidateProfilesPageSchema.parse(parseExactIntegerJSON("{\"candidates\":[{\"firstName\":\"Sample\",\"id\":53883394,\"lastName\":\"Candidate\"}],\"nextCursor\":\"\"}"));
   return branchCase("listed", value);
 }
 /** Default listCandidates scenario. */
@@ -59,7 +59,7 @@ export function getCandidateDefect(value: CandidateProfile, failure?: Failure): 
 export function getCandidateRetry(failure: Failure, retryAfterMs = 0): Case<CandidateProfile> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getCandidate. */
 export function getCandidateFoundDefault(): Case<CandidateProfile> {
-  const value = CandidateProfileSchema.parse({"firstName":"Sample","id":53883394,"lastName":"Candidate"});
+  const value = CandidateProfileSchema.parse(parseExactIntegerJSON("{\"firstName\":\"Sample\",\"id\":53883394,\"lastName\":\"Candidate\"}"));
   return branchCase("found", value);
 }
 /** Default getCandidate scenario. */

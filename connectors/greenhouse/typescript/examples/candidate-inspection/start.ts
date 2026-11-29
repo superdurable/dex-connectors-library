@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { exactIntegerJSONCodec, newProjectConnection, type CandidateProfile } from '../../src/index.js';
 import { ConnectionName, CandidateInspectionFlow } from './flow.js';
 
 const candidateId = Number(process.argv[2]);
@@ -20,5 +20,5 @@ try {
   const flowId = `greenhouse-candidate-${randomUUID()}`;
   await client.startFlow(flow, flowId, { candidateId });
   const result = await client.waitForFlow(flowId, 60_000);
-  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput() : undefined }));
+  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput(exactIntegerJSONCodec<CandidateProfile>()) : undefined }));
 } finally { await client.close(); blobCache.close(); }
