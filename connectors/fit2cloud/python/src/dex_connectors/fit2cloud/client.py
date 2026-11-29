@@ -43,6 +43,10 @@ from .models import ListPostsInput, ListPostsOutput, PostSummary
 POSTS_PATH = "/apis/content.halo.run/v1alpha1/posts"
 
 
+def _has_edge_space(value: str) -> bool:
+    return any(char.isspace() and char not in "\x1c\x1d\x1e\x1f" for char in (value[0], value[-1]))
+
+
 def _failure(kind: FailureKind, message: str) -> Failure:
     return Failure(kind, CONNECTOR_ID, LIST_POSTS_OPERATION_ID, message)
 
@@ -68,6 +72,9 @@ def _parse_page(body: bytes, page: int, page_size: int) -> ListPostsOutput:
     document = json.loads(body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
     if not isinstance(document, dict):
         raise ValueError("article page must be an object")
+    total = document.get("total")
+    if total is None:
+        total = 0
     items, has_next = document.get("items"), document.get("hasNext")
     if (
         not isinstance(items, list)
@@ -76,8 +83,8 @@ def _parse_page(body: bytes, page: int, page_size: int) -> ListPostsOutput:
         or document["page"] != page
         or type(document.get("size")) is not int
         or document["size"] != page_size
-        or type(document.get("total")) is not int
-        or document["total"] < 0
+        or type(total) is not int
+        or not 0 <= total < 2**63
         or len(items) > page_size
     ):
         raise ValueError("article page metadata is invalid")
@@ -90,6 +97,8 @@ def _parse_page(body: bytes, page: int, page_size: int) -> ListPostsOutput:
             raise ValueError("article metadata is invalid")
         name, title, slug = metadata.get("name"), spec.get("title"), spec.get("slug")
         published, visibility = spec.get("publish"), spec.get("visible")
+        if published is None:
+            published = False
         if (
             not isinstance(name, str)
             or not name
@@ -100,7 +109,7 @@ def _parse_page(body: bytes, page: int, page_size: int) -> ListPostsOutput:
             or not isinstance(slug, str)
             or not slug
             or len(slug.encode()) > 1024
-            or slug.strip() != slug
+            or _has_edge_space(slug)
             or type(published) is not bool
             or visibility not in ("PUBLIC", "INTERNAL", "PRIVATE")
         ):

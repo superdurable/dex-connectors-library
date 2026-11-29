@@ -13,3 +13,16 @@ The [runnable Dex Flow](go/examples/qrcode-directory/README.md) uses the static 
 The [Python package](python/README.md) implements the same `listQRCodes` Query with Go-recorded provider conformance scenarios and a runnable Dex Flow.
 
 The [TypeScript package](typescript/README.md) implements `listQRCodes` with the same Go-recorded scenarios and a [runnable Dex Flow](typescript/examples/basic/README.md). Live provider authorization remains unverified.
+
+## Java and Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/caoliao/QRCodeDirectoryWorker.java) and [Rust Worker](rust/examples/list_qr_codes.rs) load the named `caoliao` connection from the Dex project. Supply the organization API key in Dex Web Connections. Start with an empty `pageToken` and use the returned `nextPageToken` for each subsequent page. A blank token in the result ends pagination.
+
+Run `./gradlew qRCodeDirectoryWorker` in `java/` or `cargo run --example list_qr_codes` in `rust/`. Start `JavaCaoliaoQRCodeDirectory` or `RustCaoliaoQRCodeDirectory` with the operation’s page input.
+
+Generate the Flow Definition Graphs from this connector directory.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/caoliao/QRCodeDirectoryWorker.java --language java --schema-version 2.0 --lint app --open=false
+dexcli visualize rust/examples/list_qr_codes.rs --language rust --schema-version 2.0 --lint app --open=false
+```

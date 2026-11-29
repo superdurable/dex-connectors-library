@@ -333,6 +333,1236 @@
       },
       "name": "listUploadedApps-transport",
       "operation": "listUploadedApps"
+    },
+    {
+      "callId": "23fad6d9-7f04-5dea-bf6e-55b25ae52b84",
+      "exchanges": [
+        {
+          "body": "provider refusal response exceeds sixteen bytes",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-oversized",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "69cd2c9c-b06e-5c7c-bebc-87e56aa1cb8b",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "apps": [
+            {
+              "appKey": "x1y2z3",
+              "buildKey": "a1b2c3d4e5f6",
+              "buildType": 2,
+              "createdAt": "2025-01-01 10:00:00",
+              "name": "Example App",
+              "version": "1.1"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 0
+      },
+      "name": "listUploadedApps-firstPage",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "73cefc0f-7e3f-5ca0-8b61-1c5926981531",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 10001
+      },
+      "name": "listUploadedApps-pageTooLarge",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "956861ee-c598-5ef9-aaaf-f59c629d7532",
+      "exchanges": [
+        {
+          "body": "{\"code\":1001}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode1001",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "feecad59-eb64-5080-8a1f-67ce51488b99",
+      "exchanges": [
+        {
+          "body": "{\"code\":1002}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode1002",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "743a3137-a78c-575f-8522-428744073097",
+      "exchanges": [
+        {
+          "body": "{\"code\":1055}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode1055",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "9d0dc731-9281-5fbf-9206-bd7be6c90ccf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1122}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode1122",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "5cbb5018-0d10-5ae6-99bd-baa84f582eda",
+      "exchanges": [
+        {
+          "body": "{\"code\":1124}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode1124",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "d609848d-df47-5058-92d3-dae65ce90b57",
+      "exchanges": [
+        {
+          "body": "{\"code\":1003}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode1003",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "dab21af2-0950-547b-9e59-2f56a510f07b",
+      "exchanges": [
+        {
+          "body": "{\"code\":1188}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode1188",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "86e56e81-1de9-5515-900e-abc5c2ee82c7",
+      "exchanges": [
+        {
+          "body": "{\"code\":1098}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode1098",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "5cb15e8d-8dad-527c-8d33-6ab598cd350a",
+      "exchanges": [
+        {
+          "body": "{\"code\":777}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-providerCode777",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "707a8efc-c180-5c48-b15f-dc9a81e76b60",
+      "exchanges": [
+        {
+          "body": "not json",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-http400",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "5f77616b-6fbd-5ab9-b5de-1cef888554ff",
+      "exchanges": [
+        {
+          "body": "not json",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-http401",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "8106308e-9aaa-5c44-8bcd-a36b2eaf33b9",
+      "exchanges": [
+        {
+          "body": "not json",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-http403",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "fa2e1b10-15d0-533f-a351-aece3f17a643",
+      "exchanges": [
+        {
+          "body": "not json",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-http404",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "6c78988f-2837-57eb-8be0-4d94c4e3e5a6",
+      "exchanges": [
+        {
+          "body": "not json",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {
+            "Retry-After": "8"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 8000,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-http408",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "286df33e-539d-50e9-93e2-073143f0435c",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":3,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-invalidType",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "b49eb0ac-9837-5d5c-a2a5-e466d8511a83",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":\"\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-missingKey",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "b5b6a71f-3f04-5d90-a836-579e7695b2f0",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":null,\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "apps": [
+            {
+              "appKey": "x1y2z3",
+              "buildKey": "a1b2c3d4e5f6",
+              "buildType": 2,
+              "createdAt": "2025-01-01 10:00:00",
+              "name": "Example App",
+              "version": ""
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-nullVersion",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "2f0219f2-3c4f-50ba-a721-5633b5bfcce0",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":5,\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-numericVersion",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "9e3c9f25-baf3-57dd-ab3c-2ea0f7688b82",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":true,\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-booleanTimestamp",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "5805d577-64b1-5894-a08e-9d992f9fd304",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":123,\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-numericKey",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "6265e4e6-72a6-5e71-802d-91361312a672",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"测试\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "apps": [
+            {
+              "appKey": "x1y2z3",
+              "buildKey": "a1b2c3d4e5f6",
+              "buildType": 2,
+              "createdAt": "2025-01-01 10:00:00",
+              "name": "测试",
+              "version": "1.1"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-unicodeName",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "1a3dcaea-6c32-537a-9712-1460524400d6",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"message\":\"\",\"data\":[{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"},{\"appKey\":\"x1y2z3\",\"buildKey\":\"a1b2c3d4e5f6\",\"buildName\":\"Example App\",\"buildType\":2,\"buildVersion\":\"1.1\",\"buildCreated\":\"2025-01-01 10:00:00\",\"buildIdentifier\":\"com.example.app\"}]}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-tooManyBuilds",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "4226057e-5b3a-5440-9ef0-6aaabad548a6",
+      "exchanges": [
+        {
+          "body": "{\"code\":0}",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-noData",
+      "operation": "listUploadedApps"
+    },
+    {
+      "callId": "938fc730-08a1-5e08-94e3-808b2527fac2",
+      "exchanges": [
+        {
+          "body": "{",
+          "form": {
+            "_api_key": [
+              "secretKey"
+            ],
+            "page": [
+              "2"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/apiv2/app/listMy",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apps": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "page": 2
+      },
+      "name": "listUploadedApps-malformed",
+      "operation": "listUploadedApps"
     }
   ],
   "schemaVersion": 1

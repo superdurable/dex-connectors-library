@@ -11,3 +11,16 @@ The logo is sourced from [Pgyer's official website](https://assets3.pgyer.com/st
 ## Python
 
 The first Python package implements the read-only operation and all Go-recorded provider branches. See [Python package](python/README.md) and its [runnable Flow](python/examples/uploaded_apps/README.md). Live provider authorization and responses are unverified.
+
+## Java and Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/pgyer/UploadedAppDirectoryWorker.java) and [Rust Worker](rust/examples/list_uploaded_apps.rs) load the named `pgyer` connection from the Dex project. Supply the API key in Dex Web Connections. A zero `page` uses the provider’s first page. The result contains build metadata and omits download URLs.
+
+Run `./gradlew uploadedAppDirectoryWorker` in `java/` or `cargo run --example list_uploaded_apps` in `rust/`. Start `JavaPgyerUploadedAppDirectory` or `RustPgyerUploadedAppDirectory` with the operation’s page input.
+
+Generate the Flow Definition Graphs from this connector directory.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/pgyer/UploadedAppDirectoryWorker.java --language java --schema-version 2.0 --lint app --open=false
+dexcli visualize rust/examples/list_uploaded_apps.rs --language rust --schema-version 2.0 --lint app --open=false
+```

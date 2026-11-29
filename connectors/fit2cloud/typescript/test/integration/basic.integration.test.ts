@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ items: [{ metadata: { name: 'post-1' }, spec: { title: 'Example Post', slug: 'example-post', publish: true, visible: 'PUBLIC' } }], hasNext: false, page: 2, size: 10, total: 1 }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ items: [{ metadata: { name: 'post-1' }, spec: { title: 'Example Post', slug: 'example-post', publish: null, visible: 'PUBLIC' } }], hasNext: false, page: 2, size: 10, total: 1 }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -43,7 +43,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await client.startFlow(flow, flowId, { page: 2, pageSize: 10 });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ posts: [{ name: 'post-1', title: 'Example Post', slug: 'example-post', published: true, visibility: 'PUBLIC' }], nextPage: 0 });
+    expect(result.singleOutput()).toEqual({ posts: [{ name: 'post-1', title: 'Example Post', slug: 'example-post', published: false, visibility: 'PUBLIC' }], nextPage: 0 });
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

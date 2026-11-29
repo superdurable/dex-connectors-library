@@ -20,7 +20,6 @@ export class PgyerClient {
     if (!config || !credentials) throw new TypeError('Pgyer configuration and credentials are required');
 
     this.baseURL = validateBaseURL(config.baseUrl || 'https://www.pgyer.com').replace(/\/$/, '');
-    if (new URL(this.baseURL).pathname !== '/') throw new TypeError('baseUrl must be an HTTPS origin');
     this.timeoutMs = config.timeoutMs || 15000;
     this.maxResponseBytes = config.maxResponseBytes || 1048576;
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0) throw new TypeError('invalid request limits');
@@ -33,14 +32,14 @@ export class PgyerClient {
     let key = '';
     try { const fields = await this.credentials.resolve(call, call.context.cancellationSignal); key = fields.apiKey instanceof SecretString ? fields.apiKey.reveal() : ''; }
     catch { return { error: 'credential', retryAfterMs: 0 }; }
-    if (!key || key.length > 512 || key.split('').some(character => character.charCodeAt(0) <= 32 || character.charCodeAt(0) === 127)) return { error: 'credential', retryAfterMs: 0 };
+    if (!key || key.length > 512 || /[^\x21-\x7e]/.test(key)) return { error: 'credential', retryAfterMs: 0 };
     const url = `${this.baseURL}/apiv2/app/listMy`;
     const method = 'POST'; const headers = { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }; const form = new URLSearchParams({ _api_key: key }); if (input.page > 0) form.set('page', String(input.page)); const body = new TextEncoder().encode(form.toString());
     const providerRequest: ProviderRequest = { url, method, headers, body, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
     try { response = await this.send(providerRequest); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')) };
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -63,8 +62,12 @@ export class ListUploadedAppsOperation implements Query<ListUploadedAppsInput, U
     const { status, body } = exchange.response; const retryAfterMs = exchange.retryAfterMs;
     if (status === 429) return retry('RATE_LIMIT', retryAfterMs);
     if (status === 408 || status >= 500) return retry('AVAILABILITY', retryAfterMs);
-    if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
+    if (status !== 200) {
+      const kind = status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION'
+        : status === 400 || status === 404 ? 'VALIDATION' : 'PROVIDER_REJECTION';
+      return branch('providerRejected', kind);
+    }
     let wire: unknown;
     try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return bad(); }
     if (!isRecord(wire) || !Number.isInteger(wire.code)) return bad();
@@ -75,8 +78,13 @@ export class ListUploadedAppsOperation implements Query<ListUploadedAppsInput, U
     if (!Array.isArray(wire.data) || wire.data.length > 100) return bad();
     const apps = [] as NonNullable<UploadedAppPage['apps']>;
     for (const item of wire.data) {
-      if (!isRecord(item) || !item.appKey || !item.buildKey || !item.buildName || (item.buildType !== 1 && item.buildType !== 2)) return bad();
-      apps.push({ appKey: String(item.appKey), buildKey: String(item.buildKey), name: String(item.buildName), buildType: item.buildType as number, version: String(item.buildVersion ?? ''), createdAt: String(item.buildCreated ?? '') });
+      if (!isRecord(item)) return bad();
+      const { appKey, buildKey, buildName, buildType, buildVersion, buildCreated } = item;
+      if (typeof appKey !== 'string' || !appKey || typeof buildKey !== 'string' || !buildKey
+        || typeof buildName !== 'string' || !buildName || (buildType !== 1 && buildType !== 2)
+        || (buildVersion != null && typeof buildVersion !== 'string')
+        || (buildCreated != null && typeof buildCreated !== 'string')) return bad();
+      apps.push({ appKey, buildKey, name: buildName, buildType, version: buildVersion ?? '', createdAt: buildCreated ?? '' });
     }
     return newQueryBranch('listed', { apps });
   }

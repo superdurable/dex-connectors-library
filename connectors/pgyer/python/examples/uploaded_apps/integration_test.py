@@ -33,7 +33,7 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
     scenarios = json.loads(
         (Path(__file__).parents[5] / "conformance/connectors/pgyer/scenarios.json").read_text()
     )["scenarios"]
-    success = scenarios[0]
+    success = next(row for row in scenarios if row["name"] == "listUploadedApps-nullVersion")
     exchanges = success["exchanges"]
     requests: list[httpx.Request] = []
 
@@ -64,7 +64,9 @@ async def test_provider_query_retries_503(tmp_path: Path) -> None:
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 35)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(UploadedAppPage)
-                assert len(output.apps) == len(success["expected"]["output"]["apps"])
+                assert len(output.apps) == 1
+                assert output.apps[0].version == ""
+                assert output.apps[0].app_key == "x1y2z3"
                 assert len(requests) == len(exchanges) + 1
         finally:
             await worker.stop()

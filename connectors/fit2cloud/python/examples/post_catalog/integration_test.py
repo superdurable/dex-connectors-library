@@ -50,7 +50,7 @@ async def test_post_catalog_retries_503(tmp_path: Path) -> None:
                         "spec": {
                             "title": "Example Post",
                             "slug": "example-post",
-                            "publish": True,
+                            "publish": None,
                             "visible": "PUBLIC",
                         },
                     }
@@ -85,7 +85,7 @@ async def test_post_catalog_retries_503(tmp_path: Path) -> None:
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(ListPostsOutput)
                 assert output == ListPostsOutput(
-                    (PostSummary("example-post", "Example Post", "example-post", True, "PUBLIC"),), 0
+                    (PostSummary("example-post", "Example Post", "example-post", False, "PUBLIC"),), 0
                 )
                 assert len(requests) == 2
                 assert "pat_private-test-key" not in repr(output)

@@ -15,3 +15,16 @@ The [post catalog Flow](go/examples/post-catalog/) is a runnable Worker with sta
 The [Python package](python/README.md) includes a [runnable Dex Flow](python/examples/post_catalog/README.md) and replays the Go-recorded provider scenarios. Live provider authorization remains unverified without user-controlled credentials.
 
 The [TypeScript package](typescript/README.md) includes a [runnable Dex Flow](typescript/examples/basic/README.md) and replays the Go-recorded provider scenarios. Live provider authorization remains unverified without user-controlled credentials.
+
+## Java and Rust
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/fit2cloud/PostDirectoryWorker.java) and [Rust Worker](rust/examples/list_posts.rs) load the named `fit2cloud` connection from the Dex project. Supply the Halo origin and its personal access token in Dex Web Connections. Start with page 1 and use the returned `nextPage` until it is zero.
+
+Run `./gradlew postDirectoryWorker` in `java/` or `cargo run --example list_posts` in `rust/`. Start `JavaHaloPostDirectory` or `RustHaloPostDirectory` with the operation’s page input.
+
+Generate the Flow Definition Graphs from this connector directory.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/fit2cloud/PostDirectoryWorker.java --language java --schema-version 2.0 --lint app --open=false
+dexcli visualize rust/examples/list_posts.rs --language rust --schema-version 2.0 --lint app --open=false
+```

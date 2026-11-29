@@ -83,7 +83,7 @@ export class ListPostsOperation implements Query<ListPostsInput, ListPostsOutput
       if (!isObject(item) || !isObject(item.metadata) || !isObject(item.spec)) return branch('invalidResponse', 'PROTOCOL');
       const { name } = item.metadata;
       const { title, slug, publish, visible } = item.spec;
-      if (typeof name !== 'string' || !name || name.length > 512 || typeof title !== 'string' || !title || title.length > 1024 || typeof slug !== 'string' || !slug || slug.length > 1024 || slug.trim() !== slug || (publish !== undefined && typeof publish !== 'boolean') || !['PUBLIC', 'INTERNAL', 'PRIVATE'].includes(String(visible))) return branch('invalidResponse', 'PROTOCOL');
+      if (typeof name !== 'string' || !name || Buffer.byteLength(name) > 512 || typeof title !== 'string' || !title || Buffer.byteLength(title) > 1024 || typeof slug !== 'string' || !slug || Buffer.byteLength(slug) > 1024 || /^\p{White_Space}|\p{White_Space}$/u.test(slug) || (publish != null && typeof publish !== 'boolean') || !['PUBLIC', 'INTERNAL', 'PRIVATE'].includes(String(visible))) return branch('invalidResponse', 'PROTOCOL');
       posts.push({ name, title, slug, published: publish === true, visibility: visible as string });
     }
     if (wire.hasNext && page === 50_000) return branch('invalidResponse', 'PROTOCOL');
