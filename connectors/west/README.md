@@ -10,4 +10,16 @@ The [official authentication guide](https://api.west.cn/CustomerCenter/doc/apiv2
 
 The [domain catalog Flow](go/examples/domain-catalog/) is a runnable Worker with static Dex Web connection name `west`. Input `page` and `limit` default to 1 and 20; `listed` completes the Flow. Optional branches fail unless an application wires a business response. Transient failures retry safely. The local mock integration uses synthetic domain data and a real Dex Worker and Client. Live reseller authorization and domain values remain unverified without a user-controlled connection.
 
-The [Python Flow example](python/examples/list_domains/) exercises this Query through Dex. Live provider authorization remains unverified.
+## Language examples
+
+Each example binds `listDomains` to the named `west` connection. The query
+reads one page of reseller domains and returns the provider's pagination
+counts. Supply the next page number to continue.
+
+| Language | Runnable example |
+| --- | --- |
+| Go | [Domain catalog](go/examples/domain-catalog/) |
+| Python | [List domains](python/examples/list_domains/) |
+| TypeScript | [Domain catalog Worker](typescript/examples/basic/) |
+| Java | [Domain catalog Worker and verification](java/README.md) |
+| Rust | [Domain catalog Worker and verification](rust/README.md) |

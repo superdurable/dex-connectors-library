@@ -1,0 +1,42 @@
+{
+  "listDomains": {
+    "branches": [
+      {
+        "description": "West.cn returned a domain page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "West.cn rejected credentials or reseller access.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "West.cn returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials or page options are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "west",
+      "operationId": "listDomains"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
