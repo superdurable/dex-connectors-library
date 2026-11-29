@@ -113,6 +113,9 @@ UPDATE_BROADCAST_OPERATION_ID = "updateBroadcast"
 UPDATE_WEBHOOK_OPERATION_ID = "updateWebhook"
 UPDATE_INBOX_DRAFT_OPERATION_ID = "updateInboxDraft"
 UPDATE_EVENT_OPERATION_ID = "updateEvent"
+UPDATE_SCHEDULED_EMAIL_OPERATION_ID = "updateScheduledEmail"
+UPDATE_CONTACT_PROPERTY_OPERATION_ID = "updateContactProperty"
+UPDATE_CONTACT_TOPICS_OPERATION_ID = "updateContactTopics"
 ADDED = "added"
 CANCELLED = "cancelled"
 DEFECT = "defect"
@@ -1645,6 +1648,54 @@ UPDATE_EVENT_DEFINITION = MutationDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_SCHEDULED_EMAIL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_SCHEDULED_EMAIL_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend updated the scheduled email.", False),
+        BranchDefinition(NOT_FOUND, "The email does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the update.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_CONTACT_PROPERTY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CONTACT_PROPERTY_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend updated the contact property.", False),
+        BranchDefinition(NOT_FOUND, "The property does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_CONTACT_TOPICS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CONTACT_TOPICS_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend updated the contact relation.", False),
+        BranchDefinition(NOT_FOUND, "The contact relation does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

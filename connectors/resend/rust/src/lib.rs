@@ -573,6 +573,18 @@ impl Client {
     pub fn update_event(self: &Arc<Self>) -> UpdateEventOperation {
         UpdateEventOperation(self.clone())
     }
+    /// Bind updateScheduledEmail to this client.
+    pub fn update_scheduled_email(self: &Arc<Self>) -> UpdateScheduledEmailOperation {
+        UpdateScheduledEmailOperation(self.clone())
+    }
+    /// Bind updateContactProperty to this client.
+    pub fn update_contact_property(self: &Arc<Self>) -> UpdateContactPropertyOperation {
+        UpdateContactPropertyOperation(self.clone())
+    }
+    /// Bind updateContactTopics to this client.
+    pub fn update_contact_topics(self: &Arc<Self>) -> UpdateContactTopicsOperation {
+        UpdateContactTopicsOperation(self.clone())
+    }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
         GetLogOperation(self.clone())

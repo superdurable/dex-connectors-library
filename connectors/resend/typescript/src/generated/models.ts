@@ -197,14 +197,21 @@ export interface VerifyDomainInput {
   /** ID is the domain ID from Resend's Domains page. */
   "id": string;
 }
-/** CancelScheduledEmailInput selects one scheduled email. */
-export interface CancelScheduledEmailInput {
+/** UpdateScheduledEmailInput replaces one email's delivery time. */
+export interface UpdateScheduledEmailInput {
   /** ID is the scheduled email ID. */
   "id": string;
+  /** ScheduledAt is an RFC 3339 timestamp in the future. */
+  "scheduledAt": string;
 }
 /** EmailReference identifies a changed scheduled email. */
 export interface EmailReference {
   /** ID is the changed scheduled email's identifier. */
+  "id": string;
+}
+/** CancelScheduledEmailInput selects one scheduled email. */
+export interface CancelScheduledEmailInput {
+  /** ID is the scheduled email ID. */
   "id": string;
 }
 /** SendEmailInput is the exact payload sent once per keyed email operation. */
@@ -581,6 +588,27 @@ export interface ContactTopicPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** ContactTopicSubscription describes a contact's topic choice. */
+export interface ContactTopicSubscription {
+  /** ID is the topic ID. */
+  "id": string;
+  /** Subscription is opt_in or opt_out. */
+  "subscription": string;
+}
+/** UpdateContactTopicsInput sets absolute topic subscriptions for a contact. */
+export interface UpdateContactTopicsInput {
+  /** ContactID is the contact ID or email address. */
+  "contactId": string;
+  /** Topics contains topic IDs and opt_in or opt_out subscription choices. */
+  "topics": Array<ContactTopicSubscription> | null;
+}
+/** UpdatedContactTopics confirms a contact's topic subscriptions. */
+export interface UpdatedContactTopics {
+  /** ContactID is the provider contact ID. */
+  "contact_id": string;
+  /** Topics contains confirmed topic subscriptions. */
+  "topics": Array<ContactTopicSubscription> | null;
+}
 /** ListContactImportsInput filters a contact-import page. */
 export interface ListContactImportsInput {
   /** Status is queued, in_progress, completed, or failed; blank includes all. */
@@ -657,6 +685,18 @@ export interface ContactPropertyPage {
   "data": Array<ContactProperty> | null;
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
+}
+/** UpdateContactPropertyInput replaces a property's fallback value. */
+export interface UpdateContactPropertyInput {
+  /** ID is the property ID. */
+  "id": string;
+  /** FallbackValue is a string or number matching the property's type. */
+  "fallbackValue": unknown | null;
+}
+/** ContactPropertyReference identifies a created or updated property. */
+export interface ContactPropertyReference {
+  /** ID is the stable provider property ID. */
+  "id": string;
 }
 /** DeleteContactPropertyInput selects a property for deletion. */
 export interface DeleteContactPropertyInput {
@@ -1828,15 +1868,21 @@ export const VerifyDomainInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<VerifyDomainInput>;
 
-/** Runtime validator for CancelScheduledEmailInput. */
-export const CancelScheduledEmailInputSchema = z.strictObject({
+/** Runtime validator for UpdateScheduledEmailInput. */
+export const UpdateScheduledEmailInputSchema = z.strictObject({
   "id": z.string(),
-}) satisfies z.ZodType<CancelScheduledEmailInput>;
+  "scheduledAt": z.string(),
+}) satisfies z.ZodType<UpdateScheduledEmailInput>;
 
 /** Runtime validator for EmailReference. */
 export const EmailReferenceSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<EmailReference>;
+
+/** Runtime validator for CancelScheduledEmailInput. */
+export const CancelScheduledEmailInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<CancelScheduledEmailInput>;
 
 /** Runtime validator for SendEmailInput. */
 export const SendEmailInputSchema = z.strictObject({
@@ -2135,6 +2181,24 @@ export const ContactTopicPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<ContactTopicPage>;
 
+/** Runtime validator for ContactTopicSubscription. */
+export const ContactTopicSubscriptionSchema = z.strictObject({
+  "id": z.string(),
+  "subscription": z.string(),
+}) satisfies z.ZodType<ContactTopicSubscription>;
+
+/** Runtime validator for UpdateContactTopicsInput. */
+export const UpdateContactTopicsInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "topics": z.array(ContactTopicSubscriptionSchema).nullable(),
+}) satisfies z.ZodType<UpdateContactTopicsInput>;
+
+/** Runtime validator for UpdatedContactTopics. */
+export const UpdatedContactTopicsSchema = z.strictObject({
+  "contact_id": z.string(),
+  "topics": z.array(ContactTopicSubscriptionSchema).nullable(),
+}) satisfies z.ZodType<UpdatedContactTopics>;
+
 /** Runtime validator for ListContactImportsInput. */
 export const ListContactImportsInputSchema = z.strictObject({
   "status": z.string().optional(),
@@ -2195,6 +2259,17 @@ export const ContactPropertyPageSchema = z.strictObject({
   "data": z.array(ContactPropertySchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<ContactPropertyPage>;
+
+/** Runtime validator for UpdateContactPropertyInput. */
+export const UpdateContactPropertyInputSchema = z.strictObject({
+  "id": z.string(),
+  "fallbackValue": z.unknown().nullable(),
+}) satisfies z.ZodType<UpdateContactPropertyInput>;
+
+/** Runtime validator for ContactPropertyReference. */
+export const ContactPropertyReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ContactPropertyReference>;
 
 /** Runtime validator for DeleteContactPropertyInput. */
 export const DeleteContactPropertyInputSchema = z.strictObject({

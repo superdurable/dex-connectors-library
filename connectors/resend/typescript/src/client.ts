@@ -1082,6 +1082,45 @@ export class ResendClient {
       updates.updateEvent,
     );
   }
+  /** Bind the updateScheduledEmail mutation to this client. */
+  updateScheduledEmail(): Mutation<Models.UpdateScheduledEmailInput, Models.EmailReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateScheduledEmailDefinition,
+      routes.updateScheduledEmail,
+      records.decodeEmailReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateScheduledEmail,
+    );
+  }
+  /** Bind the updateContactProperty mutation to this client. */
+  updateContactProperty(): Mutation<Models.UpdateContactPropertyInput, Models.ContactPropertyReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateContactPropertyDefinition,
+      routes.updateContactProperty,
+      records.decodeContactPropertyReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateContactProperty,
+    );
+  }
+  /** Bind the updateContactTopics mutation to this client. */
+  updateContactTopics(): Mutation<Models.UpdateContactTopicsInput, Models.UpdatedContactTopics> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateContactTopicsDefinition,
+      routes.updateContactTopics,
+      records.decodeUpdatedContactTopics,
+      () => ({ contact_id: '', topics: [] }),
+      'PATCH',
+      'updated',
+      updates.updateContactTopics,
+    );
+  }
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

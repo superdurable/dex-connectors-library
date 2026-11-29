@@ -577,4 +577,116 @@ public final class ResourceUpdateModels {
             this.id = id == null ? "" : id;
         }
     }
+
+    /** Wire fields for UpdateScheduledEmailInput. */
+    public static final class UpdateScheduledEmailInput {
+        /** ID is the scheduled email ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** ScheduledAt is an RFC 3339 timestamp in the future. */
+        @JsonProperty("scheduledAt")
+        public final String scheduledAt;
+
+        /** Restore UpdateScheduledEmailInput from wire fields. */
+        @JsonCreator
+        public UpdateScheduledEmailInput(
+                @JsonProperty("id") String id, @JsonProperty("scheduledAt") String scheduledAt) {
+            this.id = id == null ? "" : id;
+            this.scheduledAt = scheduledAt == null ? "" : scheduledAt;
+        }
+    }
+
+    /** Wire fields for UpdateContactPropertyInput. */
+    public static final class UpdateContactPropertyInput {
+        /** ID is the property ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** FallbackValue is a string or number matching the property's type. */
+        @JsonProperty("fallbackValue")
+        public final com.fasterxml.jackson.databind.JsonNode fallbackValue;
+
+        /** Restore UpdateContactPropertyInput from wire fields. */
+        @JsonCreator
+        public UpdateContactPropertyInput(
+                @JsonProperty("id") String id,
+                @JsonProperty("fallbackValue")
+                        com.fasterxml.jackson.databind.JsonNode fallbackValue) {
+            this.id = id == null ? "" : id;
+            this.fallbackValue = fallbackValue;
+        }
+    }
+
+    /** Wire fields for ContactPropertyReference. */
+    public static final class ContactPropertyReference {
+        /** ID is the stable provider property ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** Restore ContactPropertyReference from wire fields. */
+        @JsonCreator
+        public ContactPropertyReference(@JsonProperty("id") String id) {
+            this.id = id == null ? "" : id;
+        }
+    }
+
+    /** One topic ID and its subscription preference. */
+    public static final class ContactTopicSubscription {
+        /** The topic ID. */
+        @JsonProperty("id")
+        public final String id;
+
+        /** The subscription preference. */
+        @JsonProperty("subscription")
+        public final String subscription;
+
+        /** Restore ContactTopicSubscription from Dex wire fields. */
+        @JsonCreator
+        public ContactTopicSubscription(
+                @JsonProperty("id") String id, @JsonProperty("subscription") String subscription) {
+            this.id = id == null ? "" : id;
+            this.subscription = subscription == null ? "" : subscription;
+        }
+    }
+
+    /** Replaces topic subscriptions for a contact. */
+    public static final class UpdateContactTopicsInput {
+        /** The contact ID or email address. */
+        @JsonProperty("contactId")
+        public final String contactId;
+
+        /** The desired topic subscriptions, in order. */
+        @JsonProperty("topics")
+        public final java.util.List<ContactTopicSubscription> topics;
+
+        /** Restore UpdateContactTopicsInput from Dex wire fields. */
+        @JsonCreator
+        public UpdateContactTopicsInput(
+                @JsonProperty("contactId") String contactId,
+                @JsonProperty("topics") java.util.List<ContactTopicSubscription> topics) {
+            this.contactId = contactId == null ? "" : contactId;
+            this.topics = topics == null ? java.util.Collections.emptyList() : topics;
+        }
+    }
+
+    /** The contact ID and topic subscriptions confirmed by Resend. */
+    public static final class UpdatedContactTopics {
+        /** The provider contact ID. */
+        @JsonProperty("contact_id")
+        public final String contactId;
+
+        /** The topic subscriptions returned by Resend. */
+        @JsonProperty("topics")
+        public final java.util.List<ContactTopicSubscription> topics;
+
+        /** Restore UpdatedContactTopics from Dex wire fields. */
+        @JsonCreator
+        public UpdatedContactTopics(
+                @JsonProperty("contact_id") String contactId,
+                @JsonProperty("topics") java.util.List<ContactTopicSubscription> topics) {
+            this.contactId = contactId == null ? "" : contactId;
+            this.topics = topics == null ? java.util.Collections.emptyList() : topics;
+        }
+    }
 }

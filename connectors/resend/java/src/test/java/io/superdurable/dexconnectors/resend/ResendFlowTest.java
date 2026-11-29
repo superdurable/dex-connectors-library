@@ -740,6 +740,27 @@ class ResendFlowTest {
                             EventReference.class);
                     verify(
                             dex,
+                            UpdateScheduledEmailFlow.class.cast(
+                                    byType.get(UpdateScheduledEmailFlow.class)),
+                            cases.get("updateScheduledEmail"),
+                            UpdateScheduledEmailInput.class,
+                            EmailReference.class);
+                    verify(
+                            dex,
+                            UpdateContactPropertyFlow.class.cast(
+                                    byType.get(UpdateContactPropertyFlow.class)),
+                            cases.get("updateContactProperty"),
+                            UpdateContactPropertyInput.class,
+                            ContactPropertyReference.class);
+                    verify(
+                            dex,
+                            UpdateContactTopicsFlow.class.cast(
+                                    byType.get(UpdateContactTopicsFlow.class)),
+                            cases.get("updateContactTopics"),
+                            UpdateContactTopicsInput.class,
+                            UpdatedContactTopics.class);
+                    verify(
+                            dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
                             cases.get("getLog"),
                             GetLogInput.class,

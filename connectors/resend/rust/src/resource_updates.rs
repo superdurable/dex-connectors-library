@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::BroadcastReference;
+use crate::EmailReference;
 use crate::{Client, DomainReference, generated_definitions, resource_query_parameters::segment};
 use dex_connectors_sdk::{
     Call, CallId, FailureKind, IdempotencyKey, Mutation, MutationAttempt, MutationDefinition,
@@ -1068,5 +1069,279 @@ impl UpdateEventInput {
             }
             _ => None,
         }
+    }
+}
+/// Wire fields for UpdateScheduledEmailInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateScheduledEmailInput {
+    /// ID is the scheduled email ID.
+    pub id: String,
+    /// ScheduledAt is an RFC 3339 timestamp in the future.
+    #[serde(rename = "scheduledAt")]
+    pub scheduled_at: String,
+}
+
+impl UpdateScheduledEmailInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/emails/{}", segment(&self.id)?))
+    }
+}
+/// The updateScheduledEmail mutation bound to a Resend client.
+pub struct UpdateScheduledEmailOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateScheduledEmailOperation {
+    type Input = UpdateScheduledEmailInput;
+    type Output = EmailReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateScheduledEmail::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateScheduledEmail",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0.update_resource(
+            call,
+            "updateScheduledEmail",
+            &path,
+            "PATCH",
+            body,
+            |fields| {
+                crate::resource_actions::acknowledged_id(fields).map(|id| EmailReference { id })
+            },
+        )
+    }
+}
+/// Bind updateScheduledEmail to a named Resend connection and its branch targets.
+pub fn new_update_scheduled_email_step<I>(
+    config: MutationStepConfig<I, UpdateScheduledEmailOperation>,
+) -> Result<MutationStep<I, UpdateScheduledEmailOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+/// Wire fields for UpdateContactPropertyInput.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UpdateContactPropertyInput {
+    /// ID is the property ID.
+    pub id: String,
+    /// FallbackValue is a string or number matching the property's type.
+    #[serde(rename = "fallbackValue")]
+    pub fallback_value: Value,
+}
+/// Wire fields for ContactPropertyReference.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct ContactPropertyReference {
+    /// ID is the stable provider property ID.
+    pub id: String,
+}
+
+impl UpdateContactPropertyInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/contact-properties/{}", segment(&self.id)?))
+    }
+}
+/// The updateContactProperty mutation bound to a Resend client.
+pub struct UpdateContactPropertyOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateContactPropertyOperation {
+    type Input = UpdateContactPropertyInput;
+    type Output = ContactPropertyReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateContactProperty::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateContactProperty",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0.update_resource(
+            call,
+            "updateContactProperty",
+            &path,
+            "PATCH",
+            body,
+            |fields| {
+                crate::resource_actions::acknowledged_id(fields)
+                    .map(|id| ContactPropertyReference { id })
+            },
+        )
+    }
+}
+/// Bind updateContactProperty to a named Resend connection and its branch targets.
+pub fn new_update_contact_property_step<I>(
+    config: MutationStepConfig<I, UpdateContactPropertyOperation>,
+) -> Result<MutationStep<I, UpdateContactPropertyOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+impl UpdateScheduledEmailInput {
+    fn update_fields(&self) -> Option<Value> {
+        static TIMESTAMP: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+            regex::Regex::new(r"^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))$").expect("constant timestamp pattern")
+        });
+        let parts = TIMESTAMP.captures(&self.scheduled_at)?;
+        let number = |i| {
+            parts
+                .get(i)
+                .map_or(Some(0u32), |part| part.as_str().parse().ok())
+        };
+        let year = number(1)?;
+        let days = match number(2)? {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 if year.is_multiple_of(400)
+                || (year.is_multiple_of(4) && !year.is_multiple_of(100)) =>
+            {
+                29
+            }
+            2 => 28,
+            _ => return None,
+        };
+        if !(1..=days).contains(&number(3)?)
+            || number(4)? >= 24
+            || number(5)? >= 60
+            || number(6)? >= 60
+            || number(7)? > 24
+            || number(8)? > 60
+        {
+            return None;
+        }
+        Some(json!({"scheduled_at":self.scheduled_at}))
+    }
+}
+impl UpdateContactPropertyInput {
+    fn update_fields(&self) -> Option<Value> {
+        if !(self.fallback_value.is_string() || self.fallback_value.is_number()) {
+            return None;
+        }
+        Some(
+            json!({"fallback_value":crate::contact_property_queries::untyped_json(self.fallback_value.clone())?}),
+        )
+    }
+}
+/// One topic ID and its subscription preference.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ContactTopicSubscription {
+    /// The topic ID.
+    pub id: String,
+    /// The subscription preference.
+    pub subscription: String,
+}
+/// Replaces topic subscriptions for a contact.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateContactTopicsInput {
+    /// The contact ID or email address.
+    #[serde(rename = "contactId")]
+    pub contact_id: String,
+    /// The desired topic subscriptions, in order.
+    pub topics: Option<Vec<ContactTopicSubscription>>,
+}
+/// The contact ID and topic subscriptions confirmed by Resend.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdatedContactTopics {
+    /// The provider contact ID.
+    pub contact_id: String,
+    /// The topic subscriptions returned by Resend.
+    pub topics: Vec<ContactTopicSubscription>,
+}
+
+impl UpdateContactTopicsInput {
+    fn path(&self) -> Option<String> {
+        Some(format!("/contacts/{}/topics", segment(&self.contact_id)?))
+    }
+}
+/// The updateContactTopics mutation bound to a Resend client.
+pub struct UpdateContactTopicsOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateContactTopicsOperation {
+    type Input = UpdateContactTopicsInput;
+    type Output = UpdatedContactTopics;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateContactTopics::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let (Some(path), Some(body)) = (input.path(), input.update_fields()) else {
+            return crate::mutation_failure(
+                "updateContactTopics",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend update fields or identifier",
+            );
+        };
+        self.0.update_resource(
+            call,
+            "updateContactTopics",
+            &path,
+            "PATCH",
+            body,
+            |fields| {
+                let contact_id: String = fields.value_or_default("contact_id")?;
+                if contact_id.is_empty() {
+                    return None;
+                }
+                Some(UpdatedContactTopics {
+                    contact_id,
+                    topics: fields.records("topics", true, |topic| {
+                        Some(ContactTopicSubscription {
+                            id: topic.value_or_default("id")?,
+                            subscription: topic.value_or_default("subscription")?,
+                        })
+                    })?,
+                })
+            },
+        )
+    }
+}
+/// Bind updateContactTopics to a named Resend connection and its branch targets.
+pub fn new_update_contact_topics_step<I>(
+    config: MutationStepConfig<I, UpdateContactTopicsOperation>,
+) -> Result<MutationStep<I, UpdateContactTopicsOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+impl UpdateContactTopicsInput {
+    fn update_fields(&self) -> Option<Value> {
+        let topics = self.topics.as_deref().unwrap_or_default();
+        if topics.iter().any(|topic| {
+            topic.id.trim().is_empty()
+                || !matches!(topic.subscription.as_str(), "opt_in" | "opt_out")
+        }) {
+            return None;
+        }
+        Some(json!({"topics":topics}))
     }
 }

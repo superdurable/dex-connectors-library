@@ -122,6 +122,9 @@ class _OperationBindings(TypedDict, total=False):
     update_webhook: Mutation[models.UpdateWebhookInput, models.WebhookReference]
     update_inbox_draft: Mutation[models.UpdateInboxDraftInput, models.InboxDraftReference]
     update_event: Mutation[models.UpdateEventInput, models.EventReference]
+    update_scheduled_email: Mutation[models.UpdateScheduledEmailInput, models.EmailReference]
+    update_contact_property: Mutation[models.UpdateContactPropertyInput, models.ContactPropertyReference]
+    update_contact_topics: Mutation[models.UpdateContactTopicsInput, models.UpdatedContactTopics]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -611,6 +614,24 @@ class Connection(_GeneratedConnection):
             ),
             update_event=_mutation(
                 queries.get("update_event"), client, Client.update_event, definitions.UPDATE_EVENT_DEFINITION
+            ),
+            update_scheduled_email=_mutation(
+                queries.get("update_scheduled_email"),
+                client,
+                Client.update_scheduled_email,
+                definitions.UPDATE_SCHEDULED_EMAIL_DEFINITION,
+            ),
+            update_contact_property=_mutation(
+                queries.get("update_contact_property"),
+                client,
+                Client.update_contact_property,
+                definitions.UPDATE_CONTACT_PROPERTY_DEFINITION,
+            ),
+            update_contact_topics=_mutation(
+                queries.get("update_contact_topics"),
+                client,
+                Client.update_contact_topics,
+                definitions.UPDATE_CONTACT_TOPICS_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

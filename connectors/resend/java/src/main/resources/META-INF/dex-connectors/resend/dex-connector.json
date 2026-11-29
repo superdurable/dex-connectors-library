@@ -317,6 +317,65 @@
       }
     },
     {
+      "name": "newUpdateScheduledEmailStep",
+      "kind": "mutation",
+      "operationId": "updateScheduledEmail",
+      "inputType": "UpdateScheduledEmailInput",
+      "description": "Replace the delivery time of a scheduled email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateScheduledEmailInput replaces one email's delivery time.",
+        "properties": {
+          "id": {
+            "description": "ID is the scheduled email ID.",
+            "type": "string"
+          },
+          "scheduledAt": {
+            "description": "ScheduledAt is an RFC 3339 timestamp in the future.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scheduledAt"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newCancelScheduledEmailStep",
       "kind": "mutation",
       "operationId": "cancelScheduledEmail",
@@ -1639,6 +1698,92 @@
       }
     },
     {
+      "name": "newUpdateContactTopicsStep",
+      "kind": "mutation",
+      "operationId": "updateContactTopics",
+      "inputType": "UpdateContactTopicsInput",
+      "description": "Update Contact Topics through the Resend Contacts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "ContactTopicSubscription": {
+            "additionalProperties": false,
+            "description": "ContactTopicSubscription describes a contact's topic choice.",
+            "properties": {
+              "id": {
+                "description": "ID is the topic ID.",
+                "type": "string"
+              },
+              "subscription": {
+                "description": "Subscription is opt_in or opt_out.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "subscription"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateContactTopicsInput sets absolute topic subscriptions for a contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the contact ID or email address.",
+            "type": "string"
+          },
+          "topics": {
+            "description": "Topics contains topic IDs and opt_in or opt_out subscription choices.",
+            "items": {
+              "$ref": "#/$defs/ContactTopicSubscription"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "contactId",
+          "topics"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListContactImportsStep",
       "kind": "query",
       "operationId": "listContactImports",
@@ -1847,6 +1992,64 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateContactPropertyStep",
+      "kind": "mutation",
+      "operationId": "updateContactProperty",
+      "inputType": "UpdateContactPropertyInput",
+      "description": "Update Contact Property through the Resend Contact Properties API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactPropertyInput replaces a property's fallback value.",
+        "properties": {
+          "fallbackValue": {
+            "description": "FallbackValue is a string or number matching the property's type."
+          },
+          "id": {
+            "description": "ID is the property ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fallbackValue",
+          "id"
+        ],
         "type": "object"
       }
     },

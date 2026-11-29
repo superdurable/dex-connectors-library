@@ -1085,6 +1085,50 @@ class Client:
             request_fields=_update_fields.update_event,
         )
 
+    def update_scheduled_email(self) -> Mutation[models.UpdateScheduledEmailInput, models.EmailReference]:
+        """Bind the updateScheduledEmail mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_SCHEDULED_EMAIL_DEFINITION,
+            models.UpdateScheduledEmailInput,
+            models.EmailReference,
+            _resource_paths.update_scheduled_email,
+            _resource_fields.decode_email_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_scheduled_email,
+        )
+
+    def update_contact_property(
+        self,
+    ) -> Mutation[models.UpdateContactPropertyInput, models.ContactPropertyReference]:
+        """Bind the updateContactProperty mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_CONTACT_PROPERTY_DEFINITION,
+            models.UpdateContactPropertyInput,
+            models.ContactPropertyReference,
+            _resource_paths.update_contact_property,
+            _resource_fields.decode_contact_property_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_contact_property,
+        )
+
+    def update_contact_topics(self) -> Mutation[models.UpdateContactTopicsInput, models.UpdatedContactTopics]:
+        """Bind the updateContactTopics mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_CONTACT_TOPICS_DEFINITION,
+            models.UpdateContactTopicsInput,
+            models.UpdatedContactTopics,
+            _resource_paths.update_contact_topics,
+            _resource_fields.decode_updated_contact_topics,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_contact_topics,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(

@@ -43,11 +43,13 @@ from .models import ContactImportPage as ContactImportPage
 from .models import ContactPage as ContactPage
 from .models import ContactProperty as ContactProperty
 from .models import ContactPropertyPage as ContactPropertyPage
+from .models import ContactPropertyReference as ContactPropertyReference
 from .models import ContactReference as ContactReference
 from .models import ContactSegmentInput as ContactSegmentInput
 from .models import ContactSegmentReference as ContactSegmentReference
 from .models import ContactTopic as ContactTopic
 from .models import ContactTopicPage as ContactTopicPage
+from .models import ContactTopicSubscription as ContactTopicSubscription
 from .models import DeleteAutomationInput as DeleteAutomationInput
 from .models import DeleteBroadcastInput as DeleteBroadcastInput
 from .models import DeleteContactInput as DeleteContactInput
@@ -187,6 +189,9 @@ from .models import TopicPage as TopicPage
 from .models import TopicReference as TopicReference
 from .models import UpdateBroadcastInput as UpdateBroadcastInput
 from .models import UpdateContactInput as UpdateContactInput
+from .models import UpdateContactPropertyInput as UpdateContactPropertyInput
+from .models import UpdateContactTopicsInput as UpdateContactTopicsInput
+from .models import UpdatedContactTopics as UpdatedContactTopics
 from .models import UpdateDomainInput as UpdateDomainInput
 from .models import UpdateEventInput as UpdateEventInput
 from .models import UpdateInboxAgentInput as UpdateInboxAgentInput
@@ -194,6 +199,7 @@ from .models import UpdateInboxDraftInput as UpdateInboxDraftInput
 from .models import UpdateInboxInput as UpdateInboxInput
 from .models import UpdateInboxLabelInput as UpdateInboxLabelInput
 from .models import UpdateInboxThreadInput as UpdateInboxThreadInput
+from .models import UpdateScheduledEmailInput as UpdateScheduledEmailInput
 from .models import UpdateSegmentInput as UpdateSegmentInput
 from .models import UpdateTopicInput as UpdateTopicInput
 from .models import UpdateWebhookInput as UpdateWebhookInput
@@ -290,7 +296,9 @@ from .steps import new_search_inbox_threads_step as new_search_inbox_threads_ste
 from .steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
 from .steps import new_stop_automation_step as new_stop_automation_step
 from .steps import new_update_broadcast_step as new_update_broadcast_step
+from .steps import new_update_contact_property_step as new_update_contact_property_step
 from .steps import new_update_contact_step as new_update_contact_step
+from .steps import new_update_contact_topics_step as new_update_contact_topics_step
 from .steps import new_update_domain_step as new_update_domain_step
 from .steps import new_update_event_step as new_update_event_step
 from .steps import new_update_inbox_agent_step as new_update_inbox_agent_step
@@ -298,6 +306,7 @@ from .steps import new_update_inbox_draft_step as new_update_inbox_draft_step
 from .steps import new_update_inbox_label_step as new_update_inbox_label_step
 from .steps import new_update_inbox_step as new_update_inbox_step
 from .steps import new_update_inbox_thread_step as new_update_inbox_thread_step
+from .steps import new_update_scheduled_email_step as new_update_scheduled_email_step
 from .steps import new_update_segment_step as new_update_segment_step
 from .steps import new_update_topic_step as new_update_topic_step
 from .steps import new_update_webhook_step as new_update_webhook_step
@@ -487,6 +496,15 @@ __all__ = [
     "UpdateEventInput",
     "EventReference",
     "new_update_event_step",
+    "UpdateScheduledEmailInput",
+    "UpdateContactPropertyInput",
+    "ContactPropertyReference",
+    "new_update_scheduled_email_step",
+    "new_update_contact_property_step",
+    "ContactTopicSubscription",
+    "UpdateContactTopicsInput",
+    "UpdatedContactTopics",
+    "new_update_contact_topics_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

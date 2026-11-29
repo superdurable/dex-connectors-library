@@ -5,6 +5,7 @@ package io.superdurable.dexconnectors.resend;
 
 import static io.superdurable.dexconnectors.resend.ResendClient.isBlank;
 
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -13,6 +14,10 @@ import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import java.nio.charset.StandardCharsets;
 
 final class ResourceUpdateFields {
+    private static final java.util.regex.Pattern SCHEDULE_TIMESTAMP =
+            java.util.regex.Pattern.compile(
+                    "([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))");
+
     private ResourceUpdateFields() {}
 
     private static ObjectNode selected(ObjectNode fields) {
@@ -253,6 +258,51 @@ final class ResourceUpdateFields {
                 throw new IllegalArgumentException("invalid event schema field");
             schema.put(key, kind);
         });
+        return fields;
+    }
+
+    static ObjectNode scheduledEmail(UpdateScheduledEmailInput input) {
+        java.util.regex.Matcher timestamp = SCHEDULE_TIMESTAMP.matcher(input.scheduledAt);
+        if (!timestamp.matches())
+            throw new IllegalArgumentException("invalid scheduled email timestamp");
+        try {
+            java.time.LocalDate.of(
+                    Integer.parseInt(timestamp.group(1)),
+                    Integer.parseInt(timestamp.group(2)),
+                    Integer.parseInt(timestamp.group(3)));
+        } catch (java.time.DateTimeException invalid) {
+            throw new IllegalArgumentException("invalid scheduled email date", invalid);
+        }
+        if (Integer.parseInt(timestamp.group(4)) >= 24
+                || Integer.parseInt(timestamp.group(5)) >= 60
+                || Integer.parseInt(timestamp.group(6)) >= 60
+                || (timestamp.group(7) != null
+                        && (Integer.parseInt(timestamp.group(7)) > 24
+                                || Integer.parseInt(timestamp.group(8)) > 60)))
+            throw new IllegalArgumentException("invalid scheduled email time or offset");
+        return JsonNodeFactory.instance.objectNode().put("scheduled_at", input.scheduledAt);
+    }
+
+    static ObjectNode contactProperty(UpdateContactPropertyInput input) {
+        if (input.fallbackValue == null
+                || !(input.fallbackValue.isTextual() || input.fallbackValue.isNumber()))
+            throw new IllegalArgumentException("a string or number fallback is required");
+        return JsonNodeFactory.instance
+                .objectNode()
+                .set("fallback_value", ResendClient.untypedJSON(input.fallbackValue));
+    }
+
+    static ObjectNode contactTopics(UpdateContactTopicsInput input) {
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        ArrayNode topics = fields.putArray("topics");
+        for (ContactTopicSubscription topic : input.topics) {
+            if (topic == null
+                    || isBlank(topic.id)
+                    || !("opt_in".equals(topic.subscription)
+                            || "opt_out".equals(topic.subscription)))
+                throw new IllegalArgumentException("invalid contact topic subscription");
+            topics.addObject().put("id", topic.id).put("subscription", topic.subscription);
+        }
         return fields;
     }
 }

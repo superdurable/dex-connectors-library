@@ -1209,6 +1209,62 @@ public final class ResendClient {
                 ResourceUpdateFields::event);
     }
 
+    /** Bind the updateScheduledEmail mutation to this client. */
+    public Mutation<UpdateScheduledEmailInput, EmailReference> updateScheduledEmail() {
+        return new ResourceMutation<>(
+                "updateScheduledEmail",
+                new EmailReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/emails/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new EmailReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::scheduledEmail);
+    }
+
+    /** Bind the updateContactProperty mutation to this client. */
+    public Mutation<UpdateContactPropertyInput, ContactPropertyReference> updateContactProperty() {
+        return new ResourceMutation<>(
+                "updateContactProperty",
+                new ContactPropertyReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/contact-properties/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new ContactPropertyReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::contactProperty);
+    }
+
+    /** Bind the updateContactTopics mutation to this client. */
+    public Mutation<UpdateContactTopicsInput, UpdatedContactTopics> updateContactTopics() {
+        return new ResourceMutation<>(
+                "updateContactTopics",
+                new UpdatedContactTopics("", Collections.emptyList()),
+                input ->
+                        input == null || isBlank(input.contactId)
+                                ? null
+                                : "/contacts/" + escape(input.contactId, false) + "/topics",
+                "PATCH",
+                "updated",
+                fields ->
+                        new UpdatedContactTopics(
+                                requiredResourceId(fields, "contact_id"),
+                                records(
+                                        field(fields, "topics"),
+                                        true,
+                                        entry -> {
+                                            JsonNode row = object(entry);
+                                            return new ContactTopicSubscription(
+                                                    text(field(row, "id")),
+                                                    text(field(row, "subscription")));
+                                        })),
+                ResourceUpdateFields::contactTopics);
+    }
+
     /** Bind the getLog query using this client's settings. */
     public Query<GetLogInput, RequestLog> getLog() {
         return AccountReadsQueries.getLog(this);

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.*;
 
 import io.superdurable.dexconnectors.resend.ResourceActionModels.BroadcastReference;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.DomainReference;
+import io.superdurable.dexconnectors.resend.ResourceActionModels.EmailReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.sdk.*;
 
@@ -403,5 +404,127 @@ public final class ResourceUpdateSteps {
                 connection,
                 mapInput,
                 UpdateEventResult::new);
+    }
+
+    /** Concrete Dex Step input for the updateScheduledEmail result. */
+    public static final class UpdateScheduledEmailResult extends MutationResult<EmailReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public UpdateScheduledEmailResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EmailReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updateScheduledEmail action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            UpdateScheduledEmailInput,
+                            EmailReference,
+                            UpdateScheduledEmailResult>
+                    newUpdateScheduledEmailStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateScheduledEmailInput, EmailReference> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateScheduledEmailInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateScheduledEmailResult::new);
+    }
+
+    /** Concrete Dex Step input for the updateContactProperty result. */
+    public static final class UpdateContactPropertyResult
+            extends MutationResult<ContactPropertyReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public UpdateContactPropertyResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ContactPropertyReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Bind the updateContactProperty action to a named Resend connection and its branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            UpdateContactPropertyInput,
+                            ContactPropertyReference,
+                            UpdateContactPropertyResult>
+                    newUpdateContactPropertyStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateContactPropertyInput, ContactPropertyReference>
+                                    operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateContactPropertyInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateContactPropertyResult::new);
+    }
+
+    /** Concrete Dex Step input for the updateContactTopics result. */
+    public static final class UpdateContactTopicsResult
+            extends MutationResult<UpdatedContactTopics> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public UpdateContactTopicsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") UpdatedContactTopics value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updateContactTopics action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            UpdateContactTopicsInput,
+                            UpdatedContactTopics,
+                            UpdateContactTopicsResult>
+                    newUpdateContactTopicsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateContactTopicsInput, UpdatedContactTopics> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateContactTopicsInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateContactTopicsResult::new);
     }
 }

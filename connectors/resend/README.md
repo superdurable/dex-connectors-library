@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 38 resource mutations on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 41 resource mutations on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
 
 | Resource | Queries |
 | --- | --- |
@@ -70,7 +70,7 @@ Seven resource actions use a bodyless POST. Removing a contact from a segment us
 | `addContactToSegment` | `added` |
 | `removeContactFromSegment` | `removed` |
 
-The twelve PATCH Steps select `updated` when Resend returns a resource ID. They send PATCH without a provider idempotency header. Optional fields are omitted when unset. Explicit false tracking settings and supported empty strings are sent to Resend.
+The fifteen PATCH Steps select `updated` when Resend confirms the update. They send PATCH without a provider idempotency header. Optional fields are omitted when unset. Explicit false tracking settings and supported empty strings are sent to Resend.
 
 | Operation | Fields sent |
 | --- | --- |
@@ -86,6 +86,9 @@ The twelve PATCH Steps select `updated` when Resend returns a resource ID. They 
 | `updateWebhook` | Changes the HTTPS endpoint, subscribed events, or delivery status. Supply at least one event when replacing subscriptions. Status accepts `enabled` and `disabled`. The result contains the webhook ID. |
 | `updateInboxDraft` | Replaces the selected recipient lists, subject or body fields. An empty list clears that recipient list, and an empty string clears the corresponding content. |
 | `updateEvent` | Replaces the event's field definitions with the supplied map, including an empty map. Set `clearSchema` with a null schema to remove the definition. Field types are `string`, `number`, `boolean`, and `date`. |
+| `updateScheduledEmail` | Replaces a scheduled email's send time. Supply an RFC 3339 timestamp with an offset or `Z`. The Step preserves the supplied offset and fractional seconds. |
+| `updateContactProperty` | Replaces a property's fallback value with a string or a finite JSON number. An empty string and numeric zero are valid. JSON numbers follow Go's binary64 decoding. |
+| `updateContactTopics` | Sends each topic ID with its `opt_in` or `opt_out` choice in input order. Omitted, null and empty lists all send an empty topics array. The Flow returns the contact ID and subscriptions reported by Resend. |
 
 `addInboxThreadLabels` posts 1–10 label IDs. `setInboxThreadLabels` replaces the label set with a PUT of up to 100 IDs. An explicit empty list sends `[]` to clear all labels. An omitted or null list sends `null`. `removeInboxThreadLabel` deletes one label by ID. All three return the labels reported by Resend. [Python example](python/examples/resource_queries/set_inbox_thread_labels.py) · [TypeScript example](typescript/examples/resource-queries/set-inbox-thread-labels.ts) · [Java example](java/examples/io/superdurable/dexconnectors/resend/SetInboxThreadLabelsFlow.java) · [Rust example](rust/examples/set_inbox_thread_labels.rs)
 
@@ -93,7 +96,7 @@ The draft update examples show how to bind the operation to a Worker. [Python](p
 
 The domain update examples use the static `resend` connection. [Python](python/examples/resource_queries/update_domain.py) · [TypeScript](typescript/examples/resource-queries/update-domain.ts) · [Java](java/examples/io/superdurable/dexconnectors/resend/UpdateDomainFlow.java) · [Rust](rust/examples/update_domain.rs)
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 96 resource Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 99 resource Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

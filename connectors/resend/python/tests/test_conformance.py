@@ -42,6 +42,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    decode_input_with_dex=True,
     input_types={
         "addInboxThreadLabels": connector.ChangeInboxThreadLabelsInput,
         "setInboxThreadLabels": connector.ChangeInboxThreadLabelsInput,

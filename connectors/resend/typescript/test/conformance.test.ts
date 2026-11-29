@@ -3,6 +3,7 @@
 
 import { readFileSync } from 'node:fs';
 import { UpdateEventInputSchema } from '../src/event-schema.js';
+import { UpdateContactTopicsInputSchema } from '../src/index.js';
 import * as models from '../src/generated/models.js';
 import { expect, it } from 'vitest';
 import {
@@ -315,6 +316,16 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client.updateInboxDraft().invoke(call, models.UpdateInboxDraftInputSchema.parse(scenario.input));
   if (scenario.operation === 'updateEvent')
     return client.updateEvent().invoke(call, UpdateEventInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateScheduledEmail')
+    return client
+      .updateScheduledEmail()
+      .invoke(call, models.UpdateScheduledEmailInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateContactProperty')
+    return client
+      .updateContactProperty()
+      .invoke(call, models.UpdateContactPropertyInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateContactTopics')
+    return client.updateContactTopics().invoke(call, UpdateContactTopicsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

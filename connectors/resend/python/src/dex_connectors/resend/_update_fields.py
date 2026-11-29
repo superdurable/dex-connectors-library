@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: MIT
 """Construct validated fields for Resend PATCH operations."""
 
+import calendar
 import re
 
 from . import models
+from ._resource_fields import _untyped_json
 from ._resource_paths import _GO_SPACE
 
 
@@ -259,3 +261,42 @@ def update_event(value: models.UpdateEventInput) -> dict[str, object]:
     ):
         raise ValueError("invalid event schema replacement")
     return {"schema": value.schema}
+
+
+_SCHEDULE_TIMESTAMP = re.compile(
+    r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))"
+)
+
+
+def update_scheduled_email(value: models.UpdateScheduledEmailInput) -> dict[str, object]:
+    timestamp = _SCHEDULE_TIMESTAMP.fullmatch(value.scheduled_at)
+    if timestamp is None:
+        raise ValueError("invalid scheduled email timestamp")
+    year, month, day, hour, minute, second, offset_hour, offset_minute = map(int, timestamp.groups("0"))
+    if not (
+        1 <= month <= 12
+        and 1 <= day <= calendar.monthrange(year, month)[1]
+        and hour < 24
+        and minute < 60
+        and second < 60
+        and offset_hour <= 24
+        and offset_minute <= 60
+    ):
+        raise ValueError("invalid scheduled email timestamp")
+    return {"scheduled_at": value.scheduled_at}
+
+
+def update_contact_property(value: models.UpdateContactPropertyInput) -> dict[str, object]:
+    fallback = value.fallback_value
+    if isinstance(fallback, bool) or not isinstance(fallback, (str, int, float)):
+        raise ValueError("a string or number fallback is required")
+    return {"fallback_value": _untyped_json(fallback)}
+
+
+def update_contact_topics(value: models.UpdateContactTopicsInput) -> dict[str, object]:
+    topics = []
+    for topic in value.topics:
+        if not topic.id.strip(_GO_SPACE) or topic.subscription not in ("opt_in", "opt_out"):
+            raise ValueError("invalid contact topic subscription")
+        topics.append({"id": topic.id, "subscription": topic.subscription})
+    return {"topics": topics}

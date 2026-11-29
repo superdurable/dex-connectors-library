@@ -17,6 +17,19 @@ function clientWith(send: NonNullable<NonNullable<ConstructorParameters<typeof R
 }
 
 describe('Resend request boundaries', () => {
+  it('rejects non-scalar and non-finite contact property updates before sending', async () => {
+    let requests = 0;
+    const client = clientWith(async () => {
+      requests++;
+      throw new Error('unexpected provider request');
+    });
+    for (const fallbackValue of [new Date(0), { toJSON: () => 'coerced' }, NaN, Infinity]) {
+      const result = await client.updateContactProperty().invoke(call, { id: 'property', fallbackValue });
+      expect(result).toMatchObject({ kind: 'branch', branch: 'defect', failure: { kind: 'VALIDATION' } });
+    }
+    expect(requests).toBe(0);
+  });
+
   it('sends only the Go-defined email fields', async () => {
     let body: unknown;
     const client = clientWith(async request => {

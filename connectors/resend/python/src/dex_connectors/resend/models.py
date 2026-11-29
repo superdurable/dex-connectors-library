@@ -28,11 +28,13 @@ from ._generated.models import ContactImportPage as ContactImportPage
 from ._generated.models import ContactPage as ContactPage
 from ._generated.models import ContactProperty as ContactProperty
 from ._generated.models import ContactPropertyPage as ContactPropertyPage
+from ._generated.models import ContactPropertyReference as ContactPropertyReference
 from ._generated.models import ContactReference as ContactReference
 from ._generated.models import ContactSegmentInput as ContactSegmentInput
 from ._generated.models import ContactSegmentReference as ContactSegmentReference
 from ._generated.models import ContactTopic as ContactTopic
 from ._generated.models import ContactTopicPage as ContactTopicPage
+from ._generated.models import ContactTopicSubscription as ContactTopicSubscription
 from ._generated.models import DeleteAutomationInput as DeleteAutomationInput
 from ._generated.models import DeleteBroadcastInput as DeleteBroadcastInput
 from ._generated.models import DeleteContactInput as DeleteContactInput
@@ -173,6 +175,9 @@ from ._generated.models import TopicPage as TopicPage
 from ._generated.models import TopicReference as TopicReference
 from ._generated.models import UpdateBroadcastInput as UpdateBroadcastInput
 from ._generated.models import UpdateContactInput as UpdateContactInput
+from ._generated.models import UpdateContactPropertyInput as UpdateContactPropertyInput
+from ._generated.models import UpdateContactTopicsInput as UpdateContactTopicsInput
+from ._generated.models import UpdatedContactTopics as UpdatedContactTopics
 from ._generated.models import UpdateDomainInput as UpdateDomainInput
 from ._generated.models import UpdateEventInput as UpdateEventInput
 from ._generated.models import UpdateInboxAgentInput as UpdateInboxAgentInput
@@ -180,6 +185,7 @@ from ._generated.models import UpdateInboxDraftInput as UpdateInboxDraftInput
 from ._generated.models import UpdateInboxInput as UpdateInboxInput
 from ._generated.models import UpdateInboxLabelInput as UpdateInboxLabelInput
 from ._generated.models import UpdateInboxThreadInput as UpdateInboxThreadInput
+from ._generated.models import UpdateScheduledEmailInput as UpdateScheduledEmailInput
 from ._generated.models import UpdateSegmentInput as UpdateSegmentInput
 from ._generated.models import UpdateTopicInput as UpdateTopicInput
 from ._generated.models import UpdateWebhookInput as UpdateWebhookInput

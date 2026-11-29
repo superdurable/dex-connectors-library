@@ -969,3 +969,24 @@ def decode_inbox_draft_reference(value: object) -> models.InboxDraftReference:
 
 def decode_event_reference(value: object) -> models.EventReference:
     return models.EventReference(id=_acknowledged_resource_id(value))
+
+
+def decode_contact_property_reference(value: object) -> models.ContactPropertyReference:
+    return models.ContactPropertyReference(id=_acknowledged_resource_id(value))
+
+
+def decode_updated_contact_topics(value: object) -> models.UpdatedContactTopics:
+    row = _object(value)
+    contact_id = _text(row.get("contact_id"))
+    if not contact_id:
+        raise ValueError("missing updated contact ID")
+    return models.UpdatedContactTopics(
+        contact_id=contact_id, topics=_items(row.get("topics"), _decode_topic_subscription, required=True)
+    )
+
+
+def _decode_topic_subscription(value: object) -> models.ContactTopicSubscription:
+    row = _object(value)
+    return models.ContactTopicSubscription(
+        id=_text(row.get("id")), subscription=_text(row.get("subscription"))
+    )

@@ -243,3 +243,54 @@ export function updateEvent(value: Models.UpdateEventInput): Record<string, unkn
     throw new TypeError('invalid event schema replacement');
   return { schema: value.schema };
 }
+
+const scheduleTimestamp =
+  /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))$/;
+
+export function updateScheduledEmail(value: Models.UpdateScheduledEmailInput): Record<string, unknown> {
+  const match = scheduleTimestamp.exec(value.scheduledAt);
+  if (!match || match[0] !== value.scheduledAt) throw new TypeError('invalid scheduled email timestamp');
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  const offsetHour = Number(match[7] ?? 0);
+  const offsetMinute = Number(match[8] ?? 0);
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (
+    !days ||
+    day < 1 ||
+    day > days ||
+    hour >= 24 ||
+    minute >= 60 ||
+    second >= 60 ||
+    offsetHour > 24 ||
+    offsetMinute > 60
+  )
+    throw new TypeError('invalid scheduled email timestamp');
+  return { scheduled_at: value.scheduledAt };
+}
+
+const nativeJSON = JSON as typeof JSON & {
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+
+export function updateContactProperty(value: Models.UpdateContactPropertyInput): Record<string, unknown> {
+  const scalar = value.fallbackValue;
+  const fallback = nativeJSON.isRawJSON(scalar) ? Number(scalar.rawJSON) : scalar;
+  if (typeof fallback !== 'string' && !(typeof fallback === 'number' && Number.isFinite(fallback)))
+    throw new TypeError('a string or number fallback is required');
+  return { fallback_value: fallback };
+}
+
+export function updateContactTopics(value: Models.UpdateContactTopicsInput): Record<string, unknown> {
+  const topics = (value.topics ?? []).map((topic) => {
+    if (isBlank(topic.id) || !['opt_in', 'opt_out'].includes(topic.subscription))
+      throw new TypeError('invalid contact topic subscription');
+    return { id: topic.id, subscription: topic.subscription };
+  });
+  return { topics };
+}

@@ -666,3 +666,15 @@ def update_inbox_draft(value: models.UpdateInboxDraftInput) -> str:
 
 def update_event(value: models.UpdateEventInput) -> str:
     return f"/events/{_segment(value.identifier)}"
+
+
+def update_scheduled_email(value: models.UpdateScheduledEmailInput) -> str:
+    return f"/emails/{_segment(value.id)}"
+
+
+def update_contact_property(value: models.UpdateContactPropertyInput) -> str:
+    return f"/contact-properties/{_segment(value.id)}"
+
+
+def update_contact_topics(value: models.UpdateContactTopicsInput) -> str:
+    return f"/contacts/{_segment(value.contact_id)}/topics"

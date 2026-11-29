@@ -676,6 +676,30 @@ class ConnectorConformanceTest {
                                 JSON.treeToValue(input, UpdateEventInput.class),
                                 scenario);
                 break;
+            case "updateScheduledEmail":
+                attempt =
+                        mutationAttempt(
+                                client.updateScheduledEmail(),
+                                call,
+                                JSON.treeToValue(input, UpdateScheduledEmailInput.class),
+                                scenario);
+                break;
+            case "updateContactProperty":
+                attempt =
+                        mutationAttempt(
+                                client.updateContactProperty(),
+                                call,
+                                JSON.treeToValue(input, UpdateContactPropertyInput.class),
+                                scenario);
+                break;
+            case "updateContactTopics":
+                attempt =
+                        mutationAttempt(
+                                client.updateContactTopics(),
+                                call,
+                                JSON.treeToValue(input, UpdateContactTopicsInput.class),
+                                scenario);
+                break;
             case "getLog":
                 attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));
                 break;

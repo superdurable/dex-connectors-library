@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, Worker, openBlobCache, type Flow } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { json as readJSONBody } from 'node:stream/consumers';
+import { text as readRequestBody } from 'node:stream/consumers';
 import { isDeepStrictEqual } from 'node:util';
 import { it, expect } from 'vitest';
 import { newProjectConnection } from '@superdurable/connector-resend';
@@ -70,7 +70,7 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     if (expectedBodies.has(route)) {
       let actual: unknown;
       try {
-        actual = await readJSONBody(request);
+        actual = models.parseExactIntegerJSON(await readRequestBody(request));
       } catch {
         actual = undefined;
       }
@@ -245,6 +245,13 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     await verify('updateWebhook', flows.updateWebhook, models.UpdateWebhookInputSchema);
     await verify('updateInboxDraft', flows.updateInboxDraft, models.UpdateInboxDraftInputSchema);
     await verify('updateEvent', flows.updateEvent, models.UpdateEventInputSchema);
+    await verify('updateScheduledEmail', flows.updateScheduledEmail, models.UpdateScheduledEmailInputSchema);
+    await verify(
+      'updateContactProperty',
+      flows.updateContactProperty,
+      models.UpdateContactPropertyInputSchema,
+    );
+    await verify('updateContactTopics', flows.updateContactTopics, models.UpdateContactTopicsInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

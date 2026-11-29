@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { UpdateContactTopicsInputSchema as contactTopicsInput } from './generated/models.js';
+
+/** Accepts omitted or null subscriptions as an empty replacement, matching the Go input. */
+export const UpdateContactTopicsInputSchema = contactTopicsInput.extend({
+  topics: contactTopicsInput.shape.topics.default([]),
+});
+
 export * from './generated/models.js';
 export { UpdateEventInputSchema } from './event-schema.js';
 export * from './generated/definitions.js';

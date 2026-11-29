@@ -684,3 +684,15 @@ export function updateInboxDraft(value: Models.UpdateInboxDraftInput): string {
 export function updateEvent(value: Models.UpdateEventInput): string {
   return `/events/${segment(value.identifier)}`;
 }
+
+export function updateScheduledEmail(value: Models.UpdateScheduledEmailInput): string {
+  return `/emails/${segment(value.id)}`;
+}
+
+export function updateContactProperty(value: Models.UpdateContactPropertyInput): string {
+  return `/contact-properties/${segment(value.id)}`;
+}
+
+export function updateContactTopics(value: Models.UpdateContactTopicsInput): string {
+  return `/contacts/${segment(value.contactId)}/topics`;
+}

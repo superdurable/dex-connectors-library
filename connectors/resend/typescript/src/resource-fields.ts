@@ -934,3 +934,24 @@ export function decodeInboxDraftReference(value: unknown): Models.InboxDraftRefe
 export function decodeEventReference(value: unknown): Models.EventReference {
   return { id: acknowledgedResourceId(value) };
 }
+
+export function decodeContactPropertyReference(value: unknown): Models.ContactPropertyReference {
+  return { id: acknowledgedResourceId(value) };
+}
+
+export function decodeUpdatedContactTopics(value: unknown): Models.UpdatedContactTopics {
+  const record = fields(value);
+  const contact_id = text(record.contact_id);
+  if (!contact_id) throw new TypeError('missing updated contact ID');
+  return {
+    contact_id,
+    topics: items(
+      record.topics,
+      (entry) => {
+        const topic = fields(entry);
+        return { id: text(topic.id), subscription: text(topic.subscription) };
+      },
+      true,
+    ),
+  };
+}

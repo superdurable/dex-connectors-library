@@ -2799,3 +2799,83 @@ class EventReference:
 
 
 setattr(EventReference, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateScheduledEmailInput replaces one email's delivery time.
+@dataclass(frozen=True, slots=True)
+class UpdateScheduledEmailInput:
+    # ID is the scheduled email ID.
+    id: str = ''
+    # ScheduledAt is an RFC 3339 timestamp in the future.
+    scheduled_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'scheduledAt'})
+
+
+setattr(UpdateScheduledEmailInput, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateContactPropertyInput replaces a property's fallback value.
+@dataclass(frozen=True, slots=True)
+class UpdateContactPropertyInput:
+    # ID is the property ID.
+    id: str = ''
+    # FallbackValue is a string or number matching the property's type.
+    fallback_value: Any = _dataclass_field(default=None, metadata={'dex_json_name': 'fallbackValue'})
+
+
+setattr(UpdateContactPropertyInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactPropertyReference identifies a created or updated property.
+@dataclass(frozen=True, slots=True)
+class ContactPropertyReference:
+    # ID is the stable provider property ID.
+    id: str = ''
+
+
+setattr(ContactPropertyReference, '__module__', 'dex_connectors.resend.models')
+
+
+# ContactTopicSubscription describes a contact's topic choice.
+@dataclass(frozen=True, slots=True)
+class ContactTopicSubscription:
+    # ID is the topic ID.
+    id: str = ''
+    # Subscription is opt_in or opt_out.
+    subscription: str = ''
+
+
+setattr(ContactTopicSubscription, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateContactTopicsInput sets absolute topic subscriptions for a contact.
+@dataclass(frozen=True, slots=True)
+class UpdateContactTopicsInput:
+    # ContactID is the contact ID or email address.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Topics contains topic IDs and opt_in or opt_out subscription choices.
+    topics: tuple[ContactTopicSubscription, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'topics', _replace_nil_slices(self.topics, 1))
+
+
+UpdateContactTopicsInput.__annotations__['topics'] = tuple[ContactTopicSubscription, ...] | None
+UpdateContactTopicsInput.__dataclass_fields__['topics'].type = tuple[ContactTopicSubscription, ...] | None
+setattr(UpdateContactTopicsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdatedContactTopics confirms a contact's topic subscriptions.
+@dataclass(frozen=True, slots=True)
+class UpdatedContactTopics:
+    # ContactID is the provider contact ID.
+    contact_id: str = ''
+    # Topics contains confirmed topic subscriptions.
+    topics: tuple[ContactTopicSubscription, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'topics', _replace_nil_slices(self.topics, 1))
+
+
+UpdatedContactTopics.__annotations__['topics'] = tuple[ContactTopicSubscription, ...] | None
+UpdatedContactTopics.__dataclass_fields__['topics'].type = tuple[ContactTopicSubscription, ...] | None
+setattr(UpdatedContactTopics, '__module__', 'dex_connectors.resend.models')

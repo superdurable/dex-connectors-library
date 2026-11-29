@@ -174,6 +174,39 @@ export const VerifyDomainDefinition: MutationDefinition = {
 /** Manifest metadata for verifyDomain. */
 export const VerifyDomainMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for updateScheduledEmail. */
+export const UpdateScheduledEmailBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend updated the scheduled email. */
+export const UpdateScheduledEmailBranchUpdated = UpdateScheduledEmailBranch.Updated;
+/** The email does not exist. */
+export const UpdateScheduledEmailBranchNotFound = UpdateScheduledEmailBranch.NotFound;
+/** Resend definitively rejected the update. */
+export const UpdateScheduledEmailBranchProviderRejected = UpdateScheduledEmailBranch.ProviderRejected;
+/** Resend returned malformed or oversized JSON. */
+export const UpdateScheduledEmailBranchInvalidResponse = UpdateScheduledEmailBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateScheduledEmailBranchDefect = UpdateScheduledEmailBranch.Defect;
+/** Manifest definition for updateScheduledEmail. */
+export const UpdateScheduledEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateScheduledEmail" },
+  branches: [
+    { id: "updated", description: "Resend updated the scheduled email." },
+    { id: "notFound", description: "The email does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Resend returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateScheduledEmail. */
+export const UpdateScheduledEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for cancelScheduledEmail. */
 export const CancelScheduledEmailBranch = {
   Cancelled: "cancelled",
@@ -926,6 +959,39 @@ export const GetContactTopicsDefinition: QueryDefinition = {
 /** Manifest metadata for getContactTopics. */
 export const GetContactTopicsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateContactTopics. */
+export const UpdateContactTopicsBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend updated the contact relation. */
+export const UpdateContactTopicsBranchUpdated = UpdateContactTopicsBranch.Updated;
+/** The contact relation does not exist. */
+export const UpdateContactTopicsBranchNotFound = UpdateContactTopicsBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateContactTopicsBranchProviderRejected = UpdateContactTopicsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateContactTopicsBranchInvalidResponse = UpdateContactTopicsBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const UpdateContactTopicsBranchDefect = UpdateContactTopicsBranch.Defect;
+/** Manifest definition for updateContactTopics. */
+export const UpdateContactTopicsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContactTopics" },
+  branches: [
+    { id: "updated", description: "Resend updated the contact relation." },
+    { id: "notFound", description: "The contact relation does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateContactTopics. */
+export const UpdateContactTopicsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listContactImports. */
 export const ListContactImportsBranch = {
   Listed: "listed",
@@ -1049,6 +1115,39 @@ export const ListContactPropertiesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listContactProperties. */
 export const ListContactPropertiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateContactProperty. */
+export const UpdateContactPropertyBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend updated the contact property. */
+export const UpdateContactPropertyBranchUpdated = UpdateContactPropertyBranch.Updated;
+/** The property does not exist. */
+export const UpdateContactPropertyBranchNotFound = UpdateContactPropertyBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateContactPropertyBranchProviderRejected = UpdateContactPropertyBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateContactPropertyBranchInvalidResponse = UpdateContactPropertyBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const UpdateContactPropertyBranchDefect = UpdateContactPropertyBranch.Defect;
+/** Manifest definition for updateContactProperty. */
+export const UpdateContactPropertyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateContactProperty" },
+  branches: [
+    { id: "updated", description: "Resend updated the contact property." },
+    { id: "notFound", description: "The property does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateContactProperty. */
+export const UpdateContactPropertyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteContactProperty. */
 export const DeleteContactPropertyBranch = {
