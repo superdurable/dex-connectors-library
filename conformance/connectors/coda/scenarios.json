@@ -2,7 +2,7 @@
   "connector": "coda",
   "scenarios": [
     {
-      "callId": "coda-listDocs-success",
+      "callId": "5474bbf7-14a8-5872-87d5-868ee891e79b",
       "exchanges": [
         {
           "body": "{\"items\":[{\"id\":\"AbCDeFGH\",\"name\":\"Meridian\"}],\"nextPageToken\":\"later-page\"}",
@@ -57,7 +57,7 @@
       "operation": "listDocs"
     },
     {
-      "callId": "coda-listDocs-providerRejected",
+      "callId": "79e8e449-1d28-5bf7-b77d-b54e77e25cee",
       "exchanges": [
         {
           "body": "{}",
@@ -107,7 +107,7 @@
       "operation": "listDocs"
     },
     {
-      "callId": "coda-listDocs-invalidResponse",
+      "callId": "89fab899-5344-5c55-8f64-4ce55c84bde7",
       "exchanges": [
         {
           "body": "{}",
@@ -157,7 +157,7 @@
       "operation": "listDocs"
     },
     {
-      "callId": "coda-listDocs-rateLimit429",
+      "callId": "17b38d91-9786-5174-ad65-495d72250632",
       "exchanges": [
         {
           "body": "{}",
@@ -203,7 +203,7 @@
       "operation": "listDocs"
     },
     {
-      "callId": "coda-listDocs-serverUnavailable503",
+      "callId": "953fa18f-077c-5bcc-89fd-eefa214e190c",
       "exchanges": [
         {
           "body": "{}",
@@ -249,7 +249,7 @@
       "operation": "listDocs"
     },
     {
-      "callId": "coda-listDocs-transportFailure",
+      "callId": "87001fa9-162c-5505-97d4-e1a7900c563a",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -293,7 +293,7 @@
       "operation": "listDocs"
     },
     {
-      "callId": "coda-getDoc-success",
+      "callId": "cc47fa72-49b4-57ce-90cf-d05deb6998fa",
       "exchanges": [
         {
           "body": "{\"id\":\"AbCDeFGH\",\"name\":\"Meridian\"}",
@@ -334,7 +334,7 @@
       "operation": "getDoc"
     },
     {
-      "callId": "coda-getDoc-providerRejected",
+      "callId": "881639b3-a47e-5311-8760-61f68b050952",
       "exchanges": [
         {
           "body": "{}",
@@ -375,7 +375,7 @@
       "operation": "getDoc"
     },
     {
-      "callId": "coda-getDoc-invalidResponse",
+      "callId": "158ede18-6986-56d9-bf0a-43992a534889",
       "exchanges": [
         {
           "body": "{}",
@@ -416,7 +416,7 @@
       "operation": "getDoc"
     },
     {
-      "callId": "coda-getDoc-rateLimit429",
+      "callId": "cf661464-4dc1-5182-9288-5d39d2586f5f",
       "exchanges": [
         {
           "body": "{}",
@@ -453,7 +453,7 @@
       "operation": "getDoc"
     },
     {
-      "callId": "coda-getDoc-serverUnavailable503",
+      "callId": "d80308cd-d90b-590c-9902-802752429e04",
       "exchanges": [
         {
           "body": "{}",
@@ -490,7 +490,7 @@
       "operation": "getDoc"
     },
     {
-      "callId": "coda-getDoc-transportFailure",
+      "callId": "081925b4-2ecd-562b-9b6b-aa0c9861ef03",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -525,7 +525,7 @@
       "operation": "getDoc"
     },
     {
-      "callId": "coda-getDoc-notFound",
+      "callId": "da399375-e69b-5799-bf27-4380657178ee",
       "exchanges": [
         {
           "body": "{}",
@@ -566,7 +566,7 @@
       "operation": "getDoc"
     },
     {
-      "callId": "coda-listTables-success",
+      "callId": "a5b5439d-af78-5bc3-82e5-08f7b31cb57c",
       "exchanges": [
         {
           "body": "{\"items\":[{\"id\":\"grid-pqRst-U\",\"name\":\"Accounts\"}],\"nextPageToken\":\"later-page\"}",
@@ -622,7 +622,7 @@
       "operation": "listTables"
     },
     {
-      "callId": "coda-listTables-providerRejected",
+      "callId": "aeab4d58-f9bf-53dd-ba86-0d2d58ca6fb9",
       "exchanges": [
         {
           "body": "{}",
@@ -673,7 +673,7 @@
       "operation": "listTables"
     },
     {
-      "callId": "coda-listTables-invalidResponse",
+      "callId": "f46cf18e-0cdb-5761-a744-d28369e82b4e",
       "exchanges": [
         {
           "body": "{}",
@@ -724,7 +724,7 @@
       "operation": "listTables"
     },
     {
-      "callId": "coda-listTables-rateLimit429",
+      "callId": "0492061d-4ebe-5c3e-80e2-9d7eb183e2ca",
       "exchanges": [
         {
           "body": "{}",
@@ -771,7 +771,7 @@
       "operation": "listTables"
     },
     {
-      "callId": "coda-listTables-serverUnavailable503",
+      "callId": "bd19f485-db58-55b5-8043-16df38ec5021",
       "exchanges": [
         {
           "body": "{}",
@@ -818,7 +818,7 @@
       "operation": "listTables"
     },
     {
-      "callId": "coda-listTables-transportFailure",
+      "callId": "75d8b9a1-a97c-52b9-94f3-ed38602f2d99",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -863,7 +863,7 @@
       "operation": "listTables"
     },
     {
-      "callId": "coda-listTables-notFound",
+      "callId": "4328a95e-3813-5b96-a0c4-0cb2d8d630a4",
       "exchanges": [
         {
           "body": "{}",
@@ -914,7 +914,7 @@
       "operation": "listTables"
     },
     {
-      "callId": "coda-getTable-success",
+      "callId": "258e8eb5-d9f9-549c-97d9-cb8350916aa1",
       "exchanges": [
         {
           "body": "{\"id\":\"grid-pqRst-U\",\"name\":\"Accounts\"}",
@@ -956,7 +956,7 @@
       "operation": "getTable"
     },
     {
-      "callId": "coda-getTable-providerRejected",
+      "callId": "231e1943-cefc-5b7e-be5e-3f00fb77ec81",
       "exchanges": [
         {
           "body": "{}",
@@ -998,7 +998,7 @@
       "operation": "getTable"
     },
     {
-      "callId": "coda-getTable-invalidResponse",
+      "callId": "3b99abf9-2a93-5d6d-b256-bc9c235a86bd",
       "exchanges": [
         {
           "body": "{}",
@@ -1040,7 +1040,7 @@
       "operation": "getTable"
     },
     {
-      "callId": "coda-getTable-rateLimit429",
+      "callId": "59f56fe9-eb77-56be-bb68-19e173694bed",
       "exchanges": [
         {
           "body": "{}",
@@ -1078,7 +1078,7 @@
       "operation": "getTable"
     },
     {
-      "callId": "coda-getTable-serverUnavailable503",
+      "callId": "16586727-1221-5130-935c-b902a549464f",
       "exchanges": [
         {
           "body": "{}",
@@ -1116,7 +1116,7 @@
       "operation": "getTable"
     },
     {
-      "callId": "coda-getTable-transportFailure",
+      "callId": "d0bb1478-107a-5880-b076-e6b974f8e1ba",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1152,7 +1152,7 @@
       "operation": "getTable"
     },
     {
-      "callId": "coda-getTable-notFound",
+      "callId": "2e94bc9e-7dcb-524a-a542-f18021f8de72",
       "exchanges": [
         {
           "body": "{}",
@@ -1194,7 +1194,7 @@
       "operation": "getTable"
     },
     {
-      "callId": "coda-listColumns-success",
+      "callId": "afaf2398-9d43-5ba5-b2c2-5e7683e4f1f3",
       "exchanges": [
         {
           "body": "{\"items\":[{\"id\":\"c-Name\",\"name\":\"Name\"}],\"nextPageToken\":\"later-page\"}",
@@ -1251,7 +1251,7 @@
       "operation": "listColumns"
     },
     {
-      "callId": "coda-listColumns-providerRejected",
+      "callId": "033001ad-e1a8-50ca-8e1d-84ea5fe619d1",
       "exchanges": [
         {
           "body": "{}",
@@ -1303,7 +1303,7 @@
       "operation": "listColumns"
     },
     {
-      "callId": "coda-listColumns-invalidResponse",
+      "callId": "c7f10943-6127-5ae7-bc7c-63687df0a514",
       "exchanges": [
         {
           "body": "{}",
@@ -1355,7 +1355,7 @@
       "operation": "listColumns"
     },
     {
-      "callId": "coda-listColumns-rateLimit429",
+      "callId": "6acabafa-2d6a-5bd4-a085-c4ae03fd543e",
       "exchanges": [
         {
           "body": "{}",
@@ -1403,7 +1403,7 @@
       "operation": "listColumns"
     },
     {
-      "callId": "coda-listColumns-serverUnavailable503",
+      "callId": "b9626345-670c-5530-b55a-65950745d26c",
       "exchanges": [
         {
           "body": "{}",
@@ -1451,7 +1451,7 @@
       "operation": "listColumns"
     },
     {
-      "callId": "coda-listColumns-transportFailure",
+      "callId": "c511dc9d-7d0b-5a39-8759-44842b3b8dc4",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1497,7 +1497,7 @@
       "operation": "listColumns"
     },
     {
-      "callId": "coda-listColumns-notFound",
+      "callId": "9187b5f5-b713-5648-baff-cb9918dad264",
       "exchanges": [
         {
           "body": "{}",
@@ -1549,7 +1549,7 @@
       "operation": "listColumns"
     },
     {
-      "callId": "coda-list-success",
+      "callId": "41b09753-2681-505a-bf40-8f4155f9a7c9",
       "exchanges": [
         {
           "body": "{\"items\":[{\"id\":\"i-Meridian\",\"name\":\"Meridian\",\"values\":{\"c-Name\":\"Meridian\"}}],\"nextPageToken\":\"later-page\"}",
@@ -1611,7 +1611,7 @@
       "operation": "listRows"
     },
     {
-      "callId": "coda-list-large-integer",
+      "callId": "2e582187-e33d-5556-8acd-f835aade0292",
       "exchanges": [
         {
           "body": "{\"items\":[{\"id\":\"i-Meridian\",\"name\":\"Meridian\",\"values\":{\"c-Name\":\"Meridian\",\"c-LargeInteger\":9007199254740994}}],\"nextPageToken\":\"later-page\"}",
@@ -1674,7 +1674,7 @@
       "operation": "listRows"
     },
     {
-      "callId": "coda-list-rejected",
+      "callId": "eba5ec7b-9971-5ad1-bfa4-da318d2382f0",
       "exchanges": [
         {
           "body": "{\"message\":\"secret sentinel\"}",
@@ -1715,7 +1715,7 @@
       "operation": "listRows"
     },
     {
-      "callId": "coda-list-invalid",
+      "callId": "21488acd-2d76-53bc-8dc4-954a633eaab7",
       "exchanges": [
         {
           "body": "{\"nextPageToken\":\"missing-items\"}",
@@ -1756,7 +1756,7 @@
       "operation": "listRows"
     },
     {
-      "callId": "coda-list-defect",
+      "callId": "6f265b0d-b262-53aa-8fa2-10a6d067c5e7",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -1777,7 +1777,7 @@
       "operation": "listRows"
     },
     {
-      "callId": "coda-list-rate-limit",
+      "callId": "b0794a96-a5c1-5ad9-8cb7-a88cfef72193",
       "exchanges": [
         {
           "body": "{}",
@@ -1817,7 +1817,7 @@
       "operation": "listRows"
     },
     {
-      "callId": "coda-list-unavailable",
+      "callId": "92491dbf-31c3-55a8-baa8-95f266f3268d",
       "exchanges": [
         {
           "body": "{}",
@@ -1855,7 +1855,7 @@
       "operation": "listRows"
     },
     {
-      "callId": "coda-list-transport",
+      "callId": "438977c2-8cd5-542e-a71c-6ea5c131037b",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1891,7 +1891,7 @@
       "operation": "listRows"
     },
     {
-      "callId": "coda-get-success",
+      "callId": "0de776e2-1915-5cf2-a570-94b8a61579a9",
       "exchanges": [
         {
           "body": "{\"id\":\"i-Meridian\",\"name\":\"Meridian\",\"values\":{\"c-Name\":\"Meridian\"}}",
@@ -1939,7 +1939,7 @@
       "operation": "getRow"
     },
     {
-      "callId": "coda-get-large-integer",
+      "callId": "c632d463-9f4f-5efe-8f0f-77e48b0a149d",
       "exchanges": [
         {
           "body": "{\"id\":\"i-Meridian\",\"name\":\"Meridian\",\"values\":{\"c-Name\":\"Meridian\",\"c-LargeInteger\":9007199254740994}}",
@@ -1988,7 +1988,7 @@
       "operation": "getRow"
     },
     {
-      "callId": "coda-get-not-found",
+      "callId": "582069ad-7bf7-5c26-8dfa-2da7779a9041",
       "exchanges": [
         {
           "body": "{\"message\":\"not found\"}",
@@ -2030,7 +2030,7 @@
       "operation": "getRow"
     },
     {
-      "callId": "coda-get-rejected",
+      "callId": "705263ee-ac24-524a-b75a-975abce7e91d",
       "exchanges": [
         {
           "body": "{\"message\":\"secret sentinel\"}",
@@ -2072,7 +2072,7 @@
       "operation": "getRow"
     },
     {
-      "callId": "coda-get-invalid",
+      "callId": "56a4e82d-d36e-50ea-ac55-069b84b585ac",
       "exchanges": [
         {
           "body": "{\"name\":\"missing id\"}",
@@ -2114,7 +2114,7 @@
       "operation": "getRow"
     },
     {
-      "callId": "coda-get-defect",
+      "callId": "0ae2a36e-a2e0-57cd-ac43-8abd8dc5d3b0",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -2136,7 +2136,7 @@
       "operation": "getRow"
     },
     {
-      "callId": "coda-get-rate-limit",
+      "callId": "fa271dfe-3265-52e5-a7c5-7dfeb67b59b7",
       "exchanges": [
         {
           "body": "{}",
@@ -2177,7 +2177,7 @@
       "operation": "getRow"
     },
     {
-      "callId": "coda-get-unavailable",
+      "callId": "1c33655a-4f0f-518f-b42d-2243bd75156c",
       "exchanges": [
         {
           "body": "{}",
@@ -2216,7 +2216,7 @@
       "operation": "getRow"
     },
     {
-      "callId": "coda-get-transport",
+      "callId": "39aafd6a-bdc9-5408-92c6-0bb1755f0d23",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -2251,6 +2251,558 @@
       },
       "name": "getRow-transport-before-send",
       "operation": "getRow"
+    },
+    {
+      "callId": "3454fdb6-f354-5a9c-80f7-3003bb9395b0",
+      "exchanges": [
+        {
+          "body": "{\"items\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 0,
+        "pageToken": ""
+      },
+      "name": "listDocs-emptyPage",
+      "operation": "listDocs"
+    },
+    {
+      "callId": "ab9c218f-d7aa-59b3-a970-c89dc6291993",
+      "exchanges": [
+        {
+          "body": "{\"nextPageToken\":\"x\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "pageToken": "next-page"
+      },
+      "name": "listDocs-missingItems",
+      "operation": "listDocs"
+    },
+    {
+      "callId": "767d8c10-4e15-5bb9-b3ee-432e19c9be54",
+      "exchanges": [
+        {
+          "body": "{\"items\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "pageToken": "next-page"
+      },
+      "name": "listDocs-nullItems",
+      "operation": "listDocs"
+    },
+    {
+      "callId": "bcf516e6-6837-5a95-8420-4d81a8644fc9",
+      "exchanges": [
+        {
+          "body": "{\"items\":[],\"nextPageToken\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "pageToken": "next-page"
+      },
+      "name": "listDocs-wrongToken",
+      "operation": "listDocs"
+    },
+    {
+      "callId": "7536e78e-5b5a-5886-b56a-bfa15aba9fd4",
+      "exchanges": [
+        {
+          "body": "{\"items\":[],\"nextPageToken\":\"a +=/中\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs",
+          "query": {
+            "limit": [
+              "500"
+            ],
+            "pageToken": [
+              "%/+ 中"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [],
+          "nextPageToken": "a +=/中"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 500,
+        "pageToken": "%/+ 中"
+      },
+      "name": "listDocs-opaqueToken",
+      "operation": "listDocs"
+    },
+    {
+      "callId": "e7e9aae5-e31e-5dd9-ae36-da32f9b63a22",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":\"tbl\",\"name\":42}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH/tables",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "limit": 10,
+        "pageToken": "next-page"
+      },
+      "name": "listTables-nameNotText",
+      "operation": "listTables"
+    },
+    {
+      "callId": "6ec897b0-6182-5430-981a-6d6be6269379",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "limit": 10,
+        "pageToken": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      },
+      "name": "listTables-tokenTooLong",
+      "operation": "listTables"
+    },
+    {
+      "callId": "e9445526-f6fb-57f7-8056-b0d9663160cc",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"a\",\"NAME\":\"one\",\"Name\":\"two\",\"ignored\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "a",
+          "name": "two"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH"
+      },
+      "name": "getDoc-mixedCase",
+      "operation": "getDoc"
+    },
+    {
+      "callId": "9e563161-fb83-5d13-8c56-5d702cccdc9e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"grid\",\"name\":\"part test-\\u0074oken end\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH/tables/grid-pqRst-U",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "tableId": "grid-pqRst-U"
+      },
+      "name": "getTable-credentialEcho",
+      "operation": "getTable"
+    },
+    {
+      "callId": "c1eac56e-eb57-578e-beaa-76f17ff145cd",
+      "exchanges": [
+        {
+          "body": "{\"ITEMS\":[{\"ID\":\"c2\",\"Name\":\"B\"},{\"id\":\"c1\",\"name\":\"A\"},{\"id\":\"c2\",\"name\":\"B\"}],\"nextPageToken\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH/tables/grid-pqRst-U/columns",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "id": "c2",
+              "name": "B"
+            },
+            {
+              "id": "c1",
+              "name": "A"
+            },
+            {
+              "id": "c2",
+              "name": "B"
+            }
+          ],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "limit": 10,
+        "pageToken": "next-page",
+        "tableId": "grid-pqRst-U"
+      },
+      "name": "listColumns-ordered",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "dcc7ee5b-afcb-5094-8178-c67dbeda982a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "limit": 10,
+        "pageToken": "next-page",
+        "tableId": "docs/other"
+      },
+      "name": "listColumns-invalidTable",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "c81c0f3b-246a-57b8-81ad-d8d292e2331a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 501
+      },
+      "name": "listDocs-invalidInput",
+      "operation": "listDocs"
+    },
+    {
+      "callId": "58ad0212-063c-53e5-a591-7fde05e8664f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "bad/id"
+      },
+      "name": "getDoc-invalidInput",
+      "operation": "getDoc"
+    },
+    {
+      "callId": "3837961c-91f5-59ca-9b10-94928ea19ea7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "doc",
+        "tableId": "bad:id"
+      },
+      "name": "getTable-invalidInput",
+      "operation": "getTable"
     }
   ],
   "schemaVersion": 1

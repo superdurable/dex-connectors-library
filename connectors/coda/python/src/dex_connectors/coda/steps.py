@@ -15,12 +15,17 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_get_doc_step as new_get_doc_step
 from ._generated.steps import (
     new_get_row_step as new_get_row_step,
 )
+from ._generated.steps import new_get_table_step as new_get_table_step
+from ._generated.steps import new_list_columns_step as new_list_columns_step
+from ._generated.steps import new_list_docs_step as new_list_docs_step
 from ._generated.steps import (
     new_list_rows_step as new_list_rows_step,
 )
+from ._generated.steps import new_list_tables_step as new_list_tables_step
 from .connection import Connection as Connection
 from .models import GetRowInput as GetRowInput
 from .models import GetRowOutput as GetRowOutput

@@ -1,10 +1,10 @@
 {
   "connectorId": "coda",
-  "releaseTag": "connectors/coda/go/v0.3.0",
+  "releaseTag": "connectors/coda/go/v0.3.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-coda",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -128,6 +128,298 @@
         "required": [
           "docId",
           "rowId",
+          "tableId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_docs_step",
+      "kind": "query",
+      "operationId": "listDocs",
+      "inputType": "ListDocsInput",
+      "description": "List a bounded page of accessible docs.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDocsInput selects one page of accessible documents.",
+        "properties": {
+          "limit": {
+            "description": "Limit caps returned docs at 500; zero uses the provider default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque token from a prior page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_doc_step",
+      "kind": "query",
+      "operationId": "getDoc",
+      "inputType": "GetDocInput",
+      "description": "Fetch one accessible doc.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDocInput identifies one accessible document.",
+        "properties": {
+          "docId": {
+            "description": "DocID is the document identifier from its URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "docId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_tables_step",
+      "kind": "query",
+      "operationId": "listTables",
+      "inputType": "ListTablesInput",
+      "description": "List a bounded page of tables and views in one doc.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTablesInput selects one table page within a doc.",
+        "properties": {
+          "docId": {
+            "description": "DocID identifies the parent doc.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps returned tables at 500; zero uses the provider default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque token from a prior page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "docId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_table_step",
+      "kind": "query",
+      "operationId": "getTable",
+      "inputType": "GetTableInput",
+      "description": "Fetch one table or view in a doc.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTableInput identifies one table or view.",
+        "properties": {
+          "docId": {
+            "description": "DocID identifies the parent doc.",
+            "type": "string"
+          },
+          "tableId": {
+            "description": "TableID identifies the table or view.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "docId",
+          "tableId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_columns_step",
+      "kind": "query",
+      "operationId": "listColumns",
+      "inputType": "ListColumnsInput",
+      "description": "List a bounded page of columns in one table.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListColumnsInput selects one column page within a table.",
+        "properties": {
+          "docId": {
+            "description": "DocID identifies the parent doc.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps returned columns at 500; zero uses the provider default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque token from a prior page.",
+            "type": "string"
+          },
+          "tableId": {
+            "description": "TableID identifies the parent table.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "docId",
           "tableId"
         ],
         "type": "object"

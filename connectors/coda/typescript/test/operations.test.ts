@@ -3,6 +3,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { SecretString, type Call } from '@superdurable/connectors-sdk';
+import { BodyTooLargeError } from '@superdurable/connectors-sdk/providerhttp';
+import { newConnectionWithOperations, type Connection } from '../src/index.js';
 import { CodaClient, type CodaRequestSender } from '../src/client.js';
 
 const connection = { provider: 'coda', name: 'coda' };
@@ -47,4 +49,27 @@ describe('Coda operation boundaries', () => {
     expect(first.branch).toBe('providerRejected');
     expect(second.failure?.message).not.toContain('private sentinel');
   });
+});
+
+it.each([
+  [200, 'RESPONSE_TOO_LARGE', 'invalidResponse'],
+  [403, 'AUTHORIZATION', 'providerRejected'],
+  [404, 'NOT_FOUND', 'notFound'],
+  [429, 'RATE_LIMIT', 'retry'],
+] as const)('classifies HTTP %s before an oversized response body', async (status, kind, branch) => {
+  const client = new CodaClient({}, { resolve: async () => ({ apiToken: new SecretString('test-token') }) }, {
+    send: async () => { throw new BodyTooLargeError(status, { 'retry-after': '2' }); },
+  });
+  const result = await client.getDoc().invoke(call, { docId: 'doc-1' });
+  expect(result.failure?.kind).toBe(kind);
+  expect(result.kind === 'retry' ? 'retry' : result.branch).toBe(branch);
+  if (result.kind === 'retry') expect(result.retryAfterMs).toBe(2000);
+});
+
+it('retains the original row-only connection bindings', () => {
+  const client = new CodaClient({}, { resolve: async () => ({apiToken: new SecretString('test-token')}) });
+  const bindings = {listRows: () => client.listRows(), getRow: () => client.getRow()};
+  const bound: Connection = newConnectionWithOperations(bindings, connection);
+  expect(bound.operations).toBe(bindings);
+  expect(bound.operations.getRow().definition().operation.operationId).toBe('getRow');
 });

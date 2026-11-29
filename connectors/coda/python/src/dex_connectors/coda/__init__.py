@@ -2,6 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Coda Queries for Dex connector Steps."""
 
+from ._generated.definitions import (
+    GET_DOC_DEFINITION,
+    GET_TABLE_DEFINITION,
+    LIST_COLUMNS_DEFINITION,
+    LIST_DOCS_DEFINITION,
+    LIST_TABLES_DEFINITION,
+)
 from .client import (
     CONNECTOR_ID,
     DEFECT,
@@ -15,14 +22,69 @@ from .client import (
     Client,
     Config,
     Credentials,
+    GetDocOperation,
     GetRowOperation,
+    GetTableOperation,
+    ListColumnsOperation,
+    ListDocsOperation,
     ListRowsOperation,
+    ListTablesOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetRowInput, GetRowOutput, ListRowsInput, ListRowsOutput
-from .steps import new_get_row_step, new_list_rows_step
+from .models import (
+    Column,
+    ColumnsPage,
+    Doc,
+    DocsPage,
+    GetDocInput,
+    GetRowInput,
+    GetRowOutput,
+    GetTableInput,
+    ListColumnsInput,
+    ListDocsInput,
+    ListRowsInput,
+    ListRowsOutput,
+    ListTablesInput,
+    Table,
+    TablesPage,
+)
+from .steps import (
+    new_get_doc_step,
+    new_get_row_step,
+    new_get_table_step,
+    new_list_columns_step,
+    new_list_docs_step,
+    new_list_rows_step,
+    new_list_tables_step,
+)
 
 __all__ = [
+    "new_list_docs_step",
+    "new_get_doc_step",
+    "new_list_tables_step",
+    "new_get_table_step",
+    "new_list_columns_step",
+    "ListDocsOperation",
+    "GetDocOperation",
+    "ListTablesOperation",
+    "GetTableOperation",
+    "ListColumnsOperation",
+    "Column",
+    "ColumnsPage",
+    "Doc",
+    "DocsPage",
+    "GetDocInput",
+    "GetTableInput",
+    "ListColumnsInput",
+    "ListDocsInput",
+    "ListTablesInput",
+    "Table",
+    "TablesPage",
+    "LIST_DOCS_DEFINITION",
+    "GET_DOC_DEFINITION",
+    "LIST_TABLES_DEFINITION",
+    "GET_TABLE_DEFINITION",
+    "LIST_COLUMNS_DEFINITION",
     "Client",
     "Config",
     "Connection",

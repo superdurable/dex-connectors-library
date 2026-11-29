@@ -70,3 +70,164 @@ export const GetRowDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getRow. */
 export const GetRowMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listDocs. */
+export const ListDocsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Coda returned the doc page. */
+export const ListDocsBranchListed = ListDocsBranch.Listed;
+/** Coda conclusively rejected the read. */
+export const ListDocsBranchProviderRejected = ListDocsBranch.ProviderRejected;
+/** Coda returned malformed or oversized JSON. */
+export const ListDocsBranchInvalidResponse = ListDocsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListDocsBranchDefect = ListDocsBranch.Defect;
+/** Manifest definition for listDocs. */
+export const ListDocsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDocs" },
+  branches: [
+    { id: "listed", description: "Coda returned the doc page." },
+    { id: "providerRejected", description: "Coda conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Coda returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDocs. */
+export const ListDocsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDoc. */
+export const GetDocBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Coda returned the doc. */
+export const GetDocBranchFound = GetDocBranch.Found;
+/** The doc does not exist or is inaccessible. */
+export const GetDocBranchNotFound = GetDocBranch.NotFound;
+/** Coda conclusively rejected the read. */
+export const GetDocBranchProviderRejected = GetDocBranch.ProviderRejected;
+/** Coda returned malformed or oversized JSON. */
+export const GetDocBranchInvalidResponse = GetDocBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetDocBranchDefect = GetDocBranch.Defect;
+/** Manifest definition for getDoc. */
+export const GetDocDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDoc" },
+  branches: [
+    { id: "found", description: "Coda returned the doc." },
+    { id: "notFound", description: "The doc does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Coda conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Coda returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDoc. */
+export const GetDocMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTables. */
+export const ListTablesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Coda returned the table page. */
+export const ListTablesBranchListed = ListTablesBranch.Listed;
+/** The doc does not exist or is inaccessible. */
+export const ListTablesBranchNotFound = ListTablesBranch.NotFound;
+/** Coda conclusively rejected the read. */
+export const ListTablesBranchProviderRejected = ListTablesBranch.ProviderRejected;
+/** Coda returned malformed or oversized JSON. */
+export const ListTablesBranchInvalidResponse = ListTablesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListTablesBranchDefect = ListTablesBranch.Defect;
+/** Manifest definition for listTables. */
+export const ListTablesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTables" },
+  branches: [
+    { id: "listed", description: "Coda returned the table page." },
+    { id: "notFound", description: "The doc does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Coda conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Coda returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTables. */
+export const ListTablesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTable. */
+export const GetTableBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Coda returned the table. */
+export const GetTableBranchFound = GetTableBranch.Found;
+/** The table does not exist or is inaccessible. */
+export const GetTableBranchNotFound = GetTableBranch.NotFound;
+/** Coda conclusively rejected the read. */
+export const GetTableBranchProviderRejected = GetTableBranch.ProviderRejected;
+/** Coda returned malformed or oversized JSON. */
+export const GetTableBranchInvalidResponse = GetTableBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetTableBranchDefect = GetTableBranch.Defect;
+/** Manifest definition for getTable. */
+export const GetTableDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTable" },
+  branches: [
+    { id: "found", description: "Coda returned the table." },
+    { id: "notFound", description: "The table does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Coda conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Coda returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTable. */
+export const GetTableMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listColumns. */
+export const ListColumnsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Coda returned the column page. */
+export const ListColumnsBranchListed = ListColumnsBranch.Listed;
+/** The table does not exist or is inaccessible. */
+export const ListColumnsBranchNotFound = ListColumnsBranch.NotFound;
+/** Coda conclusively rejected the read. */
+export const ListColumnsBranchProviderRejected = ListColumnsBranch.ProviderRejected;
+/** Coda returned malformed or oversized JSON. */
+export const ListColumnsBranchInvalidResponse = ListColumnsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListColumnsBranchDefect = ListColumnsBranch.Defect;
+/** Manifest definition for listColumns. */
+export const ListColumnsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listColumns" },
+  branches: [
+    { id: "listed", description: "Coda returned the column page." },
+    { id: "notFound", description: "The table does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Coda conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Coda returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listColumns. */
+export const ListColumnsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

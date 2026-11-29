@@ -4,6 +4,7 @@
 import { SecretString, type Call, type CredentialProvider, type Failure } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import type { Config, Credentials } from './generated/models.js';
+import { ListDocsOperation, GetDocOperation, ListTablesOperation, GetTableOperation, ListColumnsOperation } from './metadata.js';
 import { GetRowOperation, ListRowsOperation } from './operations.js';
 
 const defaultBaseUrl = 'https://coda.io/apis/v1';
@@ -52,6 +53,17 @@ export class CodaClient {
     this.send = options.send ?? sendProviderRequest;
   }
 
+  /** Bind the listDocs Query. */
+  listDocs(): ListDocsOperation { return new ListDocsOperation(this); }
+  /** Bind the getDoc Query. */
+  getDoc(): GetDocOperation { return new GetDocOperation(this); }
+  /** Bind the listTables Query. */
+  listTables(): ListTablesOperation { return new ListTablesOperation(this); }
+  /** Bind the getTable Query. */
+  getTable(): GetTableOperation { return new GetTableOperation(this); }
+  /** Bind the listColumns Query. */
+  listColumns(): ListColumnsOperation { return new ListColumnsOperation(this); }
+
   /** Bind the list query. */
   listRows(): ListRowsOperation { return new ListRowsOperation(this); }
   /** Bind the single-row query. */
@@ -68,7 +80,7 @@ export class CodaClient {
     } catch {
       return { outcome: this.failure('defect', operation, 'AUTHENTICATION', 'connection credentials are unavailable') };
     }
-    const address = this.baseUrl + path + (query.size ? `?${query.toString()}` : '');
+    const address = this.baseUrl + path + (query.size ? `?${query.toString().replace(/\*/g, '%2A').replace(/%7E/g, '~')}` : '');
     let response: ProviderResponse;
     try {
       response = await this.send({
@@ -79,8 +91,10 @@ export class CodaClient {
         timeoutMs: this.timeoutMs, signal: call.context.cancellationSignal,
       });
     } catch (error) {
-      if (error instanceof BodyTooLargeError) return { outcome: this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
-      return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'provider request failed') };
+      if (error instanceof BodyTooLargeError) {
+        if (error.status === undefined || error.status === 200) return { outcome: this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
+        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+      } else return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'provider request failed') };
     }
     const status = response.status;
     if (status === 429 || status === 408 || status === 409 || status >= 500) {
@@ -95,10 +109,32 @@ export class CodaClient {
     }
     try { JSON.parse(Buffer.from(response.body).toString('utf8')); }
     catch { return { outcome: this.failure('invalidResponse', operation, 'PROTOCOL', 'provider returned malformed JSON') }; }
+    if (containsAccessToken(response.body, token)) return { outcome: this.failure('defect', operation, 'AUTHENTICATION', 'provider returned the connection credential') };
     return { body: response.body };
   }
 
   private failure(branch: CodaExchangeFailure['branch'], operation: string, kind: Failure['kind'], message: string, retryAfterMs = 0): CodaExchangeFailure {
     return { branch, failure: { kind, provider: 'coda', operation, message }, retryAfterMs };
   }
+}
+
+function containsAccessToken(body: Uint8Array, token: string): boolean {
+  const bytes = Buffer.from(body);
+  if (bytes.includes(token)) return true;
+  if (!bytes.includes(0x5c)) return false;
+  let document: unknown;
+  try { document = JSON.parse(bytes.toString('utf8')); }
+  catch { return false; }
+  const pending: unknown[] = [document];
+  while (pending.length) {
+    const value = pending.pop();
+    if (typeof value === 'string' && value.includes(token)) return true;
+    if (value !== null && typeof value === 'object') {
+      for (const [name, field] of Object.entries(value)) {
+        if (name.includes(token)) return true;
+        pending.push(field);
+      }
+    }
+  }
+  return false;
 }
