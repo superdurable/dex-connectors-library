@@ -1,0 +1,29 @@
+# Harvest connector for Rust
+
+Use this crate to read Harvest company settings, users, clients, contacts, projects, time entries, tasks, invoices, expenses and estimates. Queries by ID take a signed 64-bit integer. The `found` branch returns a record. A list returns `listed` with a page and the next cursor, when available. HTTP 408, 409, 429, 5xx responses and transport interruptions retry under the Step policy.
+
+Configure the `harvest` project connection with the account ID and secret token from the [Harvest connection guide](../README.md#connection). Each Worker reads ordinary configuration at startup and resolves the credential for each attempt. The default page size is 100, with a maximum of 2000.
+
+## Run a Worker
+
+Start `dexcli dev -open=false` and set `DEX_FLOW_SERVICE_ADDRESS` to its service address. From this directory, run the example for the operation you want. Each example registers one typed Flow and returns the query result.
+
+```sh
+cargo --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' run --example list_invoices
+dexcli visualize examples/list_invoices.rs --language rust --schema-version 2.0 --lint app --json --open=false --out /tmp/harvest-list-invoices
+```
+
+| Resource | Runnable examples |
+| --- | --- |
+| Company | [getCompany](examples/get_company.rs) |
+| Clients | [listClients](examples/list_clients.rs), [getClient](examples/get_client.rs) |
+| Contacts | [listContacts](examples/list_contacts.rs), [getContact](examples/get_contact.rs) |
+| Tasks | [listTasks](examples/list_tasks.rs), [getTask](examples/get_task.rs) |
+| Invoices | [listInvoices](examples/list_invoices.rs), [getInvoice](examples/get_invoice.rs) |
+| Expenses | [listExpenses](examples/list_expenses.rs), [getExpense](examples/get_expense.rs) |
+| Estimates | [listEstimates](examples/list_estimates.rs), [getEstimate](examples/get_estimate.rs) |
+| Users | [listUsers](examples/list_users.rs), [getUser](examples/get_user.rs), [getCurrentUser](examples/get_current_user.rs) |
+| Projects | [listProjects](examples/list_projects.rs), [getProject](examples/get_project.rs) |
+| Time entries | [listTimeEntries](examples/list_time_entries.rs), [getTimeEntry](examples/get_time_entry.rs) |
+
+Run the Go-recorded conformance scenarios and all 20 example Flows against local Dex with `cargo --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' test --locked --all-targets`. The example tests supply a temporary HTTP service, retry its first response, and compare the completed Flow result with the corresponding Go recording.

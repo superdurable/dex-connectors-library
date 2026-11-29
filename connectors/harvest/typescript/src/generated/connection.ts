@@ -4,13 +4,49 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListProjectsInput, ProjectPage, ListTimeEntriesInput, TimeEntryPage } from './models.js';
+import type { GetCompanyInput, CompanyRecord, ListClientsInput, ClientPage, GetClientInput, ClientRecord, ListContactsInput, ContactPage, GetContactInput, ContactRecord, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, GetProjectInput, Project, ListTimeEntriesInput, TimeEntryPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getCompany through this connection. */
+  getCompany(): Query<GetCompanyInput, CompanyRecord>;
+  /** Invoke listClients through this connection. */
+  listClients(): Query<ListClientsInput, ClientPage>;
+  /** Invoke getClient through this connection. */
+  getClient(): Query<GetClientInput, ClientRecord>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactPage>;
+  /** Invoke getContact through this connection. */
+  getContact(): Query<GetContactInput, ContactRecord>;
+  /** Invoke listTasks through this connection. */
+  listTasks(): Query<ListTasksInput, TaskPage>;
+  /** Invoke getTask through this connection. */
+  getTask(): Query<GetTaskInput, TaskRecord>;
+  /** Invoke listInvoices through this connection. */
+  listInvoices(): Query<ListInvoicesInput, InvoicePage>;
+  /** Invoke getInvoice through this connection. */
+  getInvoice(): Query<GetInvoiceInput, InvoiceRecord>;
+  /** Invoke listExpenses through this connection. */
+  listExpenses(): Query<ListExpensesInput, ExpensePage>;
+  /** Invoke getExpense through this connection. */
+  getExpense(): Query<GetExpenseInput, ExpenseRecord>;
+  /** Invoke listEstimates through this connection. */
+  listEstimates(): Query<ListEstimatesInput, EstimatePage>;
+  /** Invoke getEstimate through this connection. */
+  getEstimate(): Query<GetEstimateInput, EstimateRecord>;
+  /** Invoke listUsers through this connection. */
+  listUsers(): Query<ListUsersInput, UserPage>;
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, UserRecord>;
+  /** Invoke getCurrentUser through this connection. */
+  getCurrentUser(): Query<GetCurrentUserInput, UserRecord>;
   /** Invoke listProjects through this connection. */
   listProjects(): Query<ListProjectsInput, ProjectPage>;
+  /** Invoke getTimeEntry through this connection. */
+  getTimeEntry(): Query<GetTimeEntryInput, TimeEntry>;
+  /** Invoke getProject through this connection. */
+  getProject(): Query<GetProjectInput, Project>;
   /** Invoke listTimeEntries through this connection. */
   listTimeEntries(): Query<ListTimeEntriesInput, TimeEntryPage>;
 }

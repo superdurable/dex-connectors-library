@@ -15,6 +15,10 @@ The Python package is [`dex-connector-harvest`](python/README.md), imported as
 
 The TypeScript package is [`@superdurable/connector-harvest`](typescript/README.md), with a [runnable Harvest lookup Flow](typescript/examples/harvest-lookup/README.md).
 
+The [Python account-records example](python/examples/account_records/README.md) and [TypeScript account-records example](typescript/examples/account-records/README.md) expose all 20 read operations through the static `harvest` connection.
+
+The [Java Worker](java/README.md) registers a typed Flow for each of the same 20 reads. The [Rust package](rust/README.md) provides a runnable Worker for each query.
+
 ## Operations
 
 | Operation | Official API reference |

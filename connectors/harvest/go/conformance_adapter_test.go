@@ -6,6 +6,7 @@ package harvest
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -19,7 +20,11 @@ const conformanceFixturePathPrefix = ""
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	connection := sdkgo.ConnectionRef{Provider: "harvest", Name: "harvest"}
-	client, err := New(Config{BaseURL: endpoint, AccountID: "123"}, sdkgo.StaticCredentialProvider[Credentials]{connection: {APIKey: sdkgo.NewSecretString("test-secret-key")}}, WithHTTPClient(transport))
+	token := "test-secret-key"
+	if strings.HasSuffix(scenario.Name, "-invalid-token") {
+		token = ""
+	}
+	client, err := New(Config{BaseURL: endpoint, AccountID: "123"}, sdkgo.StaticCredentialProvider[Credentials]{connection: {APIKey: sdkgo.NewSecretString(token)}}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	context := &harvestReplayContext{attempt: 1}
 	var priorAttempt int32

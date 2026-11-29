@@ -9,12 +9,137 @@ from dex_connectors.sdk.connectormock import Case as Case
 from dex_connectors.sdk.connectormock import Query as Query
 
 from .._generated.mock import Mock as Mock
+from .._generated.mock import get_client_default_answer as get_client_default_answer
+from .._generated.mock import get_client_defect as get_client_defect
+from .._generated.mock import get_client_found as get_client_found
+from .._generated.mock import get_client_invalid_response as get_client_invalid_response
+from .._generated.mock import get_client_not_found as get_client_not_found
+from .._generated.mock import get_client_provider_rejected as get_client_provider_rejected
+from .._generated.mock import get_client_retry as get_client_retry
+from .._generated.mock import get_company_default_answer as get_company_default_answer
+from .._generated.mock import get_company_defect as get_company_defect
+from .._generated.mock import get_company_found as get_company_found
+from .._generated.mock import get_company_invalid_response as get_company_invalid_response
+from .._generated.mock import get_company_provider_rejected as get_company_provider_rejected
+from .._generated.mock import get_company_retry as get_company_retry
+from .._generated.mock import get_contact_default_answer as get_contact_default_answer
+from .._generated.mock import get_contact_defect as get_contact_defect
+from .._generated.mock import get_contact_found as get_contact_found
+from .._generated.mock import get_contact_invalid_response as get_contact_invalid_response
+from .._generated.mock import get_contact_not_found as get_contact_not_found
+from .._generated.mock import get_contact_provider_rejected as get_contact_provider_rejected
+from .._generated.mock import get_contact_retry as get_contact_retry
+from .._generated.mock import get_current_user_default_answer as get_current_user_default_answer
+from .._generated.mock import get_current_user_defect as get_current_user_defect
+from .._generated.mock import get_current_user_found as get_current_user_found
+from .._generated.mock import get_current_user_invalid_response as get_current_user_invalid_response
+from .._generated.mock import get_current_user_provider_rejected as get_current_user_provider_rejected
+from .._generated.mock import get_current_user_retry as get_current_user_retry
+from .._generated.mock import get_estimate_default_answer as get_estimate_default_answer
+from .._generated.mock import get_estimate_defect as get_estimate_defect
+from .._generated.mock import get_estimate_found as get_estimate_found
+from .._generated.mock import get_estimate_invalid_response as get_estimate_invalid_response
+from .._generated.mock import get_estimate_not_found as get_estimate_not_found
+from .._generated.mock import get_estimate_provider_rejected as get_estimate_provider_rejected
+from .._generated.mock import get_estimate_retry as get_estimate_retry
+from .._generated.mock import get_expense_default_answer as get_expense_default_answer
+from .._generated.mock import get_expense_defect as get_expense_defect
+from .._generated.mock import get_expense_found as get_expense_found
+from .._generated.mock import get_expense_invalid_response as get_expense_invalid_response
+from .._generated.mock import get_expense_not_found as get_expense_not_found
+from .._generated.mock import get_expense_provider_rejected as get_expense_provider_rejected
+from .._generated.mock import get_expense_retry as get_expense_retry
+from .._generated.mock import get_invoice_default_answer as get_invoice_default_answer
+from .._generated.mock import get_invoice_defect as get_invoice_defect
+from .._generated.mock import get_invoice_found as get_invoice_found
+from .._generated.mock import get_invoice_invalid_response as get_invoice_invalid_response
+from .._generated.mock import get_invoice_not_found as get_invoice_not_found
+from .._generated.mock import get_invoice_provider_rejected as get_invoice_provider_rejected
+from .._generated.mock import get_invoice_retry as get_invoice_retry
+from .._generated.mock import get_project_default_answer as get_project_default_answer
+from .._generated.mock import get_project_defect as get_project_defect
+from .._generated.mock import get_project_found as get_project_found
+from .._generated.mock import get_project_invalid_response as get_project_invalid_response
+from .._generated.mock import get_project_not_found as get_project_not_found
+from .._generated.mock import get_project_provider_rejected as get_project_provider_rejected
+from .._generated.mock import get_project_retry as get_project_retry
+from .._generated.mock import get_task_default_answer as get_task_default_answer
+from .._generated.mock import get_task_defect as get_task_defect
+from .._generated.mock import get_task_found as get_task_found
+from .._generated.mock import get_task_invalid_response as get_task_invalid_response
+from .._generated.mock import get_task_not_found as get_task_not_found
+from .._generated.mock import get_task_provider_rejected as get_task_provider_rejected
+from .._generated.mock import get_task_retry as get_task_retry
+from .._generated.mock import get_time_entry_default_answer as get_time_entry_default_answer
+from .._generated.mock import get_time_entry_defect as get_time_entry_defect
+from .._generated.mock import get_time_entry_found as get_time_entry_found
+from .._generated.mock import get_time_entry_invalid_response as get_time_entry_invalid_response
+from .._generated.mock import get_time_entry_not_found as get_time_entry_not_found
+from .._generated.mock import get_time_entry_provider_rejected as get_time_entry_provider_rejected
+from .._generated.mock import get_time_entry_retry as get_time_entry_retry
+from .._generated.mock import get_user_default_answer as get_user_default_answer
+from .._generated.mock import get_user_defect as get_user_defect
+from .._generated.mock import get_user_found as get_user_found
+from .._generated.mock import get_user_invalid_response as get_user_invalid_response
+from .._generated.mock import get_user_not_found as get_user_not_found
+from .._generated.mock import get_user_provider_rejected as get_user_provider_rejected
+from .._generated.mock import get_user_retry as get_user_retry
+from .._generated.mock import list_clients_default_answer as list_clients_default_answer
+from .._generated.mock import list_clients_defect as list_clients_defect
+from .._generated.mock import list_clients_invalid_response as list_clients_invalid_response
+from .._generated.mock import list_clients_listed as list_clients_listed
+from .._generated.mock import list_clients_provider_rejected as list_clients_provider_rejected
+from .._generated.mock import list_clients_retry as list_clients_retry
+from .._generated.mock import list_contacts_default_answer as list_contacts_default_answer
+from .._generated.mock import list_contacts_defect as list_contacts_defect
+from .._generated.mock import list_contacts_invalid_response as list_contacts_invalid_response
+from .._generated.mock import list_contacts_listed as list_contacts_listed
+from .._generated.mock import list_contacts_provider_rejected as list_contacts_provider_rejected
+from .._generated.mock import list_contacts_retry as list_contacts_retry
+from .._generated.mock import list_estimates_default_answer as list_estimates_default_answer
+from .._generated.mock import list_estimates_defect as list_estimates_defect
+from .._generated.mock import list_estimates_invalid_response as list_estimates_invalid_response
+from .._generated.mock import list_estimates_listed as list_estimates_listed
+from .._generated.mock import list_estimates_provider_rejected as list_estimates_provider_rejected
+from .._generated.mock import list_estimates_retry as list_estimates_retry
+from .._generated.mock import list_expenses_default_answer as list_expenses_default_answer
+from .._generated.mock import list_expenses_defect as list_expenses_defect
+from .._generated.mock import list_expenses_invalid_response as list_expenses_invalid_response
+from .._generated.mock import list_expenses_listed as list_expenses_listed
+from .._generated.mock import list_expenses_provider_rejected as list_expenses_provider_rejected
+from .._generated.mock import list_expenses_retry as list_expenses_retry
+from .._generated.mock import list_invoices_default_answer as list_invoices_default_answer
+from .._generated.mock import list_invoices_defect as list_invoices_defect
+from .._generated.mock import list_invoices_invalid_response as list_invoices_invalid_response
+from .._generated.mock import list_invoices_listed as list_invoices_listed
+from .._generated.mock import list_invoices_provider_rejected as list_invoices_provider_rejected
+from .._generated.mock import list_invoices_retry as list_invoices_retry
 from .._generated.mock import list_projects_default_answer as list_projects_default_answer
+from .._generated.mock import list_projects_defect as list_projects_defect
 from .._generated.mock import list_projects_invalid_key as list_projects_invalid_key
+from .._generated.mock import list_projects_invalid_response as list_projects_invalid_response
 from .._generated.mock import list_projects_listed as list_projects_listed
+from .._generated.mock import list_projects_provider_rejected as list_projects_provider_rejected
+from .._generated.mock import list_projects_retry as list_projects_retry
+from .._generated.mock import list_tasks_default_answer as list_tasks_default_answer
+from .._generated.mock import list_tasks_defect as list_tasks_defect
+from .._generated.mock import list_tasks_invalid_response as list_tasks_invalid_response
+from .._generated.mock import list_tasks_listed as list_tasks_listed
+from .._generated.mock import list_tasks_provider_rejected as list_tasks_provider_rejected
+from .._generated.mock import list_tasks_retry as list_tasks_retry
 from .._generated.mock import list_time_entries_default_answer as list_time_entries_default_answer
+from .._generated.mock import list_time_entries_defect as list_time_entries_defect
 from .._generated.mock import list_time_entries_invalid_key as list_time_entries_invalid_key
+from .._generated.mock import list_time_entries_invalid_response as list_time_entries_invalid_response
 from .._generated.mock import list_time_entries_listed as list_time_entries_listed
+from .._generated.mock import list_time_entries_provider_rejected as list_time_entries_provider_rejected
+from .._generated.mock import list_time_entries_retry as list_time_entries_retry
+from .._generated.mock import list_users_default_answer as list_users_default_answer
+from .._generated.mock import list_users_defect as list_users_defect
+from .._generated.mock import list_users_invalid_response as list_users_invalid_response
+from .._generated.mock import list_users_listed as list_users_listed
+from .._generated.mock import list_users_provider_rejected as list_users_provider_rejected
+from .._generated.mock import list_users_retry as list_users_retry
 from ..client import CONNECTOR_ID as CONNECTOR_ID
 from ..client import LIST_PROJECTS_DEFINITION as LIST_PROJECTS_DEFINITION
 from ..client import LIST_TIME_ENTRIES_DEFINITION as LIST_TIME_ENTRIES_DEFINITION
@@ -32,6 +157,131 @@ from ..models import TimeEntryProject as TimeEntryProject
 
 __all__ = [
     "Mock",
+    "get_company_found",
+    "get_company_provider_rejected",
+    "get_company_invalid_response",
+    "get_company_defect",
+    "get_company_retry",
+    "get_company_default_answer",
+    "list_clients_listed",
+    "list_clients_provider_rejected",
+    "list_clients_invalid_response",
+    "list_clients_defect",
+    "list_clients_retry",
+    "list_clients_default_answer",
+    "get_client_found",
+    "get_client_not_found",
+    "get_client_provider_rejected",
+    "get_client_invalid_response",
+    "get_client_defect",
+    "get_client_retry",
+    "get_client_default_answer",
+    "list_contacts_listed",
+    "list_contacts_provider_rejected",
+    "list_contacts_invalid_response",
+    "list_contacts_defect",
+    "list_contacts_retry",
+    "list_contacts_default_answer",
+    "get_contact_found",
+    "get_contact_not_found",
+    "get_contact_provider_rejected",
+    "get_contact_invalid_response",
+    "get_contact_defect",
+    "get_contact_retry",
+    "get_contact_default_answer",
+    "list_tasks_listed",
+    "list_tasks_provider_rejected",
+    "list_tasks_invalid_response",
+    "list_tasks_defect",
+    "list_tasks_retry",
+    "list_tasks_default_answer",
+    "get_task_found",
+    "get_task_not_found",
+    "get_task_provider_rejected",
+    "get_task_invalid_response",
+    "get_task_defect",
+    "get_task_retry",
+    "get_task_default_answer",
+    "list_invoices_listed",
+    "list_invoices_provider_rejected",
+    "list_invoices_invalid_response",
+    "list_invoices_defect",
+    "list_invoices_retry",
+    "list_invoices_default_answer",
+    "get_invoice_found",
+    "get_invoice_not_found",
+    "get_invoice_provider_rejected",
+    "get_invoice_invalid_response",
+    "get_invoice_defect",
+    "get_invoice_retry",
+    "get_invoice_default_answer",
+    "list_expenses_listed",
+    "list_expenses_provider_rejected",
+    "list_expenses_invalid_response",
+    "list_expenses_defect",
+    "list_expenses_retry",
+    "list_expenses_default_answer",
+    "get_expense_found",
+    "get_expense_not_found",
+    "get_expense_provider_rejected",
+    "get_expense_invalid_response",
+    "get_expense_defect",
+    "get_expense_retry",
+    "get_expense_default_answer",
+    "list_estimates_listed",
+    "list_estimates_provider_rejected",
+    "list_estimates_invalid_response",
+    "list_estimates_defect",
+    "list_estimates_retry",
+    "list_estimates_default_answer",
+    "get_estimate_found",
+    "get_estimate_not_found",
+    "get_estimate_provider_rejected",
+    "get_estimate_invalid_response",
+    "get_estimate_defect",
+    "get_estimate_retry",
+    "get_estimate_default_answer",
+    "list_users_listed",
+    "list_users_provider_rejected",
+    "list_users_invalid_response",
+    "list_users_defect",
+    "list_users_retry",
+    "list_users_default_answer",
+    "get_user_found",
+    "get_user_not_found",
+    "get_user_provider_rejected",
+    "get_user_invalid_response",
+    "get_user_defect",
+    "get_user_retry",
+    "get_user_default_answer",
+    "get_current_user_found",
+    "get_current_user_provider_rejected",
+    "get_current_user_invalid_response",
+    "get_current_user_defect",
+    "get_current_user_retry",
+    "get_current_user_default_answer",
+    "list_projects_provider_rejected",
+    "list_projects_invalid_response",
+    "list_projects_defect",
+    "list_projects_retry",
+    "get_time_entry_found",
+    "get_time_entry_not_found",
+    "get_time_entry_provider_rejected",
+    "get_time_entry_invalid_response",
+    "get_time_entry_defect",
+    "get_time_entry_retry",
+    "get_time_entry_default_answer",
+    "get_project_found",
+    "get_project_not_found",
+    "get_project_provider_rejected",
+    "get_project_invalid_response",
+    "get_project_defect",
+    "get_project_retry",
+    "get_project_default_answer",
+    "list_time_entries_provider_rejected",
+    "list_time_entries_invalid_response",
+    "list_time_entries_defect",
+    "list_time_entries_retry",
     "list_projects_listed",
     "list_projects_default_answer",
     "list_projects_invalid_key",

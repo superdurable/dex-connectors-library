@@ -15,12 +15,30 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_get_client_step as new_get_client_step
+from ._generated.steps import new_get_company_step as new_get_company_step
+from ._generated.steps import new_get_contact_step as new_get_contact_step
+from ._generated.steps import new_get_current_user_step as new_get_current_user_step
+from ._generated.steps import new_get_estimate_step as new_get_estimate_step
+from ._generated.steps import new_get_expense_step as new_get_expense_step
+from ._generated.steps import new_get_invoice_step as new_get_invoice_step
+from ._generated.steps import new_get_project_step as new_get_project_step
+from ._generated.steps import new_get_task_step as new_get_task_step
+from ._generated.steps import new_get_time_entry_step as new_get_time_entry_step
+from ._generated.steps import new_get_user_step as new_get_user_step
+from ._generated.steps import new_list_clients_step as new_list_clients_step
+from ._generated.steps import new_list_contacts_step as new_list_contacts_step
+from ._generated.steps import new_list_estimates_step as new_list_estimates_step
+from ._generated.steps import new_list_expenses_step as new_list_expenses_step
+from ._generated.steps import new_list_invoices_step as new_list_invoices_step
 from ._generated.steps import (
     new_list_projects_step as new_list_projects_step,
 )
+from ._generated.steps import new_list_tasks_step as new_list_tasks_step
 from ._generated.steps import (
     new_list_time_entries_step as new_list_time_entries_step,
 )
+from ._generated.steps import new_list_users_step as new_list_users_step
 from .connection import Connection as Connection
 from .models import ListProjectsInput as ListProjectsInput
 from .models import ListTimeEntriesInput as ListTimeEntriesInput

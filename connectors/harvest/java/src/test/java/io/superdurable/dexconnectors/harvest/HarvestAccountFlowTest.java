@@ -1,0 +1,339 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.harvest;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import io.superdurable.dex.*;
+import io.superdurable.dexconnectors.sdk.projectconfig.*;
+
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+
+@Tag("dex-dev")
+class HarvestAccountFlowTest {
+
+    @TempDir Path directory;
+
+    @TestFactory
+    Iterable<DynamicTest> retriesAndPersistsAccountRecords() throws Exception {
+        String fixture =
+                System.getenv()
+                        .getOrDefault(
+                                "CONNECTOR_CONFORMANCE_FIXTURE",
+                                "../../../conformance/connectors/harvest/scenarios.json");
+        JsonNode cases =
+                HarvestClient.JSON.readTree(Paths.get(fixture).toFile()).required("scenarios");
+        List<DynamicTest> tests = new ArrayList<>();
+        for (JsonNode scenario : cases) {
+            String op = scenario.path("operation").asText();
+            String name = op + (op.equals("getClient") ? "-wide-id" : "-success");
+            if (!name.equals(scenario.path("name").asText())
+                    || !"GET".equals(scenario.at("/exchanges/0/method").asText())) continue;
+            tests.add(DynamicTest.dynamicTest(op, () -> verify(op, scenario)));
+        }
+        assertEquals(20, tests.size());
+        return tests;
+    }
+
+    private void verify(String operation, JsonNode scenario) throws Exception {
+        JsonNode exchange = scenario.at("/exchanges/0");
+        java.util.concurrent.atomic.AtomicInteger calls =
+                new java.util.concurrent.atomic.AtomicInteger();
+        HarvestClient provider =
+                HarvestClient.fromProject(
+                        exampleProject(),
+                        "harvest",
+                        request -> {
+                            assertEquals("GET", request.getMethod());
+                            java.net.URI url = java.net.URI.create(request.getUrl());
+                            assertEquals("https", url.getScheme());
+                            assertEquals("api.harvestapp.com", url.getRawAuthority());
+                            assertEquals("/v2" + exchange.path("path").asText(), url.getPath());
+                            Map<String, List<String>> params = new TreeMap<>();
+                            if (url.getRawQuery() != null)
+                                for (String pair : url.getRawQuery().split("&")) {
+                                    String[] parts = pair.split("=", 2);
+                                    params.computeIfAbsent(parts[0], k -> new ArrayList<>())
+                                            .add(parts[1]);
+                                }
+                            assertEquals(
+                                    exchange.path("query").isMissingNode()
+                                            ? HarvestClient.JSON.createObjectNode()
+                                            : exchange.path("query"),
+                                    HarvestClient.JSON.valueToTree(params));
+                            exchange.required("requestHeaders")
+                                    .fields()
+                                    .forEachRemaining(entry ->
+                                            assertEquals(
+                                                    entry.getValue().get(0).asText(),
+                                                    request.getHeaders().get(entry.getKey())));
+                            return io.superdurable.dexconnectors.sdk.providerhttp
+                                    .ProviderHttpResponse.buffered(
+                                    calls.incrementAndGet() == 1 ? 503 : 200,
+                                    null,
+                                    exchange.required("body")
+                                            .asText()
+                                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                        });
+        JsonNode input = scenario.required("input");
+        JsonNode expected = scenario.at("/expected/output");
+        switch (operation) {
+            case "listProjects":
+                check(
+                        new ListProjectsFlow(provider.listProjects()),
+                        input,
+                        ListProjectsInput.class,
+                        ProjectPage.class,
+                        expected);
+                break;
+            case "listTimeEntries":
+                check(
+                        new ListTimeEntriesFlow(provider.listTimeEntries()),
+                        input,
+                        ListTimeEntriesInput.class,
+                        TimeEntryPage.class,
+                        expected);
+                break;
+            case "listClients":
+                check(
+                        new ListClientsFlow(provider.listClients()),
+                        input,
+                        ListClientsInput.class,
+                        ClientPage.class,
+                        expected);
+                break;
+            case "getClient":
+                check(
+                        new GetClientFlow(provider.getClient()),
+                        input,
+                        GetClientInput.class,
+                        ClientRecord.class,
+                        expected);
+                break;
+            case "getProject":
+                check(
+                        new GetProjectFlow(provider.getProject()),
+                        input,
+                        GetProjectInput.class,
+                        Project.class,
+                        expected);
+                break;
+            case "getTimeEntry":
+                check(
+                        new GetTimeEntryFlow(provider.getTimeEntry()),
+                        input,
+                        GetTimeEntryInput.class,
+                        TimeEntry.class,
+                        expected);
+                break;
+            case "listUsers":
+                check(
+                        new ListUsersFlow(provider.listUsers()),
+                        input,
+                        ListUsersInput.class,
+                        UserPage.class,
+                        expected);
+                break;
+            case "getUser":
+                check(
+                        new GetUserFlow(provider.getUser()),
+                        input,
+                        GetUserInput.class,
+                        UserRecord.class,
+                        expected);
+                break;
+            case "getCurrentUser":
+                check(
+                        new GetCurrentUserFlow(provider.getCurrentUser()),
+                        input,
+                        GetCurrentUserInput.class,
+                        UserRecord.class,
+                        expected);
+                break;
+            case "listContacts":
+                check(
+                        new ListContactsFlow(provider.listContacts()),
+                        input,
+                        ListContactsInput.class,
+                        ContactPage.class,
+                        expected);
+                break;
+            case "getContact":
+                check(
+                        new GetContactFlow(provider.getContact()),
+                        input,
+                        GetContactInput.class,
+                        ContactRecord.class,
+                        expected);
+                break;
+            case "getCompany":
+                check(
+                        new GetCompanyFlow(provider.getCompany()),
+                        input,
+                        GetCompanyInput.class,
+                        CompanyRecord.class,
+                        expected);
+                break;
+            case "listTasks":
+                check(
+                        new ListTasksFlow(provider.listTasks()),
+                        input,
+                        ListTasksInput.class,
+                        TaskPage.class,
+                        expected);
+                break;
+            case "getTask":
+                check(
+                        new GetTaskFlow(provider.getTask()),
+                        input,
+                        GetTaskInput.class,
+                        TaskRecord.class,
+                        expected);
+                break;
+            case "listInvoices":
+                check(
+                        new ListInvoicesFlow(provider.listInvoices()),
+                        input,
+                        ListInvoicesInput.class,
+                        InvoicePage.class,
+                        expected);
+                break;
+            case "getInvoice":
+                check(
+                        new GetInvoiceFlow(provider.getInvoice()),
+                        input,
+                        GetInvoiceInput.class,
+                        InvoiceRecord.class,
+                        expected);
+                break;
+            case "listExpenses":
+                check(
+                        new ListExpensesFlow(provider.listExpenses()),
+                        input,
+                        ListExpensesInput.class,
+                        ExpensePage.class,
+                        expected);
+                break;
+            case "getExpense":
+                check(
+                        new GetExpenseFlow(provider.getExpense()),
+                        input,
+                        GetExpenseInput.class,
+                        ExpenseRecord.class,
+                        expected);
+                break;
+            case "listEstimates":
+                check(
+                        new ListEstimatesFlow(provider.listEstimates()),
+                        input,
+                        ListEstimatesInput.class,
+                        EstimatePage.class,
+                        expected);
+                break;
+            case "getEstimate":
+                check(
+                        new GetEstimateFlow(provider.getEstimate()),
+                        input,
+                        GetEstimateInput.class,
+                        EstimateRecord.class,
+                        expected);
+                break;
+            default:
+                throw new AssertionError(operation);
+        }
+        assertEquals(2, calls.get());
+    }
+
+    private <I, O> void check(
+            Flow<I> flow,
+            JsonNode input,
+            Class<I> inputType,
+            Class<O> outputType,
+            JsonNode expected)
+            throws Exception {
+        O result = read(flow, HarvestClient.JSON.treeToValue(input, inputType), outputType);
+        JsonNode actual = HarvestClient.JSON.readTree(HarvestClient.JSON.writeValueAsBytes(result));
+        assertTrue(
+                expected.equals(
+                        (a, b) ->
+                                a.isNumber() && b.isNumber()
+                                        ? a.decimalValue().compareTo(b.decimalValue())
+                                        : a.equals(b) ? 0 : 1,
+                        actual),
+                () -> "Expected " + expected + " but received " + actual);
+    }
+
+    private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
+        String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
+        Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
+        try (BlobCache cache =
+                        BlobCache.open(
+                                new BlobCacheConfig(
+                                        directory.resolve("blobs").toString(), 16L << 20));
+                Client client = new Client(registry, cache, new ClientOptions(address))) {
+            FutureTask<Void> serving;
+            O value;
+            try (Worker worker =
+                    new Worker(
+                            registry,
+                            cache,
+                            WorkerOptions.newBuilder().serverAddress(address).build())) {
+                serving =
+                        new FutureTask<>(() -> {
+                            worker.start();
+                            return null;
+                        });
+                new Thread(serving, "harvest-worker").start();
+                worker.waitPullRegistered(Duration.ofSeconds(30));
+                String flowId = "harvest-" + UUID.randomUUID();
+                client.startFlow(flow, flowId, input);
+                FlowResult result = client.waitForFlow(flowId, Duration.ofSeconds(30));
+                assertEquals(FlowStatus.COMPLETED, result.getStatus(), result.getErrorMessage());
+                value = result.getSingleOutput(output);
+            }
+            serving.get(30, TimeUnit.SECONDS);
+            return value;
+        }
+    }
+
+    static LoadedProject exampleProject() throws IOException {
+        InMemoryObjectStore objects = new InMemoryObjectStore();
+        Scope scope = new Scope("harvest-directory", "preview");
+        ObjectMapper json = new ObjectMapper();
+        ObjectNode credentials = json.createObjectNode().put("api_key", "test-secret-key");
+        ConnectionStore connections = new ConnectionStore(objects, scope);
+        connections.replaceCredential(
+                new ConnectionKey("harvest", "harvest"),
+                0,
+                new CredentialMaterial(credentials, null, "api_key"));
+        ConfigurationStore configs = new ConfigurationStore(objects, scope);
+        ConnectionConfiguration entry =
+                new ConnectionConfiguration(
+                        "harvest",
+                        "harvest",
+                        "github.com/superdurable/dex-connectors-library/connectors/harvest/go",
+                        "harvest",
+                        json.createObjectNode()
+                                .put("accountId", "123")
+                                .put("timeout", 0)
+                                .put("maxResponseBytes", 0));
+        Configuration written =
+                configs.writeConfiguration(
+                                0, Configuration.newBuilder(scope, 1).addConnection(entry).build())
+                        .getConfiguration();
+        return ProjectConfigurationLoader.loadProjectFromObjectStore(
+                objects, scope, configs.freezeConfiguration(written.getRevision()), null);
+    }
+}

@@ -2,16 +2,47 @@
 # SPDX-License-Identifier: MIT
 """Public model names backed by Go-derived generated dataclasses."""
 
+from ._generated.models import ClientPage as ClientPage
+from ._generated.models import ClientRecord as ClientRecord
+from ._generated.models import CompanyRecord as CompanyRecord
+from ._generated.models import ContactPage as ContactPage
+from ._generated.models import ContactRecord as ContactRecord
+from ._generated.models import EstimatePage as EstimatePage
+from ._generated.models import EstimateRecord as EstimateRecord
+from ._generated.models import ExpensePage as ExpensePage
+from ._generated.models import ExpenseRecord as ExpenseRecord
+from ._generated.models import GetClientInput as GetClientInput
+from ._generated.models import GetCompanyInput as GetCompanyInput
+from ._generated.models import GetContactInput as GetContactInput
+from ._generated.models import GetCurrentUserInput as GetCurrentUserInput
+from ._generated.models import GetEstimateInput as GetEstimateInput
+from ._generated.models import GetExpenseInput as GetExpenseInput
+from ._generated.models import GetInvoiceInput as GetInvoiceInput
+from ._generated.models import GetProjectInput as GetProjectInput
+from ._generated.models import GetTaskInput as GetTaskInput
+from ._generated.models import GetTimeEntryInput as GetTimeEntryInput
+from ._generated.models import GetUserInput as GetUserInput
+from ._generated.models import InvoicePage as InvoicePage
+from ._generated.models import InvoiceRecord as InvoiceRecord
+from ._generated.models import ListClientsInput as ListClientsInput
+from ._generated.models import ListContactsInput as ListContactsInput
+from ._generated.models import ListEstimatesInput as ListEstimatesInput
+from ._generated.models import ListExpensesInput as ListExpensesInput
+from ._generated.models import ListInvoicesInput as ListInvoicesInput
 from ._generated.models import (
     ListProjectsInput as ListProjectsInput,
 )
+from ._generated.models import ListTasksInput as ListTasksInput
 from ._generated.models import (
     ListTimeEntriesInput as ListTimeEntriesInput,
 )
+from ._generated.models import ListUsersInput as ListUsersInput
 from ._generated.models import (
     Project as Project,
 )
 from ._generated.models import ProjectPage as ProjectPage
+from ._generated.models import TaskPage as TaskPage
+from ._generated.models import TaskRecord as TaskRecord
 from ._generated.models import (
     TimeEntry as TimeEntry,
 )
@@ -19,6 +50,8 @@ from ._generated.models import TimeEntryPage as TimeEntryPage
 from ._generated.models import (
     TimeEntryProject as TimeEntryProject,
 )
+from ._generated.models import UserPage as UserPage
+from ._generated.models import UserRecord as UserRecord
 
 ProjectPage.__doc__ = "One page of projects; next_cursor is blank on the last page."
 TimeEntryPage.__doc__ = "One page of time entries; next_cursor is blank on the last page."

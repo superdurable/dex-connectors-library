@@ -4,11 +4,164 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListProjectsInput, Project, ProjectPage, ListTimeEntriesInput, TimeEntryProject, TimeEntry, TimeEntryPage } from './models.js';
-import { ListProjectsInputSchema, ProjectSchema, ProjectPageSchema, ListTimeEntriesInputSchema, TimeEntryProjectSchema, TimeEntrySchema, TimeEntryPageSchema } from './models.js';
-import { ProviderID, ConnectorID, ListProjectsDefinition, ListTimeEntriesDefinition } from './definitions.js';
+import type { GetCompanyInput, CompanyRecord, ListClientsInput, ClientRecord, ClientPage, GetClientInput, ListContactsInput, ContactRecord, ContactPage, GetContactInput, ListTasksInput, TaskRecord, TaskPage, GetTaskInput, ListInvoicesInput, InvoiceRecord, InvoicePage, GetInvoiceInput, ListExpensesInput, ExpenseRecord, ExpensePage, GetExpenseInput, ListEstimatesInput, EstimateRecord, EstimatePage, GetEstimateInput, ListUsersInput, UserRecord, UserPage, GetUserInput, GetCurrentUserInput, ListProjectsInput, Project, ProjectPage, GetTimeEntryInput, TimeEntryProject, TimeEntry, GetProjectInput, ListTimeEntriesInput, TimeEntryPage } from './models.js';
+import { parseExactIntegerJSON, GetCompanyInputSchema, CompanyRecordSchema, ListClientsInputSchema, ClientRecordSchema, ClientPageSchema, GetClientInputSchema, ListContactsInputSchema, ContactRecordSchema, ContactPageSchema, GetContactInputSchema, ListTasksInputSchema, TaskRecordSchema, TaskPageSchema, GetTaskInputSchema, ListInvoicesInputSchema, InvoiceRecordSchema, InvoicePageSchema, GetInvoiceInputSchema, ListExpensesInputSchema, ExpenseRecordSchema, ExpensePageSchema, GetExpenseInputSchema, ListEstimatesInputSchema, EstimateRecordSchema, EstimatePageSchema, GetEstimateInputSchema, ListUsersInputSchema, UserRecordSchema, UserPageSchema, GetUserInputSchema, GetCurrentUserInputSchema, ListProjectsInputSchema, ProjectSchema, ProjectPageSchema, GetTimeEntryInputSchema, TimeEntryProjectSchema, TimeEntrySchema, GetProjectInputSchema, ListTimeEntriesInputSchema, TimeEntryPageSchema } from './models.js';
+import { ProviderID, ConnectorID, GetCompanyDefinition, ListClientsDefinition, GetClientDefinition, ListContactsDefinition, GetContactDefinition, ListTasksDefinition, GetTaskDefinition, ListInvoicesDefinition, GetInvoiceDefinition, ListExpensesDefinition, GetExpenseDefinition, ListEstimatesDefinition, GetEstimateDefinition, ListUsersDefinition, GetUserDefinition, GetCurrentUserDefinition, ListProjectsDefinition, GetTimeEntryDefinition, GetProjectDefinition, ListTimeEntriesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetCompanyInput in scripted cases. */
+export const emptyGetCompanyInput: GetCompanyInput = GetCompanyInputSchema.parse({
+});
+/** Go zero value for CompanyRecord in scripted cases. */
+export const emptyCompanyRecord: CompanyRecord = CompanyRecordSchema.parse({
+  "name": '',
+  "fullDomain": '',
+  "isActive": false,
+  "wantsTimestampTimers": false,
+  "weeklyCapacitySeconds": 0,
+});
+/** Go zero value for ListClientsInput in scripted cases. */
+export const emptyListClientsInput: ListClientsInput = ListClientsInputSchema.parse({
+});
+/** Go zero value for ClientRecord in scripted cases. */
+export const emptyClientRecord: ClientRecord = ClientRecordSchema.parse({
+  "id": 0,
+  "name": '',
+  "isActive": false,
+});
+/** Go zero value for ClientPage in scripted cases. */
+export const emptyClientPage: ClientPage = ClientPageSchema.parse({
+  "clients": [],
+});
+/** Go zero value for GetClientInput in scripted cases. */
+export const emptyGetClientInput: GetClientInput = GetClientInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for ListContactsInput in scripted cases. */
+export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
+});
+/** Go zero value for ContactRecord in scripted cases. */
+export const emptyContactRecord: ContactRecord = ContactRecordSchema.parse({
+  "id": 0,
+  "clientId": 0,
+  "firstName": '',
+  "lastName": '',
+});
+/** Go zero value for ContactPage in scripted cases. */
+export const emptyContactPage: ContactPage = ContactPageSchema.parse({
+  "contacts": [],
+});
+/** Go zero value for GetContactInput in scripted cases. */
+export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for ListTasksInput in scripted cases. */
+export const emptyListTasksInput: ListTasksInput = ListTasksInputSchema.parse({
+});
+/** Go zero value for TaskRecord in scripted cases. */
+export const emptyTaskRecord: TaskRecord = TaskRecordSchema.parse({
+  "id": 0,
+  "name": '',
+  "billableByDefault": false,
+  "defaultHourlyRate": 0,
+  "isDefault": false,
+  "isActive": false,
+});
+/** Go zero value for TaskPage in scripted cases. */
+export const emptyTaskPage: TaskPage = TaskPageSchema.parse({
+  "tasks": [],
+});
+/** Go zero value for GetTaskInput in scripted cases. */
+export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for ListInvoicesInput in scripted cases. */
+export const emptyListInvoicesInput: ListInvoicesInput = ListInvoicesInputSchema.parse({
+});
+/** Go zero value for InvoiceRecord in scripted cases. */
+export const emptyInvoiceRecord: InvoiceRecord = InvoiceRecordSchema.parse({
+  "id": 0,
+  "clientId": 0,
+  "number": '',
+  "subject": '',
+  "state": '',
+  "amount": 0,
+  "dueAmount": 0,
+  "issueDate": '',
+  "dueDate": '',
+});
+/** Go zero value for InvoicePage in scripted cases. */
+export const emptyInvoicePage: InvoicePage = InvoicePageSchema.parse({
+  "invoices": [],
+});
+/** Go zero value for GetInvoiceInput in scripted cases. */
+export const emptyGetInvoiceInput: GetInvoiceInput = GetInvoiceInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for ListExpensesInput in scripted cases. */
+export const emptyListExpensesInput: ListExpensesInput = ListExpensesInputSchema.parse({
+});
+/** Go zero value for ExpenseRecord in scripted cases. */
+export const emptyExpenseRecord: ExpenseRecord = ExpenseRecordSchema.parse({
+  "id": 0,
+  "projectId": 0,
+  "categoryId": 0,
+  "notes": '',
+  "totalCost": 0,
+  "spentDate": '',
+  "billable": false,
+});
+/** Go zero value for ExpensePage in scripted cases. */
+export const emptyExpensePage: ExpensePage = ExpensePageSchema.parse({
+  "expenses": [],
+});
+/** Go zero value for GetExpenseInput in scripted cases. */
+export const emptyGetExpenseInput: GetExpenseInput = GetExpenseInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for ListEstimatesInput in scripted cases. */
+export const emptyListEstimatesInput: ListEstimatesInput = ListEstimatesInputSchema.parse({
+});
+/** Go zero value for EstimateRecord in scripted cases. */
+export const emptyEstimateRecord: EstimateRecord = EstimateRecordSchema.parse({
+  "id": 0,
+  "clientId": 0,
+  "number": '',
+  "subject": '',
+  "state": '',
+  "amount": 0,
+  "issueDate": '',
+});
+/** Go zero value for EstimatePage in scripted cases. */
+export const emptyEstimatePage: EstimatePage = EstimatePageSchema.parse({
+  "estimates": [],
+});
+/** Go zero value for GetEstimateInput in scripted cases. */
+export const emptyGetEstimateInput: GetEstimateInput = GetEstimateInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for ListUsersInput in scripted cases. */
+export const emptyListUsersInput: ListUsersInput = ListUsersInputSchema.parse({
+});
+/** Go zero value for UserRecord in scripted cases. */
+export const emptyUserRecord: UserRecord = UserRecordSchema.parse({
+  "id": 0,
+  "firstName": '',
+  "lastName": '',
+  "email": '',
+  "isActive": false,
+});
+/** Go zero value for UserPage in scripted cases. */
+export const emptyUserPage: UserPage = UserPageSchema.parse({
+  "users": [],
+});
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for GetCurrentUserInput in scripted cases. */
+export const emptyGetCurrentUserInput: GetCurrentUserInput = GetCurrentUserInputSchema.parse({
+});
 /** Go zero value for ListProjectsInput in scripted cases. */
 export const emptyListProjectsInput: ListProjectsInput = ListProjectsInputSchema.parse({
 });
@@ -22,8 +175,9 @@ export const emptyProject: Project = ProjectSchema.parse({
 export const emptyProjectPage: ProjectPage = ProjectPageSchema.parse({
   "projects": [],
 });
-/** Go zero value for ListTimeEntriesInput in scripted cases. */
-export const emptyListTimeEntriesInput: ListTimeEntriesInput = ListTimeEntriesInputSchema.parse({
+/** Go zero value for GetTimeEntryInput in scripted cases. */
+export const emptyGetTimeEntryInput: GetTimeEntryInput = GetTimeEntryInputSchema.parse({
+  "id": 0,
 });
 /** Go zero value for TimeEntryProject in scripted cases. */
 export const emptyTimeEntryProject: TimeEntryProject = TimeEntryProjectSchema.parse({
@@ -36,10 +190,319 @@ export const emptyTimeEntry: TimeEntry = TimeEntrySchema.parse({
   "hours": 0,
   "spentDate": '',
 });
+/** Go zero value for GetProjectInput in scripted cases. */
+export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for ListTimeEntriesInput in scripted cases. */
+export const emptyListTimeEntriesInput: ListTimeEntriesInput = ListTimeEntriesInputSchema.parse({
+});
 /** Go zero value for TimeEntryPage in scripted cases. */
 export const emptyTimeEntryPage: TimeEntryPage = TimeEntryPageSchema.parse({
   "timeEntries": [],
 });
+
+/** Script the found branch. */
+export function getCompanyFound(value: CompanyRecord, failure?: Failure): Case<CompanyRecord> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getCompanyProviderRejected(value: CompanyRecord, failure?: Failure): Case<CompanyRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCompanyInvalidResponse(value: CompanyRecord, failure?: Failure): Case<CompanyRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCompanyDefect(value: CompanyRecord, failure?: Failure): Case<CompanyRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCompany. */
+export function getCompanyRetry(failure: Failure, retryAfterMs = 0): Case<CompanyRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getCompany. */
+export function getCompanyDefaultAnswer(): Case<CompanyRecord> {
+  const value = CompanyRecordSchema.parse(parseExactIntegerJSON("{\"fullDomain\":\"meridian.harvestapp.com\",\"isActive\":true,\"name\":\"Meridian\",\"wantsTimestampTimers\":false,\"weeklyCapacitySeconds\":144000}"));
+  return branchCase("found", value);
+}
+/** Default getCompany scenario. */
+export function getCompanyDefault(): Case<CompanyRecord> { return getCompanyDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listClientsListed(value: ClientPage, failure?: Failure): Case<ClientPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listClientsProviderRejected(value: ClientPage, failure?: Failure): Case<ClientPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listClientsInvalidResponse(value: ClientPage, failure?: Failure): Case<ClientPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listClientsDefect(value: ClientPage, failure?: Failure): Case<ClientPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listClients. */
+export function listClientsRetry(failure: Failure, retryAfterMs = 0): Case<ClientPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listClients. */
+export function listClientsDefaultAnswer(): Case<ClientPage> {
+  const value = ClientPageSchema.parse(parseExactIntegerJSON("{\"clients\":[{\"id\":2001,\"isActive\":true,\"name\":\"Meridian\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listClients scenario. */
+export function listClientsDefault(): Case<ClientPage> { return listClientsDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getClientFound(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getClientNotFound(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getClientProviderRejected(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getClientInvalidResponse(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getClientDefect(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getClient. */
+export function getClientRetry(failure: Failure, retryAfterMs = 0): Case<ClientRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getClient. */
+export function getClientDefaultAnswer(): Case<ClientRecord> {
+  const value = ClientRecordSchema.parse(parseExactIntegerJSON("{\"id\":2001,\"isActive\":true,\"name\":\"Meridian\"}"));
+  return branchCase("found", value);
+}
+/** Default getClient scenario. */
+export function getClientDefault(): Case<ClientRecord> { return getClientDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listContactsListed(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactsProviderRejected(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactsInvalidResponse(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactsDefect(value: ContactPage, failure?: Failure): Case<ContactPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContacts. */
+export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listContacts. */
+export function listContactsDefaultAnswer(): Case<ContactPage> {
+  const value = ContactPageSchema.parse(parseExactIntegerJSON("{\"contacts\":[{\"clientId\":2001,\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":7001,\"lastName\":\"Lee\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listContacts scenario. */
+export function listContactsDefault(): Case<ContactPage> { return listContactsDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getContactFound(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContactNotFound(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContactProviderRejected(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContactInvalidResponse(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContactDefect(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContact. */
+export function getContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getContact. */
+export function getContactDefaultAnswer(): Case<ContactRecord> {
+  const value = ContactRecordSchema.parse(parseExactIntegerJSON("{\"clientId\":2001,\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":7001,\"lastName\":\"Lee\"}"));
+  return branchCase("found", value);
+}
+/** Default getContact scenario. */
+export function getContactDefault(): Case<ContactRecord> { return getContactDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listTasksListed(value: TaskPage, failure?: Failure): Case<TaskPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTasksProviderRejected(value: TaskPage, failure?: Failure): Case<TaskPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTasksInvalidResponse(value: TaskPage, failure?: Failure): Case<TaskPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTasksDefect(value: TaskPage, failure?: Failure): Case<TaskPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTasks. */
+export function listTasksRetry(failure: Failure, retryAfterMs = 0): Case<TaskPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listTasks. */
+export function listTasksDefaultAnswer(): Case<TaskPage> {
+  const value = TaskPageSchema.parse(parseExactIntegerJSON("{\"tasks\":[{\"billableByDefault\":false,\"defaultHourlyRate\":0,\"id\":8001,\"isActive\":true,\"isDefault\":false,\"name\":\"Planning\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listTasks scenario. */
+export function listTasksDefault(): Case<TaskPage> { return listTasksDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getTaskFound(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTaskNotFound(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTaskProviderRejected(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTaskInvalidResponse(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTaskDefect(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTask. */
+export function getTaskRetry(failure: Failure, retryAfterMs = 0): Case<TaskRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getTask. */
+export function getTaskDefaultAnswer(): Case<TaskRecord> {
+  const value = TaskRecordSchema.parse(parseExactIntegerJSON("{\"billableByDefault\":false,\"defaultHourlyRate\":0,\"id\":8001,\"isActive\":true,\"isDefault\":false,\"name\":\"Planning\"}"));
+  return branchCase("found", value);
+}
+/** Default getTask scenario. */
+export function getTaskDefault(): Case<TaskRecord> { return getTaskDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listInvoicesListed(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInvoicesProviderRejected(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInvoicesInvalidResponse(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInvoicesDefect(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInvoices. */
+export function listInvoicesRetry(failure: Failure, retryAfterMs = 0): Case<InvoicePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listInvoices. */
+export function listInvoicesDefaultAnswer(): Case<InvoicePage> {
+  const value = InvoicePageSchema.parse(parseExactIntegerJSON("{\"invoices\":[{\"amount\":100,\"clientId\":2001,\"dueAmount\":0,\"dueDate\":\"\",\"id\":9001,\"issueDate\":\"\",\"number\":\"INV-1001\",\"state\":\"draft\",\"subject\":\"Planning\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listInvoices scenario. */
+export function listInvoicesDefault(): Case<InvoicePage> { return listInvoicesDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getInvoiceFound(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInvoiceNotFound(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInvoiceProviderRejected(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInvoiceInvalidResponse(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInvoiceDefect(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInvoice. */
+export function getInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<InvoiceRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getInvoice. */
+export function getInvoiceDefaultAnswer(): Case<InvoiceRecord> {
+  const value = InvoiceRecordSchema.parse(parseExactIntegerJSON("{\"amount\":100,\"clientId\":2001,\"dueAmount\":0,\"dueDate\":\"\",\"id\":9001,\"issueDate\":\"\",\"number\":\"INV-1001\",\"state\":\"draft\",\"subject\":\"Planning\"}"));
+  return branchCase("found", value);
+}
+/** Default getInvoice scenario. */
+export function getInvoiceDefault(): Case<InvoiceRecord> { return getInvoiceDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listExpensesListed(value: ExpensePage, failure?: Failure): Case<ExpensePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listExpensesProviderRejected(value: ExpensePage, failure?: Failure): Case<ExpensePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listExpensesInvalidResponse(value: ExpensePage, failure?: Failure): Case<ExpensePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listExpensesDefect(value: ExpensePage, failure?: Failure): Case<ExpensePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listExpenses. */
+export function listExpensesRetry(failure: Failure, retryAfterMs = 0): Case<ExpensePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listExpenses. */
+export function listExpensesDefaultAnswer(): Case<ExpensePage> {
+  const value = ExpensePageSchema.parse(parseExactIntegerJSON("{\"expenses\":[{\"billable\":true,\"categoryId\":11001,\"id\":10001,\"notes\":\"Team lunch\",\"projectId\":3001,\"spentDate\":\"2026-11-01\",\"totalCost\":45}]}"));
+  return branchCase("listed", value);
+}
+/** Default listExpenses scenario. */
+export function listExpensesDefault(): Case<ExpensePage> { return listExpensesDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getExpenseFound(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getExpenseNotFound(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getExpenseProviderRejected(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getExpenseInvalidResponse(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getExpenseDefect(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getExpense. */
+export function getExpenseRetry(failure: Failure, retryAfterMs = 0): Case<ExpenseRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getExpense. */
+export function getExpenseDefaultAnswer(): Case<ExpenseRecord> {
+  const value = ExpenseRecordSchema.parse(parseExactIntegerJSON("{\"billable\":true,\"categoryId\":11001,\"id\":10001,\"notes\":\"Team lunch\",\"projectId\":3001,\"spentDate\":\"2026-11-01\",\"totalCost\":45}"));
+  return branchCase("found", value);
+}
+/** Default getExpense scenario. */
+export function getExpenseDefault(): Case<ExpenseRecord> { return getExpenseDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listEstimatesListed(value: EstimatePage, failure?: Failure): Case<EstimatePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listEstimatesProviderRejected(value: EstimatePage, failure?: Failure): Case<EstimatePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listEstimatesInvalidResponse(value: EstimatePage, failure?: Failure): Case<EstimatePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listEstimatesDefect(value: EstimatePage, failure?: Failure): Case<EstimatePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listEstimates. */
+export function listEstimatesRetry(failure: Failure, retryAfterMs = 0): Case<EstimatePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listEstimates. */
+export function listEstimatesDefaultAnswer(): Case<EstimatePage> {
+  const value = EstimatePageSchema.parse(parseExactIntegerJSON("{\"estimates\":[{\"amount\":100,\"clientId\":2001,\"id\":12001,\"issueDate\":\"\",\"number\":\"EST-1001\",\"state\":\"draft\",\"subject\":\"Planning\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listEstimates scenario. */
+export function listEstimatesDefault(): Case<EstimatePage> { return listEstimatesDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getEstimateFound(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getEstimateNotFound(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getEstimateProviderRejected(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEstimateInvalidResponse(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEstimateDefect(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEstimate. */
+export function getEstimateRetry(failure: Failure, retryAfterMs = 0): Case<EstimateRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getEstimate. */
+export function getEstimateDefaultAnswer(): Case<EstimateRecord> {
+  const value = EstimateRecordSchema.parse(parseExactIntegerJSON("{\"amount\":100,\"clientId\":2001,\"id\":12001,\"issueDate\":\"\",\"number\":\"EST-1001\",\"state\":\"draft\",\"subject\":\"Planning\"}"));
+  return branchCase("found", value);
+}
+/** Default getEstimate scenario. */
+export function getEstimateDefault(): Case<EstimateRecord> { return getEstimateDefaultAnswer(); }
+
+/** Script the listed branch. */
+export function listUsersListed(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listUsersProviderRejected(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUsersInvalidResponse(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUsersDefect(value: UserPage, failure?: Failure): Case<UserPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUsers. */
+export function listUsersRetry(failure: Failure, retryAfterMs = 0): Case<UserPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for listUsers. */
+export function listUsersDefaultAnswer(): Case<UserPage> {
+  const value = UserPageSchema.parse(parseExactIntegerJSON("{\"users\":[{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":6001,\"isActive\":true,\"lastName\":\"Lee\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listUsers scenario. */
+export function listUsersDefault(): Case<UserPage> { return listUsersDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getUserFound(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<UserRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getUser. */
+export function getUserDefaultAnswer(): Case<UserRecord> {
+  const value = UserRecordSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":6001,\"isActive\":true,\"lastName\":\"Lee\"}"));
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<UserRecord> { return getUserDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getCurrentUserFound(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getCurrentUserProviderRejected(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCurrentUserInvalidResponse(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCurrentUserDefect(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCurrentUser. */
+export function getCurrentUserRetry(failure: Failure, retryAfterMs = 0): Case<UserRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getCurrentUser. */
+export function getCurrentUserDefaultAnswer(): Case<UserRecord> {
+  const value = UserRecordSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":6001,\"isActive\":true,\"lastName\":\"Lee\"}"));
+  return branchCase("found", value);
+}
+/** Default getCurrentUser scenario. */
+export function getCurrentUserDefault(): Case<UserRecord> { return getCurrentUserDefaultAnswer(); }
 
 /** Script the listed branch. */
 export function listProjectsListed(value: ProjectPage, failure?: Failure): Case<ProjectPage> { return branchCase("listed", value, failure); }
@@ -53,7 +516,7 @@ export function listProjectsDefect(value: ProjectPage, failure?: Failure): Case<
 export function listProjectsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultAnswer for listProjects. */
 export function listProjectsDefaultAnswer(): Case<ProjectPage> {
-  const value = ProjectPageSchema.parse({"projects":[{"id":3001,"isActive":true,"name":"Meridian Website"}]});
+  const value = ProjectPageSchema.parse(parseExactIntegerJSON("{\"projects\":[{\"id\":3001,\"isActive\":true,\"name\":\"Meridian Website\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listProjects scenario. */
@@ -63,6 +526,46 @@ export function listProjectsInvalidKey(): Case<ProjectPage> {
   const value = emptyProjectPage;
   return branchCase("providerRejected", value, { kind: "AUTHENTICATION", provider: ConnectorID, operation: "listProjects", message: "Harvest rejected the token." });
 }
+
+/** Script the found branch. */
+export function getTimeEntryFound(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTimeEntryNotFound(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTimeEntryProviderRejected(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTimeEntryInvalidResponse(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTimeEntryDefect(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTimeEntry. */
+export function getTimeEntryRetry(failure: Failure, retryAfterMs = 0): Case<TimeEntry> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getTimeEntry. */
+export function getTimeEntryDefaultAnswer(): Case<TimeEntry> {
+  const value = TimeEntrySchema.parse(parseExactIntegerJSON("{\"hours\":2.5,\"id\":4001,\"project\":{\"id\":3001},\"spentDate\":\"2026-10-28\"}"));
+  return branchCase("found", value);
+}
+/** Default getTimeEntry scenario. */
+export function getTimeEntryDefault(): Case<TimeEntry> { return getTimeEntryDefaultAnswer(); }
+
+/** Script the found branch. */
+export function getProjectFound(value: Project, failure?: Failure): Case<Project> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProjectInvalidResponse(value: Project, failure?: Failure): Case<Project> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProject. */
+export function getProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for getProject. */
+export function getProjectDefaultAnswer(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"id\":3001,\"isActive\":true,\"name\":\"Meridian Website\"}"));
+  return branchCase("found", value);
+}
+/** Default getProject scenario. */
+export function getProjectDefault(): Case<Project> { return getProjectDefaultAnswer(); }
 
 /** Script the listed branch. */
 export function listTimeEntriesListed(value: TimeEntryPage, failure?: Failure): Case<TimeEntryPage> { return branchCase("listed", value, failure); }
@@ -76,7 +579,7 @@ export function listTimeEntriesDefect(value: TimeEntryPage, failure?: Failure): 
 export function listTimeEntriesRetry(failure: Failure, retryAfterMs = 0): Case<TimeEntryPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultAnswer for listTimeEntries. */
 export function listTimeEntriesDefaultAnswer(): Case<TimeEntryPage> {
-  const value = TimeEntryPageSchema.parse({"timeEntries":[{"hours":2.5,"id":4001,"project":{"id":3001},"spentDate":"2026-10-28"}]});
+  const value = TimeEntryPageSchema.parse(parseExactIntegerJSON("{\"timeEntries\":[{\"hours\":2.5,\"id\":4001,\"project\":{\"id\":3001},\"spentDate\":\"2026-10-28\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listTimeEntries scenario. */
@@ -89,21 +592,93 @@ export function listTimeEntriesInvalidKey(): Case<TimeEntryPage> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getCompany: MockQuery<GetCompanyInput, CompanyRecord>;
+  readonly #listClients: MockQuery<ListClientsInput, ClientPage>;
+  readonly #getClient: MockQuery<GetClientInput, ClientRecord>;
+  readonly #listContacts: MockQuery<ListContactsInput, ContactPage>;
+  readonly #getContact: MockQuery<GetContactInput, ContactRecord>;
+  readonly #listTasks: MockQuery<ListTasksInput, TaskPage>;
+  readonly #getTask: MockQuery<GetTaskInput, TaskRecord>;
+  readonly #listInvoices: MockQuery<ListInvoicesInput, InvoicePage>;
+  readonly #getInvoice: MockQuery<GetInvoiceInput, InvoiceRecord>;
+  readonly #listExpenses: MockQuery<ListExpensesInput, ExpensePage>;
+  readonly #getExpense: MockQuery<GetExpenseInput, ExpenseRecord>;
+  readonly #listEstimates: MockQuery<ListEstimatesInput, EstimatePage>;
+  readonly #getEstimate: MockQuery<GetEstimateInput, EstimateRecord>;
+  readonly #listUsers: MockQuery<ListUsersInput, UserPage>;
+  readonly #getUser: MockQuery<GetUserInput, UserRecord>;
+  readonly #getCurrentUser: MockQuery<GetCurrentUserInput, UserRecord>;
   readonly #listProjects: MockQuery<ListProjectsInput, ProjectPage>;
+  readonly #getTimeEntry: MockQuery<GetTimeEntryInput, TimeEntry>;
+  readonly #getProject: MockQuery<GetProjectInput, Project>;
   readonly #listTimeEntries: MockQuery<ListTimeEntriesInput, TimeEntryPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getCompany = newQuery<GetCompanyInput, CompanyRecord>(GetCompanyDefinition).default(getCompanyDefault());
+    this.#listClients = newQuery<ListClientsInput, ClientPage>(ListClientsDefinition).default(listClientsDefault());
+    this.#getClient = newQuery<GetClientInput, ClientRecord>(GetClientDefinition).default(getClientDefault());
+    this.#listContacts = newQuery<ListContactsInput, ContactPage>(ListContactsDefinition).default(listContactsDefault());
+    this.#getContact = newQuery<GetContactInput, ContactRecord>(GetContactDefinition).default(getContactDefault());
+    this.#listTasks = newQuery<ListTasksInput, TaskPage>(ListTasksDefinition).default(listTasksDefault());
+    this.#getTask = newQuery<GetTaskInput, TaskRecord>(GetTaskDefinition).default(getTaskDefault());
+    this.#listInvoices = newQuery<ListInvoicesInput, InvoicePage>(ListInvoicesDefinition).default(listInvoicesDefault());
+    this.#getInvoice = newQuery<GetInvoiceInput, InvoiceRecord>(GetInvoiceDefinition).default(getInvoiceDefault());
+    this.#listExpenses = newQuery<ListExpensesInput, ExpensePage>(ListExpensesDefinition).default(listExpensesDefault());
+    this.#getExpense = newQuery<GetExpenseInput, ExpenseRecord>(GetExpenseDefinition).default(getExpenseDefault());
+    this.#listEstimates = newQuery<ListEstimatesInput, EstimatePage>(ListEstimatesDefinition).default(listEstimatesDefault());
+    this.#getEstimate = newQuery<GetEstimateInput, EstimateRecord>(GetEstimateDefinition).default(getEstimateDefault());
+    this.#listUsers = newQuery<ListUsersInput, UserPage>(ListUsersDefinition).default(listUsersDefault());
+    this.#getUser = newQuery<GetUserInput, UserRecord>(GetUserDefinition).default(getUserDefault());
+    this.#getCurrentUser = newQuery<GetCurrentUserInput, UserRecord>(GetCurrentUserDefinition).default(getCurrentUserDefault());
     this.#listProjects = newQuery<ListProjectsInput, ProjectPage>(ListProjectsDefinition).default(listProjectsDefault());
+    this.#getTimeEntry = newQuery<GetTimeEntryInput, TimeEntry>(GetTimeEntryDefinition).default(getTimeEntryDefault());
+    this.#getProject = newQuery<GetProjectInput, Project>(GetProjectDefinition).default(getProjectDefault());
     this.#listTimeEntries = newQuery<ListTimeEntriesInput, TimeEntryPage>(ListTimeEntriesDefinition).default(listTimeEntriesDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getCompany(): MockQuery<GetCompanyInput, CompanyRecord> { return this.#getCompany; }
+  listClients(): MockQuery<ListClientsInput, ClientPage> { return this.#listClients; }
+  getClient(): MockQuery<GetClientInput, ClientRecord> { return this.#getClient; }
+  listContacts(): MockQuery<ListContactsInput, ContactPage> { return this.#listContacts; }
+  getContact(): MockQuery<GetContactInput, ContactRecord> { return this.#getContact; }
+  listTasks(): MockQuery<ListTasksInput, TaskPage> { return this.#listTasks; }
+  getTask(): MockQuery<GetTaskInput, TaskRecord> { return this.#getTask; }
+  listInvoices(): MockQuery<ListInvoicesInput, InvoicePage> { return this.#listInvoices; }
+  getInvoice(): MockQuery<GetInvoiceInput, InvoiceRecord> { return this.#getInvoice; }
+  listExpenses(): MockQuery<ListExpensesInput, ExpensePage> { return this.#listExpenses; }
+  getExpense(): MockQuery<GetExpenseInput, ExpenseRecord> { return this.#getExpense; }
+  listEstimates(): MockQuery<ListEstimatesInput, EstimatePage> { return this.#listEstimates; }
+  getEstimate(): MockQuery<GetEstimateInput, EstimateRecord> { return this.#getEstimate; }
+  listUsers(): MockQuery<ListUsersInput, UserPage> { return this.#listUsers; }
+  getUser(): MockQuery<GetUserInput, UserRecord> { return this.#getUser; }
+  getCurrentUser(): MockQuery<GetCurrentUserInput, UserRecord> { return this.#getCurrentUser; }
   listProjects(): MockQuery<ListProjectsInput, ProjectPage> { return this.#listProjects; }
+  getTimeEntry(): MockQuery<GetTimeEntryInput, TimeEntry> { return this.#getTimeEntry; }
+  getProject(): MockQuery<GetProjectInput, Project> { return this.#getProject; }
   listTimeEntries(): MockQuery<ListTimeEntriesInput, TimeEntryPage> { return this.#listTimeEntries; }
   assertNoFailures(): void {
+    this.#getCompany.assertNoFailures();
+    this.#listClients.assertNoFailures();
+    this.#getClient.assertNoFailures();
+    this.#listContacts.assertNoFailures();
+    this.#getContact.assertNoFailures();
+    this.#listTasks.assertNoFailures();
+    this.#getTask.assertNoFailures();
+    this.#listInvoices.assertNoFailures();
+    this.#getInvoice.assertNoFailures();
+    this.#listExpenses.assertNoFailures();
+    this.#getExpense.assertNoFailures();
+    this.#listEstimates.assertNoFailures();
+    this.#getEstimate.assertNoFailures();
+    this.#listUsers.assertNoFailures();
+    this.#getUser.assertNoFailures();
+    this.#getCurrentUser.assertNoFailures();
     this.#listProjects.assertNoFailures();
+    this.#getTimeEntry.assertNoFailures();
+    this.#getProject.assertNoFailures();
     this.#listTimeEntries.assertNoFailures();
   }
 }

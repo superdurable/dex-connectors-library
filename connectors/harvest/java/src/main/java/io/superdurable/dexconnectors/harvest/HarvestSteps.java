@@ -1,0 +1,686 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.harvest;
+
+import com.fasterxml.jackson.annotation.*;
+
+import io.superdurable.dexconnectors.sdk.*;
+
+import java.util.function.Function;
+
+/** Operation-specific Dex Step factories for Harvest. */
+public final class HarvestSteps {
+    private HarvestSteps() {}
+
+    /** Concrete Dex Step input for a ListProjects result. */
+    public static final class ListProjectsResult extends QueryResult<ProjectPage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListProjectsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ProjectPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListProjects query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListProjectsInput, ProjectPage, ListProjectsResult>
+                    newListProjectsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListProjectsInput, ProjectPage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListProjectsInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListProjectsResult::new);
+    }
+
+    /** Concrete Dex Step input for a ListTimeEntries result. */
+    public static final class ListTimeEntriesResult extends QueryResult<TimeEntryPage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListTimeEntriesResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TimeEntryPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListTimeEntries query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListTimeEntriesInput, TimeEntryPage, ListTimeEntriesResult>
+                    newListTimeEntriesStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListTimeEntriesInput, TimeEntryPage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListTimeEntriesInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListTimeEntriesResult::new);
+    }
+
+    /** Concrete Dex Step input for a ListClients result. */
+    public static final class ListClientsResult extends QueryResult<ClientPage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListClientsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ClientPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListClients query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListClientsInput, ClientPage, ListClientsResult>
+                    newListClientsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListClientsInput, ClientPage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListClientsInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListClientsResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetClient result. */
+    public static final class GetClientResult extends QueryResult<ClientRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetClientResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ClientRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetClient query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetClientInput, ClientRecord, GetClientResult>
+                    newGetClientStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetClientInput, ClientRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, GetClientInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetClientResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetProject result. */
+    public static final class GetProjectResult extends QueryResult<Project> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetProjectResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Project value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetProject query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetProjectInput, Project, GetProjectResult>
+                    newGetProjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetProjectInput, Project> operation,
+                            ConnectionRef connection,
+                            Function<I, GetProjectInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetProjectResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetTimeEntry result. */
+    public static final class GetTimeEntryResult extends QueryResult<TimeEntry> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetTimeEntryResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TimeEntry value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetTimeEntry query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetTimeEntryInput, TimeEntry, GetTimeEntryResult>
+                    newGetTimeEntryStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetTimeEntryInput, TimeEntry> operation,
+                            ConnectionRef connection,
+                            Function<I, GetTimeEntryInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetTimeEntryResult::new);
+    }
+
+    /** Concrete Dex Step input for a ListUsers result. */
+    public static final class ListUsersResult extends QueryResult<UserPage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListUsersResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") UserPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListUsers query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListUsersInput, UserPage, ListUsersResult> newListUsersStep(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Query<ListUsersInput, UserPage> operation,
+                    ConnectionRef connection,
+                    Function<I, ListUsersInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListUsersResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetUser result. */
+    public static final class GetUserResult extends QueryResult<UserRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetUserResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") UserRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetUser query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetUserInput, UserRecord, GetUserResult> newGetUserStep(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Query<GetUserInput, UserRecord> operation,
+                    ConnectionRef connection,
+                    Function<I, GetUserInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetUserResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetCurrentUser result. */
+    public static final class GetCurrentUserResult extends QueryResult<UserRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetCurrentUserResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") UserRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetCurrentUser query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetCurrentUserInput, UserRecord, GetCurrentUserResult>
+                    newGetCurrentUserStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetCurrentUserInput, UserRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, GetCurrentUserInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetCurrentUserResult::new);
+    }
+
+    /** Concrete Dex Step input for a ListContacts result. */
+    public static final class ListContactsResult extends QueryResult<ContactPage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListContactsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ContactPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListContacts query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListContactsInput, ContactPage, ListContactsResult>
+                    newListContactsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListContactsInput, ContactPage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListContactsInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListContactsResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetContact result. */
+    public static final class GetContactResult extends QueryResult<ContactRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetContactResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ContactRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetContact query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetContactInput, ContactRecord, GetContactResult>
+                    newGetContactStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetContactInput, ContactRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, GetContactInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetContactResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetCompany result. */
+    public static final class GetCompanyResult extends QueryResult<CompanyRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetCompanyResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") CompanyRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetCompany query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetCompanyInput, CompanyRecord, GetCompanyResult>
+                    newGetCompanyStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetCompanyInput, CompanyRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, GetCompanyInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetCompanyResult::new);
+    }
+
+    /** Concrete Dex Step input for a ListTasks result. */
+    public static final class ListTasksResult extends QueryResult<TaskPage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListTasksResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TaskPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListTasks query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListTasksInput, TaskPage, ListTasksResult> newListTasksStep(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Query<ListTasksInput, TaskPage> operation,
+                    ConnectionRef connection,
+                    Function<I, ListTasksInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListTasksResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetTask result. */
+    public static final class GetTaskResult extends QueryResult<TaskRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetTaskResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TaskRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetTask query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetTaskInput, TaskRecord, GetTaskResult> newGetTaskStep(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Query<GetTaskInput, TaskRecord> operation,
+                    ConnectionRef connection,
+                    Function<I, GetTaskInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetTaskResult::new);
+    }
+
+    /** Concrete Dex Step input for a ListInvoices result. */
+    public static final class ListInvoicesResult extends QueryResult<InvoicePage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListInvoicesResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InvoicePage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListInvoices query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListInvoicesInput, InvoicePage, ListInvoicesResult>
+                    newListInvoicesStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListInvoicesInput, InvoicePage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListInvoicesInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListInvoicesResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetInvoice result. */
+    public static final class GetInvoiceResult extends QueryResult<InvoiceRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetInvoiceResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InvoiceRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetInvoice query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetInvoiceInput, InvoiceRecord, GetInvoiceResult>
+                    newGetInvoiceStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetInvoiceInput, InvoiceRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, GetInvoiceInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetInvoiceResult::new);
+    }
+
+    /** Concrete Dex Step input for a ListExpenses result. */
+    public static final class ListExpensesResult extends QueryResult<ExpensePage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListExpensesResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ExpensePage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListExpenses query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListExpensesInput, ExpensePage, ListExpensesResult>
+                    newListExpensesStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListExpensesInput, ExpensePage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListExpensesInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListExpensesResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetExpense result. */
+    public static final class GetExpenseResult extends QueryResult<ExpenseRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetExpenseResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ExpenseRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetExpense query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetExpenseInput, ExpenseRecord, GetExpenseResult>
+                    newGetExpenseStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetExpenseInput, ExpenseRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, GetExpenseInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetExpenseResult::new);
+    }
+
+    /** Concrete Dex Step input for a ListEstimates result. */
+    public static final class ListEstimatesResult extends QueryResult<EstimatePage> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public ListEstimatesResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EstimatePage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the ListEstimates query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListEstimatesInput, EstimatePage, ListEstimatesResult>
+                    newListEstimatesStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListEstimatesInput, EstimatePage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListEstimatesInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListEstimatesResult::new);
+    }
+
+    /** Concrete Dex Step input for a GetEstimate result. */
+    public static final class GetEstimateResult extends QueryResult<EstimateRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public GetEstimateResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EstimateRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the GetEstimate query to a named connection and configure its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetEstimateInput, EstimateRecord, GetEstimateResult>
+                    newGetEstimateStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetEstimateInput, EstimateRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, GetEstimateInput> mapInput) {
+        return bindQuery(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetEstimateResult::new);
+    }
+
+    private static <I, T, O, R extends QueryResult<O>>
+            QueryStep.ConfigBuilder<I, T, O, R> bindQuery(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Query<T, O> operation,
+                    ConnectionRef connection,
+                    Function<I, T> mapInput,
+                    QueryStep.QueryResultFactory<O, R> resultFactory) {
+        if (!"harvest".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Harvest connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType, inputType, annotations, operation, connection, mapInput, resultFactory);
+    }
+}

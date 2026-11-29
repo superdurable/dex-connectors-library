@@ -13,6 +13,468 @@ def _replace_nil_slices(value: Any, depth: int) -> Any:
     return tuple(_replace_nil_slices(item, depth - 1) for item in value)
 
 
+# GetCompanyInput selects the company for the connected Harvest account.
+@dataclass(frozen=True, slots=True)
+class GetCompanyInput:
+    pass
+
+
+setattr(GetCompanyInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CompanyRecord contains the account's company settings.
+@dataclass(frozen=True, slots=True)
+class CompanyRecord:
+    # Name is the company name.
+    name: str = ''
+    # FullDomain is the Harvest account's domain.
+    full_domain: str = _dataclass_field(default='', metadata={'dex_json_name': 'fullDomain'})
+    # IsActive reports whether the company is active.
+    is_active: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'isActive'})
+    # WantsTimestampTimers identifies the account's timer style.
+    wants_timestamp_timers: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'wantsTimestampTimers'})
+    # WeeklyCapacitySeconds is the company's weekly capacity in seconds.
+    weekly_capacity_seconds: int = _dataclass_field(default=0, metadata={'dex_json_name': 'weeklyCapacitySeconds'})
+
+
+setattr(CompanyRecord, '__module__', 'dex_connectors.harvest.models')
+
+
+# ListClientsInput selects one cursor-paginated page of Harvest clients.
+@dataclass(frozen=True, slots=True)
+class ListClientsInput:
+    # Cursor is the opaque cursor from the previous page; blank starts a listing.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PerPage is the page size, from 1 through 2000; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+
+
+setattr(ListClientsInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ClientRecord is the public identity and editable details of a Harvest client.
+@dataclass(frozen=True, slots=True)
+class ClientRecord:
+    # ID is assigned by Harvest.
+    id: int = 0
+    # Name is the client display name.
+    name: str = ''
+    # IsActive reports whether the client is active rather than archived.
+    is_active: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'isActive'})
+    # Address is the optional physical or mailing address.
+    address: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Currency is the client's ISO currency code.
+    currency: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ClientRecord, '__module__', 'dex_connectors.harvest.models')
+
+
+# ClientPage contains one page of clients and its next cursor.
+@dataclass(frozen=True, slots=True)
+class ClientPage:
+    # Clients are returned in Harvest's creation-date order.
+    clients: tuple[ClientRecord, ...] = ()
+    # NextCursor is blank on the final page.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'clients', _replace_nil_slices(self.clients, 1))
+
+
+ClientPage.__annotations__['clients'] = tuple[ClientRecord, ...] | None
+ClientPage.__dataclass_fields__['clients'].type = tuple[ClientRecord, ...] | None
+setattr(ClientPage, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetClientInput identifies a client by its positive Harvest ID.
+@dataclass(frozen=True, slots=True)
+class GetClientInput:
+    # ID is the client ID in Harvest.
+    id: int = 0
+
+
+setattr(GetClientInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ListContactsInput selects a page of Harvest client contacts.
+@dataclass(frozen=True, slots=True)
+class ListContactsInput:
+    # ClientID optionally restricts results to one client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId', 'dex_json_omit_default': True})
+    # Cursor is the opaque cursor returned by the prior page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PerPage is from 1 to 2000; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+
+
+setattr(ListContactsInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ContactRecord is a Harvest client contact.
+@dataclass(frozen=True, slots=True)
+class ContactRecord:
+    # ID is assigned by Harvest.
+    id: int = 0
+    # ClientID identifies the owning client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId'})
+    # FirstName is the contact's given name.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    # LastName is the contact's family name.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    # Email is the optional contact email.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ContactRecord, '__module__', 'dex_connectors.harvest.models')
+
+
+# ContactPage contains one page of contacts and its next cursor.
+@dataclass(frozen=True, slots=True)
+class ContactPage:
+    # Contacts are the records in this page.
+    contacts: tuple[ContactRecord, ...] = ()
+    # NextCursor is blank for the final page.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'contacts', _replace_nil_slices(self.contacts, 1))
+
+
+ContactPage.__annotations__['contacts'] = tuple[ContactRecord, ...] | None
+ContactPage.__dataclass_fields__['contacts'].type = tuple[ContactRecord, ...] | None
+setattr(ContactPage, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetContactInput identifies a Harvest contact.
+@dataclass(frozen=True, slots=True)
+class GetContactInput:
+    id: int = 0
+
+
+setattr(GetContactInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ListTasksInput selects one cursor-paginated page of tasks.
+@dataclass(frozen=True, slots=True)
+class ListTasksInput:
+    # Cursor is the opaque cursor returned by the prior page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PerPage is from 1 to 2000; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+    # IsActive optionally filters by active state.
+    is_active: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isActive', 'dex_json_omit_default': True})
+
+
+setattr(ListTasksInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# TaskRecord is a Harvest task and its project defaults.
+@dataclass(frozen=True, slots=True)
+class TaskRecord:
+    # ID is assigned by Harvest.
+    id: int = 0
+    # Name is the task label.
+    name: str = ''
+    # BillableByDefault is the default billable state.
+    billable_by_default: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'billableByDefault'})
+    # DefaultHourlyRate is the rate in the account currency.
+    default_hourly_rate: float = _dataclass_field(default=0.0, metadata={'dex_json_name': 'defaultHourlyRate'})
+    # IsDefault controls automatic assignment to new projects.
+    is_default: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'isDefault'})
+    # IsActive reports whether the task is active.
+    is_active: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'isActive'})
+
+
+setattr(TaskRecord, '__module__', 'dex_connectors.harvest.models')
+
+
+# TaskPage contains a task page and cursor.
+@dataclass(frozen=True, slots=True)
+class TaskPage:
+    # Tasks are the records in this page.
+    tasks: tuple[TaskRecord, ...] = ()
+    # NextCursor is blank on the final page.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'tasks', _replace_nil_slices(self.tasks, 1))
+
+
+TaskPage.__annotations__['tasks'] = tuple[TaskRecord, ...] | None
+TaskPage.__dataclass_fields__['tasks'].type = tuple[TaskRecord, ...] | None
+setattr(TaskPage, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetTaskInput identifies a task by its Harvest ID.
+@dataclass(frozen=True, slots=True)
+class GetTaskInput:
+    id: int = 0
+
+
+setattr(GetTaskInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ListInvoicesInput selects one cursor-paginated invoice page.
+@dataclass(frozen=True, slots=True)
+class ListInvoicesInput:
+    # Cursor is the opaque cursor returned by the prior page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PerPage is from 1 to 2000; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+    # ClientID optionally restricts invoices to one client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId', 'dex_json_omit_default': True})
+    # State optionally selects draft, open, paid, or closed invoices.
+    state: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListInvoicesInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# InvoiceRecord contains summary fields for a Harvest invoice.
+@dataclass(frozen=True, slots=True)
+class InvoiceRecord:
+    # ID is assigned by Harvest.
+    id: int = 0
+    # ClientID identifies the billed client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId'})
+    # Number is the invoice number.
+    number: str = ''
+    # Subject is the invoice subject.
+    subject: str = ''
+    # State is draft, open, paid, or closed.
+    state: str = ''
+    # Amount is the invoice total in its currency.
+    amount: float = 0.0
+    # DueAmount is the unpaid amount in its currency.
+    due_amount: float = _dataclass_field(default=0.0, metadata={'dex_json_name': 'dueAmount'})
+    # IssueDate is the issue date in YYYY-MM-DD form.
+    issue_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'issueDate'})
+    # DueDate is the due date in YYYY-MM-DD form.
+    due_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'dueDate'})
+
+
+setattr(InvoiceRecord, '__module__', 'dex_connectors.harvest.models')
+
+
+# InvoicePage contains one invoice page and its next cursor.
+@dataclass(frozen=True, slots=True)
+class InvoicePage:
+    # Invoices are the records in this page.
+    invoices: tuple[InvoiceRecord, ...] = ()
+    # NextCursor is blank on the final page.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'invoices', _replace_nil_slices(self.invoices, 1))
+
+
+InvoicePage.__annotations__['invoices'] = tuple[InvoiceRecord, ...] | None
+InvoicePage.__dataclass_fields__['invoices'].type = tuple[InvoiceRecord, ...] | None
+setattr(InvoicePage, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetInvoiceInput identifies an invoice by its Harvest ID.
+@dataclass(frozen=True, slots=True)
+class GetInvoiceInput:
+    id: int = 0
+
+
+setattr(GetInvoiceInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ListExpensesInput selects one cursor-paginated expense page.
+@dataclass(frozen=True, slots=True)
+class ListExpensesInput:
+    # Cursor is the opaque cursor returned by the prior page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PerPage is from 1 to 2000; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+    # ProjectID optionally filters by project.
+    project_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'projectId', 'dex_json_omit_default': True})
+
+
+setattr(ListExpensesInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ExpenseRecord summarizes a Harvest expense.
+@dataclass(frozen=True, slots=True)
+class ExpenseRecord:
+    # ID is assigned by Harvest.
+    id: int = 0
+    # ProjectID identifies the charged project.
+    project_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'projectId'})
+    # CategoryID identifies the expense category.
+    category_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'categoryId'})
+    # Notes describe the expense.
+    notes: str = ''
+    # TotalCost is the cost in the client's currency.
+    total_cost: float = _dataclass_field(default=0.0, metadata={'dex_json_name': 'totalCost'})
+    # SpentDate is the date the expense occurred.
+    spent_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'spentDate'})
+    # Billable reports whether the expense is billable.
+    billable: bool = False
+
+
+setattr(ExpenseRecord, '__module__', 'dex_connectors.harvest.models')
+
+
+# ExpensePage contains one expense page and its next cursor.
+@dataclass(frozen=True, slots=True)
+class ExpensePage:
+    # Expenses are the records in this page.
+    expenses: tuple[ExpenseRecord, ...] = ()
+    # NextCursor is blank on the final page.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'expenses', _replace_nil_slices(self.expenses, 1))
+
+
+ExpensePage.__annotations__['expenses'] = tuple[ExpenseRecord, ...] | None
+ExpensePage.__dataclass_fields__['expenses'].type = tuple[ExpenseRecord, ...] | None
+setattr(ExpensePage, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetExpenseInput identifies an expense by Harvest ID.
+@dataclass(frozen=True, slots=True)
+class GetExpenseInput:
+    id: int = 0
+
+
+setattr(GetExpenseInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ListEstimatesInput selects one cursor-paginated estimate page.
+@dataclass(frozen=True, slots=True)
+class ListEstimatesInput:
+    # Cursor is the opaque cursor returned by the prior page.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PerPage is from 1 to 2000; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+    # ClientID optionally restricts estimates to one client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId', 'dex_json_omit_default': True})
+    # State optionally selects draft, sent, accepted, or declined estimates.
+    state: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListEstimatesInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# EstimateRecord contains summary fields for a Harvest estimate.
+@dataclass(frozen=True, slots=True)
+class EstimateRecord:
+    # ID is assigned by Harvest.
+    id: int = 0
+    # ClientID identifies the quoted client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId'})
+    # Number is the estimate number.
+    number: str = ''
+    # Subject is the estimate subject.
+    subject: str = ''
+    # State is draft, sent, accepted, or declined.
+    state: str = ''
+    # Amount is the estimate total in its currency.
+    amount: float = 0.0
+    # IssueDate is the issue date in YYYY-MM-DD form.
+    issue_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'issueDate'})
+
+
+setattr(EstimateRecord, '__module__', 'dex_connectors.harvest.models')
+
+
+# EstimatePage contains one estimate page and its next cursor.
+@dataclass(frozen=True, slots=True)
+class EstimatePage:
+    # Estimates are the records in this page.
+    estimates: tuple[EstimateRecord, ...] = ()
+    # NextCursor is blank on the final page.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'estimates', _replace_nil_slices(self.estimates, 1))
+
+
+EstimatePage.__annotations__['estimates'] = tuple[EstimateRecord, ...] | None
+EstimatePage.__dataclass_fields__['estimates'].type = tuple[EstimateRecord, ...] | None
+setattr(EstimatePage, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetEstimateInput identifies an estimate by Harvest ID.
+@dataclass(frozen=True, slots=True)
+class GetEstimateInput:
+    id: int = 0
+
+
+setattr(GetEstimateInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ListUsersInput selects one cursor-paginated page of Harvest users.
+@dataclass(frozen=True, slots=True)
+class ListUsersInput:
+    # Cursor is the opaque cursor from the previous page; blank starts a listing.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PerPage is the page size, from 1 through 2000; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+
+
+setattr(ListUsersInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UserRecord is a Harvest teammate's identity and active state.
+@dataclass(frozen=True, slots=True)
+class UserRecord:
+    # ID is assigned by Harvest.
+    id: int = 0
+    # FirstName is the user's first name.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    # LastName is the user's last name.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    # Email is the user's account email address.
+    email: str = ''
+    # IsActive reports whether the user is active.
+    is_active: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'isActive'})
+
+
+setattr(UserRecord, '__module__', 'dex_connectors.harvest.models')
+
+
+# UserPage contains one page of users and its next cursor.
+@dataclass(frozen=True, slots=True)
+class UserPage:
+    # Users are returned in Harvest's creation-date order.
+    users: tuple[UserRecord, ...] = ()
+    # NextCursor is blank on the final page.
+    next_cursor: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextCursor', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'users', _replace_nil_slices(self.users, 1))
+
+
+UserPage.__annotations__['users'] = tuple[UserRecord, ...] | None
+UserPage.__dataclass_fields__['users'].type = tuple[UserRecord, ...] | None
+setattr(UserPage, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetUserInput identifies one Harvest user.
+@dataclass(frozen=True, slots=True)
+class GetUserInput:
+    # ID is the positive Harvest user ID.
+    id: int = 0
+
+
+setattr(GetUserInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetCurrentUserInput selects the user who owns the connection.
+@dataclass(frozen=True, slots=True)
+class GetCurrentUserInput:
+    pass
+
+
+setattr(GetCurrentUserInput, '__module__', 'dex_connectors.harvest.models')
+
+
 # ListProjectsInput selects a Harvest project page; Cursor comes from the prior result.
 @dataclass(frozen=True, slots=True)
 class ListProjectsInput:
@@ -56,16 +518,14 @@ ProjectPage.__dataclass_fields__['projects'].type = tuple[Project, ...] | None
 setattr(ProjectPage, '__module__', 'dex_connectors.harvest.models')
 
 
-# ListTimeEntriesInput selects a Harvest time-entry page; Cursor comes from the prior result.
+# GetTimeEntryInput identifies one Harvest time entry.
 @dataclass(frozen=True, slots=True)
-class ListTimeEntriesInput:
-    # Cursor is the opaque token from the prior page; blank selects the first.
-    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
-    # PerPage caps records in one page; zero uses 100.
-    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+class GetTimeEntryInput:
+    # ID is the positive time-entry ID.
+    id: int = 0
 
 
-setattr(ListTimeEntriesInput, '__module__', 'dex_connectors.harvest.models')
+setattr(GetTimeEntryInput, '__module__', 'dex_connectors.harvest.models')
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +551,28 @@ class TimeEntry:
 
 
 setattr(TimeEntry, '__module__', 'dex_connectors.harvest.models')
+
+
+# GetProjectInput identifies one Harvest project.
+@dataclass(frozen=True, slots=True)
+class GetProjectInput:
+    # ID is the positive Harvest project ID.
+    id: int = 0
+
+
+setattr(GetProjectInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# ListTimeEntriesInput selects a Harvest time-entry page; Cursor comes from the prior result.
+@dataclass(frozen=True, slots=True)
+class ListTimeEntriesInput:
+    # Cursor is the opaque token from the prior page; blank selects the first.
+    cursor: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PerPage caps records in one page; zero uses 100.
+    per_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'perPage', 'dex_json_omit_default': True})
+
+
+setattr(ListTimeEntriesInput, '__module__', 'dex_connectors.harvest.models')
 
 
 # TimeEntryPage contains tracked time and a cursor for the next page.

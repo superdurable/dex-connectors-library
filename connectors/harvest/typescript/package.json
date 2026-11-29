@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-harvest",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Harvest connector for Dex TypeScript applications",
   "repository": { "type": "git", "url": "git+https://github.com/superdurable/dex-connectors-library.git", "directory": "connectors/harvest/typescript" },
@@ -15,6 +15,7 @@
     "build": "tsup src/index.ts --format esm --dts --clean",
     "example:worker": "tsx examples/harvest-lookup/main.ts",
     "example:start": "tsx examples/harvest-lookup/start.ts",
+    "integration:account-records": "tsx examples/account-records/integration.ts",
     "integration:harvest-lookup": "tsx examples/harvest-lookup/integration.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",

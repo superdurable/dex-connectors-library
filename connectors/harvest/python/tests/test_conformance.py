@@ -17,7 +17,7 @@ import connector_scenarios as conformance  # noqa: E402
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/harvest/scenarios.json")
-    if scenario["operation"] in {"listProjects", "listTimeEntries"}
+    if scenario["operation"].startswith(("list", "get"))
 ]
 CONNECTION = sdk.ConnectionRef("harvest", "harvest")
 ADAPTER = conformance.PythonOperationAdapter(
@@ -27,7 +27,12 @@ ADAPTER = conformance.PythonOperationAdapter(
     lambda http_client, recorder: connector.Client(
         connector.Config(account_id="123", base_url="http://127.0.0.1:12345"),
         conformance.static_credentials(
-            CONNECTION, connector.Credentials(api_key=sdk.SecretString("test-secret-key"))
+            CONNECTION,
+            connector.Credentials(
+                api_key=sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-invalid-token") else "test-secret-key"
+                )
+            ),
         ),
         http_client,
     ),

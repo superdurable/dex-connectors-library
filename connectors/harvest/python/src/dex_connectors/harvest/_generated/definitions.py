@@ -16,12 +16,279 @@ from dex_connectors.sdk import (
 
 CONNECTOR_ID = "harvest"
 PROVIDER = "harvest"
+GET_COMPANY_OPERATION_ID = "getCompany"
+LIST_CLIENTS_OPERATION_ID = "listClients"
+GET_CLIENT_OPERATION_ID = "getClient"
+LIST_CONTACTS_OPERATION_ID = "listContacts"
+GET_CONTACT_OPERATION_ID = "getContact"
+LIST_TASKS_OPERATION_ID = "listTasks"
+GET_TASK_OPERATION_ID = "getTask"
+LIST_INVOICES_OPERATION_ID = "listInvoices"
+GET_INVOICE_OPERATION_ID = "getInvoice"
+LIST_EXPENSES_OPERATION_ID = "listExpenses"
+GET_EXPENSE_OPERATION_ID = "getExpense"
+LIST_ESTIMATES_OPERATION_ID = "listEstimates"
+GET_ESTIMATE_OPERATION_ID = "getEstimate"
+LIST_USERS_OPERATION_ID = "listUsers"
+GET_USER_OPERATION_ID = "getUser"
+GET_CURRENT_USER_OPERATION_ID = "getCurrentUser"
 LIST_PROJECTS_OPERATION_ID = "listProjects"
+GET_TIME_ENTRY_OPERATION_ID = "getTimeEntry"
+GET_PROJECT_OPERATION_ID = "getProject"
 LIST_TIME_ENTRIES_OPERATION_ID = "listTimeEntries"
 DEFECT = "defect"
+FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
+NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+
+GET_COMPANY_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_COMPANY_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest returned the company settings.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the company read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CLIENTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CLIENTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Harvest returned the client page.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the client read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_CLIENT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_CLIENT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest returned the client.", False),
+        BranchDefinition(NOT_FOUND, "The client ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the client read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CONTACTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CONTACTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Harvest confirmed the contact result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_CONTACT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest confirmed the contact result.", False),
+        BranchDefinition(NOT_FOUND, "The contact does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_TASKS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TASKS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Harvest confirmed the task result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the task operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_TASK_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_TASK_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest confirmed the task result.", False),
+        BranchDefinition(NOT_FOUND, "The task ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the task operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_INVOICES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_INVOICES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Harvest confirmed the invoice result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the invoice operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_INVOICE_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_INVOICE_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest confirmed the invoice result.", False),
+        BranchDefinition(NOT_FOUND, "The invoice ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the invoice operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_EXPENSES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_EXPENSES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Harvest confirmed the expense result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the expense operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_EXPENSE_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_EXPENSE_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest confirmed the expense result.", False),
+        BranchDefinition(NOT_FOUND, "The expense ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the expense operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_ESTIMATES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_ESTIMATES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Harvest confirmed the estimate result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the estimate operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_ESTIMATE_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_ESTIMATE_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest confirmed the estimate result.", False),
+        BranchDefinition(NOT_FOUND, "The estimate ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the estimate operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_USERS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_USERS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Harvest confirmed the user result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_USER_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_USER_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest confirmed the user result.", False),
+        BranchDefinition(NOT_FOUND, "The user does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_CURRENT_USER_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_CURRENT_USER_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest confirmed the user result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
 
 LIST_PROJECTS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_PROJECTS_OPERATION_ID),
@@ -30,6 +297,38 @@ LIST_PROJECTS_DEFINITION = QueryDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Harvest conclusively rejected the read.", True),
         BranchDefinition(INVALID_RESPONSE, "Harvest returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_TIME_ENTRY_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_TIME_ENTRY_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest confirmed the time-entry result.", False),
+        BranchDefinition(NOT_FOUND, "The time entry does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_PROJECT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Harvest returned the project.", False),
+        BranchDefinition(NOT_FOUND, "The project ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the project read.", True),
+        BranchDefinition(INVALID_RESPONSE, "Harvest returned unusable JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=45),

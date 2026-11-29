@@ -1,0 +1,501 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+use serde::{Deserialize, Serialize};
+
+fn is_zero(value: &i64) -> bool {
+    *value == 0
+}
+
+/// GetCompanyInput selects the company for the connected Harvest account.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetCompanyInput {}
+
+/// CompanyRecord contains the account's company settings.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CompanyRecord {
+    /// Name is the company name.
+    pub name: String,
+    /// FullDomain is the Harvest account's domain.
+    pub full_domain: String,
+    /// IsActive reports whether the company is active.
+    pub is_active: bool,
+    /// WantsTimestampTimers identifies the account's timer style.
+    pub wants_timestamp_timers: bool,
+    /// WeeklyCapacitySeconds is the company's weekly capacity in seconds.
+    pub weekly_capacity_seconds: i64,
+}
+
+/// ListClientsInput selects one cursor-paginated page of Harvest clients.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListClientsInput {
+    /// Cursor is the opaque cursor from the previous page; blank starts a listing.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage is the page size, from 1 through 2000; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+}
+
+/// ClientRecord is the public identity and editable details of a Harvest client.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ClientRecord {
+    /// ID is assigned by Harvest.
+    pub id: i64,
+    /// Name is the client display name.
+    pub name: String,
+    /// IsActive reports whether the client is active rather than archived.
+    pub is_active: bool,
+    /// Address is the optional physical or mailing address.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub address: String,
+    /// Currency is the client's ISO currency code.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub currency: String,
+}
+
+/// ClientPage contains one page of clients and its next cursor.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ClientPage {
+    /// Clients are returned in Harvest's creation-date order.
+    pub clients: Vec<ClientRecord>,
+    /// NextCursor is blank on the final page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}
+
+/// GetClientInput identifies a client by its positive Harvest ID.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetClientInput {
+    /// ID is the client ID in Harvest.
+    pub id: i64,
+}
+
+/// ListContactsInput selects a page of Harvest client contacts.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListContactsInput {
+    /// ClientID optionally restricts results to one client.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub client_id: i64,
+    /// Cursor is the opaque cursor returned by the prior page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage is from 1 to 2000; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+}
+
+/// ContactRecord is a Harvest client contact.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ContactRecord {
+    /// ID is assigned by Harvest.
+    pub id: i64,
+    /// ClientID identifies the owning client.
+    pub client_id: i64,
+    /// FirstName is the contact's given name.
+    pub first_name: String,
+    /// LastName is the contact's family name.
+    pub last_name: String,
+    /// Email is the optional contact email.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub email: String,
+}
+
+/// ContactPage contains one page of contacts and its next cursor.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ContactPage {
+    /// Contacts are the records in this page.
+    pub contacts: Vec<ContactRecord>,
+    /// NextCursor is blank for the final page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}
+
+/// GetContactInput identifies a Harvest contact.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetContactInput {
+    /// Harvest id.
+    pub id: i64,
+}
+
+/// ListTasksInput selects one cursor-paginated page of tasks.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListTasksInput {
+    /// Cursor is the opaque cursor returned by the prior page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage is from 1 to 2000; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+    /// IsActive optionally filters by active state.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
+}
+
+/// TaskRecord is a Harvest task and its project defaults.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TaskRecord {
+    /// ID is assigned by Harvest.
+    pub id: i64,
+    /// Name is the task label.
+    pub name: String,
+    /// BillableByDefault is the default billable state.
+    pub billable_by_default: bool,
+    /// DefaultHourlyRate is the rate in the account currency.
+    pub default_hourly_rate: f64,
+    /// IsDefault controls automatic assignment to new projects.
+    pub is_default: bool,
+    /// IsActive reports whether the task is active.
+    pub is_active: bool,
+}
+
+/// TaskPage contains a task page and cursor.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TaskPage {
+    /// Tasks are the records in this page.
+    pub tasks: Vec<TaskRecord>,
+    /// NextCursor is blank on the final page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}
+
+/// GetTaskInput identifies a task by its Harvest ID.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetTaskInput {
+    /// Harvest id.
+    pub id: i64,
+}
+
+/// ListInvoicesInput selects one cursor-paginated invoice page.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListInvoicesInput {
+    /// Cursor is the opaque cursor returned by the prior page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage is from 1 to 2000; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+    /// ClientID optionally restricts invoices to one client.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub client_id: i64,
+    /// State optionally selects draft, open, paid, or closed invoices.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub state: String,
+}
+
+/// InvoiceRecord contains summary fields for a Harvest invoice.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct InvoiceRecord {
+    /// ID is assigned by Harvest.
+    pub id: i64,
+    /// ClientID identifies the billed client.
+    pub client_id: i64,
+    /// Number is the invoice number.
+    pub number: String,
+    /// Subject is the invoice subject.
+    pub subject: String,
+    /// State is draft, open, paid, or closed.
+    pub state: String,
+    /// Amount is the invoice total in its currency.
+    pub amount: f64,
+    /// DueAmount is the unpaid amount in its currency.
+    pub due_amount: f64,
+    /// IssueDate is the issue date in YYYY-MM-DD form.
+    pub issue_date: String,
+    /// DueDate is the due date in YYYY-MM-DD form.
+    pub due_date: String,
+}
+
+/// InvoicePage contains one invoice page and its next cursor.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct InvoicePage {
+    /// Invoices are the records in this page.
+    pub invoices: Vec<InvoiceRecord>,
+    /// NextCursor is blank on the final page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}
+
+/// GetInvoiceInput identifies an invoice by its Harvest ID.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetInvoiceInput {
+    /// Harvest id.
+    pub id: i64,
+}
+
+/// ListExpensesInput selects one cursor-paginated expense page.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListExpensesInput {
+    /// Cursor is the opaque cursor returned by the prior page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage is from 1 to 2000; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+    /// ProjectID optionally filters by project.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub project_id: i64,
+}
+
+/// ExpenseRecord summarizes a Harvest expense.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ExpenseRecord {
+    /// ID is assigned by Harvest.
+    pub id: i64,
+    /// ProjectID identifies the charged project.
+    pub project_id: i64,
+    /// CategoryID identifies the expense category.
+    pub category_id: i64,
+    /// Notes describe the expense.
+    pub notes: String,
+    /// TotalCost is the cost in the client's currency.
+    pub total_cost: f64,
+    /// SpentDate is the date the expense occurred.
+    pub spent_date: String,
+    /// Billable reports whether the expense is billable.
+    pub billable: bool,
+}
+
+/// ExpensePage contains one expense page and its next cursor.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ExpensePage {
+    /// Expenses are the records in this page.
+    pub expenses: Vec<ExpenseRecord>,
+    /// NextCursor is blank on the final page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}
+
+/// GetExpenseInput identifies an expense by Harvest ID.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetExpenseInput {
+    /// Harvest id.
+    pub id: i64,
+}
+
+/// ListEstimatesInput selects one cursor-paginated estimate page.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListEstimatesInput {
+    /// Cursor is the opaque cursor returned by the prior page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage is from 1 to 2000; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+    /// ClientID optionally restricts estimates to one client.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub client_id: i64,
+    /// State optionally selects draft, sent, accepted, or declined estimates.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub state: String,
+}
+
+/// EstimateRecord contains summary fields for a Harvest estimate.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct EstimateRecord {
+    /// ID is assigned by Harvest.
+    pub id: i64,
+    /// ClientID identifies the quoted client.
+    pub client_id: i64,
+    /// Number is the estimate number.
+    pub number: String,
+    /// Subject is the estimate subject.
+    pub subject: String,
+    /// State is draft, sent, accepted, or declined.
+    pub state: String,
+    /// Amount is the estimate total in its currency.
+    pub amount: f64,
+    /// IssueDate is the issue date in YYYY-MM-DD form.
+    pub issue_date: String,
+}
+
+/// EstimatePage contains one estimate page and its next cursor.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct EstimatePage {
+    /// Estimates are the records in this page.
+    pub estimates: Vec<EstimateRecord>,
+    /// NextCursor is blank on the final page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}
+
+/// GetEstimateInput identifies an estimate by Harvest ID.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetEstimateInput {
+    /// Harvest id.
+    pub id: i64,
+}
+
+/// ListUsersInput selects one cursor-paginated page of Harvest users.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListUsersInput {
+    /// Cursor is the opaque cursor from the previous page; blank starts a listing.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage is the page size, from 1 through 2000; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+}
+
+/// UserRecord is a Harvest teammate's identity and active state.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UserRecord {
+    /// ID is assigned by Harvest.
+    pub id: i64,
+    /// FirstName is the user's first name.
+    pub first_name: String,
+    /// LastName is the user's last name.
+    pub last_name: String,
+    /// Email is the user's account email address.
+    pub email: String,
+    /// IsActive reports whether the user is active.
+    pub is_active: bool,
+}
+
+/// UserPage contains one page of users and its next cursor.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UserPage {
+    /// Users are returned in Harvest's creation-date order.
+    pub users: Vec<UserRecord>,
+    /// NextCursor is blank on the final page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}
+
+/// GetUserInput identifies one Harvest user.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetUserInput {
+    /// ID is the positive Harvest user ID.
+    pub id: i64,
+}
+
+/// GetCurrentUserInput selects the user who owns the connection.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetCurrentUserInput {}
+
+/// ListProjectsInput selects a Harvest project page; Cursor comes from the prior result.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListProjectsInput {
+    /// Cursor is the opaque token from the prior page; blank selects the first.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage caps records in one page; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+}
+
+/// Project is a Harvest project identity, name, and active state.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Project {
+    /// ID is the provider-assigned resource identity.
+    pub id: i64,
+    /// Name is the resource display name.
+    pub name: String,
+    /// IsActive reports whether the project is active.
+    pub is_active: bool,
+}
+
+/// ProjectPage contains projects and a cursor for the next page.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ProjectPage {
+    /// Projects contains the returned Harvest projects.
+    pub projects: Vec<Project>,
+    /// NextCursor selects the next page; blank means this was the last page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}
+
+/// GetTimeEntryInput identifies one Harvest time entry.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetTimeEntryInput {
+    /// ID is the positive time-entry ID.
+    pub id: i64,
+}
+
+/// TimeEntryProject in the Harvest connector contract.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TimeEntryProject {
+    /// ID is the provider-assigned resource identity.
+    pub id: i64,
+}
+
+/// TimeEntry is a tracked-time record with its project identity.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TimeEntry {
+    /// ID is the provider-assigned resource identity.
+    pub id: i64,
+    /// Project identifies the time entry's Harvest project.
+    pub project: TimeEntryProject,
+    /// Hours is the tracked duration in decimal hours.
+    pub hours: f64,
+    /// SpentDate is the tracked calendar day in YYYY-MM-DD format.
+    pub spent_date: String,
+}
+
+/// GetProjectInput identifies one Harvest project.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GetProjectInput {
+    /// ID is the positive Harvest project ID.
+    pub id: i64,
+}
+
+/// ListTimeEntriesInput selects a Harvest time-entry page; Cursor comes from the prior result.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ListTimeEntriesInput {
+    /// Cursor is the opaque token from the prior page; blank selects the first.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cursor: String,
+    /// PerPage caps records in one page; zero uses 100.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub per_page: i64,
+}
+
+/// TimeEntryPage contains tracked time and a cursor for the next page.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TimeEntryPage {
+    /// TimeEntries contains the returned Harvest time records.
+    pub time_entries: Vec<TimeEntry>,
+    /// NextCursor selects the next page; blank means this was the last page.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub next_cursor: String,
+}

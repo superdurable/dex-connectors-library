@@ -2,28 +2,23 @@
 # SPDX-License-Identifier: MIT
 """Harvest connection and project credential binding."""
 
+from collections.abc import Callable
 from typing import Any as Any
+from typing import Generic, TypedDict, TypeVar, Unpack
 
 import httpx as httpx
 from dex_connectors.sdk import Call as Call
 from dex_connectors.sdk import ConnectionRef as ConnectionRef
 from dex_connectors.sdk import Query as Query
+from dex_connectors.sdk import QueryAttempt, QueryDefinition
 from dex_connectors.sdk import SecretString as SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey as ConnectionKey
 from dex_connectors.sdk.projectconfig import LoadedProject as LoadedProject
 
-from ._generated.connection import (
-    Connection as Connection,
-)
-from ._generated.connection import (
-    new_connection as new_connection,
-)
-from ._generated.connection import (
-    new_connection_with_operations as new_connection_with_operations,
-)
-from ._generated.connection import (
-    new_project_connection as new_project_connection,
-)
+from . import models
+from ._generated import definitions
+from ._generated.connection import Connection as _GeneratedConnection
+from ._generated.connection import _decode_config, _ProjectCredentialSource
 from .client import CONNECTOR_ID as CONNECTOR_ID
 from .client import LIST_PROJECTS_DEFINITION as LIST_PROJECTS_DEFINITION
 from .client import LIST_TIME_ENTRIES_DEFINITION as LIST_TIME_ENTRIES_DEFINITION
@@ -35,12 +30,181 @@ from .models import ListTimeEntriesInput as ListTimeEntriesInput
 from .models import ProjectPage as ProjectPage
 from .models import TimeEntryPage as TimeEntryPage
 
-Connection.__doc__ = "Nonserializable Harvest operation bindings for a named project connection."
+Input = TypeVar("Input")
+Output = TypeVar("Output")
 
-new_connection.__doc__ = "Bind a client to an explicit logical connection reference."
-new_connection_with_operations.__doc__ = (
-    "Bind mock operations to the same connection identity as the real provider."
-)
-new_project_connection.__doc__ = (
-    "Open declared ordinary settings and resolve the current private key per call."
-)
+
+class _AdditionalQueries(TypedDict, total=False):
+    list_clients: Query[models.ListClientsInput, models.ClientPage]
+    get_client: Query[models.GetClientInput, models.ClientRecord]
+    get_project: Query[models.GetProjectInput, models.Project]
+    get_time_entry: Query[models.GetTimeEntryInput, models.TimeEntry]
+    list_users: Query[models.ListUsersInput, models.UserPage]
+    get_user: Query[models.GetUserInput, models.UserRecord]
+    get_current_user: Query[models.GetCurrentUserInput, models.UserRecord]
+    list_contacts: Query[models.ListContactsInput, models.ContactPage]
+    get_contact: Query[models.GetContactInput, models.ContactRecord]
+    get_company: Query[models.GetCompanyInput, models.CompanyRecord]
+    list_tasks: Query[models.ListTasksInput, models.TaskPage]
+    get_task: Query[models.GetTaskInput, models.TaskRecord]
+    list_invoices: Query[models.ListInvoicesInput, models.InvoicePage]
+    get_invoice: Query[models.GetInvoiceInput, models.InvoiceRecord]
+    list_expenses: Query[models.ListExpensesInput, models.ExpensePage]
+    get_expense: Query[models.GetExpenseInput, models.ExpenseRecord]
+    list_estimates: Query[models.ListEstimatesInput, models.EstimatePage]
+    get_estimate: Query[models.GetEstimateInput, models.EstimateRecord]
+
+
+class _UnboundQuery(Generic[Input, Output]):
+    def __init__(self, definition: QueryDefinition) -> None:
+        self._definition = definition
+
+    def definition(self) -> QueryDefinition:
+        return self._definition
+
+    async def invoke(self, call: Call, input: Input) -> QueryAttempt[Output]:
+        raise ValueError(f"Harvest query {self._definition.operation.operation_id} was not bound")
+
+
+def _query(
+    override: Query[Input, Output] | None,
+    client: Client | None,
+    factory: Callable[[Client], Query[Input, Output]],
+    definition: QueryDefinition,
+) -> Query[Input, Output]:
+    if override is not None:
+        return override
+    if client is not None:
+        return factory(client)
+    return _UnboundQuery(definition)
+
+
+class Connection(_GeneratedConnection):
+    """Bind Harvest reads to a named connection. A client supplies any omitted operations."""
+
+    def __init__(
+        self,
+        reference: ConnectionRef,
+        list_projects: Query[ListProjectsInput, ProjectPage],
+        list_time_entries: Query[ListTimeEntriesInput, TimeEntryPage],
+        client: Client | None = None,
+        **queries: Unpack[_AdditionalQueries],
+    ) -> None:
+        super().__init__(
+            reference=reference,
+            list_projects=list_projects,
+            list_time_entries=list_time_entries,
+            client=client,
+            list_clients=_query(
+                queries.get("list_clients"), client, Client.list_clients, definitions.LIST_CLIENTS_DEFINITION
+            ),
+            get_client=_query(
+                queries.get("get_client"), client, Client.get_client, definitions.GET_CLIENT_DEFINITION
+            ),
+            get_project=_query(
+                queries.get("get_project"), client, Client.get_project, definitions.GET_PROJECT_DEFINITION
+            ),
+            get_time_entry=_query(
+                queries.get("get_time_entry"),
+                client,
+                Client.get_time_entry,
+                definitions.GET_TIME_ENTRY_DEFINITION,
+            ),
+            list_users=_query(
+                queries.get("list_users"), client, Client.list_users, definitions.LIST_USERS_DEFINITION
+            ),
+            get_user=_query(
+                queries.get("get_user"), client, Client.get_user, definitions.GET_USER_DEFINITION
+            ),
+            get_current_user=_query(
+                queries.get("get_current_user"),
+                client,
+                Client.get_current_user,
+                definitions.GET_CURRENT_USER_DEFINITION,
+            ),
+            list_contacts=_query(
+                queries.get("list_contacts"),
+                client,
+                Client.list_contacts,
+                definitions.LIST_CONTACTS_DEFINITION,
+            ),
+            get_contact=_query(
+                queries.get("get_contact"), client, Client.get_contact, definitions.GET_CONTACT_DEFINITION
+            ),
+            get_company=_query(
+                queries.get("get_company"), client, Client.get_company, definitions.GET_COMPANY_DEFINITION
+            ),
+            list_tasks=_query(
+                queries.get("list_tasks"), client, Client.list_tasks, definitions.LIST_TASKS_DEFINITION
+            ),
+            get_task=_query(
+                queries.get("get_task"), client, Client.get_task, definitions.GET_TASK_DEFINITION
+            ),
+            list_invoices=_query(
+                queries.get("list_invoices"),
+                client,
+                Client.list_invoices,
+                definitions.LIST_INVOICES_DEFINITION,
+            ),
+            get_invoice=_query(
+                queries.get("get_invoice"), client, Client.get_invoice, definitions.GET_INVOICE_DEFINITION
+            ),
+            list_expenses=_query(
+                queries.get("list_expenses"),
+                client,
+                Client.list_expenses,
+                definitions.LIST_EXPENSES_DEFINITION,
+            ),
+            get_expense=_query(
+                queries.get("get_expense"), client, Client.get_expense, definitions.GET_EXPENSE_DEFINITION
+            ),
+            list_estimates=_query(
+                queries.get("list_estimates"),
+                client,
+                Client.list_estimates,
+                definitions.LIST_ESTIMATES_DEFINITION,
+            ),
+            get_estimate=_query(
+                queries.get("get_estimate"), client, Client.get_estimate, definitions.GET_ESTIMATE_DEFINITION
+            ),
+        )
+
+
+def new_connection(client: Client, reference: ConnectionRef) -> Connection:
+    """Bind every read operation to the client and named connection."""
+    if client is None:
+        raise ValueError("Harvest client is required")
+    return Connection(reference, client.list_projects(), client.list_time_entries(), client)
+
+
+def new_connection_with_operations(
+    list_projects: Query[ListProjectsInput, ProjectPage],
+    list_time_entries: Query[ListTimeEntriesInput, TimeEntryPage],
+    reference: ConnectionRef,
+    **queries: Unpack[_AdditionalQueries],
+) -> Connection:
+    """Bind supplied operations. Invoking an omitted additional query raises ValueError."""
+    return Connection(reference, list_projects, list_time_entries, **queries)
+
+
+def new_project_connection(
+    project: LoadedProject, connection_name: str, http_client: httpx.AsyncClient | None = None
+) -> Connection:
+    """Load the account settings and resolve its credential for each request."""
+    if project is None:
+        raise ValueError("Harvest connection requires loaded project configuration")
+    reference = ConnectionRef(CONNECTOR_ID, connection_name)
+    reference.validate()
+    key = ConnectionKey(CONNECTOR_ID, connection_name)
+    matching = [
+        entry
+        for entry in project.configuration.connections
+        if entry.connector_id == CONNECTOR_ID and entry.connection_name == connection_name
+    ]
+    if len(matching) != 1:
+        raise ValueError("Harvest project connection is missing or duplicated")
+    if matching[0].provider != CONNECTOR_ID:
+        raise ValueError("Harvest project connection provider differs")
+    config = _decode_config(matching[0].configuration)
+    client = Client(config, _ProjectCredentialSource(project, key), http_client)
+    return new_connection(client, reference)

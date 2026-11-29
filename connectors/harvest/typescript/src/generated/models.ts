@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -67,6 +133,276 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** GetCompanyInput selects the company for the connected Harvest account. */
+export interface GetCompanyInput {
+}
+/** CompanyRecord contains the account's company settings. */
+export interface CompanyRecord {
+  /** Name is the company name. */
+  "name": string;
+  /** FullDomain is the Harvest account's domain. */
+  "fullDomain": string;
+  /** IsActive reports whether the company is active. */
+  "isActive": boolean;
+  /** WantsTimestampTimers identifies the account's timer style. */
+  "wantsTimestampTimers": boolean;
+  /** WeeklyCapacitySeconds is the company's weekly capacity in seconds. */
+  "weeklyCapacitySeconds": SignedInteger;
+}
+/** ListClientsInput selects one cursor-paginated page of Harvest clients. */
+export interface ListClientsInput {
+  /** Cursor is the opaque cursor from the previous page; blank starts a listing. */
+  "cursor"?: string | undefined;
+  /** PerPage is the page size, from 1 through 2000; zero uses 100. */
+  "perPage"?: number | undefined;
+}
+/** ClientRecord is the public identity and editable details of a Harvest client. */
+export interface ClientRecord {
+  /** ID is assigned by Harvest. */
+  "id": SignedInteger;
+  /** Name is the client display name. */
+  "name": string;
+  /** IsActive reports whether the client is active rather than archived. */
+  "isActive": boolean;
+  /** Address is the optional physical or mailing address. */
+  "address"?: string | undefined;
+  /** Currency is the client's ISO currency code. */
+  "currency"?: string | undefined;
+}
+/** ClientPage contains one page of clients and its next cursor. */
+export interface ClientPage {
+  /** Clients are returned in Harvest's creation-date order. */
+  "clients": Array<ClientRecord> | null;
+  /** NextCursor is blank on the final page. */
+  "nextCursor"?: string | undefined;
+}
+/** GetClientInput identifies a client by its positive Harvest ID. */
+export interface GetClientInput {
+  /** ID is the client ID in Harvest. */
+  "id": SignedInteger;
+}
+/** ListContactsInput selects a page of Harvest client contacts. */
+export interface ListContactsInput {
+  /** ClientID optionally restricts results to one client. */
+  "clientId"?: SignedInteger | undefined;
+  /** Cursor is the opaque cursor returned by the prior page. */
+  "cursor"?: string | undefined;
+  /** PerPage is from 1 to 2000; zero uses 100. */
+  "perPage"?: SignedInteger | undefined;
+}
+/** ContactRecord is a Harvest client contact. */
+export interface ContactRecord {
+  /** ID is assigned by Harvest. */
+  "id": SignedInteger;
+  /** ClientID identifies the owning client. */
+  "clientId": SignedInteger;
+  /** FirstName is the contact's given name. */
+  "firstName": string;
+  /** LastName is the contact's family name. */
+  "lastName": string;
+  /** Email is the optional contact email. */
+  "email"?: string | undefined;
+}
+/** ContactPage contains one page of contacts and its next cursor. */
+export interface ContactPage {
+  /** Contacts are the records in this page. */
+  "contacts": Array<ContactRecord> | null;
+  /** NextCursor is blank for the final page. */
+  "nextCursor"?: string | undefined;
+}
+/** GetContactInput identifies a Harvest contact. */
+export interface GetContactInput {
+  "id": SignedInteger;
+}
+/** ListTasksInput selects one cursor-paginated page of tasks. */
+export interface ListTasksInput {
+  /** Cursor is the opaque cursor returned by the prior page. */
+  "cursor"?: string | undefined;
+  /** PerPage is from 1 to 2000; zero uses 100. */
+  "perPage"?: number | undefined;
+  /** IsActive optionally filters by active state. */
+  "isActive"?: boolean | undefined;
+}
+/** TaskRecord is a Harvest task and its project defaults. */
+export interface TaskRecord {
+  /** ID is assigned by Harvest. */
+  "id": SignedInteger;
+  /** Name is the task label. */
+  "name": string;
+  /** BillableByDefault is the default billable state. */
+  "billableByDefault": boolean;
+  /** DefaultHourlyRate is the rate in the account currency. */
+  "defaultHourlyRate": number;
+  /** IsDefault controls automatic assignment to new projects. */
+  "isDefault": boolean;
+  /** IsActive reports whether the task is active. */
+  "isActive": boolean;
+}
+/** TaskPage contains a task page and cursor. */
+export interface TaskPage {
+  /** Tasks are the records in this page. */
+  "tasks": Array<TaskRecord> | null;
+  /** NextCursor is blank on the final page. */
+  "nextCursor"?: string | undefined;
+}
+/** GetTaskInput identifies a task by its Harvest ID. */
+export interface GetTaskInput {
+  "id": SignedInteger;
+}
+/** ListInvoicesInput selects one cursor-paginated invoice page. */
+export interface ListInvoicesInput {
+  /** Cursor is the opaque cursor returned by the prior page. */
+  "cursor"?: string | undefined;
+  /** PerPage is from 1 to 2000; zero uses 100. */
+  "perPage"?: SignedInteger | undefined;
+  /** ClientID optionally restricts invoices to one client. */
+  "clientId"?: SignedInteger | undefined;
+  /** State optionally selects draft, open, paid, or closed invoices. */
+  "state"?: string | undefined;
+}
+/** InvoiceRecord contains summary fields for a Harvest invoice. */
+export interface InvoiceRecord {
+  /** ID is assigned by Harvest. */
+  "id": SignedInteger;
+  /** ClientID identifies the billed client. */
+  "clientId": SignedInteger;
+  /** Number is the invoice number. */
+  "number": string;
+  /** Subject is the invoice subject. */
+  "subject": string;
+  /** State is draft, open, paid, or closed. */
+  "state": string;
+  /** Amount is the invoice total in its currency. */
+  "amount": number;
+  /** DueAmount is the unpaid amount in its currency. */
+  "dueAmount": number;
+  /** IssueDate is the issue date in YYYY-MM-DD form. */
+  "issueDate": string;
+  /** DueDate is the due date in YYYY-MM-DD form. */
+  "dueDate": string;
+}
+/** InvoicePage contains one invoice page and its next cursor. */
+export interface InvoicePage {
+  /** Invoices are the records in this page. */
+  "invoices": Array<InvoiceRecord> | null;
+  /** NextCursor is blank on the final page. */
+  "nextCursor"?: string | undefined;
+}
+/** GetInvoiceInput identifies an invoice by its Harvest ID. */
+export interface GetInvoiceInput {
+  "id": SignedInteger;
+}
+/** ListExpensesInput selects one cursor-paginated expense page. */
+export interface ListExpensesInput {
+  /** Cursor is the opaque cursor returned by the prior page. */
+  "cursor"?: string | undefined;
+  /** PerPage is from 1 to 2000; zero uses 100. */
+  "perPage"?: SignedInteger | undefined;
+  /** ProjectID optionally filters by project. */
+  "projectId"?: SignedInteger | undefined;
+}
+/** ExpenseRecord summarizes a Harvest expense. */
+export interface ExpenseRecord {
+  /** ID is assigned by Harvest. */
+  "id": SignedInteger;
+  /** ProjectID identifies the charged project. */
+  "projectId": SignedInteger;
+  /** CategoryID identifies the expense category. */
+  "categoryId": SignedInteger;
+  /** Notes describe the expense. */
+  "notes": string;
+  /** TotalCost is the cost in the client's currency. */
+  "totalCost": number;
+  /** SpentDate is the date the expense occurred. */
+  "spentDate": string;
+  /** Billable reports whether the expense is billable. */
+  "billable": boolean;
+}
+/** ExpensePage contains one expense page and its next cursor. */
+export interface ExpensePage {
+  /** Expenses are the records in this page. */
+  "expenses": Array<ExpenseRecord> | null;
+  /** NextCursor is blank on the final page. */
+  "nextCursor"?: string | undefined;
+}
+/** GetExpenseInput identifies an expense by Harvest ID. */
+export interface GetExpenseInput {
+  "id": SignedInteger;
+}
+/** ListEstimatesInput selects one cursor-paginated estimate page. */
+export interface ListEstimatesInput {
+  /** Cursor is the opaque cursor returned by the prior page. */
+  "cursor"?: string | undefined;
+  /** PerPage is from 1 to 2000; zero uses 100. */
+  "perPage"?: SignedInteger | undefined;
+  /** ClientID optionally restricts estimates to one client. */
+  "clientId"?: SignedInteger | undefined;
+  /** State optionally selects draft, sent, accepted, or declined estimates. */
+  "state"?: string | undefined;
+}
+/** EstimateRecord contains summary fields for a Harvest estimate. */
+export interface EstimateRecord {
+  /** ID is assigned by Harvest. */
+  "id": SignedInteger;
+  /** ClientID identifies the quoted client. */
+  "clientId": SignedInteger;
+  /** Number is the estimate number. */
+  "number": string;
+  /** Subject is the estimate subject. */
+  "subject": string;
+  /** State is draft, sent, accepted, or declined. */
+  "state": string;
+  /** Amount is the estimate total in its currency. */
+  "amount": number;
+  /** IssueDate is the issue date in YYYY-MM-DD form. */
+  "issueDate": string;
+}
+/** EstimatePage contains one estimate page and its next cursor. */
+export interface EstimatePage {
+  /** Estimates are the records in this page. */
+  "estimates": Array<EstimateRecord> | null;
+  /** NextCursor is blank on the final page. */
+  "nextCursor"?: string | undefined;
+}
+/** GetEstimateInput identifies an estimate by Harvest ID. */
+export interface GetEstimateInput {
+  "id": SignedInteger;
+}
+/** ListUsersInput selects one cursor-paginated page of Harvest users. */
+export interface ListUsersInput {
+  /** Cursor is the opaque cursor from the previous page; blank starts a listing. */
+  "cursor"?: string | undefined;
+  /** PerPage is the page size, from 1 through 2000; zero uses 100. */
+  "perPage"?: number | undefined;
+}
+/** UserRecord is a Harvest teammate's identity and active state. */
+export interface UserRecord {
+  /** ID is assigned by Harvest. */
+  "id": SignedInteger;
+  /** FirstName is the user's first name. */
+  "firstName": string;
+  /** LastName is the user's last name. */
+  "lastName": string;
+  /** Email is the user's account email address. */
+  "email": string;
+  /** IsActive reports whether the user is active. */
+  "isActive": boolean;
+}
+/** UserPage contains one page of users and its next cursor. */
+export interface UserPage {
+  /** Users are returned in Harvest's creation-date order. */
+  "users": Array<UserRecord> | null;
+  /** NextCursor is blank on the final page. */
+  "nextCursor"?: string | undefined;
+}
+/** GetUserInput identifies one Harvest user. */
+export interface GetUserInput {
+  /** ID is the positive Harvest user ID. */
+  "id": SignedInteger;
+}
+/** GetCurrentUserInput selects the user who owns the connection. */
+export interface GetCurrentUserInput {
+}
 /** ListProjectsInput selects a Harvest project page; Cursor comes from the prior result. */
 export interface ListProjectsInput {
   /** Cursor is the opaque token from the prior page; blank selects the first. */
@@ -77,7 +413,7 @@ export interface ListProjectsInput {
 /** Project is a Harvest project identity, name, and active state. */
 export interface Project {
   /** ID is the provider-assigned resource identity. */
-  "id": number;
+  "id": SignedInteger;
   /** Name is the resource display name. */
   "name": string;
   /** IsActive reports whether the project is active. */
@@ -90,28 +426,38 @@ export interface ProjectPage {
   /** NextCursor selects the next page; blank means this was the last page. */
   "nextCursor"?: string | undefined;
 }
-/** ListTimeEntriesInput selects a Harvest time-entry page; Cursor comes from the prior result. */
-export interface ListTimeEntriesInput {
-  /** Cursor is the opaque token from the prior page; blank selects the first. */
-  "cursor"?: string | undefined;
-  /** PerPage caps records in one page; zero uses 100. */
-  "perPage"?: number | undefined;
+/** GetTimeEntryInput identifies one Harvest time entry. */
+export interface GetTimeEntryInput {
+  /** ID is the positive time-entry ID. */
+  "id": SignedInteger;
 }
 /** JSON model TimeEntryProject from the connector Go package. */
 export interface TimeEntryProject {
   /** ID is the provider-assigned resource identity. */
-  "id": number;
+  "id": SignedInteger;
 }
 /** TimeEntry is a tracked-time record with its project identity. */
 export interface TimeEntry {
   /** ID is the provider-assigned resource identity. */
-  "id": number;
+  "id": SignedInteger;
   /** Project identifies the time entry's Harvest project. */
   "project": TimeEntryProject;
   /** Hours is the tracked duration in decimal hours. */
   "hours": number;
   /** SpentDate is the tracked calendar day in YYYY-MM-DD format. */
   "spentDate": string;
+}
+/** GetProjectInput identifies one Harvest project. */
+export interface GetProjectInput {
+  /** ID is the positive Harvest project ID. */
+  "id": SignedInteger;
+}
+/** ListTimeEntriesInput selects a Harvest time-entry page; Cursor comes from the prior result. */
+export interface ListTimeEntriesInput {
+  /** Cursor is the opaque token from the prior page; blank selects the first. */
+  "cursor"?: string | undefined;
+  /** PerPage caps records in one page; zero uses 100. */
+  "perPage"?: number | undefined;
 }
 /** TimeEntryPage contains tracked time and a cursor for the next page. */
 export interface TimeEntryPage {
@@ -121,6 +467,221 @@ export interface TimeEntryPage {
   "nextCursor"?: string | undefined;
 }
 
+/** Runtime validator for GetCompanyInput. */
+export const GetCompanyInputSchema = z.strictObject({
+}) satisfies z.ZodType<GetCompanyInput>;
+
+/** Runtime validator for CompanyRecord. */
+export const CompanyRecordSchema = z.strictObject({
+  "name": z.string(),
+  "fullDomain": z.string(),
+  "isActive": z.boolean(),
+  "wantsTimestampTimers": z.boolean(),
+  "weeklyCapacitySeconds": signedIntegerSchema,
+}) satisfies z.ZodType<CompanyRecord>;
+
+/** Runtime validator for ListClientsInput. */
+export const ListClientsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListClientsInput>;
+
+/** Runtime validator for ClientRecord. */
+export const ClientRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "isActive": z.boolean(),
+  "address": z.string().optional(),
+  "currency": z.string().optional(),
+}) satisfies z.ZodType<ClientRecord>;
+
+/** Runtime validator for ClientPage. */
+export const ClientPageSchema = z.strictObject({
+  "clients": z.array(ClientRecordSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<ClientPage>;
+
+/** Runtime validator for GetClientInput. */
+export const GetClientInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetClientInput>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "clientId": signedIntegerSchema.optional(),
+  "cursor": z.string().optional(),
+  "perPage": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for ContactRecord. */
+export const ContactRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "clientId": signedIntegerSchema,
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<ContactRecord>;
+
+/** Runtime validator for ContactPage. */
+export const ContactPageSchema = z.strictObject({
+  "contacts": z.array(ContactRecordSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<ContactPage>;
+
+/** Runtime validator for GetContactInput. */
+export const GetContactInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for ListTasksInput. */
+export const ListTasksInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "perPage": z.number().int().optional(),
+  "isActive": z.boolean().optional(),
+}) satisfies z.ZodType<ListTasksInput>;
+
+/** Runtime validator for TaskRecord. */
+export const TaskRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "billableByDefault": z.boolean(),
+  "defaultHourlyRate": z.number(),
+  "isDefault": z.boolean(),
+  "isActive": z.boolean(),
+}) satisfies z.ZodType<TaskRecord>;
+
+/** Runtime validator for TaskPage. */
+export const TaskPageSchema = z.strictObject({
+  "tasks": z.array(TaskRecordSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<TaskPage>;
+
+/** Runtime validator for GetTaskInput. */
+export const GetTaskInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for ListInvoicesInput. */
+export const ListInvoicesInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "perPage": signedIntegerSchema.optional(),
+  "clientId": signedIntegerSchema.optional(),
+  "state": z.string().optional(),
+}) satisfies z.ZodType<ListInvoicesInput>;
+
+/** Runtime validator for InvoiceRecord. */
+export const InvoiceRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "clientId": signedIntegerSchema,
+  "number": z.string(),
+  "subject": z.string(),
+  "state": z.string(),
+  "amount": z.number(),
+  "dueAmount": z.number(),
+  "issueDate": z.string(),
+  "dueDate": z.string(),
+}) satisfies z.ZodType<InvoiceRecord>;
+
+/** Runtime validator for InvoicePage. */
+export const InvoicePageSchema = z.strictObject({
+  "invoices": z.array(InvoiceRecordSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<InvoicePage>;
+
+/** Runtime validator for GetInvoiceInput. */
+export const GetInvoiceInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetInvoiceInput>;
+
+/** Runtime validator for ListExpensesInput. */
+export const ListExpensesInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "perPage": signedIntegerSchema.optional(),
+  "projectId": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListExpensesInput>;
+
+/** Runtime validator for ExpenseRecord. */
+export const ExpenseRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "projectId": signedIntegerSchema,
+  "categoryId": signedIntegerSchema,
+  "notes": z.string(),
+  "totalCost": z.number(),
+  "spentDate": z.string(),
+  "billable": z.boolean(),
+}) satisfies z.ZodType<ExpenseRecord>;
+
+/** Runtime validator for ExpensePage. */
+export const ExpensePageSchema = z.strictObject({
+  "expenses": z.array(ExpenseRecordSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<ExpensePage>;
+
+/** Runtime validator for GetExpenseInput. */
+export const GetExpenseInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetExpenseInput>;
+
+/** Runtime validator for ListEstimatesInput. */
+export const ListEstimatesInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "perPage": signedIntegerSchema.optional(),
+  "clientId": signedIntegerSchema.optional(),
+  "state": z.string().optional(),
+}) satisfies z.ZodType<ListEstimatesInput>;
+
+/** Runtime validator for EstimateRecord. */
+export const EstimateRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "clientId": signedIntegerSchema,
+  "number": z.string(),
+  "subject": z.string(),
+  "state": z.string(),
+  "amount": z.number(),
+  "issueDate": z.string(),
+}) satisfies z.ZodType<EstimateRecord>;
+
+/** Runtime validator for EstimatePage. */
+export const EstimatePageSchema = z.strictObject({
+  "estimates": z.array(EstimateRecordSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<EstimatePage>;
+
+/** Runtime validator for GetEstimateInput. */
+export const GetEstimateInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetEstimateInput>;
+
+/** Runtime validator for ListUsersInput. */
+export const ListUsersInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListUsersInput>;
+
+/** Runtime validator for UserRecord. */
+export const UserRecordSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string(),
+  "isActive": z.boolean(),
+}) satisfies z.ZodType<UserRecord>;
+
+/** Runtime validator for UserPage. */
+export const UserPageSchema = z.strictObject({
+  "users": z.array(UserRecordSchema).nullable(),
+  "nextCursor": z.string().optional(),
+}) satisfies z.ZodType<UserPage>;
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetUserInput>;
+
+/** Runtime validator for GetCurrentUserInput. */
+export const GetCurrentUserInputSchema = z.strictObject({
+}) satisfies z.ZodType<GetCurrentUserInput>;
+
 /** Runtime validator for ListProjectsInput. */
 export const ListProjectsInputSchema = z.strictObject({
   "cursor": z.string().optional(),
@@ -129,7 +690,7 @@ export const ListProjectsInputSchema = z.strictObject({
 
 /** Runtime validator for Project. */
 export const ProjectSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "name": z.string(),
   "isActive": z.boolean(),
 }) satisfies z.ZodType<Project>;
@@ -140,24 +701,34 @@ export const ProjectPageSchema = z.strictObject({
   "nextCursor": z.string().optional(),
 }) satisfies z.ZodType<ProjectPage>;
 
+/** Runtime validator for GetTimeEntryInput. */
+export const GetTimeEntryInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetTimeEntryInput>;
+
+/** Runtime validator for TimeEntryProject. */
+export const TimeEntryProjectSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<TimeEntryProject>;
+
+/** Runtime validator for TimeEntry. */
+export const TimeEntrySchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "project": TimeEntryProjectSchema,
+  "hours": z.number(),
+  "spentDate": z.string(),
+}) satisfies z.ZodType<TimeEntry>;
+
+/** Runtime validator for GetProjectInput. */
+export const GetProjectInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<GetProjectInput>;
+
 /** Runtime validator for ListTimeEntriesInput. */
 export const ListTimeEntriesInputSchema = z.strictObject({
   "cursor": z.string().optional(),
   "perPage": z.number().int().optional(),
 }) satisfies z.ZodType<ListTimeEntriesInput>;
-
-/** Runtime validator for TimeEntryProject. */
-export const TimeEntryProjectSchema = z.strictObject({
-  "id": z.number().int(),
-}) satisfies z.ZodType<TimeEntryProject>;
-
-/** Runtime validator for TimeEntry. */
-export const TimeEntrySchema = z.strictObject({
-  "id": z.number().int(),
-  "project": TimeEntryProjectSchema,
-  "hours": z.number(),
-  "spentDate": z.string(),
-}) satisfies z.ZodType<TimeEntry>;
 
 /** Runtime validator for TimeEntryPage. */
 export const TimeEntryPageSchema = z.strictObject({
