@@ -100793,7 +100793,10 @@
       },
       "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
       "input": {
-        "email": "a/b+测试@sample.test"
+        "email": "a/b+测试@sample.test",
+        "firstName": "",
+        "lastName": "",
+        "unsubscribed": false
       },
       "name": "createContact-minimal-fields",
       "operation": "createContact"
