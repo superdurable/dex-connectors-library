@@ -39,6 +39,8 @@ async def test_site_tdk_retries_503(tmp_path: Path) -> None:
         assert b'name="domain"\r\n\r\nexample.com' in request.content
         if len(requests) == 1:
             return httpx.Response(503)
+        if len(requests) == 3:
+            return httpx.Response(200, json={"StateCode": 1, "Result": {"Title": "echo-secretTestKey"}})
         return httpx.Response(
             200,
             json={"StateCode": 1, "Result": {
@@ -74,6 +76,12 @@ async def test_site_tdk_retries_503(tmp_path: Path) -> None:
                 assert output.domain == "example.com"
                 assert output.title == "Example Site"
                 assert len(requests) == 2
+                echo_id = f"chinaz-python-echo-{uuid4().hex}"
+                await client.start_flow(flow, echo_id, GetSiteTDKInput("example.com"))
+                rejected = await asyncio.wait_for(client.wait_for_flow(echo_id, timedelta(seconds=25)), 30)
+                assert rejected.status == dex.FlowStatus.FAILED
+                assert "secretTestKey" not in (rejected.error_message or "")
+                assert len(requests) == 3
         finally:
             await worker.stop()
             await worker_task

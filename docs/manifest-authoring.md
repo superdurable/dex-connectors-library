@@ -1769,6 +1769,10 @@ codecs, and derive mutation idempotency keys through their production SDK paths.
 Other recovery paths remain a review requirement.
 For HTTP multipart/form-data, multipart/mixed, and multipart/related, recordings
 keep ordered part headers and bytes while ignoring the random outer boundary.
+For native form-data Query tests, Java's `QueryScenarios` compares recorded
+parts automatically. Rust connectors can use `multipart_form::assert_parts`
+with the HTTP query runner’s `replay_with_content_check`. The Chinaz tests
+show how to check the form alongside the request method, URL, and outer headers.
 When a connector generates a random request value, keep production entropy from
 `crypto/rand` and inject the shared synthetic SHA-256 counter stream only in its
 Go conformance adapter. Declare `randomSeed` and `randomRequestFields` in each

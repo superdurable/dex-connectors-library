@@ -134,14 +134,19 @@ public abstract class QueryScenarios {
             assertEquals(exchange.has("query") ? exchange.get("query") : JSON.createObjectNode(), JSON.valueToTree(parameters));
             Map<String, List<String>> headers = new LinkedHashMap<>();
             request.getHeaders().forEach((name, value) -> headers.put(name, Collections.singletonList(value)));
-            assertEquals(exchange.get("requestHeaders"), JSON.valueToTree(headers));
-            if (exchange.has("form")) {
+            JsonNode multipart = exchange.path("requestBody").get("$multipart");
+            if (multipart != null && "multipart/form-data".equals(exchange.at("/requestHeaders/Content-Type/0").asText())) {
+                assertTrue(headers.containsKey("Content-Type"), "missing multipart Content-Type");
+                MultipartForm.assertParts(headers.get("Content-Type").get(0), request.getBody(), multipart);
+                headers.put("Content-Type", Collections.singletonList("multipart/form-data"));
+            } else if (exchange.has("form")) {
                 assertEquals(exchange.get("form"), JSON.valueToTree(decodedParameters(new String(request.getBody(), StandardCharsets.UTF_8))));
             } else if (exchange.has("requestBody")) {
                 assertEquals(exchange.get("requestBody"), JSON.readTree(request.getBody()));
             } else {
                 assertTrue(request.getBody() == null || request.getBody().length == 0);
             }
+            assertEquals(exchange.get("requestHeaders"), JSON.valueToTree(headers));
             if ("before-send".equals(exchange.path("transportFailure").asText())) throw new IOException("fixture");
             sent++;
             if ("after-send".equals(exchange.path("transportFailure").asText())) throw new IOException("fixture");

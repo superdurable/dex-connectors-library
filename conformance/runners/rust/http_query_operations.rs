@@ -49,6 +49,7 @@ struct RecordedProvider {
     requests: Mutex<usize>,
     scenario: String,
     origin: &'static str,
+    check_content: fn(&ProviderHttpRequest, &Value, &str),
 }
 
 impl ProviderHttpTransport for RecordedProvider {
@@ -83,34 +84,7 @@ impl ProviderHttpTransport for RecordedProvider {
             "{}",
             self.scenario
         );
-        let headers: BTreeMap<_, _> = request
-            .headers
-            .iter()
-            .map(|(key, value)| (key, vec![value]))
-            .collect();
-        assert_eq!(
-            json!(headers),
-            exchange["requestHeaders"],
-            "{}",
-            self.scenario
-        );
-        if let Some(form) = exchange.get("form") {
-            assert_eq!(
-                &json!(decoded_parameters(&request.body)),
-                form,
-                "{}",
-                self.scenario
-            );
-        } else if let Some(body) = exchange.get("requestBody") {
-            assert_eq!(
-                &serde_json::from_slice::<Value>(&request.body).unwrap(),
-                body,
-                "{}",
-                self.scenario
-            );
-        } else {
-            assert!(request.body.is_empty(), "{}", self.scenario);
-        }
+        (self.check_content)(request, &exchange, &self.scenario);
         if exchange["transportFailure"] == "before-send" {
             return Err(ProviderHttpError::Transport(ProviderTransportError::new(
                 true,
@@ -138,7 +112,33 @@ impl ProviderHttpTransport for RecordedProvider {
     }
 }
 
-pub(super) struct Scenario<'a> {
+fn check_request_content(request: &ProviderHttpRequest, exchange: &Value, scenario: &str) {
+    let headers: BTreeMap<_, _> = request
+        .headers
+        .iter()
+        .map(|(key, value)| (key, vec![value]))
+        .collect();
+    assert_eq!(json!(headers), exchange["requestHeaders"], "{}", scenario);
+    if let Some(form) = exchange.get("form") {
+        assert_eq!(
+            &json!(decoded_parameters(&request.body)),
+            form,
+            "{}",
+            scenario
+        );
+    } else if let Some(body) = exchange.get("requestBody") {
+        assert_eq!(
+            &serde_json::from_slice::<Value>(&request.body).unwrap(),
+            body,
+            "{}",
+            scenario
+        );
+    } else {
+        assert!(request.body.is_empty(), "{}", scenario);
+    }
+}
+
+pub struct Scenario<'a> {
     pub name: &'a str,
     pub operation_id: &'a str,
     pub connection: ConnectionRef,
@@ -148,7 +148,16 @@ pub(super) struct Scenario<'a> {
     call: Call<'a>,
 }
 
-pub(super) fn replay(connector: &str, origin: &'static str, run: impl Fn(Scenario<'_>)) {
+pub fn replay(connector: &str, origin: &'static str, run: impl Fn(Scenario<'_>)) {
+    replay_with_content_check(connector, origin, check_request_content, run);
+}
+
+pub(super) fn replay_with_content_check(
+    connector: &str,
+    origin: &'static str,
+    check_content: fn(&ProviderHttpRequest, &Value, &str),
+    run: impl Fn(Scenario<'_>),
+) {
     let fixture = std::env::var("CONNECTOR_CONFORMANCE_FIXTURE").unwrap_or_else(|_| FIXTURE.into());
     let document: Value = serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
     let scenarios = document["scenarios"].as_array().unwrap();
@@ -160,6 +169,7 @@ pub(super) fn replay(connector: &str, origin: &'static str, run: impl Fn(Scenari
         let recorded = Arc::new(RecordedProvider {
             scenario: name.into(),
             origin,
+            check_content,
             exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
             requests: Mutex::new(0),
         });
