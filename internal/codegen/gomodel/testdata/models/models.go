@@ -202,3 +202,12 @@ type NullableInputDefault struct {
 type InvalidInputDefault struct {
 	Name string `json:"name" connectorInputDefault:"null"`
 }
+
+type AbsentInputDefault struct {
+	Fields map[string]any  `json:"fields,omitempty" connectorInputDefault:"absent"`
+	Body   json.RawMessage `json:"body" connectorInputDefault:"absent"`
+}
+
+type InvalidAbsentInputDefault struct {
+	Fields map[string]any `json:"fields" connectorInputDefault:"absent"`
+}

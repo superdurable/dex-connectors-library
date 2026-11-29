@@ -211,3 +211,26 @@ func TestNullableInputDefaultPreservesGoWirePresence(t *testing.T) {
 		t.Fatal("accepted a null default on a string")
 	}
 }
+
+func TestAbsentInputDefaultPreservesGoWirePresence(t *testing.T) {
+	directory := filepath.Join("testdata", "models")
+	graph, err := Load(directory, []string{"AbsentInputDefault"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range graph.Models[0].Fields {
+		if !field.DefaultsToAbsentOnInput || field.DefaultsToNullOnInput {
+			t.Fatalf("absent input default lost: %+v", field)
+		}
+	}
+	document, err := graph.JSONSchema("AbsentInputDefault")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(document["required"], []string{"body"}) {
+		t.Fatalf("required Go wire fields changed: %v", document["required"])
+	}
+	if _, err := Load(directory, []string{"InvalidAbsentInputDefault"}); err == nil {
+		t.Fatal("accepted an absent default on a required map")
+	}
+}

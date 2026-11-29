@@ -1020,3 +1020,15 @@ def decode_sent_inbox_thread_email(value: object) -> models.SentInboxThreadEmail
 
 def decode_sent_inbox_draft(value: object) -> models.SentInboxDraft:
     return models.SentInboxDraft(id=_acknowledged_resource_id(value))
+
+
+def decode_event_send_reference(value: object) -> models.EventSendReference:
+    event = _text(_object(value).get("event"))
+    if not event:
+        raise ValueError("missing event delivery acknowledgement")
+    return models.EventSendReference(event=event)
+
+
+def decode_replayed_webhook_event(value: object) -> models.WebhookEvent:
+    _acknowledged_resource_id(value)
+    return decode_webhook_event(value)

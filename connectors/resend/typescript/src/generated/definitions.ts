@@ -1393,6 +1393,37 @@ export const CancelBroadcastDefinition: MutationDefinition = {
 /** Manifest metadata for cancelBroadcast. */
 export const CancelBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for duplicateBroadcast. */
+export const DuplicateBroadcastBranch = {
+  Duplicated: "duplicated",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Resend duplicated the broadcast. */
+export const DuplicateBroadcastBranchDuplicated = DuplicateBroadcastBranch.Duplicated;
+/** Resend may have duplicated the broadcast but read-back could not confirm it after the send cap. */
+export const DuplicateBroadcastBranchUncertain = DuplicateBroadcastBranch.Uncertain;
+/** Resend definitively rejected the request. */
+export const DuplicateBroadcastBranchProviderRejected = DuplicateBroadcastBranch.ProviderRejected;
+/** Local input or connection is invalid. */
+export const DuplicateBroadcastBranchDefect = DuplicateBroadcastBranch.Defect;
+/** Manifest definition for duplicateBroadcast. */
+export const DuplicateBroadcastDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "duplicateBroadcast" },
+  branches: [
+    { id: "duplicated", description: "Resend duplicated the broadcast." },
+    { id: "uncertain", description: "Resend may have duplicated the broadcast but read-back could not confirm it after the send cap.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for duplicateBroadcast. */
+export const DuplicateBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listBroadcastRecipients. */
 export const ListBroadcastRecipientsBranch = {
   Listed: "listed",
@@ -1830,6 +1861,37 @@ export const PublishTemplateDefinition: MutationDefinition = {
 /** Manifest metadata for publishTemplate. */
 export const PublishTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for duplicateTemplate. */
+export const DuplicateTemplateBranch = {
+  Duplicated: "duplicated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the template request. */
+export const DuplicateTemplateBranchDuplicated = DuplicateTemplateBranch.Duplicated;
+/** Resend definitively rejected the request. */
+export const DuplicateTemplateBranchProviderRejected = DuplicateTemplateBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DuplicateTemplateBranchDefect = DuplicateTemplateBranch.Defect;
+/** Bounded sends ended without confirming the new draft. */
+export const DuplicateTemplateBranchUncertain = DuplicateTemplateBranch.Uncertain;
+/** Manifest definition for duplicateTemplate. */
+export const DuplicateTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "duplicateTemplate" },
+  branches: [
+    { id: "duplicated", description: "Resend completed the template request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the new draft.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for duplicateTemplate. */
+export const DuplicateTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listSuppressions. */
 export const ListSuppressionsBranch = {
   Listed: "listed",
@@ -2177,6 +2239,37 @@ export const ListWebhookEventAttemptsDefinition: QueryDefinition = {
 /** Manifest metadata for listWebhookEventAttempts. */
 export const ListWebhookEventAttemptsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for replayWebhookEvent. */
+export const ReplayWebhookEventBranch = {
+  Replayed: "replayed",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the webhook request. */
+export const ReplayWebhookEventBranchReplayed = ReplayWebhookEventBranch.Replayed;
+/** Resend definitively rejected the request. */
+export const ReplayWebhookEventBranchProviderRejected = ReplayWebhookEventBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const ReplayWebhookEventBranchDefect = ReplayWebhookEventBranch.Defect;
+/** Bounded sends ended without confirming the request. */
+export const ReplayWebhookEventBranchUncertain = ReplayWebhookEventBranch.Uncertain;
+/** Manifest definition for replayWebhookEvent. */
+export const ReplayWebhookEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "replayWebhookEvent" },
+  branches: [
+    { id: "replayed", description: "Resend completed the webhook request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for replayWebhookEvent. */
+export const ReplayWebhookEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getEvent. */
 export const GetEventBranch = {
   Found: "found",
@@ -2307,6 +2400,37 @@ export const DeleteEventDefinition: MutationDefinition = {
 /** Manifest metadata for deleteEvent. */
 export const DeleteEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for sendEvent. */
+export const SendEventBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the event request. */
+export const SendEventBranchSent = SendEventBranch.Sent;
+/** Resend definitively rejected the request. */
+export const SendEventBranchProviderRejected = SendEventBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const SendEventBranchDefect = SendEventBranch.Defect;
+/** Bounded sends ended without confirming the request. */
+export const SendEventBranchUncertain = SendEventBranch.Uncertain;
+/** Manifest definition for sendEvent. */
+export const SendEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendEvent" },
+  branches: [
+    { id: "sent", description: "Resend completed the event request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendEvent. */
+export const SendEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getAutomation. */
 export const GetAutomationBranch = {
   Found: "found",
@@ -2436,6 +2560,37 @@ export const DeleteAutomationDefinition: MutationDefinition = {
 };
 /** Manifest metadata for deleteAutomation. */
 export const DeleteAutomationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for duplicateAutomation. */
+export const DuplicateAutomationBranch = {
+  Duplicated: "duplicated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the automation request. */
+export const DuplicateAutomationBranchDuplicated = DuplicateAutomationBranch.Duplicated;
+/** Resend definitively rejected the request. */
+export const DuplicateAutomationBranchProviderRejected = DuplicateAutomationBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DuplicateAutomationBranchDefect = DuplicateAutomationBranch.Defect;
+/** Bounded sends ended without confirming the request. */
+export const DuplicateAutomationBranchUncertain = DuplicateAutomationBranch.Uncertain;
+/** Manifest definition for duplicateAutomation. */
+export const DuplicateAutomationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "duplicateAutomation" },
+  branches: [
+    { id: "duplicated", description: "Resend completed the automation request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for duplicateAutomation. */
+export const DuplicateAutomationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for stopAutomation. */
 export const StopAutomationBranch = {

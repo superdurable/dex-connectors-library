@@ -704,3 +704,19 @@ def create_inbox_draft(value: models.CreateInboxDraftInput) -> str:
 
 def send_inbox_draft(value: models.SendInboxDraftInput) -> str:
     return f"/inboxes/{_segment(value.inbox_id)}/drafts/{_segment(value.draft_id)}/send"
+
+
+def duplicate_automation(value: models.DuplicateAutomationInput) -> str:
+    return f"/automations/{_segment(value.id)}/duplicate"
+
+
+def duplicate_broadcast(value: models.DuplicateBroadcastInput) -> str:
+    return f"/broadcasts/{_segment(value.id)}/duplicate"
+
+
+def duplicate_template(value: models.DuplicateTemplateInput) -> str:
+    return f"/templates/{_segment(value.id)}/duplicate"
+
+
+def replay_webhook_event(value: models.ReplayWebhookEventInput) -> str:
+    return f"/webhooks/{_segment(value.webhook_id)}/events/{_segment(value.event_id)}/replay"

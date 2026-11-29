@@ -295,7 +295,7 @@ def update_contact_property(value: models.UpdateContactPropertyInput) -> dict[st
 
 def update_contact_topics(value: models.UpdateContactTopicsInput) -> dict[str, object]:
     topics = []
-    for topic in value.topics:
+    for topic in value.topics or ():
         if not topic.id.strip(_GO_SPACE) or topic.subscription not in ("opt_in", "opt_out"):
             raise ValueError("invalid contact topic subscription")
         topics.append({"id": topic.id, "subscription": topic.subscription})

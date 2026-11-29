@@ -22,7 +22,7 @@ type AutomationStep struct {
 	// Type is trigger, send_email, delay, wait_for_event, condition, contact_update, contact_delete, or add_to_segment.
 	Type string `json:"type"`
 	// Config is the provider-defined JSON for the selected type; do not include secrets.
-	Config json.RawMessage `json:"config"`
+	Config json.RawMessage `json:"config" connectorInputDefault:"absent"`
 }
 
 // AutomationConnection links two graph nodes.

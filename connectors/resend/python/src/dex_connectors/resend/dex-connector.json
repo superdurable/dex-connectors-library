@@ -2578,6 +2578,55 @@
       }
     },
     {
+      "name": "new_duplicate_broadcast_step",
+      "kind": "mutation",
+      "operationId": "duplicateBroadcast",
+      "inputType": "DuplicateBroadcastInput",
+      "description": "Duplicate Broadcast through the Resend Broadcasts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "duplicated",
+          "field": "duplicated",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DuplicateBroadcastInput selects a broadcast to copy into a new draft.",
+        "properties": {
+          "id": {
+            "description": "ID is the source broadcast ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_broadcast_recipients_step",
       "kind": "query",
       "operationId": "listBroadcastRecipients",
@@ -3397,6 +3446,55 @@
       }
     },
     {
+      "name": "new_duplicate_template_step",
+      "kind": "mutation",
+      "operationId": "duplicateTemplate",
+      "inputType": "DuplicateTemplateInput",
+      "description": "Copy an email template into a new draft.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "duplicated",
+          "field": "duplicated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DuplicateTemplateInput selects a template to copy.",
+        "properties": {
+          "id": {
+            "description": "ID is the source template ID or alias.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_suppressions_step",
       "kind": "query",
       "operationId": "listSuppressions",
@@ -4023,6 +4121,60 @@
       }
     },
     {
+      "name": "new_replay_webhook_event_step",
+      "kind": "mutation",
+      "operationId": "replayWebhookEvent",
+      "inputType": "ReplayWebhookEventInput",
+      "description": "Queue another delivery of one webhook event.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "replayed",
+          "field": "replayed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ReplayWebhookEventInput requests another delivery of an existing event.",
+        "properties": {
+          "eventId": {
+            "description": "EventID is the event to replay.",
+            "type": "string"
+          },
+          "webhookId": {
+            "description": "WebhookID is the enabled subscription ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "webhookId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_event_step",
       "kind": "query",
       "operationId": "getEvent",
@@ -4245,6 +4397,68 @@
         },
         "required": [
           "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_send_event_step",
+      "kind": "mutation",
+      "operationId": "sendEvent",
+      "inputType": "SendEventInput",
+      "description": "Send one named event for a contact.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEventInput delivers one automation event for a contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID identifies the contact; use exactly one of ContactID or Email.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email identifies the contact; use exactly one of Email or ContactID.",
+            "type": "string"
+          },
+          "event": {
+            "description": "Event is the registered event name.",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": {},
+            "description": "Payload supplies declared event values; do not include secrets.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "event"
         ],
         "type": "object"
       }
@@ -4532,6 +4746,55 @@
         "properties": {
           "id": {
             "description": "ID is the automation ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_duplicate_automation_step",
+      "kind": "mutation",
+      "operationId": "duplicateAutomation",
+      "inputType": "DuplicateAutomationInput",
+      "description": "Copy an automation graph.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "duplicated",
+          "field": "duplicated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DuplicateAutomationInput selects an automation to copy.",
+        "properties": {
+          "id": {
+            "description": "ID is the source automation ID.",
             "type": "string"
           }
         },

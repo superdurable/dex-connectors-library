@@ -978,3 +978,26 @@ export function decodeSentInboxThreadEmail(value: unknown): Models.SentInboxThre
 export function decodeSentInboxDraft(value: unknown): Models.SentInboxDraft {
   return { id: acknowledgedResourceId(value) };
 }
+
+export function decodeEventSendReference(value: unknown): Models.EventSendReference {
+  const event = text(fields(value).event);
+  if (!event) throw new TypeError('missing event delivery acknowledgement');
+  return { event };
+}
+export function decodeReplayedWebhookEvent(value: unknown): Models.WebhookEvent {
+  acknowledgedResourceId(value);
+  return decodeWebhookEvent(value);
+}
+export function eventDeliveryFields(input: Models.SendEventInput): Record<string, unknown> {
+  if (
+    !input.event ||
+    /^\p{White_Space}*$/u.test(input.event) ||
+    Boolean(input.contactId) === Boolean(input.email)
+  )
+    throw new TypeError('event and exactly one contact ID or email are required');
+  const fields: Record<string, unknown> = { event: input.event };
+  if (input.contactId) fields.contact_id = input.contactId;
+  else fields.email = input.email;
+  if (input.payload != null) fields.payload = input.payload;
+  return fields;
+}

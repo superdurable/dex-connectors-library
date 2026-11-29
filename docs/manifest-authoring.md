@@ -96,8 +96,15 @@ pointer becomes `T | None`: `None` omits the key, while `False`, zero, and empty
 collections remain present. A nonpointer Go slice uses an empty tuple; JSON
 null decodes to that tuple, which emits an empty array unless the field omits
 empty values. Other nilable fields can retain and emit JSON null. Keep provider
-HTTP behavior and each operation's invocation in hand-written modules. Preserve
-historical Python constructors and mock names
+HTTP behavior and each operation's invocation in hand-written modules. For a Go slice tagged
+`connectorInputDefault:"null"`, Python preserves an omitted or null value as
+`None` and an empty array as an empty tuple. Use
+`connectorInputDefault:"absent"` on an optional Go map when the provider
+distinguishes omission from an empty object, or on a `json.RawMessage` when
+it distinguishes omission from explicit JSON null. Python constructors preserve
+these distinctions through the Dex codec and provider request.
+
+Preserve historical Python constructors and mock names
 through hand-written facade modules when they differ from the canonical
 Go shape. A facade containing `# connectorctl: handwritten facade` owns its
 Step, connection, or mock component and suppresses that generated file. Do not

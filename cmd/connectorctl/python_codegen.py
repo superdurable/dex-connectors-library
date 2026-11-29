@@ -67,6 +67,8 @@ models = [
                 "jsonName": field_info["Name"],
                 "omitEmpty": field_info["Optional"],
                 "hasPresence": field_info.get("HasPresence", False),
+                "defaultsToNull": field_info.get("DefaultsToNullOnInput", False),
+                "defaultsToAbsent": field_info.get("DefaultsToAbsentOnInput", False),
                 "description": field_info.get("Comment", ""),
                 "irType": field_info["Type"],
             }
@@ -251,6 +253,11 @@ def render_models():
         dependency_order.visit(model)
     lines = []
     if any(
+        field["defaultsToAbsent"] and field["irType"]["Kind"] == "unknown"
+        for model in models for field in model["fields"]
+    ):
+        lines.extend(["_ABSENT_JSON = object()", "", ""])
+    if any(
         field_info["irType"]["Kind"] == "list"
         and field_info["irType"]["Nullable"]
         and not field_info["hasPresence"]
@@ -289,11 +296,21 @@ def render_models():
                 field_info["omitEmpty"],
                 field_info["hasPresence"],
             )
+            if field_info["defaultsToNull"] and field_info["irType"]["Kind"] == "list":
+                field_type += " | None"
+                default = "None"
+            if field_info["defaultsToAbsent"]:
+                if field_info["irType"]["Kind"] == "map":
+                    if not field_type.endswith(" | None"):
+                        field_type += " | None"
+                    default = "None"
+                else:
+                    default = "_ABSENT_JSON"
             wire_name = field_info["jsonName"]
             metadata = {}
             if wire_name != python_name:
                 metadata["dex_json_name"] = wire_name
-            if field_info["omitEmpty"]:
+            if field_info["omitEmpty"] or field_info["defaultsToAbsent"]:
                 metadata["dex_json_omit_default"] = True
             if field_info["irType"]["Kind"] == "time" and not nanosecond_timestamps:
                 metadata["dex_json_format"] = "rfc3339"
@@ -332,7 +349,7 @@ def render_models():
                 and field_info["irType"]["Nullable"]
                 and not field_info["hasPresence"]
             ):
-                nullable_list_fields.append((python_name, field_info["irType"]))
+                nullable_list_fields.append((python_name, field_info["irType"], field_info["defaultsToNull"]))
         if nullable_list_fields or timestamp_fields:
             lines.extend(["", "    def __post_init__(self) -> None:"])
             for python_name in timestamp_fields:
@@ -350,13 +367,16 @@ def render_models():
                         f"        elif self.{python_name} is not None:",
                         f"            validate_go_datetime(self.{python_name}, {python_name!r})",
                     ])
-            for python_name, type_info in nullable_list_fields:
+            for python_name, type_info, preserve_null in nullable_list_fields:
+                indent = "            " if preserve_null else "        "
+                if preserve_null:
+                    lines.append(f"        if self.{python_name} is not None:")
                 lines.append(
-                    f"        object.__setattr__(self, {python_name!r}, "
+                    f"{indent}object.__setattr__(self, {python_name!r}, "
                     f"_replace_nil_slices(self.{python_name}, {list_depth(type_info)}))"
                 )
         lines += ["", ""]
-        for python_name, type_info in nullable_list_fields:
+        for python_name, type_info, _ in nullable_list_fields:
             codec_annotation = codec_list_type(
                 type_info, defined_models, required_models
             )

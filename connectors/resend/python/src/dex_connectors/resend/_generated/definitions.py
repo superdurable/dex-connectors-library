@@ -125,11 +125,17 @@ REPLY_INBOX_THREAD_EMAIL_OPERATION_ID = "replyInboxThreadEmail"
 FORWARD_INBOX_THREAD_EMAIL_OPERATION_ID = "forwardInboxThreadEmail"
 CREATE_INBOX_DRAFT_OPERATION_ID = "createInboxDraft"
 SEND_INBOX_DRAFT_OPERATION_ID = "sendInboxDraft"
+DUPLICATE_AUTOMATION_OPERATION_ID = "duplicateAutomation"
+DUPLICATE_BROADCAST_OPERATION_ID = "duplicateBroadcast"
+DUPLICATE_TEMPLATE_OPERATION_ID = "duplicateTemplate"
+REPLAY_WEBHOOK_EVENT_OPERATION_ID = "replayWebhookEvent"
+SEND_EVENT_OPERATION_ID = "sendEvent"
 ADDED = "added"
 CANCELLED = "cancelled"
 CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
+DUPLICATED = "duplicated"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
@@ -137,8 +143,10 @@ NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 PUBLISHED = "published"
 REMOVED = "removed"
+REPLAYED = "replayed"
 SENT = "sent"
 STOPPED = "stopped"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 VERIFICATION_STARTED = "verificationStarted"
 
@@ -1888,4 +1896,89 @@ SEND_INBOX_DRAFT_DEFINITION = MutationDefinition(
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
     repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DUPLICATE_AUTOMATION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DUPLICATE_AUTOMATION_OPERATION_ID),
+    (
+        BranchDefinition(DUPLICATED, "Resend completed the automation request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+DUPLICATE_BROADCAST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DUPLICATE_BROADCAST_OPERATION_ID),
+    (
+        BranchDefinition(DUPLICATED, "Resend duplicated the broadcast.", False),
+        BranchDefinition(UNCERTAIN, "Resend may have duplicated the broadcast but read-back could not confirm it after the send cap.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+DUPLICATE_TEMPLATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DUPLICATE_TEMPLATE_OPERATION_ID),
+    (
+        BranchDefinition(DUPLICATED, "Resend completed the template request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the new draft.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+REPLAY_WEBHOOK_EVENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REPLAY_WEBHOOK_EVENT_OPERATION_ID),
+    (
+        BranchDefinition(REPLAYED, "Resend completed the webhook request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+SEND_EVENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SEND_EVENT_OPERATION_ID),
+    (
+        BranchDefinition(SENT, "Resend completed the event request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )

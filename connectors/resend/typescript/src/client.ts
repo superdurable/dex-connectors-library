@@ -24,6 +24,7 @@ import { z } from 'zod';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
 import {
   ResendResourceMutation,
+  ResendLimitedWrite,
   ResendResourceQuery,
   GetEmailOperation,
   SendBatchEmailsOperation,
@@ -1225,6 +1226,67 @@ export class ResendClient {
     );
   }
 
+  /** Bind duplicateAutomation with the Step's durable limit on possible sends. */
+  duplicateAutomation(): Mutation<Models.DuplicateAutomationInput, Models.AutomationReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.DuplicateAutomationDefinition,
+      routes.duplicateAutomation,
+      records.decodeAutomationReference,
+      () => ({ id: '' }),
+      'duplicated',
+    );
+  }
+
+  /** Bind duplicateBroadcast with the Step's durable limit on possible sends. */
+  duplicateBroadcast(): Mutation<Models.DuplicateBroadcastInput, Models.BroadcastReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.DuplicateBroadcastDefinition,
+      routes.duplicateBroadcast,
+      records.decodeBroadcastReference,
+      () => ({ id: '' }),
+      'duplicated',
+    );
+  }
+
+  /** Bind duplicateTemplate with the Step's durable limit on possible sends. */
+  duplicateTemplate(): Mutation<Models.DuplicateTemplateInput, Models.TemplateReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.DuplicateTemplateDefinition,
+      routes.duplicateTemplate,
+      records.decodeTemplateReference,
+      () => ({ id: '' }),
+      'duplicated',
+    );
+  }
+
+  /** Bind replayWebhookEvent with the Step's durable limit on possible sends. */
+  replayWebhookEvent(): Mutation<Models.ReplayWebhookEventInput, Models.WebhookEvent> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.ReplayWebhookEventDefinition,
+      routes.replayWebhookEvent,
+      records.decodeReplayedWebhookEvent,
+      () => ({ id: '', type: '', status: '', created_at: '', next_attempt_at: '' }),
+      'replayed',
+    );
+  }
+
+  /** Bind sendEvent with the Step's durable limit on possible sends. */
+  sendEvent(): Mutation<Models.SendEventInput, Models.EventSendReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.SendEventDefinition,
+      () => '/events/send',
+      records.decodeEventSendReference,
+      () => ({ event: '' }),
+      'sent',
+      records.eventDeliveryFields,
+    );
+  }
+
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(
@@ -1311,6 +1373,7 @@ export class ResendClient {
     path: string,
     body?: Uint8Array,
     sendIdempotencyKey = method === 'POST',
+    signal = call.context.cancellationSignal,
   ): Promise<ResendResponse> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${apiKey}`,
@@ -1326,7 +1389,7 @@ export class ResendClient {
       maxResponseBytes: this.maxResponseBytes,
       addressPolicy: this.endpoint === publicEndpoint ? 'publicHTTPS' : 'privateNetworkHTTP',
       timeoutMs: this.timeoutMs,
-      signal: call.context.cancellationSignal,
+      signal,
       ...(body ? { body } : {}),
     };
     try {

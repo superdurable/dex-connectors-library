@@ -4,6 +4,7 @@
 import {
   newMutationBranch,
   newMutationRetry,
+  newMutationUncertain,
   newQueryBranch,
   newQueryRetry,
   type Call,
@@ -15,10 +16,26 @@ import {
   type Query,
   type QueryAttempt,
 } from '@superdurable/connectors-sdk';
-import { parseRetryAfter } from '@superdurable/connectors-sdk/providerhttp';
-import { GetEmailDefinition, SendBatchEmailsDefinition, SendEmailDefinition } from './generated/definitions.js';
+import { Fence, InsufficientTimeError, CheckpointError } from '@superdurable/connectors-sdk/singledispatch';
+import {
+  parseRetryAfter,
+  ProviderStalledError,
+  ProviderTransportError,
+} from '@superdurable/connectors-sdk/providerhttp';
+import {
+  GetEmailDefinition,
+  SendBatchEmailsDefinition,
+  SendEmailDefinition,
+} from './generated/definitions.js';
 import { parseJSONNumberTokens } from './generated/models.js';
-import type { Email, GetEmailInput, SendBatchEmailsInput, SendEmailInput, SentEmail, SentEmailPage } from './generated/models.js';
+import type {
+  Email,
+  GetEmailInput,
+  SendBatchEmailsInput,
+  SendEmailInput,
+  SentEmail,
+  SentEmailPage,
+} from './generated/models.js';
 import * as routes from './resource-paths.js';
 import * as records from './resource-fields.js';
 import type { ResendClient, ResendResponse } from './client.js';
@@ -121,6 +138,161 @@ export class ResendResourceMutation<I, O> implements Mutation<I, O> {
       return newMutationRetry(failure(operation, 'PROTOCOL', 'provider response is incomplete or malformed'));
     }
   }
+}
+
+/** Bounded Resend writes that lack a request-specific lookup and a provider key. */
+export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
+  constructor(
+    private readonly client: ResendClient,
+    private readonly contract: MutationDefinition,
+    private readonly path: (input: I) => string,
+    private readonly decode: (value: unknown) => O,
+    private readonly empty: () => O,
+    private readonly successBranch: string,
+    private readonly requestFields?: (input: I) => unknown,
+  ) {}
+
+  definition(): MutationDefinition {
+    return this.contract;
+  }
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+
+  async invoke(call: Call, input: I): Promise<MutationAttempt<O>> {
+    const operation = this.contract.operation.operationId;
+    let path: string;
+    let body: Uint8Array | undefined;
+    try {
+      path = this.path(input);
+      if (this.requestFields)
+        body = new TextEncoder().encode(JSON.stringify(this.requestFields(input), finiteJSONNumber));
+    } catch {
+      return newMutationBranch(
+        'defect',
+        this.empty(),
+        {},
+        failure(operation, 'VALIDATION', 'invalid Resend write input'),
+      );
+    }
+    const configuredCap = this.contract.maxSends ?? 1;
+    let fence: Fence;
+    try {
+      fence = new Fence(call, this.contract.stepDefaults.executeMethodTimeoutMs ?? 0, {
+        maxSends: configuredCap,
+      });
+    } catch {
+      return newMutationBranch(
+        'defect',
+        this.empty(),
+        {},
+        failure(operation, 'LOCAL_DEFECT', 'dispatch fence is unavailable'),
+      );
+    }
+    // The Go connector preserves an unreadable heartbeat and retries without sending.
+    try {
+      if (call.context.hasLastHeartbeatValue()) {
+        const checkpoint = call.context.getLastHeartbeatValue();
+        if (checkpoint == null || typeof checkpoint !== 'object' || Array.isArray(checkpoint))
+          return newMutationRetry(failure(operation, 'AVAILABILITY', 'create checkpoint cannot be trusted'));
+      }
+    } catch {
+      return newMutationRetry(failure(operation, 'AVAILABILITY', 'create checkpoint cannot be read'));
+    }
+    const decision = fence.decide();
+    const priorSends = decision.priorSendUpperBound ?? 0;
+    if (decision.kind === 'failClosed')
+      return newMutationRetry(failure(operation, 'AVAILABILITY', 'create checkpoint cannot be trusted'));
+    if (decision.kind === 'readBackRequired') return this.uncertain();
+    const key = await this.client.resolveAPIKey(call);
+    if (!key) {
+      if (priorSends > 0)
+        return newMutationRetry(
+          failure(operation, 'AVAILABILITY', 'connection unavailable after a possible create'),
+        );
+      try {
+        await fence.recordNotSent();
+      } catch {
+        return newMutationRetry(failure(operation, 'AVAILABILITY', 'no-send checkpoint unavailable'));
+      }
+      return credentialDefect(operation, this.empty());
+    }
+    let response: ResendResponse | undefined;
+    try {
+      response = await fence.dispatch((signal) =>
+        this.client.exchange(call, key, 'POST', path, body, false, signal),
+      );
+    } catch (error) {
+      if (error instanceof CheckpointError || error instanceof InsufficientTimeError)
+        return newMutationRetry(failure(operation, 'AVAILABILITY', 'create dispatch did not start'));
+      if (
+        (error instanceof ProviderTransportError || error instanceof ProviderStalledError) &&
+        error.status !== undefined
+      ) {
+        response = {
+          status: error.status,
+          headers: error.headers ?? {},
+          body: new Uint8Array(),
+          isTooLarge: true,
+        };
+      }
+    }
+    const status = response?.status ?? 0;
+    const retryHeader = response?.headers['retry-after'];
+    const delay = parseRetryAfter(Array.isArray(retryHeader) ? (retryHeader[0] ?? '') : (retryHeader ?? ''));
+    if (status === 429 || status === 503) {
+      try {
+        await fence.recordCanResend();
+      } catch {
+        return newMutationRetry(failure(operation, 'AVAILABILITY', 'retry checkpoint unavailable'));
+      }
+      return newMutationRetry(
+        failure(operation, status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'provider did not process create'),
+        delay,
+      );
+    }
+    if (response && !response.isTooLarge) {
+      if ([200, 201, 202].includes(status)) {
+        try {
+          return newMutationBranch(this.successBranch, this.decode(decodeObject(response.body)), {});
+        } catch {
+          // A malformed acknowledgement leaves this send unconfirmed.
+        }
+      } else if (!priorSends && definiteRefusalStatuses.has(status) && hasResendRefusal(response.body)) {
+        try {
+          await fence.recordCanResend();
+        } catch {
+          return newMutationRetry(failure(operation, 'AVAILABILITY', 'refusal checkpoint unavailable'));
+        }
+        return newMutationBranch(
+          'providerRejected',
+          this.empty(),
+          {},
+          failure(operation, 'PROVIDER_REJECTION', `provider rejected the request with HTTP ${status}`),
+        );
+      }
+    }
+    if (priorSends + 1 >= (call.maxSendsOverride ?? configuredCap)) return this.uncertain();
+    return newMutationRetry(
+      failure(operation, 'AVAILABILITY', 'create outcome is unknown'),
+      status === 408 || status >= 500 || response?.isTooLarge ? delay : 0,
+    );
+  }
+  private uncertain(): MutationAttempt<O> {
+    return newMutationUncertain(
+      this.empty(),
+      failure(this.contract.operation.operationId, 'TRANSPORT', 'send cap reached without confirmation'),
+      {},
+    );
+  }
+}
+function finiteJSONNumber(_key: string, value: unknown): unknown {
+  if (
+    (typeof value === 'number' && !Number.isFinite(value)) ||
+    ['undefined', 'function', 'symbol'].includes(typeof value)
+  )
+    throw new TypeError('invalid JSON event payload');
+  return value;
 }
 
 function hasResendRefusal(body: Uint8Array): boolean {

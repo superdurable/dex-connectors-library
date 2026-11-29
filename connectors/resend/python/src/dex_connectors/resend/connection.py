@@ -133,6 +133,11 @@ class _OperationBindings(TypedDict, total=False):
     forward_inbox_thread_email: Mutation[models.ForwardInboxThreadEmailInput, models.SentInboxThreadEmail]
     create_inbox_draft: Mutation[models.CreateInboxDraftInput, models.InboxDraftReference]
     send_inbox_draft: Mutation[models.SendInboxDraftInput, models.SentInboxDraft]
+    duplicate_automation: Mutation[models.DuplicateAutomationInput, models.AutomationReference]
+    duplicate_broadcast: Mutation[models.DuplicateBroadcastInput, models.BroadcastReference]
+    duplicate_template: Mutation[models.DuplicateTemplateInput, models.TemplateReference]
+    replay_webhook_event: Mutation[models.ReplayWebhookEventInput, models.WebhookEvent]
+    send_event: Mutation[models.SendEventInput, models.EventSendReference]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -688,6 +693,33 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.send_inbox_draft,
                 definitions.SEND_INBOX_DRAFT_DEFINITION,
+            ),
+            duplicate_automation=_mutation(
+                queries.get("duplicate_automation"),
+                client,
+                Client.duplicate_automation,
+                definitions.DUPLICATE_AUTOMATION_DEFINITION,
+            ),
+            duplicate_broadcast=_mutation(
+                queries.get("duplicate_broadcast"),
+                client,
+                Client.duplicate_broadcast,
+                definitions.DUPLICATE_BROADCAST_DEFINITION,
+            ),
+            duplicate_template=_mutation(
+                queries.get("duplicate_template"),
+                client,
+                Client.duplicate_template,
+                definitions.DUPLICATE_TEMPLATE_DEFINITION,
+            ),
+            replay_webhook_event=_mutation(
+                queries.get("replay_webhook_event"),
+                client,
+                Client.replay_webhook_event,
+                definitions.REPLAY_WEBHOOK_EVENT_DEFINITION,
+            ),
+            send_event=_mutation(
+                queries.get("send_event"), client, Client.send_event, definitions.SEND_EVENT_DEFINITION
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

@@ -22,3 +22,13 @@ class Email:
             if self.from_address and self.from_address != from_:
                 raise ValueError("conflicting Resend sender addresses")
             object.__setattr__(self, "from_address", from_)
+
+
+@dataclass(frozen=True, slots=True)
+class SendEmailInput:
+    """One HTML email; the sender address must be on a domain verified in Resend."""
+
+    from_address: str = field(default="", metadata={"dex_json_name": "from"})
+    to: tuple[str, ...] = ()
+    subject: str = ""
+    html: str = ""

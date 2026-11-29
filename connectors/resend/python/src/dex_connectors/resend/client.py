@@ -45,6 +45,13 @@ from dex_connectors.sdk.providerhttp import (
 from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
+from dex_connectors.sdk.singledispatch import (
+    CheckpointError,
+    DecisionKind,
+    Fence,
+    InsufficientAttemptTimeError,
+    WriteWindowTimeoutError,
+)
 
 from . import _inbox_message_fields, _resource_fields, _resource_paths, _update_fields, models
 from ._generated import definitions
@@ -1252,6 +1259,67 @@ class Client:
             uses_provider_key=True,
         )
 
+    def duplicate_automation(self) -> Mutation[models.DuplicateAutomationInput, models.AutomationReference]:
+        """Bind duplicateAutomation with the Step's durable limit on possible sends."""
+        return _LimitedWrite(
+            self,
+            definitions.DUPLICATE_AUTOMATION_DEFINITION,
+            models.DuplicateAutomationInput,
+            models.AutomationReference,
+            _resource_paths.duplicate_automation,
+            _resource_fields.decode_automation_reference,
+            success_branch="duplicated",
+        )
+
+    def duplicate_broadcast(self) -> Mutation[models.DuplicateBroadcastInput, models.BroadcastReference]:
+        """Bind duplicateBroadcast with the Step's durable limit on possible sends."""
+        return _LimitedWrite(
+            self,
+            definitions.DUPLICATE_BROADCAST_DEFINITION,
+            models.DuplicateBroadcastInput,
+            models.BroadcastReference,
+            _resource_paths.duplicate_broadcast,
+            _resource_fields.decode_broadcast_reference,
+            success_branch="duplicated",
+        )
+
+    def duplicate_template(self) -> Mutation[models.DuplicateTemplateInput, models.TemplateReference]:
+        """Bind duplicateTemplate with the Step's durable limit on possible sends."""
+        return _LimitedWrite(
+            self,
+            definitions.DUPLICATE_TEMPLATE_DEFINITION,
+            models.DuplicateTemplateInput,
+            models.TemplateReference,
+            _resource_paths.duplicate_template,
+            _resource_fields.decode_template_reference,
+            success_branch="duplicated",
+        )
+
+    def replay_webhook_event(self) -> Mutation[models.ReplayWebhookEventInput, models.WebhookEvent]:
+        """Bind replayWebhookEvent with the Step's durable limit on possible sends."""
+        return _LimitedWrite(
+            self,
+            definitions.REPLAY_WEBHOOK_EVENT_DEFINITION,
+            models.ReplayWebhookEventInput,
+            models.WebhookEvent,
+            _resource_paths.replay_webhook_event,
+            _resource_fields.decode_replayed_webhook_event,
+            success_branch="replayed",
+        )
+
+    def send_event(self) -> Mutation[models.SendEventInput, models.EventSendReference]:
+        """Bind sendEvent with the Step's durable limit on possible sends."""
+        return _LimitedWrite(
+            self,
+            definitions.SEND_EVENT_DEFINITION,
+            models.SendEventInput,
+            models.EventSendReference,
+            lambda _: "/events/send",
+            _resource_fields.decode_event_send_reference,
+            success_branch="sent",
+            request_fields=_event_delivery_fields,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -1511,7 +1579,15 @@ class Client:
     async def _send(
         self, call: Call, method: str, path: str, body: bytes | None, extra_headers: dict[str, str]
     ) -> httpx.Response | str:
-        """Send one request, or return the defect message when it cannot be built."""
+        request = await self._prepare_request(call, method, path, body, extra_headers)
+        if isinstance(request, str):
+            return request
+        response, _ = await send_traced(self.http_client, request)
+        return response
+
+    async def _prepare_request(
+        self, call: Call, method: str, path: str, body: bytes | None, extra_headers: dict[str, str]
+    ) -> httpx.Request | str:
         try:
             credentials = await self.credentials.resolve(call)
         except Exception as error:
@@ -1538,8 +1614,172 @@ class Client:
             )
         except (httpx.HTTPError, ValueError):
             return "Resend request could not be built"
-        response, _ = await send_traced(self.http_client, request)
-        return response
+        return request
+
+
+class _LimitedWrite(Generic[Input, Output]):
+    """Resend POSTs without a request-specific lookup or provider idempotency key."""
+
+    def __init__(
+        self,
+        client: Client,
+        definition: MutationDefinition,
+        input_type: type[Input],
+        empty: Callable[[], Output],
+        path: Callable[[Input], str],
+        decode: Callable[[object], Output],
+        *,
+        success_branch: str,
+        request_fields: Callable[[Input], object] | None = None,
+    ) -> None:
+        self._client = client
+        self._definition = definition
+        self._input_type = input_type
+        self._empty = empty
+        self._path = path
+        self._decode = decode
+        self._success_branch = success_branch
+        self._request_fields = request_fields
+
+    def definition(self) -> MutationDefinition:
+        return self._definition
+
+    def idempotency_key(self, call_id: CallID, input: Input) -> IdempotencyKey:
+        return IdempotencyKey(call_id)
+
+    def _retry(
+        self, message: str, delay: float = 0, kind: FailureKind = FailureKind.AVAILABILITY
+    ) -> MutationAttempt[Output]:
+        return MutationAttempt.retry(_failure(self._definition.operation.operation_id, kind, message), delay)
+
+    def _uncertain(self) -> MutationAttempt[Output]:
+        failure = _failure(
+            self._definition.operation.operation_id,
+            FailureKind.TRANSPORT,
+            "send cap reached without confirmation",
+        )
+        return MutationAttempt.uncertain(self._empty(), failure, Receipt())
+
+    async def invoke(self, call: Call, input: Input) -> MutationAttempt[Output]:
+        operation = self._definition.operation.operation_id
+        try:
+            if not isinstance(input, self._input_type):
+                raise ValueError("invalid input type")
+            path = self._path(input)
+            body = (
+                None
+                if self._request_fields is None
+                else json.dumps(
+                    self._request_fields(input), allow_nan=False, ensure_ascii=False, separators=(",", ":")
+                ).encode()
+            )
+        except (ValueError, TypeError):
+            return _mutation_branch(
+                operation, DEFECT, self._empty(), FailureKind.VALIDATION, "invalid Resend write input"
+            )
+        try:
+            fence = Fence(
+                call, self._definition.step_defaults.execute_method_timeout, max_sends=call.max_sends
+            )
+        except ValueError:
+            return _mutation_branch(
+                operation, DEFECT, self._empty(), FailureKind.LOCAL_DEFECT, "dispatch fence is unavailable"
+            )
+        # The Go connector preserves an unreadable heartbeat and retries without sending.
+        if call.context is not None and call.context.has_last_heartbeat_value():
+            try:
+                call.context.get_last_heartbeat_value(dict[str, Any])
+            except Exception:
+                return self._retry("create checkpoint cannot be read")
+        decision = await fence.decide()
+        if decision.kind == DecisionKind.FAIL_CLOSED:
+            return self._retry("create checkpoint cannot be trusted")
+        if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+            return self._uncertain()
+        request = await self._client._prepare_request(call, "POST", path, body, {})
+        if isinstance(request, str):
+            if decision.prior_send_upper_bound:
+                return self._retry("connection unavailable after a possible create")
+            try:
+                await fence.record_not_sent()
+            except Exception:
+                return self._retry("no-send checkpoint unavailable")
+            return _mutation_branch(operation, DEFECT, self._empty(), FailureKind.AUTHENTICATION, request)
+        dispatch = _ResendWriteDispatch(self._client, request)
+        try:
+            await fence.dispatch(dispatch.send)
+        except (CheckpointError, InsufficientAttemptTimeError):
+            return self._retry("create dispatch did not start")
+        except (ProviderTransportError, WriteWindowTimeoutError):
+            pass  # Headers can still prove refusal when the response body was interrupted.
+        status = dispatch.status
+        if status in (429, 503):
+            try:
+                await fence.record_can_resend()
+            except Exception:
+                return self._retry("retry checkpoint unavailable")
+            kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
+            return self._retry("provider did not process create", dispatch.retry_after, kind)
+        if isinstance(dispatch.content, bytes):
+            try:
+                value = json.loads(dispatch.content, parse_constant=_reject_json_constant)
+                if status in (200, 201, 202):
+                    return MutationAttempt.branch_result(self._success_branch, self._decode(value), Receipt())
+                if (
+                    decision.prior_send_upper_bound == 0
+                    and status in _DEFINITE_REFUSAL_STATUSES
+                    and _resource_fields.has_refusal_name(value)
+                ):
+                    try:
+                        await fence.record_can_resend()
+                    except Exception:
+                        return self._retry("refusal checkpoint unavailable")
+                    return _mutation_branch(
+                        operation,
+                        PROVIDER_REJECTED,
+                        self._empty(),
+                        FailureKind.PROVIDER_REJECTION,
+                        f"provider rejected the request with HTTP {status}",
+                    )
+            except (ValueError, TypeError):
+                pass  # A malformed acknowledgement leaves the write unconfirmed.
+        if decision.prior_send_upper_bound + 1 >= call.max_sends:
+            return self._uncertain()
+        delay = dispatch.retry_after if status == 408 or status >= 500 or dispatch.content is None else 0
+        return self._retry("create outcome is unknown", delay)
+
+
+class _ResendWriteDispatch:
+    def __init__(self, client: Client, request: httpx.Request) -> None:
+        self.client = client
+        self.request = request
+        self.status = 0
+        self.retry_after = 0.0
+        self.content: bytes | None = None
+
+    async def send(self, deadline: datetime) -> None:
+        response, _ = await send_traced(self.client.http_client, self.request)
+        try:
+            self.status = response.status_code
+            self.retry_after = _retry_after_seconds(response)
+            content = await _read_success_body(self.client, response)
+            if isinstance(content, bytes):
+                self.content = content
+        finally:
+            await response.aclose()
+
+
+def _event_delivery_fields(value: models.SendEventInput) -> dict[str, object]:
+    if not value.event.strip(_resource_paths._GO_SPACE) or bool(value.contact_id) == bool(value.email):
+        raise ValueError("event and exactly one contact ID or email are required")
+    result: dict[str, object] = {"event": value.event}
+    if value.contact_id:
+        result["contact_id"] = value.contact_id
+    else:
+        result["email"] = value.email
+    if value.payload is not None:
+        result["payload"] = value.payload
+    return result
 
 
 class _ResourceMutation(Generic[Input, Output]):

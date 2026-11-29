@@ -29,6 +29,9 @@ from .delete_suppression import DeleteSuppressionFlow
 from .delete_template import DeleteTemplateFlow
 from .delete_topic import DeleteTopicFlow
 from .delete_webhook import DeleteWebhookFlow
+from .duplicate_automation import DuplicateAutomationFlow
+from .duplicate_broadcast import DuplicateBroadcastFlow
+from .duplicate_template import DuplicateTemplateFlow
 from .forward_inbox_thread_email import ForwardInboxThreadEmailFlow
 from .get_automation import GetAutomationFlow
 from .get_automation_run import GetAutomationRunFlow
@@ -90,9 +93,11 @@ from .list_webhooks import ListWebhooksFlow
 from .publish_template import PublishTemplateFlow
 from .remove_contact_from_segment import RemoveContactFromSegmentFlow
 from .remove_inbox_thread_label import RemoveInboxThreadLabelFlow
+from .replay_webhook_event import ReplayWebhookEventFlow
 from .reply_inbox_thread_email import ReplyInboxThreadEmailFlow
 from .search_inbox_threads import SearchInboxThreadsFlow
 from .send_batch_emails import SendBatchEmailsFlow
+from .send_event import SendEventFlow
 from .send_inbox_draft import SendInboxDraftFlow
 from .set_inbox_thread_labels import SetInboxThreadLabelsFlow
 from .stop_automation import StopAutomationFlow
@@ -207,6 +212,11 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "forwardInboxThreadEmail": ForwardInboxThreadEmailFlow(connection),
         "createInboxDraft": CreateInboxDraftFlow(connection),
         "sendInboxDraft": SendInboxDraftFlow(connection),
+        "duplicateAutomation": DuplicateAutomationFlow(connection),
+        "duplicateBroadcast": DuplicateBroadcastFlow(connection),
+        "duplicateTemplate": DuplicateTemplateFlow(connection),
+        "replayWebhookEvent": ReplayWebhookEventFlow(connection),
+        "sendEvent": SendEventFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

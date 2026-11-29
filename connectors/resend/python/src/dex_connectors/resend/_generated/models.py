@@ -6,6 +6,10 @@ from dataclasses import dataclass, field as _dataclass_field
 from datetime import UTC, datetime
 from typing import Any
 from .._compatibility_models import Email as _PublicEmail
+from .._compatibility_models import SendEmailInput as _PublicSendEmailInput
+
+_ABSENT_JSON = object()
+
 
 def _replace_nil_slices(value: Any, depth: int) -> Any:
     if value is None:
@@ -2619,10 +2623,11 @@ class ChangeInboxThreadLabelsInput:
     # ThreadID is the thread ID.
     thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
     # Labels are provider label IDs; an empty set is allowed only for replacement.
-    labels: tuple[str, ...] = ()
+    labels: tuple[str, ...] | None = None
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, 'labels', _replace_nil_slices(self.labels, 1))
+        if self.labels is not None:
+            object.__setattr__(self, 'labels', _replace_nil_slices(self.labels, 1))
 
 
 ChangeInboxThreadLabelsInput.__annotations__['labels'] = tuple[str, ...] | None
@@ -2853,10 +2858,11 @@ class UpdateContactTopicsInput:
     # ContactID is the contact ID or email address.
     contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
     # Topics contains topic IDs and opt_in or opt_out subscription choices.
-    topics: tuple[ContactTopicSubscription, ...] = ()
+    topics: tuple[ContactTopicSubscription, ...] | None = None
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, 'topics', _replace_nil_slices(self.topics, 1))
+        if self.topics is not None:
+            object.__setattr__(self, 'topics', _replace_nil_slices(self.topics, 1))
 
 
 UpdateContactTopicsInput.__annotations__['topics'] = tuple[ContactTopicSubscription, ...] | None
@@ -2885,14 +2891,14 @@ setattr(UpdatedContactTopics, '__module__', 'dex_connectors.resend.models')
 @dataclass(frozen=True, slots=True)
 class SendBatchEmailsInput:
     # Emails are the keyed batch messages, in response order.
-    emails: tuple[SendEmailInput, ...] = ()
+    emails: tuple[_PublicSendEmailInput, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, 'emails', _replace_nil_slices(self.emails, 1))
 
 
-SendBatchEmailsInput.__annotations__['emails'] = tuple[SendEmailInput, ...] | None
-SendBatchEmailsInput.__dataclass_fields__['emails'].type = tuple[SendEmailInput, ...] | None
+SendBatchEmailsInput.__annotations__['emails'] = tuple[_PublicSendEmailInput, ...] | None
+SendBatchEmailsInput.__dataclass_fields__['emails'].type = tuple[_PublicSendEmailInput, ...] | None
 setattr(SendBatchEmailsInput, '__module__', 'dex_connectors.resend.models')
 
 
@@ -2919,7 +2925,7 @@ class TemplateVariable:
     # Type is string, number, boolean, object, or list.
     type: str = ''
     # FallbackValue is optional JSON used when a send omits this variable.
-    fallback_value: Any = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    fallback_value: Any = _dataclass_field(default=_ABSENT_JSON, metadata={'dex_json_omit_default': True})
 
 
 setattr(TemplateVariable, '__module__', 'dex_connectors.resend.models')
@@ -2959,7 +2965,7 @@ class AutomationStep:
     # Type is trigger, send_email, delay, wait_for_event, condition, contact_update, contact_delete, or add_to_segment.
     type: str = ''
     # Config is the provider-defined JSON for the selected type; do not include secrets.
-    config: Any = None
+    config: Any = _dataclass_field(default=_ABSENT_JSON, metadata={'dex_json_omit_default': True})
 
 
 setattr(AutomationStep, '__module__', 'dex_connectors.resend.models')
@@ -3147,3 +3153,71 @@ class SentInboxDraft:
 
 
 setattr(SentInboxDraft, '__module__', 'dex_connectors.resend.models')
+
+
+# DuplicateAutomationInput selects an automation to copy.
+@dataclass(frozen=True, slots=True)
+class DuplicateAutomationInput:
+    # ID is the source automation ID.
+    id: str = ''
+
+
+setattr(DuplicateAutomationInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DuplicateBroadcastInput selects a broadcast to copy into a new draft.
+@dataclass(frozen=True, slots=True)
+class DuplicateBroadcastInput:
+    # ID is the source broadcast ID.
+    id: str = ''
+
+
+setattr(DuplicateBroadcastInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DuplicateTemplateInput selects a template to copy.
+@dataclass(frozen=True, slots=True)
+class DuplicateTemplateInput:
+    # ID is the source template ID or alias.
+    id: str = ''
+
+
+setattr(DuplicateTemplateInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ReplayWebhookEventInput requests another delivery of an existing event.
+@dataclass(frozen=True, slots=True)
+class ReplayWebhookEventInput:
+    # WebhookID is the enabled subscription ID.
+    webhook_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'webhookId'})
+    # EventID is the event to replay.
+    event_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'eventId'})
+
+
+setattr(ReplayWebhookEventInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SendEventInput delivers one automation event for a contact.
+@dataclass(frozen=True, slots=True)
+class SendEventInput:
+    # Event is the registered event name.
+    event: str = ''
+    # ContactID identifies the contact; use exactly one of ContactID or Email.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId', 'dex_json_omit_default': True})
+    # Email identifies the contact; use exactly one of Email or ContactID.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Payload supplies declared event values; do not include secrets.
+    payload: dict[str, Any] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(SendEventInput, '__module__', 'dex_connectors.resend.models')
+
+
+# EventSendReference confirms an accepted event delivery.
+@dataclass(frozen=True, slots=True)
+class EventSendReference:
+    # Event is the delivered event name.
+    event: str = ''
+
+
+setattr(EventSendReference, '__module__', 'dex_connectors.resend.models')

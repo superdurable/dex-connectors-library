@@ -720,3 +720,19 @@ export function createInboxDraft(value: Models.CreateInboxDraftInput): string {
 export function sendInboxDraft(value: Models.SendInboxDraftInput): string {
   return `/inboxes/${segment(value.inboxId)}/drafts/${segment(value.draftId)}/send`;
 }
+
+export function duplicateAutomation(value: Models.DuplicateAutomationInput): string {
+  return `/automations/${segment(value.id)}/duplicate`;
+}
+
+export function duplicateBroadcast(value: Models.DuplicateBroadcastInput): string {
+  return `/broadcasts/${segment(value.id)}/duplicate`;
+}
+
+export function duplicateTemplate(value: Models.DuplicateTemplateInput): string {
+  return `/templates/${segment(value.id)}/duplicate`;
+}
+
+export function replayWebhookEvent(value: Models.ReplayWebhookEventInput): string {
+  return `/webhooks/${segment(value.webhookId)}/events/${segment(value.eventId)}/replay`;
+}

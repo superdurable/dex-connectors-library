@@ -22,6 +22,7 @@ import {
   replay,
   scenarioCall,
   type Scenario,
+  type HeartbeatContext,
 } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { ResendClient } from '../src/client.js';
 import { GetEmailInputSchema, SendEmailInputSchema, type SendEmailInput } from '../src/generated/models.js';
@@ -50,15 +51,15 @@ it('detects a one-unit change to a Go-recorded integer outside the JavaScript sa
   if (!scenario) throw new Error('missing maximum status recording');
   const adjacent = models.parseJSONNumberTokens('9223372036854775806');
   await expect(
-    replay(structuredClone(scenario), async (row, recorder) => {
-      const attempt = await invokeResend(row, recorder);
+    replay(structuredClone(scenario), async (row, recorder, context) => {
+      const attempt = await invokeResend(row, recorder, context);
       if (attempt.kind !== 'branch') throw new Error('expected the recorded branch');
       return { ...attempt, value: { ...attempt.value, response_status: adjacent } };
     }),
   ).rejects.toThrow(/attempt output .* differs from/);
 });
 
-async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
+async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
   const sender = (request: ProviderRequest) =>
     answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before));
   const client = new ResendClient(
@@ -72,7 +73,7 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     scenario,
     { provider: 'resend', name: 'resend' },
     'resend',
-    { flowId: 'provider-test', cancellationSignal: new AbortController().signal },
+    context,
     noProgress,
   ) as Call;
   if (scenario.operation === 'sendBatchEmails') {
@@ -350,31 +351,66 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
       .batchRemoveSuppressions()
       .invoke(call, models.BatchRemoveSuppressionsInputSchema.parse(scenario.input));
   if (scenario.operation === 'replyInboxThreadEmail')
-    return replayKeyedInboxMutation(
+    return replayMutation(
       client.replyInboxThreadEmail(),
       call,
       models.ReplyInboxThreadEmailInputSchema.parse(scenario.input),
       scenario.idempotencyKey!,
     );
   if (scenario.operation === 'forwardInboxThreadEmail')
-    return replayKeyedInboxMutation(
+    return replayMutation(
       client.forwardInboxThreadEmail(),
       call,
       models.ForwardInboxThreadEmailInputSchema.parse(scenario.input),
       scenario.idempotencyKey!,
     );
   if (scenario.operation === 'createInboxDraft')
-    return replayKeyedInboxMutation(
+    return replayMutation(
       client.createInboxDraft(),
       call,
       models.CreateInboxDraftInputSchema.parse(scenario.input),
       scenario.idempotencyKey!,
     );
   if (scenario.operation === 'sendInboxDraft')
-    return replayKeyedInboxMutation(
+    return replayMutation(
       client.sendInboxDraft(),
       call,
       models.SendInboxDraftInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'duplicateAutomation')
+    return replayMutation(
+      client.duplicateAutomation(),
+      call,
+      models.DuplicateAutomationInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'duplicateBroadcast')
+    return replayMutation(
+      client.duplicateBroadcast(),
+      call,
+      models.DuplicateBroadcastInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'duplicateTemplate')
+    return replayMutation(
+      client.duplicateTemplate(),
+      call,
+      models.DuplicateTemplateInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'replayWebhookEvent')
+    return replayMutation(
+      client.replayWebhookEvent(),
+      call,
+      models.ReplayWebhookEventInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'sendEvent')
+    return replayMutation(
+      client.sendEvent(),
+      call,
+      models.SendEventInputSchema.parse(scenario.input),
       scenario.idempotencyKey!,
     );
   if (scenario.operation === 'getLog')
@@ -390,12 +426,7 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
   throw new Error(`unknown Resend operation ${scenario.operation}`);
 }
 
-function replayKeyedInboxMutation<I, O>(
-  operation: Mutation<I, O>,
-  call: Call,
-  input: I,
-  expectedKey: string,
-) {
+function replayMutation<I, O>(operation: Mutation<I, O>, call: Call, input: I, expectedKey: string) {
   return invokeProductionMutation(
     operation,
     expectedKey,

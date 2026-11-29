@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: MIT
 """Typed Resend email inputs and provider records."""
 
-from dataclasses import dataclass, field
-from typing import Any
 
 from ._compatibility_models import Email as Email
+from ._compatibility_models import SendEmailInput as SendEmailInput
+from ._generated.models import _ABSENT_JSON as _ABSENT_JSON
 from ._generated.models import AccountUsage as AccountUsage
 from ._generated.models import AccountUsageEmails as AccountUsageEmails
 from ._generated.models import Automation as Automation
@@ -15,6 +15,7 @@ from ._generated.models import AutomationReference as AutomationReference
 from ._generated.models import AutomationRun as AutomationRun
 from ._generated.models import AutomationRunPage as AutomationRunPage
 from ._generated.models import AutomationStatus as AutomationStatus
+from ._generated.models import AutomationStep as AutomationStep
 from ._generated.models import BatchRemoveSuppressionsInput as BatchRemoveSuppressionsInput
 from ._generated.models import Broadcast as Broadcast
 from ._generated.models import BroadcastClickedLink as BroadcastClickedLink
@@ -25,6 +26,7 @@ from ._generated.models import BroadcastRecipientPage as BroadcastRecipientPage
 from ._generated.models import BroadcastReference as BroadcastReference
 from ._generated.models import CancelBroadcastInput as CancelBroadcastInput
 from ._generated.models import CancelScheduledEmailInput as CancelScheduledEmailInput
+from ._generated.models import ChangeInboxThreadLabelsInput as ChangeInboxThreadLabelsInput
 from ._generated.models import Contact as Contact
 from ._generated.models import ContactImport as ContactImport
 from ._generated.models import ContactImportCounts as ContactImportCounts
@@ -75,6 +77,9 @@ from ._generated.models import DomainClaim as DomainClaim
 from ._generated.models import DomainClaimRecord as DomainClaimRecord
 from ._generated.models import DomainPage as DomainPage
 from ._generated.models import DomainReference as DomainReference
+from ._generated.models import DuplicateAutomationInput as DuplicateAutomationInput
+from ._generated.models import DuplicateBroadcastInput as DuplicateBroadcastInput
+from ._generated.models import DuplicateTemplateInput as DuplicateTemplateInput
 from ._generated.models import EmailAttachment as EmailAttachment
 from ._generated.models import EmailAttachmentPage as EmailAttachmentPage
 from ._generated.models import EmailMetrics as EmailMetrics
@@ -83,6 +88,7 @@ from ._generated.models import EmailReference as EmailReference
 from ._generated.models import Event as Event
 from ._generated.models import EventPage as EventPage
 from ._generated.models import EventReference as EventReference
+from ._generated.models import EventSendReference as EventSendReference
 from ._generated.models import ForwardInboxThreadEmailInput as ForwardInboxThreadEmailInput
 from ._generated.models import GetAutomationInput as GetAutomationInput
 from ._generated.models import GetAutomationRunInput as GetAutomationRunInput
@@ -164,6 +170,7 @@ from ._generated.models import ReceivedEmailPage as ReceivedEmailPage
 from ._generated.models import RemovedContactSegment as RemovedContactSegment
 from ._generated.models import RemovedSuppressionBatch as RemovedSuppressionBatch
 from ._generated.models import RemoveInboxThreadLabelInput as RemoveInboxThreadLabelInput
+from ._generated.models import ReplayWebhookEventInput as ReplayWebhookEventInput
 from ._generated.models import ReplyInboxThreadEmailInput as ReplyInboxThreadEmailInput
 from ._generated.models import RequestLog as RequestLog
 from ._generated.models import RequestLogPage as RequestLogPage
@@ -171,6 +178,8 @@ from ._generated.models import SearchInboxThreadsInput as SearchInboxThreadsInpu
 from ._generated.models import Segment as Segment
 from ._generated.models import SegmentPage as SegmentPage
 from ._generated.models import SegmentReference as SegmentReference
+from ._generated.models import SendBatchEmailsInput as SendBatchEmailsInput
+from ._generated.models import SendEventInput as SendEventInput
 from ._generated.models import SendInboxDraftInput as SendInboxDraftInput
 from ._generated.models import SentEmail as SentEmail
 from ._generated.models import SentEmailPage as SentEmailPage
@@ -182,9 +191,11 @@ from ._generated.models import SuppressionPage as SuppressionPage
 from ._generated.models import Template as Template
 from ._generated.models import TemplatePage as TemplatePage
 from ._generated.models import TemplateReference as TemplateReference
+from ._generated.models import TemplateVariable as TemplateVariable
 from ._generated.models import Topic as Topic
 from ._generated.models import TopicPage as TopicPage
 from ._generated.models import TopicReference as TopicReference
+from ._generated.models import UpdateAutomationInput as UpdateAutomationInput
 from ._generated.models import UpdateBroadcastInput as UpdateBroadcastInput
 from ._generated.models import UpdateContactInput as UpdateContactInput
 from ._generated.models import UpdateContactPropertyInput as UpdateContactPropertyInput
@@ -199,6 +210,7 @@ from ._generated.models import UpdateInboxLabelInput as UpdateInboxLabelInput
 from ._generated.models import UpdateInboxThreadInput as UpdateInboxThreadInput
 from ._generated.models import UpdateScheduledEmailInput as UpdateScheduledEmailInput
 from ._generated.models import UpdateSegmentInput as UpdateSegmentInput
+from ._generated.models import UpdateTemplateInput as UpdateTemplateInput
 from ._generated.models import UpdateTopicInput as UpdateTopicInput
 from ._generated.models import UpdateWebhookInput as UpdateWebhookInput
 from ._generated.models import UsageCounters as UsageCounters
@@ -212,119 +224,8 @@ from ._generated.models import WebhookEventPage as WebhookEventPage
 from ._generated.models import WebhookPage as WebhookPage
 from ._generated.models import WebhookReference as WebhookReference
 
-
-@dataclass(frozen=True, slots=True)
-class SendEmailInput:
-    """One HTML email; the sender address must be on a domain verified in Resend."""
-
-    from_address: str = field(default="", metadata={"dex_json_name": "from"})
-    to: tuple[str, ...] = ()
-    subject: str = ""
-    html: str = ""
-
-
-class _AbsentJSON:
-    """Default for an omitted provider JSON field."""
-
-
-_ABSENT_JSON = _AbsentJSON()
-
-
-@dataclass(frozen=True, slots=True)
-class TemplateVariable:
-    """Typed template placeholder. An explicit None sends a JSON null fallback."""
-
-    #: Placeholder name used by the template.
-    key: str = ""
-    #: Resend placeholder type.
-    type: str = ""
-    #: Default JSON value. Omit the argument to leave the fallback absent.
-    fallback_value: Any = field(default=_ABSENT_JSON, metadata={"dex_json_omit_default": True})
-
-
-@dataclass(frozen=True, slots=True)
-class AutomationStep:
-    """An automation node. Config must be present and may contain any JSON value."""
-
-    #: Unique key referenced by graph connections.
-    key: str = ""
-    #: Resend node type, such as trigger or delay.
-    type: str = ""
-    #: Provider configuration for this node. Use None for an explicit JSON null.
-    config: Any = field(default=_ABSENT_JSON, metadata={"dex_json_omit_default": True})
-
-
-@dataclass(frozen=True, slots=True)
-class UpdateAutomationInput:
-    """Replace metadata or a complete graph. Supply both steps and connections for a graph change."""
-
-    #: Automation ID to update.
-    id: str = ""
-    #: Replacement display name.
-    name: str | None = field(default=None, metadata={"dex_json_omit_default": True})
-    #: Replacement state, enabled or disabled.
-    status: str | None = field(default=None, metadata={"dex_json_omit_default": True})
-    #: Graph replacement containing 1–150 steps and at least one trigger.
-    steps: tuple[AutomationStep, ...] | None = field(default=None, metadata={"dex_json_omit_default": True})
-    #: Edges referencing step keys. An empty tuple clears the connections.
-    connections: tuple[AutomationConnection, ...] | None = field(
-        default=None, metadata={"dex_json_omit_default": True}
-    )
-
-
-@dataclass(frozen=True, slots=True)
-class UpdateTemplateInput:
-    """Replace selected template fields. Empty arrays clear reply addresses or placeholders."""
-
-    #: Template ID or alias to update.
-    id: str = ""
-    #: Replacement template name.
-    name: str | None = field(default=None, metadata={"dex_json_omit_default": True})
-    #: Replacement lookup alias.
-    alias: str | None = field(default=None, metadata={"dex_json_omit_default": True})
-    #: Sender address sent in the provider’s from field.
-    from_: str | None = field(default=None, metadata={"dex_json_name": "from", "dex_json_omit_default": True})
-    #: Replacement subject line.
-    subject: str | None = field(default=None, metadata={"dex_json_omit_default": True})
-    #: Reply addresses. An empty tuple clears all addresses.
-    reply_to: tuple[str, ...] | None = field(
-        default=None, metadata={"dex_json_name": "replyTo", "dex_json_omit_default": True}
-    )
-    #: Replacement HTML body.
-    html: str | None = field(default=None, metadata={"dex_json_omit_default": True})
-    #: Replacement plain-text body.
-    text: str | None = field(default=None, metadata={"dex_json_omit_default": True})
-    #: Replacement placeholders. An empty tuple clears all placeholders.
-    variables: tuple[TemplateVariable, ...] | None = field(
-        default=None, metadata={"dex_json_omit_default": True}
-    )
-
-
-@dataclass(frozen=True, slots=True)
-class SendBatchEmailsInput:
-    """Submit one to 100 public SendEmailInput messages in delivery order."""
-
-    emails: tuple[SendEmailInput, ...] = ()
-
-
+SendEmailInput.__module__ = __name__
 Email.__module__ = __name__
-
 
 SentEmail.__doc__ = "Resend's identifier for an accepted email."
 GetEmailInput.__doc__ = "Resend email identifier returned by sendEmail."
-
-
-@dataclass(frozen=True, slots=True)
-class ChangeInboxThreadLabelsInput:
-    """Select a thread and label IDs. Replacement preserves JSON null and an explicit empty list."""
-
-    inbox_id: str = field(default="", metadata={"dex_json_name": "inboxId"})
-    """Resend inbox ID or address."""
-    thread_id: str = field(default="", metadata={"dex_json_name": "threadId"})
-    """Resend conversation thread ID."""
-    labels: tuple[str, ...] | None = None
-    """Ordered IDs to add or replace. An empty tuple removes every label during replacement."""
-
-    def __post_init__(self) -> None:
-        if self.labels is not None:
-            object.__setattr__(self, "labels", tuple(self.labels))

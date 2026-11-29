@@ -93565,6 +93565,2628 @@
         "sendCount": 1,
         "state": "claimed"
       }
+    },
+    {
+      "attempts": 2,
+      "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"id\":\"template-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "template-2"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "input": {
+        "id": "template-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "duplicateTemplate-429-after-claim",
+      "operation": "duplicateTemplate",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "duplicateTemplate-503-after-claim",
+      "operation": "duplicateTemplate",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"id\":\"template-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "template-2"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "input": {
+        "id": "template-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "duplicateTemplate-lost-response",
+      "operation": "duplicateTemplate"
+    },
+    {
+      "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "exchanges": [
+        {
+          "body": "{\"id\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "duplicateTemplate-malformed-last-ack",
+      "operation": "duplicateTemplate",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"restricted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "duplicateTemplate-late-refusal",
+      "operation": "duplicateTemplate",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"invalid\",\"id\":\"possible-write\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "duplicateTemplate-ambiguous-refusal",
+      "operation": "duplicateTemplate"
+    },
+    {
+      "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/template-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "idempotencyKey": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "input": {
+        "id": "template-1"
+      },
+      "name": "duplicateTemplate-timeout-with-delay",
+      "operation": "duplicateTemplate"
+    },
+    {
+      "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"template-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/templates/a/b +?#测试id/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "template-2"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "526331fc-4741-55b0-bb3f-449a0a9368ed",
+      "input": {
+        "id": "a/b +?#测试id"
+      },
+      "name": "duplicateTemplate-escaped-source",
+      "operation": "duplicateTemplate"
+    },
+    {
+      "attempts": 2,
+      "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "automation-2"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "input": {
+        "id": "automation-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "duplicateAutomation-429-after-claim",
+      "operation": "duplicateAutomation",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "duplicateAutomation-503-after-claim",
+      "operation": "duplicateAutomation",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "automation-2"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "input": {
+        "id": "automation-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "duplicateAutomation-lost-response",
+      "operation": "duplicateAutomation"
+    },
+    {
+      "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "exchanges": [
+        {
+          "body": "{\"id\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "duplicateAutomation-malformed-last-ack",
+      "operation": "duplicateAutomation",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"restricted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "duplicateAutomation-late-refusal",
+      "operation": "duplicateAutomation",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"invalid\",\"id\":\"possible-write\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "duplicateAutomation-ambiguous-refusal",
+      "operation": "duplicateAutomation"
+    },
+    {
+      "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/automation-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "idempotencyKey": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "input": {
+        "id": "automation-1"
+      },
+      "name": "duplicateAutomation-timeout-with-delay",
+      "operation": "duplicateAutomation"
+    },
+    {
+      "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/automations/a/b +?#测试id/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "automation-2"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7d4109d9-4ad0-5b51-ad8a-a8b3a1a13eef",
+      "input": {
+        "id": "a/b +?#测试id"
+      },
+      "name": "duplicateAutomation-escaped-source",
+      "operation": "duplicateAutomation"
+    },
+    {
+      "attempts": 2,
+      "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"id\":\"broadcast-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-2"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "duplicateBroadcast-429-after-claim",
+      "operation": "duplicateBroadcast",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "duplicateBroadcast-503-after-claim",
+      "operation": "duplicateBroadcast",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"id\":\"broadcast-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-2"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "duplicateBroadcast-lost-response",
+      "operation": "duplicateBroadcast"
+    },
+    {
+      "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "exchanges": [
+        {
+          "body": "{\"id\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "duplicateBroadcast-malformed-last-ack",
+      "operation": "duplicateBroadcast",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"restricted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "duplicateBroadcast-late-refusal",
+      "operation": "duplicateBroadcast",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"invalid\",\"id\":\"possible-write\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "duplicateBroadcast-ambiguous-refusal",
+      "operation": "duplicateBroadcast"
+    },
+    {
+      "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "idempotencyKey": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "duplicateBroadcast-timeout-with-delay",
+      "operation": "duplicateBroadcast"
+    },
+    {
+      "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"broadcast-2\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/a/b +?#测试id/duplicate",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "duplicated",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "0da46343-b8ac-54ae-89af-84c39c915cce",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-2"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "0da46343-b8ac-54ae-89af-84c39c915cce",
+      "input": {
+        "id": "a/b +?#测试id"
+      },
+      "name": "duplicateBroadcast-escaped-source",
+      "operation": "duplicateBroadcast"
+    },
+    {
+      "attempts": 2,
+      "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"object\":\"webhook_event\",\"id\":\"event-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "replayed",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "created_at": "",
+          "id": "event-1",
+          "next_attempt_at": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "input": {
+        "eventId": "event-1",
+        "webhookId": "webhook-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "replayWebhookEvent-429-after-claim",
+      "operation": "replayWebhookEvent",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "input": {
+        "eventId": "event-1",
+        "webhookId": "webhook-1"
+      },
+      "name": "replayWebhookEvent-503-after-claim",
+      "operation": "replayWebhookEvent",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"object\":\"webhook_event\",\"id\":\"event-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "replayed",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "created_at": "",
+          "id": "event-1",
+          "next_attempt_at": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "input": {
+        "eventId": "event-1",
+        "webhookId": "webhook-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "replayWebhookEvent-lost-response",
+      "operation": "replayWebhookEvent"
+    },
+    {
+      "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "exchanges": [
+        {
+          "body": "{\"id\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "created_at": "",
+          "id": "",
+          "next_attempt_at": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "input": {
+        "eventId": "event-1",
+        "webhookId": "webhook-1"
+      },
+      "name": "replayWebhookEvent-malformed-last-ack",
+      "operation": "replayWebhookEvent",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"restricted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "input": {
+        "eventId": "event-1",
+        "webhookId": "webhook-1"
+      },
+      "name": "replayWebhookEvent-late-refusal",
+      "operation": "replayWebhookEvent",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"invalid\",\"id\":\"possible-write\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "input": {
+        "eventId": "event-1",
+        "webhookId": "webhook-1"
+      },
+      "name": "replayWebhookEvent-ambiguous-refusal",
+      "operation": "replayWebhookEvent"
+    },
+    {
+      "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/webhook-1/events/event-1/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "idempotencyKey": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "input": {
+        "eventId": "event-1",
+        "webhookId": "webhook-1"
+      },
+      "name": "replayWebhookEvent-timeout-with-delay",
+      "operation": "replayWebhookEvent"
+    },
+    {
+      "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"webhook_event\",\"id\":\"event-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks/a/b +?#测试webhookId/events/a/b +?#测试eventId/replay",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "replayed",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "created_at": "",
+          "id": "event-1",
+          "next_attempt_at": "",
+          "status": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "21064e3d-0a40-5c15-af34-ce659fabe63c",
+      "input": {
+        "eventId": "a/b +?#测试eventId",
+        "webhookId": "a/b +?#测试webhookId"
+      },
+      "name": "replayWebhookEvent-escaped-source",
+      "operation": "replayWebhookEvent"
+    },
+    {
+      "attempts": 2,
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"object\":\"event\",\"event\":\"order.paid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "event": "order.paid"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "sendEvent-429-after-claim",
+      "operation": "sendEvent",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 2,
+          "state": "canResend"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "name": "sendEvent-503-after-claim",
+      "operation": "sendEvent",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"object\":\"event\",\"event\":\"order.paid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "event": "order.paid"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "sendEvent-lost-response",
+      "operation": "sendEvent"
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{\"id\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "event": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "name": "sendEvent-malformed-last-ack",
+      "operation": "sendEvent",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"restricted\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "name": "sendEvent-late-refusal",
+      "operation": "sendEvent",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"invalid\",\"id\":\"possible-write\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "name": "sendEvent-ambiguous-refusal",
+      "operation": "sendEvent"
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "total": 42
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "name": "sendEvent-timeout-with-delay",
+      "operation": "sendEvent"
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"event\",\"event\":\"order.paid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "event": "order.paid"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid"
+      },
+      "name": "sendEvent-omitted-payload",
+      "operation": "sendEvent"
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"event\",\"event\":\"order.paid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {}
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "event": "order.paid"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {}
+      },
+      "name": "sendEvent-empty-payload",
+      "operation": "sendEvent"
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "event": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "contactId": "contact-1",
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "name": "sendEvent-both-targets",
+      "operation": "sendEvent"
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "event": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "event": "order.paid",
+        "payload": {
+          "total": 42
+        }
+      },
+      "name": "sendEvent-no-target",
+      "operation": "sendEvent"
+    },
+    {
+      "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"event\",\"event\":\"order.paid\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/send",
+          "requestBody": {
+            "email": "buyer@example.test",
+            "event": "order.paid",
+            "payload": {
+              "coupon": null,
+              "items": [
+                0,
+                false,
+                {
+                  "sku": "测试"
+                }
+              ]
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 202
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "event": "order.paid"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "29cd970e-acbe-5a4a-b1c7-31d96fbfbe32",
+      "input": {
+        "email": "buyer@example.test",
+        "event": "order.paid",
+        "payload": {
+          "coupon": null,
+          "items": [
+            0,
+            false,
+            {
+              "sku": "测试"
+            }
+          ]
+        }
+      },
+      "name": "sendEvent-nested-payload",
+      "operation": "sendEvent"
     }
   ],
   "schemaVersion": 1

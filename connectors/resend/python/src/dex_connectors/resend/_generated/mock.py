@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AccountUsage, AccountUsageEmails, Automation, AutomationConnection, AutomationPage, AutomationReference, AutomationRun, AutomationRunPage, AutomationStatus, AutomationStep, BatchRemoveSuppressionsInput, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, ChangeInboxThreadLabelsInput, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactPropertyReference, ContactReference, ContactSegmentInput, ContactSegmentReference, ContactTopic, ContactTopicPage, ContactTopicSubscription, CreateInboxDraftInput, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainClaimRecord, DomainPage, DomainReference, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, EventReference, ForwardInboxThreadEmailInput, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentReference, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxDraftReference, InboxLabel, InboxLabelList, InboxLabelReference, InboxPage, InboxReference, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadLabelList, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemoveInboxThreadLabelInput, RemovedContactSegment, RemovedSuppressionBatch, ReplyInboxThreadEmailInput, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SegmentReference, SendBatchEmailsInput, SendEmailInput, SendInboxDraftInput, SentEmail, SentEmailPage, SentInboxDraft, SentInboxThreadEmail, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, TemplateVariable, Topic, TopicPage, TopicReference, UpdateAutomationInput, UpdateBroadcastInput, UpdateContactInput, UpdateContactPropertyInput, UpdateContactTopicsInput, UpdateDomainInput, UpdateEventInput, UpdateInboxAgentInput, UpdateInboxDraftInput, UpdateInboxInput, UpdateInboxLabelInput, UpdateInboxThreadInput, UpdateScheduledEmailInput, UpdateSegmentInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdatedContactTopics, UsageCounters, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage, WebhookReference
-from .definitions import CONNECTOR_ID, ADDED, ADD_CONTACT_TO_SEGMENT_DEFINITION, ADD_INBOX_THREAD_LABELS_DEFINITION, BATCH_REMOVE_SUPPRESSIONS_DEFINITION, CANCELLED, CANCEL_BROADCAST_DEFINITION, CANCEL_SCHEDULED_EMAIL_DEFINITION, CREATED, CREATE_INBOX_DRAFT_DEFINITION, DEFECT, DELETED, DELETE_AUTOMATION_DEFINITION, DELETE_BROADCAST_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_PROPERTY_DEFINITION, DELETE_DOMAIN_DEFINITION, DELETE_EVENT_DEFINITION, DELETE_INBOX_DEFINITION, DELETE_INBOX_DRAFT_DEFINITION, DELETE_INBOX_LABEL_DEFINITION, DELETE_INBOX_THREAD_DEFINITION, DELETE_SEGMENT_DEFINITION, DELETE_SUPPRESSION_DEFINITION, DELETE_TEMPLATE_DEFINITION, DELETE_TOPIC_DEFINITION, DELETE_WEBHOOK_DEFINITION, FORWARD_INBOX_THREAD_EMAIL_DEFINITION, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, PUBLISHED, PUBLISH_TEMPLATE_DEFINITION, REMOVED, REMOVE_CONTACT_FROM_SEGMENT_DEFINITION, REMOVE_INBOX_THREAD_LABEL_DEFINITION, REPLY_INBOX_THREAD_EMAIL_DEFINITION, SEARCH_INBOX_THREADS_DEFINITION, SEND_BATCH_EMAILS_DEFINITION, SEND_EMAIL_DEFINITION, SEND_INBOX_DRAFT_DEFINITION, SENT, SET_INBOX_THREAD_LABELS_DEFINITION, STOPPED, STOP_AUTOMATION_DEFINITION, UPDATED, UPDATE_AUTOMATION_DEFINITION, UPDATE_BROADCAST_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_CONTACT_PROPERTY_DEFINITION, UPDATE_CONTACT_TOPICS_DEFINITION, UPDATE_DOMAIN_DEFINITION, UPDATE_EVENT_DEFINITION, UPDATE_INBOX_AGENT_DEFINITION, UPDATE_INBOX_DEFINITION, UPDATE_INBOX_DRAFT_DEFINITION, UPDATE_INBOX_LABEL_DEFINITION, UPDATE_INBOX_THREAD_DEFINITION, UPDATE_SCHEDULED_EMAIL_DEFINITION, UPDATE_SEGMENT_DEFINITION, UPDATE_TEMPLATE_DEFINITION, UPDATE_TOPIC_DEFINITION, UPDATE_WEBHOOK_DEFINITION, VERIFICATION_STARTED, VERIFY_DOMAIN_CLAIM_DEFINITION, VERIFY_DOMAIN_DEFINITION
+from ..models import AccountUsage, AccountUsageEmails, Automation, AutomationConnection, AutomationPage, AutomationReference, AutomationRun, AutomationRunPage, AutomationStatus, AutomationStep, BatchRemoveSuppressionsInput, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, BroadcastReference, CancelBroadcastInput, CancelScheduledEmailInput, ChangeInboxThreadLabelsInput, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactPropertyReference, ContactReference, ContactSegmentInput, ContactSegmentReference, ContactTopic, ContactTopicPage, ContactTopicSubscription, CreateInboxDraftInput, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainClaimRecord, DomainPage, DomainReference, DuplicateAutomationInput, DuplicateBroadcastInput, DuplicateTemplateInput, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, EmailReference, Event, EventPage, EventReference, EventSendReference, ForwardInboxThreadEmailInput, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentReference, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxDraftReference, InboxLabel, InboxLabelList, InboxLabelReference, InboxPage, InboxReference, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadLabelList, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, PublishTemplateInput, ReceivedEmail, ReceivedEmailPage, RemoveInboxThreadLabelInput, RemovedContactSegment, RemovedSuppressionBatch, ReplayWebhookEventInput, ReplyInboxThreadEmailInput, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SegmentReference, SendBatchEmailsInput, SendEmailInput, SendEventInput, SendInboxDraftInput, SentEmail, SentEmailPage, SentInboxDraft, SentInboxThreadEmail, StopAutomationInput, Suppression, SuppressionPage, Template, TemplatePage, TemplateReference, TemplateVariable, Topic, TopicPage, TopicReference, UpdateAutomationInput, UpdateBroadcastInput, UpdateContactInput, UpdateContactPropertyInput, UpdateContactTopicsInput, UpdateDomainInput, UpdateEventInput, UpdateInboxAgentInput, UpdateInboxDraftInput, UpdateInboxInput, UpdateInboxLabelInput, UpdateInboxThreadInput, UpdateScheduledEmailInput, UpdateSegmentInput, UpdateTemplateInput, UpdateTopicInput, UpdateWebhookInput, UpdatedContactTopics, UsageCounters, VerifyDomainClaimInput, VerifyDomainInput, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage, WebhookReference
+from .definitions import CONNECTOR_ID, ADDED, ADD_CONTACT_TO_SEGMENT_DEFINITION, ADD_INBOX_THREAD_LABELS_DEFINITION, BATCH_REMOVE_SUPPRESSIONS_DEFINITION, CANCELLED, CANCEL_BROADCAST_DEFINITION, CANCEL_SCHEDULED_EMAIL_DEFINITION, CREATED, CREATE_INBOX_DRAFT_DEFINITION, DEFECT, DELETED, DELETE_AUTOMATION_DEFINITION, DELETE_BROADCAST_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_PROPERTY_DEFINITION, DELETE_DOMAIN_DEFINITION, DELETE_EVENT_DEFINITION, DELETE_INBOX_DEFINITION, DELETE_INBOX_DRAFT_DEFINITION, DELETE_INBOX_LABEL_DEFINITION, DELETE_INBOX_THREAD_DEFINITION, DELETE_SEGMENT_DEFINITION, DELETE_SUPPRESSION_DEFINITION, DELETE_TEMPLATE_DEFINITION, DELETE_TOPIC_DEFINITION, DELETE_WEBHOOK_DEFINITION, DUPLICATED, DUPLICATE_AUTOMATION_DEFINITION, DUPLICATE_BROADCAST_DEFINITION, DUPLICATE_TEMPLATE_DEFINITION, FORWARD_INBOX_THREAD_EMAIL_DEFINITION, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, PUBLISHED, PUBLISH_TEMPLATE_DEFINITION, REMOVED, REMOVE_CONTACT_FROM_SEGMENT_DEFINITION, REMOVE_INBOX_THREAD_LABEL_DEFINITION, REPLAYED, REPLAY_WEBHOOK_EVENT_DEFINITION, REPLY_INBOX_THREAD_EMAIL_DEFINITION, SEARCH_INBOX_THREADS_DEFINITION, SEND_BATCH_EMAILS_DEFINITION, SEND_EMAIL_DEFINITION, SEND_EVENT_DEFINITION, SEND_INBOX_DRAFT_DEFINITION, SENT, SET_INBOX_THREAD_LABELS_DEFINITION, STOPPED, STOP_AUTOMATION_DEFINITION, UNCERTAIN, UPDATED, UPDATE_AUTOMATION_DEFINITION, UPDATE_BROADCAST_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_CONTACT_PROPERTY_DEFINITION, UPDATE_CONTACT_TOPICS_DEFINITION, UPDATE_DOMAIN_DEFINITION, UPDATE_EVENT_DEFINITION, UPDATE_INBOX_AGENT_DEFINITION, UPDATE_INBOX_DEFINITION, UPDATE_INBOX_DRAFT_DEFINITION, UPDATE_INBOX_LABEL_DEFINITION, UPDATE_INBOX_THREAD_DEFINITION, UPDATE_SCHEDULED_EMAIL_DEFINITION, UPDATE_SEGMENT_DEFINITION, UPDATE_TEMPLATE_DEFINITION, UPDATE_TOPIC_DEFINITION, UPDATE_WEBHOOK_DEFINITION, VERIFICATION_STARTED, VERIFY_DOMAIN_CLAIM_DEFINITION, VERIFY_DOMAIN_DEFINITION
 
 def send_email_sent(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
     return Case.branch_result(SENT, value, failure)
@@ -3641,6 +3641,156 @@ def send_inbox_draft_default() -> Case[SentInboxDraft]:
 
 setattr(send_inbox_draft_default, '__module__', "dex_connectors.resend.resendmock")
 
+def duplicate_automation_duplicated(value: AutomationReference, failure: Failure | None = None) -> Case[AutomationReference]:
+    return Case.branch_result(DUPLICATED, value, failure)
+
+setattr(duplicate_automation_duplicated, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_automation_provider_rejected(value: AutomationReference, failure: Failure | None = None) -> Case[AutomationReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(duplicate_automation_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_automation_defect(value: AutomationReference, failure: Failure | None = None) -> Case[AutomationReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(duplicate_automation_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_automation_uncertain(value: AutomationReference, failure: Failure) -> Case[AutomationReference]:
+    return Case.uncertain(value, failure)
+
+setattr(duplicate_automation_uncertain, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_automation_retry(failure: Failure, after_seconds: float = 0) -> Case[AutomationReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(duplicate_automation_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_automation_default() -> Case[AutomationReference]:
+    return Case.branch_result(DUPLICATED, AutomationReference(id='automation-2'))
+
+setattr(duplicate_automation_default, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_broadcast_duplicated(value: BroadcastReference, failure: Failure | None = None) -> Case[BroadcastReference]:
+    return Case.branch_result(DUPLICATED, value, failure)
+
+setattr(duplicate_broadcast_duplicated, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_broadcast_uncertain(value: BroadcastReference, failure: Failure) -> Case[BroadcastReference]:
+    return Case.uncertain(value, failure)
+
+setattr(duplicate_broadcast_uncertain, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_broadcast_provider_rejected(value: BroadcastReference, failure: Failure | None = None) -> Case[BroadcastReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(duplicate_broadcast_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_broadcast_defect(value: BroadcastReference, failure: Failure | None = None) -> Case[BroadcastReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(duplicate_broadcast_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_broadcast_retry(failure: Failure, after_seconds: float = 0) -> Case[BroadcastReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(duplicate_broadcast_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_broadcast_default() -> Case[BroadcastReference]:
+    return Case.branch_result(DUPLICATED, BroadcastReference(id='broadcast-2'))
+
+setattr(duplicate_broadcast_default, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_template_duplicated(value: TemplateReference, failure: Failure | None = None) -> Case[TemplateReference]:
+    return Case.branch_result(DUPLICATED, value, failure)
+
+setattr(duplicate_template_duplicated, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_template_provider_rejected(value: TemplateReference, failure: Failure | None = None) -> Case[TemplateReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(duplicate_template_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_template_defect(value: TemplateReference, failure: Failure | None = None) -> Case[TemplateReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(duplicate_template_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_template_uncertain(value: TemplateReference, failure: Failure) -> Case[TemplateReference]:
+    return Case.uncertain(value, failure)
+
+setattr(duplicate_template_uncertain, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_template_retry(failure: Failure, after_seconds: float = 0) -> Case[TemplateReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(duplicate_template_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def duplicate_template_default() -> Case[TemplateReference]:
+    return Case.branch_result(DUPLICATED, TemplateReference(id='template-2'))
+
+setattr(duplicate_template_default, '__module__', "dex_connectors.resend.resendmock")
+
+def replay_webhook_event_replayed(value: WebhookEvent, failure: Failure | None = None) -> Case[WebhookEvent]:
+    return Case.branch_result(REPLAYED, value, failure)
+
+setattr(replay_webhook_event_replayed, '__module__', "dex_connectors.resend.resendmock")
+
+def replay_webhook_event_provider_rejected(value: WebhookEvent, failure: Failure | None = None) -> Case[WebhookEvent]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(replay_webhook_event_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def replay_webhook_event_defect(value: WebhookEvent, failure: Failure | None = None) -> Case[WebhookEvent]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(replay_webhook_event_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def replay_webhook_event_uncertain(value: WebhookEvent, failure: Failure) -> Case[WebhookEvent]:
+    return Case.uncertain(value, failure)
+
+setattr(replay_webhook_event_uncertain, '__module__', "dex_connectors.resend.resendmock")
+
+def replay_webhook_event_retry(failure: Failure, after_seconds: float = 0) -> Case[WebhookEvent]:
+    return Case.retry(failure, after_seconds)
+
+setattr(replay_webhook_event_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def replay_webhook_event_default() -> Case[WebhookEvent]:
+    return Case.branch_result(REPLAYED, WebhookEvent(id='event-1'))
+
+setattr(replay_webhook_event_default, '__module__', "dex_connectors.resend.resendmock")
+
+def send_event_sent(value: EventSendReference, failure: Failure | None = None) -> Case[EventSendReference]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(send_event_sent, '__module__', "dex_connectors.resend.resendmock")
+
+def send_event_provider_rejected(value: EventSendReference, failure: Failure | None = None) -> Case[EventSendReference]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(send_event_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def send_event_defect(value: EventSendReference, failure: Failure | None = None) -> Case[EventSendReference]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(send_event_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def send_event_uncertain(value: EventSendReference, failure: Failure) -> Case[EventSendReference]:
+    return Case.uncertain(value, failure)
+
+setattr(send_event_uncertain, '__module__', "dex_connectors.resend.resendmock")
+
+def send_event_retry(failure: Failure, after_seconds: float = 0) -> Case[EventSendReference]:
+    return Case.retry(failure, after_seconds)
+
+setattr(send_event_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def send_event_default() -> Case[EventSendReference]:
+    return Case.branch_result(SENT, EventSendReference(event='order.paid'))
+
+setattr(send_event_default, '__module__', "dex_connectors.resend.resendmock")
+
 
 class Mock:
 
@@ -3861,6 +4011,16 @@ class Mock:
         self.create_inbox_draft_script.default(create_inbox_draft_default())
         self.send_inbox_draft_script: Mutation[SendInboxDraftInput, SentInboxDraft] = Mutation(SEND_INBOX_DRAFT_DEFINITION)
         self.send_inbox_draft_script.default(send_inbox_draft_default())
+        self.duplicate_automation_script: Mutation[DuplicateAutomationInput, AutomationReference] = Mutation(DUPLICATE_AUTOMATION_DEFINITION)
+        self.duplicate_automation_script.default(duplicate_automation_default())
+        self.duplicate_broadcast_script: Mutation[DuplicateBroadcastInput, BroadcastReference] = Mutation(DUPLICATE_BROADCAST_DEFINITION)
+        self.duplicate_broadcast_script.default(duplicate_broadcast_default())
+        self.duplicate_template_script: Mutation[DuplicateTemplateInput, TemplateReference] = Mutation(DUPLICATE_TEMPLATE_DEFINITION)
+        self.duplicate_template_script.default(duplicate_template_default())
+        self.replay_webhook_event_script: Mutation[ReplayWebhookEventInput, WebhookEvent] = Mutation(REPLAY_WEBHOOK_EVENT_DEFINITION)
+        self.replay_webhook_event_script.default(replay_webhook_event_default())
+        self.send_event_script: Mutation[SendEventInput, EventSendReference] = Mutation(SEND_EVENT_DEFINITION)
+        self.send_event_script.default(send_event_default())
         self._connection = new_connection_with_operations(
             send_email=self.send_email_script,
             get_email=self.get_email_script,
@@ -3970,6 +4130,11 @@ class Mock:
             forward_inbox_thread_email=self.forward_inbox_thread_email_script,
             create_inbox_draft=self.create_inbox_draft_script,
             send_inbox_draft=self.send_inbox_draft_script,
+            duplicate_automation=self.duplicate_automation_script,
+            duplicate_broadcast=self.duplicate_broadcast_script,
+            duplicate_template=self.duplicate_template_script,
+            replay_webhook_event=self.replay_webhook_event_script,
+            send_event=self.send_event_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -4706,4 +4871,34 @@ __all__ = [
     "send_inbox_draft_defect",
     "send_inbox_draft_retry",
     "send_inbox_draft_default",
+    "duplicate_automation_duplicated",
+    "duplicate_automation_provider_rejected",
+    "duplicate_automation_defect",
+    "duplicate_automation_uncertain",
+    "duplicate_automation_retry",
+    "duplicate_automation_default",
+    "duplicate_broadcast_duplicated",
+    "duplicate_broadcast_uncertain",
+    "duplicate_broadcast_provider_rejected",
+    "duplicate_broadcast_defect",
+    "duplicate_broadcast_retry",
+    "duplicate_broadcast_default",
+    "duplicate_template_duplicated",
+    "duplicate_template_provider_rejected",
+    "duplicate_template_defect",
+    "duplicate_template_uncertain",
+    "duplicate_template_retry",
+    "duplicate_template_default",
+    "replay_webhook_event_replayed",
+    "replay_webhook_event_provider_rejected",
+    "replay_webhook_event_defect",
+    "replay_webhook_event_uncertain",
+    "replay_webhook_event_retry",
+    "replay_webhook_event_default",
+    "send_event_sent",
+    "send_event_provider_rejected",
+    "send_event_defect",
+    "send_event_uncertain",
+    "send_event_retry",
+    "send_event_default",
 ]

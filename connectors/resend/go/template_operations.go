@@ -22,7 +22,7 @@ type TemplateVariable struct {
 	// Type is string, number, boolean, object, or list.
 	Type string `json:"type"`
 	// FallbackValue is optional JSON used when a send omits this variable.
-	FallbackValue json.RawMessage `json:"fallback_value,omitempty"`
+	FallbackValue json.RawMessage `json:"fallback_value,omitempty" connectorInputDefault:"absent"`
 }
 
 // CreateTemplateInput creates an unpublished email template.

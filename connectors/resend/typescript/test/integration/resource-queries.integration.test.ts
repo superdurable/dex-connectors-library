@@ -14,6 +14,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { it, expect } from 'vitest';
 import { newProjectConnection } from '@superdurable/connector-resend';
 import * as models from '@superdurable/connector-resend';
+import { DuplicateTemplateFlow } from '../../examples/resource-queries/duplicate-template.js';
 import { resourceFlows } from '../../examples/resource-queries/flows.js';
 
 interface RecordedRead {
@@ -57,6 +58,7 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     cases.set(scenario.operation, scenario);
   }
   for (const row of rows) if (row.name.endsWith('-workerUpdate')) cases.set(row.operation, row);
+  const unknownTemplate = key('POST', '/templates/unconfirmed/duplicate', []);
   const replies = new Map<string, string>();
   const expectedBodies = new Map<string, unknown>();
   const deliveryKeys = new Map<string, string | undefined>();
@@ -99,7 +101,8 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     }
     const count = (attempts.get(route) ?? 0) + 1;
     attempts.set(route, count);
-    response.writeHead(count === 1 ? 503 : 200, { 'content-type': 'application/json' }).end(reply);
+    const status = route === unknownTemplate ? 500 : 200;
+    response.writeHead(count === 1 ? 503 : status, { 'content-type': 'application/json' }).end(reply);
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -127,6 +130,7 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
   const project = await loadFromEnvironment({ DEX_CONNECTOR_CONFIG_FILE: settings });
   const connection = newProjectConnection(project, 'resend');
   const flows = resourceFlows(connection);
+  flows.duplicateTemplate = new DuplicateTemplateFlow(connection, 2);
   for (const op of Object.keys(flows)) {
     const exchange = cases.get(op)?.exchanges[0];
     if (!exchange) throw new Error('missing ' + op);
@@ -291,6 +295,11 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     );
     await verify('createInboxDraft', flows.createInboxDraft, models.CreateInboxDraftInputSchema);
     await verify('sendInboxDraft', flows.sendInboxDraft, models.SendInboxDraftInputSchema);
+    await verify('duplicateAutomation', flows.duplicateAutomation, models.DuplicateAutomationInputSchema);
+    await verify('duplicateBroadcast', flows.duplicateBroadcast, models.DuplicateBroadcastInputSchema);
+    await verify('duplicateTemplate', flows.duplicateTemplate, models.DuplicateTemplateInputSchema);
+    await verify('replayWebhookEvent', flows.replayWebhookEvent, models.ReplayWebhookEventInputSchema);
+    await verify('sendEvent', flows.sendEvent, models.SendEventInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',
@@ -331,6 +340,13 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     await verify('getInboxThread', flows.getInboxThread, models.GetInboxThreadInputSchema);
     await verify('getDomainClaim', flows.getDomainClaim, models.GetDomainClaimInputSchema);
     expect(attempts).toEqual(new Map([...replies.keys()].map((k) => [k, 2])));
+    replies.set(unknownTemplate, '{}');
+    const flowId = 'resend-unknown-template-' + randomUUID();
+    await client.startFlow(flows.duplicateTemplate, flowId, { id: 'unconfirmed' });
+    const failed = await client.waitForFlow(flowId, 30_000);
+    expect(failed.status).toBe('failed');
+    expect(failed.errorMessage).toMatch(/uncertain/i);
+    expect(attempts.get(unknownTemplate)).toBe(3);
   } finally {
     await client.close();
     await worker.close();

@@ -61,7 +61,7 @@ type SendEventInput struct {
 	// Email identifies the contact; use exactly one of Email or ContactID.
 	Email string `json:"email,omitempty"`
 	// Payload supplies declared event values; do not include secrets.
-	Payload map[string]any `json:"payload,omitempty"`
+	Payload map[string]any `json:"payload,omitempty" connectorInputDefault:"absent"`
 }
 
 // EventReference identifies a created or changed event type.

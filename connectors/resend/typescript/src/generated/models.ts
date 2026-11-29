@@ -807,6 +807,11 @@ export interface CancelBroadcastInput {
   /** ID is the broadcast ID. */
   "id": string;
 }
+/** DuplicateBroadcastInput selects a broadcast to copy into a new draft. */
+export interface DuplicateBroadcastInput {
+  /** ID is the source broadcast ID. */
+  "id": string;
+}
 /** ListBroadcastRecipientsInput filters recipients by event. */
 export interface ListBroadcastRecipientsInput {
   /** ID is the broadcast ID. */
@@ -1069,6 +1074,11 @@ export interface PublishTemplateInput {
   /** ID is the template ID or alias. */
   "id": string;
 }
+/** DuplicateTemplateInput selects a template to copy. */
+export interface DuplicateTemplateInput {
+  /** ID is the source template ID or alias. */
+  "id": string;
+}
 /** ListSuppressionsInput selects one page, optionally filtered by origin. */
 export interface ListSuppressionsInput {
   /** Origin is bounce, complaint, or manual; blank includes all. */
@@ -1250,6 +1260,13 @@ export interface WebhookEventAttemptPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** ReplayWebhookEventInput requests another delivery of an existing event. */
+export interface ReplayWebhookEventInput {
+  /** WebhookID is the enabled subscription ID. */
+  "webhookId": string;
+  /** EventID is the event to replay. */
+  "eventId": string;
+}
 /** GetEventInput selects an event type by ID or name. */
 export interface GetEventInput {
   /** Identifier is the event ID or name. */
@@ -1307,6 +1324,22 @@ export interface DeletedEvent {
   "id": string;
   /** Deleted confirms removal. */
   "deleted": boolean;
+}
+/** SendEventInput delivers one automation event for a contact. */
+export interface SendEventInput {
+  /** Event is the registered event name. */
+  "event": string;
+  /** ContactID identifies the contact; use exactly one of ContactID or Email. */
+  "contactId"?: string | undefined;
+  /** Email identifies the contact; use exactly one of Email or ContactID. */
+  "email"?: string | undefined;
+  /** Payload supplies declared event values; do not include secrets. */
+  "payload"?: { [key: string]: unknown | null } | undefined;
+}
+/** EventSendReference confirms an accepted event delivery. */
+export interface EventSendReference {
+  /** Event is the delivered event name. */
+  "event": string;
 }
 /** GetAutomationInput selects an automation. */
 export interface GetAutomationInput {
@@ -1389,6 +1422,11 @@ export interface DeletedAutomation {
   "id": string;
   /** Deleted confirms removal. */
   "deleted": boolean;
+}
+/** DuplicateAutomationInput selects an automation to copy. */
+export interface DuplicateAutomationInput {
+  /** ID is the source automation ID. */
+  "id": string;
 }
 /** StopAutomationInput selects an automation to disable. */
 export interface StopAutomationInput {
@@ -2526,6 +2564,11 @@ export const CancelBroadcastInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<CancelBroadcastInput>;
 
+/** Runtime validator for DuplicateBroadcastInput. */
+export const DuplicateBroadcastInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DuplicateBroadcastInput>;
+
 /** Runtime validator for ListBroadcastRecipientsInput. */
 export const ListBroadcastRecipientsInputSchema = z.strictObject({
   "id": z.string(),
@@ -2732,6 +2775,11 @@ export const PublishTemplateInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<PublishTemplateInput>;
 
+/** Runtime validator for DuplicateTemplateInput. */
+export const DuplicateTemplateInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DuplicateTemplateInput>;
+
 /** Runtime validator for ListSuppressionsInput. */
 export const ListSuppressionsInputSchema = z.strictObject({
   "origin": z.string().optional(),
@@ -2880,6 +2928,12 @@ export const WebhookEventAttemptPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<WebhookEventAttemptPage>;
 
+/** Runtime validator for ReplayWebhookEventInput. */
+export const ReplayWebhookEventInputSchema = z.strictObject({
+  "webhookId": z.string(),
+  "eventId": z.string(),
+}) satisfies z.ZodType<ReplayWebhookEventInput>;
+
 /** Runtime validator for GetEventInput. */
 export const GetEventInputSchema = z.strictObject({
   "identifier": z.string(),
@@ -2928,6 +2982,19 @@ export const DeletedEventSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedEvent>;
+
+/** Runtime validator for SendEventInput. */
+export const SendEventInputSchema = z.strictObject({
+  "event": z.string(),
+  "contactId": z.string().optional(),
+  "email": z.string().optional(),
+  "payload": z.record(z.string(), z.unknown().nullable()).optional(),
+}) satisfies z.ZodType<SendEventInput>;
+
+/** Runtime validator for EventSendReference. */
+export const EventSendReferenceSchema = z.strictObject({
+  "event": z.string(),
+}) satisfies z.ZodType<EventSendReference>;
 
 /** Runtime validator for GetAutomationInput. */
 export const GetAutomationInputSchema = z.strictObject({
@@ -2994,6 +3061,11 @@ export const DeletedAutomationSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedAutomation>;
+
+/** Runtime validator for DuplicateAutomationInput. */
+export const DuplicateAutomationInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DuplicateAutomationInput>;
 
 /** Runtime validator for StopAutomationInput. */
 export const StopAutomationInputSchema = z.strictObject({

@@ -90,6 +90,9 @@ from .models import DomainClaim as DomainClaim
 from .models import DomainClaimRecord as DomainClaimRecord
 from .models import DomainPage as DomainPage
 from .models import DomainReference as DomainReference
+from .models import DuplicateAutomationInput as DuplicateAutomationInput
+from .models import DuplicateBroadcastInput as DuplicateBroadcastInput
+from .models import DuplicateTemplateInput as DuplicateTemplateInput
 from .models import Email, GetEmailInput, SendEmailInput, SentEmail
 from .models import EmailAttachment as EmailAttachment
 from .models import EmailAttachmentPage as EmailAttachmentPage
@@ -99,6 +102,7 @@ from .models import EmailReference as EmailReference
 from .models import Event as Event
 from .models import EventPage as EventPage
 from .models import EventReference as EventReference
+from .models import EventSendReference as EventSendReference
 from .models import ForwardInboxThreadEmailInput as ForwardInboxThreadEmailInput
 from .models import GetAutomationInput as GetAutomationInput
 from .models import GetAutomationRunInput as GetAutomationRunInput
@@ -179,6 +183,7 @@ from .models import ReceivedEmailPage as ReceivedEmailPage
 from .models import RemovedContactSegment as RemovedContactSegment
 from .models import RemovedSuppressionBatch as RemovedSuppressionBatch
 from .models import RemoveInboxThreadLabelInput as RemoveInboxThreadLabelInput
+from .models import ReplayWebhookEventInput as ReplayWebhookEventInput
 from .models import ReplyInboxThreadEmailInput as ReplyInboxThreadEmailInput
 from .models import RequestLog as RequestLog
 from .models import RequestLogPage as RequestLogPage
@@ -187,6 +192,7 @@ from .models import Segment as Segment
 from .models import SegmentPage as SegmentPage
 from .models import SegmentReference as SegmentReference
 from .models import SendBatchEmailsInput as SendBatchEmailsInput
+from .models import SendEventInput as SendEventInput
 from .models import SendInboxDraftInput as SendInboxDraftInput
 from .models import SentEmailPage as SentEmailPage
 from .models import SentInboxDraft as SentInboxDraft
@@ -250,6 +256,9 @@ from .steps import new_delete_suppression_step as new_delete_suppression_step
 from .steps import new_delete_template_step as new_delete_template_step
 from .steps import new_delete_topic_step as new_delete_topic_step
 from .steps import new_delete_webhook_step as new_delete_webhook_step
+from .steps import new_duplicate_automation_step as new_duplicate_automation_step
+from .steps import new_duplicate_broadcast_step as new_duplicate_broadcast_step
+from .steps import new_duplicate_template_step as new_duplicate_template_step
 from .steps import new_forward_inbox_thread_email_step as new_forward_inbox_thread_email_step
 from .steps import new_get_automation_run_step as new_get_automation_run_step
 from .steps import new_get_automation_step as new_get_automation_step
@@ -311,9 +320,11 @@ from .steps import new_list_webhooks_step as new_list_webhooks_step
 from .steps import new_publish_template_step as new_publish_template_step
 from .steps import new_remove_contact_from_segment_step as new_remove_contact_from_segment_step
 from .steps import new_remove_inbox_thread_label_step as new_remove_inbox_thread_label_step
+from .steps import new_replay_webhook_event_step as new_replay_webhook_event_step
 from .steps import new_reply_inbox_thread_email_step as new_reply_inbox_thread_email_step
 from .steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 from .steps import new_send_batch_emails_step as new_send_batch_emails_step
+from .steps import new_send_event_step as new_send_event_step
 from .steps import new_send_inbox_draft_step as new_send_inbox_draft_step
 from .steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
 from .steps import new_stop_automation_step as new_stop_automation_step
@@ -550,6 +561,17 @@ __all__ = [
     "new_forward_inbox_thread_email_step",
     "new_create_inbox_draft_step",
     "new_send_inbox_draft_step",
+    "DuplicateAutomationInput",
+    "DuplicateBroadcastInput",
+    "DuplicateTemplateInput",
+    "ReplayWebhookEventInput",
+    "SendEventInput",
+    "EventSendReference",
+    "new_duplicate_automation_step",
+    "new_duplicate_broadcast_step",
+    "new_duplicate_template_step",
+    "new_replay_webhook_event_step",
+    "new_send_event_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

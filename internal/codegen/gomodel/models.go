@@ -73,7 +73,9 @@ type Field struct {
 	HasPresence bool
 	// DefaultsToNullOnInput allows clients to omit a nullable field that Go still emits.
 	DefaultsToNullOnInput bool
-	Comment               string
+	// DefaultsToAbsentOnInput preserves an omitted map or raw JSON value before provider encoding.
+	DefaultsToAbsentOnInput bool
+	Comment                 string
 }
 
 // Model describes a named or synthesized JSON object.
@@ -300,12 +302,24 @@ func (modelLoader *loader) addModel(name string, modelType types.Type) error {
 			fieldType.Nullable = false
 		}
 		inputDefault, hasInputDefault := fieldTag.Lookup("connectorInputDefault")
-		if hasInputDefault && (inputDefault != "null" || !fieldType.Nullable || optional) {
-			return fmt.Errorf("Go model %s.%s: connectorInputDefault requires null on a nullable field without an omission option", name, candidate.field.Name())
+		if hasInputDefault {
+			switch inputDefault {
+			case "null":
+				if !fieldType.Nullable || optional {
+					return fmt.Errorf("Go model %s.%s: connectorInputDefault requires null on a nullable field without an omission option", name, candidate.field.Name())
+				}
+			case "absent":
+				isOptionalMap := optional && fieldType.Kind == Map
+				if !isOptionalMap && !isRawJSONMessage(candidate.field.Type()) {
+					return fmt.Errorf("Go model %s.%s: absent input default requires an optional map or json.RawMessage", name, candidate.field.Name())
+				}
+			default:
+				return fmt.Errorf("Go model %s.%s: unsupported connectorInputDefault %q", name, candidate.field.Name(), inputDefault)
+			}
 		}
 		model.Fields = append(model.Fields, Field{
 			Name: candidate.name, Type: fieldType, Optional: optional, HasPresence: hasPresence,
-			DefaultsToNullOnInput: hasInputDefault, Comment: modelLoader.comments[candidate.field],
+			DefaultsToNullOnInput: inputDefault == "null", DefaultsToAbsentOnInput: inputDefault == "absent", Comment: modelLoader.comments[candidate.field],
 		})
 	}
 	delete(modelLoader.active, name)
@@ -419,7 +433,7 @@ func (modelLoader *loader) describeType(modelType types.Type, syntheticName stri
 		if named.Obj().Pkg() != nil && named.Obj().Pkg().Path() == "time" && named.Obj().Name() == "Time" {
 			return Type{Kind: Time}, nil
 		}
-		if named.Obj().Pkg() != nil && named.Obj().Pkg().Path() == "encoding/json" && named.Obj().Name() == "RawMessage" {
+		if isRawJSONMessage(named) {
 			return Type{Kind: Unknown, Nullable: true}, nil
 		}
 		// A matching decoder marks an opaque JSON value; its wire shape is intentionally unconstrained.
@@ -593,6 +607,11 @@ func (modelLoader *loader) modelName(named *types.Named) string {
 		name = hashed
 	}
 	return name
+}
+
+func isRawJSONMessage(modelType types.Type) bool {
+	named, ok := types.Unalias(modelType).(*types.Named)
+	return ok && named.Obj().Pkg() != nil && named.Obj().Pkg().Path() == "encoding/json" && named.Obj().Name() == "RawMessage"
 }
 
 func canEncodeNullWhenPresent(modelType types.Type) bool {

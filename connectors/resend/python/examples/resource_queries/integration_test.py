@@ -19,6 +19,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 import dex_connectors.resend as resend
 
+from .duplicate_template import DuplicateTemplateFlow
 from .flows import resource_flows
 
 Key = tuple[str, str, tuple[tuple[str, str], ...]]
@@ -27,6 +28,7 @@ Key = tuple[str, str, tuple[tuple[str, str], ...]]
 class _RecordedProvider(ThreadingHTTPServer):
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Request)
+        self.unknown_template: Key = ("POST", "/templates/unconfirmed/duplicate", ())
         self.replies: dict[Key, bytes] = {}
         self.delivery_keys: dict[Key, str | None] = {}
         self.expected_bodies: dict[Key, object] = {}
@@ -78,7 +80,8 @@ class _Request(BaseHTTPRequestHandler):
                 return
         count = provider.attempts.get(key, 0) + 1
         provider.attempts[key] = count
-        self.send_response(503 if count == 1 else 200)
+        status = 500 if key == provider.unknown_template else 200
+        self.send_response(503 if count == 1 else status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -123,6 +126,7 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
     project = await load_from_environment({"DEX_CONNECTOR_CONFIG_FILE": str(settings)})
     connection = resend.new_project_connection(project, "resend")
     flows = resource_flows(connection)
+    flows["duplicateTemplate"] = DuplicateTemplateFlow(connection, max_sends=2)
     registry = dex.Registry(list(flows.values()), allow_async_handlers=True)
     cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
     worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
@@ -163,7 +167,16 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 35)
                 assert result.status == dex.FlowStatus.COMPLETED, (operation, result.error_message)
                 assert result.single_output(dict[str, Any]) == row["expected"]["output"], operation
-        assert provider.attempts == dict.fromkeys(provider.replies, 2)
+            assert provider.attempts == dict.fromkeys(provider.replies, 2)
+            provider.replies[provider.unknown_template] = b"{}"
+            flow_id = f"resend-unknown-template-{uuid4().hex}"
+            await client.start_flow(
+                flows["duplicateTemplate"], flow_id, resend.DuplicateTemplateInput(id="unconfirmed")
+            )
+            result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 35)
+            assert result.status == dex.FlowStatus.FAILED
+            assert result.error_message and "uncertain" in result.error_message.lower()
+            assert provider.attempts[provider.unknown_template] == 3
     finally:
         await worker.stop()
         await serving
