@@ -24,6 +24,26 @@ fn decoded_parameters(form: &[u8]) -> BTreeMap<String, Vec<String>> {
     parameters
 }
 
+// Go records URL.Path after percent-decoding. A literal plus remains part of the path.
+fn decoded_path(path: &str) -> String {
+    let mut decoded = Vec::with_capacity(path.len());
+    let mut bytes = path.bytes();
+    while let Some(byte) = bytes.next() {
+        if byte == b'%' {
+            let mut hex = || {
+                char::from(bytes.next().expect("truncated escape"))
+                    .to_digit(16)
+                    .expect("invalid escape") as u8
+            };
+            decoded.push((hex() << 4) | hex());
+        } else {
+            assert!(byte > b' ' && byte != b'#', "unescaped path byte");
+            decoded.push(byte);
+        }
+    }
+    String::from_utf8(decoded).expect("UTF-8 provider path")
+}
+
 struct RecordedProvider {
     exchanges: Mutex<VecDeque<Value>>,
     requests: Mutex<usize>,
@@ -47,8 +67,12 @@ impl ProviderHttpTransport for RecordedProvider {
         assert_eq!(exchange["method"], request.method, "{}", self.scenario);
         let (endpoint, query) = request.url.split_once('?').unwrap_or((&request.url, ""));
         assert_eq!(
-            endpoint,
-            format!("{}{}", self.origin, exchange["path"].as_str().unwrap()),
+            decoded_path(
+                endpoint
+                    .strip_prefix(self.origin)
+                    .expect("provider endpoint")
+            ),
+            exchange["path"].as_str().unwrap(),
             "{}",
             self.scenario
         );

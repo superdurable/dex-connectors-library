@@ -740,7 +740,7 @@
       "operation": "getWorkItem"
     },
     {
-      "callId": "b07-devops-1",
+      "callId": "63ea341d-9200-52fb-994d-b156b43e7f86",
       "exchanges": [
         {
           "body": "{\"queryType\":\"flat\",\"workItems\":[{\"id\":144}]}",
@@ -798,7 +798,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-2",
+      "callId": "515827cf-b221-551f-8449-02f07680e708",
       "exchanges": [
         {
           "body": "",
@@ -854,7 +854,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-3",
+      "callId": "cce17acb-047e-5e83-9a46-acecaae1a320",
       "exchanges": [
         {
           "body": "{}",
@@ -910,7 +910,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-4",
+      "callId": "65206761-38d6-5972-879f-01bd9e815a48",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -932,7 +932,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-5",
+      "callId": "466151d0-8121-5509-8567-99f0e2aa9a12",
       "exchanges": [
         {
           "body": "",
@@ -985,7 +985,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-6",
+      "callId": "b4c7168d-c6b9-51c1-baa5-cb22ffe2fadb",
       "exchanges": [
         {
           "body": "",
@@ -1038,7 +1038,7 @@
       "operation": "queryWorkItems"
     },
     {
-      "callId": "b07-devops-7",
+      "callId": "a579e1b9-3dc2-5e1b-9353-8524201fcf13",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -1605,6 +1605,146 @@
       },
       "name": "queryWorkItems-nonSelect",
       "operation": "queryWorkItems"
+    },
+    {
+      "callId": "921e6e7c-df05-5c0a-9507-afe9e86a5bad",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": ".",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-dotProject",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "e6a62b4a-db2a-5fbc-868b-c3b2b461fb91",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "ids": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "project": "..",
+        "top": 20,
+        "wiql": "SELECT [System.Id] FROM WorkItems"
+      },
+      "name": "queryWorkItems-parentProject",
+      "operation": "queryWorkItems"
+    },
+    {
+      "callId": "64723ad6-774f-59cc-b2fd-ca761e22fd63",
+      "exchanges": [
+        {
+          "body": "{\"id\":1,\"fields\":{\"System.Title\":\"test\\u002dtoken\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/_apis/wit/workitems/144",
+          "query": {
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0,
+          "state": "",
+          "title": "",
+          "workItemType": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "workItemId": "144"
+      },
+      "name": "getWorkItem-escapedCredential",
+      "operation": "getWorkItem"
+    },
+    {
+      "callId": "436a98d5-1118-5621-a9d7-1499703335ec",
+      "exchanges": [
+        {
+          "body": "{\"id\":1,\"fields\":{\"System.Title\":\"OnRlc3QtdG9rZW4=\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/_apis/wit/workitems/144",
+          "query": {
+            "api-version": [
+              "7.1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic OnRlc3QtdG9rZW4="
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": 0,
+          "state": "",
+          "title": "",
+          "workItemType": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "workItemId": "144"
+      },
+      "name": "getWorkItem-basicCredential",
+      "operation": "getWorkItem"
     }
   ],
   "schemaVersion": 1

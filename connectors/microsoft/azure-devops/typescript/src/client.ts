@@ -79,6 +79,8 @@ export class AzureDevOpsClient {
     if (status === 404 && hasNotFound) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Azure DevOps did not find the resource') };
     if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Azure DevOps rejected HTTP ${status}`) };
     if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Azure DevOps response exceeded the configured limit') };
+    if (containsAccessToken(response.body, token) || containsAccessToken(response.body, authorization))
+      return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'Azure DevOps returned the connection credential') };
     return { body: response.body };
   }
 }
@@ -136,7 +138,7 @@ export class QueryWorkItemsOperation implements Query<QueryWorkItemsInput, WorkI
   async invoke(call: Call, input: QueryWorkItemsInput): Promise<QueryAttempt<WorkItemIDs>> {
     const empty: WorkItemIDs = { ids: [] };
     const queryText = typeof input?.wiql === 'string' ? input.wiql.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '') : '';
-    if (!input || typeof input.project !== 'string' || !input.project || Buffer.byteLength(input.project) > 128
+    if (!input || typeof input.project !== 'string' || ['', '.', '..'].includes(input.project) || Buffer.byteLength(input.project) > 128
         || /[/?#\\\r\n]/.test(input.project) || Buffer.byteLength(queryText) > 4096
         || !queryText.toUpperCase().startsWith('SELECT ') || !Number.isInteger(input.top) || input.top < 1 || input.top > 200)
       return terminal('queryWorkItems', 'defect', 'VALIDATION', 'invalid project, WIQL query, or limit', empty);
@@ -176,3 +178,24 @@ function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output>
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+function containsAccessToken(body: Uint8Array, token: string): boolean {
+  const bytes = Buffer.from(body);
+  if (bytes.includes(token)) return true;
+  if (!bytes.includes(0x5c)) return false;
+  let document: unknown;
+  try { document = JSON.parse(bytes.toString('utf8')); }
+  catch { return false; }
+  const pending: unknown[] = [document];
+  while (pending.length) {
+    const value = pending.pop();
+    if (typeof value === 'string' && value.includes(token)) return true;
+    if (value !== null && typeof value === 'object') {
+      for (const [name, field] of Object.entries(value)) {
+        if (name.includes(token)) return true;
+        pending.push(field);
+      }
+    }
+  }
+  return false;
+}

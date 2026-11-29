@@ -227,6 +227,8 @@ class Client:
                     ),
                     True,
                 )
+            if _contains_access_token(body, token) or _contains_access_token(body, authorization):
+                return _failure(operation, "defect", FailureKind.AUTHENTICATION, "Azure DevOps returned the connection credential")
             try:
                 if query_text is not None:
                     return json.loads(
@@ -353,7 +355,7 @@ class QueryWorkItemsOperation:
         if (
             not isinstance(input, QueryWorkItemsInput)
             or not isinstance(input.project, str)
-            or not input.project
+            or input.project in {"", ".", ".."}
             or len(input.project.encode()) > 128
             or any(char in input.project for char in "/?#\\\r\n")
             or len(query_text.encode()) > 4096
@@ -384,3 +386,22 @@ class QueryWorkItemsOperation:
                 return _invalid("queryWorkItems", empty)
             ids.append(item_id)
         return QueryAttempt.branch_result("listed", WorkItemIDs(tuple(ids)), Receipt())
+
+
+def _contains_access_token(body: bytes, token: str) -> bool:
+    if token.encode() in body:
+        return True
+    if b"\\" not in body:
+        return False
+    text = body.decode("utf-8", errors="replace")
+    decoder = json.JSONDecoder()
+    position = text.find('"')
+    while position >= 0:
+        try:
+            field, end = decoder.raw_decode(text, position)
+        except ValueError:
+            return False
+        if token in field:
+            return True
+        position = text.find('"', end)
+    return False

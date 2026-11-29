@@ -44,7 +44,7 @@ func (QueryWorkItemsOperation) Definition() sdkgo.QueryDefinition { return Query
 func (operation QueryWorkItemsOperation) Invoke(call sdkgo.Call, input QueryWorkItemsInput) sdkgo.QueryAttempt[WorkItemIDs] {
 	branches := queryBranches{found: QueryWorkItemsBranchListed, rejected: QueryWorkItemsBranchProviderRejected, invalid: QueryWorkItemsBranchInvalidResponse, defect: QueryWorkItemsBranchDefect}
 	queryText := strings.TrimSpace(input.WIQL)
-	if input.Project == "" || len(input.Project) > 128 || strings.ContainsAny(input.Project, "/?#\\\r\n") || len(queryText) > 4096 || !strings.HasPrefix(strings.ToUpper(queryText), "SELECT ") || input.Top < 1 || input.Top > 200 {
+	if input.Project == "" || input.Project == "." || input.Project == ".." || len(input.Project) > 128 || strings.ContainsAny(input.Project, "/?#\\\r\n") || len(queryText) > 4096 || !strings.HasPrefix(strings.ToUpper(queryText), "SELECT ") || input.Top < 1 || input.Top > 200 {
 		return queryBranch("queryWorkItems", branches.defect, WorkItemIDs{IDs: []int64{}}, sdkgo.FailureValidation, "project, WIQL SELECT query, or result limit is invalid")
 	}
 	requestBody, err := json.Marshal(map[string]string{"query": queryText})

@@ -124,7 +124,12 @@ public abstract class QueryScenarios {
             assertEquals("absent", exchange.get("keyMode").asText());
             assertEquals(exchange.get("method").asText(), request.getMethod());
             String[] url = request.getUrl().split("\\?", 2);
-            assertEquals(origin + exchange.get("path").asText(), url[0]);
+            java.net.URI endpoint = java.net.URI.create(url[0]);
+            java.net.URI base = java.net.URI.create(origin);
+            assertEquals(base.getScheme(), endpoint.getScheme());
+            assertEquals(base.getRawAuthority(), endpoint.getRawAuthority());
+            assertNull(endpoint.getRawFragment());
+            assertEquals(base.getPath() + exchange.get("path").asText(), endpoint.getPath());
             Map<String, List<String>> parameters = decodedParameters(url.length == 2 ? url[1] : "");
             assertEquals(exchange.has("query") ? exchange.get("query") : JSON.createObjectNode(), JSON.valueToTree(parameters));
             Map<String, List<String>> headers = new LinkedHashMap<>();

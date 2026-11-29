@@ -1,0 +1,127 @@
+{
+  "getWorkItem": {
+    "branches": [
+      {
+        "description": "Azure DevOps returned the selected work item.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "No work item matches this ID.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Azure DevOps conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Azure DevOps returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Invalid work item ID or unavailable credentials.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "azure-devops",
+      "operationId": "getWorkItem"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listProjects": {
+    "branches": [
+      {
+        "description": "Azure DevOps returned accessible projects.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Azure DevOps conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Azure DevOps returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Unavailable or invalid connection credentials.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "azure-devops",
+      "operationId": "listProjects"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "queryWorkItems": {
+    "branches": [
+      {
+        "description": "Azure DevOps returned matching work item IDs.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Azure DevOps rejected the query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Azure DevOps returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The project, WIQL, page size, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "azure-devops",
+      "operationId": "queryWorkItems"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

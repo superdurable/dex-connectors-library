@@ -1,6 +1,6 @@
 {
   "connectorId": "azure-devops",
-  "releaseTag": "connectors/microsoft/azure-devops/go/v0.3.0",
+  "releaseTag": "connectors/microsoft/azure-devops/go/v0.3.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-microsoft-azure-devops",
