@@ -1,0 +1,148 @@
+{
+  "connectorId": "asana",
+  "releaseTag": "connectors/asana/go/v0.24.1",
+  "package": {
+    "ecosystem": "cargo",
+    "name": "dex-connector-asana",
+    "version": "0.1.0"
+  },
+  "factories": [
+    {
+      "name": "new_list_tasks_step",
+      "kind": "query",
+      "operationId": "listTasks",
+      "inputType": "ListTasksInput",
+      "description": "List one bounded page of a project's or a section's tasks, optionally only incomplete tasks or tasks changed since a time, continuing with Asana's offset token.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTasksInput selects one page of tasks. Set exactly one of ProjectID and SectionID, and at most one of IsIncompleteOnly and CompletedSince.",
+        "properties": {
+          "completedSince": {
+            "description": "CompletedSince lists incomplete tasks plus tasks completed at or after this time.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isIncompleteOnly": {
+            "description": "IsIncompleteOnly lists only incomplete tasks.",
+            "type": "boolean"
+          },
+          "modifiedSince": {
+            "description": "ModifiedSince lists only tasks that changed at or after this time. Asana counts assigning, renaming, completing, commenting on, or adding the task to a project as a change.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offset": {
+            "description": "Offset continues a previous list with the same filters; blank reads the first page. Asana expires offset tokens after some time.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is the number of tasks to request, 1 to 100; zero requests 50.",
+            "type": "integer"
+          },
+          "projectId": {
+            "description": "ProjectID lists the tasks of this project gid.",
+            "type": "string"
+          },
+          "sectionId": {
+            "description": "SectionID lists the tasks of this section gid.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_task_step",
+      "kind": "query",
+      "operationId": "getTask",
+      "inputType": "GetTaskInput",
+      "description": "Read one task by ID with its completion, assignee, dates, project and section memberships, plain-text notes, and custom field values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTaskInput identifies one task.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is the task's gid, the number in its Asana URL, such as 1204567890123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

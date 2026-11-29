@@ -251,13 +251,20 @@ def rejection(operation: str, subject: str, status: int) -> Failure:
     return failure(operation, kind, f"Asana rejected the {subject} with HTTP {status}")
 
 
-def data_object(exchange: Exchange) -> dict[str, Any]:
-    """Decode Asana's required object envelope from a successful response."""
+def response_envelope(exchange: Exchange) -> dict[str, Any]:
+    """Read the case-insensitive top-level fields of an Asana response."""
     try:
         parsed = json.loads(exchange.body)
     except (ValueError, UnicodeDecodeError) as error:
         raise ValueError("response has no data object") from error
-    if not isinstance(parsed, dict) or not isinstance(parsed.get("data"), dict):
+    if not isinstance(parsed, dict):
         raise ValueError("response has no data object")
-    data: dict[str, Any] = parsed["data"]
+    return {name.lower(): value for name, value in parsed.items()}
+
+
+def data_object(exchange: Exchange) -> dict[str, Any]:
+    """Decode the required Asana resource object."""
+    data = response_envelope(exchange).get("data")
+    if not isinstance(data, dict):
+        raise ValueError("response has no data object")
     return data

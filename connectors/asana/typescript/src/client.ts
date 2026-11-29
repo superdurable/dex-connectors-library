@@ -150,10 +150,17 @@ export function rejection(operation: string, subject: string, status: number): F
   return failure(operation, kind, `Asana rejected the ${subject} with HTTP ${status}`);
 }
 
-/** Convert a successful response envelope into one untrusted JSON object. */
-export function dataObject(exchange: Exchange): Record<string, unknown> {
+/** Read the case-insensitive top-level fields of an Asana API response. */
+export function responseEnvelope(exchange: Exchange): Record<string, unknown> {
   if (!('response' in exchange)) throw new TypeError('Asana response is unavailable');
   const parsed: unknown = JSON.parse(Buffer.from(exchange.response.body).toString('utf8'));
-  if (!parsed || typeof parsed !== 'object' || !('data' in parsed) || !parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data)) throw new TypeError('response has no data object');
-  return parsed.data as Record<string, unknown>;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new TypeError('invalid Asana envelope');
+  return Object.fromEntries(Object.entries(parsed).map(([key, value]) => [key.toLowerCase(), value]));
+}
+
+/** Decode the required Asana resource object. */
+export function dataObject(exchange: Exchange): Record<string, unknown> {
+  const data = responseEnvelope(exchange).data;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new TypeError('response has no data object');
+  return data as Record<string, unknown>;
 }

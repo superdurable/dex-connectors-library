@@ -54,9 +54,16 @@ public abstract class QueryScenarios {
         assertTrue(scenarios.size() > 0);
         List<DynamicTest> tests = new java.util.ArrayList<>();
         for (JsonNode scenario : scenarios) {
+            if (isMutationScenario(scenario.required("operation").asText())) continue;
             tests.add(DynamicTest.dynamicTest(scenario.get("name").asText(), () -> replay(scenario)));
         }
+        assertFalse(tests.isEmpty(), "fixture contains no query scenarios");
         return tests;
+    }
+
+    /** Mixed-operation fixtures replay Mutations with a Mutation runner. */
+    protected boolean isMutationScenario(String operation) {
+        return false;
     }
 
     private void replay(JsonNode scenario) throws Exception {

@@ -1,0 +1,92 @@
+{
+  "getTask": {
+    "branches": [
+      {
+        "description": "The task was read.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The task does not exist or the connection cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Asana conclusively rejected the task read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Asana returned an invalid or oversized task.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "asana",
+      "operationId": "getTask"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTasks": {
+    "branches": [
+      {
+        "description": "One page of the project's or section's tasks was read.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The project or section does not exist or the connection cannot see it.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Asana conclusively rejected the list, such as an expired offset token, missing permission, or a result set too large to page.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Asana returned an invalid or oversized task page.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, connection configuration, or connector definition is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "asana",
+      "operationId": "listTasks"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

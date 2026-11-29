@@ -9,12 +9,14 @@ metadata:
   version: v0.24.1
 spec:
   languages:
+    java: {version: v0.1.0, operations: [getTask, listTasks], triggers: []}
+    rust: {version: v0.1.0, operations: [getTask, listTasks], triggers: []}
     python:
-      version: v0.2.1
+      version: v0.2.2
       operations: [listTasks, getTask, createTask, updateTask, addComment]
       triggers: [taskChanged]
     typescript:
-      version: v0.2.1
+      version: v0.2.2
       operations: [listTasks, getTask, createTask, updateTask, addComment]
       triggers: [taskChanged]
   provider: asana

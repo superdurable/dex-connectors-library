@@ -3,7 +3,7 @@
 
 import { definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry, zeroReceipt, type Call, type Failure, type Mutation, type MutationAttempt, type MutationDefinition, type Query, type QueryAttempt, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import { newFence, type Decision, type Fence } from '@superdurable/connectors-sdk/singledispatch';
-import { Client, dataObject, failure, rejection, type Exchange } from './client.js';
+import { Client, dataObject, failure, rejection, responseEnvelope, type Exchange } from './client.js';
 import { AddCommentDefinition, CreateTaskDefinition, GetTaskDefinition, ListTasksDefinition, UpdateTaskDefinition } from './generated/definitions.js';
 import type { AddCommentInput, AddCommentOutput, CreateTaskInput, CreateTaskOutput, GetTaskInput, ListTasksInput, ListTasksOutput, Task, UpdateTaskInput, UpdateTaskOutput } from './generated/models.js';
 import { assignee, createdStoryFields, createdTaskFields, customFieldValues, decodeTask, dueDate, gid, optionalGid, plainText, taskDetailFields, taskName, taskSummaryFields } from './task.js';
@@ -179,10 +179,14 @@ export class ListTasksOperation implements Query<ListTasksInput, ListTasksOutput
     if (classified.kind !== 'success') return newQueryBranch(classified.kind, emptyList, receipt, classified.error);
     if (!('response' in exchange)) throw new TypeError('successful read requires a response');
     try {
-      const page = JSON.parse(Buffer.from(exchange.response.body).toString('utf8')) as Record<string, unknown>;
+      const page = responseEnvelope(exchange);
       if (!Array.isArray(page.data) || page.data.length > 100) throw new TypeError('response has no data array');
       const tasks = page.data.map(value => decodeTask(value, false));
-      const nextOffset = string(record(page.next_page).offset);
+      const next = page.next_page;
+      if (next != null && (typeof next !== 'object' || Array.isArray(next))) throw new TypeError('invalid Asana next page');
+      const cursor = Object.fromEntries(Object.entries(record(next)).map(([key, value]) => [key.toLowerCase(), value])).offset;
+      if (cursor != null && typeof cursor !== 'string') throw new TypeError('invalid Asana page token');
+      const nextOffset = string(cursor);
       if (nextOffset && !validOffset(nextOffset)) throw new TypeError('next page offset is invalid');
       return newQueryBranch('listed', { tasks, ...(nextOffset ? { nextOffset } : {}) }, receipt);
     } catch { return newQueryBranch('invalidResponse', emptyList, receipt, failure('listTasks', 'PROTOCOL', 'Asana returned an invalid task page')); }

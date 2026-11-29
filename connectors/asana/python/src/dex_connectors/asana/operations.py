@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Asana Query and Mutation invocation with Go-compatible provider outcomes."""
 
-import json
 from dataclasses import dataclass, replace
 from datetime import UTC, timedelta
 from typing import Any, TypeVar
@@ -35,7 +34,7 @@ from ._generated.definitions import (
     LIST_TASKS_DEFINITION,
     UPDATE_TASK_DEFINITION,
 )
-from .client import Client, Exchange, data_object, failure, rejection
+from .client import Client, Exchange, data_object, failure, rejection, response_envelope
 from .models import (
     AddCommentInput,
     AddCommentOutput,
@@ -604,14 +603,21 @@ class ListTasksOperation:
         if route != "success":
             return QueryAttempt.branch_result(route, empty, receipt, problem)
         try:
-            page = json.loads(exchange.body)
-            if not isinstance(page, dict) or not isinstance(page.get("data"), list):
+            page = response_envelope(exchange)
+            if not isinstance(page.get("data"), list):
                 raise ValueError("response has no data array")
             if len(page["data"]) > 100:
                 raise ValueError("page holds more tasks than requested")
             tasks = tuple(decode_task(resource, False) for resource in page["data"])
-            next_page = page.get("next_page") or {}
-            next_offset = next_page.get("offset", "") if isinstance(next_page, dict) else ""
+            next_page = page.get("next_page")
+            if next_page is not None and not isinstance(next_page, dict):
+                raise ValueError("invalid Asana next page")
+            fields = {key.lower(): value for key, value in (next_page or {}).items()}
+            next_offset = fields.get("offset")
+            if next_offset is None:
+                next_offset = ""
+            if not isinstance(next_offset, str):
+                raise ValueError("invalid Asana page token")
             if next_offset and not _valid_offset(next_offset):
                 raise ValueError("next page offset is invalid")
         except (ValueError, TypeError, KeyError):
