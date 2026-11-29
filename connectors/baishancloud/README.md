@@ -11,3 +11,5 @@ The logo is the original [BaishanCloud portal SVG](https://cdn.portal.baishan.co
 The [Python package](python/README.md) implements the same Query with Go-recorded conformance and a [runnable Flow](python/examples/domain_detail/README.md).
 
 The [TypeScript package](typescript/README.md) implements `describeDomain` with the same Go-recorded scenarios and a [runnable Dex Flow](typescript/examples/basic/README.md). Live provider authorization remains unverified.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) read CDN domain details with the configured BaishanCloud connection.

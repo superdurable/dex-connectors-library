@@ -39,10 +39,13 @@ export class BaishanCloudClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+        const headers = error.headers ?? {};
+        return { response: { status: error.status, headers, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: retryDelay(headers) };
+      }
       return { error: 'transport', retryAfterMs: 0 };
     }
-    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) || parseRetryAfter(header(response.headers, 'x-retry-after')) };
+    return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: retryDelay(response.headers) };
   }
 }
 
@@ -53,7 +56,7 @@ export class DescribeDomainOperation implements Query<DescribeDomainInput, Domai
   /** Classify one provider response using the Go connector contract. */
   async invoke(call: Call, input: DescribeDomainInput): Promise<QueryAttempt<DomainDetail>> {
     if (!input || typeof input.domain !== 'string') return branch('defect', 'VALIDATION');
-    const domain = input.domain.trim().toLowerCase();
+    const domain = input.domain.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '').toLowerCase();
     if (domain.length > 253 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(domain)) return branch('defect', 'VALIDATION');
     const exchange = await this.client.getDomain(call, domain);
     if (exchange.error === 'credential') return branch('defect', 'AUTHENTICATION');
@@ -63,18 +66,51 @@ export class DescribeDomainOperation implements Query<DescribeDomainInput, Domai
     if (status === 408 || status >= 500) return retry('AVAILABILITY', exchange.retryAfterMs);
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : status === 400 || status === 404 ? 'VALIDATION' : 'PROVIDER_REJECTION');
-    let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!wire || typeof wire !== 'object' || Array.isArray(wire)) return branch('invalidResponse', 'PROTOCOL');
-    const result = wire as { code?: unknown; data?: unknown };
-    if (typeof result.code !== 'number' || !Number.isInteger(result.code)) return branch('invalidResponse', 'PROTOCOL');
-    if (result.code !== 0) return branch('providerRejected', 'PROVIDER_REJECTION');
-    if (!Array.isArray(result.data) || result.data.length > 1) return branch('invalidResponse', 'PROTOCOL');
-    if (result.data.length === 0) return branch('notFound', 'NOT_FOUND');
-    const detail = result.data[0] as Partial<DomainDetail>;
-    if (!detail || typeof detail.id !== 'string' || !detail.id || typeof detail.domain !== 'string' || detail.domain.toLowerCase() !== domain || typeof detail.type !== 'string' || !detail.type || typeof detail.status !== 'string' || !detail.status || typeof detail.cname !== 'string' || !detail.cname) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('found', { id: detail.id, domain: detail.domain, type: detail.type, status: detail.status, cname: detail.cname });
+    try {
+      return decodeDomain(body, domain);
+    } catch {
+      return branch('invalidResponse', 'PROTOCOL');
+    }
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function decodeDomain(body: Uint8Array, domain: string): QueryAttempt<DomainDetail> {
+  const wire: unknown = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(body),
+    (_key: string, value: unknown, context?: { source?: string }) => {
+      if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([name, item]) => [name.toLowerCase().replace(/ſ/g, 's'), item]));
+      if (typeof value !== 'number' || !context?.source) return value;
+      if (!/^-?\d+$/.test(context.source)) return NaN;
+      const exact = BigInt(context.source);
+      return exact < -(1n << 63n) || exact >= 1n << 63n ? NaN : value;
+    });
+  if (!isRecord(wire) || typeof wire.code !== 'number' || !Number.isInteger(wire.code)) throw new TypeError('Invalid domain response code');
+  if (wire.data != null && !Array.isArray(wire.data)) throw new TypeError('Invalid domain list');
+  const details = ((wire.data ?? []) as unknown[]).map(readDetail);
+  if (wire.code !== 0) return branch('providerRejected', 'PROVIDER_REJECTION');
+  if (wire.data == null || details.length > 1) throw new TypeError('Invalid domain list');
+  if (details.length === 0) return branch('notFound', 'NOT_FOUND');
+  const detail = details[0]!;
+  if (!detail.id || detail.domain.toLowerCase().replace(/ſ/g, 's') !== domain || !detail.type || !detail.status || !detail.cname) throw new TypeError('Invalid domain detail');
+  return newQueryBranch('found', detail);
+}
+
+function readDetail(row: unknown): DomainDetail {
+  const item = row ?? {};
+  if (!isRecord(item)) throw new TypeError('Invalid domain detail');
+  function field(name: string): string {
+    const value = (item as Record<string, unknown>)[name] ?? '';
+    if (typeof value !== 'string') throw new TypeError('Invalid domain field');
+    return value;
+  }
+  return { id: field('id'), domain: field('domain'), type: field('type'), status: field('status'), cname: field('cname') };
+}
+
+function retryDelay(headers: ProviderResponse['headers']): number {
+  return parseRetryAfter(header(headers, 'retry-after')) || parseRetryAfter(header(headers, 'x-retry-after'));
 }
 
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }

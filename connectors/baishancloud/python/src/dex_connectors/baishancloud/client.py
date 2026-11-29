@@ -156,25 +156,37 @@ class DescribeDomainOperation:
 
 def _decode_detail(body: bytes, requested: str) -> tuple[DomainDetail, bool, int]:
     document = json.loads(
-        body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid constant"))
+        body.decode("utf-8", errors="replace"),
+        object_pairs_hook=lambda pairs: {name.casefold(): value for name, value in pairs},
+        parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid constant")),
     )
-    if not isinstance(document, dict) or type(document.get("code")) is not int:
+    if not isinstance(document, dict):
         raise ValueError("invalid BaishanCloud response")
-    code = document["code"]
+    code = document.get("code")
+    if type(code) is not int or not -(1 << 63) <= code < 1 << 63:
+        raise ValueError("invalid BaishanCloud code")
+    rows = document.get("data")
+    if rows is not None and not isinstance(rows, list):
+        raise ValueError("invalid domain list")
+    details = []
+    for row in rows or []:
+        if row is None:
+            row = {}
+        if not isinstance(row, dict):
+            raise ValueError("invalid domain detail")
+        details.append(DomainDetail(**{
+            key: _go_string(row.get(key)) for key in ("id", "domain", "type", "status", "cname")
+        }))
     if code != 0:
         return DomainDetail(), False, code
-    data = document.get("data")
-    if not isinstance(data, list) or len(data) > 1:
+    if rows is None or len(details) > 1:
         raise ValueError("invalid domain list")
-    if not data:
+    if not details:
         return DomainDetail(), False, 0
-    item = data[0]
-    if not isinstance(item, dict):
+    detail = details[0]
+    if not all((detail.id, detail.type, detail.status, detail.cname)) or detail.domain.casefold() != requested:
         raise ValueError("invalid domain detail")
-    fields = {key: _go_string(item.get(key)) for key in ("id", "domain", "type", "status", "cname")}
-    if not all(fields.values()) or fields["domain"].lower() != requested:
-        raise ValueError("invalid domain detail")
-    return DomainDetail(**fields), True, 0
+    return detail, True, 0
 
 
 def _go_string(value: object) -> str:

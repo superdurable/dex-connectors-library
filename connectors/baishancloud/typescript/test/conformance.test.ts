@@ -13,9 +13,9 @@ const connection = { provider: 'baishancloud', name: 'baishancloud' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeBaishanCloud, ''));
 
 async function invokeBaishanCloud(scenario: Scenario, recorder: ExchangeRecorder) {
-  const apiKey = 'secretToken';
+  const apiKey = scenario.name.endsWith('-bad-token') ? 'bad token' : scenario.name.endsWith('-reserved-token') ? 'x+&%/#' : 'secretToken';
   const credentials: Array<[typeof connection, { token: SecretString }]> = [[connection, { token: new SecretString(apiKey) }]];
-  const client = new BaishanCloudClient({ baseUrl: 'http://127.0.0.1:12345', maxResponseBytes: 1_048_576 }, new StaticCredentialProvider(credentials), {
+  const client = new BaishanCloudClient({ baseUrl: 'http://127.0.0.1:12345', maxResponseBytes: scenario.name.endsWith('-oversized') ? 16 : 1_048_576 }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
   const call: Call = {
