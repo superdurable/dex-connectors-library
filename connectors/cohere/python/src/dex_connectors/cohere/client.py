@@ -3,6 +3,7 @@
 """Cohere embedding and rerank calls with Go-compatible classification."""
 
 import json
+import math
 from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
@@ -217,14 +218,26 @@ class Client:
             except ProviderTransportError:
                 return _retry(operation, FailureKind.AVAILABILITY, "Cohere response interrupted", 0)
             try:
-                value = decode(json.loads(body))
-            except (ValueError, TypeError, UnicodeDecodeError):
+                value = decode(
+                    json.loads(body.decode("utf-8", "replace"), parse_constant=_reject_non_json_number)
+                )
+            except (ValueError, TypeError, OverflowError):
                 return _failed(
                     operation, INVALID_RESPONSE, empty, FailureKind.PROTOCOL, "Cohere returned unusable JSON"
                 )
             return QueryAttempt.branch_result(success, value, Receipt())
         finally:
             await response.aclose()
+
+
+_GO_SPACE = (
+    "\t\n\v\f\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004"
+    "\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+)
+
+
+def _reject_non_json_number(token: str) -> None:
+    raise ValueError("invalid JSON number")
 
 
 class ChatOperation:
@@ -244,11 +257,11 @@ class ChatOperation:
         if (
             not isinstance(input, ChatInput)
             or not isinstance(input.model, str)
-            or not input.model.strip()
+            or not input.model.strip(_GO_SPACE)
             or not isinstance(input.messages, (tuple, list))
             or not 1 <= len(input.messages) <= 100
             or type(input.max_tokens) is not int
-            or input.max_tokens < 0
+            or not 0 <= input.max_tokens < 2**63
         ):
             return _failed(
                 "chat",
@@ -263,7 +276,7 @@ class ChatOperation:
                 not isinstance(message, ChatMessage)
                 or message.role not in ("user", "assistant", "system")
                 or not isinstance(message.content, str)
-                or not message.content.strip()
+                or not message.content.strip(_GO_SPACE)
             ):
                 return _failed(
                     "chat",
@@ -323,7 +336,7 @@ class EmbedOperation:
         if (
             not isinstance(input, EmbedInput)
             or not isinstance(input.model, str)
-            or not input.model.strip()
+            or not input.model.strip(_GO_SPACE)
             or not isinstance(input.texts, (tuple, list))
             or not 1 <= len(input.texts) <= 96
         ):
@@ -334,7 +347,7 @@ class EmbedOperation:
                 FailureKind.VALIDATION,
                 "model and 1 to 96 texts are required",
             )
-        if any(not isinstance(text, str) or not text.strip() for text in input.texts):
+        if any(not isinstance(text, str) or not text.strip(_GO_SPACE) for text in input.texts):
             return _failed(operation, DEFECT, EmbedOutput(), FailureKind.VALIDATION, "texts must be nonempty")
         if input.input_type not in INPUT_TYPES:
             return _failed(operation, DEFECT, EmbedOutput(), FailureKind.VALIDATION, "unsupported input_type")
@@ -376,8 +389,8 @@ class RerankOperation:
             not isinstance(input, RerankInput)
             or not isinstance(input.model, str)
             or not isinstance(input.query, str)
-            or not input.model.strip()
-            or not input.query.strip()
+            or not input.model.strip(_GO_SPACE)
+            or not input.query.strip(_GO_SPACE)
             or not isinstance(documents, (tuple, list))
             or not 1 <= len(documents) <= 1000
             or type(input.top_n) is not int
@@ -390,7 +403,7 @@ class RerankOperation:
                 FailureKind.VALIDATION,
                 "model, query, 1 to 1000 documents, and valid topN are required",
             )
-        if any(not isinstance(document, str) or not document.strip() for document in documents):
+        if any(not isinstance(document, str) or not document.strip(_GO_SPACE) for document in documents):
             return _failed(
                 operation, DEFECT, RerankOutput(), FailureKind.VALIDATION, "documents must be nonempty"
             )
@@ -422,13 +435,9 @@ def _decode_embed(document: Any, expected: int) -> EmbedOutput:
         raise ValueError
     decoded = []
     for vector in vectors:
-        if (
-            not isinstance(vector, list)
-            or not vector
-            or any(type(value) not in (int, float) for value in vector)
-        ):
-            raise ValueError
-        decoded.append(tuple(float(value) for value in vector))
+        if not isinstance(vector, list) or not vector:
+            raise ValueError("empty or invalid embedding vector")
+        decoded.append(tuple(_number(value) for value in vector))
     return EmbedOutput(embedding_id, tuple(decoded))
 
 
@@ -439,17 +448,13 @@ def _decode_rerank(document: Any, count: int) -> RerankOutput:
     seen: set[int] = set()
     ranked = []
     for result in map(_object, results):
-        index = result.get("index", 0)
-        score = result.get("relevance_score", 0)
-        if (
-            type(index) is not int
-            or type(score) not in (int, float)
-            or not 0 <= index < count
-            or index in seen
-        ):
-            raise ValueError
+        index = result.get("index")
+        if index is None:
+            index = 0
+        if type(index) is not int or not 0 <= index < count or index in seen:
+            raise ValueError("invalid document index")
         seen.add(index)
-        ranked.append(RankedDocument(index, float(score)))
+        ranked.append(RankedDocument(index, _number(result.get("relevance_score"))))
     return RerankOutput(tuple(ranked))
 
 
@@ -466,9 +471,19 @@ def _retry(operation: str, kind: FailureKind, message: str, after_seconds: float
 
 
 def _object(value: Any) -> dict[str, Any]:
+    if value is None:
+        return {}
     if not isinstance(value, dict):
-        raise ValueError
-    return value
+        raise ValueError("expected a Cohere response object")
+    return {key.lower().replace("ſ", "s"): field for key, field in value.items()}
+
+
+def _number(value: object) -> float:
+    if value is None:
+        return 0.0
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
+        raise ValueError("expected a finite Cohere number")
+    return float(value)
 
 
 Config.__doc__ = "Cohere HTTP settings; zero or blank values use manifest defaults."

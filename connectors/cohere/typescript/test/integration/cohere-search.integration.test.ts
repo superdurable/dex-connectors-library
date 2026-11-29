@@ -11,14 +11,24 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { CohereClient } from '../../src/client.js';
-import { CohereChatFlow } from "../../examples/cohere-search/chat.js";
-import { newConnection, type ChatOutput } from '../../src/index.js';
-import { CohereSearchFlow, ConnectionName, type SearchOutcome } from '../../examples/cohere-search/workflow.js';
+import { CohereChatFlow } from '../../examples/cohere-search/chat.js';
+import {
+  newConnection,
+  parseExactIntegerJSON,
+  ChatInputSchema,
+  type ChatOutput,
+} from '../../src/index.js';
+import {
+  CohereSearchFlow,
+  ConnectionName,
+  type SearchOutcome,
+} from '../../examples/cohere-search/workflow.js';
 
 it('embeds, reranks, retries, and fails an unwired rejection through real Dex', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev server');
   const requests: string[] = [];
+  const chatBodies: string[] = [];
   let retryAttempts = 0;
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
@@ -28,9 +38,18 @@ it('embeds, reranks, retries, and fails an unwired rejection through real Dex', 
       requests.push(`${request.method} ${request.url}`);
       if (request.headers.authorization !== 'Bearer test-secret-key') { response.writeHead(401).end(); return; }
       if (request.url === '/v2/chat') {
-        response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
-          id: 'reply', finish_reason: 'COMPLETE', message: { role: 'assistant', content: [{ type: 'text', text: 'Reviewed.' }] },
-        }));
+        chatBodies.push(Buffer.concat(chunks).toString('utf8'));
+        if (chatBodies.length === 1) {
+          response.writeHead(503).end();
+          return;
+        }
+        response.writeHead(200, { 'Content-Type': 'application/json' }).end(
+          JSON.stringify({
+            id: 'reply',
+            finish_reason: 'COMPLETE',
+            message: { role: 'assistant', content: [{ type: 'text', text: 'Reviewed.' }] },
+          }),
+        );
         return;
       }
       if (request.url === '/v2/embed') {
@@ -72,11 +91,19 @@ it('embeds, reranks, retries, and fails an unwired rejection through real Dex', 
       expect(result.singleOutput<SearchOutcome>().results.map(item => item.index)).toEqual([1, 0]);
     }
     const chatID = `cohere-chat-${randomUUID()}`;
-    await client.startFlow(chat, chatID, { model: 'command-a-03-2025', messages: [{ role: 'user', content: 'Review.' }] });
+    const conversation =
+      '{"model":"command-a-03-2025","messages":[{"role":"user","content":"Review."}],"max_tokens":9007199254740993}';
+    await client.startFlow(
+      chat,
+      chatID,
+      ChatInputSchema.parse(parseExactIntegerJSON(conversation)),
+    );
     const reply = await client.waitForFlow(chatID, 30_000);
     expect(reply.status, reply.errorMessage).toBe('completed');
     expect(reply.singleOutput<ChatOutput>().text).toBe('Reviewed.');
-    expect(requests.filter(value => value === 'POST /v2/chat')).toHaveLength(1);
+    expect(requests.filter((value) => value === 'POST /v2/chat')).toHaveLength(2);
+    for (const body of chatBodies)
+      expect(parseExactIntegerJSON(body)).toEqual(parseExactIntegerJSON(conversation));
 
     const rejectedID = `cohere-rejected-${randomUUID()}`;
     await client.startFlow(flow, rejectedID, { query: 'reject', documents: ['weather', 'release note'] });

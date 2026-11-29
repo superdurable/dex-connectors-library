@@ -2,7 +2,7 @@
   "connector": "cohere",
   "scenarios": [
     {
-      "callId": "cohere-chat-success",
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
       "exchanges": [
         {
           "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
@@ -61,7 +61,7 @@
       "operation": "chat"
     },
     {
-      "callId": "cohere-chat-providerRejected",
+      "callId": "fe56de6a-24c0-54bf-9f5e-7f6c664d526a",
       "exchanges": [
         {
           "body": "{}",
@@ -120,7 +120,7 @@
       "operation": "chat"
     },
     {
-      "callId": "cohere-chat-invalidResponse",
+      "callId": "3583102a-7c25-58e3-84a7-422101d76713",
       "exchanges": [
         {
           "body": "{}",
@@ -179,7 +179,7 @@
       "operation": "chat"
     },
     {
-      "callId": "cohere-chat-rateLimit429",
+      "callId": "a6e576fd-509f-5b42-a190-aa4ec1707fe4",
       "exchanges": [
         {
           "body": "{}",
@@ -233,7 +233,7 @@
       "operation": "chat"
     },
     {
-      "callId": "cohere-chat-serverUnavailable503",
+      "callId": "32a43e5d-aff4-5215-a012-144ced55ab15",
       "exchanges": [
         {
           "body": "{}",
@@ -287,7 +287,7 @@
       "operation": "chat"
     },
     {
-      "callId": "cohere-chat-transportFailure",
+      "callId": "b74300d4-a48e-53a3-844c-3d0b87e07507",
       "exchanges": [
         {
           "keyMode": "absent",
@@ -339,7 +339,7 @@
       "operation": "chat"
     },
     {
-      "callId": "cohere-chat-defect",
+      "callId": "3f948590-bad3-505d-b425-cbe6ed540d73",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -1302,6 +1302,6768 @@
       },
       "name": "rerank-transport-before-send",
       "operation": "rerank"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-204",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 206
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-206",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-302",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-400",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-401",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-403",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-408",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-409",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-422",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-429",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 498
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-498",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-500",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-http-503",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"incomplete\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-malformed-body",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-null-document",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": ""
+      },
+      "name": "chat-unicode-blank-model",
+      "operation": "chat"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-204",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 206
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-206",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-302",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-400",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-401",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-403",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-408",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-409",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-422",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-429",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 498
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-498",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-500",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-http-503",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"incomplete\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-malformed-body",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-null-document",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-unicode-blank-model",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-204",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 206
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-206",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 302
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-302",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-400",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-401",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-403",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-408",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-409",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-422",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-429",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 498
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-498",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-500",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {
+            "Retry-After": "15"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 15000,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-http-503",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"incomplete\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-malformed-body",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-null-document",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-unicode-blank-model",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"e\", \"EMBEDDINGS\": {\"FLOAT\": [[0, null], [-0.5]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "embedded",
+        "failureKind": "",
+        "output": {
+          "embeddings": [
+            [
+              0,
+              0
+            ],
+            [
+              -0.5
+            ]
+          ],
+          "id": "e"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-folded-record-keys",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"e\", \"embeddings\": {\"float\": [[], [1]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-empty-vector",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"e\", \"embeddings\": {\"float\": [[1]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-too-few-vectors",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"e\", \"embeddings\": {\"float\": [[false], [1]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-not-number",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"e\", \"embeddings\": {\"float\": [null, [1]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-nil-vector",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_document",
+            "model": "x",
+            "texts": [
+              "a",
+              "b"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "embedded",
+        "failureKind": "",
+        "output": {
+          "embeddings": [
+            [
+              0.1,
+              0.2
+            ],
+            [
+              0.3,
+              0.4
+            ]
+          ],
+          "id": "embed_1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_document",
+        "model": "x",
+        "texts": [
+          "a",
+          "b"
+        ]
+      },
+      "name": "embed-type-search_document",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "classification",
+            "model": "x",
+            "texts": [
+              "a",
+              "b"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "embedded",
+        "failureKind": "",
+        "output": {
+          "embeddings": [
+            [
+              0.1,
+              0.2
+            ],
+            [
+              0.3,
+              0.4
+            ]
+          ],
+          "id": "embed_1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "classification",
+        "model": "x",
+        "texts": [
+          "a",
+          "b"
+        ]
+      },
+      "name": "embed-type-classification",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "clustering",
+            "model": "x",
+            "texts": [
+              "a",
+              "b"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "embedded",
+        "failureKind": "",
+        "output": {
+          "embeddings": [
+            [
+              0.1,
+              0.2
+            ],
+            [
+              0.3,
+              0.4
+            ]
+          ],
+          "id": "embed_1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "clustering",
+        "model": "x",
+        "texts": [
+          "a",
+          "b"
+        ]
+      },
+      "name": "embed-type-clustering",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "bad",
+        "model": "x",
+        "texts": [
+          "a"
+        ]
+      },
+      "name": "embed-invalid-input-type",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "clustering",
+        "model": "x",
+        "texts": [
+          "a",
+          ""
+        ]
+      },
+      "name": "embed-blank-text",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "clustering",
+        "model": "x",
+        "texts": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      "name": "embed-too-many-texts",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"RESULTS\": []}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "ranked",
+        "failureKind": "",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-empty-ranking",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"RESULTS\": [null, {}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-missing-scores",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"RESULTS\": [{\"index\": -1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-negative-index",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"RESULTS\": [{\"index\": 2}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-oversized-index",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"RESULTS\": [{\"index\": 0.5}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-fractional-index",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"RESULTS\": [{\"relevance_score\": true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-bool-score",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"RESULTS\": [{\"index\": 0}, {\"index\": 0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-duplicate-index",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "ranked",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "index": 1,
+              "relevanceScore": 0.9
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 0
+      },
+      "name": "rerank-rank-all",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": -1
+      },
+      "name": "rerank-negative-top",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 3
+      },
+      "name": "rerank-too-many-ranked",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          ""
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-blank-document",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-too-many-documents",
+      "operation": "rerank"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"chat\", \"FINISH_REASON\": \"COMPLETE\", \"MESSAGE\": {\"ROLE\": \"assistant\", \"CONTENT\": [{\"TYPE\": \"text\", \"TEXT\": \"a\"}, {\"type\": \"text\", \"text\": \"b\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "answered",
+        "failureKind": "",
+        "output": {
+          "finishReason": "COMPLETE",
+          "id": "chat",
+          "text": "ab"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-joined-text-parts",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"chat\", \"FINISH_REASON\": \"COMPLETE\", \"MESSAGE\": {\"role\": \"assistant\", \"content\": []}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-no-content",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"chat\", \"FINISH_REASON\": \"COMPLETE\", \"MESSAGE\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-empty-text",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"ID\": \"chat\", \"FINISH_REASON\": \"COMPLETE\", \"MESSAGE\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"ok\"}, {\"type\": \"image\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-nontext-part",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "answered",
+        "failureKind": "",
+        "output": {
+          "finishReason": "COMPLETE",
+          "id": "chat-1",
+          "text": "The release note is the best match."
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 0,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-omit-max-tokens",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "q",
+            "role": "bad"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-invalid-role",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": -1,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-negative-tokens",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-blank-content",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          },
+          {
+            "content": "q",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-too-many-messages",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 9007199254740993,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "answered",
+        "failureKind": "",
+        "output": {
+          "finishReason": "COMPLETE",
+          "id": "chat-1",
+          "text": "The release note is the best match."
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 9007199254740993,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-max-tokens-int64",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "﻿"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "answered",
+        "failureKind": "",
+        "output": {
+          "finishReason": "COMPLETE",
+          "id": "chat-1",
+          "text": "The release note is the best match."
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "﻿"
+      },
+      "name": "chat-go-space-keeps-bom",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "\u001c"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "answered",
+        "failureKind": "",
+        "output": {
+          "finishReason": "COMPLETE",
+          "id": "chat-1",
+          "text": "The release note is the best match."
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "\u001c"
+      },
+      "name": "chat-go-space-keeps-control",
+      "operation": "chat"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"one\", \"embeddings\": {\"float\": [[null], [1.25]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "embedded",
+        "failureKind": "",
+        "output": {
+          "embeddings": [
+            [
+              0
+            ],
+            [
+              1.25
+            ]
+          ],
+          "id": "one"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-null-number",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"one\",\"embeddings\":{\"float\":[[1e1000],[0]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-out-of-range-float",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"one\", \"embeddings\": {\"float\": \"x\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-not-a-matrix",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "ranked",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "index": 0,
+              "relevanceScore": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-missing-index-score",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": null, \"relevance_score\": null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "ranked",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "index": 0,
+              "relevanceScore": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-null-index-score",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [null]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "ranked",
+        "failureKind": "",
+        "output": {
+          "results": [
+            {
+              "index": 0,
+              "relevanceScore": 0
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-null-row-in-ranking",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\":[{\"index\":1.0,\"relevance_score\":0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-decimal-int-token",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\":[{\"index\":1e0,\"relevance_score\":0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-exponent-int-token",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\":[{\"index\":1,\"relevance_score\":1e999}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-nonfinite-score",
+      "operation": "rerank"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"i\", \"finish_reason\": \"COMPLETE\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": null}, {\"type\": \"text\", \"text\": \"next\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "answered",
+        "failureKind": "",
+        "output": {
+          "finishReason": "COMPLETE",
+          "id": "i",
+          "text": "next"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-null-and-nonempty-text-parts",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"before\",\"ID\":\"after\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "answered",
+        "failureKind": "",
+        "output": {
+          "finishReason": "COMPLETE",
+          "id": "after",
+          "text": "ok"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-provider-field-last-wins",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"chat-1\",\"finish_reason\":\"COMPLETE\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The release note is the best match.\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/chat",
+          "requestBody": {
+            "max_tokens": 128,
+            "messages": [
+              {
+                "content": "Summarize the release note",
+                "role": "user"
+              }
+            ],
+            "model": "command-a-03-2025"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-smallLimit",
+      "operation": "chat"
+    },
+    {
+      "callId": "772ee847-2b14-5ab3-9c0b-3de290aced9d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "finishReason": "",
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "Summarize the release note",
+            "role": "user"
+          }
+        ],
+        "model": "command-a-03-2025"
+      },
+      "name": "chat-invalidKey",
+      "operation": "chat"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"embed_1\", \"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-smallLimit",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-invalidKey",
+      "operation": "embed"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"results\": [{\"index\": 1, \"relevance_score\": 0.9}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/rerank",
+          "requestBody": {
+            "documents": [
+              "weather",
+              "release note"
+            ],
+            "model": "rerank-v5.0-pro",
+            "query": "release",
+            "top_n": 1
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "results": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-smallLimit",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "results": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "documents": [
+          "weather",
+          "release note"
+        ],
+        "model": "rerank-v5.0-pro",
+        "query": "release",
+        "top_n": 1
+      },
+      "name": "rerank-invalidKey",
+      "operation": "rerank"
+    },
+    {
+      "callId": "3bb2c01a-b38d-4e47-815e-7d41819865d9",
+      "exchanges": [
+        {
+          "body": "{\"embeddings\": {\"float\": [[0.1, 0.2], [0.3, 0.4]]}, \"ıd\": \"embed_1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/v2/embed",
+          "requestBody": {
+            "embedding_types": [
+              "float"
+            ],
+            "input_type": "search_query",
+            "model": "embed-v4.0",
+            "texts": [
+              "hello",
+              "world"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "embeddings": [],
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "input_type": "search_query",
+        "model": "embed-v4.0",
+        "texts": [
+          "hello",
+          "world"
+        ]
+      },
+      "name": "embed-dotless-i-is-not-id",
+      "operation": "embed"
     }
   ],
   "schemaVersion": 1

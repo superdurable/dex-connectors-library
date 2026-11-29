@@ -7,8 +7,6 @@ from dex_connectors.sdk import QueryResult
 
 from dex_connectors.cohere import ChatInput, ChatOutput, Connection, new_chat_step
 
-from .flow import CONNECTION_NAME
-
 
 # dex:group group-id:cohere-chat group-label:"Cohere chat"
 # dex:explanation text:"Return the generated reply and its completion reason."
@@ -34,7 +32,7 @@ class ChatFlow(dex.Flow[ChatInput]):
                 "explanation": "Generate a reply.",
             },
             connection=connection,
-            connection_name=CONNECTION_NAME,
+            connection_name="cohere",
             map_to_operation_input=lambda conversation: conversation,
             answered=self._complete,
         )

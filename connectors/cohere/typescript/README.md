@@ -1,7 +1,7 @@
 # Cohere TypeScript connector
 
-Install `@superdurable/connector-cohere` to call Cohere v2 `embed` and `rerank`
-from a Dex TypeScript Flow. Both operations are Query Steps. The package binds a
+Install `@superdurable/connector-cohere` to call Cohere v2 `chat`, `embed`, and `rerank`
+from a Dex TypeScript Flow. Each operation is a Query Step. The package binds a
 named connection, resolves the secret API key for each attempt, and keeps it out
 of Flow state and failure messages.
 
@@ -30,3 +30,5 @@ The conformance fixture replays Go-recorded HTTP requests and results. Live
 Cohere authorization and responses have not been verified.
 
 The Worker also serves [`CohereChatTS`](examples/cohere-search/chat.ts) through `newChatStep`. Supply a chat model, one to 100 chronological text messages and an optional output token limit. The result contains the provider reply ID, concatenated text, and finish reason. A repeated request can incur another provider charge.
+
+For `ChatInput.max_tokens`, use a safe integer or a native raw JSON integer token within the signed 64-bit range. When reading a conversation from JSON, `parseExactIntegerJSON` preserves the full token. Use `exactIntegerJSONCodec<ChatInput>()` for the Flow input as in the chat example.

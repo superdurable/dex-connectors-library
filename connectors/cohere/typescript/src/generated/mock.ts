@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ChatMessage, ChatInput, ChatOutput, EmbedInput, EmbedOutput, RerankInput, RankedDocument, RerankOutput } from './models.js';
-import { ChatMessageSchema, ChatInputSchema, ChatOutputSchema, EmbedInputSchema, EmbedOutputSchema, RerankInputSchema, RankedDocumentSchema, RerankOutputSchema } from './models.js';
+import { parseExactIntegerJSON, ChatMessageSchema, ChatInputSchema, ChatOutputSchema, EmbedInputSchema, EmbedOutputSchema, RerankInputSchema, RankedDocumentSchema, RerankOutputSchema } from './models.js';
 import { ProviderID, ConnectorID, ChatDefinition, EmbedDefinition, RerankDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -64,7 +64,7 @@ export function chatDefect(value: ChatOutput, failure?: Failure): Case<ChatOutpu
 export function chatRetry(failure: Failure, retryAfterMs = 0): Case<ChatOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultAnswer for chat. */
 export function chatDefaultAnswer(): Case<ChatOutput> {
-  const value = ChatOutputSchema.parse({"finishReason":"COMPLETE","id":"chat-mock-1","text":"The release note is the best match."});
+  const value = ChatOutputSchema.parse(parseExactIntegerJSON("{\"finishReason\":\"COMPLETE\",\"id\":\"chat-mock-1\",\"text\":\"The release note is the best match.\"}"));
   return branchCase("answered", value);
 }
 /** Default chat scenario. */
@@ -82,7 +82,7 @@ export function embedDefect(value: EmbedOutput, failure?: Failure): Case<EmbedOu
 export function embedRetry(failure: Failure, retryAfterMs = 0): Case<EmbedOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultEmbedding for embed. */
 export function embedDefaultEmbedding(): Case<EmbedOutput> {
-  const value = EmbedOutputSchema.parse({"embeddings":[[0.1,0.2,0.3]],"id":"embed-mock-1"});
+  const value = EmbedOutputSchema.parse(parseExactIntegerJSON("{\"embeddings\":[[0.1,0.2,0.3]],\"id\":\"embed-mock-1\"}"));
   return branchCase("embedded", value);
 }
 /** Default embed scenario. */
@@ -105,7 +105,7 @@ export function rerankDefect(value: RerankOutput, failure?: Failure): Case<Reran
 export function rerankRetry(failure: Failure, retryAfterMs = 0): Case<RerankOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultRanking for rerank. */
 export function rerankDefaultRanking(): Case<RerankOutput> {
-  const value = RerankOutputSchema.parse({"results":[{"index":0,"relevanceScore":0.92},{"index":1,"relevanceScore":0.08}]});
+  const value = RerankOutputSchema.parse(parseExactIntegerJSON("{\"results\":[{\"index\":0,\"relevanceScore\":0.92},{\"index\":1,\"relevanceScore\":0.08}]}"));
   return branchCase("ranked", value);
 }
 /** Default rerank scenario. */

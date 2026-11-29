@@ -53,7 +53,16 @@ export class CohereClient {
   rerank(): RerankOperation { return new RerankOperation(this); }
 
   /** POST one JSON request and classify its provider outcome. */
-  async invokeJSON<Output>(call: Call, operation: string, path: string, payload: unknown, successBranch: string, empty: Output, decode: (body: unknown) => Output): Promise<QueryAttempt<Output>> {
+  async invokeJSON<Output>(
+    call: Call,
+    operation: string,
+    path: string,
+    payload: unknown,
+    successBranch: string,
+    empty: Output,
+    decode: (body: unknown) => Output,
+    parseDocument: (text: string) => unknown = JSON.parse,
+  ): Promise<QueryAttempt<Output>> {
     let credentials: Credentials;
     try { credentials = await this.credentials.resolve(call, call.context.cancellationSignal); }
     catch { return this.failed(operation, 'defect', empty, 'AUTHENTICATION', 'connection credentials are unavailable'); }
@@ -78,8 +87,15 @@ export class CohereClient {
       return this.retry(operation, 'AVAILABILITY', 'Cohere request failed');
     }
     if (response.status !== 200) return this.classifyStatus(operation, response.status, response.headers, empty);
+    if (response.body.byteLength > this.maxResponseBytes) {
+      return this.failed(operation, 'invalidResponse', empty, 'RESPONSE_TOO_LARGE', 'Cohere response exceeded configured limit');
+    }
     try {
-      return newQueryBranch(successBranch, decode(JSON.parse(Buffer.from(response.body).toString('utf8')) as unknown), zeroReceipt());
+      return newQueryBranch(
+        successBranch,
+        decode(parseDocument(Buffer.from(response.body).toString('utf8'))),
+        zeroReceipt(),
+      );
     } catch {
       return this.failed(operation, 'invalidResponse', empty, 'PROTOCOL', 'Cohere returned unusable JSON');
     }

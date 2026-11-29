@@ -8,7 +8,10 @@ import { answerRecordedRequest, ExchangeRecorder, loadScenarios, replay, scenari
 import { CohereClient } from '../src/client.js';
 import { ChatInputSchema, EmbedInputSchema, RerankInputSchema } from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/cohere/scenarios.json', import.meta.url));
+const scenarios = loadScenarios(
+  new URL('../../../../conformance/connectors/cohere/scenarios.json', import.meta.url),
+  { exactIntegerInputs: (op) => op === 'chat' },
+);
 const connection = { provider: 'cohere', name: 'cohere' };
 const progress = { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false };
 
@@ -16,8 +19,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeCohere(scenario: Scenario, recorder: ExchangeRecorder) {
   const sender = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
-  const client = new CohereClient({ baseUrl: 'http://127.0.0.1' }, {
-    resolve: async () => ({ apiKey: new SecretString('test-secret-key') }),
+  const client = new CohereClient({ baseUrl: 'http://127.0.0.1', maxResponseBytes: scenario.name.endsWith('-smallLimit') ? 16 : 0 }, {
+    resolve: async () => ({ apiKey: new SecretString(scenario.name.endsWith('-invalidKey') ? 'invalid\nkey' : 'test-secret-key') }),
   }, { send: sender, now: () => new Date('2026-11-02T00:00:00Z') });
   const call = scenarioCall(scenario, connection, 'cohere', {
     flowId: 'cohere-conformance', cancellationSignal: new AbortController().signal,

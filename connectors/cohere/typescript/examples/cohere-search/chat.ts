@@ -3,8 +3,13 @@
 
 import { StepList, gracefulComplete, type Context, type Flow, type Step } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newChatStep, type ChatInput, type ChatOutput, type Connection } from '../../src/index.js';
-import { ConnectionName } from './workflow.js';
+import {
+  exactIntegerJSONCodec,
+  newChatStep,
+  type ChatInput,
+  type ChatOutput,
+  type Connection,
+} from '../../src/index.js';
 
 // dex:group group-id:cohere-chat group-label:"Cohere chat"
 // dex:explanation text:"Return the generated reply and its completion reason."
@@ -22,8 +27,15 @@ export class CohereChatFlow implements Flow<ChatInput> {
   constructor(connection: Connection) {
     this.chat = newChatStep<ChatInput>({
       stepType: 'GenerateCohereReplyTS',
-      annotations: { groupId: 'cohere-chat', groupLabel: 'Cohere chat', explanation: 'Generate a reply.' },
-      connection, connectionName: ConnectionName, mapToOperationInput: conversation => conversation,
+      annotations: {
+        groupId: 'cohere-chat',
+        groupLabel: 'Cohere chat',
+        explanation: 'Generate a reply.',
+      },
+      inputCodec: exactIntegerJSONCodec<ChatInput>(),
+      connection,
+      connectionName: 'cohere',
+      mapToOperationInput: (conversation) => conversation,
       answered: this.complete,
     });
   }

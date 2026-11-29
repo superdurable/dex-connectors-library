@@ -3,6 +3,7 @@
 """Real Dex Worker and Client verification for the Cohere Python Flow."""
 
 import asyncio
+import json
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -36,6 +37,9 @@ async def test_chat_retries_503(tmp_path: Path) -> None:
     def answer(request: httpx.Request) -> httpx.Response:
         requests.append(request)
         assert request.url.path == "/v2/chat"
+        assert request.method == "POST"
+        assert request.headers["Authorization"] == "Bearer fixture-key"
+        assert json.loads(request.content)["max_tokens"] == 9_007_199_254_740_993
         if len(requests) == 1:
             return httpx.Response(503)
         return httpx.Response(
@@ -62,7 +66,9 @@ async def test_chat_retries_503(tmp_path: Path) -> None:
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"cohere-chat-python-{uuid4().hex}"
                 await client.start_flow(
-                    flow, flow_id, ChatInput("command-a-03-2025", (ChatMessage("user", "Review."),))
+                    flow,
+                    flow_id,
+                    ChatInput("command-a-03-2025", (ChatMessage("user", "Review."),), 9_007_199_254_740_993),
                 )
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
