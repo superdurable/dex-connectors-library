@@ -7,3 +7,5 @@ The [resource update Flow](examples/contact_inspection/resource_update.py) runs 
 Six deletion Mutations accept a numeric ActiveCampaign ID. They cover accounts, account-contact associations, commerce connections, deals, ecommerce customers, and tags. The runnable [resource deletion Flow](examples/contact_inspection/resource_deletion.py) deletes one selected resource and returns its provider ID.
 
 Sign in to [ActiveCampaign](https://www.activecampaign.com/login), open Settings > Developer, and copy the account-specific API URL into `baseUrl` and your API Key into the Dex connection secret. See [the connector README](../README.md) and [the runnable example](examples/contact_inspection/README.md).
+
+The [contact membership Flow](examples/contact_inspection/contact_membership.py) accepts `action`, `contactId`, and `targetId`. Use `applyTagToContact` or `removeTagFromContact` with a tag ID, and `subscribeContactToList` or `unsubscribeContactFromList` with a list ID. The Flow returns the mutation receipt. An existing matching subscription completes after the membership read. An absent membership also satisfies unsubscribe.

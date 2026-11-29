@@ -19,3 +19,17 @@ it('keeps contact-only scripted connections usable by existing Flows', () => {
   expect(new ContactInspectionFlow(connection).getFlowType()).toBe('ActiveCampaignContactInspection');
   expect(() => connection.operations.getAccount()).toThrow('getAccount is not bound');
 });
+
+it('binds one membership operation on an existing contact-only connection', () => {
+  const original = new Mock('activecampaign').connection().operations;
+  const connection = newConnectionWithOperations(
+    {
+      listContacts: () => original.listContacts(),
+      getContact: () => original.getContact(),
+      subscribeContactToList: () => original.subscribeContactToList(),
+    },
+    { provider: 'activecampaign', name: 'activecampaign' },
+  );
+  expect(connection.operations.subscribeContactToList()).toBe(original.subscribeContactToList());
+  expect(() => connection.operations.unsubscribeContactFromList()).toThrow('unsubscribeContactFromList is not bound');
+});

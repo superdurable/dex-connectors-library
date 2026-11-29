@@ -49,6 +49,8 @@ import {
   type AccountMetadata,
   type ConnectionMetadata,
   type ContactMetadata,
+  type ContactTagAssociation,
+  type ContactListMembership,
   type DealMetadata,
   type DealNoteMetadata,
   type EcommerceCustomerMetadata,
@@ -94,6 +96,7 @@ import {
   type Scenario,
 } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
+import { ApplyTagToContactInputSchema, RemoveTagFromContactInputSchema, SetContactListMembershipInputSchema, type ApplyTagToContactInput, type ContactTagRemoval, type RemoveTagFromContactInput, type SetContactListMembershipInput } from "../src/generated/models.js";
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/activecampaign/scenarios.json', import.meta.url),
 ).filter((scenario) =>
@@ -123,6 +126,11 @@ const scenarios = loadScenarios(
     'updateDealNote',
     'updateEcommerceCustomer',
     'updateTag',
+    'applyTagToContact',
+    'removeTagFromContact',
+    'subscribeContactToList',
+    'unsubscribeContactFromList',
+
 
     'listDeals',
     'getDeal',
@@ -154,7 +162,7 @@ async function invokeActiveCampaign(
 ) {
   const client = new ActiveCampaignClient(
     { baseUrl: 'http://127.0.0.1:12345/api/3' },
-    new StaticCredentialProvider([[connection, { apiKey: new SecretString('test-token') }]]),
+    new StaticCredentialProvider([[connection, { apiKey: new SecretString(scenario.name.endsWith('-credentialLostAfterUnknown') ? '' : 'test-token') }]]),
     {
       send: (request) =>
         answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before)),
@@ -372,6 +380,42 @@ async function invokeActiveCampaign(
       client.updateTag(),
       scenario.idempotencyKey!,
       (recording) => runMutation(recording as Mutation<UpdateTagInput, TagMetadata>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'applyTagToContact') {
+    const input = ApplyTagToContactInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.applyTagToContact(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<ApplyTagToContactInput, ContactTagAssociation>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'removeTagFromContact') {
+    const input = RemoveTagFromContactInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.removeTagFromContact(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<RemoveTagFromContactInput, ContactTagRemoval>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'subscribeContactToList') {
+    const input = SetContactListMembershipInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.subscribeContactToList(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<SetContactListMembershipInput, ContactListMembership>, call, input),
+      (error) => error instanceof RetryError,
+    );
+  }
+  if (scenario.operation === 'unsubscribeContactFromList') {
+    const input = SetContactListMembershipInputSchema.parse(scenario.input);
+    return invokeProductionMutation(
+      client.unsubscribeContactFromList(),
+      scenario.idempotencyKey!,
+      (recording) => runMutation(recording as Mutation<SetContactListMembershipInput, ContactListMembership>, call, input),
       (error) => error instanceof RetryError,
     );
   }

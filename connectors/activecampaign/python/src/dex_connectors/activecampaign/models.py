@@ -8,6 +8,7 @@ from ._generated.models import AccountContactsPage as AccountContactsPage
 from ._generated.models import AccountDeletion as AccountDeletion
 from ._generated.models import AccountMetadata as AccountMetadata
 from ._generated.models import AccountsPage as AccountsPage
+from ._generated.models import ApplyTagToContactInput as ApplyTagToContactInput
 from ._generated.models import ConnectionDeletion as ConnectionDeletion
 from ._generated.models import ConnectionMetadata as ConnectionMetadata
 from ._generated.models import ConnectionsPage as ConnectionsPage
@@ -17,6 +18,7 @@ from ._generated.models import ContactMetadata as ContactMetadata
 from ._generated.models import ContactsPage as ContactsPage
 from ._generated.models import ContactTagAssociation as ContactTagAssociation
 from ._generated.models import ContactTagAssociations as ContactTagAssociations
+from ._generated.models import ContactTagRemoval as ContactTagRemoval
 from ._generated.models import DealDeletion as DealDeletion
 from ._generated.models import DealMetadata as DealMetadata
 from ._generated.models import DealNoteMetadata as DealNoteMetadata
@@ -62,6 +64,8 @@ from ._generated.models import ListMetadata as ListMetadata
 from ._generated.models import ListProductsForEcommerceOrderInput as ListProductsForEcommerceOrderInput
 from ._generated.models import ListsPage as ListsPage
 from ._generated.models import ListTagsInput as ListTagsInput
+from ._generated.models import RemoveTagFromContactInput as RemoveTagFromContactInput
+from ._generated.models import SetContactListMembershipInput as SetContactListMembershipInput
 from ._generated.models import SyncContactInput as SyncContactInput
 from ._generated.models import TagDeletion as TagDeletion
 from ._generated.models import TagMetadata as TagMetadata

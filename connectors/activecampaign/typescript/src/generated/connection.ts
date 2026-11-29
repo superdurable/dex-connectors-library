@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociations, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, UpdateDealNoteInput, ListDealsInput, DealsPage, GetDealInput, DealMetadata, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagsPage, GetTagInput, TagMetadata, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, SyncContactInput, UpdateContactInput } from './models.js';
+import type { ListEcommerceOrdersInput, EcommerceOrdersPage, GetEcommerceOrderInput, EcommerceOrderMetadata, ListEcommerceOrderProductsInput, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, EcommerceOrderProductMetadata, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomersPage, GetEcommerceCustomerInput, EcommerceCustomerMetadata, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionsPage, GetConnectionInput, ConnectionMetadata, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactsPage, GetAccountContactInput, AccountContactAssociation, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountsPage, GetAccountInput, AccountMetadata, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembershipsPage, SetContactListMembershipInput, ContactListMembership, ListContactTagsInput, ContactTagAssociations, ApplyTagToContactInput, ContactTagAssociation, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNotesPage, GetDealNoteInput, DealNoteMetadata, UpdateDealNoteInput, ListDealsInput, DealsPage, GetDealInput, DealMetadata, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagsPage, GetTagInput, TagMetadata, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListsPage, GetListInput, ListMetadata, ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, SyncContactInput, UpdateContactInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -53,8 +53,16 @@ export interface Operations {
   deleteAccount(): Mutation<DeleteAccountInput, AccountDeletion>;
   /** Invoke listContactListMemberships through this connection. */
   listContactListMemberships(): Query<ListContactListMembershipsInput, ContactListMembershipsPage>;
+  /** Invoke subscribeContactToList through this connection. */
+  subscribeContactToList(): Mutation<SetContactListMembershipInput, ContactListMembership>;
+  /** Invoke unsubscribeContactFromList through this connection. */
+  unsubscribeContactFromList(): Mutation<SetContactListMembershipInput, ContactListMembership>;
   /** Invoke listContactTags through this connection. */
   listContactTags(): Query<ListContactTagsInput, ContactTagAssociations>;
+  /** Invoke applyTagToContact through this connection. */
+  applyTagToContact(): Mutation<ApplyTagToContactInput, ContactTagAssociation>;
+  /** Invoke removeTagFromContact through this connection. */
+  removeTagFromContact(): Mutation<RemoveTagFromContactInput, ContactTagRemoval>;
   /** Invoke listDealNotes through this connection. */
   listDealNotes(): Query<ListDealNotesInput, DealNotesPage>;
   /** Invoke getDealNote through this connection. */

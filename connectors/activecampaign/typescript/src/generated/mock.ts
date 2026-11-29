@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListEcommerceOrdersInput, EcommerceOrderMetadata, EcommerceOrdersPage, GetEcommerceOrderInput, ListEcommerceOrderProductsInput, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomerMetadata, EcommerceCustomersPage, GetEcommerceCustomerInput, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, UpdateDealNoteInput, ListDealsInput, DealMetadata, DealsPage, GetDealInput, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagMetadata, TagsPage, GetTagInput, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput, SyncContactInput, UpdateContactInput } from './models.js';
-import { ListEcommerceOrdersInputSchema, EcommerceOrderMetadataSchema, EcommerceOrdersPageSchema, GetEcommerceOrderInputSchema, ListEcommerceOrderProductsInputSchema, EcommerceOrderProductMetadataSchema, EcommerceOrderProductsPageSchema, GetEcommerceOrderProductInputSchema, ListProductsForEcommerceOrderInputSchema, ListEcommerceCustomersInputSchema, EcommerceCustomerMetadataSchema, EcommerceCustomersPageSchema, GetEcommerceCustomerInputSchema, UpdateEcommerceCustomerInputSchema, DeleteEcommerceCustomerInputSchema, EcommerceCustomerDeletionSchema, ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, UpdateConnectionInputSchema, DeleteConnectionInputSchema, ConnectionDeletionSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, UpdateAccountContactInputSchema, DeleteAccountContactInputSchema, AccountContactDeletionSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, UpdateAccountInputSchema, DeleteAccountInputSchema, AccountDeletionSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, UpdateDealNoteInputSchema, ListDealsInputSchema, DealMetadataSchema, DealsPageSchema, GetDealInputSchema, UpdateDealInputSchema, DeleteDealInputSchema, DealDeletionSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, UpdateTagInputSchema, DeleteTagInputSchema, TagDeletionSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema, SyncContactInputSchema, UpdateContactInputSchema } from './models.js';
-import { ProviderID, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, UpdateEcommerceCustomerDefinition, DeleteEcommerceCustomerDefinition, ListConnectionsDefinition, GetConnectionDefinition, UpdateConnectionDefinition, DeleteConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, UpdateAccountContactDefinition, DeleteAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, UpdateAccountDefinition, DeleteAccountDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListDealNotesDefinition, GetDealNoteDefinition, UpdateDealNoteDefinition, ListDealsDefinition, GetDealDefinition, UpdateDealDefinition, DeleteDealDefinition, ListTagsDefinition, GetTagDefinition, UpdateTagDefinition, DeleteTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition, SyncContactDefinition, UpdateContactDefinition } from './definitions.js';
+import type { ListEcommerceOrdersInput, EcommerceOrderMetadata, EcommerceOrdersPage, GetEcommerceOrderInput, ListEcommerceOrderProductsInput, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, GetEcommerceOrderProductInput, ListProductsForEcommerceOrderInput, ListEcommerceCustomersInput, EcommerceCustomerMetadata, EcommerceCustomersPage, GetEcommerceCustomerInput, UpdateEcommerceCustomerInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion, ListConnectionsInput, ConnectionMetadata, ConnectionsPage, GetConnectionInput, UpdateConnectionInput, DeleteConnectionInput, ConnectionDeletion, ListAccountContactsInput, AccountContactAssociation, AccountContactsPage, GetAccountContactInput, UpdateAccountContactInput, DeleteAccountContactInput, AccountContactDeletion, ListAccountsInput, AccountMetadata, AccountsPage, GetAccountInput, UpdateAccountInput, DeleteAccountInput, AccountDeletion, ListContactListMembershipsInput, ContactListMembership, ContactListMembershipsPage, SetContactListMembershipInput, ListContactTagsInput, ContactTagAssociation, ContactTagAssociations, ApplyTagToContactInput, RemoveTagFromContactInput, ContactTagRemoval, ListDealNotesInput, DealNoteMetadata, DealNotesPage, GetDealNoteInput, UpdateDealNoteInput, ListDealsInput, DealMetadata, DealsPage, GetDealInput, UpdateDealInput, DeleteDealInput, DealDeletion, ListTagsInput, TagMetadata, TagsPage, GetTagInput, UpdateTagInput, DeleteTagInput, TagDeletion, ListListsInput, ListMetadata, ListsPage, GetListInput, ListContactsInput, ContactMetadata, ContactsPage, GetContactInput, SyncContactInput, UpdateContactInput } from './models.js';
+import { ListEcommerceOrdersInputSchema, EcommerceOrderMetadataSchema, EcommerceOrdersPageSchema, GetEcommerceOrderInputSchema, ListEcommerceOrderProductsInputSchema, EcommerceOrderProductMetadataSchema, EcommerceOrderProductsPageSchema, GetEcommerceOrderProductInputSchema, ListProductsForEcommerceOrderInputSchema, ListEcommerceCustomersInputSchema, EcommerceCustomerMetadataSchema, EcommerceCustomersPageSchema, GetEcommerceCustomerInputSchema, UpdateEcommerceCustomerInputSchema, DeleteEcommerceCustomerInputSchema, EcommerceCustomerDeletionSchema, ListConnectionsInputSchema, ConnectionMetadataSchema, ConnectionsPageSchema, GetConnectionInputSchema, UpdateConnectionInputSchema, DeleteConnectionInputSchema, ConnectionDeletionSchema, ListAccountContactsInputSchema, AccountContactAssociationSchema, AccountContactsPageSchema, GetAccountContactInputSchema, UpdateAccountContactInputSchema, DeleteAccountContactInputSchema, AccountContactDeletionSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsPageSchema, GetAccountInputSchema, UpdateAccountInputSchema, DeleteAccountInputSchema, AccountDeletionSchema, ListContactListMembershipsInputSchema, ContactListMembershipSchema, ContactListMembershipsPageSchema, SetContactListMembershipInputSchema, ListContactTagsInputSchema, ContactTagAssociationSchema, ContactTagAssociationsSchema, ApplyTagToContactInputSchema, RemoveTagFromContactInputSchema, ContactTagRemovalSchema, ListDealNotesInputSchema, DealNoteMetadataSchema, DealNotesPageSchema, GetDealNoteInputSchema, UpdateDealNoteInputSchema, ListDealsInputSchema, DealMetadataSchema, DealsPageSchema, GetDealInputSchema, UpdateDealInputSchema, DeleteDealInputSchema, DealDeletionSchema, ListTagsInputSchema, TagMetadataSchema, TagsPageSchema, GetTagInputSchema, UpdateTagInputSchema, DeleteTagInputSchema, TagDeletionSchema, ListListsInputSchema, ListMetadataSchema, ListsPageSchema, GetListInputSchema, ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema, SyncContactInputSchema, UpdateContactInputSchema } from './models.js';
+import { ProviderID, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, UpdateEcommerceCustomerDefinition, DeleteEcommerceCustomerDefinition, ListConnectionsDefinition, GetConnectionDefinition, UpdateConnectionDefinition, DeleteConnectionDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, UpdateAccountContactDefinition, DeleteAccountContactDefinition, ListAccountsDefinition, GetAccountDefinition, UpdateAccountDefinition, DeleteAccountDefinition, ListContactListMembershipsDefinition, SubscribeContactToListDefinition, UnsubscribeContactFromListDefinition, ListContactTagsDefinition, ApplyTagToContactDefinition, RemoveTagFromContactDefinition, ListDealNotesDefinition, GetDealNoteDefinition, UpdateDealNoteDefinition, ListDealsDefinition, GetDealDefinition, UpdateDealDefinition, DeleteDealDefinition, ListTagsDefinition, GetTagDefinition, UpdateTagDefinition, DeleteTagDefinition, ListListsDefinition, GetListDefinition, ListContactsDefinition, GetContactDefinition, SyncContactDefinition, UpdateContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListEcommerceOrdersInput in scripted cases. */
@@ -208,6 +208,11 @@ export const emptyContactListMembershipsPage: ContactListMembershipsPage = Conta
   "limit": 0,
   "total": 0,
 });
+/** Go zero value for SetContactListMembershipInput in scripted cases. */
+export const emptySetContactListMembershipInput: SetContactListMembershipInput = SetContactListMembershipInputSchema.parse({
+  "contactId": '',
+  "listId": '',
+});
 /** Go zero value for ListContactTagsInput in scripted cases. */
 export const emptyListContactTagsInput: ListContactTagsInput = ListContactTagsInputSchema.parse({
   "contactId": '',
@@ -222,6 +227,22 @@ export const emptyContactTagAssociation: ContactTagAssociation = ContactTagAssoc
 export const emptyContactTagAssociations: ContactTagAssociations = ContactTagAssociationsSchema.parse({
   "contactId": '',
   "tags": [],
+});
+/** Go zero value for ApplyTagToContactInput in scripted cases. */
+export const emptyApplyTagToContactInput: ApplyTagToContactInput = ApplyTagToContactInputSchema.parse({
+  "contactId": '',
+  "tagId": '',
+});
+/** Go zero value for RemoveTagFromContactInput in scripted cases. */
+export const emptyRemoveTagFromContactInput: RemoveTagFromContactInput = RemoveTagFromContactInputSchema.parse({
+  "contactId": '',
+  "tagId": '',
+});
+/** Go zero value for ContactTagRemoval in scripted cases. */
+export const emptyContactTagRemoval: ContactTagRemoval = ContactTagRemovalSchema.parse({
+  "contactId": '',
+  "tagId": '',
+  "removed": false,
 });
 /** Go zero value for ListDealNotesInput in scripted cases. */
 export const emptyListDealNotesInput: ListDealNotesInput = ListDealNotesInputSchema.parse({
@@ -792,6 +813,42 @@ export function listContactListMembershipsListedDefault(): Case<ContactListMembe
 /** Default listContactListMemberships scenario. */
 export function listContactListMembershipsDefault(): Case<ContactListMembershipsPage> { return listContactListMembershipsListedDefault(); }
 
+/** Script the subscribed branch. */
+export function subscribeContactToListSubscribed(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("subscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function subscribeContactToListProviderRejected(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function subscribeContactToListDefect(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("defect", value, failure); }
+/** Script a safe retry of subscribeContactToList. */
+export function subscribeContactToListRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMembership> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain subscribeContactToList attempt. */
+export function subscribeContactToListUncertain(value: ContactListMembership, failure: Failure): Case<ContactListMembership> { return uncertainCase(value, failure); }
+/** Manifest scenario subscribedDefault for subscribeContactToList. */
+export function subscribeContactToListSubscribedDefault(): Case<ContactListMembership> {
+  const value = ContactListMembershipSchema.parse({"contactId":"68","id":"42","listId":"11","status":1});
+  return branchCase("subscribed", value);
+}
+/** Default subscribeContactToList scenario. */
+export function subscribeContactToListDefault(): Case<ContactListMembership> { return subscribeContactToListSubscribedDefault(); }
+
+/** Script the unsubscribed branch. */
+export function unsubscribeContactFromListUnsubscribed(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("unsubscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function unsubscribeContactFromListProviderRejected(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function unsubscribeContactFromListDefect(value: ContactListMembership, failure?: Failure): Case<ContactListMembership> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unsubscribeContactFromList. */
+export function unsubscribeContactFromListRetry(failure: Failure, retryAfterMs = 0): Case<ContactListMembership> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain unsubscribeContactFromList attempt. */
+export function unsubscribeContactFromListUncertain(value: ContactListMembership, failure: Failure): Case<ContactListMembership> { return uncertainCase(value, failure); }
+/** Manifest scenario unsubscribedDefault for unsubscribeContactFromList. */
+export function unsubscribeContactFromListUnsubscribedDefault(): Case<ContactListMembership> {
+  const value = ContactListMembershipSchema.parse({"contactId":"68","id":"42","listId":"11","status":2});
+  return branchCase("unsubscribed", value);
+}
+/** Default unsubscribeContactFromList scenario. */
+export function unsubscribeContactFromListDefault(): Case<ContactListMembership> { return unsubscribeContactFromListUnsubscribedDefault(); }
+
 /** Script the listed branch. */
 export function listContactTagsListed(value: ContactTagAssociations, failure?: Failure): Case<ContactTagAssociations> { return branchCase("listed", value, failure); }
 /** Script the notFound branch. */
@@ -811,6 +868,44 @@ export function listContactTagsListedDefault(): Case<ContactTagAssociations> {
 }
 /** Default listContactTags scenario. */
 export function listContactTagsDefault(): Case<ContactTagAssociations> { return listContactTagsListedDefault(); }
+
+/** Script the applied branch. */
+export function applyTagToContactApplied(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("applied", value, failure); }
+/** Script the notFound branch. */
+export function applyTagToContactNotFound(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function applyTagToContactProviderRejected(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function applyTagToContactInvalidResponse(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function applyTagToContactDefect(value: ContactTagAssociation, failure?: Failure): Case<ContactTagAssociation> { return branchCase("defect", value, failure); }
+/** Script a safe retry of applyTagToContact. */
+export function applyTagToContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactTagAssociation> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario appliedDefault for applyTagToContact. */
+export function applyTagToContactAppliedDefault(): Case<ContactTagAssociation> {
+  const value = ContactTagAssociationSchema.parse({"associationId":"22","contactId":"68","tagId":"16"});
+  return branchCase("applied", value);
+}
+/** Default applyTagToContact scenario. */
+export function applyTagToContactDefault(): Case<ContactTagAssociation> { return applyTagToContactAppliedDefault(); }
+
+/** Script the removed branch. */
+export function removeTagFromContactRemoved(value: ContactTagRemoval, failure?: Failure): Case<ContactTagRemoval> { return branchCase("removed", value, failure); }
+/** Script the providerRejected branch. */
+export function removeTagFromContactProviderRejected(value: ContactTagRemoval, failure?: Failure): Case<ContactTagRemoval> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function removeTagFromContactInvalidResponse(value: ContactTagRemoval, failure?: Failure): Case<ContactTagRemoval> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function removeTagFromContactDefect(value: ContactTagRemoval, failure?: Failure): Case<ContactTagRemoval> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeTagFromContact. */
+export function removeTagFromContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactTagRemoval> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removedDefault for removeTagFromContact. */
+export function removeTagFromContactRemovedDefault(): Case<ContactTagRemoval> {
+  const value = ContactTagRemovalSchema.parse({"contactId":"68","removed":true,"tagId":"16"});
+  return branchCase("removed", value);
+}
+/** Default removeTagFromContact scenario. */
+export function removeTagFromContactDefault(): Case<ContactTagRemoval> { return removeTagFromContactRemovedDefault(); }
 
 /** Script the listed branch. */
 export function listDealNotesListed(value: DealNotesPage, failure?: Failure): Case<DealNotesPage> { return branchCase("listed", value, failure); }
@@ -1160,7 +1255,11 @@ export class GeneratedMock implements Operations {
   readonly #updateAccount: MockMutation<UpdateAccountInput, AccountMetadata>;
   readonly #deleteAccount: MockMutation<DeleteAccountInput, AccountDeletion>;
   readonly #listContactListMemberships: MockQuery<ListContactListMembershipsInput, ContactListMembershipsPage>;
+  readonly #subscribeContactToList: MockMutation<SetContactListMembershipInput, ContactListMembership>;
+  readonly #unsubscribeContactFromList: MockMutation<SetContactListMembershipInput, ContactListMembership>;
   readonly #listContactTags: MockQuery<ListContactTagsInput, ContactTagAssociations>;
+  readonly #applyTagToContact: MockMutation<ApplyTagToContactInput, ContactTagAssociation>;
+  readonly #removeTagFromContact: MockMutation<RemoveTagFromContactInput, ContactTagRemoval>;
   readonly #listDealNotes: MockQuery<ListDealNotesInput, DealNotesPage>;
   readonly #getDealNote: MockQuery<GetDealNoteInput, DealNoteMetadata>;
   readonly #updateDealNote: MockMutation<UpdateDealNoteInput, DealNoteMetadata>;
@@ -1203,7 +1302,11 @@ export class GeneratedMock implements Operations {
     this.#updateAccount = newMutation<UpdateAccountInput, AccountMetadata>(UpdateAccountDefinition).default(updateAccountDefault());
     this.#deleteAccount = newMutation<DeleteAccountInput, AccountDeletion>(DeleteAccountDefinition).default(deleteAccountDefault());
     this.#listContactListMemberships = newQuery<ListContactListMembershipsInput, ContactListMembershipsPage>(ListContactListMembershipsDefinition).default(listContactListMembershipsDefault());
+    this.#subscribeContactToList = newMutation<SetContactListMembershipInput, ContactListMembership>(SubscribeContactToListDefinition).default(subscribeContactToListDefault());
+    this.#unsubscribeContactFromList = newMutation<SetContactListMembershipInput, ContactListMembership>(UnsubscribeContactFromListDefinition).default(unsubscribeContactFromListDefault());
     this.#listContactTags = newQuery<ListContactTagsInput, ContactTagAssociations>(ListContactTagsDefinition).default(listContactTagsDefault());
+    this.#applyTagToContact = newMutation<ApplyTagToContactInput, ContactTagAssociation>(ApplyTagToContactDefinition).default(applyTagToContactDefault());
+    this.#removeTagFromContact = newMutation<RemoveTagFromContactInput, ContactTagRemoval>(RemoveTagFromContactDefinition).default(removeTagFromContactDefault());
     this.#listDealNotes = newQuery<ListDealNotesInput, DealNotesPage>(ListDealNotesDefinition).default(listDealNotesDefault());
     this.#getDealNote = newQuery<GetDealNoteInput, DealNoteMetadata>(GetDealNoteDefinition).default(getDealNoteDefault());
     this.#updateDealNote = newMutation<UpdateDealNoteInput, DealNoteMetadata>(UpdateDealNoteDefinition).default(updateDealNoteDefault());
@@ -1247,7 +1350,11 @@ export class GeneratedMock implements Operations {
   updateAccount(): MockMutation<UpdateAccountInput, AccountMetadata> { return this.#updateAccount; }
   deleteAccount(): MockMutation<DeleteAccountInput, AccountDeletion> { return this.#deleteAccount; }
   listContactListMemberships(): MockQuery<ListContactListMembershipsInput, ContactListMembershipsPage> { return this.#listContactListMemberships; }
+  subscribeContactToList(): MockMutation<SetContactListMembershipInput, ContactListMembership> { return this.#subscribeContactToList; }
+  unsubscribeContactFromList(): MockMutation<SetContactListMembershipInput, ContactListMembership> { return this.#unsubscribeContactFromList; }
   listContactTags(): MockQuery<ListContactTagsInput, ContactTagAssociations> { return this.#listContactTags; }
+  applyTagToContact(): MockMutation<ApplyTagToContactInput, ContactTagAssociation> { return this.#applyTagToContact; }
+  removeTagFromContact(): MockMutation<RemoveTagFromContactInput, ContactTagRemoval> { return this.#removeTagFromContact; }
   listDealNotes(): MockQuery<ListDealNotesInput, DealNotesPage> { return this.#listDealNotes; }
   getDealNote(): MockQuery<GetDealNoteInput, DealNoteMetadata> { return this.#getDealNote; }
   updateDealNote(): MockMutation<UpdateDealNoteInput, DealNoteMetadata> { return this.#updateDealNote; }
@@ -1288,7 +1395,11 @@ export class GeneratedMock implements Operations {
     this.#updateAccount.assertNoFailures();
     this.#deleteAccount.assertNoFailures();
     this.#listContactListMemberships.assertNoFailures();
+    this.#subscribeContactToList.assertNoFailures();
+    this.#unsubscribeContactFromList.assertNoFailures();
     this.#listContactTags.assertNoFailures();
+    this.#applyTagToContact.assertNoFailures();
+    this.#removeTagFromContact.assertNoFailures();
     this.#listDealNotes.assertNoFailures();
     this.#getDealNote.assertNoFailures();
     this.#updateDealNote.assertNoFailures();

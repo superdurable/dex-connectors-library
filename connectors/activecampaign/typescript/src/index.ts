@@ -25,6 +25,10 @@ export {
   UpdateDealNoteOperation,
   UpdateEcommerceCustomerOperation,
   UpdateTagOperation,
+  ApplyTagToContactOperation,
+  RemoveTagFromContactOperation,
+  SubscribeContactToListOperation,
+  UnsubscribeContactFromListOperation,
   DeleteAccountOperation,
   DeleteAccountContactOperation,
   DeleteConnectionOperation,
@@ -110,7 +114,11 @@ export function newConnectionWithOperations(
     operations.updateDeal &&
     operations.updateDealNote &&
     operations.updateEcommerceCustomer &&
-    operations.updateTag
+    operations.updateTag &&
+    operations.applyTagToContact &&
+    operations.removeTagFromContact &&
+    operations.subscribeContactToList &&
+    operations.unsubscribeContactFromList
   )
     return new Connection(reference, operations as Operations);
   return new Connection(reference, {
@@ -297,6 +305,30 @@ export function newConnectionWithOperations(
       if (!operations.updateTag)
         throw new TypeError('updateTag is not bound to this ActiveCampaign connection');
       return operations.updateTag();
+    },
+
+    applyTagToContact: () => {
+      if (!operations.applyTagToContact)
+        throw new TypeError('applyTagToContact is not bound to this ActiveCampaign connection');
+      return operations.applyTagToContact();
+    },
+
+    removeTagFromContact: () => {
+      if (!operations.removeTagFromContact)
+        throw new TypeError('removeTagFromContact is not bound to this ActiveCampaign connection');
+      return operations.removeTagFromContact();
+    },
+
+    subscribeContactToList: () => {
+      if (!operations.subscribeContactToList)
+        throw new TypeError('subscribeContactToList is not bound to this ActiveCampaign connection');
+      return operations.subscribeContactToList();
+    },
+
+    unsubscribeContactFromList: () => {
+      if (!operations.unsubscribeContactFromList)
+        throw new TypeError('unsubscribeContactFromList is not bound to this ActiveCampaign connection');
+      return operations.unsubscribeContactFromList();
     },
     getDealNote: () => {
       if (!operations.getDealNote)

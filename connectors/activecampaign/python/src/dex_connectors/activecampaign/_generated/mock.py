@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactsPage, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, SyncContactInput, TagDeletion, TagMetadata, TagsPage, UpdateAccountContactInput, UpdateAccountInput, UpdateConnectionInput, UpdateContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput
-from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_ACCOUNT_CONTACT_DEFINITION, DELETE_ACCOUNT_DEFINITION, DELETE_CONNECTION_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_ECOMMERCE_CUSTOMER_DEFINITION, DELETE_TAG_DEFINITION, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SYNCED, SYNC_CONTACT_DEFINITION, UPDATED, UPDATE_ACCOUNT_CONTACT_DEFINITION, UPDATE_ACCOUNT_DEFINITION, UPDATE_CONNECTION_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_DEAL_DEFINITION, UPDATE_DEAL_NOTE_DEFINITION, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION, UPDATE_TAG_DEFINITION
+from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ApplyTagToContactInput, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactTagRemoval, ContactsPage, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, RemoveTagFromContactInput, SetContactListMembershipInput, SyncContactInput, TagDeletion, TagMetadata, TagsPage, UpdateAccountContactInput, UpdateAccountInput, UpdateConnectionInput, UpdateContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput
+from .definitions import CONNECTOR_ID, APPLIED, APPLY_TAG_TO_CONTACT_DEFINITION, DEFECT, DELETED, DELETE_ACCOUNT_CONTACT_DEFINITION, DELETE_ACCOUNT_DEFINITION, DELETE_CONNECTION_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_ECOMMERCE_CUSTOMER_DEFINITION, DELETE_TAG_DEFINITION, FOUND, GET_ACCOUNT_CONTACT_DEFINITION, GET_ACCOUNT_DEFINITION, GET_CONNECTION_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_DEAL_NOTE_DEFINITION, GET_ECOMMERCE_CUSTOMER_DEFINITION, GET_ECOMMERCE_ORDER_DEFINITION, GET_ECOMMERCE_ORDER_PRODUCT_DEFINITION, GET_LIST_DEFINITION, GET_TAG_DEFINITION, INVALID_RESPONSE, LISTED, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_CONTACTS_DEFINITION, LIST_CONNECTIONS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_LIST_MEMBERSHIPS_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_NOTES_DEFINITION, LIST_ECOMMERCE_CUSTOMERS_DEFINITION, LIST_ECOMMERCE_ORDERS_DEFINITION, LIST_ECOMMERCE_ORDER_PRODUCTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION, LIST_TAGS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REMOVED, REMOVE_TAG_FROM_CONTACT_DEFINITION, SUBSCRIBED, SUBSCRIBE_CONTACT_TO_LIST_DEFINITION, SYNCED, SYNC_CONTACT_DEFINITION, UNCERTAIN, UNSUBSCRIBED, UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION, UPDATED, UPDATE_ACCOUNT_CONTACT_DEFINITION, UPDATE_ACCOUNT_DEFINITION, UPDATE_CONNECTION_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_DEAL_DEFINITION, UPDATE_DEAL_NOTE_DEFINITION, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION, UPDATE_TAG_DEFINITION
 
 def list_contacts_listed(value: ContactsPage, failure: Failure | None = None) -> Case[ContactsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -1316,6 +1316,131 @@ def update_tag_updated_default() -> Case[TagMetadata]:
 
 setattr(update_tag_updated_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
 
+def apply_tag_to_contact_applied(value: ContactTagAssociation, failure: Failure | None = None) -> Case[ContactTagAssociation]:
+    return Case.branch_result(APPLIED, value, failure)
+
+setattr(apply_tag_to_contact_applied, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def apply_tag_to_contact_not_found(value: ContactTagAssociation, failure: Failure | None = None) -> Case[ContactTagAssociation]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(apply_tag_to_contact_not_found, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def apply_tag_to_contact_provider_rejected(value: ContactTagAssociation, failure: Failure | None = None) -> Case[ContactTagAssociation]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(apply_tag_to_contact_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def apply_tag_to_contact_invalid_response(value: ContactTagAssociation, failure: Failure | None = None) -> Case[ContactTagAssociation]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(apply_tag_to_contact_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def apply_tag_to_contact_defect(value: ContactTagAssociation, failure: Failure | None = None) -> Case[ContactTagAssociation]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(apply_tag_to_contact_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def apply_tag_to_contact_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactTagAssociation]:
+    return Case.retry(failure, after_seconds)
+
+setattr(apply_tag_to_contact_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def apply_tag_to_contact_applied_default() -> Case[ContactTagAssociation]:
+    return Case.branch_result(APPLIED, ContactTagAssociation(association_id='22', contact_id='68', tag_id='16'))
+
+setattr(apply_tag_to_contact_applied_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def remove_tag_from_contact_removed(value: ContactTagRemoval, failure: Failure | None = None) -> Case[ContactTagRemoval]:
+    return Case.branch_result(REMOVED, value, failure)
+
+setattr(remove_tag_from_contact_removed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def remove_tag_from_contact_provider_rejected(value: ContactTagRemoval, failure: Failure | None = None) -> Case[ContactTagRemoval]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(remove_tag_from_contact_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def remove_tag_from_contact_invalid_response(value: ContactTagRemoval, failure: Failure | None = None) -> Case[ContactTagRemoval]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(remove_tag_from_contact_invalid_response, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def remove_tag_from_contact_defect(value: ContactTagRemoval, failure: Failure | None = None) -> Case[ContactTagRemoval]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(remove_tag_from_contact_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def remove_tag_from_contact_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactTagRemoval]:
+    return Case.retry(failure, after_seconds)
+
+setattr(remove_tag_from_contact_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def remove_tag_from_contact_removed_default() -> Case[ContactTagRemoval]:
+    return Case.branch_result(REMOVED, ContactTagRemoval(contact_id='68', tag_id='16', removed=True))
+
+setattr(remove_tag_from_contact_removed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def subscribe_contact_to_list_subscribed(value: ContactListMembership, failure: Failure | None = None) -> Case[ContactListMembership]:
+    return Case.branch_result(SUBSCRIBED, value, failure)
+
+setattr(subscribe_contact_to_list_subscribed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def subscribe_contact_to_list_uncertain(value: ContactListMembership, failure: Failure) -> Case[ContactListMembership]:
+    return Case.uncertain(value, failure)
+
+setattr(subscribe_contact_to_list_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def subscribe_contact_to_list_provider_rejected(value: ContactListMembership, failure: Failure | None = None) -> Case[ContactListMembership]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(subscribe_contact_to_list_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def subscribe_contact_to_list_defect(value: ContactListMembership, failure: Failure | None = None) -> Case[ContactListMembership]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(subscribe_contact_to_list_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def subscribe_contact_to_list_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactListMembership]:
+    return Case.retry(failure, after_seconds)
+
+setattr(subscribe_contact_to_list_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def subscribe_contact_to_list_subscribed_default() -> Case[ContactListMembership]:
+    return Case.branch_result(SUBSCRIBED, ContactListMembership(id='42', contact_id='68', list_id='11', status=1))
+
+setattr(subscribe_contact_to_list_subscribed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def unsubscribe_contact_from_list_unsubscribed(value: ContactListMembership, failure: Failure | None = None) -> Case[ContactListMembership]:
+    return Case.branch_result(UNSUBSCRIBED, value, failure)
+
+setattr(unsubscribe_contact_from_list_unsubscribed, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def unsubscribe_contact_from_list_uncertain(value: ContactListMembership, failure: Failure) -> Case[ContactListMembership]:
+    return Case.uncertain(value, failure)
+
+setattr(unsubscribe_contact_from_list_uncertain, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def unsubscribe_contact_from_list_provider_rejected(value: ContactListMembership, failure: Failure | None = None) -> Case[ContactListMembership]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(unsubscribe_contact_from_list_provider_rejected, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def unsubscribe_contact_from_list_defect(value: ContactListMembership, failure: Failure | None = None) -> Case[ContactListMembership]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(unsubscribe_contact_from_list_defect, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def unsubscribe_contact_from_list_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactListMembership]:
+    return Case.retry(failure, after_seconds)
+
+setattr(unsubscribe_contact_from_list_retry, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
+def unsubscribe_contact_from_list_unsubscribed_default() -> Case[ContactListMembership]:
+    return Case.branch_result(UNSUBSCRIBED, ContactListMembership(id='42', contact_id='68', list_id='11', status=2))
+
+setattr(unsubscribe_contact_from_list_unsubscribed_default, '__module__', "dex_connectors.activecampaign.activecampaignmock")
+
 
 class Mock:
 
@@ -1400,6 +1525,14 @@ class Mock:
         self.update_ecommerce_customer_script.default(update_ecommerce_customer_updated_default())
         self.update_tag_script: Mutation[UpdateTagInput, TagMetadata] = Mutation(UPDATE_TAG_DEFINITION)
         self.update_tag_script.default(update_tag_updated_default())
+        self.apply_tag_to_contact_script: Mutation[ApplyTagToContactInput, ContactTagAssociation] = Mutation(APPLY_TAG_TO_CONTACT_DEFINITION)
+        self.apply_tag_to_contact_script.default(apply_tag_to_contact_applied_default())
+        self.remove_tag_from_contact_script: Mutation[RemoveTagFromContactInput, ContactTagRemoval] = Mutation(REMOVE_TAG_FROM_CONTACT_DEFINITION)
+        self.remove_tag_from_contact_script.default(remove_tag_from_contact_removed_default())
+        self.subscribe_contact_to_list_script: Mutation[SetContactListMembershipInput, ContactListMembership] = Mutation(SUBSCRIBE_CONTACT_TO_LIST_DEFINITION)
+        self.subscribe_contact_to_list_script.default(subscribe_contact_to_list_subscribed_default())
+        self.unsubscribe_contact_from_list_script: Mutation[SetContactListMembershipInput, ContactListMembership] = Mutation(UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION)
+        self.unsubscribe_contact_from_list_script.default(unsubscribe_contact_from_list_unsubscribed_default())
         self._connection = new_connection_with_operations(
             list_contacts=self.list_contacts_script,
             get_contact=self.get_contact_script,
@@ -1441,6 +1574,10 @@ class Mock:
             update_deal_note=self.update_deal_note_script,
             update_ecommerce_customer=self.update_ecommerce_customer_script,
             update_tag=self.update_tag_script,
+            apply_tag_to_contact=self.apply_tag_to_contact_script,
+            remove_tag_from_contact=self.remove_tag_from_contact_script,
+            subscribe_contact_to_list=self.subscribe_contact_to_list_script,
+            unsubscribe_contact_from_list=self.unsubscribe_contact_from_list_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -1712,4 +1849,29 @@ __all__ = [
     "update_tag_defect",
     "update_tag_retry",
     "update_tag_updated_default",
+    "apply_tag_to_contact_applied",
+    "apply_tag_to_contact_not_found",
+    "apply_tag_to_contact_provider_rejected",
+    "apply_tag_to_contact_invalid_response",
+    "apply_tag_to_contact_defect",
+    "apply_tag_to_contact_retry",
+    "apply_tag_to_contact_applied_default",
+    "remove_tag_from_contact_removed",
+    "remove_tag_from_contact_provider_rejected",
+    "remove_tag_from_contact_invalid_response",
+    "remove_tag_from_contact_defect",
+    "remove_tag_from_contact_retry",
+    "remove_tag_from_contact_removed_default",
+    "subscribe_contact_to_list_subscribed",
+    "subscribe_contact_to_list_uncertain",
+    "subscribe_contact_to_list_provider_rejected",
+    "subscribe_contact_to_list_defect",
+    "subscribe_contact_to_list_retry",
+    "subscribe_contact_to_list_subscribed_default",
+    "unsubscribe_contact_from_list_unsubscribed",
+    "unsubscribe_contact_from_list_uncertain",
+    "unsubscribe_contact_from_list_provider_rejected",
+    "unsubscribe_contact_from_list_defect",
+    "unsubscribe_contact_from_list_retry",
+    "unsubscribe_contact_from_list_unsubscribed_default",
 ]

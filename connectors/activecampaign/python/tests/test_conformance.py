@@ -40,7 +40,10 @@ SCENARIOS = [
         "updateDealNote",
         "updateEcommerceCustomer",
         "updateTag",
-
+        "applyTagToContact",
+        "removeTagFromContact",
+        "subscribeContactToList",
+        "unsubscribeContactFromList",
         "deleteAccount",
         "deleteAccountContact",
         "deleteConnection",
@@ -69,14 +72,23 @@ ADAPTER = conformance.PythonOperationAdapter(
     "activecampaign",
     CONNECTION,
     activecampaign,
-    lambda http_client, _: activecampaign.Client(
+    lambda http_client, recorder: activecampaign.Client(
         activecampaign.Config(base_url="http://127.0.0.1:8848/api/3"),
         conformance.static_credentials(
-            CONNECTION, activecampaign.Credentials(sdk.SecretString("test-token"))
+            CONNECTION,
+            activecampaign.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"].endswith("-credentialLostAfterUnknown") else "test-token"
+                )
+            ),
         ),
         http_client,
     ),
     with_context=True,
+    input_types={
+        "subscribeContactToList": activecampaign.SetContactListMembershipInput,
+        "unsubscribeContactFromList": activecampaign.SetContactListMembershipInput,
+    },
 )
 
 

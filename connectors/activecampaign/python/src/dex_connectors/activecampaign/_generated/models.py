@@ -1060,3 +1060,53 @@ class UpdateTagInput:
 
 
 setattr(UpdateTagInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ApplyTagToContactInput applies an existing tag to one contact.
+@dataclass(frozen=True, slots=True)
+class ApplyTagToContactInput:
+    # ContactID is the numeric provider contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # TagID is the numeric ID of an existing tag definition.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+
+
+setattr(ApplyTagToContactInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# RemoveTagFromContactInput removes one tag from one contact.
+@dataclass(frozen=True, slots=True)
+class RemoveTagFromContactInput:
+    # ContactID is the numeric provider contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # TagID is the numeric provider tag ID.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+
+
+setattr(RemoveTagFromContactInput, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# ContactTagRemoval confirms that a tag is absent from one contact.
+@dataclass(frozen=True, slots=True)
+class ContactTagRemoval:
+    # ContactID is the selected contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # TagID is the selected tag definition ID.
+    tag_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'tagId'})
+    # Removed is true when the relationship is absent after the call.
+    removed: bool = False
+
+
+setattr(ContactTagRemoval, '__module__', 'dex_connectors.activecampaign.models')
+
+
+# SetContactListMembershipInput selects a contact and email list.
+@dataclass(frozen=True, slots=True)
+class SetContactListMembershipInput:
+    # ContactID is the numeric provider contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # ListID is the numeric provider email list ID.
+    list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'listId'})
+
+
+setattr(SetContactListMembershipInput, '__module__', 'dex_connectors.activecampaign.models')

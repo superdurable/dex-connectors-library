@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific ActiveCampaign Step factories."""
 
+from ._generated.steps import new_apply_tag_to_contact_step as new_apply_tag_to_contact_step
 from ._generated.steps import new_delete_account_contact_step as new_delete_account_contact_step
 from ._generated.steps import new_delete_account_step as new_delete_account_step
 from ._generated.steps import new_delete_connection_step as new_delete_connection_step
@@ -35,7 +36,10 @@ from ._generated.steps import (
     new_list_products_for_ecommerce_order_step as new_list_products_for_ecommerce_order_step,
 )
 from ._generated.steps import new_list_tags_step as new_list_tags_step
+from ._generated.steps import new_remove_tag_from_contact_step as new_remove_tag_from_contact_step
+from ._generated.steps import new_subscribe_contact_to_list_step as new_subscribe_contact_to_list_step
 from ._generated.steps import new_sync_contact_step as new_sync_contact_step
+from ._generated.steps import new_unsubscribe_contact_from_list_step as new_unsubscribe_contact_from_list_step
 from ._generated.steps import new_update_account_contact_step as new_update_account_contact_step
 from ._generated.steps import new_update_account_step as new_update_account_step
 from ._generated.steps import new_update_connection_step as new_update_connection_step

@@ -9,6 +9,7 @@ from dex_connectors.sdk.projectconfig import LoadedProject
 from ._generated.connection import Connection as _ProjectBinding
 from ._generated.connection import new_project_connection as _load_project_connection
 from ._generated.definitions import (
+    APPLY_TAG_TO_CONTACT_DEFINITION,
     DELETE_ACCOUNT_CONTACT_DEFINITION,
     DELETE_ACCOUNT_DEFINITION,
     DELETE_CONNECTION_DEFINITION,
@@ -40,7 +41,10 @@ from ._generated.definitions import (
     LIST_LISTS_DEFINITION,
     LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION,
     LIST_TAGS_DEFINITION,
+    REMOVE_TAG_FROM_CONTACT_DEFINITION,
+    SUBSCRIBE_CONTACT_TO_LIST_DEFINITION,
     SYNC_CONTACT_DEFINITION,
+    UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION,
     UPDATE_ACCOUNT_CONTACT_DEFINITION,
     UPDATE_ACCOUNT_DEFINITION,
     UPDATE_CONNECTION_DEFINITION,
@@ -58,13 +62,17 @@ from .models import (
     AccountDeletion,
     AccountMetadata,
     AccountsPage,
+    ApplyTagToContactInput,
     ConnectionDeletion,
     ConnectionMetadata,
     ConnectionsPage,
+    ContactListMembership,
     ContactListMembershipsPage,
     ContactMetadata,
     ContactsPage,
+    ContactTagAssociation,
     ContactTagAssociations,
+    ContactTagRemoval,
     DealDeletion,
     DealMetadata,
     DealNoteMetadata,
@@ -110,6 +118,8 @@ from .models import (
     ListProductsForEcommerceOrderInput,
     ListsPage,
     ListTagsInput,
+    RemoveTagFromContactInput,
+    SetContactListMembershipInput,
     SyncContactInput,
     TagDeletion,
     TagMetadata,
@@ -150,6 +160,10 @@ class Connection:
         "_update_deal_note",
         "_update_ecommerce_customer",
         "_update_tag",
+        "_apply_tag_to_contact",
+        "_remove_tag_from_contact",
+        "_subscribe_contact_to_list",
+        "_unsubscribe_contact_from_list",
         "_delete_account",
         "_delete_account_contact",
         "_delete_connection",
@@ -198,6 +212,12 @@ class Connection:
         update_ecommerce_customer: Mutation[UpdateEcommerceCustomerInput, EcommerceCustomerMetadata]
         | None = None,
         update_tag: Mutation[UpdateTagInput, TagMetadata] | None = None,
+        apply_tag_to_contact: Mutation[ApplyTagToContactInput, ContactTagAssociation] | None = None,
+        remove_tag_from_contact: Mutation[RemoveTagFromContactInput, ContactTagRemoval] | None = None,
+        subscribe_contact_to_list: Mutation[SetContactListMembershipInput, ContactListMembership]
+        | None = None,
+        unsubscribe_contact_from_list: Mutation[SetContactListMembershipInput, ContactListMembership]
+        | None = None,
         delete_account: Mutation[DeleteAccountInput, AccountDeletion] | None = None,
         delete_account_contact: Mutation[DeleteAccountContactInput, AccountContactDeletion] | None = None,
         delete_connection: Mutation[DeleteConnectionInput, ConnectionDeletion] | None = None,
@@ -250,6 +270,10 @@ class Connection:
             (update_deal_note, UPDATE_DEAL_NOTE_DEFINITION),
             (update_ecommerce_customer, UPDATE_ECOMMERCE_CUSTOMER_DEFINITION),
             (update_tag, UPDATE_TAG_DEFINITION),
+            (apply_tag_to_contact, APPLY_TAG_TO_CONTACT_DEFINITION),
+            (remove_tag_from_contact, REMOVE_TAG_FROM_CONTACT_DEFINITION),
+            (subscribe_contact_to_list, SUBSCRIBE_CONTACT_TO_LIST_DEFINITION),
+            (unsubscribe_contact_from_list, UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION),
             (delete_account, DELETE_ACCOUNT_DEFINITION),
             (delete_account_contact, DELETE_ACCOUNT_CONTACT_DEFINITION),
             (delete_connection, DELETE_CONNECTION_DEFINITION),
@@ -295,6 +319,10 @@ class Connection:
         self._update_deal_note = update_deal_note
         self._update_ecommerce_customer = update_ecommerce_customer
         self._update_tag = update_tag
+        self._apply_tag_to_contact = apply_tag_to_contact
+        self._remove_tag_from_contact = remove_tag_from_contact
+        self._subscribe_contact_to_list = subscribe_contact_to_list
+        self._unsubscribe_contact_from_list = unsubscribe_contact_from_list
         self._delete_account = delete_account
         self._delete_account_contact = delete_account_contact
         self._delete_connection = delete_connection
@@ -561,6 +589,30 @@ class Connection:
             raise ValueError("updateTag is not bound to this ActiveCampaign connection")
         return self._update_tag
 
+    def apply_tag_to_contact(self) -> Mutation[ApplyTagToContactInput, ContactTagAssociation]:
+        """Return the applyTagToContact Mutation bound to this connection."""
+        if self._apply_tag_to_contact is None:
+            raise ValueError("applyTagToContact is not bound to this ActiveCampaign connection")
+        return self._apply_tag_to_contact
+
+    def remove_tag_from_contact(self) -> Mutation[RemoveTagFromContactInput, ContactTagRemoval]:
+        """Return the removeTagFromContact Mutation bound to this connection."""
+        if self._remove_tag_from_contact is None:
+            raise ValueError("removeTagFromContact is not bound to this ActiveCampaign connection")
+        return self._remove_tag_from_contact
+
+    def subscribe_contact_to_list(self) -> Mutation[SetContactListMembershipInput, ContactListMembership]:
+        """Return the subscribeContactToList Mutation bound to this connection."""
+        if self._subscribe_contact_to_list is None:
+            raise ValueError("subscribeContactToList is not bound to this ActiveCampaign connection")
+        return self._subscribe_contact_to_list
+
+    def unsubscribe_contact_from_list(self) -> Mutation[SetContactListMembershipInput, ContactListMembership]:
+        """Return the unsubscribeContactFromList Mutation bound to this connection."""
+        if self._unsubscribe_contact_from_list is None:
+            raise ValueError("unsubscribeContactFromList is not bound to this ActiveCampaign connection")
+        return self._unsubscribe_contact_from_list
+
     async def aclose(self) -> None:
         """Close the owned HTTP transport, if this binding has one."""
         if self._client is not None:
@@ -599,6 +651,10 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         update_deal_note=client.update_deal_note(),
         update_ecommerce_customer=client.update_ecommerce_customer(),
         update_tag=client.update_tag(),
+        apply_tag_to_contact=client.apply_tag_to_contact(),
+        remove_tag_from_contact=client.remove_tag_from_contact(),
+        subscribe_contact_to_list=client.subscribe_contact_to_list(),
+        unsubscribe_contact_from_list=client.unsubscribe_contact_from_list(),
         delete_account=client.delete_account(),
         delete_account_contact=client.delete_account_contact(),
         delete_connection=client.delete_connection(),
@@ -646,6 +702,11 @@ def new_connection_with_operations(
     update_ecommerce_customer: Mutation[UpdateEcommerceCustomerInput, EcommerceCustomerMetadata]
     | None = None,
     update_tag: Mutation[UpdateTagInput, TagMetadata] | None = None,
+    apply_tag_to_contact: Mutation[ApplyTagToContactInput, ContactTagAssociation] | None = None,
+    remove_tag_from_contact: Mutation[RemoveTagFromContactInput, ContactTagRemoval] | None = None,
+    subscribe_contact_to_list: Mutation[SetContactListMembershipInput, ContactListMembership] | None = None,
+    unsubscribe_contact_from_list: Mutation[SetContactListMembershipInput, ContactListMembership]
+    | None = None,
     delete_account: Mutation[DeleteAccountInput, AccountDeletion] | None = None,
     delete_account_contact: Mutation[DeleteAccountContactInput, AccountContactDeletion] | None = None,
     delete_connection: Mutation[DeleteConnectionInput, ConnectionDeletion] | None = None,
@@ -695,6 +756,10 @@ def new_connection_with_operations(
         update_deal_note=update_deal_note,
         update_ecommerce_customer=update_ecommerce_customer,
         update_tag=update_tag,
+        apply_tag_to_contact=apply_tag_to_contact,
+        remove_tag_from_contact=remove_tag_from_contact,
+        subscribe_contact_to_list=subscribe_contact_to_list,
+        unsubscribe_contact_from_list=unsubscribe_contact_from_list,
         delete_account=delete_account,
         delete_account_contact=delete_account_contact,
         delete_connection=delete_connection,
@@ -746,6 +811,10 @@ def new_project_connection(
         update_deal_note=binding.update_deal_note(),
         update_ecommerce_customer=binding.update_ecommerce_customer(),
         update_tag=binding.update_tag(),
+        apply_tag_to_contact=binding.apply_tag_to_contact(),
+        remove_tag_from_contact=binding.remove_tag_from_contact(),
+        subscribe_contact_to_list=binding.subscribe_contact_to_list(),
+        unsubscribe_contact_from_list=binding.unsubscribe_contact_from_list(),
         delete_account=binding.delete_account(),
         delete_account_contact=binding.delete_account_contact(),
         delete_connection=binding.delete_connection(),

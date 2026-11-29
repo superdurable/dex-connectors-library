@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -56,6 +57,11 @@ UPDATE_DEAL_OPERATION_ID = "updateDeal"
 UPDATE_DEAL_NOTE_OPERATION_ID = "updateDealNote"
 UPDATE_ECOMMERCE_CUSTOMER_OPERATION_ID = "updateEcommerceCustomer"
 UPDATE_TAG_OPERATION_ID = "updateTag"
+APPLY_TAG_TO_CONTACT_OPERATION_ID = "applyTagToContact"
+REMOVE_TAG_FROM_CONTACT_OPERATION_ID = "removeTagFromContact"
+SUBSCRIBE_CONTACT_TO_LIST_OPERATION_ID = "subscribeContactToList"
+UNSUBSCRIBE_CONTACT_FROM_LIST_OPERATION_ID = "unsubscribeContactFromList"
+APPLIED = "applied"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -63,7 +69,11 @@ INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+REMOVED = "removed"
+SUBSCRIBED = "subscribed"
 SYNCED = "synced"
+UNCERTAIN = "uncertain"
+UNSUBSCRIBED = "unsubscribed"
 UPDATED = "updated"
 
 LIST_CONTACTS_DEFINITION = QueryDefinition(
@@ -467,6 +477,7 @@ DELETE_ACCOUNT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_ACCOUNT_CONTACT_DEFINITION = MutationDefinition(
@@ -482,6 +493,7 @@ DELETE_ACCOUNT_CONTACT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_CONNECTION_DEFINITION = MutationDefinition(
@@ -497,6 +509,7 @@ DELETE_CONNECTION_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_DEAL_DEFINITION = MutationDefinition(
@@ -512,6 +525,7 @@ DELETE_DEAL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_ECOMMERCE_CUSTOMER_DEFINITION = MutationDefinition(
@@ -527,6 +541,7 @@ DELETE_ECOMMERCE_CUSTOMER_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_TAG_DEFINITION = MutationDefinition(
@@ -542,6 +557,7 @@ DELETE_TAG_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_ACCOUNT_DEFINITION = MutationDefinition(
@@ -558,6 +574,7 @@ UPDATE_ACCOUNT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_ACCOUNT_CONTACT_DEFINITION = MutationDefinition(
@@ -574,6 +591,7 @@ UPDATE_ACCOUNT_CONTACT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_CONNECTION_DEFINITION = MutationDefinition(
@@ -590,6 +608,7 @@ UPDATE_CONNECTION_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_CONTACT_DEFINITION = MutationDefinition(
@@ -606,6 +625,7 @@ UPDATE_CONTACT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 SYNC_CONTACT_DEFINITION = MutationDefinition(
@@ -621,6 +641,7 @@ SYNC_CONTACT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_DEAL_DEFINITION = MutationDefinition(
@@ -637,6 +658,7 @@ UPDATE_DEAL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_DEAL_NOTE_DEFINITION = MutationDefinition(
@@ -653,6 +675,7 @@ UPDATE_DEAL_NOTE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_ECOMMERCE_CUSTOMER_DEFINITION = MutationDefinition(
@@ -669,6 +692,7 @@ UPDATE_ECOMMERCE_CUSTOMER_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_TAG_DEFINITION = MutationDefinition(
@@ -685,4 +709,72 @@ UPDATE_TAG_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+APPLY_TAG_TO_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, APPLY_TAG_TO_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(APPLIED, "ActiveCampaign completed the contact-tag operation.", False),
+        BranchDefinition(NOT_FOUND, "The contact does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+REMOVE_TAG_FROM_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REMOVE_TAG_FROM_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(REMOVED, "ActiveCampaign completed the contact-tag operation.", False),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "ActiveCampaign returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+SUBSCRIBE_CONTACT_TO_LIST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SUBSCRIBE_CONTACT_TO_LIST_OPERATION_ID),
+    (
+        BranchDefinition(SUBSCRIBED, "ActiveCampaign completed the list-membership operation.", False),
+        BranchDefinition(UNCERTAIN, "A bounded subscription change could not be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UNSUBSCRIBE_CONTACT_FROM_LIST_OPERATION_ID),
+    (
+        BranchDefinition(UNSUBSCRIBED, "ActiveCampaign completed the list-membership operation.", False),
+        BranchDefinition(UNCERTAIN, "A bounded subscription change could not be confirmed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "ActiveCampaign conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )

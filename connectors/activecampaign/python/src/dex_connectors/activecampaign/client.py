@@ -35,10 +35,18 @@ from dex_connectors.sdk.providerhttp import (
     send_traced,
     validate_base_url,
 )
+from dex_connectors.sdk.singledispatch import (
+    CheckpointError,
+    DecisionKind,
+    Fence,
+    InsufficientAttemptTimeError,
+    WriteWindowTimeoutError,
+)
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import (
+    APPLY_TAG_TO_CONTACT_DEFINITION,
     DELETE_ACCOUNT_CONTACT_DEFINITION,
     DELETE_ACCOUNT_DEFINITION,
     DELETE_CONNECTION_DEFINITION,
@@ -70,7 +78,10 @@ from ._generated.definitions import (
     LIST_LISTS_DEFINITION,
     LIST_PRODUCTS_FOR_ECOMMERCE_ORDER_DEFINITION,
     LIST_TAGS_DEFINITION,
+    REMOVE_TAG_FROM_CONTACT_DEFINITION,
+    SUBSCRIBE_CONTACT_TO_LIST_DEFINITION,
     SYNC_CONTACT_DEFINITION,
+    UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION,
     UPDATE_ACCOUNT_CONTACT_DEFINITION,
     UPDATE_ACCOUNT_DEFINITION,
     UPDATE_CONNECTION_DEFINITION,
@@ -87,6 +98,7 @@ from .models import (
     AccountDeletion,
     AccountMetadata,
     AccountsPage,
+    ApplyTagToContactInput,
     ConnectionDeletion,
     ConnectionMetadata,
     ConnectionsPage,
@@ -96,6 +108,7 @@ from .models import (
     ContactsPage,
     ContactTagAssociation,
     ContactTagAssociations,
+    ContactTagRemoval,
     DealDeletion,
     DealMetadata,
     DealNoteMetadata,
@@ -141,6 +154,8 @@ from .models import (
     ListProductsForEcommerceOrderInput,
     ListsPage,
     ListTagsInput,
+    RemoveTagFromContactInput,
+    SetContactListMembershipInput,
     SyncContactInput,
     TagDeletion,
     TagMetadata,
@@ -424,6 +439,22 @@ class Client:
         """Bind the updateTag Mutation."""
         return UpdateTagOperation(self)
 
+    def apply_tag_to_contact(self) -> "ApplyTagToContactOperation":
+        """Bind the applyTagToContact Mutation."""
+        return ApplyTagToContactOperation(self)
+
+    def remove_tag_from_contact(self) -> "RemoveTagFromContactOperation":
+        """Bind the removeTagFromContact Mutation."""
+        return RemoveTagFromContactOperation(self)
+
+    def subscribe_contact_to_list(self) -> "SubscribeContactToListOperation":
+        """Bind the subscribeContactToList Mutation."""
+        return SubscribeContactToListOperation(self)
+
+    def unsubscribe_contact_from_list(self) -> "UnsubscribeContactFromListOperation":
+        """Bind the unsubscribeContactFromList Mutation."""
+        return UnsubscribeContactFromListOperation(self)
+
     async def aclose(self) -> None:
         """Close the provider transport when this client created it."""
         if self._owns_client:
@@ -435,7 +466,7 @@ class Client:
         operation: str,
         method: str,
         path: str,
-        payload: dict[str, dict[str, object]] | None = None,
+        payload: dict[str, object] | None = None,
     ) -> httpx.Response | _Outcome:
         try:
             credential = await self.credentials.resolve(call)
@@ -471,6 +502,26 @@ class Client:
                 Failure(FailureKind.TRANSPORT, "activecampaign", operation, "ActiveCampaign request failed"),
                 True,
             )
+
+    async def _contact_request(
+        self, call: Call, operation: str, method: str, path: str, payload: dict[str, object] | None = None
+    ) -> "_ContactResponse":
+        response = await self._request(call, operation, method, path, payload)
+        if isinstance(response, _Outcome):
+            return _ContactResponse(error=response.failure.kind)
+        try:
+            status = response.status_code
+            delay = parse_retry_after(response.headers.get("retry-after", ""), datetime.now(UTC))
+            try:
+                return _ContactResponse(
+                    status, delay, await read_bounded_body(response, self.max_response_bytes)
+                )
+            except BodyTooLargeError:
+                return _ContactResponse(status, delay, error=FailureKind.RESPONSE_TOO_LARGE)
+            except ProviderTransportError:
+                return _ContactResponse(status, delay, error=FailureKind.TRANSPORT)
+        finally:
+            await response.aclose()
 
     async def _write_resource(
         self,
@@ -2465,4 +2516,346 @@ class UpdateTagOperation:
         replacements["description"] = input.description
         return await self.client._write_resource(
             call, "updateTag", "PUT", f"/tags/{input.tag_id}", "tag", replacements, _tag, TagMetadata()
+        )
+
+
+@dataclass(frozen=True)
+class _ContactResponse:
+    status: int = 0
+    delay: float = 0
+    body: bytes = b""
+    error: FailureKind | None = None
+
+
+def _membership_receipt(call: Call, identifier: str) -> Receipt:
+    return Receipt(
+        call_id=call.id,
+        idempotency_key=call.idempotency_key,
+        provider="activecampaign",
+        provider_object_id=identifier,
+        observed_at=datetime.now(UTC),
+    )
+
+
+def _tag_failure(
+    call: Call, operation: str, response: _ContactResponse, accepted: tuple[int, ...], empty: Output
+) -> MutationAttempt[Output] | None:
+    status = response.status
+
+    def reason(kind: FailureKind) -> Failure:
+        return Failure(kind, "activecampaign", operation, "ActiveCampaign tag request could not be confirmed")
+
+    if (
+        not 200 <= status < 300
+        and status not in (429, 503)
+        and (
+            response.error
+            or (call.context and call.context.attempt > 1)
+            or not _is_definite_refusal(status, response.body)
+        )
+    ):
+        return MutationAttempt.retry(reason(FailureKind.TRANSPORT))
+    if status == 429 or status == 408 or status >= 500:
+        kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
+        return MutationAttempt.retry(reason(kind), response.delay)
+    if status not in accepted:
+        if status == 404:
+            return MutationAttempt.branch_result("notFound", empty, Receipt(), reason(FailureKind.NOT_FOUND))
+        return _mutation_rejected(operation, status, empty)
+    if response.error:
+        return MutationAttempt.retry(reason(response.error))
+    return None
+
+
+async def _set_membership(
+    client: Client,
+    call: Call,
+    input: SetContactListMembershipInput,
+    definition: MutationDefinition,
+    operation: str,
+    branch: str,
+    target: int,
+) -> MutationAttempt[ContactListMembership]:
+    empty = ContactListMembership()
+
+    def reason(kind: FailureKind) -> Failure:
+        return Failure(
+            kind, "activecampaign", operation, "ActiveCampaign membership change could not be confirmed"
+        )
+
+    if not _is_numeric_id(input.contact_id) or not _is_numeric_id(input.list_id):
+        return MutationAttempt.branch_result("defect", empty, Receipt(), reason(FailureKind.VALIDATION))
+    try:
+        fence = Fence(call, definition.step_defaults.execute_method_timeout, max_sends=call.max_sends)
+    except ValueError:
+        return MutationAttempt.branch_result("defect", empty, Receipt(), reason(FailureKind.LOCAL_DEFECT))
+    try:
+        if call.context is not None and call.context.has_last_heartbeat_value():
+            call.context.get_last_heartbeat_value(dict[str, Any])
+    except Exception:
+        return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+    decision = await fence.decide()
+    if decision.kind == DecisionKind.FAIL_CLOSED:
+        return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+    prior = decision.prior_send_upper_bound
+    if prior == 0:
+        query = urlencode({"contact": input.contact_id, "limit": 100, "offset": 0})
+        read = await client._contact_request(call, operation, "GET", "/contactLists?" + query)
+        if not read.status:
+            if read.error == FailureKind.AUTHENTICATION:
+                return MutationAttempt.branch_result("defect", empty, Receipt(), reason(read.error))
+            return MutationAttempt.retry(reason(FailureKind.TRANSPORT))
+        if read.status in (408, 429) or read.status >= 500:
+            return MutationAttempt.retry(
+                reason(FailureKind.RATE_LIMIT if read.status == 429 else FailureKind.AVAILABILITY), read.delay
+            )
+        if read.status != 200:
+            return _mutation_rejected(operation, read.status, empty)
+        if read.error:
+            return MutationAttempt.retry(reason(FailureKind.PROTOCOL))
+        try:
+            envelope = _record(_decode_document(read.body, frozenset({"status"})))
+            rows = envelope.get("contactlists")
+            if not isinstance(rows, list) or _count(_text(_record(envelope.get("meta")), "total")) > len(
+                rows
+            ):
+                raise ValueError("incomplete membership page")
+            memberships = [_contact_membership(_record(row), input.contact_id) for row in rows]
+            matches = [row for row in memberships if row.list_id == input.list_id]
+            if len(matches) > 1:
+                raise ValueError("duplicate list membership")
+        except (ValueError, RecursionError):
+            return MutationAttempt.retry(reason(FailureKind.PROTOCOL))
+        if matches and matches[0].status == target:
+            return MutationAttempt.branch_result(branch, matches[0], _membership_receipt(call, matches[0].id))
+        if not matches and target == 2:
+            return MutationAttempt.branch_result(
+                branch,
+                ContactListMembership("", input.contact_id, input.list_id, target),
+                _membership_receipt(call, ""),
+            )
+    if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+        return MutationAttempt.uncertain(empty, reason(FailureKind.TRANSPORT), _membership_receipt(call, ""))
+    payload: dict[str, object] = {
+        "contactList": {"contact": input.contact_id, "list": input.list_id, "status": target}
+    }
+    dispatch = _MembershipDispatch(client, call, operation, payload)
+    try:
+        response = await fence.dispatch(dispatch.send)
+    except (InsufficientAttemptTimeError, CheckpointError):
+        return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+    except WriteWindowTimeoutError as error:
+        response = _ContactResponse(status=error.observed_status or 0, error=FailureKind.TRANSPORT)
+    status = response.status
+    provider_id = ""
+    if (
+        status in (429, 503)
+        or (not prior and not status and response.error == FailureKind.AUTHENTICATION)
+        or (
+            not prior
+            and not response.error
+            and status not in (200, 201)
+            and _is_definite_refusal(status, response.body)
+        )
+    ):
+        try:
+            await fence.record_can_resend()
+        except CheckpointError:
+            return MutationAttempt.retry(reason(FailureKind.AVAILABILITY))
+        if not status:
+            return MutationAttempt.branch_result(
+                "defect", empty, Receipt(), reason(FailureKind.AUTHENTICATION)
+            )
+        if status in (429, 503):
+            return MutationAttempt.retry(
+                reason(FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY), response.delay
+            )
+        return _mutation_rejected(operation, status, empty)
+    if not status:
+        unknown = response.error or FailureKind.TRANSPORT
+        if unknown == FailureKind.AUTHENTICATION and decision.marker:
+            provider_id = decision.marker.provider_id
+    elif status in (200, 201):
+        try:
+            if response.error:
+                raise ValueError("membership response incomplete")
+            envelope = _record(_decode_document(response.body, frozenset({"status"})))
+            value = _contact_membership(_record(envelope.get("contactlist")), input.contact_id)
+            if value.list_id != input.list_id or value.status != target:
+                raise ValueError("membership does not match change")
+        except (ValueError, RecursionError):
+            unknown = FailureKind.PROTOCOL
+        else:
+            try:
+                await fence.record_provider_id(value.id)
+            except CheckpointError:
+                pass  # The provider already confirmed this membership.
+            return MutationAttempt.branch_result(branch, value, _membership_receipt(call, value.id))
+    else:
+        unknown = FailureKind.AVAILABILITY
+    if prior + 1 >= call.max_sends:
+        return MutationAttempt.uncertain(empty, reason(unknown), _membership_receipt(call, provider_id))
+    return MutationAttempt.retry(reason(unknown))
+
+
+@dataclass(frozen=True)
+class _MembershipDispatch:
+    client: Client
+    call: Call
+    operation: str
+    payload: dict[str, object]
+
+    async def send(self, deadline: datetime) -> _ContactResponse:
+        return await self.client._contact_request(
+            self.call, self.operation, "POST", "/contactLists", self.payload
+        )
+
+
+class ApplyTagToContactOperation:
+    """Apply an existing tag to a contact."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated applyTagToContact contract."""
+        return APPLY_TAG_TO_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: ApplyTagToContactInput) -> IdempotencyKey:
+        """Correlate attempts using the Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: ApplyTagToContactInput
+    ) -> MutationAttempt[ContactTagAssociation]:
+        """Apply an existing tag to a contact."""
+        operation = "applyTagToContact"
+        empty = ContactTagAssociation()
+        if not _is_numeric_id(input.contact_id) or not _is_numeric_id(input.tag_id):
+            return MutationAttempt.branch_result(
+                "defect",
+                empty,
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION, "activecampaign", operation, "contact or tag ID must be numeric"
+                ),
+            )
+        response = await self.client._contact_request(
+            call,
+            operation,
+            "POST",
+            f"/contacts/{input.contact_id}/tags",
+            {"tagIds": [input.tag_id], "createMissing": False},
+        )
+        error = _tag_failure(call, operation, response, (201,), empty)
+        if error:
+            return error
+        try:
+            rows = _record(_decode_document(response.body, frozenset())).get("contacttags")
+            if not isinstance(rows, list) or len(rows) != 1:
+                raise ValueError("expected one tag")
+            value = _contact_tag(_record(rows[0]), input.contact_id)
+            if value.tag_id != input.tag_id:
+                raise ValueError("wrong tag")
+        except (ValueError, RecursionError):
+            return MutationAttempt.retry(
+                Failure(FailureKind.PROTOCOL, "activecampaign", operation, "invalid tag association")
+            )
+        return MutationAttempt.branch_result(
+            "applied", value, _membership_receipt(call, value.association_id)
+        )
+
+
+class RemoveTagFromContactOperation:
+    """Remove a tag association or confirm its absence."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated removeTagFromContact contract."""
+        return REMOVE_TAG_FROM_CONTACT_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: RemoveTagFromContactInput) -> IdempotencyKey:
+        """Correlate attempts using the Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: RemoveTagFromContactInput
+    ) -> MutationAttempt[ContactTagRemoval]:
+        """Remove a tag association or confirm its absence."""
+        operation = "removeTagFromContact"
+        empty = ContactTagRemoval()
+        if not _is_numeric_id(input.contact_id) or not _is_numeric_id(input.tag_id):
+            return MutationAttempt.branch_result(
+                "defect",
+                empty,
+                Receipt(),
+                Failure(
+                    FailureKind.VALIDATION, "activecampaign", operation, "contact or tag ID must be numeric"
+                ),
+            )
+        response = await self.client._contact_request(
+            call, operation, "DELETE", f"/contacts/{input.contact_id}/tags/{input.tag_id}"
+        )
+        error = _tag_failure(call, operation, response, (200, 204, 404), empty)
+        if error:
+            return error
+        if response.status == 200 and response.body:
+            try:
+                _decode_document(response.body, frozenset())
+            except (ValueError, RecursionError):
+                return MutationAttempt.retry(
+                    Failure(FailureKind.PROTOCOL, "activecampaign", operation, "invalid removal response")
+                )
+        return MutationAttempt.branch_result(
+            "removed",
+            ContactTagRemoval(input.contact_id, input.tag_id, True),
+            _membership_receipt(call, f"{input.contact_id}:{input.tag_id}"),
+        )
+
+
+class SubscribeContactToListOperation:
+    """Subscribe a contact after checking its current list membership."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated subscribeContactToList contract."""
+        return SUBSCRIBE_CONTACT_TO_LIST_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: SetContactListMembershipInput) -> IdempotencyKey:
+        """Correlate attempts using the Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: SetContactListMembershipInput
+    ) -> MutationAttempt[ContactListMembership]:
+        """Subscribe a contact after checking its current list membership."""
+        return await _set_membership(
+            self.client, call, input, self.definition(), "subscribeContactToList", "subscribed", 1
+        )
+
+
+class UnsubscribeContactFromListOperation:
+    """Unsubscribe a contact after checking its current list membership."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the generated unsubscribeContactFromList contract."""
+        return UNSUBSCRIBE_CONTACT_FROM_LIST_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: SetContactListMembershipInput) -> IdempotencyKey:
+        """Correlate attempts using the Dex Call ID."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(
+        self, call: Call, input: SetContactListMembershipInput
+    ) -> MutationAttempt[ContactListMembership]:
+        """Unsubscribe a contact after checking its current list membership."""
+        return await _set_membership(
+            self.client, call, input, self.definition(), "unsubscribeContactFromList", "unsubscribed", 2
         )

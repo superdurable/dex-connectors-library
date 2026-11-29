@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { Fence, CheckpointError, InsufficientTimeError } from '@superdurable/connectors-sdk/singledispatch';
 import { isIP } from 'node:net';
-import { newMutationBranch, newMutationRetry, type MutationDefinition, type MutationAttempt, type Mutation, SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListDealsDefinition, GetDealDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, DeleteAccountDefinition, DeleteAccountContactDefinition, DeleteConnectionDefinition, DeleteDealDefinition, DeleteEcommerceCustomerDefinition, DeleteTagDefinition, UpdateAccountDefinition, UpdateAccountContactDefinition, UpdateConnectionDefinition, UpdateContactDefinition, SyncContactDefinition, UpdateDealDefinition, UpdateDealNoteDefinition, UpdateEcommerceCustomerDefinition, UpdateTagDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
-import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, DealMetadata, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetDealInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListProductsForEcommerceOrderInput, AccountContactDeletion, AccountDeletion, ConnectionDeletion, DealDeletion, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, TagDeletion, UpdateAccountInput, UpdateAccountContactInput, UpdateConnectionInput, UpdateContactInput, SyncContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
+import { newMutationBranch, newMutationUncertain, newMutationRetry, type MutationDefinition, type MutationAttempt, type Mutation, SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
+import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { ListAccountsDefinition, GetAccountDefinition, ListTagsDefinition, GetTagDefinition, ListListsDefinition, GetListDefinition, ListDealNotesDefinition, GetDealNoteDefinition, ListAccountContactsDefinition, GetAccountContactDefinition, ListContactListMembershipsDefinition, ListContactTagsDefinition, ListConnectionsDefinition, GetConnectionDefinition, ListDealsDefinition, GetDealDefinition, ListEcommerceCustomersDefinition, GetEcommerceCustomerDefinition, ListEcommerceOrdersDefinition, GetEcommerceOrderDefinition, ListEcommerceOrderProductsDefinition, GetEcommerceOrderProductDefinition, ListProductsForEcommerceOrderDefinition, DeleteAccountDefinition, DeleteAccountContactDefinition, DeleteConnectionDefinition, DeleteDealDefinition, DeleteEcommerceCustomerDefinition, DeleteTagDefinition, UpdateAccountDefinition, UpdateAccountContactDefinition, UpdateConnectionDefinition, UpdateContactDefinition, SyncContactDefinition, UpdateDealDefinition, UpdateDealNoteDefinition, UpdateEcommerceCustomerDefinition, UpdateTagDefinition, ApplyTagToContactDefinition, RemoveTagFromContactDefinition, SubscribeContactToListDefinition, UnsubscribeContactFromListDefinition, GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
+import type { AccountMetadata, TagMetadata, ListMetadata, DealNoteMetadata, AccountsPage, TagsPage, ListsPage, DealNotesPage, ListAccountsInput, GetAccountInput, ListTagsInput, GetTagInput, ListListsInput, GetListInput, ListDealNotesInput, GetDealNoteInput, AccountContactAssociation, AccountContactsPage, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactTagAssociation, ContactTagAssociations, GetAccountContactInput, GetConnectionInput, ListAccountContactsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, DealMetadata, DealsPage, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetDealInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListProductsForEcommerceOrderInput, AccountContactDeletion, AccountDeletion, ConnectionDeletion, DealDeletion, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, TagDeletion, UpdateAccountInput, UpdateAccountContactInput, UpdateConnectionInput, UpdateContactInput, SyncContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput, ApplyTagToContactInput, ContactTagRemoval, RemoveTagFromContactInput, SetContactListMembershipInput, Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
 
 const numericId = /^[0-9]{1,24}$/;
 const countString = /^\+?[0-9]+$/;
@@ -23,6 +24,7 @@ interface ProviderOutcome {
   failure?: Failure;
   retry?: boolean;
   retryAfterMs?: number;
+  interruptedResponse?: ProviderResponse;
 }
 
 /** Authenticated ActiveCampaign API client with call-time API Key resolution. */
@@ -188,11 +190,12 @@ export class ActiveCampaignClient {
     operation: string,
     path: string,
     method: 'GET' | 'DELETE' | 'PUT' | 'POST',
-    payload?: Record<string, Record<string, unknown>>,
+    payload?: Record<string, unknown>,
+    signal = call.context.cancellationSignal,
   ): Promise<ProviderOutcome | { response: ProviderResponse; tooLarge?: boolean }> {
     let apiKey: string;
     try {
-      const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const resolved = await this.credentials.resolve(call, signal);
       apiKey = resolved.apiKey instanceof SecretString ? resolved.apiKey.reveal() : '';
     } catch {
       return {
@@ -217,7 +220,7 @@ export class ActiveCampaignClient {
       maxResponseBytes: this.maxResponseBytes,
       timeoutMs: this.timeoutMs,
       addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     try {
       return { response: await this.sendRequest(request) };
@@ -225,8 +228,10 @@ export class ActiveCampaignClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         const response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         return { response, tooLarge: true };
-      } else
-        return { retry: true, failure: failure(operation, 'TRANSPORT', 'ActiveCampaign request failed') };
+      }
+      if ((error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined)
+        return {retry:true, failure:failure(operation,'TRANSPORT','ActiveCampaign response was interrupted'),interruptedResponse:{status:error.status,headers:error.headers ?? {},body:new Uint8Array()}};
+      return { retry: true, failure: failure(operation, 'TRANSPORT', 'ActiveCampaign request failed') };
     }
   }
 
@@ -400,6 +405,256 @@ export class ActiveCampaignClient {
   /** Bind the updateTag Mutation. */
   updateTag(): UpdateTagOperation {
     return new UpdateTagOperation(this);
+  }
+
+  /** Apply an existing tag to a contact. */
+  applyTagToContact(): ApplyTagToContactOperation {
+    return new ApplyTagToContactOperation(this);
+  }
+  /** Remove a tag association or confirm its absence. */
+  removeTagFromContact(): RemoveTagFromContactOperation {
+    return new RemoveTagFromContactOperation(this);
+  }
+  /** Subscribe a contact after checking its current list membership. */
+  subscribeContactToList(): SubscribeContactToListOperation {
+    return new SubscribeContactToListOperation(this);
+  }
+  /** Unsubscribe a contact after checking its current list membership. */
+  unsubscribeContactFromList(): UnsubscribeContactFromListOperation {
+    return new UnsubscribeContactFromListOperation(this);
+  }
+
+  private async contactRequest(
+    call: Call,
+    operation: string,
+    path: string,
+    method: 'GET' | 'POST' | 'DELETE',
+    payload?: Record<string, unknown>,
+    signal = call.context.cancellationSignal,
+  ) {
+    const result = await this.request(call, operation, path, method, payload, signal);
+    if ('response' in result) return { ...result, interrupted: false };
+    if (result.interruptedResponse)
+      return { response: result.interruptedResponse, interrupted: true, tooLarge: false };
+    return result;
+  }
+
+  /** Write a tag relationship and validate the provider confirmation. */
+  async changeTag<O>(
+    call: Call,
+    operation: string,
+    input: ApplyTagToContactInput | RemoveTagFromContactInput,
+    empty: O,
+    method: 'POST' | 'DELETE',
+    accepted: readonly number[],
+    project: (body: Uint8Array, status: number) => [O, string],
+    branch: string,
+  ): Promise<MutationAttempt<O>> {
+    if (!isNumericId(input.contactId) || !isNumericId(input.tagId))
+      return newMutationBranch(
+        'defect',
+        empty,
+        {},
+        failure(operation, 'VALIDATION', 'contact or tag ID must be numeric'),
+      );
+    const path = '/contacts/' + input.contactId + '/tags';
+    const result =
+      method === 'POST'
+        ? await this.contactRequest(call, operation, path, method, {
+            tagIds: [input.tagId],
+            createMissing: false,
+          })
+        : await this.contactRequest(call, operation, path + '/' + input.tagId, method);
+    if (!('response' in result))
+      return newMutationRetry(failure(operation, 'TRANSPORT', 'ActiveCampaign request failed'));
+    const { status, headers, body } = result.response;
+    if (
+      (status < 200 || status >= 300) &&
+      status !== 429 &&
+      status !== 503 &&
+      (result.interrupted ||
+        result.tooLarge ||
+        body.length > this.maxResponseBytes ||
+        call.context.attempt > 1 ||
+        !isDefiniteRefusal(status, body))
+    )
+      return newMutationRetry(failure(operation, 'TRANSPORT', 'ActiveCampaign request outcome is unknown'));
+    if (status === 429 || status === 408 || status >= 500)
+      return newMutationRetry(
+        failure(
+          operation,
+          status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY',
+          'ActiveCampaign is temporarily unavailable',
+        ),
+        parseRetryAfter(headerValue(headers['retry-after'])),
+      );
+    if (!accepted.includes(status))
+      return status === 404
+        ? newMutationBranch('notFound', empty, {}, failure(operation, 'NOT_FOUND', 'contact was not found'))
+        : newMutationBranch(
+            'providerRejected',
+            empty,
+            {},
+            failure(operation, 'PROVIDER_REJECTION', 'ActiveCampaign rejected HTTP ' + status),
+          );
+    if (result.interrupted)
+      return newMutationRetry(failure(operation, 'TRANSPORT', 'ActiveCampaign response was interrupted'));
+    if (result.tooLarge || body.length > this.maxResponseBytes)
+      return newMutationRetry(
+        failure(operation, 'RESPONSE_TOO_LARGE', 'ActiveCampaign response exceeded the configured limit'),
+      );
+    try {
+      const [value, identifier] = project(body, status);
+      return newMutationBranch(branch, value, membershipReceipt(call, identifier));
+    } catch {
+      return newMutationRetry(
+        failure(operation, 'PROTOCOL', 'ActiveCampaign returned an invalid tag confirmation'),
+      );
+    }
+  }
+
+  /** Read the membership and bound possible writes using the Dex dispatch fence. */
+  async changeMembership(
+    call: Call,
+    definition: MutationDefinition,
+    input: SetContactListMembershipInput,
+    branch: string,
+    target: number,
+  ): Promise<MutationAttempt<ContactListMembership>> {
+    const operation = definition.operation.operationId;
+    const empty = { id: '', contactId: '', listId: '', status: 0 };
+    const reason = (kind: Failure['kind']) =>
+      failure(operation, kind, 'ActiveCampaign membership change could not be confirmed');
+    if (!isNumericId(input.contactId) || !isNumericId(input.listId))
+      return newMutationBranch('defect', empty, {}, reason('VALIDATION'));
+    let fence: Fence;
+    const cap = call.maxSendsOverride ?? definition.maxSends ?? 3;
+    try {
+      fence = new Fence(call, definition.stepDefaults.executeMethodTimeoutMs ?? 0, { maxSends: cap });
+    } catch {
+      return newMutationBranch('defect', empty, {}, reason('LOCAL_DEFECT'));
+    }
+    try {
+      if (call.context.hasLastHeartbeatValue()) {
+        const checkpoint = call.context.getLastHeartbeatValue();
+        if (checkpoint === null || typeof checkpoint !== 'object' || Array.isArray(checkpoint))
+          return newMutationRetry(reason('AVAILABILITY'));
+      }
+    } catch {
+      return newMutationRetry(reason('AVAILABILITY'));
+    }
+    const decision = fence.decide();
+    if (decision.kind === 'failClosed') return newMutationRetry(reason('AVAILABILITY'));
+    const prior = decision.priorSendUpperBound ?? 0;
+    if (!prior) {
+      const read = await this.contactRequest(
+        call,
+        operation,
+        '/contactLists?contact=' + input.contactId + '&limit=100&offset=0',
+        'GET',
+      );
+      if (!('response' in read))
+        return read.retry
+          ? newMutationRetry(reason('TRANSPORT'))
+          : newMutationBranch('defect', empty, {}, reason('AUTHENTICATION'));
+      const { status, body, headers } = read.response;
+      if (status === 408 || status === 429 || status >= 500)
+        return newMutationRetry(
+          reason(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY'),
+          parseRetryAfter(headerValue(headers['retry-after'])),
+        );
+      if (status !== 200)
+        return newMutationBranch('providerRejected', empty, {}, reason('PROVIDER_REJECTION'));
+      if (read.interrupted || read.tooLarge || body.length > this.maxResponseBytes)
+        return newMutationRetry(reason('PROTOCOL'));
+      let matches: ContactListMembership[];
+      try {
+        const envelope = record(parseMemberships(body));
+        const rows = envelope.contactlists;
+        if (!Array.isArray(rows) || count(text(record(envelope.meta), 'total')) > rows.length)
+          throw new Error('incomplete membership page');
+        matches = rows
+          .map((row) => contactMembership(record(row), input.contactId))
+          .filter((row) => row.listId === input.listId);
+        if (matches.length > 1) throw new Error('duplicate list membership');
+      } catch {
+        return newMutationRetry(reason('PROTOCOL'));
+      }
+      if (matches[0]?.status === target)
+        return newMutationBranch(branch, matches[0], membershipReceipt(call, matches[0].id));
+      if (!matches.length && target === 2)
+        return newMutationBranch(
+          branch,
+          { id: '', contactId: input.contactId, listId: input.listId, status: target },
+          membershipReceipt(call, ''),
+        );
+    }
+    if (decision.kind === 'readBackRequired')
+      return newMutationUncertain(empty, reason('TRANSPORT'), membershipReceipt(call, ''));
+    const payload = { contactList: { contact: input.contactId, list: input.listId, status: target } };
+    let result;
+    try {
+      result = await fence.dispatch((signal) =>
+        this.contactRequest(call, operation, '/contactLists', 'POST', payload, signal),
+      );
+    } catch (error) {
+      if (error instanceof CheckpointError || error instanceof InsufficientTimeError)
+        return newMutationRetry(reason('AVAILABILITY'));
+      return prior + 1 >= cap
+        ? newMutationUncertain(empty, reason('TRANSPORT'), membershipReceipt(call, ''))
+        : newMutationRetry(reason('TRANSPORT'));
+    }
+    const response = 'response' in result ? result.response : undefined;
+    const status = response?.status ?? 0;
+    const tooLarge =
+      response &&
+      (('tooLarge' in result && result.tooLarge) || response.body.length > this.maxResponseBytes);
+    const interrupted = 'interrupted' in result && result.interrupted;
+    const credentialLost = 'failure' in result && result.failure?.kind === 'AUTHENTICATION';
+    if (
+      status === 429 ||
+      status === 503 ||
+      (!prior && credentialLost) ||
+      (!prior && response && !tooLarge && !interrupted && isDefiniteRefusal(status, response.body))
+    ) {
+      try {
+        await fence.recordCanResend();
+      } catch {
+        return newMutationRetry(reason('AVAILABILITY'));
+      }
+      if (credentialLost) return newMutationBranch('defect', empty, {}, reason('AUTHENTICATION'));
+      if (status === 429 || status === 503)
+        return newMutationRetry(
+          reason(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY'),
+          parseRetryAfter(headerValue(response?.headers['retry-after'])),
+        );
+      return newMutationBranch('providerRejected', empty, {}, reason('PROVIDER_REJECTION'));
+    }
+    let unknown: Failure['kind'];
+    if (!response) unknown = credentialLost ? 'AUTHENTICATION' : 'TRANSPORT';
+    else if (status === 200 || status === 201) {
+      try {
+        if (tooLarge || interrupted) throw new Error('response incomplete');
+        const value = contactMembership(
+          record(record(parseMemberships(response.body)).contactlist),
+          input.contactId,
+        );
+        if (value.listId !== input.listId || value.status !== target)
+          throw new Error('membership does not match request');
+        try {
+          await fence.recordProviderId(value.id);
+        } catch {
+          /* Provider confirmation already identifies this membership. */
+        }
+        return newMutationBranch(branch, value, membershipReceipt(call, value.id));
+      } catch {
+        unknown = 'PROTOCOL';
+      }
+    } else unknown = 'AVAILABILITY';
+    const identifier = credentialLost ? (decision.marker?.providerId ?? '') : '';
+    return prior + 1 >= cap
+      ? newMutationUncertain(empty, reason(unknown), membershipReceipt(call, identifier))
+      : newMutationRetry(reason(unknown));
   }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
@@ -2052,5 +2307,130 @@ export class UpdateTagOperation implements Mutation<UpdateTagInput, TagMetadata>
       tag,
       empty,
     );
+  }
+}
+
+function membershipReceipt(call: Call, identifier: string) {
+  return {
+    callId: call.id,
+    idempotencyKey: call.idempotencyKey,
+    provider: 'activecampaign',
+    providerObjectId: identifier,
+    observedAt: new Date().toISOString(),
+  };
+}
+
+/** Apply an existing tag to a contact. */
+export class ApplyTagToContactOperation implements Mutation<ApplyTagToContactInput, ContactTagAssociation> {
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated applyTagToContact contract. */
+  definition(): MutationDefinition {
+    return ApplyTagToContactDefinition;
+  }
+  /** Correlate attempts using the Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Apply an existing tag to a contact. */
+  async invoke(call: Call, input: ApplyTagToContactInput): Promise<MutationAttempt<ContactTagAssociation>> {
+    return this.client.changeTag(
+      call,
+      'applyTagToContact',
+      input,
+      { associationId: '', contactId: '', tagId: '' },
+      'POST',
+      [201],
+      (body) => {
+        const rows = record(parseJSON(body)).contacttags;
+        if (!Array.isArray(rows) || rows.length !== 1) throw new Error('expected one tag');
+        const value = contactTag(record(rows[0]), input.contactId);
+        if (value.tagId !== input.tagId) throw new Error('unexpected tag');
+        return [value, value.associationId];
+      },
+      'applied',
+    );
+  }
+}
+
+/** Remove a tag association or confirm its absence. */
+export class RemoveTagFromContactOperation
+  implements Mutation<RemoveTagFromContactInput, ContactTagRemoval>
+{
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated removeTagFromContact contract. */
+  definition(): MutationDefinition {
+    return RemoveTagFromContactDefinition;
+  }
+  /** Correlate attempts using the Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Remove a tag association or confirm its absence. */
+  async invoke(call: Call, input: RemoveTagFromContactInput): Promise<MutationAttempt<ContactTagRemoval>> {
+    return this.client.changeTag<ContactTagRemoval>(
+      call,
+      'removeTagFromContact',
+      input,
+      { contactId: '', tagId: '', removed: false },
+      'DELETE',
+      [200, 204, 404],
+      (body, status) => {
+        if (status === 200 && body.length)
+          JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(body));
+        return [
+          { contactId: input.contactId, tagId: input.tagId, removed: true },
+          input.contactId + ':' + input.tagId,
+        ];
+      },
+      'removed',
+    );
+  }
+}
+
+/** Subscribe a contact after checking its current list membership. */
+export class SubscribeContactToListOperation
+  implements Mutation<SetContactListMembershipInput, ContactListMembership>
+{
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated subscribeContactToList contract. */
+  definition(): MutationDefinition {
+    return SubscribeContactToListDefinition;
+  }
+  /** Correlate attempts using the Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Subscribe a contact after checking its current list membership. */
+  async invoke(
+    call: Call,
+    input: SetContactListMembershipInput,
+  ): Promise<MutationAttempt<ContactListMembership>> {
+    return this.client.changeMembership(call, this.definition(), input, 'subscribed', 1);
+  }
+}
+
+/** Unsubscribe a contact after checking its current list membership. */
+export class UnsubscribeContactFromListOperation
+  implements Mutation<SetContactListMembershipInput, ContactListMembership>
+{
+  /** Bind the authenticated provider client. */
+  constructor(private readonly client: ActiveCampaignClient) {}
+  /** Return the generated unsubscribeContactFromList contract. */
+  definition(): MutationDefinition {
+    return UnsubscribeContactFromListDefinition;
+  }
+  /** Correlate attempts using the Dex Call ID. */
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+  /** Unsubscribe a contact after checking its current list membership. */
+  async invoke(
+    call: Call,
+    input: SetContactListMembershipInput,
+  ): Promise<MutationAttempt<ContactListMembership>> {
+    return this.client.changeMembership(call, this.definition(), input, 'unsubscribed', 2);
   }
 }

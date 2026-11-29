@@ -17,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembershipsPage, ContactMetadata, ContactTagAssociations, ContactsPage, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, SyncContactInput, TagDeletion, TagMetadata, TagsPage, UpdateAccountContactInput, UpdateAccountInput, UpdateConnectionInput, UpdateContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput
+from ..models import AccountContactAssociation, AccountContactDeletion, AccountContactsPage, AccountDeletion, AccountMetadata, AccountsPage, ApplyTagToContactInput, ConnectionDeletion, ConnectionMetadata, ConnectionsPage, ContactListMembership, ContactListMembershipsPage, ContactMetadata, ContactTagAssociation, ContactTagAssociations, ContactTagRemoval, ContactsPage, DealDeletion, DealMetadata, DealNoteMetadata, DealNotesPage, DealsPage, DeleteAccountContactInput, DeleteAccountInput, DeleteConnectionInput, DeleteDealInput, DeleteEcommerceCustomerInput, DeleteTagInput, EcommerceCustomerDeletion, EcommerceCustomerMetadata, EcommerceCustomersPage, EcommerceOrderMetadata, EcommerceOrderProductMetadata, EcommerceOrderProductsPage, EcommerceOrdersPage, GetAccountContactInput, GetAccountInput, GetConnectionInput, GetContactInput, GetDealInput, GetDealNoteInput, GetEcommerceCustomerInput, GetEcommerceOrderInput, GetEcommerceOrderProductInput, GetListInput, GetTagInput, ListAccountContactsInput, ListAccountsInput, ListConnectionsInput, ListContactListMembershipsInput, ListContactTagsInput, ListContactsInput, ListDealNotesInput, ListDealsInput, ListEcommerceCustomersInput, ListEcommerceOrderProductsInput, ListEcommerceOrdersInput, ListListsInput, ListMetadata, ListProductsForEcommerceOrderInput, ListTagsInput, ListsPage, RemoveTagFromContactInput, SetContactListMembershipInput, SyncContactInput, TagDeletion, TagMetadata, TagsPage, UpdateAccountContactInput, UpdateAccountInput, UpdateConnectionInput, UpdateContactInput, UpdateDealInput, UpdateDealNoteInput, UpdateEcommerceCustomerInput, UpdateTagInput
 
 StepInput = TypeVar("StepInput")
 
@@ -1324,6 +1324,8 @@ def new_delete_account_step(
     defect: dex.StepTarget[MutationResult[AccountDeletion]] | None = None,
     result_attribute: dex.Attribute[MutationResult[AccountDeletion]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteAccountInput, AccountDeletion]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1374,6 +1376,8 @@ def new_delete_account_contact_step(
     defect: dex.StepTarget[MutationResult[AccountContactDeletion]] | None = None,
     result_attribute: dex.Attribute[MutationResult[AccountContactDeletion]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteAccountContactInput, AccountContactDeletion]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1424,6 +1428,8 @@ def new_delete_connection_step(
     defect: dex.StepTarget[MutationResult[ConnectionDeletion]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ConnectionDeletion]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteConnectionInput, ConnectionDeletion]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1474,6 +1480,8 @@ def new_delete_deal_step(
     defect: dex.StepTarget[MutationResult[DealDeletion]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DealDeletion]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteDealInput, DealDeletion]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1524,6 +1532,8 @@ def new_delete_ecommerce_customer_step(
     defect: dex.StepTarget[MutationResult[EcommerceCustomerDeletion]] | None = None,
     result_attribute: dex.Attribute[MutationResult[EcommerceCustomerDeletion]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteEcommerceCustomerInput, EcommerceCustomerDeletion]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1574,6 +1584,8 @@ def new_delete_tag_step(
     defect: dex.StepTarget[MutationResult[TagDeletion]] | None = None,
     result_attribute: dex.Attribute[MutationResult[TagDeletion]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteTagInput, TagDeletion]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1625,6 +1637,8 @@ def new_update_account_step(
     defect: dex.StepTarget[MutationResult[AccountMetadata]] | None = None,
     result_attribute: dex.Attribute[MutationResult[AccountMetadata]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateAccountInput, AccountMetadata]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1678,6 +1692,8 @@ def new_update_account_contact_step(
     defect: dex.StepTarget[MutationResult[AccountContactAssociation]] | None = None,
     result_attribute: dex.Attribute[MutationResult[AccountContactAssociation]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateAccountContactInput, AccountContactAssociation]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1731,6 +1747,8 @@ def new_update_connection_step(
     defect: dex.StepTarget[MutationResult[ConnectionMetadata]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ConnectionMetadata]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateConnectionInput, ConnectionMetadata]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1784,6 +1802,8 @@ def new_update_contact_step(
     defect: dex.StepTarget[MutationResult[ContactMetadata]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ContactMetadata]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateContactInput, ContactMetadata]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1836,6 +1856,8 @@ def new_sync_contact_step(
     defect: dex.StepTarget[MutationResult[ContactMetadata]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ContactMetadata]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, SyncContactInput, ContactMetadata]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1887,6 +1909,8 @@ def new_update_deal_step(
     defect: dex.StepTarget[MutationResult[DealMetadata]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DealMetadata]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateDealInput, DealMetadata]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1940,6 +1964,8 @@ def new_update_deal_note_step(
     defect: dex.StepTarget[MutationResult[DealNoteMetadata]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DealNoteMetadata]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateDealNoteInput, DealNoteMetadata]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -1993,6 +2019,8 @@ def new_update_ecommerce_customer_step(
     defect: dex.StepTarget[MutationResult[EcommerceCustomerMetadata]] | None = None,
     result_attribute: dex.Attribute[MutationResult[EcommerceCustomerMetadata]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateEcommerceCustomerInput, EcommerceCustomerMetadata]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -2046,6 +2074,8 @@ def new_update_tag_step(
     defect: dex.StepTarget[MutationResult[TagMetadata]] | None = None,
     result_attribute: dex.Attribute[MutationResult[TagMetadata]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateTagInput, TagMetadata]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("ActiveCampaign Step connection name must match its connection reference")
@@ -2083,6 +2113,217 @@ def new_update_tag_step(
     )
 
 setattr(new_update_tag_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_apply_tag_to_contact_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ApplyTagToContactInput],
+    applied: dex.StepTarget[MutationResult[ContactTagAssociation]],
+    not_found: dex.StepTarget[MutationResult[ContactTagAssociation]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[ContactTagAssociation]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[ContactTagAssociation]] | None = None,
+    defect: dex.StepTarget[MutationResult[ContactTagAssociation]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ContactTagAssociation]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, ApplyTagToContactInput, ContactTagAssociation]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "applied": applied,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "apply_tag_to_contact"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_apply_tag_to_contact_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_remove_tag_from_contact_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], RemoveTagFromContactInput],
+    removed: dex.StepTarget[MutationResult[ContactTagRemoval]],
+    provider_rejected: dex.StepTarget[MutationResult[ContactTagRemoval]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[ContactTagRemoval]] | None = None,
+    defect: dex.StepTarget[MutationResult[ContactTagRemoval]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ContactTagRemoval]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, RemoveTagFromContactInput, ContactTagRemoval]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "removed": removed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "remove_tag_from_contact"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_remove_tag_from_contact_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_subscribe_contact_to_list_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SetContactListMembershipInput],
+    subscribed: dex.StepTarget[MutationResult[ContactListMembership]],
+    uncertain: dex.StepTarget[MutationResult[ContactListMembership]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[ContactListMembership]] | None = None,
+    defect: dex.StepTarget[MutationResult[ContactListMembership]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ContactListMembership]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, SetContactListMembershipInput, ContactListMembership]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "subscribed": subscribed,
+    }
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "subscribe_contact_to_list"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_subscribe_contact_to_list_step, '__module__', 'dex_connectors.activecampaign.steps')
+
+def new_unsubscribe_contact_from_list_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SetContactListMembershipInput],
+    unsubscribed: dex.StepTarget[MutationResult[ContactListMembership]],
+    uncertain: dex.StepTarget[MutationResult[ContactListMembership]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[ContactListMembership]] | None = None,
+    defect: dex.StepTarget[MutationResult[ContactListMembership]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ContactListMembership]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, SetContactListMembershipInput, ContactListMembership]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("ActiveCampaign Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("ActiveCampaign Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("ActiveCampaign Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "unsubscribed": unsubscribed,
+    }
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "unsubscribe_contact_from_list"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_unsubscribe_contact_from_list_step, '__module__', 'dex_connectors.activecampaign.steps')
 
 
 def _bound_operation(connection: Connection, operation_name: str) -> Any:

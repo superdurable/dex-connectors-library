@@ -28,6 +28,7 @@ From the Python package directory, run `uv run pytest examples/contact_inspectio
 ```sh
 uv run dexcli visualize examples/contact_inspection/account_inspection.py --language python --schema-version 2.0 --lint app --json --out /tmp/activecampaign-account-python --open=false
 uv run dexcli visualize examples/contact_inspection/resource_update.py --language python --schema-version 2.0 --lint app --json --out /tmp/activecampaign-update-python --open=false
+uv run dexcli visualize examples/contact_inspection/contact_membership.py --language python --schema-version 2.0 --lint app --json --out /tmp/activecampaign-membership-python --open=false
 ```
 
 ## Inspect relationships and commerce connections
@@ -72,3 +73,5 @@ The Worker registers [ActiveCampaignResourceUpdatePython](resource_update.py). S
 | `tag` | Tag name and the supplied `tagDescription`. A blank description clears it |
 
 The Flow returns a Dex receipt with the provider object ID and call identity. The connector sends the same fields when a Step retries.
+
+The [contact membership Flow](contact_membership.py) accepts `action`, `contactId`, and `targetId`. Use `applyTagToContact` or `removeTagFromContact` with a tag ID, and `subscribeContactToList` or `unsubscribeContactFromList` with a list ID. The Flow returns the mutation receipt. An existing matching subscription completes after the membership read. An absent membership also satisfies unsubscribe.

@@ -257,6 +257,7 @@ export const UpdateEcommerceCustomerDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateEcommerceCustomer. */
 export const UpdateEcommerceCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -286,6 +287,7 @@ export const DeleteEcommerceCustomerDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteEcommerceCustomer. */
 export const DeleteEcommerceCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -381,6 +383,7 @@ export const UpdateConnectionDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateConnection. */
 export const UpdateConnectionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -410,6 +413,7 @@ export const DeleteConnectionDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteConnection. */
 export const DeleteConnectionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -505,6 +509,7 @@ export const UpdateAccountContactDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateAccountContact. */
 export const UpdateAccountContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -534,6 +539,7 @@ export const DeleteAccountContactDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteAccountContact. */
 export const DeleteAccountContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -629,6 +635,7 @@ export const UpdateAccountDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateAccount. */
 export const UpdateAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -658,6 +665,7 @@ export const DeleteAccountDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteAccount. */
 export const DeleteAccountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -691,6 +699,68 @@ export const ListContactListMembershipsDefinition: QueryDefinition = {
 /** Manifest metadata for listContactListMemberships. */
 export const ListContactListMembershipsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for subscribeContactToList. */
+export const SubscribeContactToListBranch = {
+  Subscribed: "subscribed",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the list-membership operation. */
+export const SubscribeContactToListBranchSubscribed = SubscribeContactToListBranch.Subscribed;
+/** A bounded subscription change could not be confirmed. */
+export const SubscribeContactToListBranchUncertain = SubscribeContactToListBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const SubscribeContactToListBranchProviderRejected = SubscribeContactToListBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const SubscribeContactToListBranchDefect = SubscribeContactToListBranch.Defect;
+/** Manifest definition for subscribeContactToList. */
+export const SubscribeContactToListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "subscribeContactToList" },
+  branches: [
+    { id: "subscribed", description: "ActiveCampaign completed the list-membership operation." },
+    { id: "uncertain", description: "A bounded subscription change could not be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for subscribeContactToList. */
+export const SubscribeContactToListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unsubscribeContactFromList. */
+export const UnsubscribeContactFromListBranch = {
+  Unsubscribed: "unsubscribed",
+  Uncertain: "uncertain",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the list-membership operation. */
+export const UnsubscribeContactFromListBranchUnsubscribed = UnsubscribeContactFromListBranch.Unsubscribed;
+/** A bounded subscription change could not be confirmed. */
+export const UnsubscribeContactFromListBranchUncertain = UnsubscribeContactFromListBranch.Uncertain;
+/** ActiveCampaign conclusively rejected the request. */
+export const UnsubscribeContactFromListBranchProviderRejected = UnsubscribeContactFromListBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const UnsubscribeContactFromListBranchDefect = UnsubscribeContactFromListBranch.Defect;
+/** Manifest definition for unsubscribeContactFromList. */
+export const UnsubscribeContactFromListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unsubscribeContactFromList" },
+  branches: [
+    { id: "unsubscribed", description: "ActiveCampaign completed the list-membership operation." },
+    { id: "uncertain", description: "A bounded subscription change could not be confirmed.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for unsubscribeContactFromList. */
+export const UnsubscribeContactFromListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listContactTags. */
 export const ListContactTagsBranch = {
   Listed: "listed",
@@ -723,6 +793,70 @@ export const ListContactTagsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listContactTags. */
 export const ListContactTagsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for applyTagToContact. */
+export const ApplyTagToContactBranch = {
+  Applied: "applied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the contact-tag operation. */
+export const ApplyTagToContactBranchApplied = ApplyTagToContactBranch.Applied;
+/** The contact does not exist. */
+export const ApplyTagToContactBranchNotFound = ApplyTagToContactBranch.NotFound;
+/** ActiveCampaign conclusively rejected the request. */
+export const ApplyTagToContactBranchProviderRejected = ApplyTagToContactBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const ApplyTagToContactBranchInvalidResponse = ApplyTagToContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ApplyTagToContactBranchDefect = ApplyTagToContactBranch.Defect;
+/** Manifest definition for applyTagToContact. */
+export const ApplyTagToContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "applyTagToContact" },
+  branches: [
+    { id: "applied", description: "ActiveCampaign completed the contact-tag operation." },
+    { id: "notFound", description: "The contact does not exist.", optional: true },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for applyTagToContact. */
+export const ApplyTagToContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeTagFromContact. */
+export const RemoveTagFromContactBranch = {
+  Removed: "removed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ActiveCampaign completed the contact-tag operation. */
+export const RemoveTagFromContactBranchRemoved = RemoveTagFromContactBranch.Removed;
+/** ActiveCampaign conclusively rejected the request. */
+export const RemoveTagFromContactBranchProviderRejected = RemoveTagFromContactBranch.ProviderRejected;
+/** ActiveCampaign returned malformed or oversized JSON. */
+export const RemoveTagFromContactBranchInvalidResponse = RemoveTagFromContactBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const RemoveTagFromContactBranchDefect = RemoveTagFromContactBranch.Defect;
+/** Manifest definition for removeTagFromContact. */
+export const RemoveTagFromContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeTagFromContact" },
+  branches: [
+    { id: "removed", description: "ActiveCampaign completed the contact-tag operation." },
+    { id: "providerRejected", description: "ActiveCampaign conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "ActiveCampaign returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeTagFromContact. */
+export const RemoveTagFromContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listDealNotes. */
 export const ListDealNotesBranch = {
@@ -815,6 +949,7 @@ export const UpdateDealNoteDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateDealNote. */
 export const UpdateDealNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -910,6 +1045,7 @@ export const UpdateDealDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateDeal. */
 export const UpdateDealMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -939,6 +1075,7 @@ export const DeleteDealDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteDeal. */
 export const DeleteDealMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1034,6 +1171,7 @@ export const UpdateTagDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateTag. */
 export const UpdateTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1063,6 +1201,7 @@ export const DeleteTagDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteTag. */
 export const DeleteTagMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1216,6 +1355,7 @@ export const SyncContactDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for syncContact. */
 export const SyncContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -1249,6 +1389,7 @@ export const UpdateContactDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateContact. */
 export const UpdateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

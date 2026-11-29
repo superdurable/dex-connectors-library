@@ -11,3 +11,5 @@ Sign in to [ActiveCampaign](https://www.activecampaign.com/login), open Settings
 Live ActiveCampaign authorization and responses have not been verified locally. Package release is independent of the Go and Python releases.
 
 Monetary values are signed integer minor units. Counts, quantities and monetary values must fit JavaScript’s safe integer range. The connector selects `invalidResponse` when it cannot represent the provider value exactly.
+
+The [contact membership Flow](examples/contact-inspection/contact-membership.ts) accepts `action`, `contactId`, and `targetId`. Use `applyTagToContact` or `removeTagFromContact` with a tag ID, and `subscribeContactToList` or `unsubscribeContactFromList` with a list ID. The Flow returns the mutation receipt. An existing matching subscription completes after the membership read. An absent membership also satisfies unsubscribe.

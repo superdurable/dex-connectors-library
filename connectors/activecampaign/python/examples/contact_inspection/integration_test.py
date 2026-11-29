@@ -35,6 +35,7 @@ from .commerce_connection_inspection import (
     CommerceConnectionPageSelection,
 )
 from .contact_audience import AudienceSelection, ContactAudience, ContactAudienceFlow
+from .contact_membership import ContactMembershipFlow, MembershipSelection
 from .deal_inspection import DealInspection, DealInspectionFlow, DealPageSelection
 from .deal_note_inspection import DealNoteInspection, DealNoteInspectionFlow, DealNotePageSelection
 from .ecommerce_customer_inspection import (
@@ -396,6 +397,94 @@ async def test_replacement_receipt_after_retry(
                 assert receipt.provider_object_id == scenario["expected"]["output"]["id"]
                 assert receipt.observed_at
                 assert calls == [(exchange["method"], "/api/3" + exchange["path"], {envelope: fields})] * 2
+        finally:
+            await worker.stop()
+            await worker_task
+            cache.close()
+            await connection.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "scenario_name",
+    [
+        "applyTagToContact-success",
+        "removeTagFromContact-success",
+        "subscribeContactToList-already-at-target",
+        "unsubscribeContactFromList-already-absent",
+        "subscribeContactToList-recover-after-500",
+        "unsubscribeContactFromList-recover-after-503",
+    ],
+)
+async def test_contact_membership_receipt(tmp_path: Path, scenario_name: str) -> None:
+    """Compare requests across real Dex attempts and inspect the final receipt."""
+    fixture = Path(
+        os.environ.get(
+            "CONNECTOR_CONFORMANCE_FIXTURE",
+            Path(__file__).resolve().parents[5] / "conformance/connectors/activecampaign/scenarios.json",
+        )
+    )
+    recordings = {s["name"]: s for s in json.loads(fixture.read_text())["scenarios"]}
+    scenario = recordings[scenario_name]
+    source = scenario["input"]
+    selection = MembershipSelection(
+        scenario["operation"], source["contactId"], source.get("listId") or source["tagId"]
+    )
+    calls = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        exchange = scenario["exchanges"][len(calls)]
+        calls.append(
+            (
+                request.method,
+                request.url.path,
+                dict(request.url.params),
+                json.loads(request.content) if request.content else None,
+            )
+        )
+        assert request.headers["Api-Token"] == "synthetic-api-key"
+        assert "Idempotency-Key" not in request.headers
+        return httpx.Response(exchange["status"], content=exchange.get("body", ""))
+
+    reference = ConnectionRef("activecampaign", CONNECTION_NAME)
+    address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
+        provider = Client(
+            Config(base_url="http://127.0.0.1:12345/api/3"),
+            StaticCredentialProvider({reference: Credentials(SecretString("synthetic-api-key"))}),
+            http_client,
+        )
+        connection = new_connection(provider, reference)
+        flow = ContactMembershipFlow(connection)
+        registry = dex.Registry([flow], allow_async_handlers=True)
+        cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
+        worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
+        worker_task = asyncio.create_task(worker.start())
+        try:
+            await worker.wait_pull_registered(timeout=15)
+            async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
+                flow_id = f"activecampaign-write-{uuid4().hex}"
+                await client.start_flow(flow, flow_id, selection)
+                outcome = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
+                assert outcome.status == dex.FlowStatus.COMPLETED, outcome.error_message
+                receipt = outcome.single_output(Receipt)
+                assert receipt.call_id and receipt.call_id == receipt.idempotency_key
+                assert receipt.provider == "activecampaign"
+                output = scenario["expected"]["output"]
+                assert receipt.provider_object_id == (
+                    output.get(
+                        "id", output.get("associationId", selection.contact_id + ":" + selection.target_id)
+                    )
+                )
+                assert calls == [
+                    (
+                        e["method"],
+                        "/api/3" + e["path"],
+                        {k: v[0] for k, v in e.get("query", {}).items()},
+                        e.get("requestBody"),
+                    )
+                    for e in scenario["exchanges"]
+                ]
         finally:
             await worker.stop()
             await worker_task

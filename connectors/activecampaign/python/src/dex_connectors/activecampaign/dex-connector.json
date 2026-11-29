@@ -1243,6 +1243,114 @@
       }
     },
     {
+      "name": "new_subscribe_contact_to_list_step",
+      "kind": "mutation",
+      "operationId": "subscribeContactToList",
+      "inputType": "SetContactListMembershipInput",
+      "description": "Subscribe a contact to an email list with bounded sends.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "subscribed",
+          "field": "subscribed",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetContactListMembershipInput selects a contact and email list.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is the numeric provider email list ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_unsubscribe_contact_from_list_step",
+      "kind": "mutation",
+      "operationId": "unsubscribeContactFromList",
+      "inputType": "SetContactListMembershipInput",
+      "description": "Unsubscribe a contact from an email list with bounded sends.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "unsubscribed",
+          "field": "unsubscribed",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetContactListMembershipInput selects a contact and email list.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "listId": {
+            "description": "ListID is the numeric provider email list ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "listId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_contact_tags_step",
       "kind": "query",
       "operationId": "listContactTags",
@@ -1292,6 +1400,119 @@
         },
         "required": [
           "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_apply_tag_to_contact_step",
+      "kind": "mutation",
+      "operationId": "applyTagToContact",
+      "inputType": "ApplyTagToContactInput",
+      "description": "Apply one existing contact tag by ID without creating definitions.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "applied",
+          "field": "applied",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ApplyTagToContactInput applies an existing tag to one contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the numeric ID of an existing tag definition.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_remove_tag_from_contact_step",
+      "kind": "mutation",
+      "operationId": "removeTagFromContact",
+      "inputType": "RemoveTagFromContactInput",
+      "description": "Remove one tag from one contact by tag ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RemoveTagFromContactInput removes one tag from one contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the numeric provider contact ID.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the numeric provider tag ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "tagId"
         ],
         "type": "object"
       }

@@ -414,6 +414,13 @@ export interface ContactListMembershipsPage {
   /** Total is the provider's matching membership count. */
   "total": number;
 }
+/** SetContactListMembershipInput selects a contact and email list. */
+export interface SetContactListMembershipInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+  /** ListID is the numeric provider email list ID. */
+  "listId": string;
+}
 /** ListContactTagsInput selects one contact's tag associations. */
 export interface ListContactTagsInput {
   /** ContactID is the numeric provider contact ID. */
@@ -434,6 +441,29 @@ export interface ContactTagAssociations {
   "contactId": string;
   /** Tags contains the tag associations visible on the contact. */
   "tags": Array<ContactTagAssociation> | null;
+}
+/** ApplyTagToContactInput applies an existing tag to one contact. */
+export interface ApplyTagToContactInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+  /** TagID is the numeric ID of an existing tag definition. */
+  "tagId": string;
+}
+/** RemoveTagFromContactInput removes one tag from one contact. */
+export interface RemoveTagFromContactInput {
+  /** ContactID is the numeric provider contact ID. */
+  "contactId": string;
+  /** TagID is the numeric provider tag ID. */
+  "tagId": string;
+}
+/** ContactTagRemoval confirms that a tag is absent from one contact. */
+export interface ContactTagRemoval {
+  /** ContactID is the selected contact ID. */
+  "contactId": string;
+  /** TagID is the selected tag definition ID. */
+  "tagId": string;
+  /** Removed is true when the relationship is absent after the call. */
+  "removed": boolean;
 }
 /** ListDealNotesInput selects one page of notes attached to a deal. */
 export interface ListDealNotesInput {
@@ -964,6 +994,12 @@ export const ContactListMembershipsPageSchema = z.strictObject({
   "total": z.number().int(),
 }) satisfies z.ZodType<ContactListMembershipsPage>;
 
+/** Runtime validator for SetContactListMembershipInput. */
+export const SetContactListMembershipInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "listId": z.string(),
+}) satisfies z.ZodType<SetContactListMembershipInput>;
+
 /** Runtime validator for ListContactTagsInput. */
 export const ListContactTagsInputSchema = z.strictObject({
   "contactId": z.string(),
@@ -981,6 +1017,25 @@ export const ContactTagAssociationsSchema = z.strictObject({
   "contactId": z.string(),
   "tags": z.array(ContactTagAssociationSchema).nullable(),
 }) satisfies z.ZodType<ContactTagAssociations>;
+
+/** Runtime validator for ApplyTagToContactInput. */
+export const ApplyTagToContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "tagId": z.string(),
+}) satisfies z.ZodType<ApplyTagToContactInput>;
+
+/** Runtime validator for RemoveTagFromContactInput. */
+export const RemoveTagFromContactInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "tagId": z.string(),
+}) satisfies z.ZodType<RemoveTagFromContactInput>;
+
+/** Runtime validator for ContactTagRemoval. */
+export const ContactTagRemovalSchema = z.strictObject({
+  "contactId": z.string(),
+  "tagId": z.string(),
+  "removed": z.boolean(),
+}) satisfies z.ZodType<ContactTagRemoval>;
 
 /** Runtime validator for ListDealNotesInput. */
 export const ListDealNotesInputSchema = z.strictObject({

@@ -18,6 +18,7 @@ import { ConnectionName, ContactInspectionFlow } from '../../examples/contact-in
 import { ContactAudienceFlow } from '../../examples/contact-inspection/contact-audience.js';
 import { AccountContactInspectionFlow } from '../../examples/contact-inspection/account-contact-inspection.js';
 import { CommerceConnectionInspectionFlow } from '../../examples/contact-inspection/commerce-connection-inspection.js';
+import { ContactMembershipFlow } from '../../examples/contact-inspection/contact-membership.js';
 import { ResourceUpdateFlow } from '../../examples/contact-inspection/resource-update.js';
 import { ResourceDeletionFlow } from '../../examples/contact-inspection/resource-deletion.js';
 import { DealInspectionFlow } from '../../examples/contact-inspection/deal-inspection.js';
@@ -402,6 +403,121 @@ it.each([
           '/api/3' + exchange.path,
           { [envelope]: fields },
           'application/json',
+          undefined,
+          true,
+        ]),
+      );
+    } finally {
+      await client.close();
+      await worker.close();
+      cache.close();
+      await rm(directory, { recursive: true, force: true });
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  },
+  60_000,
+);
+
+interface RecordedMembershipChange {
+  name: string;
+  operation: string;
+  input: { contactId: string; tagId?: string; listId?: string };
+  expected: { output: { id?: string; associationId?: string } };
+  exchanges: {
+    method: string;
+    path: string;
+    query?: Record<string, string[]>;
+    requestBody?: unknown;
+    status: number;
+    body?: string;
+  }[];
+}
+it.each([
+  'applyTagToContact-success',
+  'removeTagFromContact-success',
+  'subscribeContactToList-already-at-target',
+  'unsubscribeContactFromList-already-absent',
+  'subscribeContactToList-recover-after-500',
+  'unsubscribeContactFromList-recover-after-503',
+])(
+  'runs %s across the Dex Worker and returns the membership receipt',
+  async (scenarioName) => {
+    const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
+    if (!dexAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running Dex service');
+    const scenario = recordings.find((entry) => entry.name === scenarioName) as
+      | RecordedMembershipChange
+      | undefined;
+    if (!scenario) throw new Error('missing membership recording');
+    const selection = {
+      action: scenario.operation,
+      contactId: scenario.input.contactId,
+      targetId: scenario.input.listId ?? scenario.input.tagId!,
+    };
+    const calls: unknown[] = [];
+    const server = createServer(async (request, response) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(Buffer.from(chunk));
+      const body = Buffer.concat(chunks).toString();
+      const url = new URL(request.url!, 'http://localhost');
+      const exchange = scenario.exchanges[calls.length];
+      calls.push([
+        request.method,
+        url.pathname,
+        Object.fromEntries(url.searchParams),
+        body ? JSON.parse(body) : undefined,
+        request.headers['idempotency-key'],
+        request.headers['api-token'] === 'synthetic-api-key',
+      ]);
+      response.writeHead(exchange?.status ?? 500).end(exchange?.body ?? '');
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('ActiveCampaign fixture port unavailable');
+    const directory = await mkdtemp(join(tmpdir(), 'dex-activecampaign-ts-integration-'));
+    const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
+    const provider = new ActiveCampaignClient(
+      { baseUrl: `http://127.0.0.1:${address.port}/api/3` },
+      {
+        resolve: async () => ({ apiKey: new SecretString('synthetic-api-key') }),
+      },
+    );
+    const connection = newConnection(provider, { provider: 'activecampaign', name: ConnectionName });
+    const flow = new ContactMembershipFlow(connection);
+    const registry = new Registry([flow]);
+    const worker = new Worker(registry, cache, { serverAddress: dexAddress });
+    const client = new Client(registry, cache, { serverAddress: dexAddress });
+    try {
+      await worker.start();
+      await worker.waitPullRegistered({ timeoutMs: 30_000 });
+      const flowId = 'activecampaign-write-' + randomUUID();
+      await client.startFlow(flow, flowId, selection);
+      const outcome = await client.waitForFlow(flowId, 40000);
+      expect(outcome.status, outcome.errorMessage).toBe('completed');
+      const receipt =
+        outcome.singleOutput(
+          jsonCodec<{
+            callId: string;
+            idempotencyKey: string;
+            provider: string;
+            providerObjectId: string;
+            observedAt: string;
+          }>(),
+        );
+      expect(receipt.callId).toBeTruthy();
+      expect(receipt.idempotencyKey).toBe(receipt.callId);
+      expect(receipt.provider).toBe('activecampaign');
+      expect(receipt.providerObjectId ?? '').toBe(
+        scenario.expected.output.id ??
+          scenario.expected.output.associationId ??
+          selection.contactId + ':' + selection.targetId,
+      );
+      expect(calls).toEqual(
+        scenario.exchanges.map((e) => [
+          e.method,
+          '/api/3' + e.path,
+          Object.fromEntries(Object.entries(e.query ?? {}).map(([k, v]) => [k, v[0]])),
+          e.requestBody,
           undefined,
           true,
         ]),
