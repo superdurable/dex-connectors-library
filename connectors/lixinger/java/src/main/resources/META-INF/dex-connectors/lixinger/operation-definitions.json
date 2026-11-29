@@ -1,0 +1,42 @@
+{
+  "listStockCompanies": {
+    "branches": [
+      {
+        "description": "Lixinger returned company metadata.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Lixinger rejected token or access.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Lixinger returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local token or stock codes are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "lixinger",
+      "operationId": "listStockCompanies"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

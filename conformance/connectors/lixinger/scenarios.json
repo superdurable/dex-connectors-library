@@ -306,6 +306,1088 @@
       },
       "name": "listStockCompanies-transport",
       "operation": "listStockCompanies"
+    },
+    {
+      "callId": "4cae60a2-fc58-5519-be95-080d86d19629",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-empty",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "daa69024-35d9-53f7-ab03-b36c917adbf9",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[{\"stockCode\":\"600519\",\"name\":\"公司\",\"exchange\":\"sh\",\"listingStatus\":\"listed\"},{\"stockCode\":\"300750\",\"name\":\"公司\",\"exchange\":\"sz\",\"listingStatus\":\"listed\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "companies": [
+            {
+              "exchange": "sh",
+              "listingStatus": "listed",
+              "name": "公司",
+              "stockCode": "600519"
+            },
+            {
+              "exchange": "sz",
+              "listingStatus": "listed",
+              "name": "公司",
+              "stockCode": "300750"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-providerOrder",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "c04a157f-5118-51e8-95d5-389c8c419407",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[{\"stockCode\":\"300750\",\"name\":\"公司\",\"exchange\":\"bj\",\"listingStatus\":\"listed\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "companies": [
+            {
+              "exchange": "bj",
+              "listingStatus": "listed",
+              "name": "公司",
+              "stockCode": "300750"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-bj",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "55a264fe-435c-5b37-9e60-b218fbeb290e",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":1,\"DATA\":[{\"STOCKCODE\":\"300750\",\"NAME\":\"甲\",\"EXCHANGE\":\"sh\",\"LISTINGSTATUS\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "companies": [
+            {
+              "exchange": "sh",
+              "listingStatus": "",
+              "name": "甲",
+              "stockCode": "300750"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-caseFold",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "060346dc-30cd-55c7-ae8f-39a3d6c189b9",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[{\"stockCode\":\"300750\",\"name\":\"公司\",\"exchange\":\"sz\",\"listingStatus\":\"listed\"},{\"stockCode\":\"300750\",\"name\":\"公司\",\"exchange\":\"sz\",\"listingStatus\":\"listed\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-duplicateCompany",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "fdb3b12e-ba60-5744-8fb6-3fb86bbbad4e",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[{\"stockCode\":\"222222\",\"name\":\"公司\",\"exchange\":\"sz\",\"listingStatus\":\"listed\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-unexpectedCompany",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "a4858f29-8f19-5564-ab74-7510d7214ec4",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[{\"stockCode\":\"300750\",\"name\":\"公司\",\"exchange\":\"hk\",\"listingStatus\":\"listed\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-invalidExchange",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "3739bdb8-b73a-50eb-a7f5-70f2c11f3627",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[{\"stockCode\":\"300750\",\"name\":\"甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲\",\"exchange\":\"sz\",\"listingStatus\":\"listed\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-invalidNameBytes",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "b97fb647-623d-5da5-9cab-428cd455f391",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[{\"stockCode\":\"300750\",\"name\":\"公司\",\"exchange\":\"sz\",\"listingStatus\":\"甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-invalidStatusBytes",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "c51d466b-22f5-5569-a07a-04d51ec751c1",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[{\"stockCode\":\"300750\",\"name\":\"公司 private-\\u0074est-token\",\"exchange\":\"sz\",\"listingStatus\":\"listed\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-reflectedCredential",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "64a4743b-d379-5648-9d60-2cc16c3435d7",
+      "exchanges": [
+        {
+          "body": "{\"code\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-providerCode",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "1fe73918-34e4-5e23-8288-b60805040538",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":[{\"stockCode\":\"300750\",\"name\":123,\"exchange\":\"sz\",\"listingStatus\":\"listed\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-malformedRejection",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "0e019450-c55c-50df-95b8-d56673d948a1",
+      "exchanges": [
+        {
+          "body": "{\"code\":1.0,\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-fractionalCode",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "ba94ab03-c3c6-59ed-8f1b-135160a5fb91",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"data\":[]} {}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-trailing",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "892e4621-1ed9-5a2a-a69a-c6ddad675d52",
+      "exchanges": [
+        {
+          "body": "{\"code\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-missingData",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "66f36779-cc75-5491-84f5-66eb98812da0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-forbidden",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "6e7062bc-03e0-5338-90d3-261014317ddf",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-requestTimeout",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "3183c072-96cc-5a7f-ad50-54f842d3c0d0",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-missingToken",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "f66f7744-53c4-5d67-8e49-a474fca3cdd3",
+      "exchanges": [
+        {
+          "body": "xxxxxxxxxxxxxxxxx",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/cn/company",
+          "requestBody": {
+            "stockCodes": [
+              "300750",
+              "600519"
+            ],
+            "token": "private-test-token"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "300750",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-oversized",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "60aafc73-196d-584f-8ddd-a68e0350dc7d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": []
+      },
+      "name": "listStockCompanies-emptySelection",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "68828cf7-82e6-5a90-bba1-a63b94bca6a6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "600519",
+          "600519"
+        ]
+      },
+      "name": "listStockCompanies-duplicateSelection",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "196f1193-a573-5d38-ac77-a35ce7aabf04",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "000000",
+          "000001",
+          "000002",
+          "000003",
+          "000004",
+          "000005",
+          "000006",
+          "000007",
+          "000008",
+          "000009",
+          "000010",
+          "000011",
+          "000012",
+          "000013",
+          "000014",
+          "000015",
+          "000016",
+          "000017",
+          "000018",
+          "000019",
+          "000020",
+          "000021",
+          "000022",
+          "000023",
+          "000024",
+          "000025",
+          "000026",
+          "000027",
+          "000028",
+          "000029",
+          "000030",
+          "000031",
+          "000032",
+          "000033",
+          "000034",
+          "000035",
+          "000036",
+          "000037",
+          "000038",
+          "000039",
+          "000040",
+          "000041",
+          "000042",
+          "000043",
+          "000044",
+          "000045",
+          "000046",
+          "000047",
+          "000048",
+          "000049",
+          "000050",
+          "000051",
+          "000052",
+          "000053",
+          "000054",
+          "000055",
+          "000056",
+          "000057",
+          "000058",
+          "000059",
+          "000060",
+          "000061",
+          "000062",
+          "000063",
+          "000064",
+          "000065",
+          "000066",
+          "000067",
+          "000068",
+          "000069",
+          "000070",
+          "000071",
+          "000072",
+          "000073",
+          "000074",
+          "000075",
+          "000076",
+          "000077",
+          "000078",
+          "000079",
+          "000080",
+          "000081",
+          "000082",
+          "000083",
+          "000084",
+          "000085",
+          "000086",
+          "000087",
+          "000088",
+          "000089",
+          "000090",
+          "000091",
+          "000092",
+          "000093",
+          "000094",
+          "000095",
+          "000096",
+          "000097",
+          "000098",
+          "000099",
+          "000100"
+        ]
+      },
+      "name": "listStockCompanies-tooManyCodes",
+      "operation": "listStockCompanies"
+    },
+    {
+      "callId": "5b0d3395-5b32-5b8c-9dc6-0d9c1de16a78",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "companies": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "stockCodes": [
+          "123456\n"
+        ]
+      },
+      "name": "listStockCompanies-newlineCode",
+      "operation": "listStockCompanies"
     }
   ],
   "schemaVersion": 1

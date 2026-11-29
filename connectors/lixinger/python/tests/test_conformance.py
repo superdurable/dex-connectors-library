@@ -21,10 +21,20 @@ ADAPTER = conformance.PythonOperationAdapter(
     CONNECTION,
     lixinger,
     lambda http_client, recorder: lixinger.Client(
-        lixinger.Config(),
+        lixinger.Config(
+            max_response_bytes=16
+            if recorder.scenario["name"] == "listStockCompanies-oversized"
+            else 2_097_152
+        ),
         conformance.static_credentials(
             CONNECTION,
-            lixinger.Credentials(sdk.SecretString("private-test-token")),
+            lixinger.Credentials(
+                sdk.SecretString(
+                    ""
+                    if recorder.scenario["name"] == "listStockCompanies-missingToken"
+                    else "private-test-token"
+                )
+            ),
         ),
         http_client,
     ),

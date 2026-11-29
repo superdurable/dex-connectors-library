@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-lixinger",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Lixinger A-share company listing connector for Dex TypeScript applications",
   "repository": {
@@ -36,7 +36,7 @@
     "build": "tsup src/index.ts src/mock.ts --format esm --dts --clean",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",
-    "test": "vitest run --exclude test/integration/**",
+    "test": "vitest run --exclude 'test/integration/**'",
     "test:integration": "vitest run test/integration/*.integration.test.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "example:worker": "tsx examples/stock-companies/worker.ts",
