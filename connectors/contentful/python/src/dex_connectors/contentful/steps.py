@@ -15,12 +15,18 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_get_asset_step as new_get_asset_step
+from ._generated.steps import new_get_content_type_step as new_get_content_type_step
 from ._generated.steps import (
     new_get_entry_step as new_get_entry_step,
 )
+from ._generated.steps import new_get_space_step as new_get_space_step
+from ._generated.steps import new_list_assets_step as new_list_assets_step
+from ._generated.steps import new_list_content_types_step as new_list_content_types_step
 from ._generated.steps import (
     new_list_entries_step as new_list_entries_step,
 )
+from ._generated.steps import new_list_locales_step as new_list_locales_step
 from .connection import Connection as Connection
 from .models import GetEntryInput as GetEntryInput
 from .models import GetEntryOutput as GetEntryOutput

@@ -9,29 +9,53 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_ENTRY_DEFINITION, LIST_ENTRIES_DEFINITION
-from ..models import GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput
+from .definitions import CONNECTOR_ID, GET_ASSET_DEFINITION, GET_CONTENT_TYPE_DEFINITION, GET_ENTRY_DEFINITION, GET_SPACE_DEFINITION, LIST_ASSETS_DEFINITION, LIST_CONTENT_TYPES_DEFINITION, LIST_ENTRIES_DEFINITION, LIST_LOCALES_DEFINITION
+from ..models import ContentfulPageInput, ContentfulReadOutput, GetAssetInput, GetContentTypeInput, GetEntryInput, GetEntryOutput, GetSpaceInput, ListEntriesInput, ListEntriesOutput
 
 class Connection:
 
-    __slots__ = ('_get_entry', '_list_entries', '_client', 'reference')
+    __slots__ = ('_get_entry', '_list_entries', '_get_asset', '_list_assets', '_get_content_type', '_list_content_types', '_get_space', '_list_locales', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_entry: Query[GetEntryInput, GetEntryOutput],
         list_entries: Query[ListEntriesInput, ListEntriesOutput],
+        get_asset: Query[GetAssetInput, ContentfulReadOutput],
+        list_assets: Query[ContentfulPageInput, ContentfulReadOutput],
+        get_content_type: Query[GetContentTypeInput, ContentfulReadOutput],
+        list_content_types: Query[ContentfulPageInput, ContentfulReadOutput],
+        get_space: Query[GetSpaceInput, ContentfulReadOutput],
+        list_locales: Query[ContentfulPageInput, ContentfulReadOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_entry is None or list_entries is None:
+        if reference.provider != CONNECTOR_ID or get_entry is None or list_entries is None or get_asset is None or list_assets is None or get_content_type is None or list_content_types is None or get_space is None or list_locales is None:
             raise ValueError("Contentful connection provider and operations are required")
         if get_entry.definition().operation != GET_ENTRY_DEFINITION.operation:
             raise ValueError("Contentful connection operation identity differs")
         if list_entries.definition().operation != LIST_ENTRIES_DEFINITION.operation:
             raise ValueError("Contentful connection operation identity differs")
+        if get_asset.definition().operation != GET_ASSET_DEFINITION.operation:
+            raise ValueError("Contentful connection operation identity differs")
+        if list_assets.definition().operation != LIST_ASSETS_DEFINITION.operation:
+            raise ValueError("Contentful connection operation identity differs")
+        if get_content_type.definition().operation != GET_CONTENT_TYPE_DEFINITION.operation:
+            raise ValueError("Contentful connection operation identity differs")
+        if list_content_types.definition().operation != LIST_CONTENT_TYPES_DEFINITION.operation:
+            raise ValueError("Contentful connection operation identity differs")
+        if get_space.definition().operation != GET_SPACE_DEFINITION.operation:
+            raise ValueError("Contentful connection operation identity differs")
+        if list_locales.definition().operation != LIST_LOCALES_DEFINITION.operation:
+            raise ValueError("Contentful connection operation identity differs")
         self.reference = reference
         self._get_entry = get_entry
         self._list_entries = list_entries
+        self._get_asset = get_asset
+        self._list_assets = list_assets
+        self._get_content_type = get_content_type
+        self._list_content_types = list_content_types
+        self._get_space = get_space
+        self._list_locales = list_locales
         self._client = client
 
     def get_entry(self) -> Query[GetEntryInput, GetEntryOutput]:
@@ -39,6 +63,24 @@ class Connection:
 
     def list_entries(self) -> Query[ListEntriesInput, ListEntriesOutput]:
         return self._list_entries
+
+    def get_asset(self) -> Query[GetAssetInput, ContentfulReadOutput]:
+        return self._get_asset
+
+    def list_assets(self) -> Query[ContentfulPageInput, ContentfulReadOutput]:
+        return self._list_assets
+
+    def get_content_type(self) -> Query[GetContentTypeInput, ContentfulReadOutput]:
+        return self._get_content_type
+
+    def list_content_types(self) -> Query[ContentfulPageInput, ContentfulReadOutput]:
+        return self._list_content_types
+
+    def get_space(self) -> Query[GetSpaceInput, ContentfulReadOutput]:
+        return self._get_space
+
+    def list_locales(self) -> Query[ContentfulPageInput, ContentfulReadOutput]:
+        return self._list_locales
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +98,7 @@ setattr(Connection, '__module__', 'dex_connectors.contentful.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Contentful client is required")
-    return Connection(reference, client.get_entry(), client.list_entries(), client)
+    return Connection(reference, client.get_entry(), client.list_entries(), client.get_asset(), client.list_assets(), client.get_content_type(), client.list_content_types(), client.get_space(), client.list_locales(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.contentful.connection')
 
@@ -64,9 +106,15 @@ setattr(new_connection, '__module__', 'dex_connectors.contentful.connection')
 def new_connection_with_operations(
     get_entry: Query[GetEntryInput, GetEntryOutput],
     list_entries: Query[ListEntriesInput, ListEntriesOutput],
+    get_asset: Query[GetAssetInput, ContentfulReadOutput],
+    list_assets: Query[ContentfulPageInput, ContentfulReadOutput],
+    get_content_type: Query[GetContentTypeInput, ContentfulReadOutput],
+    list_content_types: Query[ContentfulPageInput, ContentfulReadOutput],
+    get_space: Query[GetSpaceInput, ContentfulReadOutput],
+    list_locales: Query[ContentfulPageInput, ContentfulReadOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_entry, list_entries)
+    return Connection(reference, get_entry, list_entries, get_asset, list_assets, get_content_type, list_content_types, get_space, list_locales)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.contentful.connection')
 

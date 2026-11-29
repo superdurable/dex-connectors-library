@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { SecretString, type Call } from '@superdurable/connectors-sdk';
 import { AddressRefusal } from '@superdurable/connectors-sdk/providerhttp';
-import { ContentfulClient } from '../src/client.js';
+import { ContentfulClient, newConnectionWithOperations } from '../src/index.js';
 
 const call = {
   id: 'contentful-test-call', connection: { provider: 'contentful', name: 'contentful' },
@@ -58,4 +58,12 @@ describe('Contentful client boundaries', () => {
     }
     expect(sent).toBe(false);
   });
+});
+
+it('binds an existing entry-only set of operations', () => {
+  const client = new ContentfulClient({}, { resolve: async () => ({ deliveryToken: new SecretString('test-token') }) });
+  const operations = { getEntry: () => client.getEntry(), listEntries: () => client.listEntries() };
+  const connection = newConnectionWithOperations(operations, call.connection);
+  expect(connection.operations).toBe(operations);
+  expect(connection.operations.getEntry().definition()).toEqual(client.getEntry().definition());
 });

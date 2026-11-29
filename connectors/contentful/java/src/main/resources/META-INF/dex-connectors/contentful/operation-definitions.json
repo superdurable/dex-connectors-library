@@ -1,0 +1,342 @@
+{
+  "getAsset": {
+    "branches": [
+      {
+        "description": "Contentful returned one published asset.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The resource does not exist or is not published.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Contentful rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Contentful returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "contentful",
+      "operationId": "getAsset"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getContentType": {
+    "branches": [
+      {
+        "description": "Contentful returned one published content type.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The resource does not exist or is not published.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Contentful rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Contentful returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "contentful",
+      "operationId": "getContentType"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getEntry": {
+    "branches": [
+      {
+        "description": "Get one published Contentful entry.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The requested provider resource does not exist or is not visible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider conclusively rejected the request or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "contentful",
+      "operationId": "getEntry"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getSpace": {
+    "branches": [
+      {
+        "description": "Contentful returned one space and its locales.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The resource does not exist or is not published.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Contentful rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Contentful returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "contentful",
+      "operationId": "getSpace"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listAssets": {
+    "branches": [
+      {
+        "description": "Contentful returned a page of published assets.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Contentful rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Contentful returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "contentful",
+      "operationId": "listAssets"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listContentTypes": {
+    "branches": [
+      {
+        "description": "Contentful returned a page of published content types.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Contentful rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Contentful returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "contentful",
+      "operationId": "listContentTypes"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listEntries": {
+    "branches": [
+      {
+        "description": "List one page of published entries in a space and environment.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The provider conclusively rejected the request or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "contentful",
+      "operationId": "listEntries"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listLocales": {
+    "branches": [
+      {
+        "description": "Contentful returned the locales of one environment.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Contentful rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Contentful returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "contentful",
+      "operationId": "listLocales"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

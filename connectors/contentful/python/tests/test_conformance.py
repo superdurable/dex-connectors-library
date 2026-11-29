@@ -14,21 +14,32 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/contentful/scenarios.json")
-    if scenario["operation"] in {"getEntry", "listEntries"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/contentful/scenarios.json")
 CONNECTION = sdk.ConnectionRef("contentful", "contentful")
 ADAPTER = conformance.PythonOperationAdapter(
     "contentful",
     CONNECTION,
     contentful,
-    lambda client, _: contentful.Client(
-        contentful.Config(base_url="http://127.0.0.1:8848"),
-        conformance.static_credentials(CONNECTION, contentful.Credentials(sdk.SecretString("test-token"))),
+    lambda client, recorder: contentful.Client(
+        contentful.Config(
+            base_url="http://127.0.0.1:8848",
+            max_response_bytes=16 if recorder.scenario["name"] == "listAssets-oversized" else 0,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            contentful.Credentials(
+                sdk.SecretString(
+                    "" if recorder.scenario["name"] == "getSpace-missing-token" else "test-token"
+                )
+            ),
+        ),
         client,
     ),
+    input_types={
+        "listAssets": contentful.ContentfulPageInput,
+        "listContentTypes": contentful.ContentfulPageInput,
+        "listLocales": contentful.ContentfulPageInput,
+    },
 )
 
 

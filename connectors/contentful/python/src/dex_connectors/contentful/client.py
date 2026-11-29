@@ -39,6 +39,7 @@ from dex_connectors.sdk.retry_policy import (
     default_connector_step_execute_retry_policy as default_connector_step_execute_retry_policy,
 )
 
+from ._generated import definitions
 from ._generated.config import (
     Config as Config,
 )
@@ -78,7 +79,17 @@ from ._generated.definitions import (
 from ._generated.definitions import (
     PROVIDER_REJECTED as PROVIDER_REJECTED,
 )
-from .models import GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput
+from .models import (
+    ContentfulPageInput,
+    ContentfulReadOutput,
+    GetAssetInput,
+    GetContentTypeInput,
+    GetEntryInput,
+    GetEntryOutput,
+    GetSpaceInput,
+    ListEntriesInput,
+    ListEntriesOutput,
+)
 
 _IDENTIFIER = re.compile(r"[A-Za-z0-9_-]+")
 _DEFAULT_BASE_URL = "https://cdn.contentful.com"
@@ -138,6 +149,30 @@ class Client:
     def list_entries(self) -> "ListEntriesOperation":
         """Bind the listEntries Query to this client."""
         return ListEntriesOperation(self)
+
+    def get_asset(self) -> "GetAssetOperation":
+        """Read a published asset."""
+        return GetAssetOperation(self)
+
+    def list_assets(self) -> "ListAssetsOperation":
+        """List one page of published assets."""
+        return ListAssetsOperation(self)
+
+    def get_content_type(self) -> "GetContentTypeOperation":
+        """Read a published content type."""
+        return GetContentTypeOperation(self)
+
+    def list_content_types(self) -> "ListContentTypesOperation":
+        """List one page of content types."""
+        return ListContentTypesOperation(self)
+
+    def get_space(self) -> "GetSpaceOperation":
+        """Read the space metadata."""
+        return GetSpaceOperation(self)
+
+    def list_locales(self) -> "ListLocalesOperation":
+        """List one page of environment locales."""
+        return ListLocalesOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -209,11 +244,19 @@ class Client:
                     is_retry=True,
                 )
             try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
+                document = json.loads(body, parse_constant=_invalid_number)
+            except (ValueError, RecursionError):
                 return _outcome(
                     INVALID_RESPONSE, operation, FailureKind.PROTOCOL, "provider returned malformed JSON"
                 )
+            if _contains_delivery_token(document, body, token):
+                return _outcome(
+                    DEFECT,
+                    operation,
+                    FailureKind.AUTHENTICATION,
+                    "provider returned the connection credential",
+                )
+            return document
         finally:
             await response.aclose()
 
@@ -282,10 +325,7 @@ class ListEntriesOperation:
         if not isinstance(input, ListEntriesInput) or not (
             _is_id(input.space_id)
             and _is_id(input.environment_id)
-            and type(input.limit) is int
-            and type(input.skip) is int
-            and 0 <= input.limit <= 1000
-            and input.skip >= 0
+            and (query := _pagination(input)) is not None
         ):
             return _failed(
                 operation,
@@ -294,11 +334,6 @@ class ListEntriesOperation:
                 FailureKind.VALIDATION,
                 "invalid space, environment, limit, or skip",
             )
-        query: dict[str, str] = {}
-        if input.limit > 0:
-            query["limit"] = str(input.limit)
-        if input.skip > 0:
-            query["skip"] = str(input.skip)
         response = await self.client.send(
             call,
             operation,
@@ -360,3 +395,267 @@ def _is_id(value: object) -> bool:
 
 Config.__doc__ = "Contentful HTTP settings; zero or blank values use manifest defaults."
 Credentials.__doc__ = "Contentful Content Delivery API token, resolved anew for every provider attempt."
+
+
+def _invalid_number(value: str) -> None:
+    raise ValueError("invalid JSON number")
+
+
+def _contains_delivery_token(document: Any, body: bytes, token: str) -> bool:
+    if token.encode() in body:
+        return True
+    pending = [document]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, str) and token in value:
+            return True
+        if isinstance(value, list):
+            pending.extend(value)
+        elif isinstance(value, dict):
+            pending.extend(value.keys())
+            pending.extend(value.values())
+    return False
+
+
+def _pagination(input: ContentfulPageInput | ListEntriesInput) -> dict[str, str] | None:
+    if type(input.limit) is not int or not 0 <= input.limit <= 1000:
+        return None
+    if type(input.skip) is not int or not 0 <= input.skip <= (1 << 63) - 1:
+        return None
+    query = {}
+    if input.limit:
+        query["limit"] = str(input.limit)
+    if input.skip:
+        query["skip"] = str(input.skip)
+    return query
+
+
+async def _read_delivery_resource(
+    client: Client, call: Call, operation: str, path: str, query: dict[str, str], collection: bool
+) -> QueryAttempt[ContentfulReadOutput]:
+    response = await client.send(call, operation, path, query, not collection)
+    if isinstance(response, _Outcome):
+        return response.with_empty(ContentfulReadOutput())
+    if not has_response_shape(response, "items" if collection else "sys"):
+        return _failed(
+            operation,
+            INVALID_RESPONSE,
+            ContentfulReadOutput(),
+            FailureKind.PROTOCOL,
+            "provider returned an incomplete response",
+        )
+    return QueryAttempt.branch_result(
+        LISTED if collection else FOUND, ContentfulReadOutput(response), Receipt()
+    )
+
+
+class GetAssetOperation:
+    """Read a published asset."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Contentful client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest operation and retry policy."""
+        return definitions.GET_ASSET_DEFINITION
+
+    async def invoke(self, call: Call, input: GetAssetInput) -> QueryAttempt[ContentfulReadOutput]:
+        """Validate the selection and return the provider outcome."""
+        if not (
+            isinstance(input, GetAssetInput)
+            and _is_id(input.space_id)
+            and _is_id(input.environment_id)
+            and _is_id(input.asset_id)
+        ):
+            return _failed(
+                "getAsset",
+                DEFECT,
+                ContentfulReadOutput(),
+                FailureKind.VALIDATION,
+                "invalid delivery resource selection",
+            )
+        return await _read_delivery_resource(
+            self.client,
+            call,
+            "getAsset",
+            f"/spaces/{input.space_id}/environments/{input.environment_id}/assets/{input.asset_id}",
+            {},
+            False,
+        )
+
+
+class ListAssetsOperation:
+    """List one page of published assets."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Contentful client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest operation and retry policy."""
+        return definitions.LIST_ASSETS_DEFINITION
+
+    async def invoke(self, call: Call, input: ContentfulPageInput) -> QueryAttempt[ContentfulReadOutput]:
+        """Validate the selection and return the provider outcome."""
+        if not (
+            isinstance(input, ContentfulPageInput)
+            and _is_id(input.space_id)
+            and _is_id(input.environment_id)
+            and (query := _pagination(input)) is not None
+        ):
+            return _failed(
+                "listAssets",
+                DEFECT,
+                ContentfulReadOutput(),
+                FailureKind.VALIDATION,
+                "invalid delivery resource selection",
+            )
+        return await _read_delivery_resource(
+            self.client,
+            call,
+            "listAssets",
+            f"/spaces/{input.space_id}/environments/{input.environment_id}/assets",
+            query,
+            True,
+        )
+
+
+class GetContentTypeOperation:
+    """Read a published content type."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Contentful client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest operation and retry policy."""
+        return definitions.GET_CONTENT_TYPE_DEFINITION
+
+    async def invoke(self, call: Call, input: GetContentTypeInput) -> QueryAttempt[ContentfulReadOutput]:
+        """Validate the selection and return the provider outcome."""
+        if not (
+            isinstance(input, GetContentTypeInput)
+            and _is_id(input.space_id)
+            and _is_id(input.environment_id)
+            and _is_id(input.content_type_id)
+        ):
+            return _failed(
+                "getContentType",
+                DEFECT,
+                ContentfulReadOutput(),
+                FailureKind.VALIDATION,
+                "invalid delivery resource selection",
+            )
+        return await _read_delivery_resource(
+            self.client,
+            call,
+            "getContentType",
+            f"/spaces/{input.space_id}/environments/{input.environment_id}/content_types/{input.content_type_id}",
+            {},
+            False,
+        )
+
+
+class ListContentTypesOperation:
+    """List one page of content types."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Contentful client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest operation and retry policy."""
+        return definitions.LIST_CONTENT_TYPES_DEFINITION
+
+    async def invoke(self, call: Call, input: ContentfulPageInput) -> QueryAttempt[ContentfulReadOutput]:
+        """Validate the selection and return the provider outcome."""
+        if not (
+            isinstance(input, ContentfulPageInput)
+            and _is_id(input.space_id)
+            and _is_id(input.environment_id)
+            and (query := _pagination(input)) is not None
+        ):
+            return _failed(
+                "listContentTypes",
+                DEFECT,
+                ContentfulReadOutput(),
+                FailureKind.VALIDATION,
+                "invalid delivery resource selection",
+            )
+        return await _read_delivery_resource(
+            self.client,
+            call,
+            "listContentTypes",
+            f"/spaces/{input.space_id}/environments/{input.environment_id}/content_types",
+            query,
+            True,
+        )
+
+
+class GetSpaceOperation:
+    """Read the space metadata."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Contentful client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest operation and retry policy."""
+        return definitions.GET_SPACE_DEFINITION
+
+    async def invoke(self, call: Call, input: GetSpaceInput) -> QueryAttempt[ContentfulReadOutput]:
+        """Validate the selection and return the provider outcome."""
+        if not (isinstance(input, GetSpaceInput) and _is_id(input.space_id)):
+            return _failed(
+                "getSpace",
+                DEFECT,
+                ContentfulReadOutput(),
+                FailureKind.VALIDATION,
+                "invalid delivery resource selection",
+            )
+        return await _read_delivery_resource(
+            self.client, call, "getSpace", f"/spaces/{input.space_id}", {}, False
+        )
+
+
+class ListLocalesOperation:
+    """List one page of environment locales."""
+
+    def __init__(self, client: Client) -> None:
+        if client is None:
+            raise ValueError("Contentful client is required")
+        self.client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest operation and retry policy."""
+        return definitions.LIST_LOCALES_DEFINITION
+
+    async def invoke(self, call: Call, input: ContentfulPageInput) -> QueryAttempt[ContentfulReadOutput]:
+        """Validate the selection and return the provider outcome."""
+        if not (
+            isinstance(input, ContentfulPageInput)
+            and _is_id(input.space_id)
+            and _is_id(input.environment_id)
+            and (query := _pagination(input)) is not None
+        ):
+            return _failed(
+                "listLocales",
+                DEFECT,
+                ContentfulReadOutput(),
+                FailureKind.VALIDATION,
+                "invalid delivery resource selection",
+            )
+        return await _read_delivery_resource(
+            self.client,
+            call,
+            "listLocales",
+            f"/spaces/{input.space_id}/environments/{input.environment_id}/locales",
+            query,
+            True,
+        )

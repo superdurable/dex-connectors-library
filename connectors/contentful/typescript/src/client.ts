@@ -3,10 +3,11 @@
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, MaxErrorBodyBytes, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { GetEntryDefinition, ListEntriesDefinition } from './generated/definitions.js';
-import type { Config, Credentials, GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput } from './generated/models.js';
+import { GetAssetDefinition, ListAssetsDefinition, GetContentTypeDefinition, ListContentTypesDefinition, GetSpaceDefinition, ListLocalesDefinition, GetEntryDefinition, ListEntriesDefinition } from './generated/definitions.js';
+import { decodeSignedInteger, parseJSONNumberTokens } from './generated/models.js';
+import type { ContentfulPageInput, ContentfulReadOutput, GetAssetInput, GetContentTypeInput, GetSpaceInput, Config, Credentials, GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput } from './generated/models.js';
 
-const identifier = /^[A-Za-z0-9_-]+$/;
+const invalidIdentifierCharacter = /[^A-Za-z0-9_-]/;
 const emptyOutput = { data: null };
 
 /** Injectable request sender for deterministic provider tests. */
@@ -46,6 +47,13 @@ export class ContentfulClient {
   /** Bind the getEntry Query. */ getEntry(): GetEntryOperation { return new GetEntryOperation(this); }
   /** Bind the listEntries Query. */ listEntries(): ListEntriesOperation { return new ListEntriesOperation(this); }
 
+  /** Read a published asset. */ getAsset(): GetAssetOperation { return new GetAssetOperation(this); }
+  /** List one page of published assets. */ listAssets(): ListAssetsOperation { return new ListAssetsOperation(this); }
+  /** Read a published content type. */ getContentType(): GetContentTypeOperation { return new GetContentTypeOperation(this); }
+  /** List one page of content types. */ listContentTypes(): ListContentTypesOperation { return new ListContentTypesOperation(this); }
+  /** Read the space metadata. */ getSpace(): GetSpaceOperation { return new GetSpaceOperation(this); }
+  /** List one page of environment locales. */ listLocales(): ListLocalesOperation { return new ListLocalesOperation(this); }
+
   /** Send one bounded request and classify its provider outcome. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
     let token: string;
@@ -83,60 +91,174 @@ export class ContentfulClient {
     if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
     try { JSON.parse(Buffer.from(response.body).toString('utf8')); }
     catch { return { branch: 'invalidResponse', failure: failure(operation, 'PROTOCOL', 'provider returned malformed JSON') }; }
+    if (containsDeliveryToken(response.body, token)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'provider returned the connection credential') };
     return { body: response.body };
   }
 }
 
-/** Read one published Contentful entry. */
-export class GetEntryOperation implements Query<GetEntryInput, GetEntryOutput> {
-  /** Bind an authenticated client. */ constructor(private readonly client: ContentfulClient) {}
-  /** Return the generated operation definition. */ definition(): QueryDefinition { return GetEntryDefinition; }
-  /** Validate IDs, send one request, and classify the result. */
-  async invoke(call: Call, input: GetEntryInput): Promise<QueryAttempt<GetEntryOutput>> {
-    if (!isIdentifier(input.spaceId) || !isIdentifier(input.environmentId) || !isIdentifier(input.entryId)) {
-      return terminal('getEntry', 'defect', 'VALIDATION', 'space, environment, and entry IDs are required');
-    }
-    const result = await this.client.exchange(call, 'getEntry', `/spaces/${input.spaceId}/environments/${input.environmentId}/entries/${input.entryId}`, true);
-    if (result.retry) return newQueryRetry(result.failure!, result.retryAfterMs);
-    if (result.failure) return newQueryBranch(result.branch!, emptyOutput, {}, result.failure);
-    const responseJSON = Buffer.from(result.body!).toString('utf8');
-    const responseValue = parseProviderJSON(responseJSON);
-    if (!isObject(responseValue) || !isObject(responseValue.sys)) return terminal('getEntry', 'invalidResponse', 'PROTOCOL', 'provider returned an incomplete response');
-    return newQueryBranch('found', { data: responseValue });
-  }
-}
-
-/** List one page of published Contentful entries. */
-export class ListEntriesOperation implements Query<ListEntriesInput, ListEntriesOutput> {
-  /** Bind an authenticated client. */ constructor(private readonly client: ContentfulClient) {}
-  /** Return the generated operation definition. */ definition(): QueryDefinition { return ListEntriesDefinition; }
-  /** Validate selection, send one request, and classify the page. */
-  async invoke(call: Call, input: ListEntriesInput): Promise<QueryAttempt<ListEntriesOutput>> {
-    if (!isIdentifier(input.spaceId) || !isIdentifier(input.environmentId) || !Number.isInteger(input.limit ?? 0) || (input.limit ?? 0) < 0 || (input.limit ?? 0) > 1000 || !Number.isInteger(input.skip ?? 0) || (input.skip ?? 0) < 0) {
-      return terminal('listEntries', 'defect', 'VALIDATION', 'invalid space, environment, limit, or skip');
-    }
-    const query = new URLSearchParams();
-    if (input.limit) query.set('limit', String(input.limit));
-    if (input.skip) query.set('skip', String(input.skip));
-    const suffix = query.size ? `?${query}` : '';
-    const result = await this.client.exchange(call, 'listEntries', `/spaces/${input.spaceId}/environments/${input.environmentId}/entries${suffix}`, false);
-    if (result.retry) return newQueryRetry(result.failure!, result.retryAfterMs);
-    if (result.failure) return newQueryBranch(result.branch!, emptyOutput, {}, result.failure);
-    const responseJSON = Buffer.from(result.body!).toString('utf8');
-    const responseValue = parseProviderJSON(responseJSON);
-    if (!isObject(responseValue) || !Array.isArray(responseValue.items)) return terminal('listEntries', 'invalidResponse', 'PROTOCOL', 'provider returned an incomplete response');
-    return newQueryBranch('listed', { data: responseValue });
-  }
-}
-
 function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { provider: 'contentful', operation, kind, message }; }
-function parseProviderJSON(value: string): unknown {
-  const rawJSON = (JSON as typeof JSON & { rawJSON(text: string): unknown }).rawJSON;
-  return JSON.parse(value, (_key, parsedValue: unknown, context?: { source?: string }) =>
-    typeof parsedValue === 'number' && context?.source ? rawJSON(context.source) : parsedValue) as unknown;
-}
 function terminal(operation: string, branch: string, kind: Failure['kind'], message: string): QueryAttempt<{ data: null }> {
   return newQueryBranch(branch, emptyOutput, {}, failure(operation, kind, message));
 }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function isIdentifier(value: unknown): value is string { return typeof value === 'string' && identifier.test(value); }
+function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value) && !(JSON as typeof JSON & { isRawJSON(value: unknown): boolean }).isRawJSON(value); }
+function isIdentifier(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && !invalidIdentifierCharacter.test(value); }
+
+function pagination(input: ContentfulPageInput): string | undefined {
+  try {
+    const limit = decodeSignedInteger(input.limit ?? 0);
+    const skip = decodeSignedInteger(input.skip ?? 0);
+    if (typeof limit !== 'number' || limit < 0 || limit > 1000) return undefined;
+    const offset = typeof skip === 'number' ? String(skip) : skip.rawJSON;
+    if (offset.startsWith('-')) return undefined;
+    const query = new URLSearchParams();
+    if (limit) query.set('limit', String(limit));
+    if (offset !== '0') query.set('skip', offset);
+    return query.size ? `?${query}` : '';
+  } catch {
+    return undefined;
+  }
+}
+
+async function readDeliveryResource(client: ContentfulClient, call: Call, operation: string, path: string, collection: boolean): Promise<QueryAttempt<ContentfulReadOutput>> {
+  const result = await client.exchange(call, operation, path, !collection);
+  if (result.retry) return newQueryRetry(result.failure!, result.retryAfterMs);
+  if (result.failure) return newQueryBranch(result.branch!, emptyOutput, {}, result.failure);
+  const data = parseJSONNumberTokens(Buffer.from(result.body!).toString('utf8'));
+  if (!isObject(data) || !(collection ? Array.isArray(data.items) : isObject(data.sys))) {
+    return terminal(operation, 'invalidResponse', 'PROTOCOL', 'provider returned an incomplete response');
+  }
+  return newQueryBranch(collection ? 'listed' : 'found', { data });
+}
+
+/** Read a published entry. */
+export class GetEntryOperation implements Query<GetEntryInput, GetEntryOutput> {
+  /** Bind an authenticated provider client. */
+  constructor(private readonly client: ContentfulClient) {}
+  /** Return the manifest operation definition. */
+  definition(): QueryDefinition { return GetEntryDefinition; }
+  /** Validate the selection and read the provider resource. */
+  async invoke(call: Call, input: GetEntryInput): Promise<QueryAttempt<GetEntryOutput>> {
+    if (!input || !isIdentifier(input.spaceId) || !isIdentifier(input.environmentId) || !isIdentifier(input.entryId)) return terminal('getEntry', 'defect', 'VALIDATION', 'invalid delivery resource selection');
+    return readDeliveryResource(this.client, call, 'getEntry', `/spaces/${input.spaceId}/environments/${input.environmentId}/entries/${input.entryId}`, false);
+  }
+}
+
+/** List one page of published entries. */
+export class ListEntriesOperation implements Query<ListEntriesInput, ListEntriesOutput> {
+  /** Bind an authenticated provider client. */
+  constructor(private readonly client: ContentfulClient) {}
+  /** Return the manifest operation definition. */
+  definition(): QueryDefinition { return ListEntriesDefinition; }
+  /** Validate the selection and read the provider resource. */
+  async invoke(call: Call, input: ListEntriesInput): Promise<QueryAttempt<ListEntriesOutput>> {
+    if (!input || !isIdentifier(input.spaceId) || !isIdentifier(input.environmentId)) return terminal('listEntries', 'defect', 'VALIDATION', 'invalid delivery resource selection');
+    const suffix = pagination(input);
+    if (suffix === undefined) return terminal('listEntries', 'defect', 'VALIDATION', 'invalid delivery pagination');
+    return readDeliveryResource(this.client, call, 'listEntries', `/spaces/${input.spaceId}/environments/${input.environmentId}/entries${suffix}`, true);
+  }
+}
+
+/** Read a published asset. */
+export class GetAssetOperation implements Query<GetAssetInput, ContentfulReadOutput> {
+  /** Bind an authenticated provider client. */
+  constructor(private readonly client: ContentfulClient) {}
+  /** Return the manifest operation definition. */
+  definition(): QueryDefinition { return GetAssetDefinition; }
+  /** Validate the selection and read the provider resource. */
+  async invoke(call: Call, input: GetAssetInput): Promise<QueryAttempt<ContentfulReadOutput>> {
+    if (!input || !isIdentifier(input.spaceId) || !isIdentifier(input.environmentId) || !isIdentifier(input.assetId)) return terminal('getAsset', 'defect', 'VALIDATION', 'invalid delivery resource selection');
+    return readDeliveryResource(this.client, call, 'getAsset', `/spaces/${input.spaceId}/environments/${input.environmentId}/assets/${input.assetId}`, false);
+  }
+}
+
+/** List one page of published assets. */
+export class ListAssetsOperation implements Query<ContentfulPageInput, ContentfulReadOutput> {
+  /** Bind an authenticated provider client. */
+  constructor(private readonly client: ContentfulClient) {}
+  /** Return the manifest operation definition. */
+  definition(): QueryDefinition { return ListAssetsDefinition; }
+  /** Validate the selection and read the provider resource. */
+  async invoke(call: Call, input: ContentfulPageInput): Promise<QueryAttempt<ContentfulReadOutput>> {
+    if (!input || !isIdentifier(input.spaceId) || !isIdentifier(input.environmentId)) return terminal('listAssets', 'defect', 'VALIDATION', 'invalid delivery resource selection');
+    const suffix = pagination(input);
+    if (suffix === undefined) return terminal('listAssets', 'defect', 'VALIDATION', 'invalid delivery pagination');
+    return readDeliveryResource(this.client, call, 'listAssets', `/spaces/${input.spaceId}/environments/${input.environmentId}/assets${suffix}`, true);
+  }
+}
+
+/** Read a published content type. */
+export class GetContentTypeOperation implements Query<GetContentTypeInput, ContentfulReadOutput> {
+  /** Bind an authenticated provider client. */
+  constructor(private readonly client: ContentfulClient) {}
+  /** Return the manifest operation definition. */
+  definition(): QueryDefinition { return GetContentTypeDefinition; }
+  /** Validate the selection and read the provider resource. */
+  async invoke(call: Call, input: GetContentTypeInput): Promise<QueryAttempt<ContentfulReadOutput>> {
+    if (!input || !isIdentifier(input.spaceId) || !isIdentifier(input.environmentId) || !isIdentifier(input.contentTypeId)) return terminal('getContentType', 'defect', 'VALIDATION', 'invalid delivery resource selection');
+    return readDeliveryResource(this.client, call, 'getContentType', `/spaces/${input.spaceId}/environments/${input.environmentId}/content_types/${input.contentTypeId}`, false);
+  }
+}
+
+/** List one page of content types. */
+export class ListContentTypesOperation implements Query<ContentfulPageInput, ContentfulReadOutput> {
+  /** Bind an authenticated provider client. */
+  constructor(private readonly client: ContentfulClient) {}
+  /** Return the manifest operation definition. */
+  definition(): QueryDefinition { return ListContentTypesDefinition; }
+  /** Validate the selection and read the provider resource. */
+  async invoke(call: Call, input: ContentfulPageInput): Promise<QueryAttempt<ContentfulReadOutput>> {
+    if (!input || !isIdentifier(input.spaceId) || !isIdentifier(input.environmentId)) return terminal('listContentTypes', 'defect', 'VALIDATION', 'invalid delivery resource selection');
+    const suffix = pagination(input);
+    if (suffix === undefined) return terminal('listContentTypes', 'defect', 'VALIDATION', 'invalid delivery pagination');
+    return readDeliveryResource(this.client, call, 'listContentTypes', `/spaces/${input.spaceId}/environments/${input.environmentId}/content_types${suffix}`, true);
+  }
+}
+
+/** Read the space metadata. */
+export class GetSpaceOperation implements Query<GetSpaceInput, ContentfulReadOutput> {
+  /** Bind an authenticated provider client. */
+  constructor(private readonly client: ContentfulClient) {}
+  /** Return the manifest operation definition. */
+  definition(): QueryDefinition { return GetSpaceDefinition; }
+  /** Validate the selection and read the provider resource. */
+  async invoke(call: Call, input: GetSpaceInput): Promise<QueryAttempt<ContentfulReadOutput>> {
+    if (!input || !isIdentifier(input.spaceId)) return terminal('getSpace', 'defect', 'VALIDATION', 'invalid delivery resource selection');
+    return readDeliveryResource(this.client, call, 'getSpace', `/spaces/${input.spaceId}`, false);
+  }
+}
+
+/** List one page of environment locales. */
+export class ListLocalesOperation implements Query<ContentfulPageInput, ContentfulReadOutput> {
+  /** Bind an authenticated provider client. */
+  constructor(private readonly client: ContentfulClient) {}
+  /** Return the manifest operation definition. */
+  definition(): QueryDefinition { return ListLocalesDefinition; }
+  /** Validate the selection and read the provider resource. */
+  async invoke(call: Call, input: ContentfulPageInput): Promise<QueryAttempt<ContentfulReadOutput>> {
+    if (!input || !isIdentifier(input.spaceId) || !isIdentifier(input.environmentId)) return terminal('listLocales', 'defect', 'VALIDATION', 'invalid delivery resource selection');
+    const suffix = pagination(input);
+    if (suffix === undefined) return terminal('listLocales', 'defect', 'VALIDATION', 'invalid delivery pagination');
+    return readDeliveryResource(this.client, call, 'listLocales', `/spaces/${input.spaceId}/environments/${input.environmentId}/locales${suffix}`, true);
+  }
+}
+
+function containsDeliveryToken(body: Uint8Array, token: string): boolean {
+  const bytes = Buffer.from(body);
+  if (bytes.includes(token)) return true;
+  if (!bytes.includes(0x5c)) return false;
+  let document: unknown;
+  try { document = JSON.parse(bytes.toString('utf8')); }
+  catch { return false; }
+  const pending: unknown[] = [document];
+  while (pending.length) {
+    const value = pending.pop();
+    if (typeof value === 'string' && value.includes(token)) return true;
+    if (value !== null && typeof value === 'object') {
+      for (const [name, field] of Object.entries(value)) {
+        if (name.includes(token)) return true;
+        pending.push(field);
+      }
+    }
+  }
+  return false;
+}

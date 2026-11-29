@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput } from './models.js';
-import { GetEntryInputSchema, GetEntryOutputSchema, ListEntriesInputSchema, ListEntriesOutputSchema } from './models.js';
-import { ProviderID, GetEntryDefinition, ListEntriesDefinition } from './definitions.js';
+import type { GetEntryInput, GetEntryOutput, ListEntriesInput, ListEntriesOutput, GetAssetInput, ContentfulReadOutput, ContentfulPageInput, GetContentTypeInput, GetSpaceInput } from './models.js';
+import { parseExactIntegerJSON, GetEntryInputSchema, GetEntryOutputSchema, ListEntriesInputSchema, ListEntriesOutputSchema, GetAssetInputSchema, ContentfulReadOutputSchema, ContentfulPageInputSchema, GetContentTypeInputSchema, GetSpaceInputSchema } from './models.js';
+import { ProviderID, GetEntryDefinition, ListEntriesDefinition, GetAssetDefinition, ListAssetsDefinition, GetContentTypeDefinition, ListContentTypesDefinition, GetSpaceDefinition, ListLocalesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetEntryInput in scripted cases. */
@@ -28,6 +28,31 @@ export const emptyListEntriesInput: ListEntriesInput = ListEntriesInputSchema.pa
 export const emptyListEntriesOutput: ListEntriesOutput = ListEntriesOutputSchema.parse({
   "data": null,
 });
+/** Go zero value for GetAssetInput in scripted cases. */
+export const emptyGetAssetInput: GetAssetInput = GetAssetInputSchema.parse({
+  "spaceId": '',
+  "environmentId": '',
+  "assetId": '',
+});
+/** Go zero value for ContentfulReadOutput in scripted cases. */
+export const emptyContentfulReadOutput: ContentfulReadOutput = ContentfulReadOutputSchema.parse({
+  "data": null,
+});
+/** Go zero value for ContentfulPageInput in scripted cases. */
+export const emptyContentfulPageInput: ContentfulPageInput = ContentfulPageInputSchema.parse({
+  "spaceId": '',
+  "environmentId": '',
+});
+/** Go zero value for GetContentTypeInput in scripted cases. */
+export const emptyGetContentTypeInput: GetContentTypeInput = GetContentTypeInputSchema.parse({
+  "spaceId": '',
+  "environmentId": '',
+  "contentTypeId": '',
+});
+/** Go zero value for GetSpaceInput in scripted cases. */
+export const emptyGetSpaceInput: GetSpaceInput = GetSpaceInputSchema.parse({
+  "spaceId": '',
+});
 
 /** Script the found branch. */
 export function getEntryFound(value: GetEntryOutput, failure?: Failure): Case<GetEntryOutput> { return branchCase("found", value, failure); }
@@ -43,7 +68,7 @@ export function getEntryDefect(value: GetEntryOutput, failure?: Failure): Case<G
 export function getEntryRetry(failure: Failure, retryAfterMs = 0): Case<GetEntryOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultGetEntry for getEntry. */
 export function getEntryDefaultGetEntry(): Case<GetEntryOutput> {
-  const value = GetEntryOutputSchema.parse({"data":{"fields":{"title":"Meridian"},"sys":{"id":"entry-meridian","type":"Entry"}}});
+  const value = GetEntryOutputSchema.parse(parseExactIntegerJSON("{\"data\":{\"fields\":{\"title\":\"Meridian\"},\"sys\":{\"id\":\"entry-meridian\",\"type\":\"Entry\"}}}"));
   return branchCase("found", value);
 }
 /** Default getEntry scenario. */
@@ -61,29 +86,167 @@ export function listEntriesDefect(value: ListEntriesOutput, failure?: Failure): 
 export function listEntriesRetry(failure: Failure, retryAfterMs = 0): Case<ListEntriesOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario defaultListEntries for listEntries. */
 export function listEntriesDefaultListEntries(): Case<ListEntriesOutput> {
-  const value = ListEntriesOutputSchema.parse({"data":{"items":[{"fields":{"title":"Meridian"},"sys":{"id":"entry-meridian","type":"Entry"}}],"limit":100,"skip":0,"total":1}});
+  const value = ListEntriesOutputSchema.parse(parseExactIntegerJSON("{\"data\":{\"items\":[{\"fields\":{\"title\":\"Meridian\"},\"sys\":{\"id\":\"entry-meridian\",\"type\":\"Entry\"}}],\"limit\":100,\"skip\":0,\"total\":1}}"));
   return branchCase("listed", value);
 }
 /** Default listEntries scenario. */
 export function listEntriesDefault(): Case<ListEntriesOutput> { return listEntriesDefaultListEntries(); }
 
+/** Script the found branch. */
+export function getAssetFound(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAssetNotFound(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAssetProviderRejected(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAssetInvalidResponse(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAssetDefect(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAsset. */
+export function getAssetRetry(failure: Failure, retryAfterMs = 0): Case<ContentfulReadOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetAsset for getAsset. */
+export function getAssetDefaultGetAsset(): Case<ContentfulReadOutput> {
+  const value = ContentfulReadOutputSchema.parse(parseExactIntegerJSON("{\"data\":{\"fields\":{\"title\":\"Meridian logo\"},\"sys\":{\"id\":\"asset-meridian\",\"type\":\"Asset\"}}}"));
+  return branchCase("found", value);
+}
+/** Default getAsset scenario. */
+export function getAssetDefault(): Case<ContentfulReadOutput> { return getAssetDefaultGetAsset(); }
+
+/** Script the listed branch. */
+export function listAssetsListed(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAssetsProviderRejected(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAssetsInvalidResponse(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAssetsDefect(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAssets. */
+export function listAssetsRetry(failure: Failure, retryAfterMs = 0): Case<ContentfulReadOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListAssets for listAssets. */
+export function listAssetsDefaultListAssets(): Case<ContentfulReadOutput> {
+  const value = ContentfulReadOutputSchema.parse(parseExactIntegerJSON("{\"data\":{\"items\":[{\"sys\":{\"id\":\"asset-meridian\",\"type\":\"Asset\"}}],\"limit\":100,\"skip\":0,\"total\":1}}"));
+  return branchCase("listed", value);
+}
+/** Default listAssets scenario. */
+export function listAssetsDefault(): Case<ContentfulReadOutput> { return listAssetsDefaultListAssets(); }
+
+/** Script the found branch. */
+export function getContentTypeFound(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContentTypeNotFound(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContentTypeProviderRejected(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContentTypeInvalidResponse(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContentTypeDefect(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContentType. */
+export function getContentTypeRetry(failure: Failure, retryAfterMs = 0): Case<ContentfulReadOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetContentType for getContentType. */
+export function getContentTypeDefaultGetContentType(): Case<ContentfulReadOutput> {
+  const value = ContentfulReadOutputSchema.parse(parseExactIntegerJSON("{\"data\":{\"fields\":[],\"name\":\"Article\",\"sys\":{\"id\":\"article\",\"type\":\"ContentType\"}}}"));
+  return branchCase("found", value);
+}
+/** Default getContentType scenario. */
+export function getContentTypeDefault(): Case<ContentfulReadOutput> { return getContentTypeDefaultGetContentType(); }
+
+/** Script the listed branch. */
+export function listContentTypesListed(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContentTypesProviderRejected(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContentTypesInvalidResponse(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContentTypesDefect(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContentTypes. */
+export function listContentTypesRetry(failure: Failure, retryAfterMs = 0): Case<ContentfulReadOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListContentTypes for listContentTypes. */
+export function listContentTypesDefaultListContentTypes(): Case<ContentfulReadOutput> {
+  const value = ContentfulReadOutputSchema.parse(parseExactIntegerJSON("{\"data\":{\"items\":[{\"sys\":{\"id\":\"article\",\"type\":\"ContentType\"}}],\"limit\":100,\"skip\":0,\"total\":1}}"));
+  return branchCase("listed", value);
+}
+/** Default listContentTypes scenario. */
+export function listContentTypesDefault(): Case<ContentfulReadOutput> { return listContentTypesDefaultListContentTypes(); }
+
+/** Script the found branch. */
+export function getSpaceFound(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSpaceNotFound(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSpaceProviderRejected(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSpaceInvalidResponse(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSpaceDefect(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSpace. */
+export function getSpaceRetry(failure: Failure, retryAfterMs = 0): Case<ContentfulReadOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetSpace for getSpace. */
+export function getSpaceDefaultGetSpace(): Case<ContentfulReadOutput> {
+  const value = ContentfulReadOutputSchema.parse(parseExactIntegerJSON("{\"data\":{\"locales\":[{\"code\":\"en-US\",\"default\":true,\"name\":\"English\"}],\"name\":\"Meridian\",\"sys\":{\"id\":\"space-meridian\",\"type\":\"Space\"}}}"));
+  return branchCase("found", value);
+}
+/** Default getSpace scenario. */
+export function getSpaceDefault(): Case<ContentfulReadOutput> { return getSpaceDefaultGetSpace(); }
+
+/** Script the listed branch. */
+export function listLocalesListed(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listLocalesProviderRejected(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLocalesInvalidResponse(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLocalesDefect(value: ContentfulReadOutput, failure?: Failure): Case<ContentfulReadOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLocales. */
+export function listLocalesRetry(failure: Failure, retryAfterMs = 0): Case<ContentfulReadOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListLocales for listLocales. */
+export function listLocalesDefaultListLocales(): Case<ContentfulReadOutput> {
+  const value = ContentfulReadOutputSchema.parse(parseExactIntegerJSON("{\"data\":{\"items\":[{\"code\":\"en-US\",\"default\":true,\"name\":\"English\"}],\"limit\":100,\"skip\":0,\"total\":1}}"));
+  return branchCase("listed", value);
+}
+/** Default listLocales scenario. */
+export function listLocalesDefault(): Case<ContentfulReadOutput> { return listLocalesDefaultListLocales(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getEntry: MockQuery<GetEntryInput, GetEntryOutput>;
   readonly #listEntries: MockQuery<ListEntriesInput, ListEntriesOutput>;
+  readonly #getAsset: MockQuery<GetAssetInput, ContentfulReadOutput>;
+  readonly #listAssets: MockQuery<ContentfulPageInput, ContentfulReadOutput>;
+  readonly #getContentType: MockQuery<GetContentTypeInput, ContentfulReadOutput>;
+  readonly #listContentTypes: MockQuery<ContentfulPageInput, ContentfulReadOutput>;
+  readonly #getSpace: MockQuery<GetSpaceInput, ContentfulReadOutput>;
+  readonly #listLocales: MockQuery<ContentfulPageInput, ContentfulReadOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getEntry = newQuery<GetEntryInput, GetEntryOutput>(GetEntryDefinition).default(getEntryDefault());
     this.#listEntries = newQuery<ListEntriesInput, ListEntriesOutput>(ListEntriesDefinition).default(listEntriesDefault());
+    this.#getAsset = newQuery<GetAssetInput, ContentfulReadOutput>(GetAssetDefinition).default(getAssetDefault());
+    this.#listAssets = newQuery<ContentfulPageInput, ContentfulReadOutput>(ListAssetsDefinition).default(listAssetsDefault());
+    this.#getContentType = newQuery<GetContentTypeInput, ContentfulReadOutput>(GetContentTypeDefinition).default(getContentTypeDefault());
+    this.#listContentTypes = newQuery<ContentfulPageInput, ContentfulReadOutput>(ListContentTypesDefinition).default(listContentTypesDefault());
+    this.#getSpace = newQuery<GetSpaceInput, ContentfulReadOutput>(GetSpaceDefinition).default(getSpaceDefault());
+    this.#listLocales = newQuery<ContentfulPageInput, ContentfulReadOutput>(ListLocalesDefinition).default(listLocalesDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getEntry(): MockQuery<GetEntryInput, GetEntryOutput> { return this.#getEntry; }
   listEntries(): MockQuery<ListEntriesInput, ListEntriesOutput> { return this.#listEntries; }
+  getAsset(): MockQuery<GetAssetInput, ContentfulReadOutput> { return this.#getAsset; }
+  listAssets(): MockQuery<ContentfulPageInput, ContentfulReadOutput> { return this.#listAssets; }
+  getContentType(): MockQuery<GetContentTypeInput, ContentfulReadOutput> { return this.#getContentType; }
+  listContentTypes(): MockQuery<ContentfulPageInput, ContentfulReadOutput> { return this.#listContentTypes; }
+  getSpace(): MockQuery<GetSpaceInput, ContentfulReadOutput> { return this.#getSpace; }
+  listLocales(): MockQuery<ContentfulPageInput, ContentfulReadOutput> { return this.#listLocales; }
   assertNoFailures(): void {
     this.#getEntry.assertNoFailures();
     this.#listEntries.assertNoFailures();
+    this.#getAsset.assertNoFailures();
+    this.#listAssets.assertNoFailures();
+    this.#getContentType.assertNoFailures();
+    this.#listContentTypes.assertNoFailures();
+    this.#getSpace.assertNoFailures();
+    this.#listLocales.assertNoFailures();
   }
 }
