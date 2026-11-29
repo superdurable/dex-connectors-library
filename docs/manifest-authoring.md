@@ -160,6 +160,15 @@ Java and Rust packages get their operation definitions from the same manifest.
 Java packages load `operation-definitions.json` beside the embedded connector descriptor.
 Rust packages import `src/generated_definitions.rs`.
 
+For each Trigger listed in a Java or Rust package, the generator writes its definition
+and static binding factory. Java applications call the factory on
+`GeneratedTriggerBindings` under `io.superdurable.dexconnectors`, in the subpackage
+named by `spec.codegen.go.package`. Rust connectors include
+`src/generated_trigger_bindings.rs` as a module and re-export its factories from the
+crate root. The factory accepts the connection name, binding name, and optional
+configuration UI, and validates them at construction. Declare a Trigger in the
+language manifest once its provider event source and delivery path are implemented.
+
 For providers exposing a bearer-authenticated model list, `spec.codegen.modelCatalog`
 can generate the Java and Rust `listModels` clients. Set the default HTTPS `endpoint`
 and `providerLabel`, along with `keyPrefix` when the provider requires one.

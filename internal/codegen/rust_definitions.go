@@ -52,8 +52,12 @@ func GenerateRustDefinitions(manifest schema.Manifest, operationNames []string) 
 
 func rustLiteral(value string) string {
 	delimiter := ""
-	for strings.Contains(value, `"`+delimiter) {
+	// Rust normalizes CRLF inside raw strings and limits raw delimiters to 255 hashes.
+	for !strings.ContainsRune(value, '\r') && len(delimiter) <= 255 {
+		if !strings.Contains(value, `"`+delimiter) {
+			return "r" + delimiter + `"` + value + `"` + delimiter
+		}
 		delimiter += "#"
 	}
-	return "r" + delimiter + `"` + value + `"` + delimiter
+	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\r", `\r`).Replace(value) + `"`
 }

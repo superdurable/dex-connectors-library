@@ -389,3 +389,77 @@ func TestNativeRefreshAuthorizationLifecycle(t *testing.T) {
 	require.Contains(t, stale, javaPath)
 	require.Contains(t, stale, rustPath)
 }
+
+func TestGenerateNativeTriggerBindingFactories(t *testing.T) {
+	root := t.TempDir()
+	directory := filepath.Join(root, "connectors", "google", "sheets")
+	for _, subdirectory := range []string{"go", "java", "rust"} {
+		require.NoError(t, os.MkdirAll(filepath.Join(directory, subdirectory), 0o755))
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(root, "catalog.yaml"), []byte("connectors: []\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "go", "go.mod"), []byte("module example.com/sheets\n\ngo 1.24\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "java", "gradle.properties"),
+		[]byte("group=io.superdurable\nartifactId=dex-connector-google-sheets\nversion=0.1.0\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "rust", "Cargo.toml"),
+		[]byte("[package]\nname=\"dex-connector-google-sheets\"\nversion=\"0.1.0\"\n"), 0o600))
+	fixture, err := os.ReadFile(filepath.Join("..", "..", "schema", "testdata", "google-oauth.yaml"))
+	require.NoError(t, err)
+	manifest := strings.Replace(string(fixture), "spec:\n", `spec:
+  languages:
+    java: {version: v0.1.0, operations: [], triggers: [rowChanged]}
+    rust: {version: v0.1.0, operations: [], triggers: [rowURLChanged]}
+  triggers:
+    - {name: rowChanged, goName: RowChanged, eventType: RowEvent, configurationType: RowConfiguration, description: 'Observe "name" changes.'}
+    - {name: rowURLChanged, goName: RowURLChanged, eventType: URLEvent, configurationType: URLConfiguration, description: 'Watch "# markers.'}
+`, 1)
+	path := filepath.Join(directory, "connector.yaml")
+	require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
+	require.NoError(t, generate([]string{path}))
+	require.NoError(t, generate([]string{"--check", path}))
+
+	java := filepath.Join(directory, "java", "src", "main", "java", "io", "superdurable", "dexconnectors", "googlesheetsfixture", "GeneratedTriggerBindings.java")
+	rust := filepath.Join(directory, "rust", "src", "generated_trigger_bindings.rs")
+	for _, check := range []struct {
+		source, factory, literal, excluded string
+	}{
+		{java, "defineRowChangedTriggerBinding(", `"Observe \"name\" changes."`, "rowURLChanged"},
+		{rust, "define_row_url_changed_trigger_binding(", `r##"Watch "# markers."##`, "RowChangedTrigger"},
+	} {
+		contents, err := os.ReadFile(check.source)
+		require.NoError(t, err)
+		require.Contains(t, string(contents), check.factory)
+		require.Contains(t, string(contents), check.literal)
+		require.NotContains(t, string(contents), check.excluded)
+	}
+	require.NoError(t, os.WriteFile(java, []byte("stale"), 0o600))
+	require.ErrorContains(t, generate([]string{"--check", path}), "generated file is stale")
+	require.NoError(t, generate([]string{path}))
+	// Raw Rust literals cannot retain carriage returns or delimiters longer than 255 hashes.
+	for _, probe := range []struct{ yaml, escaped string }{
+		{`"line one\r\nline two"`, "\"line one\\r\nline two\""},
+		{"'quote \"" + strings.Repeat("#", 256) + "'", `"quote \"` + strings.Repeat("#", 256) + `"`},
+	} {
+		withDescription := strings.Replace(manifest, `'Watch "# markers.'`, probe.yaml, 1)
+		require.NoError(t, os.WriteFile(path, []byte(withDescription), 0o600))
+		require.NoError(t, generate([]string{"--lang", "rust", path}))
+		contents, err := os.ReadFile(rust)
+		require.NoError(t, err)
+		require.Contains(t, string(contents), probe.escaped)
+	}
+	colliding := strings.Replace(manifest, "  triggers:\n", "  triggers:\n    - {name: rowUrlChanged, goName: RowUrlChanged, eventType: RowEvent, configurationType: RowConfiguration, description: Receive another change.}\n", 1)
+	colliding = strings.Replace(colliding, "triggers: [rowURLChanged]", "triggers: [rowURLChanged, rowUrlChanged]", 1)
+	require.NoError(t, os.WriteFile(path, []byte(colliding), 0o600))
+	require.ErrorContains(t, generate([]string{path}), "same factory define_row_url_changed_trigger_binding")
+	manifest = strings.Replace(manifest, "triggers: [rowChanged]", "triggers: []", 1)
+	require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
+	require.Error(t, generate([]string{"--check", path}))
+	require.NoError(t, generate([]string{path}))
+	require.NoFileExists(t, java)
+	require.FileExists(t, rust)
+
+	manifest = strings.Replace(manifest, "triggers: [rowURLChanged]", "triggers: []", 1)
+	require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
+	require.NoError(t, generate([]string{path}))
+	require.NoFileExists(t, rust)
+	require.NoError(t, generate([]string{"--check", path}))
+}
