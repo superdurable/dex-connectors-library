@@ -84,6 +84,11 @@ func (operation QueryShopOperation) Invoke(call sdkgo.Call, input QueryShopInput
 	if code != 1 {
 		return shopBranch(QueryShopBranchProviderRejected, sdkgo.FailureProviderRejection, "EasyAPI rejected company query")
 	}
+	for _, privateValue := range []string{credentials.AppKey.Reveal(), credentials.AppSecret.Reveal(), input.TaxNumber} {
+		if strings.Contains(result.Name, privateValue) || strings.Contains(result.EndTime, privateValue) {
+			return shopBranch(QueryShopBranchInvalidResponse, sdkgo.FailureProtocol, "EasyAPI returned private data in company metadata")
+		}
+	}
 	return sdkgo.NewQueryBranch(QueryShopBranchFound, result, nil, sdkgo.Receipt{})
 }
 

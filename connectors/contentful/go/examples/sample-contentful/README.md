@@ -14,7 +14,7 @@ The command must report `valid: true`. From the repository root, build the local
 
 ```bash
 mkdir -p /tmp/contentful-release
-go run ./cmd/connectorctl release-artifact --manifest connectors/contentful/connector.yaml --module-path github.com/superdurable/dex-connectors-library/connectors/contentful/go --version v0.3.0 --tag connectors/contentful/go/v0.3.0 --source-sha "$(git rev-parse HEAD)" --output /tmp/contentful-release/connector-release.json --digest-output /tmp/contentful-release/connector-release.json.sha256
+go run ./cmd/connectorctl release-artifact --manifest connectors/contentful/connector.yaml --module-path github.com/superdurable/dex-connectors-library/connectors/contentful/go --version v0.3.1 --tag connectors/contentful/go/v0.3.1 --source-sha "$(git rev-parse HEAD)" --output /tmp/contentful-release/connector-release.json --digest-output /tmp/contentful-release/connector-release.json.sha256
 dexcli dev -open=false --flow-rendering-dir "$PWD/connectors/contentful/go/build" --connector-release-override contentful=/tmp/contentful-release
 ```
 

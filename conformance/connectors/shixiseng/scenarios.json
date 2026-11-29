@@ -250,6 +250,1110 @@
       "input": {},
       "name": "listIndustries-transport",
       "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000008",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":100,\"MSG\":{\"industry_LIST\":[\"教育\",\"互联网/游戏\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "industries": [
+            "教育",
+            "互联网/游戏"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-mixed-case",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000009",
+      "exchanges": [
+        {
+          "body": "{\"code\":300}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-api-retry",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000010",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "3"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 3000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-timeout",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000011",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-forbidden",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000012",
+      "exchanges": [
+        {
+          "body": "{\"code\":100.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-decimal-code",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000013",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-overflow-code",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000014",
+      "exchanges": [
+        {
+          "body": "{\"code\":-9223372036854775808,\"msg\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-min-code",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000015",
+      "exchanges": [
+        {
+          "body": "{\"Code\":101,\"code\":100,\"msg\":{\"INDUSTRY_list\":[\"A\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "industries": [
+            "A"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-case-collision",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000016",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-empty",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000017",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[null]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-null-label",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000018",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "industries": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-max-count",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000019",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\",\"A\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-over-count",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000020",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界A\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "industries": [
+            "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界A"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-max-label",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000021",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-long-label",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000022",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"A\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-leading-nel",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000023",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"﻿A\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "industries": [
+            "﻿A"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-initial-bom",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000024",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"id merchant-id\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-echo-id",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000025",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"merchant-secret!\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-echo-secret",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000026",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"54319DD204B503E468D0C75C28500BEA\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-echo-sign",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000027",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA==\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-echo-authorization",
+      "operation": "listIndustries"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000028",
+      "exchanges": [
+        {
+          "body": "{\"code\":100,\"msg\":{\"industry_list\":[\"a\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/industry/list",
+          "query": {
+            "sign": [
+              "54319DD204B503E468D0C75C28500BEA"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "text/html"
+            ],
+            "Authorization": [
+              "bWVyY2hhbnQtaWQ6MTczMTUxMDAwMA=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "industries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listIndustries-oversized",
+      "operation": "listIndustries"
     }
   ],
   "schemaVersion": 1

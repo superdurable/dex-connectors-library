@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListIndustriesInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListIndustriesInputSchema, newProjectConnection } from '@superdurable/connector-shixiseng';
 import { ConnectionName, ShixisengInspectionFlow } from './flow.js';
 
 const input = ListIndustriesInputSchema.parse(JSON.parse(process.argv[2] || '{}') as unknown);

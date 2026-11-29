@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import math
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
@@ -46,12 +47,27 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Li
     return QueryAttempt.retry(Failure(kind, "shixiseng", "listIndustries", message), delay)
 
 
+_GO_SPACE = (
+    "\t\n\v\f\r \u0085\u00a0\u1680"
+    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+    "\u2028\u2029\u202f\u205f\u3000"
+)
+
+
+def _field(record: object, name: str) -> Any:
+    if isinstance(record, dict):
+        for key, value in reversed(record.items()):
+            if key.lower() == name:
+                return value
+    return None
+
+
 def _valid_credential(value: str) -> bool:
     return (
         bool(value)
-        and len(value) <= 1024
-        and value.strip() == value
-        and all(32 <= ord(c) < 127 for c in value)
+        and len(value.encode()) <= 1024
+        and value.strip(_GO_SPACE) == value
+        and all(ord(c) >= 32 and ord(c) != 127 for c in value)
     )
 
 
@@ -115,7 +131,7 @@ class ListIndustriesOperation:
                 FailureKind.AUTHENTICATION,
                 "Shixiseng merchant credentials are unavailable or invalid",
             )
-        timestamp = str(int(self.client.clock().timestamp()))
+        timestamp = str(math.floor(self.client.clock().timestamp()))
         signature = hashlib.md5((app_id + app_secret + timestamp).encode()).hexdigest().upper()
         authorization = base64.b64encode(f"{app_id}:{timestamp}".encode()).decode()
         try:
@@ -155,27 +171,35 @@ class ListIndustriesOperation:
         finally:
             await response.aclose()
         try:
-            wire: Any = json.loads(body)
+            wire: Any = json.loads(body.decode("utf-8", errors="replace"))
         except (ValueError, UnicodeDecodeError):
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "Shixiseng returned malformed industry data"
             )
-        if not isinstance(wire, dict) or type(wire.get("code")) is not int:
+        code = _field(wire, "code")
+        if type(code) is not int or not -(1 << 63) <= code < (1 << 63):
             return _branch(
                 "invalidResponse", FailureKind.PROTOCOL, "Shixiseng returned malformed industry data"
             )
-        if wire["code"] == 300:
+        if code == 300:
             return _retry(FailureKind.AVAILABILITY, "Shixiseng reported internal industry failure", delay)
-        if wire["code"] != 100:
+        if code != 100:
             return _branch(
                 "providerRejected", FailureKind.PROVIDER_REJECTION, "Shixiseng rejected industry request"
             )
-        message = wire.get("msg")
-        industries = message.get("industry_list") if isinstance(message, dict) else None
+        industries = _field(_field(wire, "msg"), "industry_list")
+        private_values = (app_id, app_secret, signature, authorization)
         if (
             not isinstance(industries, list)
             or not 1 <= len(industries) <= 256
-            or any(not isinstance(value, str) or not value or len(value) > 128 for value in industries)
+            or any(
+                not isinstance(label, str)
+                or not label
+                or len(label.encode("utf-8", errors="replace")) > 256
+                or label.strip(_GO_SPACE) != label
+                or any(private in label for private in private_values)
+                for label in industries
+            )
         ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Shixiseng omitted a valid industry list")
         return QueryAttempt.branch_result(

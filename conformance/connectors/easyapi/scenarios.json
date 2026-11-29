@@ -652,6 +652,624 @@
       },
       "name": "queryShop-invalid-tax",
       "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"content\":{\"name\":\"Example Company\",\"shopId\":9223372036854775807,\"apiState\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "apiState": 1,
+          "endTime": "",
+          "name": "Example Company",
+          "shopId": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-wide-id",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":1,\"CONTENT\":{\"SHOPID\":37,\"Name\":\"公司\",\"APISTATE\":-1,\"EndTime\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "apiState": -1,
+          "endTime": "",
+          "name": "公司",
+          "shopId": 37
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-mixed-case-null-expiry",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"content\":{\"name\":\"公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公公\",\"shopId\":1,\"apiState\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-overlong-name",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"content\":{\"name\":\"Example Company\",\"shopId\":1,\"apiState\":1,\"endTime\":\"期期期期期期期期期期期\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-overlong-expiry",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"content\":{\"name\":\"Bad private-secret\",\"shopId\":1,\"apiState\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-secret-in-name",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"content\":{\"name\":\"Example Company\",\"shopId\":1,\"apiState\":1,\"endTime\":\"test-key\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-key-in-expiry",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"content\":{\"name\":\"91320211MA1WML8X6T\",\"shopId\":1,\"apiState\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-private-tax-id",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"content\":{\"name\":\"Example Company\",\"shopId\":9223372036854775808,\"apiState\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-id-overflow",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":1,\"content\":{\"name\":\"Example Company\",\"shopId\":1.0,\"apiState\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-fractional-id",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":-1,\"content\":{\"shopId\":\"bad\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-invalid-rejection-payload",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"content\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-empty-rejection",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-request-timeout",
+      "operation": "queryShop"
+    },
+    {
+      "callId": "58713db5-b409-5430-9f32-584904649aaf",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/shop/query",
+          "query": {
+            "appKey": [
+              "test-key"
+            ],
+            "appSecret": [
+              "private-secret"
+            ],
+            "taxNumber": [
+              "91320211MA1WML8X6T"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "apiState": 0,
+          "endTime": "",
+          "name": "",
+          "shopId": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taxNumber": "91320211MA1WML8X6T"
+      },
+      "name": "queryShop-not-found",
+      "operation": "queryShop"
     }
   ],
   "schemaVersion": 1

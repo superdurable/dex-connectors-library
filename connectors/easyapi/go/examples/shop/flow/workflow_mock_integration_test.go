@@ -8,9 +8,14 @@ package shopflow
 import (
 	"context"
 	"errors"
+	"github.com/superdurable/dex-connectors-library/sdkgo"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strconv"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -23,7 +28,44 @@ import (
 
 func TestShopUsesDefaultMockWithRealDex(t *testing.T) {
 	mock := easyapimock.New(t, ConnectionName)
-	flow := NewFlow(mock.Connection())
+	output := runShopFlow(t, mock.Connection())
+	require.EqualValues(t, 1001, output.ShopID)
+	require.Equal(t, "Example Company", output.Name)
+	require.Equal(t, 1, output.APIState)
+	require.Len(t, mock.QueryShop().Calls(), 1)
+}
+
+func TestShopRetriesAndReturnsExactCompanyID(t *testing.T) {
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query()
+		if r.Method != "GET" || r.URL.Path != "/shop/query" || query.Get("taxNumber") != "91320211MA1WML8X6T" || query.Get("appKey") != "test-key" || query.Get("appSecret") != "private-secret" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		if requests.Add(1) == 1 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		_, err := io.WriteString(w, `{"code":1,"content":{"shopId":9223372036854775807,"name":"Example Company","apiState":1,"bankAccount":"private account"}}`)
+		if err != nil {
+			t.Errorf("write provider fixture: %v", err)
+		}
+	}))
+	defer server.Close()
+	ref := sdkgo.ConnectionRef{Provider: "easyapi", Name: ConnectionName}
+	credentials := sdkgo.StaticCredentialProvider[easyapi.Credentials]{ref: {AppKey: sdkgo.NewSecretString("test-key"), AppSecret: sdkgo.NewSecretString("private-secret")}}
+	provider, err := easyapi.New(easyapi.Config{BaseURL: server.URL}, credentials)
+	require.NoError(t, err)
+	connection, err := easyapi.NewConnection(provider, ref)
+	require.NoError(t, err)
+	require.Equal(t, easyapi.ShopResult{ShopID: 9223372036854775807, Name: "Example Company", APIState: 1}, runShopFlow(t, connection))
+	require.EqualValues(t, 2, requests.Load())
+}
+
+func runShopFlow(t *testing.T, connection easyapi.Connection) easyapi.ShopResult {
+	t.Helper()
+	flow := NewFlow(connection)
 	registry, err := dex.NewRegistry([]dex.Flow{flow})
 	require.NoError(t, err)
 	cache, err := blobcache.New(&blobcache.Config{Dir: filepath.Join(t.TempDir(), "blobs"), MaxBytes: 64 << 20})
@@ -46,7 +88,7 @@ func TestShopUsesDefaultMockWithRealDex(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	require.NoError(t, worker.WaitPullRegistered(ctx))
-	flowID := "easyapi-shop-mock-" + strconv.FormatInt(time.Now().UnixNano(), 10)
+	flowID := "easyapi-shop-" + strconv.FormatInt(time.Now().UnixNano(), 10)
 	_, err = client.StartFlow(ctx, flow, flowID, easyapi.QueryShopInput{TaxNumber: "91320211MA1WML8X6T"}, dex.StartFlowOptions{})
 	require.NoError(t, err)
 	result, err := client.WaitForFlow(ctx, flowID, dex.WaitForFlowOptions{NeedsResults: true})
@@ -54,8 +96,5 @@ func TestShopUsesDefaultMockWithRealDex(t *testing.T) {
 	require.Equal(t, dex.FlowCompleted, result.Status, result.ErrorMessage)
 	var output easyapi.ShopResult
 	require.NoError(t, result.DecodeSingleOutput(&output))
-	require.EqualValues(t, 1001, output.ShopID)
-	require.Equal(t, "Example Company", output.Name)
-	require.Equal(t, 1, output.APIState)
-	require.Len(t, mock.QueryShop().Calls(), 1)
+	return output
 }

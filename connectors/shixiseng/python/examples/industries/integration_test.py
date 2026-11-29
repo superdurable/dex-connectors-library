@@ -38,8 +38,8 @@ async def test_industries_retries_503(tmp_path: Path) -> None:
         return httpx.Response(
             200,
             json={
-                "code": 100,
-                "msg": {"industry_list": ["Technology", "Retail"]},
+                "CODE": 100,
+                "MSG": {"industry_LIST": ["教育", "互联网/游戏"]},
             },
         )
 
@@ -60,7 +60,7 @@ async def test_industries_retries_503(tmp_path: Path) -> None:
                 await client.start_flow(flow, flow_id, ListIndustriesInput())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
-                assert result.single_output(ListIndustriesOutput).industries == ("Technology", "Retail")
+                assert result.single_output(ListIndustriesOutput).industries == ("教育", "互联网/游戏")
                 assert len(requests) == 2
         finally:
             await worker.stop()

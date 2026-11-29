@@ -1,6 +1,6 @@
 # Apifox connector for Python
 
-Install `dex-connector-apifox==0.1.0`. The `getProjectAPISummary` Query
+Install `dex-connector-apifox==0.1.1`. The `getProjectAPISummary` Query
 returns only the title, version, and HTTP endpoint count from an exported
 OpenAPI 3.1 document. The document and token are never persisted in Flow state.
 The request follows Apifox's [export guidance](https://docs.apifox.com/export-data)

@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { it } from 'vitest';
+import { expect, it } from 'vitest';
 import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
-import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { EasyapiClient } from '../src/client.js';
 import { QueryShopInputSchema } from '../src/generated/models.js';
 import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
@@ -26,3 +26,12 @@ async function invokeEasyapi(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'queryShop') return client.queryShop().invoke(call, QueryShopInputSchema.parse(scenario.input));
   throw new Error(`unknown Easyapi operation ${scenario.operation}`);
 }
+
+it('keeps the retry delay when the transport stops reading an oversized rate-limit response', async () => {
+  const client = new EasyapiClient({}, { resolve: async () => ({
+    appKey: new SecretString('test-key'), appSecret: new SecretString('private-secret'),
+  }) }, { send: async () => { throw new BodyTooLargeError(429, { 'retry-after': '7' }); } });
+  const exchange = await client.readShop({ context: { cancellationSignal: new AbortController().signal } } as Call, '91320211MA1WML8X6T');
+  expect(exchange.response?.status).toBe(429);
+  expect(exchange.retryAfterMs).toBe(7000);
+});

@@ -42,7 +42,7 @@ async def test_shop_retry_and_private_output_through_dex(monkeypatch: pytest.Mon
             "code": 1,
             "message": "private-secret",
             "content": {
-                "shopId": 1001, "name": "Example Company", "apiState": 1,
+                "shopId": 9223372036854775807, "name": "Example Company", "apiState": 1,
                 "endTime": "2027-01-01 00:00:00",
                 "identifyNumber": tax_number,
                 "address": "private address", "phone": "private phone",
@@ -89,7 +89,7 @@ async def test_shop_retry_and_private_output_through_dex(monkeypatch: pytest.Mon
                         )
                         assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                         output = result.single_output(ShopResult)
-                        assert output.shop_id == 1001
+                        assert output.shop_id == 9223372036854775807
                         assert output.name == "Example Company"
                         assert output.api_state == 1
                         assert len(requests) == 2
