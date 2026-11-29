@@ -2,6 +2,20 @@
 # SPDX-License-Identifier: MIT
 """Harvest account, record and page Queries for Dex connector Steps."""
 
+from ._generated.definitions import CREATE_CLIENT_DEFINITION as CREATE_CLIENT_DEFINITION
+from ._generated.definitions import CREATE_CONTACT_DEFINITION as CREATE_CONTACT_DEFINITION
+from ._generated.definitions import CREATE_ESTIMATE_DEFINITION as CREATE_ESTIMATE_DEFINITION
+from ._generated.definitions import CREATE_EXPENSE_DEFINITION as CREATE_EXPENSE_DEFINITION
+from ._generated.definitions import CREATE_INVOICE_DEFINITION as CREATE_INVOICE_DEFINITION
+from ._generated.definitions import CREATE_PROJECT_DEFINITION as CREATE_PROJECT_DEFINITION
+from ._generated.definitions import CREATE_TASK_DEFINITION as CREATE_TASK_DEFINITION
+from ._generated.definitions import (
+    CREATE_TIME_ENTRY_BY_DURATION_DEFINITION as CREATE_TIME_ENTRY_BY_DURATION_DEFINITION,
+)
+from ._generated.definitions import (
+    CREATE_TIME_ENTRY_BY_START_END_DEFINITION as CREATE_TIME_ENTRY_BY_START_END_DEFINITION,
+)
+from ._generated.definitions import CREATE_USER_DEFINITION as CREATE_USER_DEFINITION
 from ._generated.definitions import DELETE_CLIENT_DEFINITION as DELETE_CLIENT_DEFINITION
 from ._generated.definitions import DELETE_CONTACT_DEFINITION as DELETE_CONTACT_DEFINITION
 from ._generated.definitions import DELETE_ESTIMATE_DEFINITION as DELETE_ESTIMATE_DEFINITION
@@ -63,6 +77,16 @@ from .models import ClientRecord as ClientRecord
 from .models import CompanyRecord as CompanyRecord
 from .models import ContactPage as ContactPage
 from .models import ContactRecord as ContactRecord
+from .models import CreateClientInput as CreateClientInput
+from .models import CreateContactInput as CreateContactInput
+from .models import CreateEstimateInput as CreateEstimateInput
+from .models import CreateExpenseInput as CreateExpenseInput
+from .models import CreateInvoiceInput as CreateInvoiceInput
+from .models import CreateProjectInput as CreateProjectInput
+from .models import CreateTaskInput as CreateTaskInput
+from .models import CreateTimeEntryByDurationInput as CreateTimeEntryByDurationInput
+from .models import CreateTimeEntryByStartEndInput as CreateTimeEntryByStartEndInput
+from .models import CreateUserInput as CreateUserInput
 from .models import DeleteClientInput as DeleteClientInput
 from .models import DeleteContactInput as DeleteContactInput
 from .models import DeletedClient as DeletedClient
@@ -82,6 +106,7 @@ from .models import DeleteProjectInput as DeleteProjectInput
 from .models import DeleteTaskInput as DeleteTaskInput
 from .models import DeleteTimeEntryInput as DeleteTimeEntryInput
 from .models import DeleteUserInput as DeleteUserInput
+from .models import EstimateLineItemInput as EstimateLineItemInput
 from .models import EstimatePage as EstimatePage
 from .models import EstimateRecord as EstimateRecord
 from .models import ExpensePage as ExpensePage
@@ -97,6 +122,7 @@ from .models import GetProjectInput as GetProjectInput
 from .models import GetTaskInput as GetTaskInput
 from .models import GetTimeEntryInput as GetTimeEntryInput
 from .models import GetUserInput as GetUserInput
+from .models import InvoiceLineItemInput as InvoiceLineItemInput
 from .models import InvoicePage as InvoicePage
 from .models import InvoiceRecord as InvoiceRecord
 from .models import ListClientsInput as ListClientsInput
@@ -130,6 +156,16 @@ from .models import UpdateTimeEntryInput as UpdateTimeEntryInput
 from .models import UpdateUserInput as UpdateUserInput
 from .models import UserPage as UserPage
 from .models import UserRecord as UserRecord
+from .steps import new_create_client_step as new_create_client_step
+from .steps import new_create_contact_step as new_create_contact_step
+from .steps import new_create_estimate_step as new_create_estimate_step
+from .steps import new_create_expense_step as new_create_expense_step
+from .steps import new_create_invoice_step as new_create_invoice_step
+from .steps import new_create_project_step as new_create_project_step
+from .steps import new_create_task_step as new_create_task_step
+from .steps import new_create_time_entry_by_duration_step as new_create_time_entry_by_duration_step
+from .steps import new_create_time_entry_by_start_end_step as new_create_time_entry_by_start_end_step
+from .steps import new_create_user_step as new_create_user_step
 from .steps import new_delete_client_step as new_delete_client_step
 from .steps import new_delete_contact_step as new_delete_contact_step
 from .steps import new_delete_estimate_step as new_delete_estimate_step
@@ -174,6 +210,38 @@ from .steps import new_update_time_entry_step as new_update_time_entry_step
 from .steps import new_update_user_step as new_update_user_step
 
 __all__ = [
+    "CREATE_CLIENT_DEFINITION",
+    "CREATE_CONTACT_DEFINITION",
+    "CREATE_ESTIMATE_DEFINITION",
+    "CREATE_EXPENSE_DEFINITION",
+    "CREATE_INVOICE_DEFINITION",
+    "CREATE_PROJECT_DEFINITION",
+    "CREATE_TASK_DEFINITION",
+    "CREATE_TIME_ENTRY_BY_DURATION_DEFINITION",
+    "CREATE_TIME_ENTRY_BY_START_END_DEFINITION",
+    "CREATE_USER_DEFINITION",
+    "new_create_client_step",
+    "new_create_contact_step",
+    "new_create_estimate_step",
+    "new_create_expense_step",
+    "new_create_invoice_step",
+    "new_create_project_step",
+    "new_create_task_step",
+    "new_create_time_entry_by_duration_step",
+    "new_create_time_entry_by_start_end_step",
+    "new_create_user_step",
+    "CreateClientInput",
+    "CreateContactInput",
+    "CreateEstimateInput",
+    "CreateExpenseInput",
+    "CreateInvoiceInput",
+    "CreateProjectInput",
+    "CreateTaskInput",
+    "CreateTimeEntryByDurationInput",
+    "CreateTimeEntryByStartEndInput",
+    "CreateUserInput",
+    "InvoiceLineItemInput",
+    "EstimateLineItemInput",
     "STOP_TIME_ENTRY_DEFINITION",
     "new_stop_time_entry_step",
     "TimeEntryActionInput",

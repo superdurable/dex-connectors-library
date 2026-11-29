@@ -77,6 +77,20 @@ fn replay_harvest_operations() {
             "getEstimate" => scenario.check(client.get_estimate()),
             "updateClient" => check_mutation(&scenario, client.update_client()),
             "updateProject" => check_mutation(&scenario, client.update_project()),
+            "createClient" => check_mutation(&scenario, client.create_client()),
+            "createContact" => check_mutation(&scenario, client.create_contact()),
+            "createEstimate" => check_mutation(&scenario, client.create_estimate()),
+            "createExpense" => check_mutation(&scenario, client.create_expense()),
+            "createInvoice" => check_mutation(&scenario, client.create_invoice()),
+            "createProject" => check_mutation(&scenario, client.create_project()),
+            "createTask" => check_mutation(&scenario, client.create_task()),
+            "createTimeEntryByDuration" => {
+                check_mutation(&scenario, client.create_time_entry_by_duration())
+            }
+            "createTimeEntryByStartEnd" => {
+                check_mutation(&scenario, client.create_time_entry_by_start_end())
+            }
+            "createUser" => check_mutation(&scenario, client.create_user()),
             "stopTimeEntry" => check_mutation(&scenario, client.stop_time_entry()),
             "updateTimeEntry" => check_mutation(&scenario, client.update_time_entry()),
             "updateUser" => check_mutation(&scenario, client.update_user()),
@@ -98,9 +112,6 @@ fn replay_harvest_operations() {
             "deleteInvoice" => check_mutation(&scenario, client.delete_invoice()),
             "deleteExpense" => check_mutation(&scenario, client.delete_expense()),
             "deleteEstimate" => check_mutation(&scenario, client.delete_estimate()),
-            _ if scenario.document["idempotencyKey"]
-                .as_str()
-                .is_some_and(|key| !key.is_empty()) => {}
             operation => panic!("Unexpected Harvest query {operation} in {}", scenario.name),
         }
     });

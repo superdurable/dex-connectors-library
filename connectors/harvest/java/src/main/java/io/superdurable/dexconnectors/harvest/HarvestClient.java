@@ -465,6 +465,116 @@ public final class HarvestClient {
                 new Project(0, "", false));
     }
 
+    /** Create a Harvest client within the Step send budget. */
+    public Mutation<CreateClientInput, ClientRecord> createClient() {
+        return new HarvestCreation<>(
+                this,
+                "createClient",
+                "/clients",
+                HarvestRecords::clientRecord,
+                new ClientRecord(0, "", false, "", ""),
+                record -> record.id);
+    }
+
+    /** Create a Harvest contact within the Step send budget. */
+    public Mutation<CreateContactInput, ContactRecord> createContact() {
+        return new HarvestCreation<>(
+                this,
+                "createContact",
+                "/contacts",
+                HarvestRecords::contactRecord,
+                new ContactRecord(0, 0, "", "", ""),
+                record -> record.id);
+    }
+
+    /** Create a Harvest estimate within the Step send budget. */
+    public Mutation<CreateEstimateInput, EstimateRecord> createEstimate() {
+        return new HarvestCreation<>(
+                this,
+                "createEstimate",
+                "/estimates",
+                HarvestRecords::estimateRecord,
+                new EstimateRecord(0, 0, "", "", "", 0, ""),
+                record -> record.id);
+    }
+
+    /** Create a Harvest expense within the Step send budget. */
+    public Mutation<CreateExpenseInput, ExpenseRecord> createExpense() {
+        return new HarvestCreation<>(
+                this,
+                "createExpense",
+                "/expenses",
+                HarvestRecords::expenseRecord,
+                new ExpenseRecord(0, 0, 0, "", 0, "", false),
+                record -> record.id);
+    }
+
+    /** Create a Harvest invoice within the Step send budget. */
+    public Mutation<CreateInvoiceInput, InvoiceRecord> createInvoice() {
+        return new HarvestCreation<>(
+                this,
+                "createInvoice",
+                "/invoices",
+                HarvestRecords::invoiceRecord,
+                new InvoiceRecord(0, 0, "", "", "", 0, 0, "", ""),
+                record -> record.id);
+    }
+
+    /** Create a Harvest project within the Step send budget. */
+    public Mutation<CreateProjectInput, Project> createProject() {
+        return new HarvestCreation<>(
+                this,
+                "createProject",
+                "/projects",
+                HarvestRecords::project,
+                new Project(0, "", false),
+                record -> record.id);
+    }
+
+    /** Create a Harvest task within the Step send budget. */
+    public Mutation<CreateTaskInput, TaskRecord> createTask() {
+        return new HarvestCreation<>(
+                this,
+                "createTask",
+                "/tasks",
+                HarvestRecords::taskRecord,
+                new TaskRecord(0, "", false, 0, false, false),
+                record -> record.id);
+    }
+
+    /** Create a Harvest time entry within the Step send budget. */
+    public Mutation<CreateTimeEntryByDurationInput, TimeEntry> createTimeEntryByDuration() {
+        return new HarvestCreation<>(
+                this,
+                "createTimeEntryByDuration",
+                "/time_entries",
+                HarvestRecords::timeEntry,
+                new TimeEntry(0, null, 0, ""),
+                record -> record.id);
+    }
+
+    /** Create a Harvest time entry within the Step send budget. */
+    public Mutation<CreateTimeEntryByStartEndInput, TimeEntry> createTimeEntryByStartEnd() {
+        return new HarvestCreation<>(
+                this,
+                "createTimeEntryByStartEnd",
+                "/time_entries",
+                HarvestRecords::timeEntry,
+                new TimeEntry(0, null, 0, ""),
+                record -> record.id);
+    }
+
+    /** Create a Harvest user within the Step send budget. */
+    public Mutation<CreateUserInput, UserRecord> createUser() {
+        return new HarvestCreation<>(
+                this,
+                "createUser",
+                "/users",
+                HarvestRecords::userRecord,
+                new UserRecord(0, "", "", "", false),
+                record -> record.id);
+    }
+
     /** Stop a Harvest timer and confirm its state before repeating the stop request. */
     public Mutation<TimeEntryActionInput, TimeEntry> stopTimeEntry() {
         return new HarvestTimerStop(this);

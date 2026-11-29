@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import ClientPage, ClientRecord, CompanyRecord, ContactPage, ContactRecord, DeleteClientInput, DeleteContactInput, DeleteEstimateInput, DeleteExpenseInput, DeleteInvoiceInput, DeleteProjectInput, DeleteTaskInput, DeleteTimeEntryInput, DeleteUserInput, DeletedClient, DeletedContact, DeletedEstimate, DeletedExpense, DeletedInvoice, DeletedProject, DeletedTask, DeletedTimeEntry, DeletedTimeEntryExternalReference, DeletedUser, EstimatePage, EstimateRecord, ExpensePage, ExpenseRecord, GetClientInput, GetCompanyInput, GetContactInput, GetCurrentUserInput, GetEstimateInput, GetExpenseInput, GetInvoiceInput, GetProjectInput, GetTaskInput, GetTimeEntryInput, GetUserInput, InvoicePage, InvoiceRecord, ListClientsInput, ListContactsInput, ListEstimatesInput, ListExpensesInput, ListInvoicesInput, ListProjectsInput, ListTasksInput, ListTimeEntriesInput, ListUsersInput, Project, ProjectPage, TaskPage, TaskRecord, TimeEntry, TimeEntryActionInput, TimeEntryPage, TimeEntryProject, UpdateClientInput, UpdateCompanyInput, UpdateContactInput, UpdateEstimateInput, UpdateExpenseInput, UpdateInvoiceInput, UpdateProjectInput, UpdateTaskInput, UpdateTimeEntryInput, UpdateUserInput, UserPage, UserRecord
-from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_CLIENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_ESTIMATE_DEFINITION, DELETE_EXPENSE_DEFINITION, DELETE_INVOICE_DEFINITION, DELETE_PROJECT_DEFINITION, DELETE_TASK_DEFINITION, DELETE_TIME_ENTRY_DEFINITION, DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION, DELETE_USER_DEFINITION, FOUND, GET_CLIENT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CURRENT_USER_DEFINITION, GET_ESTIMATE_DEFINITION, GET_EXPENSE_DEFINITION, GET_INVOICE_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, GET_TIME_ENTRY_DEFINITION, GET_USER_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CLIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_ESTIMATES_DEFINITION, LIST_EXPENSES_DEFINITION, LIST_INVOICES_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TIME_ENTRIES_DEFINITION, LIST_USERS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, STOPPED, STOP_TIME_ENTRY_DEFINITION, UPDATED, UPDATE_CLIENT_DEFINITION, UPDATE_COMPANY_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_ESTIMATE_DEFINITION, UPDATE_EXPENSE_DEFINITION, UPDATE_INVOICE_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_TASK_DEFINITION, UPDATE_TIME_ENTRY_DEFINITION, UPDATE_USER_DEFINITION
+from ..models import ClientPage, ClientRecord, CompanyRecord, ContactPage, ContactRecord, CreateClientInput, CreateContactInput, CreateEstimateInput, CreateExpenseInput, CreateInvoiceInput, CreateProjectInput, CreateTaskInput, CreateTimeEntryByDurationInput, CreateTimeEntryByStartEndInput, CreateUserInput, DeleteClientInput, DeleteContactInput, DeleteEstimateInput, DeleteExpenseInput, DeleteInvoiceInput, DeleteProjectInput, DeleteTaskInput, DeleteTimeEntryInput, DeleteUserInput, DeletedClient, DeletedContact, DeletedEstimate, DeletedExpense, DeletedInvoice, DeletedProject, DeletedTask, DeletedTimeEntry, DeletedTimeEntryExternalReference, DeletedUser, EstimateLineItemInput, EstimatePage, EstimateRecord, ExpensePage, ExpenseRecord, GetClientInput, GetCompanyInput, GetContactInput, GetCurrentUserInput, GetEstimateInput, GetExpenseInput, GetInvoiceInput, GetProjectInput, GetTaskInput, GetTimeEntryInput, GetUserInput, InvoiceLineItemInput, InvoicePage, InvoiceRecord, ListClientsInput, ListContactsInput, ListEstimatesInput, ListExpensesInput, ListInvoicesInput, ListProjectsInput, ListTasksInput, ListTimeEntriesInput, ListUsersInput, Project, ProjectPage, TaskPage, TaskRecord, TimeEntry, TimeEntryActionInput, TimeEntryPage, TimeEntryProject, UpdateClientInput, UpdateCompanyInput, UpdateContactInput, UpdateEstimateInput, UpdateExpenseInput, UpdateInvoiceInput, UpdateProjectInput, UpdateTaskInput, UpdateTimeEntryInput, UpdateUserInput, UserPage, UserRecord
+from .definitions import CONNECTOR_ID, CREATED, CREATE_CLIENT_DEFINITION, CREATE_CONTACT_DEFINITION, CREATE_ESTIMATE_DEFINITION, CREATE_EXPENSE_DEFINITION, CREATE_INVOICE_DEFINITION, CREATE_PROJECT_DEFINITION, CREATE_TASK_DEFINITION, CREATE_TIME_ENTRY_BY_DURATION_DEFINITION, CREATE_TIME_ENTRY_BY_START_END_DEFINITION, CREATE_USER_DEFINITION, DEFECT, DELETED, DELETE_CLIENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_ESTIMATE_DEFINITION, DELETE_EXPENSE_DEFINITION, DELETE_INVOICE_DEFINITION, DELETE_PROJECT_DEFINITION, DELETE_TASK_DEFINITION, DELETE_TIME_ENTRY_DEFINITION, DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION, DELETE_USER_DEFINITION, FOUND, GET_CLIENT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CURRENT_USER_DEFINITION, GET_ESTIMATE_DEFINITION, GET_EXPENSE_DEFINITION, GET_INVOICE_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, GET_TIME_ENTRY_DEFINITION, GET_USER_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CLIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_ESTIMATES_DEFINITION, LIST_EXPENSES_DEFINITION, LIST_INVOICES_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TIME_ENTRIES_DEFINITION, LIST_USERS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, STOPPED, STOP_TIME_ENTRY_DEFINITION, UNCERTAIN, UPDATED, UPDATE_CLIENT_DEFINITION, UPDATE_COMPANY_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_ESTIMATE_DEFINITION, UPDATE_EXPENSE_DEFINITION, UPDATE_INVOICE_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_TASK_DEFINITION, UPDATE_TIME_ENTRY_DEFINITION, UPDATE_USER_DEFINITION
 
 def get_company_found(value: CompanyRecord, failure: Failure | None = None) -> Case[CompanyRecord]:
     return Case.branch_result(FOUND, value, failure)
@@ -1291,6 +1291,306 @@ def stop_time_entry_default_answer() -> Case[TimeEntry]:
 
 setattr(stop_time_entry_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
 
+def create_client_created(value: ClientRecord, failure: Failure | None = None) -> Case[ClientRecord]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_client_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_client_provider_rejected(value: ClientRecord, failure: Failure | None = None) -> Case[ClientRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_client_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_client_uncertain(value: ClientRecord, failure: Failure) -> Case[ClientRecord]:
+    return Case.uncertain(value, failure)
+
+setattr(create_client_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_client_defect(value: ClientRecord, failure: Failure | None = None) -> Case[ClientRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_client_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_client_retry(failure: Failure, after_seconds: float = 0) -> Case[ClientRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_client_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_client_default_answer() -> Case[ClientRecord]:
+    return Case.branch_result(CREATED, ClientRecord(id=2001, name='Meridian', is_active=True))
+
+setattr(create_client_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_contact_created(value: ContactRecord, failure: Failure | None = None) -> Case[ContactRecord]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_contact_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_contact_provider_rejected(value: ContactRecord, failure: Failure | None = None) -> Case[ContactRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_contact_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_contact_uncertain(value: ContactRecord, failure: Failure) -> Case[ContactRecord]:
+    return Case.uncertain(value, failure)
+
+setattr(create_contact_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_contact_defect(value: ContactRecord, failure: Failure | None = None) -> Case[ContactRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_contact_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_contact_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_contact_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_contact_default_answer() -> Case[ContactRecord]:
+    return Case.branch_result(CREATED, ContactRecord(id=7001, client_id=2001, first_name='Ada', last_name='Lee', email='ada@example.com'))
+
+setattr(create_contact_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_estimate_created(value: EstimateRecord, failure: Failure | None = None) -> Case[EstimateRecord]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_estimate_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_estimate_provider_rejected(value: EstimateRecord, failure: Failure | None = None) -> Case[EstimateRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_estimate_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_estimate_uncertain(value: EstimateRecord, failure: Failure) -> Case[EstimateRecord]:
+    return Case.uncertain(value, failure)
+
+setattr(create_estimate_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_estimate_defect(value: EstimateRecord, failure: Failure | None = None) -> Case[EstimateRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_estimate_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_estimate_retry(failure: Failure, after_seconds: float = 0) -> Case[EstimateRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_estimate_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_estimate_default_answer() -> Case[EstimateRecord]:
+    return Case.branch_result(CREATED, EstimateRecord(id=12001, client_id=2001, number='EST-1001', subject='Planning', state='draft', amount=100))
+
+setattr(create_estimate_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_expense_created(value: ExpenseRecord, failure: Failure | None = None) -> Case[ExpenseRecord]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_expense_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_expense_provider_rejected(value: ExpenseRecord, failure: Failure | None = None) -> Case[ExpenseRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_expense_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_expense_uncertain(value: ExpenseRecord, failure: Failure) -> Case[ExpenseRecord]:
+    return Case.uncertain(value, failure)
+
+setattr(create_expense_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_expense_defect(value: ExpenseRecord, failure: Failure | None = None) -> Case[ExpenseRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_expense_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_expense_retry(failure: Failure, after_seconds: float = 0) -> Case[ExpenseRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_expense_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_expense_default_answer() -> Case[ExpenseRecord]:
+    return Case.branch_result(CREATED, ExpenseRecord(id=10001, project_id=3001, category_id=11001, notes='Team lunch', total_cost=45, spent_date='2026-11-01', billable=True))
+
+setattr(create_expense_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_invoice_created(value: InvoiceRecord, failure: Failure | None = None) -> Case[InvoiceRecord]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_invoice_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_invoice_provider_rejected(value: InvoiceRecord, failure: Failure | None = None) -> Case[InvoiceRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_invoice_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_invoice_uncertain(value: InvoiceRecord, failure: Failure) -> Case[InvoiceRecord]:
+    return Case.uncertain(value, failure)
+
+setattr(create_invoice_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_invoice_defect(value: InvoiceRecord, failure: Failure | None = None) -> Case[InvoiceRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_invoice_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_invoice_retry(failure: Failure, after_seconds: float = 0) -> Case[InvoiceRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_invoice_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_invoice_default_answer() -> Case[InvoiceRecord]:
+    return Case.branch_result(CREATED, InvoiceRecord(id=9001, client_id=2001, number='INV-1001', subject='Planning', state='draft', amount=100))
+
+setattr(create_invoice_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_project_created(value: Project, failure: Failure | None = None) -> Case[Project]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_project_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_project_provider_rejected(value: Project, failure: Failure | None = None) -> Case[Project]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_project_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_project_uncertain(value: Project, failure: Failure) -> Case[Project]:
+    return Case.uncertain(value, failure)
+
+setattr(create_project_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_project_defect(value: Project, failure: Failure | None = None) -> Case[Project]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_project_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_project_retry(failure: Failure, after_seconds: float = 0) -> Case[Project]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_project_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_project_default_answer() -> Case[Project]:
+    return Case.branch_result(CREATED, Project(id=3001, name='Meridian Website', is_active=True))
+
+setattr(create_project_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_task_created(value: TaskRecord, failure: Failure | None = None) -> Case[TaskRecord]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_task_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_task_provider_rejected(value: TaskRecord, failure: Failure | None = None) -> Case[TaskRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_task_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_task_uncertain(value: TaskRecord, failure: Failure) -> Case[TaskRecord]:
+    return Case.uncertain(value, failure)
+
+setattr(create_task_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_task_defect(value: TaskRecord, failure: Failure | None = None) -> Case[TaskRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_task_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_task_retry(failure: Failure, after_seconds: float = 0) -> Case[TaskRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_task_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_task_default_answer() -> Case[TaskRecord]:
+    return Case.branch_result(CREATED, TaskRecord(id=8001, name='Planning', is_active=True))
+
+setattr(create_task_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_duration_created(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_time_entry_by_duration_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_duration_provider_rejected(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_time_entry_by_duration_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_duration_uncertain(value: TimeEntry, failure: Failure) -> Case[TimeEntry]:
+    return Case.uncertain(value, failure)
+
+setattr(create_time_entry_by_duration_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_duration_defect(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_time_entry_by_duration_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_duration_retry(failure: Failure, after_seconds: float = 0) -> Case[TimeEntry]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_time_entry_by_duration_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_duration_default_answer() -> Case[TimeEntry]:
+    return Case.branch_result(CREATED, TimeEntry(id=4001, project=TimeEntryProject(id=3001), hours=2.5, spent_date='2026-10-28'))
+
+setattr(create_time_entry_by_duration_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_start_end_created(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_time_entry_by_start_end_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_start_end_provider_rejected(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_time_entry_by_start_end_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_start_end_uncertain(value: TimeEntry, failure: Failure) -> Case[TimeEntry]:
+    return Case.uncertain(value, failure)
+
+setattr(create_time_entry_by_start_end_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_start_end_defect(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_time_entry_by_start_end_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_start_end_retry(failure: Failure, after_seconds: float = 0) -> Case[TimeEntry]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_time_entry_by_start_end_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_time_entry_by_start_end_default_answer() -> Case[TimeEntry]:
+    return Case.branch_result(CREATED, TimeEntry(id=4001, project=TimeEntryProject(id=3001), hours=2.5, spent_date='2026-10-28'))
+
+setattr(create_time_entry_by_start_end_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_user_created(value: UserRecord, failure: Failure | None = None) -> Case[UserRecord]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_user_created, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_user_provider_rejected(value: UserRecord, failure: Failure | None = None) -> Case[UserRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_user_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_user_uncertain(value: UserRecord, failure: Failure) -> Case[UserRecord]:
+    return Case.uncertain(value, failure)
+
+setattr(create_user_uncertain, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_user_defect(value: UserRecord, failure: Failure | None = None) -> Case[UserRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_user_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_user_retry(failure: Failure, after_seconds: float = 0) -> Case[UserRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_user_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def create_user_default_answer() -> Case[UserRecord]:
+    return Case.branch_result(CREATED, UserRecord(id=6001, first_name='Ada', last_name='Lee', email='ada@example.com', is_active=True))
+
+setattr(create_user_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
 
 class Mock:
 
@@ -1377,6 +1677,26 @@ class Mock:
         self.update_estimate_script.default(update_estimate_default_answer())
         self.stop_time_entry_script: Mutation[TimeEntryActionInput, TimeEntry] = Mutation(STOP_TIME_ENTRY_DEFINITION)
         self.stop_time_entry_script.default(stop_time_entry_default_answer())
+        self.create_client_script: Mutation[CreateClientInput, ClientRecord] = Mutation(CREATE_CLIENT_DEFINITION)
+        self.create_client_script.default(create_client_default_answer())
+        self.create_contact_script: Mutation[CreateContactInput, ContactRecord] = Mutation(CREATE_CONTACT_DEFINITION)
+        self.create_contact_script.default(create_contact_default_answer())
+        self.create_estimate_script: Mutation[CreateEstimateInput, EstimateRecord] = Mutation(CREATE_ESTIMATE_DEFINITION)
+        self.create_estimate_script.default(create_estimate_default_answer())
+        self.create_expense_script: Mutation[CreateExpenseInput, ExpenseRecord] = Mutation(CREATE_EXPENSE_DEFINITION)
+        self.create_expense_script.default(create_expense_default_answer())
+        self.create_invoice_script: Mutation[CreateInvoiceInput, InvoiceRecord] = Mutation(CREATE_INVOICE_DEFINITION)
+        self.create_invoice_script.default(create_invoice_default_answer())
+        self.create_project_script: Mutation[CreateProjectInput, Project] = Mutation(CREATE_PROJECT_DEFINITION)
+        self.create_project_script.default(create_project_default_answer())
+        self.create_task_script: Mutation[CreateTaskInput, TaskRecord] = Mutation(CREATE_TASK_DEFINITION)
+        self.create_task_script.default(create_task_default_answer())
+        self.create_time_entry_by_duration_script: Mutation[CreateTimeEntryByDurationInput, TimeEntry] = Mutation(CREATE_TIME_ENTRY_BY_DURATION_DEFINITION)
+        self.create_time_entry_by_duration_script.default(create_time_entry_by_duration_default_answer())
+        self.create_time_entry_by_start_end_script: Mutation[CreateTimeEntryByStartEndInput, TimeEntry] = Mutation(CREATE_TIME_ENTRY_BY_START_END_DEFINITION)
+        self.create_time_entry_by_start_end_script.default(create_time_entry_by_start_end_default_answer())
+        self.create_user_script: Mutation[CreateUserInput, UserRecord] = Mutation(CREATE_USER_DEFINITION)
+        self.create_user_script.default(create_user_default_answer())
         self._connection = new_connection_with_operations(
             get_company=self.get_company_script,
             list_clients=self.list_clients_script,
@@ -1419,6 +1739,16 @@ class Mock:
             update_expense=self.update_expense_script,
             update_estimate=self.update_estimate_script,
             stop_time_entry=self.stop_time_entry_script,
+            create_client=self.create_client_script,
+            create_contact=self.create_contact_script,
+            create_estimate=self.create_estimate_script,
+            create_expense=self.create_expense_script,
+            create_invoice=self.create_invoice_script,
+            create_project=self.create_project_script,
+            create_task=self.create_task_script,
+            create_time_entry_by_duration=self.create_time_entry_by_duration_script,
+            create_time_entry_by_start_end=self.create_time_entry_by_start_end_script,
+            create_user=self.create_user_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -1685,4 +2015,64 @@ __all__ = [
     "stop_time_entry_defect",
     "stop_time_entry_retry",
     "stop_time_entry_default_answer",
+    "create_client_created",
+    "create_client_provider_rejected",
+    "create_client_uncertain",
+    "create_client_defect",
+    "create_client_retry",
+    "create_client_default_answer",
+    "create_contact_created",
+    "create_contact_provider_rejected",
+    "create_contact_uncertain",
+    "create_contact_defect",
+    "create_contact_retry",
+    "create_contact_default_answer",
+    "create_estimate_created",
+    "create_estimate_provider_rejected",
+    "create_estimate_uncertain",
+    "create_estimate_defect",
+    "create_estimate_retry",
+    "create_estimate_default_answer",
+    "create_expense_created",
+    "create_expense_provider_rejected",
+    "create_expense_uncertain",
+    "create_expense_defect",
+    "create_expense_retry",
+    "create_expense_default_answer",
+    "create_invoice_created",
+    "create_invoice_provider_rejected",
+    "create_invoice_uncertain",
+    "create_invoice_defect",
+    "create_invoice_retry",
+    "create_invoice_default_answer",
+    "create_project_created",
+    "create_project_provider_rejected",
+    "create_project_uncertain",
+    "create_project_defect",
+    "create_project_retry",
+    "create_project_default_answer",
+    "create_task_created",
+    "create_task_provider_rejected",
+    "create_task_uncertain",
+    "create_task_defect",
+    "create_task_retry",
+    "create_task_default_answer",
+    "create_time_entry_by_duration_created",
+    "create_time_entry_by_duration_provider_rejected",
+    "create_time_entry_by_duration_uncertain",
+    "create_time_entry_by_duration_defect",
+    "create_time_entry_by_duration_retry",
+    "create_time_entry_by_duration_default_answer",
+    "create_time_entry_by_start_end_created",
+    "create_time_entry_by_start_end_provider_rejected",
+    "create_time_entry_by_start_end_uncertain",
+    "create_time_entry_by_start_end_defect",
+    "create_time_entry_by_start_end_retry",
+    "create_time_entry_by_start_end_default_answer",
+    "create_user_created",
+    "create_user_provider_rejected",
+    "create_user_uncertain",
+    "create_user_defect",
+    "create_user_retry",
+    "create_user_default_answer",
 ]

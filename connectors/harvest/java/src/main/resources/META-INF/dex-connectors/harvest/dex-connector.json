@@ -198,6 +198,67 @@
       }
     },
     {
+      "name": "newCreateClientStep",
+      "kind": "mutation",
+      "operationId": "createClient",
+      "inputType": "CreateClientInput",
+      "description": "Create a Harvest client; a lost response may need confirmation in Harvest before another send.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateClientInput contains the required name and optional client details.",
+        "properties": {
+          "address": {
+            "description": "Address is the optional physical or mailing address.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency is an optional ISO 4217 currency code.",
+            "type": "string"
+          },
+          "isActive": {
+            "description": "IsActive sets the active state; nil lets Harvest use its default.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the new client's nonempty display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateClientStep",
       "kind": "mutation",
       "operationId": "updateClient",
@@ -419,6 +480,69 @@
       }
     },
     {
+      "name": "newCreateContactStep",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create contact through the Harvest Client Contacts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput creates a contact under a Harvest client.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID is the positive owner client ID.",
+            "type": "integer"
+          },
+          "email": {
+            "description": "Email is an optional email address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the contact's given name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the contact's family name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateContactStep",
       "kind": "mutation",
       "operationId": "updateContact",
@@ -630,6 +754,71 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTaskStep",
+      "kind": "mutation",
+      "operationId": "createTask",
+      "inputType": "CreateTaskInput",
+      "description": "Create a Harvest task.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskInput creates a Harvest task with optional defaults.",
+        "properties": {
+          "billableByDefault": {
+            "description": "BillableByDefault optionally sets the billable state for new projects.",
+            "type": "boolean"
+          },
+          "defaultHourlyRate": {
+            "description": "DefaultHourlyRate optionally sets a nonnegative rate in the account currency.",
+            "type": "number"
+          },
+          "isActive": {
+            "description": "IsActive optionally selects active or archived state.",
+            "type": "boolean"
+          },
+          "isDefault": {
+            "description": "IsDefault optionally adds this task to new projects.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the task label.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       }
@@ -863,6 +1052,121 @@
       }
     },
     {
+      "name": "newCreateInvoiceStep",
+      "kind": "mutation",
+      "operationId": "createInvoice",
+      "inputType": "CreateInvoiceInput",
+      "description": "Create a free-form Harvest invoice.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "InvoiceLineItemInput": {
+            "additionalProperties": false,
+            "description": "InvoiceLineItemInput describes one free-form invoice line item.",
+            "properties": {
+              "description": {
+                "description": "Description describes the billed work or item.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Kind is a configured Harvest invoice item category.",
+                "type": "string"
+              },
+              "quantity": {
+                "description": "Quantity is a positive item count or duration.",
+                "type": "number"
+              },
+              "taxed": {
+                "description": "Taxed applies the invoice's first tax percentage.",
+                "type": "boolean"
+              },
+              "unitPrice": {
+                "description": "UnitPrice is a nonnegative amount in the invoice currency.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "quantity",
+              "taxed",
+              "unitPrice"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateInvoiceInput creates a free-form invoice for a client.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID identifies the billed client.",
+            "type": "integer"
+          },
+          "dueDate": {
+            "description": "DueDate is an ISO calendar date; blank uses the payment term.",
+            "type": "string"
+          },
+          "lineItems": {
+            "description": "LineItems are the items to bill.",
+            "items": {
+              "$ref": "#/$defs/InvoiceLineItemInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notes": {
+            "description": "Notes appear on the invoice.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number optionally sets the invoice number; blank lets Harvest assign one.",
+            "type": "string"
+          },
+          "paymentTerm": {
+            "description": "PaymentTerm is one of Harvest's supported terms; blank uses its default.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the invoice subject.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "lineItems"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateInvoiceStep",
       "kind": "mutation",
       "operationId": "updateInvoice",
@@ -1087,6 +1391,78 @@
       }
     },
     {
+      "name": "newCreateExpenseStep",
+      "kind": "mutation",
+      "operationId": "createExpense",
+      "inputType": "CreateExpenseInput",
+      "description": "Create a Harvest expense.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateExpenseInput creates a non-receipt expense.",
+        "properties": {
+          "billable": {
+            "description": "Billable optionally sets whether the expense is billed to the client.",
+            "type": "boolean"
+          },
+          "categoryId": {
+            "description": "CategoryID identifies the expense category.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes describe the expense.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID identifies the project charged.",
+            "type": "integer"
+          },
+          "spentDate": {
+            "description": "SpentDate is the ISO date when the expense occurred.",
+            "type": "string"
+          },
+          "totalCost": {
+            "description": "TotalCost is a positive amount in the client's currency.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "categoryId",
+          "projectId",
+          "spentDate",
+          "totalCost"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateExpenseStep",
       "kind": "mutation",
       "operationId": "updateExpense",
@@ -1306,6 +1682,113 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateEstimateStep",
+      "kind": "mutation",
+      "operationId": "createEstimate",
+      "inputType": "CreateEstimateInput",
+      "description": "Create a Harvest estimate.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "EstimateLineItemInput": {
+            "additionalProperties": false,
+            "description": "EstimateLineItemInput describes one estimate item.",
+            "properties": {
+              "description": {
+                "description": "Description describes the quoted work.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Kind is a configured Harvest estimate item category.",
+                "type": "string"
+              },
+              "quantity": {
+                "description": "Quantity is a positive item count or duration.",
+                "type": "number"
+              },
+              "taxed": {
+                "description": "Taxed applies the estimate's first tax percentage.",
+                "type": "boolean"
+              },
+              "unitPrice": {
+                "description": "UnitPrice is a nonnegative amount in the estimate currency.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "quantity",
+              "taxed",
+              "unitPrice"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateEstimateInput creates a draft estimate.",
+        "properties": {
+          "clientId": {
+            "description": "ClientID identifies the quoted client.",
+            "type": "integer"
+          },
+          "lineItems": {
+            "description": "LineItems are the quoted items.",
+            "items": {
+              "$ref": "#/$defs/EstimateLineItemInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notes": {
+            "description": "Notes appear on the estimate.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number optionally sets the estimate number; blank lets Harvest assign one.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the estimate subject.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "lineItems"
         ],
         "type": "object"
       }
@@ -1565,6 +2048,69 @@
       }
     },
     {
+      "name": "newCreateUserStep",
+      "kind": "mutation",
+      "operationId": "createUser",
+      "inputType": "CreateUserInput",
+      "description": "Create user through the Harvest Users API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateUserInput invites a teammate to the Harvest account.",
+        "properties": {
+          "email": {
+            "description": "Email is the invited user's email address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the invited user's first name.",
+            "type": "string"
+          },
+          "isContractor": {
+            "description": "IsContractor optionally marks the teammate as a contractor.",
+            "type": "boolean"
+          },
+          "lastName": {
+            "description": "LastName is the invited user's last name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateUserStep",
       "kind": "mutation",
       "operationId": "updateUser",
@@ -1778,6 +2324,147 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTimeEntryByDurationStep",
+      "kind": "mutation",
+      "operationId": "createTimeEntryByDuration",
+      "inputType": "CreateTimeEntryByDurationInput",
+      "description": "Create time entry by duration through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTimeEntryByDurationInput logs a completed duration against a project task.",
+        "properties": {
+          "hours": {
+            "description": "Hours is a positive duration in decimal hours; a completed entry does not start a timer.",
+            "type": "number"
+          },
+          "notes": {
+            "description": "Notes are optional text attached to the entry.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID identifies the project.",
+            "type": "integer"
+          },
+          "spentDate": {
+            "description": "SpentDate is the ISO calendar date YYYY-MM-DD.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID identifies a task assigned to that project.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hours",
+          "projectId",
+          "spentDate",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTimeEntryByStartEndStep",
+      "kind": "mutation",
+      "operationId": "createTimeEntryByStartEnd",
+      "inputType": "CreateTimeEntryByStartEndInput",
+      "description": "Create time entry by start end through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTimeEntryByStartEndInput logs a completed clock-time interval.",
+        "properties": {
+          "endedTime": {
+            "description": "EndedTime is a local 24-hour HH:MM time after StartedTime.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes are optional text attached to the entry.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID identifies the project.",
+            "type": "integer"
+          },
+          "spentDate": {
+            "description": "SpentDate is the ISO calendar date YYYY-MM-DD.",
+            "type": "string"
+          },
+          "startedTime": {
+            "description": "StartedTime is a local 24-hour HH:MM time.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID identifies a task assigned to that project.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "endedTime",
+          "projectId",
+          "spentDate",
+          "startedTime",
+          "taskId"
         ],
         "type": "object"
       }
@@ -2048,6 +2735,83 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateProjectStep",
+      "kind": "mutation",
+      "operationId": "createProject",
+      "inputType": "CreateProjectInput",
+      "description": "Create a Harvest project with a bounded resend on unknown outcomes.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProjectInput supplies the fields required by Harvest project creation.",
+        "properties": {
+          "billBy": {
+            "description": "BillBy is Project, Tasks, People, or none.",
+            "type": "string"
+          },
+          "budgetBy": {
+            "description": "BudgetBy is project, project_cost, task, task_fees, person, or none.",
+            "type": "string"
+          },
+          "clientId": {
+            "description": "ClientID identifies the owning Harvest client.",
+            "type": "integer"
+          },
+          "code": {
+            "description": "Code is an optional project code.",
+            "type": "string"
+          },
+          "isBillable": {
+            "description": "IsBillable selects whether work can be invoiced.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name is the nonempty project name.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes are optional project notes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "billBy",
+          "budgetBy",
+          "clientId",
+          "isBillable",
+          "name"
         ],
         "type": "object"
       }

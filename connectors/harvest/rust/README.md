@@ -26,7 +26,7 @@ dexcli visualize examples/list_invoices.rs --language rust --schema-version 2.0 
 | Projects | [listProjects](examples/list_projects.rs), [getProject](examples/get_project.rs) |
 | Time entries | [listTimeEntries](examples/list_time_entries.rs), [getTimeEntry](examples/get_time_entry.rs) |
 
-Run the Go-recorded conformance scenarios and all 41 example Flows against local Dex with `cargo --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' test --locked --all-targets`. The example tests supply a temporary HTTP service, retry the initial 503 for reads or 500 for deletions, and compare the completed Flow result with the corresponding Go recording.
+Run the Go-recorded conformance scenarios and all 51 example Flows against local Dex with `cargo --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' test --locked --all-targets`. The example tests supply a temporary HTTP service, retry the initial 503 for reads or 500 for creations and deletions, and compare the completed Flow result with the corresponding Go recording.
 
 ## Resource deletions
 
@@ -43,3 +43,5 @@ Each update Step submits only the supplied fields. A confirmed update returns th
 [updateClient](examples/update_client.rs), [updateProject](examples/update_project.rs), [updateTimeEntry](examples/update_time_entry.rs), [updateUser](examples/update_user.rs), [updateContact](examples/update_contact.rs), [updateCompany](examples/update_company.rs), [updateTask](examples/update_task.rs), [updateInvoice](examples/update_invoice.rs), [updateExpense](examples/update_expense.rs), [updateEstimate](examples/update_estimate.rs).
 
 The `stopTimeEntry` Step accepts a positive time entry ID and returns the confirmed entry on `stopped`. After an unconfirmed request, the next attempt reads the timer first. A stopped timer completes immediately. A running timer receives another stop request. A missing timer selects `notFound`. [Run the timer stop example](examples/stop_time_entry.rs).
+
+The package supports all 51 Harvest operations. The ten creation Steps return the new record on `created`. Harvest can accept a POST before its response is lost, so a retry can create a duplicate. The default cap is three possible sends. When a prior attempt saved a resource ID, the Step reads that ID to confirm the record. An unconfirmed creation at the cap selects `uncertain`. [Runnable creation example](examples/create_invoice.rs)

@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetCompanyInput, CompanyRecord, UpdateCompanyInput, ListClientsInput, ClientPage, GetClientInput, ClientRecord, UpdateClientInput, DeleteClientInput, DeletedClient, ListContactsInput, ContactPage, GetContactInput, ContactRecord, UpdateContactInput, DeleteContactInput, DeletedContact, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, UpdateTaskInput, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, UpdateInvoiceInput, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, UpdateExpenseInput, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, UpdateEstimateInput, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, UpdateUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, UpdateTimeEntryInput, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, TimeEntryActionInput, GetProjectInput, Project, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
+import type { GetCompanyInput, CompanyRecord, UpdateCompanyInput, ListClientsInput, ClientPage, GetClientInput, ClientRecord, CreateClientInput, UpdateClientInput, DeleteClientInput, DeletedClient, ListContactsInput, ContactPage, GetContactInput, ContactRecord, CreateContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, CreateTaskInput, UpdateTaskInput, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, CreateInvoiceInput, UpdateInvoiceInput, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, CreateExpenseInput, UpdateExpenseInput, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, CreateEstimateInput, UpdateEstimateInput, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, CreateUserInput, UpdateUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, CreateTimeEntryByDurationInput, CreateTimeEntryByStartEndInput, UpdateTimeEntryInput, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, TimeEntryActionInput, GetProjectInput, Project, CreateProjectInput, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
 
 /** Configuration for the getCompany connector Step. */
 export interface GetCompanyStepConfig<StepInput, OperationInput = GetCompanyInput, OperationOutput = CompanyRecord> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -47,11 +47,14 @@ export interface UpdateCompanyStepConfig<StepInput, OperationInput = UpdateCompa
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateCompany Step from a named connection. */
 export function newUpdateCompanyStep<StepInput, OperationInput = UpdateCompanyInput, OperationOutput = CompanyRecord>(configuration: UpdateCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCompany(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -119,6 +122,34 @@ export function newGetClientStep<StepInput, OperationInput = GetClientInput, Ope
   ] });
 }
 
+/** Configuration for the createClient connector Step. */
+export interface CreateClientStepConfig<StepInput, OperationInput = CreateClientInput, OperationOutput = ClientRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createClient(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest created the client. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the client creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted create could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createClient Step from a named connection. */
+export function newCreateClientStep<StepInput, OperationInput = CreateClientInput, OperationOutput = ClientRecord>(configuration: CreateClientStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createClient(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateClient connector Step. */
 export interface UpdateClientStepConfig<StepInput, OperationInput = UpdateClientInput, OperationOutput = ClientRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -133,11 +164,14 @@ export interface UpdateClientStepConfig<StepInput, OperationInput = UpdateClient
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateClient Step from a named connection. */
 export function newUpdateClientStep<StepInput, OperationInput = UpdateClientInput, OperationOutput = ClientRecord>(configuration: UpdateClientStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateClient(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -161,11 +195,14 @@ export interface DeleteClientStepConfig<StepInput, OperationInput = DeleteClient
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteClient Step from a named connection. */
 export function newDeleteClientStep<StepInput, OperationInput = DeleteClientInput, OperationOutput = DeletedClient>(configuration: DeleteClientStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteClient(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -234,6 +271,34 @@ export function newGetContactStep<StepInput, OperationInput = GetContactInput, O
   ] });
 }
 
+/** Configuration for the createContact connector Step. */
+export interface CreateContactStepConfig<StepInput, OperationInput = CreateContactInput, OperationOutput = ContactRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createContact(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the contact result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted contact may have been created. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createContact Step from a named connection. */
+export function newCreateContactStep<StepInput, OperationInput = CreateContactInput, OperationOutput = ContactRecord>(configuration: CreateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContact(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateContact connector Step. */
 export interface UpdateContactStepConfig<StepInput, OperationInput = UpdateContactInput, OperationOutput = ContactRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -248,11 +313,14 @@ export interface UpdateContactStepConfig<StepInput, OperationInput = UpdateConta
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateContact Step from a named connection. */
 export function newUpdateContactStep<StepInput, OperationInput = UpdateContactInput, OperationOutput = ContactRecord>(configuration: UpdateContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateContact(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -276,11 +344,14 @@ export interface DeleteContactStepConfig<StepInput, OperationInput = DeleteConta
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteContact Step from a named connection. */
 export function newDeleteContactStep<StepInput, OperationInput = DeleteContactInput, OperationOutput = DeletedContact>(configuration: DeleteContactStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContact(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -349,6 +420,34 @@ export function newGetTaskStep<StepInput, OperationInput = GetTaskInput, Operati
   ] });
 }
 
+/** Configuration for the createTask connector Step. */
+export interface CreateTaskStepConfig<StepInput, OperationInput = CreateTaskInput, OperationOutput = TaskRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTask(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the task result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the task operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted task may have been created. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTask Step from a named connection. */
+export function newCreateTaskStep<StepInput, OperationInput = CreateTaskInput, OperationOutput = TaskRecord>(configuration: CreateTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTask(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateTask connector Step. */
 export interface UpdateTaskStepConfig<StepInput, OperationInput = UpdateTaskInput, OperationOutput = TaskRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -363,11 +462,14 @@ export interface UpdateTaskStepConfig<StepInput, OperationInput = UpdateTaskInpu
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateTask Step from a named connection. */
 export function newUpdateTaskStep<StepInput, OperationInput = UpdateTaskInput, OperationOutput = TaskRecord>(configuration: UpdateTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateTask(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -391,11 +493,14 @@ export interface DeleteTaskStepConfig<StepInput, OperationInput = DeleteTaskInpu
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteTask Step from a named connection. */
 export function newDeleteTaskStep<StepInput, OperationInput = DeleteTaskInput, OperationOutput = DeletedTask>(configuration: DeleteTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTask(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -464,6 +569,34 @@ export function newGetInvoiceStep<StepInput, OperationInput = GetInvoiceInput, O
   ] });
 }
 
+/** Configuration for the createInvoice connector Step. */
+export interface CreateInvoiceStepConfig<StepInput, OperationInput = CreateInvoiceInput, OperationOutput = InvoiceRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createInvoice(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the invoice result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the invoice operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted invoice may have been created. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createInvoice Step from a named connection. */
+export function newCreateInvoiceStep<StepInput, OperationInput = CreateInvoiceInput, OperationOutput = InvoiceRecord>(configuration: CreateInvoiceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createInvoice(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateInvoice connector Step. */
 export interface UpdateInvoiceStepConfig<StepInput, OperationInput = UpdateInvoiceInput, OperationOutput = InvoiceRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -478,11 +611,14 @@ export interface UpdateInvoiceStepConfig<StepInput, OperationInput = UpdateInvoi
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateInvoice Step from a named connection. */
 export function newUpdateInvoiceStep<StepInput, OperationInput = UpdateInvoiceInput, OperationOutput = InvoiceRecord>(configuration: UpdateInvoiceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateInvoice(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -506,11 +642,14 @@ export interface DeleteInvoiceStepConfig<StepInput, OperationInput = DeleteInvoi
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteInvoice Step from a named connection. */
 export function newDeleteInvoiceStep<StepInput, OperationInput = DeleteInvoiceInput, OperationOutput = DeletedInvoice>(configuration: DeleteInvoiceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteInvoice(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -579,6 +718,34 @@ export function newGetExpenseStep<StepInput, OperationInput = GetExpenseInput, O
   ] });
 }
 
+/** Configuration for the createExpense connector Step. */
+export interface CreateExpenseStepConfig<StepInput, OperationInput = CreateExpenseInput, OperationOutput = ExpenseRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createExpense(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the expense result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the expense operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted expense may have been created. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createExpense Step from a named connection. */
+export function newCreateExpenseStep<StepInput, OperationInput = CreateExpenseInput, OperationOutput = ExpenseRecord>(configuration: CreateExpenseStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createExpense(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateExpense connector Step. */
 export interface UpdateExpenseStepConfig<StepInput, OperationInput = UpdateExpenseInput, OperationOutput = ExpenseRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -593,11 +760,14 @@ export interface UpdateExpenseStepConfig<StepInput, OperationInput = UpdateExpen
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateExpense Step from a named connection. */
 export function newUpdateExpenseStep<StepInput, OperationInput = UpdateExpenseInput, OperationOutput = ExpenseRecord>(configuration: UpdateExpenseStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateExpense(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -621,11 +791,14 @@ export interface DeleteExpenseStepConfig<StepInput, OperationInput = DeleteExpen
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteExpense Step from a named connection. */
 export function newDeleteExpenseStep<StepInput, OperationInput = DeleteExpenseInput, OperationOutput = DeletedExpense>(configuration: DeleteExpenseStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteExpense(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -694,6 +867,34 @@ export function newGetEstimateStep<StepInput, OperationInput = GetEstimateInput,
   ] });
 }
 
+/** Configuration for the createEstimate connector Step. */
+export interface CreateEstimateStepConfig<StepInput, OperationInput = CreateEstimateInput, OperationOutput = EstimateRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createEstimate(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the estimate result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the estimate operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted estimate may have been created. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createEstimate Step from a named connection. */
+export function newCreateEstimateStep<StepInput, OperationInput = CreateEstimateInput, OperationOutput = EstimateRecord>(configuration: CreateEstimateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createEstimate(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateEstimate connector Step. */
 export interface UpdateEstimateStepConfig<StepInput, OperationInput = UpdateEstimateInput, OperationOutput = EstimateRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -708,11 +909,14 @@ export interface UpdateEstimateStepConfig<StepInput, OperationInput = UpdateEsti
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateEstimate Step from a named connection. */
 export function newUpdateEstimateStep<StepInput, OperationInput = UpdateEstimateInput, OperationOutput = EstimateRecord>(configuration: UpdateEstimateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateEstimate(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -736,11 +940,14 @@ export interface DeleteEstimateStepConfig<StepInput, OperationInput = DeleteEsti
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteEstimate Step from a named connection. */
 export function newDeleteEstimateStep<StepInput, OperationInput = DeleteEstimateInput, OperationOutput = DeletedEstimate>(configuration: DeleteEstimateStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteEstimate(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -837,6 +1044,34 @@ export function newGetCurrentUserStep<StepInput, OperationInput = GetCurrentUser
   ] });
 }
 
+/** Configuration for the createUser connector Step. */
+export interface CreateUserStepConfig<StepInput, OperationInput = CreateUserInput, OperationOutput = UserRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the user result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted user invitation may have succeeded. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createUser Step from a named connection. */
+export function newCreateUserStep<StepInput, OperationInput = CreateUserInput, OperationOutput = UserRecord>(configuration: CreateUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createUser(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateUser connector Step. */
 export interface UpdateUserStepConfig<StepInput, OperationInput = UpdateUserInput, OperationOutput = UserRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -851,11 +1086,14 @@ export interface UpdateUserStepConfig<StepInput, OperationInput = UpdateUserInpu
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateUser Step from a named connection. */
 export function newUpdateUserStep<StepInput, OperationInput = UpdateUserInput, OperationOutput = UserRecord>(configuration: UpdateUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateUser(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -879,11 +1117,14 @@ export interface DeleteUserStepConfig<StepInput, OperationInput = DeleteUserInpu
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteUser Step from a named connection. */
 export function newDeleteUserStep<StepInput, OperationInput = DeleteUserInput, OperationOutput = DeletedUser>(configuration: DeleteUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteUser(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -952,6 +1193,62 @@ export function newGetTimeEntryStep<StepInput, OperationInput = GetTimeEntryInpu
   ] });
 }
 
+/** Configuration for the createTimeEntryByDuration connector Step. */
+export interface CreateTimeEntryByDurationStepConfig<StepInput, OperationInput = CreateTimeEntryByDurationInput, OperationOutput = TimeEntry> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTimeEntryByDuration(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the time-entry result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted time entry may have been created. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTimeEntryByDuration Step from a named connection. */
+export function newCreateTimeEntryByDurationStep<StepInput, OperationInput = CreateTimeEntryByDurationInput, OperationOutput = TimeEntry>(configuration: CreateTimeEntryByDurationStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTimeEntryByDuration(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createTimeEntryByStartEnd connector Step. */
+export interface CreateTimeEntryByStartEndStepConfig<StepInput, OperationInput = CreateTimeEntryByStartEndInput, OperationOutput = TimeEntry> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTimeEntryByStartEnd(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest confirmed the time-entry result. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the operation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted time entry may have been created. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTimeEntryByStartEnd Step from a named connection. */
+export function newCreateTimeEntryByStartEndStep<StepInput, OperationInput = CreateTimeEntryByStartEndInput, OperationOutput = TimeEntry>(configuration: CreateTimeEntryByStartEndStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTimeEntryByStartEnd(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateTimeEntry connector Step. */
 export interface UpdateTimeEntryStepConfig<StepInput, OperationInput = UpdateTimeEntryInput, OperationOutput = TimeEntry> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -966,11 +1263,14 @@ export interface UpdateTimeEntryStepConfig<StepInput, OperationInput = UpdateTim
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateTimeEntry Step from a named connection. */
 export function newUpdateTimeEntryStep<StepInput, OperationInput = UpdateTimeEntryInput, OperationOutput = TimeEntry>(configuration: UpdateTimeEntryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateTimeEntry(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -994,11 +1294,14 @@ export interface DeleteTimeEntryStepConfig<StepInput, OperationInput = DeleteTim
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteTimeEntry Step from a named connection. */
 export function newDeleteTimeEntryStep<StepInput, OperationInput = DeleteTimeEntryInput, OperationOutput = DeletedTimeEntry>(configuration: DeleteTimeEntryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTimeEntry(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -1022,11 +1325,14 @@ export interface DeleteTimeEntryExternalReferenceStepConfig<StepInput, Operation
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteTimeEntryExternalReference Step from a named connection. */
 export function newDeleteTimeEntryExternalReferenceStep<StepInput, OperationInput = DeleteTimeEntryInput, OperationOutput = DeletedTimeEntryExternalReference>(configuration: DeleteTimeEntryExternalReferenceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTimeEntryExternalReference(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -1050,11 +1356,14 @@ export interface StopTimeEntryStepConfig<StepInput, OperationInput = TimeEntryAc
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the stopTimeEntry Step from a named connection. */
 export function newStopTimeEntryStep<StepInput, OperationInput = TimeEntryActionInput, OperationOutput = TimeEntry>(configuration: StopTimeEntryStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, stopped, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, stopped, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.stopTimeEntry(), connection: connection.reference, branches: [
     goToBranch("stopped", stopped),
@@ -1095,6 +1404,34 @@ export function newGetProjectStep<StepInput, OperationInput = GetProjectInput, O
   ] });
 }
 
+/** Configuration for the createProject connector Step. */
+export interface CreateProjectStepConfig<StepInput, OperationInput = CreateProjectInput, OperationOutput = Project> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Harvest created the project. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Harvest rejected the project creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** A submitted create could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createProject Step from a named connection. */
+export function newCreateProjectStep<StepInput, OperationInput = CreateProjectInput, OperationOutput = Project>(configuration: CreateProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createProject(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateProject connector Step. */
 export interface UpdateProjectStepConfig<StepInput, OperationInput = UpdateProjectInput, OperationOutput = Project> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -1109,11 +1446,14 @@ export interface UpdateProjectStepConfig<StepInput, OperationInput = UpdateProje
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the updateProject Step from a named connection. */
 export function newUpdateProjectStep<StepInput, OperationInput = UpdateProjectInput, OperationOutput = Project>(configuration: UpdateProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, updated, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateProject(), connection: connection.reference, branches: [
     goToBranch("updated", updated),
@@ -1137,11 +1477,14 @@ export interface DeleteProjectStepConfig<StepInput, OperationInput = DeleteProje
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input or credentials are invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteProject Step from a named connection. */
 export function newDeleteProjectStep<StepInput, OperationInput = DeleteProjectInput, OperationOutput = DeletedProject>(configuration: DeleteProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, notFound, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteProject(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),

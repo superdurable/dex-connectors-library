@@ -150,7 +150,7 @@ class HarvestUpdate<I, O> implements Mutation<I, O> {
         return MutationAttempt.retry(new Failure(kind, "harvest", operation, message), delay);
     }
 
-    private static boolean validField(String key, JsonNode value) {
+    static boolean validField(String key, JsonNode value) {
         String text = value.asText();
         int size = text.getBytes(StandardCharsets.UTF_8).length;
         switch (key) {

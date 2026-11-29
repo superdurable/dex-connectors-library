@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Exercise each account read and a provider retry through a Dex Worker."""
+"""Verify Harvest retries, send limits and persisted results through a Dex Worker."""
 
 import asyncio
 import json
@@ -18,6 +18,7 @@ import pytest
 from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProvider
 
 from dex_connectors.harvest import Client, Config, Credentials, new_connection
+from examples.account_creations.flow import AccountCreation, HarvestAccountCreationFlow
 from examples.account_deletions.flow import AccountDeletion, HarvestAccountDeletionFlow
 from examples.account_updates.flow import AccountUpdate, HarvestAccountUpdateFlow
 
@@ -25,8 +26,17 @@ from .flow import AccountRead, HarvestAccountReadFlow
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("method", ["GET", "DELETE", "PATCH"])
-async def test_account_operations(tmp_path: Path, method: str) -> None:
+@pytest.mark.parametrize(
+    ("method", "exhaust_send_budget"),
+    [
+        ("GET", False),
+        ("DELETE", False),
+        ("PATCH", False),
+        ("POST", False),
+        ("POST", True),
+    ],
+)
+async def test_account_operations(tmp_path: Path, method: str, exhaust_send_budget: bool) -> None:
     fixture = Path(
         os.environ.get(
             "CONNECTOR_CONFORMANCE_FIXTURE",
@@ -52,7 +62,7 @@ async def test_account_operations(tmp_path: Path, method: str) -> None:
             )
         if matches:
             cases.append(case)
-    assert len(cases) == {"GET": 20, "DELETE": 10, "PATCH": 12}[method]
+    assert len(cases) == {"GET": 20, "DELETE": 10, "PATCH": 12, "POST": 10}[method]
     scripts = {}
     routes = {}
     counts: Counter[str] = Counter()
@@ -60,17 +70,22 @@ async def test_account_operations(tmp_path: Path, method: str) -> None:
         exchanges = case["exchanges"]
         if case["operation"] != "stopTimeEntry":
             reply = exchanges[0]
-            if method == "DELETE":
+            if exhaust_send_budget:
+                exchanges = [dict(reply, status=500)] * 3
+            elif method == "DELETE":
                 exchanges = [dict(reply, status=500), dict(reply, status=404, body='{"error":"absent"}')]
             else:
-                exchanges = [dict(reply, status=503), reply]
+                exchanges = [dict(reply, status=500 if method == "POST" else 503), reply]
         scripts[case["name"]] = exchanges
         for exchange in exchanges:
-            routes[(exchange["method"], exchange["path"])] = case["name"]
+            routes[
+                (exchange["method"], exchange["path"], "started_time" in exchange.get("requestBody", {}))
+            ] = case["name"]
 
     def answer(request: httpx.Request) -> httpx.Response:
         path = request.url.path.removeprefix("/v2")
-        name = routes[(request.method, path)]
+        body = json.loads(request.content) if request.content else {}
+        name = routes[(request.method, path, "started_time" in body)]
         exchange = scripts[name][counts[name]]
         assert (request.method, path) == (exchange["method"], exchange["path"])
         assert dict(request.url.params.multi_items()) == {
@@ -97,6 +112,7 @@ async def test_account_operations(tmp_path: Path, method: str) -> None:
         connection = new_connection(client, reference)
         flow = {
             "GET": HarvestAccountReadFlow,
+            "POST": HarvestAccountCreationFlow,
             "PATCH": HarvestAccountUpdateFlow,
             "DELETE": HarvestAccountDeletionFlow,
         }[method](connection)
@@ -111,23 +127,39 @@ async def test_account_operations(tmp_path: Path, method: str) -> None:
             ) as dex_client:
 
                 async def verify(case: dict[str, Any]) -> None:
-                    arguments = dict(case["input"])
-                    arguments = {
-                        re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", key).lower(): value
-                        for key, value in arguments.items()
-                    }
                     flow_id = f"harvest-{case['operation']}-{uuid4().hex}"
-                    start = (
-                        AccountDeletion(case["operation"], arguments["id"])
-                        if method == "DELETE"
-                        else AccountUpdate(case["operation"], **arguments)
-                        if method == "PATCH"
-                        else AccountRead(case["operation"], **arguments)
-                    )
+                    operation = case["operation"]
+
+                    def field_name(key: str) -> str:
+                        return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", key).lower()
+
+                    arguments = {field_name(key): value for key, value in case["input"].items()}
+                    if method == "POST":
+                        payload = {"operation": operation, **arguments}
+                        if "line_items" in payload:
+                            payload["line_items"] = [
+                                {field_name(key): value for key, value in item.items()}
+                                for item in payload["line_items"]
+                            ]
+                        start = (
+                            dex.CodecRegistry()
+                            .resolve(AccountCreation)
+                            .decode(dex.Value(dex.WireKind.JSON, json.dumps(payload)))
+                        )
+                    elif method == "DELETE":
+                        start = AccountDeletion(operation, arguments["id"])
+                    elif method == "PATCH":
+                        start = AccountUpdate(operation, **arguments)
+                    else:
+                        start = AccountRead(operation, **arguments)
                     await dex_client.start_flow(flow, flow_id, start)
                     result = await dex_client.wait_for_flow(flow_id, timedelta(seconds=60))
-                    assert result.status == dex.FlowStatus.COMPLETED, result.error_message
-                    assert result.single_output(dict[str, Any]) == case["expected"]["output"]
+                    if exhaust_send_budget:
+                        assert result.status == dex.FlowStatus.FAILED
+                        assert "uncertain" in result.error_message.lower(), result.error_message
+                    else:
+                        assert result.status == dex.FlowStatus.COMPLETED, result.error_message
+                        assert result.single_output(dict[str, Any]) == case["expected"]["output"]
 
                 await asyncio.gather(*(verify(case) for case in cases))
             assert counts == {name: len(exchanges) for name, exchanges in scripts.items()}

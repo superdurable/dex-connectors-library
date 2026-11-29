@@ -55,9 +55,19 @@ pub fn verify_case<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
                     (404, r#"{"error":"missing"}"#)
                 }
             } else if index == 0 {
-                (503, "")
+                (
+                    if exchange["method"] == "POST" {
+                        500
+                    } else {
+                        503
+                    },
+                    "",
+                )
             } else {
-                (200, exchange["body"].as_str().unwrap())
+                (
+                    exchange["status"].as_u64().unwrap() as u16,
+                    exchange["body"].as_str().unwrap(),
+                )
             };
             let mut request = server
                 .recv_timeout(Duration::from_secs(30))
@@ -92,17 +102,7 @@ pub fn verify_case<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
             if exchange.get("requestBody").is_some() {
                 let actual: Value = serde_json::from_reader(request.as_reader()).unwrap();
                 let expected = &exchange["requestBody"];
-                assert_eq!(
-                    actual.as_object().unwrap().len(),
-                    expected.as_object().unwrap().len()
-                );
-                for (key, value) in expected.as_object().unwrap() {
-                    if matches!(key.as_str(), "default_hourly_rate" | "hours" | "total_cost") {
-                        assert_eq!(actual.get(key).and_then(Value::as_f64), value.as_f64());
-                    } else {
-                        assert_eq!(actual.get(key), Some(value));
-                    }
-                }
+                assert_request_body("", &actual, expected);
             }
             if exchange.get("requestBody").is_none() {
                 assert!(
@@ -130,6 +130,34 @@ pub fn verify_case<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     assert_eq!(result, serde_json::to_value(expected)?);
     Ok(())
 }
+fn assert_request_body(field: &str, actual: &Value, expected: &Value) {
+    match expected {
+        Value::Object(fields) => {
+            let values = actual.as_object().unwrap();
+            assert_eq!(values.len(), fields.len());
+            for (key, value) in fields {
+                assert_request_body(key, &values[key], value);
+            }
+        }
+        Value::Array(items) => {
+            let values = actual.as_array().unwrap();
+            assert_eq!(values.len(), items.len());
+            for (value, item) in values.iter().zip(items) {
+                assert_request_body(field, value, item);
+            }
+        }
+        Value::Number(_)
+            if matches!(
+                field,
+                "default_hourly_rate" | "hours" | "total_cost" | "unit_price" | "quantity"
+            ) =>
+        {
+            assert_eq!(actual.as_f64(), expected.as_f64())
+        }
+        _ => assert_eq!(actual, expected),
+    }
+}
+
 fn project_client(base_url: String) -> Result<Arc<Client>, Box<dyn Error>> {
     let objects: Arc<dyn ObjectStore> = Arc::new(InMemoryObjectStore::new());
     let scope = Scope::new("harvest-records", "preview");

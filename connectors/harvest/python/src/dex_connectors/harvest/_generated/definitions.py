@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -57,6 +58,17 @@ UPDATE_INVOICE_OPERATION_ID = "updateInvoice"
 UPDATE_EXPENSE_OPERATION_ID = "updateExpense"
 UPDATE_ESTIMATE_OPERATION_ID = "updateEstimate"
 STOP_TIME_ENTRY_OPERATION_ID = "stopTimeEntry"
+CREATE_CLIENT_OPERATION_ID = "createClient"
+CREATE_CONTACT_OPERATION_ID = "createContact"
+CREATE_ESTIMATE_OPERATION_ID = "createEstimate"
+CREATE_EXPENSE_OPERATION_ID = "createExpense"
+CREATE_INVOICE_OPERATION_ID = "createInvoice"
+CREATE_PROJECT_OPERATION_ID = "createProject"
+CREATE_TASK_OPERATION_ID = "createTask"
+CREATE_TIME_ENTRY_BY_DURATION_OPERATION_ID = "createTimeEntryByDuration"
+CREATE_TIME_ENTRY_BY_START_END_OPERATION_ID = "createTimeEntryByStartEnd"
+CREATE_USER_OPERATION_ID = "createUser"
+CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -65,6 +77,7 @@ LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 STOPPED = "stopped"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 
 GET_COMPANY_DEFINITION = QueryDefinition(
@@ -389,6 +402,7 @@ DELETE_CLIENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_PROJECT_DEFINITION = MutationDefinition(
@@ -404,6 +418,7 @@ DELETE_PROJECT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_TIME_ENTRY_DEFINITION = MutationDefinition(
@@ -419,6 +434,7 @@ DELETE_TIME_ENTRY_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION = MutationDefinition(
@@ -434,6 +450,7 @@ DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_USER_DEFINITION = MutationDefinition(
@@ -449,6 +466,7 @@ DELETE_USER_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_CONTACT_DEFINITION = MutationDefinition(
@@ -464,6 +482,7 @@ DELETE_CONTACT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_TASK_DEFINITION = MutationDefinition(
@@ -479,6 +498,7 @@ DELETE_TASK_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_INVOICE_DEFINITION = MutationDefinition(
@@ -494,6 +514,7 @@ DELETE_INVOICE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_EXPENSE_DEFINITION = MutationDefinition(
@@ -509,6 +530,7 @@ DELETE_EXPENSE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_ESTIMATE_DEFINITION = MutationDefinition(
@@ -524,6 +546,7 @@ DELETE_ESTIMATE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_CLIENT_DEFINITION = MutationDefinition(
@@ -539,6 +562,7 @@ UPDATE_CLIENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_PROJECT_DEFINITION = MutationDefinition(
@@ -554,6 +578,7 @@ UPDATE_PROJECT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_TIME_ENTRY_DEFINITION = MutationDefinition(
@@ -569,6 +594,7 @@ UPDATE_TIME_ENTRY_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_USER_DEFINITION = MutationDefinition(
@@ -584,6 +610,7 @@ UPDATE_USER_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_CONTACT_DEFINITION = MutationDefinition(
@@ -599,6 +626,7 @@ UPDATE_CONTACT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_COMPANY_DEFINITION = MutationDefinition(
@@ -613,6 +641,7 @@ UPDATE_COMPANY_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_TASK_DEFINITION = MutationDefinition(
@@ -628,6 +657,7 @@ UPDATE_TASK_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_INVOICE_DEFINITION = MutationDefinition(
@@ -643,6 +673,7 @@ UPDATE_INVOICE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_EXPENSE_DEFINITION = MutationDefinition(
@@ -658,6 +689,7 @@ UPDATE_EXPENSE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 UPDATE_ESTIMATE_DEFINITION = MutationDefinition(
@@ -673,6 +705,7 @@ UPDATE_ESTIMATE_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 STOP_TIME_ENTRY_DEFINITION = MutationDefinition(
@@ -688,4 +721,175 @@ STOP_TIME_ENTRY_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_CLIENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CLIENT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest created the client.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the client creation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted create could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest confirmed the contact result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted contact may have been created.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_ESTIMATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_ESTIMATE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest confirmed the estimate result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the estimate operation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted estimate may have been created.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_EXPENSE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_EXPENSE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest confirmed the expense result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the expense operation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted expense may have been created.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_INVOICE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_INVOICE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest confirmed the invoice result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the invoice operation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted invoice may have been created.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest created the project.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the project creation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted create could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest confirmed the task result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the task operation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted task may have been created.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_TIME_ENTRY_BY_DURATION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TIME_ENTRY_BY_DURATION_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest confirmed the time-entry result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted time entry may have been created.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_TIME_ENTRY_BY_START_END_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TIME_ENTRY_BY_START_END_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest confirmed the time-entry result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted time entry may have been created.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_USER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_USER_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Harvest confirmed the user result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(UNCERTAIN, "A submitted user invitation may have succeeded.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )

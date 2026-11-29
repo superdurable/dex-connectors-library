@@ -219,7 +219,7 @@ fn patch_request(collection: &str, input: &impl Serialize) -> Option<(String, Ve
     }
     Some((path, serde_json::to_vec(&payload).ok()?))
 }
-fn valid_field(key: &str, value: &Value) -> bool {
+pub(super) fn valid_field(key: &str, value: &Value) -> bool {
     match key {
         "isActive"
         | "isDefault"

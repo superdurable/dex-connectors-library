@@ -43,6 +43,16 @@ Output = TypeVar("Output")
 
 
 class _AdditionalOperations(TypedDict, total=False):
+    create_client: Mutation[models.CreateClientInput, models.ClientRecord]
+    create_contact: Mutation[models.CreateContactInput, models.ContactRecord]
+    create_estimate: Mutation[models.CreateEstimateInput, models.EstimateRecord]
+    create_expense: Mutation[models.CreateExpenseInput, models.ExpenseRecord]
+    create_invoice: Mutation[models.CreateInvoiceInput, models.InvoiceRecord]
+    create_project: Mutation[models.CreateProjectInput, models.Project]
+    create_task: Mutation[models.CreateTaskInput, models.TaskRecord]
+    create_time_entry_by_duration: Mutation[models.CreateTimeEntryByDurationInput, models.TimeEntry]
+    create_time_entry_by_start_end: Mutation[models.CreateTimeEntryByStartEndInput, models.TimeEntry]
+    create_user: Mutation[models.CreateUserInput, models.UserRecord]
     update_client: Mutation[models.UpdateClientInput, models.ClientRecord]
     update_project: Mutation[models.UpdateProjectInput, models.Project]
     stop_time_entry: Mutation[models.TimeEntryActionInput, models.TimeEntry]
@@ -154,6 +164,60 @@ class Connection(_GeneratedConnection):
             list_projects=list_projects,
             list_time_entries=list_time_entries,
             client=client,
+            create_client=_mutation(
+                queries.get("create_client"),
+                client,
+                Client.create_client,
+                definitions.CREATE_CLIENT_DEFINITION,
+            ),
+            create_contact=_mutation(
+                queries.get("create_contact"),
+                client,
+                Client.create_contact,
+                definitions.CREATE_CONTACT_DEFINITION,
+            ),
+            create_estimate=_mutation(
+                queries.get("create_estimate"),
+                client,
+                Client.create_estimate,
+                definitions.CREATE_ESTIMATE_DEFINITION,
+            ),
+            create_expense=_mutation(
+                queries.get("create_expense"),
+                client,
+                Client.create_expense,
+                definitions.CREATE_EXPENSE_DEFINITION,
+            ),
+            create_invoice=_mutation(
+                queries.get("create_invoice"),
+                client,
+                Client.create_invoice,
+                definitions.CREATE_INVOICE_DEFINITION,
+            ),
+            create_project=_mutation(
+                queries.get("create_project"),
+                client,
+                Client.create_project,
+                definitions.CREATE_PROJECT_DEFINITION,
+            ),
+            create_task=_mutation(
+                queries.get("create_task"), client, Client.create_task, definitions.CREATE_TASK_DEFINITION
+            ),
+            create_time_entry_by_duration=_mutation(
+                queries.get("create_time_entry_by_duration"),
+                client,
+                Client.create_time_entry_by_duration,
+                definitions.CREATE_TIME_ENTRY_BY_DURATION_DEFINITION,
+            ),
+            create_time_entry_by_start_end=_mutation(
+                queries.get("create_time_entry_by_start_end"),
+                client,
+                Client.create_time_entry_by_start_end,
+                definitions.CREATE_TIME_ENTRY_BY_START_END_DEFINITION,
+            ),
+            create_user=_mutation(
+                queries.get("create_user"), client, Client.create_user, definitions.CREATE_USER_DEFINITION
+            ),
             update_client=_mutation(
                 queries.get("update_client"),
                 client,

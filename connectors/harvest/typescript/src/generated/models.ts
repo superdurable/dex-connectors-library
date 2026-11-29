@@ -188,6 +188,17 @@ export interface GetClientInput {
   /** ID is the client ID in Harvest. */
   "id": SignedInteger;
 }
+/** CreateClientInput contains the required name and optional client details. */
+export interface CreateClientInput {
+  /** Name is the new client's nonempty display name. */
+  "name": string;
+  /** IsActive sets the active state; nil lets Harvest use its default. */
+  "isActive"?: boolean | undefined;
+  /** Address is the optional physical or mailing address. */
+  "address"?: string | undefined;
+  /** Currency is an optional ISO 4217 currency code. */
+  "currency"?: string | undefined;
+}
 /** UpdateClientInput identifies a client and the absolute values to set. */
 export interface UpdateClientInput {
   /** ID is the positive Harvest client ID. */
@@ -244,6 +255,17 @@ export interface ContactPage {
 export interface GetContactInput {
   "id": SignedInteger;
 }
+/** CreateContactInput creates a contact under a Harvest client. */
+export interface CreateContactInput {
+  /** ClientID is the positive owner client ID. */
+  "clientId": SignedInteger;
+  /** FirstName is the contact's given name. */
+  "firstName": string;
+  /** LastName is the contact's family name. */
+  "lastName": string;
+  /** Email is an optional email address. */
+  "email"?: string | undefined;
+}
 /** UpdateContactInput replaces supplied contact fields. */
 export interface UpdateContactInput {
   /** ID is the positive contact ID. */
@@ -297,6 +319,19 @@ export interface TaskPage {
 /** GetTaskInput identifies a task by its Harvest ID. */
 export interface GetTaskInput {
   "id": SignedInteger;
+}
+/** CreateTaskInput creates a Harvest task with optional defaults. */
+export interface CreateTaskInput {
+  /** Name is the task label. */
+  "name": string;
+  /** BillableByDefault optionally sets the billable state for new projects. */
+  "billableByDefault"?: boolean | undefined;
+  /** DefaultHourlyRate optionally sets a nonnegative rate in the account currency. */
+  "defaultHourlyRate"?: number | undefined;
+  /** IsDefault optionally adds this task to new projects. */
+  "isDefault"?: boolean | undefined;
+  /** IsActive optionally selects active or archived state. */
+  "isActive"?: boolean | undefined;
 }
 /** UpdateTaskInput replaces supplied task fields. */
 export interface UpdateTaskInput {
@@ -364,6 +399,36 @@ export interface InvoicePage {
 export interface GetInvoiceInput {
   "id": SignedInteger;
 }
+/** InvoiceLineItemInput describes one free-form invoice line item. */
+export interface InvoiceLineItemInput {
+  /** Kind is a configured Harvest invoice item category. */
+  "kind": string;
+  /** Description describes the billed work or item. */
+  "description"?: string | undefined;
+  /** Quantity is a positive item count or duration. */
+  "quantity": number;
+  /** UnitPrice is a nonnegative amount in the invoice currency. */
+  "unitPrice": number;
+  /** Taxed applies the invoice's first tax percentage. */
+  "taxed": boolean;
+}
+/** CreateInvoiceInput creates a free-form invoice for a client. */
+export interface CreateInvoiceInput {
+  /** ClientID identifies the billed client. */
+  "clientId": SignedInteger;
+  /** Number optionally sets the invoice number; blank lets Harvest assign one. */
+  "number"?: string | undefined;
+  /** Subject is the invoice subject. */
+  "subject"?: string | undefined;
+  /** Notes appear on the invoice. */
+  "notes"?: string | undefined;
+  /** DueDate is an ISO calendar date; blank uses the payment term. */
+  "dueDate"?: string | undefined;
+  /** PaymentTerm is one of Harvest's supported terms; blank uses its default. */
+  "paymentTerm"?: string | undefined;
+  /** LineItems are the items to bill. */
+  "lineItems": Array<InvoiceLineItemInput> | null;
+}
 /** UpdateInvoiceInput sets absolute invoice header fields. */
 export interface UpdateInvoiceInput {
   /** ID is the positive Harvest invoice ID. */
@@ -423,6 +488,21 @@ export interface ExpensePage {
 /** GetExpenseInput identifies an expense by Harvest ID. */
 export interface GetExpenseInput {
   "id": SignedInteger;
+}
+/** CreateExpenseInput creates a non-receipt expense. */
+export interface CreateExpenseInput {
+  /** ProjectID identifies the project charged. */
+  "projectId": SignedInteger;
+  /** CategoryID identifies the expense category. */
+  "categoryId": SignedInteger;
+  /** SpentDate is the ISO date when the expense occurred. */
+  "spentDate": string;
+  /** TotalCost is a positive amount in the client's currency. */
+  "totalCost": number;
+  /** Notes describe the expense. */
+  "notes"?: string | undefined;
+  /** Billable optionally sets whether the expense is billed to the client. */
+  "billable"?: boolean | undefined;
 }
 /** UpdateExpenseInput replaces supplied expense fields. */
 export interface UpdateExpenseInput {
@@ -484,6 +564,32 @@ export interface EstimatePage {
 export interface GetEstimateInput {
   "id": SignedInteger;
 }
+/** EstimateLineItemInput describes one estimate item. */
+export interface EstimateLineItemInput {
+  /** Kind is a configured Harvest estimate item category. */
+  "kind": string;
+  /** Description describes the quoted work. */
+  "description"?: string | undefined;
+  /** Quantity is a positive item count or duration. */
+  "quantity": number;
+  /** UnitPrice is a nonnegative amount in the estimate currency. */
+  "unitPrice": number;
+  /** Taxed applies the estimate's first tax percentage. */
+  "taxed": boolean;
+}
+/** CreateEstimateInput creates a draft estimate. */
+export interface CreateEstimateInput {
+  /** ClientID identifies the quoted client. */
+  "clientId": SignedInteger;
+  /** Number optionally sets the estimate number; blank lets Harvest assign one. */
+  "number"?: string | undefined;
+  /** Subject is the estimate subject. */
+  "subject"?: string | undefined;
+  /** Notes appear on the estimate. */
+  "notes"?: string | undefined;
+  /** LineItems are the quoted items. */
+  "lineItems": Array<EstimateLineItemInput> | null;
+}
 /** UpdateEstimateInput replaces supplied estimate header fields. */
 export interface UpdateEstimateInput {
   /** ID is the positive Harvest estimate ID. */
@@ -537,6 +643,17 @@ export interface GetUserInput {
 }
 /** GetCurrentUserInput selects the user who owns the connection. */
 export interface GetCurrentUserInput {
+}
+/** CreateUserInput invites a teammate to the Harvest account. */
+export interface CreateUserInput {
+  /** FirstName is the invited user's first name. */
+  "firstName": string;
+  /** LastName is the invited user's last name. */
+  "lastName": string;
+  /** Email is the invited user's email address. */
+  "email": string;
+  /** IsContractor optionally marks the teammate as a contractor. */
+  "isContractor"?: boolean | undefined;
 }
 /** UpdateUserInput sets absolute user details. */
 export interface UpdateUserInput {
@@ -605,6 +722,34 @@ export interface TimeEntry {
   /** SpentDate is the tracked calendar day in YYYY-MM-DD format. */
   "spentDate": string;
 }
+/** CreateTimeEntryByDurationInput logs a completed duration against a project task. */
+export interface CreateTimeEntryByDurationInput {
+  /** ProjectID identifies the project. */
+  "projectId": SignedInteger;
+  /** TaskID identifies a task assigned to that project. */
+  "taskId": SignedInteger;
+  /** SpentDate is the ISO calendar date YYYY-MM-DD. */
+  "spentDate": string;
+  /** Hours is a positive duration in decimal hours; a completed entry does not start a timer. */
+  "hours": number;
+  /** Notes are optional text attached to the entry. */
+  "notes"?: string | undefined;
+}
+/** CreateTimeEntryByStartEndInput logs a completed clock-time interval. */
+export interface CreateTimeEntryByStartEndInput {
+  /** ProjectID identifies the project. */
+  "projectId": SignedInteger;
+  /** TaskID identifies a task assigned to that project. */
+  "taskId": SignedInteger;
+  /** SpentDate is the ISO calendar date YYYY-MM-DD. */
+  "spentDate": string;
+  /** StartedTime is a local 24-hour HH:MM time. */
+  "startedTime": string;
+  /** EndedTime is a local 24-hour HH:MM time after StartedTime. */
+  "endedTime": string;
+  /** Notes are optional text attached to the entry. */
+  "notes"?: string | undefined;
+}
 /** UpdateTimeEntryInput sets absolute values on a logged time entry. */
 export interface UpdateTimeEntryInput {
   /** ID is the positive time-entry ID. */
@@ -644,6 +789,23 @@ export interface TimeEntryActionInput {
 export interface GetProjectInput {
   /** ID is the positive Harvest project ID. */
   "id": SignedInteger;
+}
+/** CreateProjectInput supplies the fields required by Harvest project creation. */
+export interface CreateProjectInput {
+  /** ClientID identifies the owning Harvest client. */
+  "clientId": SignedInteger;
+  /** Name is the nonempty project name. */
+  "name": string;
+  /** IsBillable selects whether work can be invoiced. */
+  "isBillable": boolean;
+  /** BillBy is Project, Tasks, People, or none. */
+  "billBy": string;
+  /** BudgetBy is project, project_cost, task, task_fees, person, or none. */
+  "budgetBy": string;
+  /** Code is an optional project code. */
+  "code"?: string | undefined;
+  /** Notes are optional project notes. */
+  "notes"?: string | undefined;
 }
 /** UpdateProjectInput identifies a project and absolute fields to set. */
 export interface UpdateProjectInput {
@@ -728,6 +890,14 @@ export const GetClientInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetClientInput>;
 
+/** Runtime validator for CreateClientInput. */
+export const CreateClientInputSchema = z.strictObject({
+  "name": z.string(),
+  "isActive": z.boolean().optional(),
+  "address": z.string().optional(),
+  "currency": z.string().optional(),
+}) satisfies z.ZodType<CreateClientInput>;
+
 /** Runtime validator for UpdateClientInput. */
 export const UpdateClientInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -774,6 +944,14 @@ export const GetContactInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetContactInput>;
 
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "clientId": signedIntegerSchema,
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<CreateContactInput>;
+
 /** Runtime validator for UpdateContactInput. */
 export const UpdateContactInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -819,6 +997,15 @@ export const TaskPageSchema = z.strictObject({
 export const GetTaskInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for CreateTaskInput. */
+export const CreateTaskInputSchema = z.strictObject({
+  "name": z.string(),
+  "billableByDefault": z.boolean().optional(),
+  "defaultHourlyRate": z.number().optional(),
+  "isDefault": z.boolean().optional(),
+  "isActive": z.boolean().optional(),
+}) satisfies z.ZodType<CreateTaskInput>;
 
 /** Runtime validator for UpdateTaskInput. */
 export const UpdateTaskInputSchema = z.strictObject({
@@ -872,6 +1059,26 @@ export const GetInvoiceInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetInvoiceInput>;
 
+/** Runtime validator for InvoiceLineItemInput. */
+export const InvoiceLineItemInputSchema = z.strictObject({
+  "kind": z.string(),
+  "description": z.string().optional(),
+  "quantity": z.number(),
+  "unitPrice": z.number(),
+  "taxed": z.boolean(),
+}) satisfies z.ZodType<InvoiceLineItemInput>;
+
+/** Runtime validator for CreateInvoiceInput. */
+export const CreateInvoiceInputSchema = z.strictObject({
+  "clientId": signedIntegerSchema,
+  "number": z.string().optional(),
+  "subject": z.string().optional(),
+  "notes": z.string().optional(),
+  "dueDate": z.string().optional(),
+  "paymentTerm": z.string().optional(),
+  "lineItems": z.array(InvoiceLineItemInputSchema).nullable(),
+}) satisfies z.ZodType<CreateInvoiceInput>;
+
 /** Runtime validator for UpdateInvoiceInput. */
 export const UpdateInvoiceInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -920,6 +1127,16 @@ export const ExpensePageSchema = z.strictObject({
 export const GetExpenseInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetExpenseInput>;
+
+/** Runtime validator for CreateExpenseInput. */
+export const CreateExpenseInputSchema = z.strictObject({
+  "projectId": signedIntegerSchema,
+  "categoryId": signedIntegerSchema,
+  "spentDate": z.string(),
+  "totalCost": z.number(),
+  "notes": z.string().optional(),
+  "billable": z.boolean().optional(),
+}) satisfies z.ZodType<CreateExpenseInput>;
 
 /** Runtime validator for UpdateExpenseInput. */
 export const UpdateExpenseInputSchema = z.strictObject({
@@ -970,6 +1187,24 @@ export const GetEstimateInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetEstimateInput>;
 
+/** Runtime validator for EstimateLineItemInput. */
+export const EstimateLineItemInputSchema = z.strictObject({
+  "kind": z.string(),
+  "description": z.string().optional(),
+  "quantity": z.number(),
+  "unitPrice": z.number(),
+  "taxed": z.boolean(),
+}) satisfies z.ZodType<EstimateLineItemInput>;
+
+/** Runtime validator for CreateEstimateInput. */
+export const CreateEstimateInputSchema = z.strictObject({
+  "clientId": signedIntegerSchema,
+  "number": z.string().optional(),
+  "subject": z.string().optional(),
+  "notes": z.string().optional(),
+  "lineItems": z.array(EstimateLineItemInputSchema).nullable(),
+}) satisfies z.ZodType<CreateEstimateInput>;
+
 /** Runtime validator for UpdateEstimateInput. */
 export const UpdateEstimateInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -1017,6 +1252,14 @@ export const GetUserInputSchema = z.strictObject({
 /** Runtime validator for GetCurrentUserInput. */
 export const GetCurrentUserInputSchema = z.strictObject({
 }) satisfies z.ZodType<GetCurrentUserInput>;
+
+/** Runtime validator for CreateUserInput. */
+export const CreateUserInputSchema = z.strictObject({
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string(),
+  "isContractor": z.boolean().optional(),
+}) satisfies z.ZodType<CreateUserInput>;
 
 /** Runtime validator for UpdateUserInput. */
 export const UpdateUserInputSchema = z.strictObject({
@@ -1074,6 +1317,25 @@ export const TimeEntrySchema = z.strictObject({
   "spentDate": z.string(),
 }) satisfies z.ZodType<TimeEntry>;
 
+/** Runtime validator for CreateTimeEntryByDurationInput. */
+export const CreateTimeEntryByDurationInputSchema = z.strictObject({
+  "projectId": signedIntegerSchema,
+  "taskId": signedIntegerSchema,
+  "spentDate": z.string(),
+  "hours": z.number(),
+  "notes": z.string().optional(),
+}) satisfies z.ZodType<CreateTimeEntryByDurationInput>;
+
+/** Runtime validator for CreateTimeEntryByStartEndInput. */
+export const CreateTimeEntryByStartEndInputSchema = z.strictObject({
+  "projectId": signedIntegerSchema,
+  "taskId": signedIntegerSchema,
+  "spentDate": z.string(),
+  "startedTime": z.string(),
+  "endedTime": z.string(),
+  "notes": z.string().optional(),
+}) satisfies z.ZodType<CreateTimeEntryByStartEndInput>;
+
 /** Runtime validator for UpdateTimeEntryInput. */
 export const UpdateTimeEntryInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -1108,6 +1370,17 @@ export const TimeEntryActionInputSchema = z.strictObject({
 export const GetProjectInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for CreateProjectInput. */
+export const CreateProjectInputSchema = z.strictObject({
+  "clientId": signedIntegerSchema,
+  "name": z.string(),
+  "isBillable": z.boolean(),
+  "billBy": z.string(),
+  "budgetBy": z.string(),
+  "code": z.string().optional(),
+  "notes": z.string().optional(),
+}) satisfies z.ZodType<CreateProjectInput>;
 
 /** Runtime validator for UpdateProjectInput. */
 export const UpdateProjectInputSchema = z.strictObject({

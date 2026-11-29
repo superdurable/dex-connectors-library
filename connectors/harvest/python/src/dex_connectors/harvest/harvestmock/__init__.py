@@ -9,6 +9,78 @@ from dex_connectors.sdk.connectormock import Case as Case
 from dex_connectors.sdk.connectormock import Query as Query
 
 from .._generated.mock import Mock as Mock
+from .._generated.mock import create_client_created as create_client_created
+from .._generated.mock import create_client_default_answer as create_client_default_answer
+from .._generated.mock import create_client_defect as create_client_defect
+from .._generated.mock import create_client_provider_rejected as create_client_provider_rejected
+from .._generated.mock import create_client_retry as create_client_retry
+from .._generated.mock import create_client_uncertain as create_client_uncertain
+from .._generated.mock import create_contact_created as create_contact_created
+from .._generated.mock import create_contact_default_answer as create_contact_default_answer
+from .._generated.mock import create_contact_defect as create_contact_defect
+from .._generated.mock import create_contact_provider_rejected as create_contact_provider_rejected
+from .._generated.mock import create_contact_retry as create_contact_retry
+from .._generated.mock import create_contact_uncertain as create_contact_uncertain
+from .._generated.mock import create_estimate_created as create_estimate_created
+from .._generated.mock import create_estimate_default_answer as create_estimate_default_answer
+from .._generated.mock import create_estimate_defect as create_estimate_defect
+from .._generated.mock import create_estimate_provider_rejected as create_estimate_provider_rejected
+from .._generated.mock import create_estimate_retry as create_estimate_retry
+from .._generated.mock import create_estimate_uncertain as create_estimate_uncertain
+from .._generated.mock import create_expense_created as create_expense_created
+from .._generated.mock import create_expense_default_answer as create_expense_default_answer
+from .._generated.mock import create_expense_defect as create_expense_defect
+from .._generated.mock import create_expense_provider_rejected as create_expense_provider_rejected
+from .._generated.mock import create_expense_retry as create_expense_retry
+from .._generated.mock import create_expense_uncertain as create_expense_uncertain
+from .._generated.mock import create_invoice_created as create_invoice_created
+from .._generated.mock import create_invoice_default_answer as create_invoice_default_answer
+from .._generated.mock import create_invoice_defect as create_invoice_defect
+from .._generated.mock import create_invoice_provider_rejected as create_invoice_provider_rejected
+from .._generated.mock import create_invoice_retry as create_invoice_retry
+from .._generated.mock import create_invoice_uncertain as create_invoice_uncertain
+from .._generated.mock import create_project_created as create_project_created
+from .._generated.mock import create_project_default_answer as create_project_default_answer
+from .._generated.mock import create_project_defect as create_project_defect
+from .._generated.mock import create_project_provider_rejected as create_project_provider_rejected
+from .._generated.mock import create_project_retry as create_project_retry
+from .._generated.mock import create_project_uncertain as create_project_uncertain
+from .._generated.mock import create_task_created as create_task_created
+from .._generated.mock import create_task_default_answer as create_task_default_answer
+from .._generated.mock import create_task_defect as create_task_defect
+from .._generated.mock import create_task_provider_rejected as create_task_provider_rejected
+from .._generated.mock import create_task_retry as create_task_retry
+from .._generated.mock import create_task_uncertain as create_task_uncertain
+from .._generated.mock import create_time_entry_by_duration_created as create_time_entry_by_duration_created
+from .._generated.mock import (
+    create_time_entry_by_duration_default_answer as create_time_entry_by_duration_default_answer,
+)
+from .._generated.mock import create_time_entry_by_duration_defect as create_time_entry_by_duration_defect
+from .._generated.mock import (
+    create_time_entry_by_duration_provider_rejected as create_time_entry_by_duration_provider_rejected,
+)
+from .._generated.mock import create_time_entry_by_duration_retry as create_time_entry_by_duration_retry
+from .._generated.mock import (
+    create_time_entry_by_duration_uncertain as create_time_entry_by_duration_uncertain,
+)
+from .._generated.mock import create_time_entry_by_start_end_created as create_time_entry_by_start_end_created
+from .._generated.mock import (
+    create_time_entry_by_start_end_default_answer as create_time_entry_by_start_end_default_answer,
+)
+from .._generated.mock import create_time_entry_by_start_end_defect as create_time_entry_by_start_end_defect
+from .._generated.mock import (
+    create_time_entry_by_start_end_provider_rejected as create_time_entry_by_start_end_provider_rejected,
+)
+from .._generated.mock import create_time_entry_by_start_end_retry as create_time_entry_by_start_end_retry
+from .._generated.mock import (
+    create_time_entry_by_start_end_uncertain as create_time_entry_by_start_end_uncertain,
+)
+from .._generated.mock import create_user_created as create_user_created
+from .._generated.mock import create_user_default_answer as create_user_default_answer
+from .._generated.mock import create_user_defect as create_user_defect
+from .._generated.mock import create_user_provider_rejected as create_user_provider_rejected
+from .._generated.mock import create_user_retry as create_user_retry
+from .._generated.mock import create_user_uncertain as create_user_uncertain
 from .._generated.mock import delete_client_default_answer as delete_client_default_answer
 from .._generated.mock import delete_client_defect as delete_client_defect
 from .._generated.mock import delete_client_deleted as delete_client_deleted
@@ -291,6 +363,66 @@ from ..models import TimeEntryPage as TimeEntryPage
 from ..models import TimeEntryProject as TimeEntryProject
 
 __all__ = [
+    "create_client_created",
+    "create_client_provider_rejected",
+    "create_client_uncertain",
+    "create_client_defect",
+    "create_client_retry",
+    "create_client_default_answer",
+    "create_contact_created",
+    "create_contact_provider_rejected",
+    "create_contact_uncertain",
+    "create_contact_defect",
+    "create_contact_retry",
+    "create_contact_default_answer",
+    "create_estimate_created",
+    "create_estimate_provider_rejected",
+    "create_estimate_uncertain",
+    "create_estimate_defect",
+    "create_estimate_retry",
+    "create_estimate_default_answer",
+    "create_expense_created",
+    "create_expense_provider_rejected",
+    "create_expense_uncertain",
+    "create_expense_defect",
+    "create_expense_retry",
+    "create_expense_default_answer",
+    "create_invoice_created",
+    "create_invoice_provider_rejected",
+    "create_invoice_uncertain",
+    "create_invoice_defect",
+    "create_invoice_retry",
+    "create_invoice_default_answer",
+    "create_project_created",
+    "create_project_provider_rejected",
+    "create_project_uncertain",
+    "create_project_defect",
+    "create_project_retry",
+    "create_project_default_answer",
+    "create_task_created",
+    "create_task_provider_rejected",
+    "create_task_uncertain",
+    "create_task_defect",
+    "create_task_retry",
+    "create_task_default_answer",
+    "create_time_entry_by_duration_created",
+    "create_time_entry_by_duration_provider_rejected",
+    "create_time_entry_by_duration_uncertain",
+    "create_time_entry_by_duration_defect",
+    "create_time_entry_by_duration_retry",
+    "create_time_entry_by_duration_default_answer",
+    "create_time_entry_by_start_end_created",
+    "create_time_entry_by_start_end_provider_rejected",
+    "create_time_entry_by_start_end_uncertain",
+    "create_time_entry_by_start_end_defect",
+    "create_time_entry_by_start_end_retry",
+    "create_time_entry_by_start_end_default_answer",
+    "create_user_created",
+    "create_user_provider_rejected",
+    "create_user_uncertain",
+    "create_user_defect",
+    "create_user_retry",
+    "create_user_default_answer",
     "stop_time_entry_stopped",
     "stop_time_entry_not_found",
     "stop_time_entry_provider_rejected",

@@ -42,6 +42,16 @@ class ConnectorConformanceTest extends QueryScenarios {
                                 "getEstimate",
                                 "updateClient",
                                 "updateProject",
+                                "createClient",
+                                "createContact",
+                                "createEstimate",
+                                "createExpense",
+                                "createInvoice",
+                                "createProject",
+                                "createTask",
+                                "createTimeEntryByDuration",
+                                "createTimeEntryByStartEnd",
+                                "createUser",
                                 "stopTimeEntry",
                                 "updateTimeEntry",
                                 "updateUser",
@@ -64,25 +74,6 @@ class ConnectorConformanceTest extends QueryScenarios {
                 "test-secret-key",
                 "",
                 "");
-    }
-
-    @Override
-    protected boolean isMutationScenario(String operation) {
-        switch (operation) {
-            case "createClient":
-            case "createContact":
-            case "createEstimate":
-            case "createExpense":
-            case "createInvoice":
-            case "createProject":
-            case "createTask":
-            case "createTimeEntryByDuration":
-            case "createTimeEntryByStartEnd":
-            case "createUser":
-                return true;
-            default:
-                return false;
-        }
     }
 
     @Override
@@ -120,6 +111,96 @@ class ConnectorConformanceTest extends QueryScenarios {
                         client.stopTimeEntry(),
                         call,
                         HarvestClient.JSON.treeToValue(input, TimeEntryActionInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createClient":
+                MutationScenarios.replay(
+                        client.createClient(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateClientInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createContact":
+                MutationScenarios.replay(
+                        client.createContact(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateContactInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createEstimate":
+                MutationScenarios.replay(
+                        client.createEstimate(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateEstimateInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createExpense":
+                MutationScenarios.replay(
+                        client.createExpense(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateExpenseInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createInvoice":
+                MutationScenarios.replay(
+                        client.createInvoice(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateInvoiceInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createProject":
+                MutationScenarios.replay(
+                        client.createProject(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateProjectInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createTask":
+                MutationScenarios.replay(
+                        client.createTask(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateTaskInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createTimeEntryByDuration":
+                MutationScenarios.replay(
+                        client.createTimeEntryByDuration(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateTimeEntryByDurationInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createTimeEntryByStartEnd":
+                MutationScenarios.replay(
+                        client.createTimeEntryByStartEnd(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateTimeEntryByStartEndInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "createUser":
+                MutationScenarios.replay(
+                        client.createUser(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, CreateUserInput.class),
                         scenario,
                         attempted,
                         sent);

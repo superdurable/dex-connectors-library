@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 import { isIP } from 'node:net';
-import { SecretString, newMutationBranch, newMutationRetry, type Mutation, type MutationDefinition, type MutationAttempt, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { CheckpointError, DispatchNotAllowedError, InsufficientTimeError, newFence } from "@superdurable/connectors-sdk/singledispatch";
+import { definitionMaxSends, newMutationUncertain, SecretString, newMutationBranch, newMutationRetry, type Mutation, type MutationDefinition, type MutationAttempt, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
+import { ProviderTransportError, BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import type * as models from './generated/models.js';
 import * as schemas from './generated/models.js';
 import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger } from './generated/models.js';
@@ -167,6 +168,133 @@ export class Client {
         return this.invokeGet(call, operation, route, empty, body => decode(parseResponse(body)), success, hasNotFound);
       },
     };
+  }
+
+  /** Create a Harvest client within the Step's send budget. */
+  createClient(): Mutation<models.CreateClientInput, models.ClientRecord> {
+    return this.creation<models.CreateClientInput, models.ClientRecord>(
+      definitions.CreateClientDefinition,
+      '/clients',
+      schemas.CreateClientInputSchema,
+      () => ({ id: 0, name: '', isActive: false }),
+      decodeClientRecord,
+    );
+  }
+
+  /** Create a Harvest contact within the Step's send budget. */
+  createContact(): Mutation<models.CreateContactInput, models.ContactRecord> {
+    return this.creation<models.CreateContactInput, models.ContactRecord>(
+      definitions.CreateContactDefinition,
+      '/contacts',
+      schemas.CreateContactInputSchema,
+      () => ({ id: 0, clientId: 0, firstName: '', lastName: '' }),
+      decodeContactRecord,
+    );
+  }
+
+  /** Create a Harvest estimate within the Step's send budget. */
+  createEstimate(): Mutation<models.CreateEstimateInput, models.EstimateRecord> {
+    return this.creation<models.CreateEstimateInput, models.EstimateRecord>(
+      definitions.CreateEstimateDefinition,
+      '/estimates',
+      schemas.CreateEstimateInputSchema,
+      () => ({ id: 0, clientId: 0, number: '', subject: '', state: '', amount: 0, issueDate: '' }),
+      decodeEstimateRecord,
+    );
+  }
+
+  /** Create a Harvest expense within the Step's send budget. */
+  createExpense(): Mutation<models.CreateExpenseInput, models.ExpenseRecord> {
+    return this.creation<models.CreateExpenseInput, models.ExpenseRecord>(
+      definitions.CreateExpenseDefinition,
+      '/expenses',
+      schemas.CreateExpenseInputSchema,
+      () => ({ id: 0, projectId: 0, categoryId: 0, notes: '', totalCost: 0, spentDate: '', billable: false }),
+      decodeExpenseRecord,
+    );
+  }
+
+  /** Create a Harvest invoice within the Step's send budget. */
+  createInvoice(): Mutation<models.CreateInvoiceInput, models.InvoiceRecord> {
+    return this.creation<models.CreateInvoiceInput, models.InvoiceRecord>(
+      definitions.CreateInvoiceDefinition,
+      '/invoices',
+      schemas.CreateInvoiceInputSchema,
+      () => ({
+        id: 0,
+        clientId: 0,
+        number: '',
+        subject: '',
+        state: '',
+        amount: 0,
+        dueAmount: 0,
+        issueDate: '',
+        dueDate: '',
+      }),
+      decodeInvoiceRecord,
+    );
+  }
+
+  /** Create a Harvest project within the Step's send budget. */
+  createProject(): Mutation<models.CreateProjectInput, models.Project> {
+    return this.creation<models.CreateProjectInput, models.Project>(
+      definitions.CreateProjectDefinition,
+      '/projects',
+      schemas.CreateProjectInputSchema,
+      () => ({ id: 0, name: '', isActive: false }),
+      decodeProject,
+    );
+  }
+
+  /** Create a Harvest task within the Step's send budget. */
+  createTask(): Mutation<models.CreateTaskInput, models.TaskRecord> {
+    return this.creation<models.CreateTaskInput, models.TaskRecord>(
+      definitions.CreateTaskDefinition,
+      '/tasks',
+      schemas.CreateTaskInputSchema,
+      () => ({
+        id: 0,
+        name: '',
+        billableByDefault: false,
+        defaultHourlyRate: 0,
+        isDefault: false,
+        isActive: false,
+      }),
+      decodeTaskRecord,
+    );
+  }
+
+  /** Create a Harvest time entry by duration within the Step's send budget. */
+  createTimeEntryByDuration(): Mutation<models.CreateTimeEntryByDurationInput, models.TimeEntry> {
+    return this.creation<models.CreateTimeEntryByDurationInput, models.TimeEntry>(
+      definitions.CreateTimeEntryByDurationDefinition,
+      '/time_entries',
+      schemas.CreateTimeEntryByDurationInputSchema,
+      () => ({ id: 0, project: { id: 0 }, hours: 0, spentDate: '' }),
+      decodeTimeEntry,
+    );
+  }
+
+  /** Create a Harvest time entry by start end within the Step's send budget. */
+  createTimeEntryByStartEnd(): Mutation<models.CreateTimeEntryByStartEndInput, models.TimeEntry> {
+    return this.creation<models.CreateTimeEntryByStartEndInput, models.TimeEntry>(
+      definitions.CreateTimeEntryByStartEndDefinition,
+      '/time_entries',
+      schemas.CreateTimeEntryByStartEndInputSchema,
+      () => ({ id: 0, project: { id: 0 }, hours: 0, spentDate: '' }),
+      decodeTimeEntry,
+    );
+  }
+
+  /** Create a Harvest user within the Step's send budget. */
+  createUser(): Mutation<models.CreateUserInput, models.UserRecord> {
+    return this.creation<models.CreateUserInput, models.UserRecord>(
+      definitions.CreateUserDefinition,
+      '/users',
+      schemas.CreateUserInputSchema,
+      () => ({ id: 0, firstName: '', lastName: '', email: '', isActive: false }),
+      decodeUserRecord,
+    );
   }
 
   /** Stop a time entry, checking the running state before resending on a later attempt. */
@@ -436,11 +564,12 @@ export class Client {
   }
 
   private request(
-    method: 'DELETE' | 'GET' | 'PATCH',
+    method: 'DELETE' | 'GET' | 'PATCH' | 'POST',
     path: string,
     key: string,
     call: Call,
     body?: Uint8Array,
+    signal = call.context.cancellationSignal,
   ): Promise<ProviderResponse> {
     return this.send({
       url: this.baseUrl + path,
@@ -456,8 +585,187 @@ export class Client {
       maxResponseBytes: this.maxResponseBytes,
       timeoutMs: this.timeoutMs,
       addressPolicy: this.baseUrl === defaultBaseUrl ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     });
+  }
+
+  private async apiKey(call: Call): Promise<string> {
+    const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+    if (!(credentials.apiKey instanceof SecretString) || !isHeaderSafeCredential(credentials.apiKey.reveal()))
+      throw new TypeError('Invalid Harvest credentials');
+    return credentials.apiKey.reveal();
+  }
+
+  private async recoverCreation<Output>(
+    call: Call,
+    path: string,
+    id: string,
+    decode: (document: unknown) => Output,
+  ): Promise<Output | undefined> {
+    if (!/^[1-9][0-9]{0,18}$/.test(id) || BigInt(id) > 9223372036854775807n) return undefined;
+    try {
+      const response = await this.request('GET', path + '/' + id, await this.apiKey(call), call);
+      if (response.status !== 200 || response.body.length > this.maxResponseBytes) return undefined;
+      return decode(parseResponse(response.body));
+    } catch {
+      return undefined;
+    }
+  }
+
+  private creation<Input extends object, Output extends { id: SignedInteger }>(
+    definition: MutationDefinition,
+    path: string,
+    schema: { parse(value: unknown): Input },
+    empty: () => Output,
+    decode: (document: unknown) => Output,
+  ): Mutation<Input, Output> {
+    const operation = definition.operation.operationId;
+    const failure = (kind: Failure['kind'], message: string): Failure => ({
+      kind,
+      provider: 'harvest',
+      operation,
+      message,
+    });
+    return {
+      definition: () => definition,
+      idempotencyKey: (callId) => callId,
+      invoke: async (call, input) => {
+        const defect = (kind: Failure['kind'], message: string): MutationAttempt<Output> =>
+          newMutationBranch('defect', empty(), {}, failure(kind, message));
+        let body: Uint8Array;
+        try {
+          body = Buffer.from(JSON.stringify(createFields(schema.parse(input), operation)));
+        } catch {
+          return defect('VALIDATION', 'Invalid Harvest creation fields');
+        }
+        const defaultCap = definitionMaxSends(definition);
+        let fence;
+        try {
+          fence = newFence(call, definition.stepDefaults?.executeMethodTimeoutMs ?? 0, {
+            maxSends: defaultCap,
+          });
+        } catch {
+          return defect('LOCAL_DEFECT', 'Harvest dispatch checkpoint is unavailable');
+        }
+        try {
+          const checkpoint = call.context.hasLastHeartbeatValue()
+            ? call.context.getLastHeartbeatValue()
+            : undefined;
+          if (
+            isObject(checkpoint) &&
+            'state' in checkpoint &&
+            'callId' in checkpoint &&
+            checkpoint.callId !== call.id
+          )
+            return newMutationRetry(failure('TRANSPORT', 'Legacy checkpoint belongs to another creation'));
+        } catch {
+          return newMutationRetry(failure('TRANSPORT', 'Cannot read the creation checkpoint'));
+        }
+        const decision = fence.decide();
+        if (decision.kind === 'failClosed')
+          return newMutationRetry(failure('TRANSPORT', 'Cannot trust the prior creation checkpoint'));
+        const identifier = decision.marker?.providerId;
+        if (identifier) {
+          const result = await this.recoverCreation(call, path, identifier, decode);
+          if (result !== undefined) return newMutationBranch('created', result);
+        }
+        if (decision.kind === 'readBackRequired')
+          return newMutationUncertain(
+            empty(),
+            failure('TRANSPORT', 'Earlier Harvest creation cannot be confirmed'),
+            {},
+          );
+        if (identifier)
+          return newMutationRetry(failure('TRANSPORT', 'Created Harvest record is not visible'));
+        const prior = decision.priorSendUpperBound ?? 0;
+        const unknown = (kind: Failure['kind'], message: string): MutationAttempt<Output> =>
+          prior + 1 < (call.maxSendsOverride ?? defaultCap)
+            ? newMutationRetry(failure(kind, message))
+            : newMutationUncertain(empty(), failure(kind, message), {});
+        let key: string;
+        try {
+          key = await this.apiKey(call);
+        } catch {
+          return prior
+            ? newMutationRetry(failure('AUTHENTICATION', 'Cannot authenticate an unconfirmed create'))
+            : defect('AUTHENTICATION', 'Invalid Harvest credentials');
+        }
+        let response: ProviderResponse;
+        try {
+          response = await fence.dispatch((signal) => this.request('POST', path, key, call, body, signal));
+        } catch (error) {
+          if (
+            error instanceof CheckpointError ||
+            error instanceof InsufficientTimeError ||
+            error instanceof DispatchNotAllowedError
+          )
+            return newMutationRetry(failure('AVAILABILITY', 'Harvest dispatch did not start'));
+          if (error instanceof ProviderTransportError && error.isProvablyNotSent) {
+            try {
+              await fence.recordCanResend();
+              return newMutationRetry(failure('TRANSPORT', 'Harvest request was not sent'));
+            } catch {
+              return unknown('TRANSPORT', 'Cannot checkpoint the unsent request');
+            }
+          }
+          if (
+            (error instanceof BodyTooLargeError || error instanceof ProviderTransportError) &&
+            error.status !== undefined &&
+            error.status !== 201
+          )
+            response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+          else return unknown('TRANSPORT', 'Harvest creation outcome is unknown');
+        }
+        const { status } = response;
+        if (status === 429 || status === 503) {
+          try {
+            await fence.recordCanResend();
+          } catch {
+            return newMutationRetry(failure('AVAILABILITY', 'Cannot checkpoint deferred creation'));
+          }
+          const header = retryHeader(response.headers);
+          return newMutationRetry(
+            failure(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'Harvest deferred creation'),
+            parseRetryAfter(Array.isArray(header) ? (header[0] ?? '') : (header ?? '')),
+          );
+        }
+        if (status >= 400) {
+          if (
+            !prior &&
+            [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status) &&
+            isDefiniteRefusal(response, this.maxResponseBytes)
+          ) {
+            try {
+              await fence.recordCanResend();
+            } catch {
+              return newMutationRetry(failure('AVAILABILITY', 'Cannot checkpoint provider rejection'));
+            }
+            return newMutationBranch(
+              'providerRejected',
+              empty(),
+              {},
+              failure('PROVIDER_REJECTION', 'Harvest rejected the creation'),
+            );
+          }
+          return unknown('AVAILABILITY', 'Harvest creation outcome is unknown');
+        }
+        if (status !== 201) return unknown('PROTOCOL', 'Unexpected Harvest creation status');
+        if (response.body.length > this.maxResponseBytes)
+          return unknown('TRANSPORT', 'Harvest creation response exceeded the limit');
+        let record: Output;
+        try {
+          record = decode(parseResponse(response.body));
+        } catch {
+          return unknown('PROTOCOL', 'Invalid Harvest creation confirmation');
+        }
+        try {
+          await fence.recordProviderId(integerText(record.id));
+        } catch {
+          /* The response already confirms acceptance. */
+        }
+        return newMutationBranch('created', record);
+      },
+    };
   }
 
   private update<Input extends object, Output>(
@@ -1105,4 +1413,67 @@ function validContactEmail(value: string): boolean {
   if (domain.startsWith('[') && domain.endsWith(']'))
     return !domain.includes('%') && isIP(domain.slice(1, -1)) !== 0;
   return dotAtom(domain);
+}
+
+function clockMinutes(value: unknown): number {
+  if (typeof value !== 'string' || !/^\d{1,2}:\d{2}$/.test(value))
+    throw new TypeError('Invalid Harvest time');
+  const [hour, minute] = value.split(':').map(Number);
+  if (hour === undefined || minute === undefined || hour > 23 || minute > 59)
+    throw new TypeError('Invalid Harvest time');
+  return hour * 60 + minute;
+}
+function createFields(input: object, operation: string): Record<string, unknown> {
+  const payload: Record<string, unknown> = {};
+  for (const [field, value] of Object.entries(input)) {
+    if (value === undefined) continue;
+    if (field === 'lineItems') {
+      if (!Array.isArray(value) || !value.length || value.length > 100)
+        throw new TypeError('Invalid Harvest line items');
+      payload.line_items = value.map((item) => createFields(item, operation));
+      continue;
+    }
+    if (!validCreateField(field, value) || (field === 'email' && operation === 'createUser' && !value))
+      throw new TypeError('Invalid Harvest field');
+    if (value === '') continue;
+    const key =
+      field === 'categoryId' ? 'expense_category_id' : field.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase());
+    payload[key] = value;
+  }
+  if (payload.due_date && payload.payment_term && payload.payment_term !== 'custom')
+    throw new TypeError('Invalid Harvest payment term');
+  if (payload.started_time && clockMinutes(payload.started_time) >= clockMinutes(payload.ended_time))
+    throw new TypeError('Invalid Harvest clock interval');
+  return payload;
+}
+function validCreateField(field: string, value: unknown): boolean {
+  switch (field) {
+    case 'clientId':
+    case 'categoryId':
+      return positive(decodeSignedInteger(value));
+    case 'isBillable':
+    case 'taxed':
+      return typeof value === 'boolean';
+    case 'billBy':
+      return typeof value === 'string' && ['Project', 'Tasks', 'People', 'none'].includes(value);
+    case 'budgetBy':
+      return (
+        typeof value === 'string' &&
+        ['project', 'project_cost', 'task', 'task_fees', 'person', 'none'].includes(value)
+      );
+    case 'startedTime':
+    case 'endedTime':
+      return clockMinutes(value) >= 0;
+    case 'kind':
+      return validUpdateField('name', value);
+    case 'description':
+      return typeof value === 'string' && Buffer.byteLength(value) <= 5000;
+    case 'quantity':
+    case 'hours':
+      return validUpdateField('totalCost', value);
+    case 'unitPrice':
+      return validUpdateField('defaultHourlyRate', value);
+    default:
+      return validUpdateField(field, value);
+  }
 }

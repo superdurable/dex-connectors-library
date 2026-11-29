@@ -956,3 +956,235 @@ class TimeEntryActionInput:
 
 
 setattr(TimeEntryActionInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateClientInput contains the required name and optional client details.
+@dataclass(frozen=True, slots=True)
+class CreateClientInput:
+    # Name is the new client's nonempty display name.
+    name: str = ''
+    # IsActive sets the active state; nil lets Harvest use its default.
+    is_active: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isActive', 'dex_json_omit_default': True})
+    # Address is the optional physical or mailing address.
+    address: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Currency is an optional ISO 4217 currency code.
+    currency: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateClientInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateContactInput creates a contact under a Harvest client.
+@dataclass(frozen=True, slots=True)
+class CreateContactInput:
+    # ClientID is the positive owner client ID.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId'})
+    # FirstName is the contact's given name.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    # LastName is the contact's family name.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    # Email is an optional email address.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateContactInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# EstimateLineItemInput describes one estimate item.
+@dataclass(frozen=True, slots=True)
+class EstimateLineItemInput:
+    # Kind is a configured Harvest estimate item category.
+    kind: str = ''
+    # Description describes the quoted work.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Quantity is a positive item count or duration.
+    quantity: float = 0.0
+    # UnitPrice is a nonnegative amount in the estimate currency.
+    unit_price: float = _dataclass_field(default=0.0, metadata={'dex_json_name': 'unitPrice'})
+    # Taxed applies the estimate's first tax percentage.
+    taxed: bool = False
+
+
+setattr(EstimateLineItemInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateEstimateInput creates a draft estimate.
+@dataclass(frozen=True, slots=True)
+class CreateEstimateInput:
+    # ClientID identifies the quoted client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId'})
+    # Number optionally sets the estimate number; blank lets Harvest assign one.
+    number: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Subject is the estimate subject.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Notes appear on the estimate.
+    notes: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # LineItems are the quoted items.
+    line_items: tuple[EstimateLineItemInput, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'lineItems'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'line_items', _replace_nil_slices(self.line_items, 1))
+
+
+CreateEstimateInput.__annotations__['line_items'] = tuple[EstimateLineItemInput, ...] | None
+CreateEstimateInput.__dataclass_fields__['line_items'].type = tuple[EstimateLineItemInput, ...] | None
+setattr(CreateEstimateInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateExpenseInput creates a non-receipt expense.
+@dataclass(frozen=True, slots=True)
+class CreateExpenseInput:
+    # ProjectID identifies the project charged.
+    project_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'projectId'})
+    # CategoryID identifies the expense category.
+    category_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'categoryId'})
+    # SpentDate is the ISO date when the expense occurred.
+    spent_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'spentDate'})
+    # TotalCost is a positive amount in the client's currency.
+    total_cost: float = _dataclass_field(default=0.0, metadata={'dex_json_name': 'totalCost'})
+    # Notes describe the expense.
+    notes: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Billable optionally sets whether the expense is billed to the client.
+    billable: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateExpenseInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# InvoiceLineItemInput describes one free-form invoice line item.
+@dataclass(frozen=True, slots=True)
+class InvoiceLineItemInput:
+    # Kind is a configured Harvest invoice item category.
+    kind: str = ''
+    # Description describes the billed work or item.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Quantity is a positive item count or duration.
+    quantity: float = 0.0
+    # UnitPrice is a nonnegative amount in the invoice currency.
+    unit_price: float = _dataclass_field(default=0.0, metadata={'dex_json_name': 'unitPrice'})
+    # Taxed applies the invoice's first tax percentage.
+    taxed: bool = False
+
+
+setattr(InvoiceLineItemInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateInvoiceInput creates a free-form invoice for a client.
+@dataclass(frozen=True, slots=True)
+class CreateInvoiceInput:
+    # ClientID identifies the billed client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId'})
+    # Number optionally sets the invoice number; blank lets Harvest assign one.
+    number: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Subject is the invoice subject.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Notes appear on the invoice.
+    notes: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # DueDate is an ISO calendar date; blank uses the payment term.
+    due_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'dueDate', 'dex_json_omit_default': True})
+    # PaymentTerm is one of Harvest's supported terms; blank uses its default.
+    payment_term: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentTerm', 'dex_json_omit_default': True})
+    # LineItems are the items to bill.
+    line_items: tuple[InvoiceLineItemInput, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'lineItems'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'line_items', _replace_nil_slices(self.line_items, 1))
+
+
+CreateInvoiceInput.__annotations__['line_items'] = tuple[InvoiceLineItemInput, ...] | None
+CreateInvoiceInput.__dataclass_fields__['line_items'].type = tuple[InvoiceLineItemInput, ...] | None
+setattr(CreateInvoiceInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateProjectInput supplies the fields required by Harvest project creation.
+@dataclass(frozen=True, slots=True)
+class CreateProjectInput:
+    # ClientID identifies the owning Harvest client.
+    client_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'clientId'})
+    # Name is the nonempty project name.
+    name: str = ''
+    # IsBillable selects whether work can be invoiced.
+    is_billable: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'isBillable'})
+    # BillBy is Project, Tasks, People, or none.
+    bill_by: str = _dataclass_field(default='', metadata={'dex_json_name': 'billBy'})
+    # BudgetBy is project, project_cost, task, task_fees, person, or none.
+    budget_by: str = _dataclass_field(default='', metadata={'dex_json_name': 'budgetBy'})
+    # Code is an optional project code.
+    code: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Notes are optional project notes.
+    notes: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateProjectInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateTaskInput creates a Harvest task with optional defaults.
+@dataclass(frozen=True, slots=True)
+class CreateTaskInput:
+    # Name is the task label.
+    name: str = ''
+    # BillableByDefault optionally sets the billable state for new projects.
+    billable_by_default: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'billableByDefault', 'dex_json_omit_default': True})
+    # DefaultHourlyRate optionally sets a nonnegative rate in the account currency.
+    default_hourly_rate: float | None = _dataclass_field(default=None, metadata={'dex_json_name': 'defaultHourlyRate', 'dex_json_omit_default': True})
+    # IsDefault optionally adds this task to new projects.
+    is_default: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isDefault', 'dex_json_omit_default': True})
+    # IsActive optionally selects active or archived state.
+    is_active: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isActive', 'dex_json_omit_default': True})
+
+
+setattr(CreateTaskInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateTimeEntryByDurationInput logs a completed duration against a project task.
+@dataclass(frozen=True, slots=True)
+class CreateTimeEntryByDurationInput:
+    # ProjectID identifies the project.
+    project_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'projectId'})
+    # TaskID identifies a task assigned to that project.
+    task_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'taskId'})
+    # SpentDate is the ISO calendar date YYYY-MM-DD.
+    spent_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'spentDate'})
+    # Hours is a positive duration in decimal hours; a completed entry does not start a timer.
+    hours: float = 0.0
+    # Notes are optional text attached to the entry.
+    notes: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateTimeEntryByDurationInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateTimeEntryByStartEndInput logs a completed clock-time interval.
+@dataclass(frozen=True, slots=True)
+class CreateTimeEntryByStartEndInput:
+    # ProjectID identifies the project.
+    project_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'projectId'})
+    # TaskID identifies a task assigned to that project.
+    task_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'taskId'})
+    # SpentDate is the ISO calendar date YYYY-MM-DD.
+    spent_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'spentDate'})
+    # StartedTime is a local 24-hour HH:MM time.
+    started_time: str = _dataclass_field(default='', metadata={'dex_json_name': 'startedTime'})
+    # EndedTime is a local 24-hour HH:MM time after StartedTime.
+    ended_time: str = _dataclass_field(default='', metadata={'dex_json_name': 'endedTime'})
+    # Notes are optional text attached to the entry.
+    notes: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateTimeEntryByStartEndInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# CreateUserInput invites a teammate to the Harvest account.
+@dataclass(frozen=True, slots=True)
+class CreateUserInput:
+    # FirstName is the invited user's first name.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    # LastName is the invited user's last name.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    # Email is the invited user's email address.
+    email: str = ''
+    # IsContractor optionally marks the teammate as a contractor.
+    is_contractor: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isContractor', 'dex_json_omit_default': True})
+
+
+setattr(CreateUserInput, '__module__', 'dex_connectors.harvest.models')

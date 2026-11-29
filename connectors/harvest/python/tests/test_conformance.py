@@ -17,7 +17,6 @@ import connector_scenarios as conformance  # noqa: E402
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/harvest/scenarios.json")
-    if scenario["operation"].startswith(("list", "get", "delete", "update", "stop"))
 ]
 CONNECTION = sdk.ConnectionRef("harvest", "harvest")
 ADAPTER = conformance.PythonOperationAdapter(
@@ -41,6 +40,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         http_client,
     ),
     with_context=True,
+    decode_input_with_dex=True,
     input_types={
         "stopTimeEntry": connector.TimeEntryActionInput,
         "deleteTimeEntryExternalReference": connector.DeleteTimeEntryInput,

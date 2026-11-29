@@ -15,6 +15,18 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_create_client_step as new_create_client_step
+from ._generated.steps import new_create_contact_step as new_create_contact_step
+from ._generated.steps import new_create_estimate_step as new_create_estimate_step
+from ._generated.steps import new_create_expense_step as new_create_expense_step
+from ._generated.steps import new_create_invoice_step as new_create_invoice_step
+from ._generated.steps import new_create_project_step as new_create_project_step
+from ._generated.steps import new_create_task_step as new_create_task_step
+from ._generated.steps import new_create_time_entry_by_duration_step as new_create_time_entry_by_duration_step
+from ._generated.steps import (
+    new_create_time_entry_by_start_end_step as new_create_time_entry_by_start_end_step,
+)
+from ._generated.steps import new_create_user_step as new_create_user_step
 from ._generated.steps import new_delete_client_step as new_delete_client_step
 from ._generated.steps import new_delete_contact_step as new_delete_contact_step
 from ._generated.steps import new_delete_estimate_step as new_delete_estimate_step

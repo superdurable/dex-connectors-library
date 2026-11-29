@@ -835,3 +835,226 @@ pub struct UpdateEstimateInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subject: Option<String>,
 }
+
+/// CreateClientInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateClientInput {
+    /// New client's nonempty display name.
+    pub name: String,
+    /// Omit the active state to use the Harvest default.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
+    /// Optional physical or mailing address.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub address: String,
+    /// Optional ISO 4217 currency code.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub currency: String,
+}
+
+/// CreateContactInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateContactInput {
+    /// Positive owner client ID.
+    pub client_id: i64,
+    /// Contact's given name.
+    pub first_name: String,
+    /// Contact's family name.
+    pub last_name: String,
+    /// Optional email address.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub email: String,
+}
+
+/// CreateEstimateInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateEstimateInput {
+    /// Identifies the quoted client.
+    pub client_id: i64,
+    /// Sets the estimate number; blank lets Harvest assign one.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub number: String,
+    /// Estimate subject.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub subject: String,
+    /// Notes appear on the estimate.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+    /// Quoted items.
+    pub line_items: Vec<EstimateLineItemInput>,
+}
+
+/// CreateExpenseInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateExpenseInput {
+    /// Identifies the project charged.
+    pub project_id: i64,
+    /// Identifies the expense category.
+    pub category_id: i64,
+    /// ISO date when the expense occurred.
+    pub spent_date: String,
+    /// Positive amount in the client's currency.
+    pub total_cost: f64,
+    /// Notes describe the expense.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+    /// Sets whether the expense is billed to the client.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub billable: Option<bool>,
+}
+
+/// CreateInvoiceInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateInvoiceInput {
+    /// Identifies the billed client.
+    pub client_id: i64,
+    /// Sets the invoice number; blank lets Harvest assign one.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub number: String,
+    /// Invoice subject.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub subject: String,
+    /// Notes appear on the invoice.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+    /// ISO calendar date. Leave blank to use the payment term.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub due_date: String,
+    /// One of Harvest's supported terms; blank uses its default.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub payment_term: String,
+    /// Items to bill.
+    pub line_items: Vec<InvoiceLineItemInput>,
+}
+
+/// CreateProjectInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateProjectInput {
+    /// Identifies the owning Harvest client.
+    pub client_id: i64,
+    /// Nonempty project name.
+    pub name: String,
+    /// Selects whether work can be invoiced.
+    pub is_billable: bool,
+    /// Project, Tasks, People, or none.
+    pub bill_by: String,
+    /// Project, project_cost, task, task_fees, person, or none.
+    pub budget_by: String,
+    /// Optional project code.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub code: String,
+    /// Optional project notes.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+}
+
+/// CreateTaskInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTaskInput {
+    /// Task label.
+    pub name: String,
+    /// Sets the billable state for new projects.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub billable_by_default: Option<bool>,
+    /// Sets a nonnegative rate in the account currency.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_hourly_rate: Option<f64>,
+    /// Adds this task to new projects.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_default: Option<bool>,
+    /// Selects active or archived state.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
+}
+
+/// CreateTimeEntryByDurationInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTimeEntryByDurationInput {
+    /// Identifies the project.
+    pub project_id: i64,
+    /// Identifies a task assigned to that project.
+    pub task_id: i64,
+    /// ISO calendar date YYYY-MM-DD.
+    pub spent_date: String,
+    /// Duration of the completed entry in positive decimal hours.
+    pub hours: f64,
+    /// Optional text attached to the entry.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+}
+
+/// CreateTimeEntryByStartEndInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTimeEntryByStartEndInput {
+    /// Identifies the project.
+    pub project_id: i64,
+    /// Identifies a task assigned to that project.
+    pub task_id: i64,
+    /// ISO calendar date YYYY-MM-DD.
+    pub spent_date: String,
+    /// Local 24-hour HH:MM time.
+    pub started_time: String,
+    /// Local end time in 24-hour HH:MM format, after the start time.
+    pub ended_time: String,
+    /// Optional text attached to the entry.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+}
+
+/// CreateUserInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateUserInput {
+    /// Invited user's first name.
+    pub first_name: String,
+    /// Invited user's last name.
+    pub last_name: String,
+    /// Invited user's email address.
+    pub email: String,
+    /// Marks the teammate as a contractor.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_contractor: Option<bool>,
+}
+
+/// InvoiceLineItemInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct InvoiceLineItemInput {
+    /// Configured Harvest invoice item category.
+    pub kind: String,
+    /// Describes the billed work or item.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// Positive item count or duration.
+    pub quantity: f64,
+    /// Nonnegative amount in the invoice currency.
+    pub unit_price: f64,
+    /// Taxed applies the invoice's first tax percentage.
+    pub taxed: bool,
+}
+
+/// EstimateLineItemInput contains the fields for the Harvest creation request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct EstimateLineItemInput {
+    /// Configured Harvest estimate item category.
+    pub kind: String,
+    /// Describes the quoted work.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// Positive item count or duration.
+    pub quantity: f64,
+    /// Nonnegative amount in the estimate currency.
+    pub unit_price: f64,
+    /// Taxed applies the estimate's first tax percentage.
+    pub taxed: bool,
+}

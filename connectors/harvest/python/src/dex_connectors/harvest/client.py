@@ -56,6 +56,7 @@ from ._generated.definitions import LISTED as LISTED
 from ._generated.definitions import PROVIDER_REJECTED as PROVIDER_REJECTED
 from ._provider_json import provider_fields as _provider_fields
 from ._provider_json import reject_nonfinite_json_number
+from .creations import HarvestCreation
 from .deletions import HarvestDeletion
 from .models import (
     ListProjectsInput,
@@ -354,6 +355,120 @@ class Client:
             _decode_estimate_record,
             "found",
             "notFound",
+        )
+
+    def create_client(self) -> HarvestCreation[models.CreateClientInput, models.ClientRecord]:
+        """Create a Harvest client within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_CLIENT_DEFINITION,
+            "/clients",
+            models.CreateClientInput,
+            models.ClientRecord,
+            _decode_client_record,
+        )
+
+    def create_contact(self) -> HarvestCreation[models.CreateContactInput, models.ContactRecord]:
+        """Create a Harvest contact within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_CONTACT_DEFINITION,
+            "/contacts",
+            models.CreateContactInput,
+            models.ContactRecord,
+            _decode_contact_record,
+        )
+
+    def create_estimate(self) -> HarvestCreation[models.CreateEstimateInput, models.EstimateRecord]:
+        """Create a Harvest estimate within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_ESTIMATE_DEFINITION,
+            "/estimates",
+            models.CreateEstimateInput,
+            models.EstimateRecord,
+            _decode_estimate_record,
+        )
+
+    def create_expense(self) -> HarvestCreation[models.CreateExpenseInput, models.ExpenseRecord]:
+        """Create a Harvest expense within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_EXPENSE_DEFINITION,
+            "/expenses",
+            models.CreateExpenseInput,
+            models.ExpenseRecord,
+            _decode_expense_record,
+        )
+
+    def create_invoice(self) -> HarvestCreation[models.CreateInvoiceInput, models.InvoiceRecord]:
+        """Create a Harvest invoice within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_INVOICE_DEFINITION,
+            "/invoices",
+            models.CreateInvoiceInput,
+            models.InvoiceRecord,
+            _decode_invoice_record,
+        )
+
+    def create_project(self) -> HarvestCreation[models.CreateProjectInput, models.Project]:
+        """Create a Harvest project within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_PROJECT_DEFINITION,
+            "/projects",
+            models.CreateProjectInput,
+            models.Project,
+            _decode_project,
+        )
+
+    def create_task(self) -> HarvestCreation[models.CreateTaskInput, models.TaskRecord]:
+        """Create a Harvest task within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_TASK_DEFINITION,
+            "/tasks",
+            models.CreateTaskInput,
+            models.TaskRecord,
+            _decode_task_record,
+        )
+
+    def create_time_entry_by_duration(
+        self,
+    ) -> HarvestCreation[models.CreateTimeEntryByDurationInput, models.TimeEntry]:
+        """Create a Harvest time entry by duration within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_TIME_ENTRY_BY_DURATION_DEFINITION,
+            "/time_entries",
+            models.CreateTimeEntryByDurationInput,
+            models.TimeEntry,
+            _decode_time_entry,
+        )
+
+    def create_time_entry_by_start_end(
+        self,
+    ) -> HarvestCreation[models.CreateTimeEntryByStartEndInput, models.TimeEntry]:
+        """Create a Harvest time entry by start end within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_TIME_ENTRY_BY_START_END_DEFINITION,
+            "/time_entries",
+            models.CreateTimeEntryByStartEndInput,
+            models.TimeEntry,
+            _decode_time_entry,
+        )
+
+    def create_user(self) -> HarvestCreation[models.CreateUserInput, models.UserRecord]:
+        """Create a Harvest user within the Step's send budget."""
+        return HarvestCreation(
+            self,
+            definitions.CREATE_USER_DEFINITION,
+            "/users",
+            models.CreateUserInput,
+            models.UserRecord,
+            _decode_user_record,
         )
 
     def update_client(self) -> HarvestUpdate[models.UpdateClientInput, models.ClientRecord]:

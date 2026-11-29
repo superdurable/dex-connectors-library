@@ -29,13 +29,13 @@ import * as harvest from '../src/index.js';
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/harvest/scenarios.json', import.meta.url),
   { exactIntegerInputs: true },
-).filter((scenario) => /^(list|get|delete|update|stop)/.test(scenario.operation));
+);
 const connection = { provider: 'harvest', name: 'harvest' };
 
 it.each(scenarios)('matches Go conformance: $name', (scenario) => replay(scenario, invokeHarvest));
 
 async function invokeHarvest(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
-  if (/^(delete|update|stop)/.test(scenario.operation)) {
+  if (/^(create|delete|update|stop)/.test(scenario.operation)) {
     const sender = (request: ProviderRequest) =>
       answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before));
     return invoke('http://127.0.0.1:12345', sender);
@@ -63,6 +63,76 @@ async function invokeHarvest(scenario: Scenario, recorder: ExchangeRecorder, con
       hasTextStream: () => false,
     }) as Call;
     switch (scenario.operation) {
+      case 'createClient':
+        return verifyMutation(
+          client.createClient(),
+          call,
+          harvest.CreateClientInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createContact':
+        return verifyMutation(
+          client.createContact(),
+          call,
+          harvest.CreateContactInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createEstimate':
+        return verifyMutation(
+          client.createEstimate(),
+          call,
+          harvest.CreateEstimateInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createExpense':
+        return verifyMutation(
+          client.createExpense(),
+          call,
+          harvest.CreateExpenseInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createInvoice':
+        return verifyMutation(
+          client.createInvoice(),
+          call,
+          harvest.CreateInvoiceInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createProject':
+        return verifyMutation(
+          client.createProject(),
+          call,
+          harvest.CreateProjectInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createTask':
+        return verifyMutation(
+          client.createTask(),
+          call,
+          harvest.CreateTaskInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createTimeEntryByDuration':
+        return verifyMutation(
+          client.createTimeEntryByDuration(),
+          call,
+          harvest.CreateTimeEntryByDurationInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createTimeEntryByStartEnd':
+        return verifyMutation(
+          client.createTimeEntryByStartEnd(),
+          call,
+          harvest.CreateTimeEntryByStartEndInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'createUser':
+        return verifyMutation(
+          client.createUser(),
+          call,
+          harvest.CreateUserInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
       case 'stopTimeEntry':
         return verifyMutation(
           client.stopTimeEntry(),

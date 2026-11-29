@@ -56,10 +56,11 @@ class HarvestAccountFlowTest {
                     && (!name.equals(scenarioName)
                             || !("GET".equals(scenario.at("/exchanges/0/method").asText())
                                     || op.startsWith("delete")
+                                    || op.startsWith("create")
                                     || op.startsWith("update")))) continue;
             tests.add(DynamicTest.dynamicTest(scenarioName, () -> verify(op, scenario)));
         }
-        assertEquals(42, tests.size());
+        assertEquals(52, tests.size());
         return tests;
     }
 
@@ -128,13 +129,99 @@ class HarvestAccountFlowTest {
                                     .ProviderHttpResponse.buffered(
                                     timer
                                             ? exchange.required("status").asInt()
-                                            : isDelete ? (first ? 500 : 404) : (first ? 503 : 200),
+                                            : isDelete
+                                                    ? (first ? 500 : 404)
+                                                    : (first
+                                                            ? (operation.startsWith("create")
+                                                                    ? 500
+                                                                    : 503)
+                                                            : exchange.required("status").asInt()),
                                     null,
                                     reply.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                         });
         JsonNode input = scenario.required("input");
         JsonNode expected = scenario.at("/expected/output");
         switch (operation) {
+            case "createClient":
+                check(
+                        new CreateClientFlow(provider.createClient()),
+                        input,
+                        CreateClientInput.class,
+                        ClientRecord.class,
+                        expected);
+                break;
+            case "createContact":
+                check(
+                        new CreateContactFlow(provider.createContact()),
+                        input,
+                        CreateContactInput.class,
+                        ContactRecord.class,
+                        expected);
+                break;
+            case "createEstimate":
+                check(
+                        new CreateEstimateFlow(provider.createEstimate()),
+                        input,
+                        CreateEstimateInput.class,
+                        EstimateRecord.class,
+                        expected);
+                break;
+            case "createExpense":
+                check(
+                        new CreateExpenseFlow(provider.createExpense()),
+                        input,
+                        CreateExpenseInput.class,
+                        ExpenseRecord.class,
+                        expected);
+                break;
+            case "createInvoice":
+                check(
+                        new CreateInvoiceFlow(provider.createInvoice()),
+                        input,
+                        CreateInvoiceInput.class,
+                        InvoiceRecord.class,
+                        expected);
+                break;
+            case "createProject":
+                check(
+                        new CreateProjectFlow(provider.createProject()),
+                        input,
+                        CreateProjectInput.class,
+                        Project.class,
+                        expected);
+                break;
+            case "createTask":
+                check(
+                        new CreateTaskFlow(provider.createTask()),
+                        input,
+                        CreateTaskInput.class,
+                        TaskRecord.class,
+                        expected);
+                break;
+            case "createTimeEntryByDuration":
+                check(
+                        new CreateTimeEntryByDurationFlow(provider.createTimeEntryByDuration()),
+                        input,
+                        CreateTimeEntryByDurationInput.class,
+                        TimeEntry.class,
+                        expected);
+                break;
+            case "createTimeEntryByStartEnd":
+                check(
+                        new CreateTimeEntryByStartEndFlow(provider.createTimeEntryByStartEnd()),
+                        input,
+                        CreateTimeEntryByStartEndInput.class,
+                        TimeEntry.class,
+                        expected);
+                break;
+            case "createUser":
+                check(
+                        new CreateUserFlow(provider.createUser()),
+                        input,
+                        CreateUserInput.class,
+                        UserRecord.class,
+                        expected);
+                break;
             case "updateClient":
                 check(
                         new UpdateClientFlow(provider.updateClient()),
