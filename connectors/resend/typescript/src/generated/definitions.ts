@@ -348,6 +348,35 @@ export const GetReceivedEmailAttachmentDefinition: QueryDefinition = {
 /** Manifest metadata for getReceivedEmailAttachment. */
 export const GetReceivedEmailAttachmentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for getEmailMetrics. */
+export const GetEmailMetricsBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend returned the requested email information. */
+export const GetEmailMetricsBranchFound = GetEmailMetricsBranch.Found;
+/** Resend definitively rejected the request. */
+export const GetEmailMetricsBranchProviderRejected = GetEmailMetricsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const GetEmailMetricsBranchInvalidResponse = GetEmailMetricsBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const GetEmailMetricsBranchDefect = GetEmailMetricsBranch.Defect;
+/** Manifest definition for getEmailMetrics. */
+export const GetEmailMetricsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEmailMetrics" },
+  branches: [
+    { id: "found", description: "Resend returned the requested email information." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEmailMetrics. */
+export const GetEmailMetricsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getSegment. */
 export const GetSegmentBranch = {
   Found: "found",
@@ -868,6 +897,35 @@ export const ListDomainsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listDomains. */
 export const ListDomainsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getUsage. */
+export const GetUsageBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend returned current usage. */
+export const GetUsageBranchFound = GetUsageBranch.Found;
+/** Resend rejected the request. */
+export const GetUsageBranchProviderRejected = GetUsageBranch.ProviderRejected;
+/** Resend returned invalid JSON. */
+export const GetUsageBranchInvalidResponse = GetUsageBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetUsageBranchDefect = GetUsageBranch.Defect;
+/** Manifest definition for getUsage. */
+export const GetUsageDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUsage" },
+  branches: [
+    { id: "found", description: "Resend returned current usage." },
+    { id: "providerRejected", description: "Resend rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUsage. */
+export const GetUsageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for listLogs. */
 export const ListLogsBranch = {

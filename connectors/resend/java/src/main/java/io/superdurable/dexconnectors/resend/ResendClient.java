@@ -14,6 +14,7 @@ import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
+import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
@@ -25,6 +26,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /** Bind read-only Resend operations to per-attempt credentials and a bounded transport. */
@@ -351,6 +353,40 @@ public final class ResendClient {
         return new ResourceQuery<>(operation, success, empty, route, decode);
     }
 
+    <I, O> Query<I, O> projectedResourceQuery(
+            String operation,
+            String success,
+            O empty,
+            Function<I, String> route,
+            BiFunction<I, JsonNode, O> decode) {
+        return new ResourceQuery<>(operation, success, empty, route, decode);
+    }
+
+    static JsonNode untypedJSON(JsonNode value) {
+        if (value == null || value.isNull())
+            return com.fasterxml.jackson.databind.node.NullNode.getInstance();
+        com.fasterxml.jackson.databind.node.JsonNodeFactory json =
+                com.fasterxml.jackson.databind.node.JsonNodeFactory.instance;
+        if (value.isObject()) {
+            com.fasterxml.jackson.databind.node.ObjectNode result = json.objectNode();
+            value.fields()
+                    .forEachRemaining(
+                            entry -> result.set(entry.getKey(), untypedJSON(entry.getValue())));
+            return result;
+        }
+        if (value.isArray()) {
+            com.fasterxml.jackson.databind.node.ArrayNode result = json.arrayNode();
+            value.forEach(item -> result.add(untypedJSON(item)));
+            return result;
+        }
+        if (!value.isNumber()) return value;
+        double number = value.doubleValue();
+        if (!Double.isFinite(number)) throw new IllegalArgumentException("Invalid Resend number");
+        if (Math.rint(number) == number && Math.abs(number) < 1e21)
+            return json.numberNode(java.math.BigDecimal.valueOf(number).toBigIntegerExact());
+        return json.numberNode(number);
+    }
+
     static long integer(JsonNode value) {
         if (value == null || value.isNull()) return 0;
         if (!value.isIntegralNumber() || !value.canConvertToLong())
@@ -585,6 +621,16 @@ public final class ResendClient {
         return EventQueries.listEvents(this);
     }
 
+    /** Bind the getUsage Query to this client. */
+    public Query<GetUsageInput, AccountUsage> getUsage() {
+        return ReportingQueries.getUsage(this);
+    }
+
+    /** Bind the getEmailMetrics Query to this client. */
+    public Query<GetEmailMetricsInput, EmailMetrics> getEmailMetrics() {
+        return ReportingQueries.getEmailMetrics(this);
+    }
+
     /** Bind the getLog query using this client's settings. */
     public Query<GetLogInput, RequestLog> getLog() {
         return AccountReadsQueries.getLog(this);
@@ -606,7 +652,7 @@ public final class ResendClient {
         private final String success;
         private final O empty;
         private final Function<I, String> path;
-        private final Function<JsonNode, O> decode;
+        private final BiFunction<I, JsonNode, O> decode;
 
         ResourceQuery(
                 String operation,
@@ -614,6 +660,15 @@ public final class ResendClient {
                 O empty,
                 Function<I, String> path,
                 Function<JsonNode, O> decode) {
+            this(operation, success, empty, path, (input, fields) -> decode.apply(fields));
+        }
+
+        ResourceQuery(
+                String operation,
+                String success,
+                O empty,
+                Function<I, String> path,
+                BiFunction<I, JsonNode, O> decode) {
             this.operation = operation;
             this.success = success;
             this.empty = empty;
@@ -687,7 +742,8 @@ public final class ResendClient {
                     JsonNode fields = JSON.readTree(new String(body, StandardCharsets.UTF_8));
                     if (fields == null || !fields.isObject())
                         throw new IllegalArgumentException("expected Resend object");
-                    return QueryAttempt.branch(success, decode.apply(fields), Receipt.empty());
+                    return QueryAttempt.branch(
+                            success, decode.apply(input, fields), Receipt.empty());
                 } catch (IOException | IllegalArgumentException malformed) {
                     return failed(
                             "invalidResponse",

@@ -55,6 +55,8 @@ import { GetContactPropertyFlow } from './get-contact-property.js';
 import { ListContactPropertiesFlow } from './list-contact-properties.js';
 import { GetEventFlow } from './get-event.js';
 import { ListEventsFlow } from './list-events.js';
+import { GetUsageFlow } from './get-usage.js';
+import { GetEmailMetricsFlow } from './get-email-metrics.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -84,6 +86,8 @@ export function resourceFlows(connection: Connection) {
     listContactProperties: new ListContactPropertiesFlow(connection),
     getEvent: new GetEventFlow(connection),
     listEvents: new ListEventsFlow(connection),
+    getUsage: new GetUsageFlow(connection),
+    getEmailMetrics: new GetEmailMetricsFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

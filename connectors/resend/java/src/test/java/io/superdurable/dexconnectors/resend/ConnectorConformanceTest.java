@@ -17,6 +17,7 @@ import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
+import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
@@ -339,6 +340,16 @@ class ConnectorConformanceTest {
                 attempt =
                         client.listEvents()
                                 .invoke(call, JSON.treeToValue(input, ListEventsInput.class));
+                break;
+            case "getUsage":
+                attempt =
+                        client.getUsage()
+                                .invoke(call, JSON.treeToValue(input, GetUsageInput.class));
+                break;
+            case "getEmailMetrics":
+                attempt =
+                        client.getEmailMetrics()
+                                .invoke(call, JSON.treeToValue(input, GetEmailMetricsInput.class));
                 break;
             case "getLog":
                 attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));

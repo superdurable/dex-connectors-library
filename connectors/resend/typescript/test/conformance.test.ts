@@ -222,6 +222,10 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client.getEvent().invoke(call, models.GetEventInputSchema.parse(scenario.input));
   if (scenario.operation === 'listEvents')
     return client.listEvents().invoke(call, models.ListEventsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getUsage')
+    return client.getUsage().invoke(call, models.GetUsageInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getEmailMetrics')
+    return client.getEmailMetrics().invoke(call, models.GetEmailMetricsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

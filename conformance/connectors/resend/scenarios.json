@@ -10519,7 +10519,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"start_date\":\"2026-11-01T00:00:00Z\",\"end_date\":\"2026-11-02T00:00:00Z\",\"metrics\":[\"sent\",\"delivered\"],\"dimensions\":[\"period\",\"domain\"],\"granularity\":\"daily\",\"totals\":{\"sent\":1,\"delivered\":1},\"data\":[{\"period\":\"2026-11-01\",\"domain_id\":\"domain-1\",\"sent\":1,\"delivered\":1}]}",
+          "body": "{\"start_date\":\"2026-11-01T00:00:00Z\",\"end_date\":\"2026-11-02T00:00:00Z\",\"metrics\":[\"sent\",\"delivered\"],\"dimensions\":[\"period\",\"domain\"],\"granularity\":\"daily\",\"totals\":{\"sent\":1,\"delivered\":1,\"OpenRate\":0.125},\"data\":[{\"period\":\"2026-11-01\",\"domain_id\":\"domain-1\",\"sent\":1,\"delivered\":1,\"Region\":\"West\"}]}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -10567,6 +10567,7 @@
         "output": {
           "data": [
             {
+              "Region": "West",
               "delivered": 1,
               "domain_id": "domain-1",
               "period": "2026-11-01",
@@ -10585,6 +10586,7 @@
           ],
           "start_date": "2026-11-01T00:00:00Z",
           "totals": {
+            "OpenRate": 0.125,
             "delivered": 1,
             "sent": 1
           }
@@ -10700,7 +10702,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"start_date\":\"2026-11-01T00:00:00Z\",\"end_date\":\"2026-11-02T00:00:00Z\",\"metrics\":[\"sent\",\"delivered\"],\"dimensions\":[\"period\",\"domain\"],\"granularity\":\"daily\",\"totals\":{\"sent\":1,\"delivered\":1},\"data\":[{\"period\":\"2026-11-01\",\"domain_id\":\"domain-1\",\"sent\":1,\"delivered\":1}]}",
+          "body": "[]",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -10743,32 +10745,15 @@
         }
       ],
       "expected": {
-        "branch": "found",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "data": [
-            {
-              "delivered": 1,
-              "domain_id": "domain-1",
-              "period": "2026-11-01",
-              "sent": 1
-            }
-          ],
-          "dimensions": [
-            "period",
-            "domain"
-          ],
-          "end_date": "2026-11-02T00:00:00Z",
-          "granularity": "daily",
-          "metrics": [
-            "sent",
-            "delivered"
-          ],
-          "start_date": "2026-11-01T00:00:00Z",
-          "totals": {
-            "delivered": 1,
-            "sent": 1
-          }
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
         },
         "requestCount": 1,
         "retry": false,
@@ -22019,7 +22004,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"object\":\"usage\",\"emails\":{\"daily\":{\"used\":2,\"limit\":100,\"sent\":2,\"received\":0,\"resets_at\":\"2026-11-17T00:00:00Z\"},\"monthly\":{\"used\":20,\"limit\":3000,\"sent\":18,\"received\":2}}}",
+          "body": "{\"object\":\"usage\",\"emails\":{\"daily\":{\"used\":2,\"limit\":9223372036854775807,\"sent\":2,\"received\":0,\"resets_at\":\"2026-11-17T00:00:00Z\"},\"monthly\":{\"used\":20,\"limit\":3000,\"sent\":18,\"received\":2}}}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -22044,7 +22029,7 @@
         "output": {
           "emails": {
             "daily": {
-              "limit": 100,
+              "limit": 9223372036854775807,
               "received": 0,
               "resets_at": "2026-11-17T00:00:00Z",
               "sent": 2,
@@ -59732,6 +59717,2415 @@
       },
       "name": "getContactProperty-missingType",
       "operation": "getContactProperty"
+    },
+    {
+      "callId": "136eac2f-b84d-5470-8793-d8d5532f03c2",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-11-01T00:00:00Z\",\"end_date\":\"2026-11-02T00:00:00Z\",\"metrics\":[\"sent\",\"delivered\"],\"dimensions\":[\"period\",\"domain\"],\"granularity\":\"daily\",\"totals\":{\"sent\":1,\"delivered\":1},\"data\":[{\"period\":\"2026-11-01\",\"domain_id\":\"domain-1\",\"sent\":1,\"delivered\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,email"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "email_id": [
+              " a/齊 ,z+1?"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "delivered": 1,
+              "domain_id": "domain-1",
+              "period": "2026-11-01",
+              "sent": 1
+            }
+          ],
+          "dimensions": [
+            "period",
+            "domain"
+          ],
+          "end_date": "2026-11-02T00:00:00Z",
+          "granularity": "daily",
+          "metrics": [
+            "sent",
+            "delivered"
+          ],
+          "start_date": "2026-11-01T00:00:00Z",
+          "totals": {
+            "delivered": 1,
+            "sent": 1
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "email"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "emailIds": [
+          " a/齊 ",
+          "z+1?"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-emailGroups",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "047b66d9-d277-5216-9497-c38cb038a847",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-11-01T00:00:00Z\",\"end_date\":\"2026-11-02T00:00:00Z\",\"metrics\":[\"sent\",\"delivered\"],\"dimensions\":[\"period\",\"domain\"],\"granularity\":\"daily\",\"totals\":{\"sent\":1,\"delivered\":1},\"data\":[{\"period\":\"2026-11-01\",\"domain_id\":\"domain-1\",\"sent\":1,\"delivered\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "broadcast_id": [
+              "id B"
+            ],
+            "dimensions": [
+              "broadcast"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "delivered": 1,
+              "domain_id": "domain-1",
+              "period": "2026-11-01",
+              "sent": 1
+            }
+          ],
+          "dimensions": [
+            "period",
+            "domain"
+          ],
+          "end_date": "2026-11-02T00:00:00Z",
+          "granularity": "daily",
+          "metrics": [
+            "sent",
+            "delivered"
+          ],
+          "start_date": "2026-11-01T00:00:00Z",
+          "totals": {
+            "delivered": 1,
+            "sent": 1
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "broadcastIds": [
+          "id B"
+        ],
+        "dimensions": [
+          "broadcast"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-broadcastGroups",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "c904b7e2-79b0-5cba-bb13-26773260e5ac",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-11-01T00:00:00Z\",\"end_date\":\"2026-11-02T00:00:00Z\",\"metrics\":[\"sent\",\"delivered\"],\"dimensions\":[\"period\",\"domain\"],\"granularity\":\"daily\",\"totals\":{\"sent\":1,\"delivered\":1},\"data\":[{\"period\":\"2026-11-01\",\"domain_id\":\"domain-1\",\"sent\":1,\"delivered\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2000-02-29T9:59:59,12345678901+24:60"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "0000-02-29"
+            ],
+            "timezone": [
+              "America/Los_Angeles"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "delivered": 1,
+              "domain_id": "domain-1",
+              "period": "2026-11-01",
+              "sent": 1
+            }
+          ],
+          "dimensions": [
+            "period",
+            "domain"
+          ],
+          "end_date": "2026-11-02T00:00:00Z",
+          "granularity": "daily",
+          "metrics": [
+            "sent",
+            "delivered"
+          ],
+          "start_date": "2026-11-01T00:00:00Z",
+          "totals": {
+            "delivered": 1,
+            "sent": 1
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2000-02-29T9:59:59,12345678901+24:60",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "0000-02-29",
+        "timezone": "America/Los_Angeles"
+      },
+      "name": "getEmailMetrics-boundaryDate",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "b7015c0a-c6c0-5421-915f-5f78d79f3704",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-11-01T00:00:00Z\",\"end_date\":\"2026-11-02T00:00:00Z\",\"metrics\":[\"sent\",\"delivered\"],\"dimensions\":[\"period\",\"domain\"],\"granularity\":\"daily\",\"totals\":{\"sent\":1,\"delivered\":1},\"data\":[{\"period\":\"2026-11-01\",\"domain_id\":\"domain-1\",\"sent\":1,\"delivered\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "Local"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "delivered": 1,
+              "domain_id": "domain-1",
+              "period": "2026-11-01",
+              "sent": 1
+            }
+          ],
+          "dimensions": [
+            "period",
+            "domain"
+          ],
+          "end_date": "2026-11-02T00:00:00Z",
+          "granularity": "daily",
+          "metrics": [
+            "sent",
+            "delivered"
+          ],
+          "start_date": "2026-11-01T00:00:00Z",
+          "totals": {
+            "delivered": 1,
+            "sent": 1
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "Local"
+      },
+      "name": "getEmailMetrics-localZone",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "230047b4-db38-5fc0-9045-43ab0e571bec",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-11-01T00:00:00Z\",\"end_date\":\"2026-11-02T00:00:00Z\",\"metrics\":[\"sent\",\"delivered\"],\"dimensions\":[\"period\",\"domain\"],\"granularity\":\"daily\",\"totals\":{\"sent\":1,\"delivered\":1},\"data\":[{\"period\":\"2026-11-01\",\"domain_id\":\"domain-1\",\"sent\":1,\"delivered\":1}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "delivered": 1,
+              "domain_id": "domain-1",
+              "period": "2026-11-01",
+              "sent": 1
+            }
+          ],
+          "dimensions": [
+            "period",
+            "domain"
+          ],
+          "end_date": "2026-11-02T00:00:00Z",
+          "granularity": "daily",
+          "metrics": [
+            "sent",
+            "delivered"
+          ],
+          "start_date": "2026-11-01T00:00:00Z",
+          "totals": {
+            "delivered": 1,
+            "sent": 1
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "47",
+          "48",
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60",
+          "61",
+          "62",
+          "63",
+          "64",
+          "65",
+          "66",
+          "67",
+          "68",
+          "69",
+          "70",
+          "71",
+          "72",
+          "73",
+          "74",
+          "75",
+          "76",
+          "77",
+          "78",
+          "79",
+          "80",
+          "81",
+          "82",
+          "83",
+          "84",
+          "85",
+          "86",
+          "87",
+          "88",
+          "89",
+          "90",
+          "91",
+          "92",
+          "93",
+          "94",
+          "95",
+          "96",
+          "97",
+          "98",
+          "99"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-manyFilters",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "61a07397-6b47-549b-bba6-408382f52fc8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "1900-02-29",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badCalendar",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "b199082f-d9ac-57d5-a2c4-d785836d6062",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-01-01T24:00:00Z",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badClock",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "e99c62b9-fa47-590a-a337-9f4f98c9037d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-01-01T00:00:00+25:00",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badOffset",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "4d50bf40-aea3-54bb-8185-39f995dce12b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "Etc/Unknown_Report_Zone"
+      },
+      "name": "getEmailMetrics-badZone",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "199029c5-4d92-5520-bcc4-b35c1814e848",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "fortnightly",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badGranularity",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "2f33332b-f80b-55db-ad6e-7e2387f61eca",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "Sent"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badMetric",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "c3e4afb9-6851-5228-a3b1-31da344ee14a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "Domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badGroup",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "a6afc64d-6caf-5150-bb0f-784f80a58794",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "email",
+          "broadcast"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-mixedDimensions",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "000f2154-3c56-56e2-a1ce-8ae201e895e7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "broadcastIds": [
+          "b"
+        ],
+        "dimensions": [
+          "email"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-mixedFilter",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "70f70f19-cc3b-5174-abfd-c26131337ab3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "broadcastIds": [
+          "b"
+        ],
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "emailIds": [
+          "e"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-mixedIDs",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "ea380c5f-e226-53cf-8918-ef590f2d50b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "a,b"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-commaID",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "f9421c66-052a-5371-8dfc-6debc7db56bd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "emailIds": [
+          "　"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-emptyID",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "c9685703-73e5-55f3-a750-272be75bb87d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-tooManyIDs",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "36688c43-0519-581b-add9-c7d4736d3882",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-01-01\",\"end_date\":\"2026-01-02\",\"totals\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "dimensions": [],
+          "end_date": "2026-01-02",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "2026-01-01",
+          "totals": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-emptyTotals",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "14eb4d53-66bf-5b87-9b68-4f2b1181a4a7",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-01-01\",\"end_date\":\"2026-01-02\",\"totals\":{\"UPPER\":null,\"Upper\":1.25,\"Wide\":9223372036854775807,\"__proto__\":-1.5},\"data\":[null,{\"City\":\"X\",\"city\":null,\"Values\":[true,9007199254740993]}],\"metrics\":[null,\"Sent\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {},
+            {
+              "City": "X",
+              "Values": [
+                true,
+                9007199254740992
+              ],
+              "city": null
+            }
+          ],
+          "dimensions": [],
+          "end_date": "2026-01-02",
+          "granularity": "",
+          "metrics": [
+            "",
+            "Sent"
+          ],
+          "start_date": "2026-01-01",
+          "totals": {
+            "UPPER": 0,
+            "Upper": 1.25,
+            "Wide": 9223372036854776000,
+            "__proto__": -1.5
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-numericTotals",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "03f7a542-b044-5e52-b0d9-d9ff26981ae0",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-01-01\",\"end_date\":null,\"totals\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-missingDate",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "122ef17d-1c3d-50b8-b6e1-4f749e624d3c",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-01-01\",\"end_date\":\"2026-01-02\",\"totals\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-missingTotals",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "7616a704-8c74-5560-b270-c221f34ba187",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-01-01\",\"end_date\":\"2026-01-02\",\"totals\":{\"x\":true}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badTotal",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "829ac19b-55ec-5ec9-9b64-369f7136db57",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-01-01\",\"end_date\":\"2026-01-02\",\"totals\":{},\"data\":[\"x\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badRows",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "f8585c13-c31f-5f89-9f06-1306a629bc6a",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"2026-01-01\",\"end_date\":\"2026-01-02\",\"totals\":{},\"metrics\":[23]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-badMeasures",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "73910cc8-32c9-5647-850d-ec52caf21ec8",
+      "exchanges": [
+        {
+          "body": "{\"start_date\":\"a\",\"end_date\":\"b\",\"totals\":{\"X\":1e309}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/emails/metrics",
+          "query": {
+            "dimensions": [
+              "period,domain"
+            ],
+            "domain_id": [
+              "domain-1"
+            ],
+            "end_date": [
+              "2026-11-02"
+            ],
+            "granularity": [
+              "daily"
+            ],
+            "metrics": [
+              "sent,delivered"
+            ],
+            "start_date": [
+              "2026-11-01"
+            ],
+            "timezone": [
+              "UTC"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "dimensions": [],
+          "end_date": "",
+          "granularity": "",
+          "metrics": [],
+          "start_date": "",
+          "totals": {}
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "dimensions": [
+          "period",
+          "domain"
+        ],
+        "domainIds": [
+          "domain-1"
+        ],
+        "endDate": "2026-11-02",
+        "granularity": "daily",
+        "metrics": [
+          "sent",
+          "delivered"
+        ],
+        "startDate": "2026-11-01",
+        "timezone": "UTC"
+      },
+      "name": "getEmailMetrics-overflow",
+      "operation": "getEmailMetrics"
+    },
+    {
+      "callId": "a3b08f01-9e2a-5581-a193-fdc7c6ed9766",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"usage\",\"emails\":{\"daily\":{\"used\":2,\"limit\":100,\"sent\":2,\"received\":0,\"resets_at\":\"2026-11-17T00:00:00Z\"},\"monthly\":{\"used\":20,\"limit\":3000,\"sent\":18,\"received\":2}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": 100,
+              "received": 0,
+              "resets_at": "2026-11-17T00:00:00Z",
+              "sent": 2,
+              "used": 2
+            },
+            "monthly": {
+              "limit": 3000,
+              "received": 2,
+              "sent": 18,
+              "used": 20
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": ""
+      },
+      "name": "getUsage-default",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "e98cea5d-23a8-57a5-9bb4-e9b1ef06a9e3",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"usage\",\"emails\":{\"daily\":{\"used\":2,\"limit\":100,\"sent\":2,\"received\":0,\"resets_at\":\"2026-11-17T00:00:00Z\"},\"monthly\":{\"used\":20,\"limit\":3000,\"sent\":18,\"received\":2}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": 100,
+              "received": 0,
+              "resets_at": "2026-11-17T00:00:00Z",
+              "sent": 2,
+              "used": 2
+            },
+            "monthly": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "daily"
+      },
+      "name": "getUsage-daily",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "8f470aa2-74a9-56d2-af87-0a7baa358dee",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"usage\",\"emails\":{\"daily\":{\"used\":2,\"limit\":100,\"sent\":2,\"received\":0,\"resets_at\":\"2026-11-17T00:00:00Z\"},\"monthly\":{\"used\":20,\"limit\":3000,\"sent\":18,\"received\":2}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            },
+            "monthly": {
+              "limit": 3000,
+              "received": 2,
+              "sent": 18,
+              "used": 20
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "monthly"
+      },
+      "name": "getUsage-monthly",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "c99d0f83-fbfc-59bf-b18c-b7b34d051183",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            },
+            "monthly": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            }
+          }
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "weekly"
+      },
+      "name": "getUsage-invalidPeriod",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "3218e345-ff39-5a2f-9fd3-06e366aa465f",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"usages\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            },
+            "monthly": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "daily"
+      },
+      "name": "getUsage-badObject",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "65da6102-7359-54b5-8c73-3ae28388c46d",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"usage\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            },
+            "monthly": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "daily"
+      },
+      "name": "getUsage-missingCounts",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "77e8cb76-6bf3-5311-b0b8-e7e060d316ae",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"usage\",\"emails\":{\"monthly\":{\"limit\":\"many\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            },
+            "monthly": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "daily"
+      },
+      "name": "getUsage-hiddenMalformed",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "9e0901db-4a51-5ef7-b2cf-6b91830a130e",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"usage\",\"emails\":{\"daily\":{\"sent\":9223372036854775808}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            },
+            "monthly": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "daily"
+      },
+      "name": "getUsage-excessCount",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "3a35b3af-e7d2-5ccb-85d7-2e6b0d1e4136",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"usage\",\"emails\":{\"daily\":{\"resets_at\":false}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            },
+            "monthly": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "daily"
+      },
+      "name": "getUsage-badReset",
+      "operation": "getUsage"
+    },
+    {
+      "callId": "71c12c9d-c51d-5fbc-abde-73d449ebd8be",
+      "exchanges": [
+        {
+          "body": "{\"Object\":\"usage\",\"EMAILS\":{\"DAILY\":{\"USED\":9223372036854775807,\"Limit\":-9223372036854775808,\"sent\":-2,\"received\":3}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/usage",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "emails": {
+            "daily": {
+              "limit": -9223372036854775808,
+              "received": 3,
+              "sent": -2,
+              "used": 9223372036854775807
+            },
+            "monthly": {
+              "limit": null,
+              "received": 0,
+              "sent": 0,
+              "used": 0
+            }
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "period": "daily"
+      },
+      "name": "getUsage-signedCounts",
+      "operation": "getUsage"
     }
   ],
   "schemaVersion": 1

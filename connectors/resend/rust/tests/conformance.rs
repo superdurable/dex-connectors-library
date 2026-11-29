@@ -212,6 +212,8 @@ fn replay_go_worker_queries() {
             "listContactProperties" => replay(client.list_contact_properties(), &call, scenario),
             "getEvent" => replay(client.get_event(), &call, scenario),
             "listEvents" => replay(client.list_events(), &call, scenario),
+            "getUsage" => replay(client.get_usage(), &call, scenario),
+            "getEmailMetrics" => replay(client.get_email_metrics(), &call, scenario),
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {

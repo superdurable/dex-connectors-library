@@ -160,6 +160,8 @@ it('retries every resource query over HTTP and returns its recorded Go output th
     );
     await verify('getEvent', flows.getEvent, models.GetEventInputSchema);
     await verify('listEvents', flows.listEvents, models.ListEventsInputSchema);
+    await verify('getUsage', flows.getUsage, models.GetUsageInputSchema);
+    await verify('getEmailMetrics', flows.getEmailMetrics, models.GetEmailMetricsInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

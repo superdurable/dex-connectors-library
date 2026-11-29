@@ -28,6 +28,7 @@ from ._generated.steps import new_get_contact_topics_step as new_get_contact_top
 from ._generated.steps import new_get_domain_claim_step as new_get_domain_claim_step
 from ._generated.steps import new_get_domain_step as new_get_domain_step
 from ._generated.steps import new_get_email_attachment_step as new_get_email_attachment_step
+from ._generated.steps import new_get_email_metrics_step as new_get_email_metrics_step
 from ._generated.steps import (
     new_get_email_step as new_get_email_step,
 )
@@ -44,6 +45,7 @@ from ._generated.steps import new_get_segment_step as new_get_segment_step
 from ._generated.steps import new_get_suppression_step as new_get_suppression_step
 from ._generated.steps import new_get_template_step as new_get_template_step
 from ._generated.steps import new_get_topic_step as new_get_topic_step
+from ._generated.steps import new_get_usage_step as new_get_usage_step
 from ._generated.steps import new_get_webhook_event_step as new_get_webhook_event_step
 from ._generated.steps import new_get_webhook_step as new_get_webhook_step
 from ._generated.steps import new_list_automation_runs_step as new_list_automation_runs_step

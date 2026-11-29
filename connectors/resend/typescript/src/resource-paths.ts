@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { createRequire } from 'node:module';
 import type * as Models from './generated/models.js';
 
 function escape(value: string, query: boolean): string {
@@ -431,4 +432,111 @@ export function getEvent(input: Models.GetEventInput): string {
 /** Build the listEvents provider route. */
 export function listEvents(input: Models.ListEventsInput): string {
   return '/events' + page(input.limit, input.after);
+}
+
+const metricNames = new Set([
+  'received',
+  'delivered',
+  'complained',
+  'suppressed',
+  'bounced',
+  'bounced_transient',
+  'bounced_permanent',
+  'bounced_undetermined',
+  'opened',
+  'clicked',
+  'unsubscribed',
+  'delivery_delayed',
+  'failed',
+  'sent',
+  'unique_opened',
+  'unique_clicked',
+  'delivery_rate',
+  'open_rate',
+  'click_rate',
+  'bounce_rate',
+  'complaint_rate',
+  'unsubscribe_rate',
+]);
+const reportingTimezones = (createRequire(import.meta.url)('tzdata') as { zones: Record<string, unknown> })
+  .zones;
+const reportingDate =
+  /^([0-9]{4})-([0-9]{2})-([0-9]{2})(?:T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2})))?$/;
+
+function validReportingDate(value: string): boolean {
+  if (!value) return true;
+  const match = reportingDate.exec(value);
+  if (!match || match[0] !== value) return false;
+  const [year, month, day, hour, minute, second, offsetHour, offsetMinute] = match
+    .slice(1)
+    .map((n) => Number(n ?? 0)) as [number, number, number, number, number, number, number, number];
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return (
+    day >= 1 &&
+    day <= (days[month - 1] ?? 0) &&
+    hour < 24 &&
+    minute < 60 &&
+    second < 60 &&
+    offsetHour <= 24 &&
+    offsetMinute <= 60
+  );
+}
+
+/** Validate the account usage period. */
+export function getUsage(input: Models.GetUsageInput): string {
+  if (!['', 'all', 'daily', 'monthly'].includes(input.period ?? ''))
+    throw new TypeError('invalid usage period');
+  return '/usage';
+}
+
+/** Validate the reporting selections and encode the provider query. */
+export function getEmailMetrics(input: Models.GetEmailMetricsInput): string {
+  const {
+    startDate = '',
+    endDate = '',
+    timezone = '',
+    granularity = '',
+    metrics = [],
+    dimensions = [],
+    domainIds = [],
+    emailIds = [],
+    broadcastIds = [],
+  } = input;
+  if (!validReportingDate(startDate) || !validReportingDate(endDate))
+    throw new TypeError('invalid reporting date');
+  if (timezone && timezone !== 'Local' && timezone !== 'UTC' && !Object.hasOwn(reportingTimezones, timezone))
+    throw new TypeError('invalid reporting timezone');
+  if (
+    !['', 'hourly', 'daily', 'weekly', 'monthly'].includes(granularity) ||
+    metrics.some((m) => !metricNames.has(m)) ||
+    dimensions.some((d) => !['period', 'domain', 'email', 'broadcast'].includes(d))
+  )
+    throw new TypeError('invalid metrics selection');
+  if (
+    (emailIds.length || dimensions.includes('email')) &&
+    (broadcastIds.length || dimensions.includes('broadcast'))
+  )
+    throw new TypeError('email and broadcast filters cannot be combined');
+  const fields: Record<string, string> = {
+    start_date: startDate,
+    end_date: endDate,
+    timezone,
+    granularity,
+    metrics: metrics.join(','),
+    dimensions: dimensions.join(','),
+  };
+  for (const [name, ids] of [
+    ['domain_id', domainIds],
+    ['email_id', emailIds],
+    ['broadcast_id', broadcastIds],
+  ] as const) {
+    if (
+      ids.length > 100 ||
+      ids.some((id) => typeof id !== 'string' || /^\p{White_Space}*$/u.test(id) || id.includes(','))
+    )
+      throw new TypeError('invalid metrics resource filter');
+    fields[name] = ids.join(',');
+  }
+  return filteredPath('/emails/metrics', fields);
 }

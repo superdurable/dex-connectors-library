@@ -81,6 +81,8 @@ public final class ResendWorker {
                 new ListContactPropertiesFlow(client.listContactProperties()),
                 new GetEventFlow(client.getEvent()),
                 new ListEventsFlow(client.listEvents()),
+                new GetUsageFlow(client.getUsage()),
+                new GetEmailMetricsFlow(client.getEmailMetrics()),
                 new GetLogFlow(client.getLog()),
                 new ListLogsFlow(client.listLogs()),
                 new ListBroadcastClickedLinksFlow(client.listBroadcastClickedLinks()),

@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 56 queries below on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
+Python, TypeScript, Java and Rust implement all 58 Go queries on the static `resend` connection. Python and TypeScript also implement `sendEmail`.
 
 | Resource | Queries |
 | --- | --- |
@@ -46,13 +46,16 @@ Python, TypeScript, Java and Rust implement all 56 queries below on the static `
 | Inboxes | `getInbox`, `listInboxes`, `getInboxThread`, `listInboxLabels`, `getInboxAgent` |
 | Inbox threads and drafts | `listInboxThreads`, `searchInboxThreads`, `listInboxThreadEmails`, `getInboxThreadEmail`, `listInboxDrafts`, `getInboxDraft` |
 | Automations | `getAutomation`, `listAutomations`, `getAutomationRun`, `listAutomationRuns` |
+| Usage and email metrics | `getUsage`, `getEmailMetrics` |
 | API request logs | `getLog`, `listLogs` |
+
+Usage queries return both daily and monthly counters by default. Selecting a single period zeros the other counters. Email metrics preserve provider-defined keys in totals and dimensional rows.
 
 Event lookups preserve the spelling and case of payload keys in `schema`. Contact property lookups return the provider’s `fallback_value`. Numeric defaults follow the Go connector’s binary64 precision.
 
 Each example accepts its typed operation input, including the parent resource identifiers for nested lookups. For example, the attachment Flow takes `emailId` and `attachmentId`, and `getContact` takes an ID or email in `idOrEmail`. Paged queries accept an optional `limit` and exclusive `after` cursor. A domain cursor requires a positive limit. Inbox labels return a single list. Automation and contact-import pages accept an optional `status`, automation runs also accept comma-separated statuses, and suppression pages accept an optional `origin`. The connection needs read access to the selected resource.
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) reads `RESEND_API_KEY` from its environment. Run `./gradlew resendWorker` in `java/` to serve all 56 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) reads `RESEND_API_KEY` from its environment. Run `./gradlew resendWorker` in `java/` to serve all 58 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

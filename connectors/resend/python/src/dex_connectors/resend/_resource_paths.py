@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: MIT
 """Build bounded Resend queries with the provider's path and cursor encoding."""
 
+import re
+from calendar import monthrange
 from urllib.parse import quote, urlencode
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import models
 
@@ -422,3 +425,97 @@ def get_event(value: models.GetEventInput) -> str:
 def list_events(value: models.ListEventsInput) -> str:
     """Build the listEvents provider route."""
     return "/events" + _page(value.limit, value.after)
+
+
+_METRIC_NAMES = frozenset(
+    [
+        "received",
+        "delivered",
+        "complained",
+        "suppressed",
+        "bounced",
+        "bounced_transient",
+        "bounced_permanent",
+        "bounced_undetermined",
+        "opened",
+        "clicked",
+        "unsubscribed",
+        "delivery_delayed",
+        "failed",
+        "sent",
+        "unique_opened",
+        "unique_clicked",
+        "delivery_rate",
+        "open_rate",
+        "click_rate",
+        "bounce_rate",
+        "complaint_rate",
+        "unsubscribe_rate",
+    ]
+)
+_REPORT_DATE = re.compile(
+    r"([0-9]{4})-([0-9]{2})-([0-9]{2})(?:T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2})))?"
+)
+
+
+def _valid_report_date(value: str) -> bool:
+    if not value:
+        return True
+    match = _REPORT_DATE.fullmatch(value)
+    if not match:
+        return False
+    year, month, day, hour, minute, second, offset_hour, offset_minute = map(int, match.groups("0"))
+    return (
+        1 <= month <= 12
+        and 1 <= day <= monthrange(year, month)[1]
+        and hour < 24
+        and minute < 60
+        and second < 60
+        and offset_hour <= 24
+        and offset_minute <= 60
+    )
+
+
+def get_usage(value: models.GetUsageInput) -> str:
+    """Validate the account usage period."""
+    if value.period not in ("", "all", "monthly", "daily"):
+        raise ValueError("invalid usage period")
+    return "/usage"
+
+
+def get_email_metrics(value: models.GetEmailMetricsInput) -> str:
+    """Validate and encode date, grouping and resource filters for the metrics report."""
+    if not all(_valid_report_date(date) for date in (value.start_date, value.end_date)):
+        raise ValueError("invalid metrics date")
+    if value.timezone not in ("", "UTC", "Local"):
+        try:
+            ZoneInfo(value.timezone)
+        except ZoneInfoNotFoundError as error:
+            raise ValueError("invalid metrics timezone") from error
+    if value.granularity not in ("", "hourly", "daily", "weekly", "monthly"):
+        raise ValueError("invalid metrics granularity")
+    if any(m not in _METRIC_NAMES for m in value.metrics) or any(
+        d not in ("period", "domain", "email", "broadcast") for d in value.dimensions
+    ):
+        raise ValueError("invalid metrics selection")
+    if ("email" in value.dimensions or value.email_ids) and (
+        "broadcast" in value.dimensions or value.broadcast_ids
+    ):
+        raise ValueError("email and broadcast filters cannot be combined")
+    fields = {
+        "start_date": value.start_date,
+        "end_date": value.end_date,
+        "granularity": value.granularity,
+        "timezone": value.timezone,
+        "metrics": ",".join(value.metrics),
+        "dimensions": ",".join(value.dimensions),
+    }
+    for key, ids in (
+        ("domain_id", value.domain_ids),
+        ("email_id", value.email_ids),
+        ("broadcast_id", value.broadcast_ids),
+    ):
+        if any("," in identifier for identifier in ids):
+            raise ValueError("invalid metrics resource ID")
+        fields[key] = _joined_filter(ids, 100)
+    return _filtered_path("/emails/metrics", fields)

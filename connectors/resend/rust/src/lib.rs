@@ -28,6 +28,8 @@ mod contact_property_queries;
 pub use contact_property_queries::*;
 mod event_queries;
 pub use event_queries::*;
+mod reporting_queries;
+pub use reporting_queries::*;
 mod queries;
 mod resource_query_parameters;
 use dex_connectors_sdk as sdk;
@@ -402,6 +404,14 @@ impl Client {
     /// Bind the listEvents query to this client.
     pub fn list_events(self: &Arc<Self>) -> ListEventsOperation {
         ListEventsOperation(self.clone())
+    }
+    /// Bind the getUsage query to this client.
+    pub fn get_usage(self: &Arc<Self>) -> GetUsageOperation {
+        GetUsageOperation(self.clone())
+    }
+    /// Bind the getEmailMetrics query to this client.
+    pub fn get_email_metrics(self: &Arc<Self>) -> GetEmailMetricsOperation {
+        GetEmailMetricsOperation(self.clone())
     }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {

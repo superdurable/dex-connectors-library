@@ -660,7 +660,7 @@ def decode_contact_property(value: object) -> models.ContactProperty:
         id=_text(fields.get("id")),
         key=_text(fields.get("key")),
         type=_text(fields.get("type")),
-        fallback_value=_property_fallback(fields.get("fallback_value")),
+        fallback_value=_untyped_json(fields.get("fallback_value")),
     )
 
 
@@ -702,11 +702,11 @@ def _event_schema(value: object) -> dict[str, str]:
     return {key: _text(field) for key, field in value.items()}
 
 
-def _property_fallback(value: object) -> object:
+def _untyped_json(value: object) -> object:
     if isinstance(value, dict):
-        return {key: _property_fallback(field) for key, field in value.items()}
+        return {key: _untyped_json(field) for key, field in value.items()}
     if isinstance(value, list):
-        return [_property_fallback(item) for item in value]
+        return [_untyped_json(item) for item in value]
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         try:
             number = float(value)
@@ -719,3 +719,72 @@ def _property_fallback(value: object) -> object:
             return int(Decimal(str(number)))
         return number
     return value
+
+
+def _usage_counters(value: object) -> models.UsageCounters:
+    fields = _object(value)
+    return models.UsageCounters(
+        used=_integer(fields.get("used")),
+        sent=_integer(fields.get("sent")),
+        received=_integer(fields.get("received")),
+        limit=None if fields.get("limit") is None else _integer(fields["limit"]),
+        resets_at=_text(fields.get("resets_at")),
+    )
+
+
+def decode_account_usage(value: object) -> models.AccountUsage:
+    """Decode both periods before selecting the requested counters."""
+    fields = _object(value)
+    if fields.get("object") != "usage":
+        raise ValueError("invalid usage envelope")
+    emails = _object(fields.get("emails"))
+    return models.AccountUsage(
+        models.AccountUsageEmails(
+            _usage_counters(emails.get("daily")), _usage_counters(emails.get("monthly"))
+        )
+    )
+
+
+def select_usage_period(value: models.GetUsageInput, usage: models.AccountUsage) -> models.AccountUsage:
+    return models.AccountUsage(
+        models.AccountUsageEmails(
+            models.UsageCounters() if value.period == "monthly" else usage.emails.daily,
+            models.UsageCounters() if value.period == "daily" else usage.emails.monthly,
+        )
+    )
+
+
+def _metric_row(value: object) -> dict[str, object]:
+    row = _untyped_json(value)
+    if row is None:
+        return {}
+    if not isinstance(row, dict):
+        raise ValueError("invalid dimensional row")
+    return row
+
+
+def _metric_total(value: object) -> float:
+    if value is None:
+        return 0
+    number = _untyped_json(value)
+    if isinstance(number, bool) or not isinstance(number, (int, float)):
+        raise ValueError("invalid metric total")
+    return number
+
+
+def decode_email_metrics(value: object) -> models.EmailMetrics:
+    """Decode the report while preserving provider-defined metric and dimension keys."""
+    fields = _object(value)
+    totals = fields.get("totals")
+    start, end = _text(fields.get("start_date")), _text(fields.get("end_date"))
+    if not start or not end or not isinstance(totals, dict):
+        raise ValueError("incomplete metrics report")
+    return models.EmailMetrics(
+        start_date=start,
+        end_date=end,
+        metrics=_items(fields.get("metrics"), _text),
+        dimensions=_items(fields.get("dimensions"), _text),
+        granularity=_text(fields.get("granularity")),
+        totals={key: _metric_total(number) for key, number in totals.items()},
+        data=_items(fields.get("data"), _metric_row),
+    )

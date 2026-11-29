@@ -128,6 +128,8 @@ export class ResendResourceQuery<I, O> implements Query<I, O> {
     private readonly path: (input: I) => string,
     private readonly decode: (value: unknown) => O,
     private readonly required: readonly (keyof O)[] = [],
+    private readonly emptyValue?: () => O,
+    private readonly project?: (input: I, value: O) => O,
   ) {}
   /** Return the manifest identity, branches and retry defaults. */
   definition(): QueryDefinition {
@@ -136,7 +138,7 @@ export class ResendResourceQuery<I, O> implements Query<I, O> {
   /** Read once and classify the provider outcome for Dex. */
   async invoke(call: Call, input: I): Promise<QueryAttempt<O>> {
     const operation = this.contract.operation.operationId;
-    const empty = this.decode({ data: [], actions: [] });
+    const empty = this.emptyValue ? this.emptyValue() : this.decode({ data: [], actions: [] });
     let route: string;
     try {
       if (!input || typeof input !== 'object' || Array.isArray(input))
@@ -187,7 +189,7 @@ export class ResendResourceQuery<I, O> implements Query<I, O> {
     try {
       const value = this.decode(decodeObject(response.body));
       if (this.required.some((field) => !value[field])) throw new TypeError('incomplete Resend resource');
-      return newQueryBranch(this.success, value, {});
+      return newQueryBranch(this.success, this.project ? this.project(input, value) : value, {});
     } catch {
       return newQueryBranch(
         'invalidResponse',

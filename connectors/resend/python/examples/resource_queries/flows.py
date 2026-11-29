@@ -19,6 +19,7 @@ from .get_domain import GetDomainFlow
 from .get_domain_claim import GetDomainClaimFlow
 from .get_email import GetEmailFlow
 from .get_email_attachment import GetEmailAttachmentFlow
+from .get_email_metrics import GetEmailMetricsFlow
 from .get_event import GetEventFlow
 from .get_inbox import GetInboxFlow
 from .get_inbox_agent import GetInboxAgentFlow
@@ -32,6 +33,7 @@ from .get_segment import GetSegmentFlow
 from .get_suppression import GetSuppressionFlow
 from .get_template import GetTemplateFlow
 from .get_topic import GetTopicFlow
+from .get_usage import GetUsageFlow
 from .get_webhook import GetWebhookFlow
 from .get_webhook_event import GetWebhookEventFlow
 from .list_automation_runs import ListAutomationRunsFlow
@@ -105,6 +107,8 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "listContactProperties": ListContactPropertiesFlow(connection),
         "getEvent": GetEventFlow(connection),
         "listEvents": ListEventsFlow(connection),
+        "getUsage": GetUsageFlow(connection),
+        "getEmailMetrics": GetEmailMetricsFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

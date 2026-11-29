@@ -73,6 +73,8 @@ GET_CONTACT_PROPERTY_OPERATION_ID = "getContactProperty"
 LIST_CONTACT_PROPERTIES_OPERATION_ID = "listContactProperties"
 GET_EVENT_OPERATION_ID = "getEvent"
 LIST_EVENTS_OPERATION_ID = "listEvents"
+GET_USAGE_OPERATION_ID = "getUsage"
+GET_EMAIL_METRICS_OPERATION_ID = "getEmailMetrics"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
@@ -959,6 +961,36 @@ LIST_EVENTS_DEFINITION = QueryDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_USAGE_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_USAGE_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Resend returned current usage.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned invalid JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_EMAIL_METRICS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_EMAIL_METRICS_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Resend returned the requested email information.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

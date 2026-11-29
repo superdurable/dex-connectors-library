@@ -19,6 +19,8 @@ from .client import (
     SendEmailOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
+from .models import AccountUsage as AccountUsage
+from .models import AccountUsageEmails as AccountUsageEmails
 from .models import Automation as Automation
 from .models import AutomationPage as AutomationPage
 from .models import AutomationRun as AutomationRun
@@ -45,6 +47,7 @@ from .models import DomainPage as DomainPage
 from .models import Email, GetEmailInput, SendEmailInput, SentEmail
 from .models import EmailAttachment as EmailAttachment
 from .models import EmailAttachmentPage as EmailAttachmentPage
+from .models import EmailMetrics as EmailMetrics
 from .models import EmailPage as EmailPage
 from .models import Event as Event
 from .models import EventPage as EventPage
@@ -58,6 +61,7 @@ from .models import GetContactTopicsInput as GetContactTopicsInput
 from .models import GetDomainClaimInput as GetDomainClaimInput
 from .models import GetDomainInput as GetDomainInput
 from .models import GetEmailAttachmentInput as GetEmailAttachmentInput
+from .models import GetEmailMetricsInput as GetEmailMetricsInput
 from .models import GetEventInput as GetEventInput
 from .models import GetInboxAgentInput as GetInboxAgentInput
 from .models import GetInboxDraftInput as GetInboxDraftInput
@@ -71,6 +75,7 @@ from .models import GetSegmentInput as GetSegmentInput
 from .models import GetSuppressionInput as GetSuppressionInput
 from .models import GetTemplateInput as GetTemplateInput
 from .models import GetTopicInput as GetTopicInput
+from .models import GetUsageInput as GetUsageInput
 from .models import GetWebhookEventInput as GetWebhookEventInput
 from .models import GetWebhookInput as GetWebhookInput
 from .models import Inbox as Inbox
@@ -127,6 +132,7 @@ from .models import Template as Template
 from .models import TemplatePage as TemplatePage
 from .models import Topic as Topic
 from .models import TopicPage as TopicPage
+from .models import UsageCounters as UsageCounters
 from .models import Webhook as Webhook
 from .models import WebhookEvent as WebhookEvent
 from .models import WebhookEventAttempt as WebhookEventAttempt
@@ -143,6 +149,7 @@ from .steps import new_get_contact_topics_step as new_get_contact_topics_step
 from .steps import new_get_domain_claim_step as new_get_domain_claim_step
 from .steps import new_get_domain_step as new_get_domain_step
 from .steps import new_get_email_attachment_step as new_get_email_attachment_step
+from .steps import new_get_email_metrics_step as new_get_email_metrics_step
 from .steps import new_get_email_step, new_send_email_step
 from .steps import new_get_event_step as new_get_event_step
 from .steps import new_get_inbox_agent_step as new_get_inbox_agent_step
@@ -157,6 +164,7 @@ from .steps import new_get_segment_step as new_get_segment_step
 from .steps import new_get_suppression_step as new_get_suppression_step
 from .steps import new_get_template_step as new_get_template_step
 from .steps import new_get_topic_step as new_get_topic_step
+from .steps import new_get_usage_step as new_get_usage_step
 from .steps import new_get_webhook_event_step as new_get_webhook_event_step
 from .steps import new_get_webhook_step as new_get_webhook_step
 from .steps import new_list_automation_runs_step as new_list_automation_runs_step
@@ -259,6 +267,14 @@ __all__ = [
     "new_list_contact_properties_step",
     "new_get_event_step",
     "new_list_events_step",
+    "GetUsageInput",
+    "GetEmailMetricsInput",
+    "AccountUsage",
+    "EmailMetrics",
+    "AccountUsageEmails",
+    "UsageCounters",
+    "new_get_usage_step",
+    "new_get_email_metrics_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

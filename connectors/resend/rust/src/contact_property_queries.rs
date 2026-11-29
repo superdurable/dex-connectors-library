@@ -42,9 +42,7 @@ fn decode_contact_property(fields: &ProviderFields) -> Option<ContactProperty> {
         id: fields.value_or_default("id")?,
         key: fields.value_or_default("key")?,
         r#type: fields.value_or_default("type")?,
-        fallback_value: property_fallback(
-            fields.optional("fallback_value").ok()?.unwrap_or_default(),
-        )?,
+        fallback_value: untyped_json(fields.optional("fallback_value").ok()?.unwrap_or_default())?,
     })
 }
 /// Contains one property page.
@@ -159,17 +157,17 @@ impl ListContactPropertiesInput {
     }
 }
 
-fn property_fallback(value: serde_json::Value) -> Option<serde_json::Value> {
+pub(super) fn untyped_json(value: serde_json::Value) -> Option<serde_json::Value> {
     use serde_json::Value;
     match value {
         Value::Array(items) => items
             .into_iter()
-            .map(property_fallback)
+            .map(untyped_json)
             .collect::<Option<_>>()
             .map(Value::Array),
         Value::Object(fields) => fields
             .into_iter()
-            .map(|(key, field)| Some((key, property_fallback(field)?)))
+            .map(|(key, field)| Some((key, untyped_json(field)?)))
             .collect::<Option<_>>()
             .map(Value::Object),
         Value::Number(number) => {

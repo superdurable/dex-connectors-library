@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactTopic, ContactTopicPage, Domain, DomainClaim, DomainClaimRecord, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, Event, EventPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabel, InboxLabelList, InboxPage, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION, SENT
+from ..models import AccountUsage, AccountUsageEmails, Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactTopic, ContactTopicPage, Domain, DomainClaim, DomainClaimRecord, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, Event, EventPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabel, InboxLabelList, InboxPage, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, UsageCounters, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
+from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION, SENT
 
 def send_email_sent(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
     return Case.branch_result(SENT, value, failure)
@@ -1876,6 +1876,66 @@ def list_events_default() -> Case[EventPage]:
 
 setattr(list_events_default, '__module__', "dex_connectors.resend.resendmock")
 
+def get_usage_found(value: AccountUsage, failure: Failure | None = None) -> Case[AccountUsage]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_usage_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_usage_provider_rejected(value: AccountUsage, failure: Failure | None = None) -> Case[AccountUsage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_usage_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_usage_invalid_response(value: AccountUsage, failure: Failure | None = None) -> Case[AccountUsage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_usage_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_usage_defect(value: AccountUsage, failure: Failure | None = None) -> Case[AccountUsage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_usage_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_usage_retry(failure: Failure, after_seconds: float = 0) -> Case[AccountUsage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_usage_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_usage_default() -> Case[AccountUsage]:
+    return Case.branch_result(FOUND, AccountUsage(emails=AccountUsageEmails(daily=UsageCounters(used=2, limit=100, sent=2, received=0), monthly=UsageCounters(used=20, limit=3000, sent=18, received=2))))
+
+setattr(get_usage_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_metrics_found(value: EmailMetrics, failure: Failure | None = None) -> Case[EmailMetrics]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_email_metrics_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_metrics_provider_rejected(value: EmailMetrics, failure: Failure | None = None) -> Case[EmailMetrics]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_email_metrics_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_metrics_invalid_response(value: EmailMetrics, failure: Failure | None = None) -> Case[EmailMetrics]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_email_metrics_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_metrics_defect(value: EmailMetrics, failure: Failure | None = None) -> Case[EmailMetrics]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_email_metrics_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_metrics_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailMetrics]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_email_metrics_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_email_metrics_default() -> Case[EmailMetrics]:
+    return Case.branch_result(FOUND, EmailMetrics(start_date='2026-11-01T00:00:00Z', end_date='2026-11-02T00:00:00Z', metrics=('sent',), dimensions=(), granularity='daily', totals={'sent': 1}))
+
+setattr(get_email_metrics_default, '__module__', "dex_connectors.resend.resendmock")
+
 
 class Mock:
 
@@ -1994,6 +2054,10 @@ class Mock:
         self.get_event_script.default(get_event_default())
         self.list_events_script: Query[ListEventsInput, EventPage] = Query(LIST_EVENTS_DEFINITION)
         self.list_events_script.default(list_events_default())
+        self.get_usage_script: Query[GetUsageInput, AccountUsage] = Query(GET_USAGE_DEFINITION)
+        self.get_usage_script.default(get_usage_default())
+        self.get_email_metrics_script: Query[GetEmailMetricsInput, EmailMetrics] = Query(GET_EMAIL_METRICS_DEFINITION)
+        self.get_email_metrics_script.default(get_email_metrics_default())
         self._connection = new_connection_with_operations(
             send_email=self.send_email_script,
             get_email=self.get_email_script,
@@ -2052,6 +2116,8 @@ class Mock:
             list_contact_properties=self.list_contact_properties_script,
             get_event=self.get_event_script,
             list_events=self.list_events_script,
+            get_usage=self.get_usage_script,
+            get_email_metrics=self.get_email_metrics_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -2435,4 +2501,16 @@ __all__ = [
     "list_events_defect",
     "list_events_retry",
     "list_events_default",
+    "get_usage_found",
+    "get_usage_provider_rejected",
+    "get_usage_invalid_response",
+    "get_usage_defect",
+    "get_usage_retry",
+    "get_usage_default",
+    "get_email_metrics_found",
+    "get_email_metrics_provider_rejected",
+    "get_email_metrics_invalid_response",
+    "get_email_metrics_defect",
+    "get_email_metrics_retry",
+    "get_email_metrics_default",
 ]

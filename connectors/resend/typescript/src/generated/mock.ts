@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, ListEmailAttachmentsInput, EmailAttachment, EmailAttachmentPage, GetEmailAttachmentInput, ListReceivedEmailsInput, ReceivedEmail, ReceivedEmailPage, GetReceivedEmailInput, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, ListSegmentContactsInput, Contact, ContactPage, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, ListContactImportsInput, ContactImportCounts, ContactImport, ContactImportPage, GetContactImportInput, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, ListBroadcastRecipientsInput, BroadcastRecipient, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLink, BroadcastClickedLinkPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, ListLogsInput, RequestLog, RequestLogPage, GetLogInput, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, ListWebhookEventAttemptsInput, WebhookEventAttempt, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxInput, Inbox, ListInboxesInput, InboxPage, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, ListInboxThreadsInput, InboxThread, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, ListInboxThreadEmailsInput, InboxThreadEmail, InboxThreadEmailPage, GetInboxThreadEmailInput, ListInboxDraftsInput, InboxDraft, InboxDraftPage, GetInboxDraftInput, GetDomainClaimInput, DomainClaimRecord, DomainClaim } from './models.js';
-import { parseExactIntegerJSON, SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, ListEmailAttachmentsInputSchema, EmailAttachmentSchema, EmailAttachmentPageSchema, GetEmailAttachmentInputSchema, ListReceivedEmailsInputSchema, ReceivedEmailSchema, ReceivedEmailPageSchema, GetReceivedEmailInputSchema, ListReceivedEmailAttachmentsInputSchema, GetReceivedEmailAttachmentInputSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, ListContactImportsInputSchema, ContactImportCountsSchema, ContactImportSchema, ContactImportPageSchema, GetContactImportInputSchema, GetContactPropertyInputSchema, ContactPropertySchema, ListContactPropertiesInputSchema, ContactPropertyPageSchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, ListBroadcastRecipientsInputSchema, BroadcastRecipientSchema, BroadcastRecipientPageSchema, ListBroadcastClickedLinksInputSchema, BroadcastClickedLinkSchema, BroadcastClickedLinkPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, ListLogsInputSchema, RequestLogSchema, RequestLogPageSchema, GetLogInputSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, ListWebhookEventAttemptsInputSchema, WebhookEventAttemptSchema, WebhookEventAttemptPageSchema, GetEventInputSchema, EventSchema, ListEventsInputSchema, EventPageSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxInputSchema, InboxSchema, ListInboxesInputSchema, InboxPageSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, ListInboxThreadsInputSchema, InboxThreadSchema, InboxThreadPageSchema, SearchInboxThreadsInputSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, ListInboxThreadEmailsInputSchema, InboxThreadEmailSchema, InboxThreadEmailPageSchema, GetInboxThreadEmailInputSchema, ListInboxDraftsInputSchema, InboxDraftSchema, InboxDraftPageSchema, GetInboxDraftInputSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema } from './models.js';
-import { ProviderID, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, ListEmailAttachmentsDefinition, GetEmailAttachmentDefinition, ListReceivedEmailsDefinition, GetReceivedEmailDefinition, ListReceivedEmailAttachmentsDefinition, GetReceivedEmailAttachmentDefinition, GetSegmentDefinition, ListSegmentsDefinition, ListSegmentContactsDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, ListContactImportsDefinition, GetContactImportDefinition, GetContactPropertyDefinition, ListContactPropertiesDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, ListBroadcastRecipientsDefinition, ListBroadcastClickedLinksDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, ListLogsDefinition, GetLogDefinition, GetTemplateDefinition, ListTemplatesDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, ListWebhookEventAttemptsDefinition, GetEventDefinition, ListEventsDefinition, GetAutomationDefinition, ListAutomationsDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxDefinition, ListInboxesDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, ListInboxThreadsDefinition, SearchInboxThreadsDefinition, GetInboxThreadDefinition, ListInboxThreadEmailsDefinition, GetInboxThreadEmailDefinition, ListInboxDraftsDefinition, GetInboxDraftDefinition, GetDomainClaimDefinition } from './definitions.js';
+import type { SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, ListEmailAttachmentsInput, EmailAttachment, EmailAttachmentPage, GetEmailAttachmentInput, ListReceivedEmailsInput, ReceivedEmail, ReceivedEmailPage, GetReceivedEmailInput, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetEmailMetricsInput, EmailMetrics, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, ListSegmentContactsInput, Contact, ContactPage, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, ListContactImportsInput, ContactImportCounts, ContactImport, ContactImportPage, GetContactImportInput, GetContactPropertyInput, ContactProperty, ListContactPropertiesInput, ContactPropertyPage, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, ListBroadcastRecipientsInput, BroadcastRecipient, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLink, BroadcastClickedLinkPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, GetUsageInput, UsageCounters, AccountUsageEmails, AccountUsage, ListLogsInput, RequestLog, RequestLogPage, GetLogInput, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, ListWebhookEventAttemptsInput, WebhookEventAttempt, WebhookEventAttemptPage, GetEventInput, Event, ListEventsInput, EventPage, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxInput, Inbox, ListInboxesInput, InboxPage, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, ListInboxThreadsInput, InboxThread, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, ListInboxThreadEmailsInput, InboxThreadEmail, InboxThreadEmailPage, GetInboxThreadEmailInput, ListInboxDraftsInput, InboxDraft, InboxDraftPage, GetInboxDraftInput, GetDomainClaimInput, DomainClaimRecord, DomainClaim } from './models.js';
+import { parseExactIntegerJSON, SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, ListEmailAttachmentsInputSchema, EmailAttachmentSchema, EmailAttachmentPageSchema, GetEmailAttachmentInputSchema, ListReceivedEmailsInputSchema, ReceivedEmailSchema, ReceivedEmailPageSchema, GetReceivedEmailInputSchema, ListReceivedEmailAttachmentsInputSchema, GetReceivedEmailAttachmentInputSchema, GetEmailMetricsInputSchema, EmailMetricsSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, ListContactImportsInputSchema, ContactImportCountsSchema, ContactImportSchema, ContactImportPageSchema, GetContactImportInputSchema, GetContactPropertyInputSchema, ContactPropertySchema, ListContactPropertiesInputSchema, ContactPropertyPageSchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, ListBroadcastRecipientsInputSchema, BroadcastRecipientSchema, BroadcastRecipientPageSchema, ListBroadcastClickedLinksInputSchema, BroadcastClickedLinkSchema, BroadcastClickedLinkPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, GetUsageInputSchema, UsageCountersSchema, AccountUsageEmailsSchema, AccountUsageSchema, ListLogsInputSchema, RequestLogSchema, RequestLogPageSchema, GetLogInputSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, ListWebhookEventAttemptsInputSchema, WebhookEventAttemptSchema, WebhookEventAttemptPageSchema, GetEventInputSchema, EventSchema, ListEventsInputSchema, EventPageSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxInputSchema, InboxSchema, ListInboxesInputSchema, InboxPageSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, ListInboxThreadsInputSchema, InboxThreadSchema, InboxThreadPageSchema, SearchInboxThreadsInputSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, ListInboxThreadEmailsInputSchema, InboxThreadEmailSchema, InboxThreadEmailPageSchema, GetInboxThreadEmailInputSchema, ListInboxDraftsInputSchema, InboxDraftSchema, InboxDraftPageSchema, GetInboxDraftInputSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema } from './models.js';
+import { ProviderID, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, ListEmailAttachmentsDefinition, GetEmailAttachmentDefinition, ListReceivedEmailsDefinition, GetReceivedEmailDefinition, ListReceivedEmailAttachmentsDefinition, GetReceivedEmailAttachmentDefinition, GetEmailMetricsDefinition, GetSegmentDefinition, ListSegmentsDefinition, ListSegmentContactsDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, ListContactImportsDefinition, GetContactImportDefinition, GetContactPropertyDefinition, ListContactPropertiesDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, ListBroadcastRecipientsDefinition, ListBroadcastClickedLinksDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, GetUsageDefinition, ListLogsDefinition, GetLogDefinition, GetTemplateDefinition, ListTemplatesDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, ListWebhookEventAttemptsDefinition, GetEventDefinition, ListEventsDefinition, GetAutomationDefinition, ListAutomationsDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxDefinition, ListInboxesDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, ListInboxThreadsDefinition, SearchInboxThreadsDefinition, GetInboxThreadDefinition, ListInboxThreadEmailsDefinition, GetInboxThreadEmailDefinition, ListInboxDraftsDefinition, GetInboxDraftDefinition, GetDomainClaimDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SendEmailInput in scripted cases. */
@@ -113,6 +113,18 @@ export const emptyListReceivedEmailAttachmentsInput: ListReceivedEmailAttachment
 export const emptyGetReceivedEmailAttachmentInput: GetReceivedEmailAttachmentInput = GetReceivedEmailAttachmentInputSchema.parse({
   "emailId": '',
   "attachmentId": '',
+});
+/** Go zero value for GetEmailMetricsInput in scripted cases. */
+export const emptyGetEmailMetricsInput: GetEmailMetricsInput = GetEmailMetricsInputSchema.parse({
+});
+/** Go zero value for EmailMetrics in scripted cases. */
+export const emptyEmailMetrics: EmailMetrics = EmailMetricsSchema.parse({
+  "start_date": '',
+  "end_date": '',
+  "metrics": [],
+  "dimensions": [],
+  "granularity": '',
+  "totals": {},
 });
 /** Go zero value for GetSegmentInput in scripted cases. */
 export const emptyGetSegmentInput: GetSegmentInput = GetSegmentInputSchema.parse({
@@ -298,6 +310,25 @@ export const emptyListDomainsInput: ListDomainsInput = ListDomainsInputSchema.pa
 export const emptyDomainPage: DomainPage = DomainPageSchema.parse({
   "data": [],
   "has_more": false,
+});
+/** Go zero value for GetUsageInput in scripted cases. */
+export const emptyGetUsageInput: GetUsageInput = GetUsageInputSchema.parse({
+});
+/** Go zero value for UsageCounters in scripted cases. */
+export const emptyUsageCounters: UsageCounters = UsageCountersSchema.parse({
+  "used": 0,
+  "limit": null,
+  "sent": 0,
+  "received": 0,
+});
+/** Go zero value for AccountUsageEmails in scripted cases. */
+export const emptyAccountUsageEmails: AccountUsageEmails = AccountUsageEmailsSchema.parse({
+  "daily": emptyUsageCounters,
+  "monthly": emptyUsageCounters,
+});
+/** Go zero value for AccountUsage in scripted cases. */
+export const emptyAccountUsage: AccountUsage = AccountUsageSchema.parse({
+  "emails": emptyAccountUsageEmails,
 });
 /** Go zero value for ListLogsInput in scripted cases. */
 export const emptyListLogsInput: ListLogsInput = ListLogsInputSchema.parse({
@@ -852,6 +883,24 @@ export function getReceivedEmailAttachmentGetReceivedEmailAttachmentDefault(): C
 export function getReceivedEmailAttachmentDefault(): Case<EmailAttachment> { return getReceivedEmailAttachmentGetReceivedEmailAttachmentDefault(); }
 
 /** Script the found branch. */
+export function getEmailMetricsFound(value: EmailMetrics, failure?: Failure): Case<EmailMetrics> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getEmailMetricsProviderRejected(value: EmailMetrics, failure?: Failure): Case<EmailMetrics> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getEmailMetricsInvalidResponse(value: EmailMetrics, failure?: Failure): Case<EmailMetrics> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getEmailMetricsDefect(value: EmailMetrics, failure?: Failure): Case<EmailMetrics> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getEmailMetrics. */
+export function getEmailMetricsRetry(failure: Failure, retryAfterMs = 0): Case<EmailMetrics> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getEmailMetricsDefault for getEmailMetrics. */
+export function getEmailMetricsGetEmailMetricsDefault(): Case<EmailMetrics> {
+  const value = EmailMetricsSchema.parse(parseExactIntegerJSON("{\"dimensions\":[],\"end_date\":\"2026-11-02T00:00:00Z\",\"granularity\":\"daily\",\"metrics\":[\"sent\"],\"start_date\":\"2026-11-01T00:00:00Z\",\"totals\":{\"sent\":1}}"));
+  return branchCase("found", value);
+}
+/** Default getEmailMetrics scenario. */
+export function getEmailMetricsDefault(): Case<EmailMetrics> { return getEmailMetricsGetEmailMetricsDefault(); }
+
+/** Script the found branch. */
 export function getSegmentFound(value: Segment, failure?: Failure): Case<Segment> { return branchCase("found", value, failure); }
 /** Script the notFound branch. */
 export function getSegmentNotFound(value: Segment, failure?: Failure): Case<Segment> { return branchCase("notFound", value, failure); }
@@ -1170,6 +1219,24 @@ export function listDomainsListDomainsDefault(): Case<DomainPage> {
 }
 /** Default listDomains scenario. */
 export function listDomainsDefault(): Case<DomainPage> { return listDomainsListDomainsDefault(); }
+
+/** Script the found branch. */
+export function getUsageFound(value: AccountUsage, failure?: Failure): Case<AccountUsage> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getUsageProviderRejected(value: AccountUsage, failure?: Failure): Case<AccountUsage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUsageInvalidResponse(value: AccountUsage, failure?: Failure): Case<AccountUsage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUsageDefect(value: AccountUsage, failure?: Failure): Case<AccountUsage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUsage. */
+export function getUsageRetry(failure: Failure, retryAfterMs = 0): Case<AccountUsage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getUsageDefault for getUsage. */
+export function getUsageGetUsageDefault(): Case<AccountUsage> {
+  const value = AccountUsageSchema.parse(parseExactIntegerJSON("{\"emails\":{\"daily\":{\"limit\":100,\"received\":0,\"sent\":2,\"used\":2},\"monthly\":{\"limit\":3000,\"received\":2,\"sent\":18,\"used\":20}}}"));
+  return branchCase("found", value);
+}
+/** Default getUsage scenario. */
+export function getUsageDefault(): Case<AccountUsage> { return getUsageGetUsageDefault(); }
 
 /** Script the listed branch. */
 export function listLogsListed(value: RequestLogPage, failure?: Failure): Case<RequestLogPage> { return branchCase("listed", value, failure); }
@@ -1744,6 +1811,7 @@ export class GeneratedMock implements Operations {
   readonly #getReceivedEmail: MockQuery<GetReceivedEmailInput, ReceivedEmail>;
   readonly #listReceivedEmailAttachments: MockQuery<ListReceivedEmailAttachmentsInput, EmailAttachmentPage>;
   readonly #getReceivedEmailAttachment: MockQuery<GetReceivedEmailAttachmentInput, EmailAttachment>;
+  readonly #getEmailMetrics: MockQuery<GetEmailMetricsInput, EmailMetrics>;
   readonly #getSegment: MockQuery<GetSegmentInput, Segment>;
   readonly #listSegments: MockQuery<ListSegmentsInput, SegmentPage>;
   readonly #listSegmentContacts: MockQuery<ListSegmentContactsInput, ContactPage>;
@@ -1761,6 +1829,7 @@ export class GeneratedMock implements Operations {
   readonly #listContacts: MockQuery<ListContactsInput, ContactPage>;
   readonly #getDomain: MockQuery<GetDomainInput, Domain>;
   readonly #listDomains: MockQuery<ListDomainsInput, DomainPage>;
+  readonly #getUsage: MockQuery<GetUsageInput, AccountUsage>;
   readonly #listLogs: MockQuery<ListLogsInput, RequestLogPage>;
   readonly #getLog: MockQuery<GetLogInput, RequestLog>;
   readonly #getTemplate: MockQuery<GetTemplateInput, Template>;
@@ -1804,6 +1873,7 @@ export class GeneratedMock implements Operations {
     this.#getReceivedEmail = newQuery<GetReceivedEmailInput, ReceivedEmail>(GetReceivedEmailDefinition).default(getReceivedEmailDefault());
     this.#listReceivedEmailAttachments = newQuery<ListReceivedEmailAttachmentsInput, EmailAttachmentPage>(ListReceivedEmailAttachmentsDefinition).default(listReceivedEmailAttachmentsDefault());
     this.#getReceivedEmailAttachment = newQuery<GetReceivedEmailAttachmentInput, EmailAttachment>(GetReceivedEmailAttachmentDefinition).default(getReceivedEmailAttachmentDefault());
+    this.#getEmailMetrics = newQuery<GetEmailMetricsInput, EmailMetrics>(GetEmailMetricsDefinition).default(getEmailMetricsDefault());
     this.#getSegment = newQuery<GetSegmentInput, Segment>(GetSegmentDefinition).default(getSegmentDefault());
     this.#listSegments = newQuery<ListSegmentsInput, SegmentPage>(ListSegmentsDefinition).default(listSegmentsDefault());
     this.#listSegmentContacts = newQuery<ListSegmentContactsInput, ContactPage>(ListSegmentContactsDefinition).default(listSegmentContactsDefault());
@@ -1821,6 +1891,7 @@ export class GeneratedMock implements Operations {
     this.#listContacts = newQuery<ListContactsInput, ContactPage>(ListContactsDefinition).default(listContactsDefault());
     this.#getDomain = newQuery<GetDomainInput, Domain>(GetDomainDefinition).default(getDomainDefault());
     this.#listDomains = newQuery<ListDomainsInput, DomainPage>(ListDomainsDefinition).default(listDomainsDefault());
+    this.#getUsage = newQuery<GetUsageInput, AccountUsage>(GetUsageDefinition).default(getUsageDefault());
     this.#listLogs = newQuery<ListLogsInput, RequestLogPage>(ListLogsDefinition).default(listLogsDefault());
     this.#getLog = newQuery<GetLogInput, RequestLog>(GetLogDefinition).default(getLogDefault());
     this.#getTemplate = newQuery<GetTemplateInput, Template>(GetTemplateDefinition).default(getTemplateDefault());
@@ -1865,6 +1936,7 @@ export class GeneratedMock implements Operations {
   getReceivedEmail(): MockQuery<GetReceivedEmailInput, ReceivedEmail> { return this.#getReceivedEmail; }
   listReceivedEmailAttachments(): MockQuery<ListReceivedEmailAttachmentsInput, EmailAttachmentPage> { return this.#listReceivedEmailAttachments; }
   getReceivedEmailAttachment(): MockQuery<GetReceivedEmailAttachmentInput, EmailAttachment> { return this.#getReceivedEmailAttachment; }
+  getEmailMetrics(): MockQuery<GetEmailMetricsInput, EmailMetrics> { return this.#getEmailMetrics; }
   getSegment(): MockQuery<GetSegmentInput, Segment> { return this.#getSegment; }
   listSegments(): MockQuery<ListSegmentsInput, SegmentPage> { return this.#listSegments; }
   listSegmentContacts(): MockQuery<ListSegmentContactsInput, ContactPage> { return this.#listSegmentContacts; }
@@ -1882,6 +1954,7 @@ export class GeneratedMock implements Operations {
   listContacts(): MockQuery<ListContactsInput, ContactPage> { return this.#listContacts; }
   getDomain(): MockQuery<GetDomainInput, Domain> { return this.#getDomain; }
   listDomains(): MockQuery<ListDomainsInput, DomainPage> { return this.#listDomains; }
+  getUsage(): MockQuery<GetUsageInput, AccountUsage> { return this.#getUsage; }
   listLogs(): MockQuery<ListLogsInput, RequestLogPage> { return this.#listLogs; }
   getLog(): MockQuery<GetLogInput, RequestLog> { return this.#getLog; }
   getTemplate(): MockQuery<GetTemplateInput, Template> { return this.#getTemplate; }
@@ -1923,6 +1996,7 @@ export class GeneratedMock implements Operations {
     this.#getReceivedEmail.assertNoFailures();
     this.#listReceivedEmailAttachments.assertNoFailures();
     this.#getReceivedEmailAttachment.assertNoFailures();
+    this.#getEmailMetrics.assertNoFailures();
     this.#getSegment.assertNoFailures();
     this.#listSegments.assertNoFailures();
     this.#listSegmentContacts.assertNoFailures();
@@ -1940,6 +2014,7 @@ export class GeneratedMock implements Operations {
     this.#listContacts.assertNoFailures();
     this.#getDomain.assertNoFailures();
     this.#listDomains.assertNoFailures();
+    this.#getUsage.assertNoFailures();
     this.#listLogs.assertNoFailures();
     this.#getLog.assertNoFailures();
     this.#getTemplate.assertNoFailures();

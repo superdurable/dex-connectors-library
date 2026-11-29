@@ -571,6 +571,31 @@ class Client:
             "listed",
         )
 
+    def get_usage(self) -> Query[models.GetUsageInput, models.AccountUsage]:
+        """Bind the getUsage query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_USAGE_DEFINITION,
+            models.GetUsageInput,
+            models.AccountUsage,
+            _resource_paths.get_usage,
+            _resource_fields.decode_account_usage,
+            "found",
+            project=_resource_fields.select_usage_period,
+        )
+
+    def get_email_metrics(self) -> Query[models.GetEmailMetricsInput, models.EmailMetrics]:
+        """Bind the getEmailMetrics query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_EMAIL_METRICS_DEFINITION,
+            models.GetEmailMetricsInput,
+            lambda: models.EmailMetrics(totals={}),
+            _resource_paths.get_email_metrics,
+            _resource_fields.decode_email_metrics,
+            "found",
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -969,6 +994,7 @@ class _ResourceQuery(Generic[Input, Output]):
         decode: Callable[[object], Output],
         success: str,
         required: tuple[str, ...] = (),
+        project: Callable[[Input, Output], Output] | None = None,
     ) -> None:
         if client is None:
             raise ValueError("Resend client is required")
@@ -980,6 +1006,7 @@ class _ResourceQuery(Generic[Input, Output]):
         self._decode = decode
         self._success = success
         self._required = required
+        self._project = project
 
     def definition(self) -> QueryDefinition:
         """Return this query's manifest identity, branches, and retry defaults."""
@@ -1041,6 +1068,8 @@ class _ResourceQuery(Generic[Input, Output]):
                 if not isinstance(document, dict):
                     raise ValueError("invalid Resend resource")
                 result = self._decode(document)
+                if self._project is not None:
+                    result = self._project(input, result)
                 if any(not getattr(result, field) for field in self._required):
                     raise ValueError("incomplete Resend resource")
             except (ValueError, TypeError, UnicodeDecodeError):

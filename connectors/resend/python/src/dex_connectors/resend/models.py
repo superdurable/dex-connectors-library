@@ -5,6 +5,8 @@
 from dataclasses import dataclass, field
 
 from ._compatibility_models import Email as Email
+from ._generated.models import AccountUsage as AccountUsage
+from ._generated.models import AccountUsageEmails as AccountUsageEmails
 from ._generated.models import Automation as Automation
 from ._generated.models import AutomationPage as AutomationPage
 from ._generated.models import AutomationRun as AutomationRun
@@ -30,6 +32,7 @@ from ._generated.models import DomainClaimRecord as DomainClaimRecord
 from ._generated.models import DomainPage as DomainPage
 from ._generated.models import EmailAttachment as EmailAttachment
 from ._generated.models import EmailAttachmentPage as EmailAttachmentPage
+from ._generated.models import EmailMetrics as EmailMetrics
 from ._generated.models import EmailPage as EmailPage
 from ._generated.models import Event as Event
 from ._generated.models import EventPage as EventPage
@@ -44,6 +47,7 @@ from ._generated.models import GetDomainClaimInput as GetDomainClaimInput
 from ._generated.models import GetDomainInput as GetDomainInput
 from ._generated.models import GetEmailAttachmentInput as GetEmailAttachmentInput
 from ._generated.models import GetEmailInput as GetEmailInput
+from ._generated.models import GetEmailMetricsInput as GetEmailMetricsInput
 from ._generated.models import GetEventInput as GetEventInput
 from ._generated.models import GetInboxAgentInput as GetInboxAgentInput
 from ._generated.models import GetInboxDraftInput as GetInboxDraftInput
@@ -57,6 +61,7 @@ from ._generated.models import GetSegmentInput as GetSegmentInput
 from ._generated.models import GetSuppressionInput as GetSuppressionInput
 from ._generated.models import GetTemplateInput as GetTemplateInput
 from ._generated.models import GetTopicInput as GetTopicInput
+from ._generated.models import GetUsageInput as GetUsageInput
 from ._generated.models import GetWebhookEventInput as GetWebhookEventInput
 from ._generated.models import GetWebhookInput as GetWebhookInput
 from ._generated.models import Inbox as Inbox
@@ -114,6 +119,7 @@ from ._generated.models import Template as Template
 from ._generated.models import TemplatePage as TemplatePage
 from ._generated.models import Topic as Topic
 from ._generated.models import TopicPage as TopicPage
+from ._generated.models import UsageCounters as UsageCounters
 from ._generated.models import Webhook as Webhook
 from ._generated.models import WebhookEvent as WebhookEvent
 from ._generated.models import WebhookEventAttempt as WebhookEventAttempt

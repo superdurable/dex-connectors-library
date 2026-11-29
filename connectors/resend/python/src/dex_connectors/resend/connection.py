@@ -75,6 +75,8 @@ class _QueryBindings(TypedDict, total=False):
     list_contact_properties: Query[models.ListContactPropertiesInput, models.ContactPropertyPage]
     get_event: Query[models.GetEventInput, models.Event]
     list_events: Query[models.ListEventsInput, models.EventPage]
+    get_usage: Query[models.GetUsageInput, models.AccountUsage]
+    get_email_metrics: Query[models.GetEmailMetricsInput, models.EmailMetrics]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -318,6 +320,15 @@ class Connection(_GeneratedConnection):
             ),
             list_events=_query(
                 queries.get("list_events"), client, Client.list_events, definitions.LIST_EVENTS_DEFINITION
+            ),
+            get_usage=_query(
+                queries.get("get_usage"), client, Client.get_usage, definitions.GET_USAGE_DEFINITION
+            ),
+            get_email_metrics=_query(
+                queries.get("get_email_metrics"),
+                client,
+                Client.get_email_metrics,
+                definitions.GET_EMAIL_METRICS_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

@@ -611,6 +611,31 @@ export class ResendClient {
       records.decodeEventPage,
     );
   }
+  /** Bind the getUsage query to this client. */
+  getUsage(): Query<Models.GetUsageInput, Models.AccountUsage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetUsageDefinition,
+      'found',
+      routes.getUsage,
+      records.decodeAccountUsage,
+      [],
+      records.emptyAccountUsage,
+      records.selectUsagePeriod,
+    );
+  }
+  /** Bind the getEmailMetrics query to this client. */
+  getEmailMetrics(): Query<Models.GetEmailMetricsInput, Models.EmailMetrics> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetEmailMetricsDefinition,
+      'found',
+      routes.getEmailMetrics,
+      records.decodeEmailMetrics,
+      [],
+      records.emptyEmailMetrics,
+    );
+  }
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

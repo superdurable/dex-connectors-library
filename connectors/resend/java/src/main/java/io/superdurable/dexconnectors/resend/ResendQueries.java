@@ -14,6 +14,7 @@ import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
+import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
@@ -1933,6 +1934,75 @@ public final class ResendQueries {
                 connection,
                 mapInput,
                 ListEventsResult::new);
+    }
+
+    /** Concrete Dex Step input for the getUsage result. */
+    public static final class GetUsageResult extends QueryResult<AccountUsage> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public GetUsageResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") AccountUsage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the getUsage query to a named Resend connection and its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetUsageInput, AccountUsage, GetUsageResult> newGetUsageStep(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Query<GetUsageInput, AccountUsage> operation,
+                    ConnectionRef connection,
+                    Function<I, GetUsageInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetUsageResult::new);
+    }
+
+    /** Concrete Dex Step input for the getEmailMetrics result. */
+    public static final class GetEmailMetricsResult extends QueryResult<EmailMetrics> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public GetEmailMetricsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EmailMetrics value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the getEmailMetrics query to a named Resend connection and its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetEmailMetricsInput, EmailMetrics, GetEmailMetricsResult>
+                    newGetEmailMetricsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetEmailMetricsInput, EmailMetrics> operation,
+                            ConnectionRef connection,
+                            Function<I, GetEmailMetricsInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetEmailMetricsResult::new);
     }
 
     /** Concrete Dex Step input for the getLog result. */

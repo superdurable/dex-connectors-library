@@ -552,6 +552,99 @@
       }
     },
     {
+      "name": "new_get_email_metrics_step",
+      "kind": "query",
+      "operationId": "getEmailMetrics",
+      "inputType": "GetEmailMetricsInput",
+      "description": "Retrieve aggregate email delivery and engagement metrics.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetEmailMetricsInput filters aggregate email metrics.",
+        "properties": {
+          "broadcastIds": {
+            "description": "BroadcastIDs filters to at most 100 broadcast IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "dimensions": {
+            "description": "Dimensions names period, domain, email, or broadcast groupings.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "domainIds": {
+            "description": "DomainIDs filters to at most 100 sending domain IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "emailIds": {
+            "description": "EmailIDs filters to at most 100 email IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "endDate": {
+            "description": "EndDate is the exclusive ISO 8601 date or datetime; blank means now.",
+            "type": "string"
+          },
+          "granularity": {
+            "description": "Granularity is hourly, daily, weekly, or monthly; blank uses daily.",
+            "type": "string"
+          },
+          "metrics": {
+            "description": "Metrics names the requested measures; empty uses all available measures.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "startDate": {
+            "description": "StartDate is the inclusive ISO 8601 date or datetime; blank uses Resend's default.",
+            "type": "string"
+          },
+          "timezone": {
+            "description": "Timezone is an IANA timezone; blank uses UTC.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_segment_step",
       "kind": "query",
       "operationId": "getSegment",
@@ -1477,6 +1570,52 @@
           "limit": {
             "description": "Limit is the page size from 1 through 100; zero retrieves all domains.",
             "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_usage_step",
+      "kind": "query",
+      "operationId": "getUsage",
+      "inputType": "GetUsageInput",
+      "description": "Get current daily and monthly email usage counters.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUsageInput selects the current account's usage counters.",
+        "properties": {
+          "period": {
+            "description": "Period is all, daily, or monthly; blank means all.",
+            "type": "string"
           }
         },
         "type": "object"

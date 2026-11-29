@@ -633,7 +633,7 @@ export function decodeContactProperty(value: unknown): Models.ContactProperty {
     id: text(row.id),
     key: text(row.key),
     type: text(row.type),
-    fallback_value: propertyFallback(row.fallback_value),
+    fallback_value: untypedJSON(row.fallback_value),
   };
 }
 
@@ -674,7 +674,7 @@ function eventSchema(value: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, text(field)]));
 }
 
-function propertyFallback(value: unknown): unknown {
+function untypedJSON(value: unknown): unknown {
   if (value == null) return null;
   // Parse the original numeric tokens as binary64, including numbers nested inside fallback records.
   return JSON.parse(JSON.stringify(value), (_key, field: unknown) => {
@@ -682,4 +682,69 @@ function propertyFallback(value: unknown): unknown {
       throw new TypeError('invalid Resend fallback number');
     return field;
   });
+}
+
+function usageCounters(value: unknown): Models.UsageCounters {
+  const f = fields(value);
+  const reset = text(f.resets_at);
+  return {
+    used: decodeSignedInteger(f.used ?? 0),
+    sent: decodeSignedInteger(f.sent ?? 0),
+    received: decodeSignedInteger(f.received ?? 0),
+    limit: f.limit == null ? null : decodeSignedInteger(f.limit),
+    ...(reset ? { resets_at: reset } : {}),
+  };
+}
+export function emptyAccountUsage(): Models.AccountUsage {
+  return { emails: { daily: usageCounters(null), monthly: usageCounters(null) } };
+}
+export function decodeAccountUsage(value: unknown): Models.AccountUsage {
+  const f = fields(value);
+  if (f.object !== 'usage') throw new TypeError('invalid usage envelope');
+  const emails = fields(f.emails);
+  return { emails: { daily: usageCounters(emails.daily), monthly: usageCounters(emails.monthly) } };
+}
+export function selectUsagePeriod(
+  input: Models.GetUsageInput,
+  usage: Models.AccountUsage,
+): Models.AccountUsage {
+  return {
+    emails: {
+      daily: input.period === 'monthly' ? usageCounters(null) : usage.emails.daily,
+      monthly: input.period === 'daily' ? usageCounters(null) : usage.emails.monthly,
+    },
+  };
+}
+export function emptyEmailMetrics(): Models.EmailMetrics {
+  return { start_date: '', end_date: '', metrics: [], dimensions: [], granularity: '', totals: {} };
+}
+function metricRow(value: unknown): Record<string, unknown> {
+  const row = untypedJSON(value);
+  if (row == null) return {};
+  if (typeof row !== 'object' || Array.isArray(row)) throw new TypeError('invalid metrics row');
+  return row as Record<string, unknown>;
+}
+export function decodeEmailMetrics(value: unknown): Models.EmailMetrics {
+  const f = fields(value);
+  const start = text(f.start_date),
+    end = text(f.end_date);
+  if (!start || !end || f.totals == null || Object.getPrototypeOf(f.totals) !== Object.prototype)
+    throw new TypeError('incomplete metrics report');
+  const totals = Object.fromEntries(
+    Object.entries(f.totals).map(([name, raw]) => {
+      const number = untypedJSON(raw) ?? 0;
+      if (typeof number !== 'number') throw new TypeError('invalid metric total');
+      return [name, number];
+    }),
+  );
+  const rows = items(f.data, metricRow);
+  return {
+    start_date: start,
+    end_date: end,
+    metrics: items(f.metrics, text),
+    dimensions: items(f.dimensions, text),
+    granularity: text(f.granularity),
+    totals,
+    ...(rows.length ? { data: rows } : {}),
+  };
 }

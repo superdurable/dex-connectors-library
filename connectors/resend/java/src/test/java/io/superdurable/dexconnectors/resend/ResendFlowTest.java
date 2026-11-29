@@ -19,6 +19,7 @@ import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
 import io.superdurable.dexconnectors.resend.EventModels.*;
 import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
+import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
@@ -462,6 +463,18 @@ class ResendFlowTest {
                             cases.get("listEvents"),
                             ListEventsInput.class,
                             EventPage.class);
+                    verify(
+                            dex,
+                            GetUsageFlow.class.cast(byType.get(GetUsageFlow.class)),
+                            cases.get("getUsage"),
+                            GetUsageInput.class,
+                            AccountUsage.class);
+                    verify(
+                            dex,
+                            GetEmailMetricsFlow.class.cast(byType.get(GetEmailMetricsFlow.class)),
+                            cases.get("getEmailMetrics"),
+                            GetEmailMetricsInput.class,
+                            EmailMetrics.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

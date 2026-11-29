@@ -300,6 +300,44 @@ export interface GetReceivedEmailAttachmentInput {
   /** AttachmentID is the attachment ID. */
   "attachmentId": string;
 }
+/** GetEmailMetricsInput filters aggregate email metrics. */
+export interface GetEmailMetricsInput {
+  /** StartDate is the inclusive ISO 8601 date or datetime; blank uses Resend's default. */
+  "startDate"?: string | undefined;
+  /** EndDate is the exclusive ISO 8601 date or datetime; blank means now. */
+  "endDate"?: string | undefined;
+  /** Timezone is an IANA timezone; blank uses UTC. */
+  "timezone"?: string | undefined;
+  /** Granularity is hourly, daily, weekly, or monthly; blank uses daily. */
+  "granularity"?: string | undefined;
+  /** Metrics names the requested measures; empty uses all available measures. */
+  "metrics"?: Array<string> | undefined;
+  /** Dimensions names period, domain, email, or broadcast groupings. */
+  "dimensions"?: Array<string> | undefined;
+  /** DomainIDs filters to at most 100 sending domain IDs. */
+  "domainIds"?: Array<string> | undefined;
+  /** EmailIDs filters to at most 100 email IDs. */
+  "emailIds"?: Array<string> | undefined;
+  /** BroadcastIDs filters to at most 100 broadcast IDs. */
+  "broadcastIds"?: Array<string> | undefined;
+}
+/** EmailMetrics contains aggregate measures and dimensional rows. */
+export interface EmailMetrics {
+  /** StartDate is the effective beginning of the range. */
+  "start_date": string;
+  /** EndDate is the effective end of the range. */
+  "end_date": string;
+  /** Metrics lists returned measure names. */
+  "metrics": Array<string> | null;
+  /** Dimensions lists returned groupings. */
+  "dimensions": Array<string> | null;
+  /** Granularity is the effective period bucket size. */
+  "granularity": string;
+  /** Totals contains measure values for the whole range. */
+  "totals": { [key: string]: number } | null;
+  /** Data contains dimensional rows with provider-defined measure keys. */
+  "data"?: Array<{ [key: string]: unknown | null } | null> | undefined;
+}
 /** GetSegmentInput selects a segment. */
 export interface GetSegmentInput {
   /** ID is the segment ID. */
@@ -611,6 +649,36 @@ export interface DomainPage {
   "data": Array<Domain> | null;
   /** HasMore reports whether another page is available. */
   "has_more": boolean;
+}
+/** GetUsageInput selects the current account's usage counters. */
+export interface GetUsageInput {
+  /** Period is all, daily, or monthly; blank means all. */
+  "period"?: string | undefined;
+}
+/** UsageCounters reports message counts in one period. */
+export interface UsageCounters {
+  /** Used is sent plus received messages. */
+  "used": SignedInteger;
+  /** Limit is nil when the period has no configured limit. */
+  "limit": SignedInteger | null;
+  /** Sent is the number of outbound messages. */
+  "sent": SignedInteger;
+  /** Received is the number of inbound messages. */
+  "received": SignedInteger;
+  /** ResetsAt is the daily counter reset timestamp, when present. */
+  "resets_at"?: string | undefined;
+}
+/** JSON model AccountUsageEmails from the connector Go package. */
+export interface AccountUsageEmails {
+  /** Daily reports the current day's counters. */
+  "daily": UsageCounters;
+  /** Monthly reports the billing period's counters. */
+  "monthly": UsageCounters;
+}
+/** AccountUsage contains daily and monthly email usage. */
+export interface AccountUsage {
+  /** Emails contains email message counters. */
+  "emails": AccountUsageEmails;
 }
 /** ListLogsInput selects one page of API request logs. */
 export interface ListLogsInput {
@@ -1351,6 +1419,30 @@ export const GetReceivedEmailAttachmentInputSchema = z.strictObject({
   "attachmentId": z.string(),
 }) satisfies z.ZodType<GetReceivedEmailAttachmentInput>;
 
+/** Runtime validator for GetEmailMetricsInput. */
+export const GetEmailMetricsInputSchema = z.strictObject({
+  "startDate": z.string().optional(),
+  "endDate": z.string().optional(),
+  "timezone": z.string().optional(),
+  "granularity": z.string().optional(),
+  "metrics": z.array(z.string()).optional(),
+  "dimensions": z.array(z.string()).optional(),
+  "domainIds": z.array(z.string()).optional(),
+  "emailIds": z.array(z.string()).optional(),
+  "broadcastIds": z.array(z.string()).optional(),
+}) satisfies z.ZodType<GetEmailMetricsInput>;
+
+/** Runtime validator for EmailMetrics. */
+export const EmailMetricsSchema = z.strictObject({
+  "start_date": z.string(),
+  "end_date": z.string(),
+  "metrics": z.array(z.string()).nullable(),
+  "dimensions": z.array(z.string()).nullable(),
+  "granularity": z.string(),
+  "totals": z.record(z.string(), z.number()).nullable(),
+  "data": z.array(z.record(z.string(), z.unknown().nullable()).nullable()).optional(),
+}) satisfies z.ZodType<EmailMetrics>;
+
 /** Runtime validator for GetSegmentInput. */
 export const GetSegmentInputSchema = z.strictObject({
   "id": z.string(),
@@ -1596,6 +1688,31 @@ export const DomainPageSchema = z.strictObject({
   "data": z.array(DomainSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<DomainPage>;
+
+/** Runtime validator for GetUsageInput. */
+export const GetUsageInputSchema = z.strictObject({
+  "period": z.string().optional(),
+}) satisfies z.ZodType<GetUsageInput>;
+
+/** Runtime validator for UsageCounters. */
+export const UsageCountersSchema = z.strictObject({
+  "used": signedIntegerSchema,
+  "limit": signedIntegerSchema.nullable(),
+  "sent": signedIntegerSchema,
+  "received": signedIntegerSchema,
+  "resets_at": z.string().optional(),
+}) satisfies z.ZodType<UsageCounters>;
+
+/** Runtime validator for AccountUsageEmails. */
+export const AccountUsageEmailsSchema = z.strictObject({
+  "daily": UsageCountersSchema,
+  "monthly": UsageCountersSchema,
+}) satisfies z.ZodType<AccountUsageEmails>;
+
+/** Runtime validator for AccountUsage. */
+export const AccountUsageSchema = z.strictObject({
+  "emails": AccountUsageEmailsSchema,
+}) satisfies z.ZodType<AccountUsage>;
 
 /** Runtime validator for ListLogsInput. */
 export const ListLogsInputSchema = z.strictObject({

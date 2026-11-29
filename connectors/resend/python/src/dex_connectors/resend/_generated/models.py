@@ -3,6 +3,7 @@
 # ruff: noqa
 
 from dataclasses import dataclass, field as _dataclass_field
+from datetime import UTC, datetime
 from typing import Any
 from .._compatibility_models import Email as _PublicEmail
 
@@ -1855,3 +1856,108 @@ class EventPage:
 EventPage.__annotations__['data'] = tuple[Event, ...] | None
 EventPage.__dataclass_fields__['data'].type = tuple[Event, ...] | None
 setattr(EventPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetUsageInput selects the current account's usage counters.
+@dataclass(frozen=True, slots=True)
+class GetUsageInput:
+    # Period is all, daily, or monthly; blank means all.
+    period: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(GetUsageInput, '__module__', 'dex_connectors.resend.models')
+
+
+# UsageCounters reports message counts in one period.
+@dataclass(frozen=True, slots=True)
+class UsageCounters:
+    # Used is sent plus received messages.
+    used: int = 0
+    # Limit is nil when the period has no configured limit.
+    limit: int | None = None
+    # Sent is the number of outbound messages.
+    sent: int = 0
+    # Received is the number of inbound messages.
+    received: int = 0
+    # ResetsAt is the daily counter reset timestamp, when present.
+    resets_at: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(UsageCounters, '__module__', 'dex_connectors.resend.models')
+
+
+@dataclass(frozen=True, slots=True)
+class AccountUsageEmails:
+    # Daily reports the current day's counters.
+    daily: UsageCounters = _dataclass_field(default_factory=UsageCounters)
+    # Monthly reports the billing period's counters.
+    monthly: UsageCounters = _dataclass_field(default_factory=UsageCounters)
+
+
+setattr(AccountUsageEmails, '__module__', 'dex_connectors.resend.models')
+
+
+# AccountUsage contains daily and monthly email usage.
+@dataclass(frozen=True, slots=True)
+class AccountUsage:
+    # Emails contains email message counters.
+    emails: AccountUsageEmails = _dataclass_field(default_factory=AccountUsageEmails)
+
+
+setattr(AccountUsage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetEmailMetricsInput filters aggregate email metrics.
+@dataclass(frozen=True, slots=True)
+class GetEmailMetricsInput:
+    # StartDate is the inclusive ISO 8601 date or datetime; blank uses Resend's default.
+    start_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'startDate', 'dex_json_omit_default': True})
+    # EndDate is the exclusive ISO 8601 date or datetime; blank means now.
+    end_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'endDate', 'dex_json_omit_default': True})
+    # Timezone is an IANA timezone; blank uses UTC.
+    timezone: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Granularity is hourly, daily, weekly, or monthly; blank uses daily.
+    granularity: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Metrics names the requested measures; empty uses all available measures.
+    metrics: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Dimensions names period, domain, email, or broadcast groupings.
+    dimensions: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # DomainIDs filters to at most 100 sending domain IDs.
+    domain_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'domainIds', 'dex_json_omit_default': True})
+    # EmailIDs filters to at most 100 email IDs.
+    email_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'emailIds', 'dex_json_omit_default': True})
+    # BroadcastIDs filters to at most 100 broadcast IDs.
+    broadcast_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'broadcastIds', 'dex_json_omit_default': True})
+
+
+setattr(GetEmailMetricsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# EmailMetrics contains aggregate measures and dimensional rows.
+@dataclass(frozen=True, slots=True)
+class EmailMetrics:
+    # StartDate is the effective beginning of the range.
+    start_date: str = ''
+    # EndDate is the effective end of the range.
+    end_date: str = ''
+    # Metrics lists returned measure names.
+    metrics: tuple[str, ...] = ()
+    # Dimensions lists returned groupings.
+    dimensions: tuple[str, ...] = ()
+    # Granularity is the effective period bucket size.
+    granularity: str = ''
+    # Totals contains measure values for the whole range.
+    totals: dict[str, float] | None = None
+    # Data contains dimensional rows with provider-defined measure keys.
+    data: tuple[dict[str, Any] | None, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'metrics', _replace_nil_slices(self.metrics, 1))
+        object.__setattr__(self, 'dimensions', _replace_nil_slices(self.dimensions, 1))
+
+
+EmailMetrics.__annotations__['metrics'] = tuple[str, ...] | None
+EmailMetrics.__dataclass_fields__['metrics'].type = tuple[str, ...] | None
+EmailMetrics.__annotations__['dimensions'] = tuple[str, ...] | None
+EmailMetrics.__dataclass_fields__['dimensions'].type = tuple[str, ...] | None
+setattr(EmailMetrics, '__module__', 'dex_connectors.resend.models')
