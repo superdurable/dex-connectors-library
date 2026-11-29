@@ -11,13 +11,13 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_AUTHENTICATED_PROFILE_DEFINITION, LIST_COMMITS_DEFINITION, LIST_ISSUES_DEFINITION, LIST_MERGED_PULL_REQUESTS_DEFINITION, LIST_PUBLIC_REPOSITORIES_DEFINITION, LIST_PULL_REQUEST_FILES_DEFINITION, LIST_RELEASES_DEFINITION, REPLACE_ISSUE_LABELS_DEFINITION, SET_ISSUE_STATE_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_ISSUE_COMMENT_DEFINITION, CREATE_ISSUE_DEFINITION, GET_AUTHENTICATED_PROFILE_DEFINITION, LIST_COMMITS_DEFINITION, LIST_ISSUES_DEFINITION, LIST_MERGED_PULL_REQUESTS_DEFINITION, LIST_PUBLIC_REPOSITORIES_DEFINITION, LIST_PULL_REQUEST_FILES_DEFINITION, LIST_RELEASES_DEFINITION, REPLACE_ISSUE_LABELS_DEFINITION, SET_ISSUE_STATE_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import AuthenticatedProfile, CommitPage, GetAuthenticatedProfileInput, IssuePage, ListCommitsInput, ListIssuesInput, ListMergedPullRequestsInput, ListPublicRepositoriesInput, ListPullRequestFilesInput, ListReleasesInput, MergedPullRequestPage, PublicRepositories, PullRequestFilePage, ReleasePage, ReplaceIssueLabelsInput, ReplacedIssueLabels, SetIssueStateInput, UpdatedIssueState
+from ..models import AuthenticatedProfile, CommitPage, CreateIssueCommentInput, CreateIssueInput, CreatedIssue, CreatedIssueComment, GetAuthenticatedProfileInput, IssuePage, ListCommitsInput, ListIssuesInput, ListMergedPullRequestsInput, ListPublicRepositoriesInput, ListPullRequestFilesInput, ListReleasesInput, MergedPullRequestPage, PublicRepositories, PullRequestFilePage, ReleasePage, ReplaceIssueLabelsInput, ReplacedIssueLabels, SetIssueStateInput, UpdatedIssueState
 
 class Connection:
 
-    __slots__ = ('_get_authenticated_profile', '_list_public_repositories', '_list_merged_pull_requests', '_list_pull_request_files', '_list_releases', '_list_commits', '_list_issues', '_set_issue_state', '_replace_issue_labels', '_client', 'reference')
+    __slots__ = ('_get_authenticated_profile', '_list_public_repositories', '_list_merged_pull_requests', '_list_pull_request_files', '_list_releases', '_list_commits', '_list_issues', '_create_issue', '_set_issue_state', '_replace_issue_labels', '_create_issue_comment', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -28,12 +28,14 @@ class Connection:
         list_releases: Query[ListReleasesInput, ReleasePage],
         list_commits: Query[ListCommitsInput, CommitPage],
         list_issues: Query[ListIssuesInput, IssuePage],
+        create_issue: Mutation[CreateIssueInput, CreatedIssue],
         set_issue_state: Mutation[SetIssueStateInput, UpdatedIssueState],
         replace_issue_labels: Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels],
+        create_issue_comment: Mutation[CreateIssueCommentInput, CreatedIssueComment],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_authenticated_profile is None or list_public_repositories is None or list_merged_pull_requests is None or list_pull_request_files is None or list_releases is None or list_commits is None or list_issues is None or set_issue_state is None or replace_issue_labels is None:
+        if reference.provider != CONNECTOR_ID or get_authenticated_profile is None or list_public_repositories is None or list_merged_pull_requests is None or list_pull_request_files is None or list_releases is None or list_commits is None or list_issues is None or create_issue is None or set_issue_state is None or replace_issue_labels is None or create_issue_comment is None:
             raise ValueError("GitHub connection provider and operations are required")
         if get_authenticated_profile.definition().operation != GET_AUTHENTICATED_PROFILE_DEFINITION.operation:
             raise ValueError("GitHub connection operation identity differs")
@@ -49,9 +51,13 @@ class Connection:
             raise ValueError("GitHub connection operation identity differs")
         if list_issues.definition().operation != LIST_ISSUES_DEFINITION.operation:
             raise ValueError("GitHub connection operation identity differs")
+        if create_issue.definition().operation != CREATE_ISSUE_DEFINITION.operation:
+            raise ValueError("GitHub connection operation identity differs")
         if set_issue_state.definition().operation != SET_ISSUE_STATE_DEFINITION.operation:
             raise ValueError("GitHub connection operation identity differs")
         if replace_issue_labels.definition().operation != REPLACE_ISSUE_LABELS_DEFINITION.operation:
+            raise ValueError("GitHub connection operation identity differs")
+        if create_issue_comment.definition().operation != CREATE_ISSUE_COMMENT_DEFINITION.operation:
             raise ValueError("GitHub connection operation identity differs")
         self.reference = reference
         self._get_authenticated_profile = get_authenticated_profile
@@ -61,8 +67,10 @@ class Connection:
         self._list_releases = list_releases
         self._list_commits = list_commits
         self._list_issues = list_issues
+        self._create_issue = create_issue
         self._set_issue_state = set_issue_state
         self._replace_issue_labels = replace_issue_labels
+        self._create_issue_comment = create_issue_comment
         self._client = client
 
     def get_authenticated_profile(self) -> Query[GetAuthenticatedProfileInput, AuthenticatedProfile]:
@@ -86,11 +94,17 @@ class Connection:
     def list_issues(self) -> Query[ListIssuesInput, IssuePage]:
         return self._list_issues
 
+    def create_issue(self) -> Mutation[CreateIssueInput, CreatedIssue]:
+        return self._create_issue
+
     def set_issue_state(self) -> Mutation[SetIssueStateInput, UpdatedIssueState]:
         return self._set_issue_state
 
     def replace_issue_labels(self) -> Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels]:
         return self._replace_issue_labels
+
+    def create_issue_comment(self) -> Mutation[CreateIssueCommentInput, CreatedIssueComment]:
+        return self._create_issue_comment
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -108,7 +122,7 @@ setattr(Connection, '__module__', 'dex_connectors.github.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("GitHub client is required")
-    return Connection(reference, client.get_authenticated_profile(), client.list_public_repositories(), client.list_merged_pull_requests(), client.list_pull_request_files(), client.list_releases(), client.list_commits(), client.list_issues(), client.set_issue_state(), client.replace_issue_labels(), client)
+    return Connection(reference, client.get_authenticated_profile(), client.list_public_repositories(), client.list_merged_pull_requests(), client.list_pull_request_files(), client.list_releases(), client.list_commits(), client.list_issues(), client.create_issue(), client.set_issue_state(), client.replace_issue_labels(), client.create_issue_comment(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.github.connection')
 
@@ -121,11 +135,13 @@ def new_connection_with_operations(
     list_releases: Query[ListReleasesInput, ReleasePage],
     list_commits: Query[ListCommitsInput, CommitPage],
     list_issues: Query[ListIssuesInput, IssuePage],
+    create_issue: Mutation[CreateIssueInput, CreatedIssue],
     set_issue_state: Mutation[SetIssueStateInput, UpdatedIssueState],
     replace_issue_labels: Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels],
+    create_issue_comment: Mutation[CreateIssueCommentInput, CreatedIssueComment],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_authenticated_profile, list_public_repositories, list_merged_pull_requests, list_pull_request_files, list_releases, list_commits, list_issues, set_issue_state, replace_issue_labels)
+    return Connection(reference, get_authenticated_profile, list_public_repositories, list_merged_pull_requests, list_pull_request_files, list_releases, list_commits, list_issues, create_issue, set_issue_state, replace_issue_labels, create_issue_comment)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.github.connection')
 

@@ -188,9 +188,9 @@ def _validate_repository_payload(item: Any) -> None:
         _string(topic)
 
 
-def _page(response: _Response, current: int) -> int:
+def _page(response: _Response, current: int, relation: str = "next") -> int:
     for match in re.finditer(r'<([^>]*)>\s*;\s*rel="([^"]*)"', response.headers.get("Link", "")):
-        if "next" not in match.group(2).lower().split():
+        if relation not in match.group(2).lower().split():
             continue
         values = parse_qs(urlsplit(match.group(1)).query)
         token = values.get("page", [""])[0]

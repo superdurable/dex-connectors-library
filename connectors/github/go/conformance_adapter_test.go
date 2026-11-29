@@ -20,18 +20,18 @@ import (
 const conformanceEndpointPath = ""
 const conformanceFixturePathPrefix = ""
 
-type conformanceRejectedCredentialSource struct{}
+type conformanceRejectedCredentialSource struct{ authMethodID string }
 
-func (*conformanceRejectedCredentialSource) Resolve(sdkgo.Call) (Credentials, error) {
-	return Credentials{AccessToken: sdkgo.NewSecretString("rejected-token")}, nil
+func (source *conformanceRejectedCredentialSource) Resolve(sdkgo.Call) (Credentials, error) {
+	return Credentials{AuthMethodID: source.authMethodID, AccessToken: sdkgo.NewSecretString("rejected-token")}, nil
 }
 
 func (source *conformanceRejectedCredentialSource) ResolveWithRefresh(_ context.Context, call sdkgo.Call, _ sdkgo.CredentialRefreshDriver[Credentials]) (Credentials, error) {
 	return source.Resolve(call)
 }
 
-func (*conformanceRejectedCredentialSource) ResolveAfterRejection(context.Context, sdkgo.Call, sdkgo.CredentialRefreshDriver[Credentials]) (Credentials, error) {
-	return Credentials{AccessToken: sdkgo.NewSecretString("replacement-token")}, nil
+func (source *conformanceRejectedCredentialSource) ResolveAfterRejection(context.Context, sdkgo.Call, sdkgo.CredentialRefreshDriver[Credentials]) (Credentials, error) {
+	return Credentials{AuthMethodID: source.authMethodID, AccessToken: sdkgo.NewSecretString("replacement-token")}, nil
 }
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
@@ -50,7 +50,7 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	}
 	var credentialSource CredentialSource = credentials
 	if strings.HasSuffix(scenario.Name, "-refresh-after-rejection") {
-		credentialSource = &conformanceRejectedCredentialSource{}
+		credentialSource = &conformanceRejectedCredentialSource{authMethodID: authMethodID}
 	}
 	config := Config{BaseURL: endpoint}
 	if strings.Contains(scenario.Name, "-oversized") {

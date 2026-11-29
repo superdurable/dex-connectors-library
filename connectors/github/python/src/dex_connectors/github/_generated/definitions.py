@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -23,9 +24,12 @@ LIST_PULL_REQUEST_FILES_OPERATION_ID = "listPullRequestFiles"
 LIST_RELEASES_OPERATION_ID = "listReleases"
 LIST_COMMITS_OPERATION_ID = "listCommits"
 LIST_ISSUES_OPERATION_ID = "listIssues"
+CREATE_ISSUE_OPERATION_ID = "createIssue"
 SET_ISSUE_STATE_OPERATION_ID = "setIssueState"
 REPLACE_ISSUE_LABELS_OPERATION_ID = "replaceIssueLabels"
+CREATE_ISSUE_COMMENT_OPERATION_ID = "createIssueComment"
 AUTHORIZATION_REVOKED = "authorizationRevoked"
+CREATED = "created"
 DEFECT = "defect"
 INSUFFICIENT_SCOPE = "insufficientScope"
 INVALID_RESPONSE = "invalidResponse"
@@ -35,6 +39,7 @@ PROFILE_LOADED = "profileLoaded"
 PROVIDER_REJECTED = "providerRejected"
 REPLACED = "replaced"
 REPOSITORIES_LOADED = "repositoriesLoaded"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 VERIFIED_EMAIL_REQUIRED = "verifiedEmailRequired"
 
@@ -165,6 +170,26 @@ LIST_ISSUES_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_ISSUE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_ISSUE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "GitHub created the issue, or an earlier attempt of this Step already had and read-back found it.", False),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", True),
+        BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked; nothing was created.", True),
+        BranchDefinition(NOT_FOUND, "The repository was not found or the connection cannot reach it; nothing was created.", True),
+        BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the issue, such as a repository with issues disabled or an invalid assignee; nothing was created.", True),
+        BranchDefinition(UNCERTAIN, "The issue may exist but read-back could not confirm it after the send cap was reached; the Value echoes the requested repository and title for reconciliation.", True),
+        BranchDefinition(DEFECT, "Local input, connection configuration, or connector definition is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=RetryPolicy(timedelta(seconds=1), 2, timedelta(seconds=30), 0, timedelta(seconds=3900)),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 SET_ISSUE_STATE_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, SET_ISSUE_STATE_OPERATION_ID),
     (
@@ -181,6 +206,7 @@ SET_ISSUE_STATE_DEFINITION = MutationDefinition(
         2,
         execute_retry=RetryPolicy(timedelta(seconds=1), 2, timedelta(seconds=30), 0, timedelta(seconds=3900)),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 REPLACE_ISSUE_LABELS_DEFINITION = MutationDefinition(
@@ -199,4 +225,25 @@ REPLACE_ISSUE_LABELS_DEFINITION = MutationDefinition(
         2,
         execute_retry=RetryPolicy(timedelta(seconds=1), 2, timedelta(seconds=30), 0, timedelta(seconds=3900)),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_ISSUE_COMMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_ISSUE_COMMENT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "GitHub created the comment, or an earlier attempt of this Step already had and read-back found it.", False),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", True),
+        BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked; nothing was created.", True),
+        BranchDefinition(NOT_FOUND, "The repository or issue was not found or the connection cannot reach it; nothing was created.", True),
+        BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the comment, such as an issue that was deleted or a body GitHub refuses; nothing was created.", True),
+        BranchDefinition(UNCERTAIN, "The comment may exist but read-back could not confirm it after the send cap was reached; the Value echoes the requested issue number for reconciliation.", True),
+        BranchDefinition(DEFECT, "Local input, connection configuration, or connector definition is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=RetryPolicy(timedelta(seconds=1), 2, timedelta(seconds=30), 0, timedelta(seconds=3900)),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )

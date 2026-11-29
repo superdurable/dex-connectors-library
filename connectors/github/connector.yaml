@@ -18,7 +18,7 @@ spec:
     python:
       version: v0.3.0
       package: dex-connector-github
-      operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, setIssueState, replaceIssueLabels]
+      operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, createIssue, setIssueState, replaceIssueLabels, createIssueComment]
       triggers: []
   codegen:
     go:

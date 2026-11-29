@@ -488,7 +488,9 @@ The TypeScript package `@superdurable/connector-github` implements every Go oper
 ## Python package
 
 The [Python package](python/README.md) at `v0.3.0` implements all seven
-GitHub Queries, plus `setIssueState` and `replaceIssueLabels`. The
+GitHub Queries and all four issue Mutations. The [issue filing Flow](python/examples/issue_filing/README.md)
+creates an issue and posts a comment. Its Steps recover earlier writes by saved ID or by a
+hidden marker on an issue or comment from the authenticated account. The
 [issue page example](python/examples/repository_issues/README.md) runs with
 either OAuth method. The [issue update examples](python/examples/issue_updates/README.md)
 require repository authorization and resend the same absolute update after an

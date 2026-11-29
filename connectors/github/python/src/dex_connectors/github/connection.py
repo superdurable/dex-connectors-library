@@ -18,6 +18,10 @@ from .client import Client
 from .models import (
     AuthenticatedProfile,
     CommitPage,
+    CreatedIssue,
+    CreatedIssueComment,
+    CreateIssueCommentInput,
+    CreateIssueInput,
     GetAuthenticatedProfileInput,
     IssuePage,
     ListCommitsInput,
@@ -55,6 +59,8 @@ class Connection(_GeneratedConnection):
         *,
         list_issues: Query[ListIssuesInput, IssuePage] | None = None,
         set_issue_state: Mutation[SetIssueStateInput, UpdatedIssueState] | None = None,
+        create_issue: Mutation[CreateIssueInput, CreatedIssue] | None = None,
+        create_issue_comment: Mutation[CreateIssueCommentInput, CreatedIssueComment] | None = None,
         replace_issue_labels: Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels] | None = None,
     ) -> None:
         """Retain legacy positional bindings and accept issue operations by keyword."""
@@ -92,6 +98,17 @@ class Connection(_GeneratedConnection):
             ):
                 raise ValueError("GitHub connection requires replace_issue_labels")
             self._replace_issue_labels = replace_issue_labels
+        if create_issue is not None:
+            if create_issue.definition().operation != definitions.CREATE_ISSUE_DEFINITION.operation:
+                raise ValueError("GitHub connection requires create_issue")
+            self._create_issue = create_issue
+        if create_issue_comment is not None:
+            if (
+                create_issue_comment.definition().operation
+                != definitions.CREATE_ISSUE_COMMENT_DEFINITION.operation
+            ):
+                raise ValueError("GitHub connection requires create_issue_comment")
+            self._create_issue_comment = create_issue_comment
         self.reference = reference
         self._client = client
 
@@ -113,6 +130,18 @@ class Connection(_GeneratedConnection):
             raise ValueError("replace_issue_labels is not bound to this GitHub connection")
         return super().replace_issue_labels()
 
+    def create_issue(self) -> Mutation[CreateIssueInput, CreatedIssue]:
+        """Return the bound creation operation or raise ValueError if omitted."""
+        if not hasattr(self, "_create_issue"):
+            raise ValueError("create_issue is not bound to this GitHub connection")
+        return super().create_issue()
+
+    def create_issue_comment(self) -> Mutation[CreateIssueCommentInput, CreatedIssueComment]:
+        """Return the bound creation operation or raise ValueError if omitted."""
+        if not hasattr(self, "_create_issue_comment"):
+            raise ValueError("create_issue_comment is not bound to this GitHub connection")
+        return super().create_issue_comment()
+
 
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     """Bind the client operations and close its transport when the connection closes."""
@@ -129,6 +158,8 @@ def new_connection(client: Client, reference: ConnectionRef) -> Connection:
         client,
         list_issues=client.list_issues(),
         set_issue_state=client.set_issue_state(),
+        create_issue=client.create_issue(),
+        create_issue_comment=client.create_issue_comment(),
         replace_issue_labels=client.replace_issue_labels(),
     )
 
@@ -144,6 +175,8 @@ def new_connection_with_operations(
     *,
     list_issues: Query[ListIssuesInput, IssuePage] | None = None,
     set_issue_state: Mutation[SetIssueStateInput, UpdatedIssueState] | None = None,
+    create_issue: Mutation[CreateIssueInput, CreatedIssue] | None = None,
+    create_issue_comment: Mutation[CreateIssueCommentInput, CreatedIssueComment] | None = None,
     replace_issue_labels: Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels] | None = None,
 ) -> Connection:
     """Bind injected operations while retaining the six-Query positional signature."""
@@ -157,6 +190,8 @@ def new_connection_with_operations(
         list_commits,
         list_issues=list_issues,
         set_issue_state=set_issue_state,
+        create_issue=create_issue,
+        create_issue_comment=create_issue_comment,
         replace_issue_labels=replace_issue_labels,
     )
 
@@ -177,5 +212,7 @@ def new_project_connection(
         bound._client,
         list_issues=bound.list_issues(),
         set_issue_state=bound.set_issue_state(),
+        create_issue=bound.create_issue(),
+        create_issue_comment=bound.create_issue_comment(),
         replace_issue_labels=bound.replace_issue_labels(),
     )

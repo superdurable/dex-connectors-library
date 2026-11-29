@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AuthenticatedProfile, CommitPage, CommitSummary, GetAuthenticatedProfileInput, Issue, IssuePage, ListCommitsInput, ListIssuesInput, ListMergedPullRequestsInput, ListPublicRepositoriesInput, ListPullRequestFilesInput, ListReleasesInput, MergedPullRequest, MergedPullRequestPage, PublicRepositories, PullRequestFile, PullRequestFilePage, Release, ReleasePage, ReplaceIssueLabelsInput, ReplacedIssueLabels, Repository, SetIssueStateInput, UpdatedIssueState
-from .definitions import CONNECTOR_ID, AUTHORIZATION_REVOKED, DEFECT, GET_AUTHENTICATED_PROFILE_DEFINITION, INSUFFICIENT_SCOPE, INVALID_RESPONSE, LISTED, LIST_COMMITS_DEFINITION, LIST_ISSUES_DEFINITION, LIST_MERGED_PULL_REQUESTS_DEFINITION, LIST_PUBLIC_REPOSITORIES_DEFINITION, LIST_PULL_REQUEST_FILES_DEFINITION, LIST_RELEASES_DEFINITION, NOT_FOUND, PROFILE_LOADED, PROVIDER_REJECTED, REPLACED, REPLACE_ISSUE_LABELS_DEFINITION, REPOSITORIES_LOADED, SET_ISSUE_STATE_DEFINITION, UPDATED, VERIFIED_EMAIL_REQUIRED
+from ..models import AuthenticatedProfile, CommitPage, CommitSummary, CreateIssueCommentInput, CreateIssueInput, CreatedIssue, CreatedIssueComment, GetAuthenticatedProfileInput, Issue, IssuePage, ListCommitsInput, ListIssuesInput, ListMergedPullRequestsInput, ListPublicRepositoriesInput, ListPullRequestFilesInput, ListReleasesInput, MergedPullRequest, MergedPullRequestPage, PublicRepositories, PullRequestFile, PullRequestFilePage, Release, ReleasePage, ReplaceIssueLabelsInput, ReplacedIssueLabels, Repository, SetIssueStateInput, UpdatedIssueState
+from .definitions import CONNECTOR_ID, AUTHORIZATION_REVOKED, CREATED, CREATE_ISSUE_COMMENT_DEFINITION, CREATE_ISSUE_DEFINITION, DEFECT, GET_AUTHENTICATED_PROFILE_DEFINITION, INSUFFICIENT_SCOPE, INVALID_RESPONSE, LISTED, LIST_COMMITS_DEFINITION, LIST_ISSUES_DEFINITION, LIST_MERGED_PULL_REQUESTS_DEFINITION, LIST_PUBLIC_REPOSITORIES_DEFINITION, LIST_PULL_REQUEST_FILES_DEFINITION, LIST_RELEASES_DEFINITION, NOT_FOUND, PROFILE_LOADED, PROVIDER_REJECTED, REPLACED, REPLACE_ISSUE_LABELS_DEFINITION, REPOSITORIES_LOADED, SET_ISSUE_STATE_DEFINITION, UNCERTAIN, UPDATED, VERIFIED_EMAIL_REQUIRED
 
 def get_authenticated_profile_profile_loaded(value: AuthenticatedProfile, failure: Failure | None = None) -> Case[AuthenticatedProfile]:
     return Case.branch_result(PROFILE_LOADED, value, failure)
@@ -611,6 +611,86 @@ def list_issues_defect_failure() -> Case[IssuePage]:
 
 setattr(list_issues_defect_failure, '__module__', "dex_connectors.github.githubmock")
 
+def create_issue_created(value: CreatedIssue, failure: Failure | None = None) -> Case[CreatedIssue]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_issue_created, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_insufficient_scope(value: CreatedIssue, failure: Failure | None = None) -> Case[CreatedIssue]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, value, failure)
+
+setattr(create_issue_insufficient_scope, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_authorization_revoked(value: CreatedIssue, failure: Failure | None = None) -> Case[CreatedIssue]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, value, failure)
+
+setattr(create_issue_authorization_revoked, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_not_found(value: CreatedIssue, failure: Failure | None = None) -> Case[CreatedIssue]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(create_issue_not_found, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_provider_rejected(value: CreatedIssue, failure: Failure | None = None) -> Case[CreatedIssue]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_issue_provider_rejected, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_uncertain(value: CreatedIssue, failure: Failure) -> Case[CreatedIssue]:
+    return Case.uncertain(value, failure)
+
+setattr(create_issue_uncertain, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_defect(value: CreatedIssue, failure: Failure | None = None) -> Case[CreatedIssue]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_issue_defect, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_retry(failure: Failure, after_seconds: float = 0) -> Case[CreatedIssue]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_issue_retry, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_bug_report_created() -> Case[CreatedIssue]:
+    return Case.branch_result(CREATED, CreatedIssue(owner='octocat', repository='hello-world', title='Crash when saving an empty draft', number=42, id=2876543210, node_id='I_kwDOAbCdEs6rdmCq', url='https://github.com/octocat/hello-world/issues/42', state='open', created_at=datetime.fromisoformat("2026-03-07T10:15:00Z".replace('Z', '+00:00')), labels=('bug',), assignees=('octocat',)))
+
+setattr(create_issue_bug_report_created, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_rate_limited() -> Case[CreatedIssue]:
+    return Case.retry(Failure(FailureKind.RATE_LIMIT, CONNECTOR_ID, "createIssue", "GitHub rate limit was reached."), 1)
+
+setattr(create_issue_rate_limited, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_insufficient_scope_failure() -> Case[CreatedIssue]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, CreatedIssue(owner='octocat', repository='hello-world', title='Crash when saving an empty draft'), Failure(FailureKind.AUTHORIZATION, CONNECTOR_ID, "createIssue", "The connection does not use the github-oauth-repository method."))
+
+setattr(create_issue_insufficient_scope_failure, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_authorization_revoked_failure() -> Case[CreatedIssue]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, CreatedIssue(owner='octocat', repository='hello-world', title='Crash when saving an empty draft'), Failure(FailureKind.AUTHENTICATION, CONNECTOR_ID, "createIssue", "The OAuth grant is invalid or revoked."))
+
+setattr(create_issue_authorization_revoked_failure, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_not_found_failure() -> Case[CreatedIssue]:
+    return Case.branch_result(NOT_FOUND, CreatedIssue(owner='octocat', repository='missing-repository', title='Crash when saving an empty draft'), Failure(FailureKind.NOT_FOUND, CONNECTOR_ID, "createIssue", "The repository was not found or the connection cannot reach it."))
+
+setattr(create_issue_not_found_failure, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_issues_disabled_rejection() -> Case[CreatedIssue]:
+    return Case.branch_result(PROVIDER_REJECTED, CreatedIssue(owner='octocat', repository='hello-world', title='Crash when saving an empty draft'), Failure(FailureKind.PROVIDER_REJECTION, CONNECTOR_ID, "createIssue", "GitHub rejected the issue with HTTP 410."))
+
+setattr(create_issue_issues_disabled_rejection, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_create_outcome_unknown() -> Case[CreatedIssue]:
+    return Case.uncertain(CreatedIssue(owner='octocat', repository='hello-world', title='Crash when saving an empty draft'), Failure(FailureKind.AVAILABILITY, CONNECTOR_ID, "createIssue", "GitHub issue creation outcome is unknown."))
+
+setattr(create_issue_create_outcome_unknown, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_defect_failure() -> Case[CreatedIssue]:
+    return Case.branch_result(DEFECT, CreatedIssue(owner='octocat', repository='hello-world'), Failure(FailureKind.VALIDATION, CONNECTOR_ID, "createIssue", "GitHub issue title is required."))
+
+setattr(create_issue_defect_failure, '__module__', "dex_connectors.github.githubmock")
+
 def set_issue_state_updated(value: UpdatedIssueState, failure: Failure | None = None) -> Case[UpdatedIssueState]:
     return Case.branch_result(UPDATED, value, failure)
 
@@ -781,6 +861,86 @@ def replace_issue_labels_defect_failure() -> Case[ReplacedIssueLabels]:
 
 setattr(replace_issue_labels_defect_failure, '__module__', "dex_connectors.github.githubmock")
 
+def create_issue_comment_created(value: CreatedIssueComment, failure: Failure | None = None) -> Case[CreatedIssueComment]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_issue_comment_created, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_insufficient_scope(value: CreatedIssueComment, failure: Failure | None = None) -> Case[CreatedIssueComment]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, value, failure)
+
+setattr(create_issue_comment_insufficient_scope, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_authorization_revoked(value: CreatedIssueComment, failure: Failure | None = None) -> Case[CreatedIssueComment]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, value, failure)
+
+setattr(create_issue_comment_authorization_revoked, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_not_found(value: CreatedIssueComment, failure: Failure | None = None) -> Case[CreatedIssueComment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(create_issue_comment_not_found, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_provider_rejected(value: CreatedIssueComment, failure: Failure | None = None) -> Case[CreatedIssueComment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_issue_comment_provider_rejected, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_uncertain(value: CreatedIssueComment, failure: Failure) -> Case[CreatedIssueComment]:
+    return Case.uncertain(value, failure)
+
+setattr(create_issue_comment_uncertain, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_defect(value: CreatedIssueComment, failure: Failure | None = None) -> Case[CreatedIssueComment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_issue_comment_defect, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_retry(failure: Failure, after_seconds: float = 0) -> Case[CreatedIssueComment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_issue_comment_retry, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_triage_note_created() -> Case[CreatedIssueComment]:
+    return Case.branch_result(CREATED, CreatedIssueComment(issue_number=42, comment_id=1987654321, url='https://github.com/octocat/hello-world/issues/42#issuecomment-1987654321', created_at=datetime.fromisoformat("2026-03-07T10:20:00Z".replace('Z', '+00:00'))))
+
+setattr(create_issue_comment_triage_note_created, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_rate_limited() -> Case[CreatedIssueComment]:
+    return Case.retry(Failure(FailureKind.RATE_LIMIT, CONNECTOR_ID, "createIssueComment", "GitHub rate limit was reached."), 1)
+
+setattr(create_issue_comment_rate_limited, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_insufficient_scope_failure() -> Case[CreatedIssueComment]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, CreatedIssueComment(issue_number=42), Failure(FailureKind.AUTHORIZATION, CONNECTOR_ID, "createIssueComment", "The connection does not use the github-oauth-repository method."))
+
+setattr(create_issue_comment_insufficient_scope_failure, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_authorization_revoked_failure() -> Case[CreatedIssueComment]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, CreatedIssueComment(issue_number=42), Failure(FailureKind.AUTHENTICATION, CONNECTOR_ID, "createIssueComment", "The OAuth grant is invalid or revoked."))
+
+setattr(create_issue_comment_authorization_revoked_failure, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_not_found_failure() -> Case[CreatedIssueComment]:
+    return Case.branch_result(NOT_FOUND, CreatedIssueComment(issue_number=4242), Failure(FailureKind.NOT_FOUND, CONNECTOR_ID, "createIssueComment", "The repository or issue was not found or the connection cannot reach it."))
+
+setattr(create_issue_comment_not_found_failure, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_issue_deleted_rejection() -> Case[CreatedIssueComment]:
+    return Case.branch_result(PROVIDER_REJECTED, CreatedIssueComment(issue_number=42), Failure(FailureKind.PROVIDER_REJECTION, CONNECTOR_ID, "createIssueComment", "GitHub rejected the comment with HTTP 410."))
+
+setattr(create_issue_comment_issue_deleted_rejection, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_comment_outcome_unknown() -> Case[CreatedIssueComment]:
+    return Case.uncertain(CreatedIssueComment(issue_number=42), Failure(FailureKind.AVAILABILITY, CONNECTOR_ID, "createIssueComment", "GitHub comment creation outcome is unknown."))
+
+setattr(create_issue_comment_comment_outcome_unknown, '__module__', "dex_connectors.github.githubmock")
+
+def create_issue_comment_defect_failure() -> Case[CreatedIssueComment]:
+    return Case.branch_result(DEFECT, CreatedIssueComment(issue_number=42), Failure(FailureKind.VALIDATION, CONNECTOR_ID, "createIssueComment", "GitHub comment body is required."))
+
+setattr(create_issue_comment_defect_failure, '__module__', "dex_connectors.github.githubmock")
+
 
 class Mock:
 
@@ -799,10 +959,14 @@ class Mock:
         self.list_commits_script.default(list_commits_three_pages_newest_first())
         self.list_issues_script: Query[ListIssuesInput, IssuePage] = Query(LIST_ISSUES_DEFINITION)
         self.list_issues_script.default(list_issues_three_pages_newest_first())
+        self.create_issue_script: Mutation[CreateIssueInput, CreatedIssue] = Mutation(CREATE_ISSUE_DEFINITION)
+        self.create_issue_script.default(create_issue_bug_report_created())
         self.set_issue_state_script: Mutation[SetIssueStateInput, UpdatedIssueState] = Mutation(SET_ISSUE_STATE_DEFINITION)
         self.set_issue_state_script.default(set_issue_state_closed_completed())
         self.replace_issue_labels_script: Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels] = Mutation(REPLACE_ISSUE_LABELS_DEFINITION)
         self.replace_issue_labels_script.default(replace_issue_labels_triaged_labels())
+        self.create_issue_comment_script: Mutation[CreateIssueCommentInput, CreatedIssueComment] = Mutation(CREATE_ISSUE_COMMENT_DEFINITION)
+        self.create_issue_comment_script.default(create_issue_comment_triage_note_created())
         self._connection = new_connection_with_operations(
             get_authenticated_profile=self.get_authenticated_profile_script,
             list_public_repositories=self.list_public_repositories_script,
@@ -811,8 +975,10 @@ class Mock:
             list_releases=self.list_releases_script,
             list_commits=self.list_commits_script,
             list_issues=self.list_issues_script,
+            create_issue=self.create_issue_script,
             set_issue_state=self.set_issue_state_script,
             replace_issue_labels=self.replace_issue_labels_script,
+            create_issue_comment=self.create_issue_comment_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -943,6 +1109,22 @@ __all__ = [
     "list_issues_provider_rejected_failure",
     "list_issues_invalid_response_failure",
     "list_issues_defect_failure",
+    "create_issue_created",
+    "create_issue_insufficient_scope",
+    "create_issue_authorization_revoked",
+    "create_issue_not_found",
+    "create_issue_provider_rejected",
+    "create_issue_uncertain",
+    "create_issue_defect",
+    "create_issue_retry",
+    "create_issue_bug_report_created",
+    "create_issue_rate_limited",
+    "create_issue_insufficient_scope_failure",
+    "create_issue_authorization_revoked_failure",
+    "create_issue_not_found_failure",
+    "create_issue_issues_disabled_rejection",
+    "create_issue_create_outcome_unknown",
+    "create_issue_defect_failure",
     "set_issue_state_updated",
     "set_issue_state_insufficient_scope",
     "set_issue_state_authorization_revoked",
@@ -977,4 +1159,20 @@ __all__ = [
     "replace_issue_labels_invalid_label_rejection",
     "replace_issue_labels_invalid_response_failure",
     "replace_issue_labels_defect_failure",
+    "create_issue_comment_created",
+    "create_issue_comment_insufficient_scope",
+    "create_issue_comment_authorization_revoked",
+    "create_issue_comment_not_found",
+    "create_issue_comment_provider_rejected",
+    "create_issue_comment_uncertain",
+    "create_issue_comment_defect",
+    "create_issue_comment_retry",
+    "create_issue_comment_triage_note_created",
+    "create_issue_comment_rate_limited",
+    "create_issue_comment_insufficient_scope_failure",
+    "create_issue_comment_authorization_revoked_failure",
+    "create_issue_comment_not_found_failure",
+    "create_issue_comment_issue_deleted_rejection",
+    "create_issue_comment_comment_outcome_unknown",
+    "create_issue_comment_defect_failure",
 ]

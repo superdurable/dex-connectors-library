@@ -569,6 +569,67 @@ IssuePage.__dataclass_fields__['issues'].type = tuple[Issue, ...] | None
 setattr(IssuePage, '__module__', 'dex_connectors.github.models')
 
 
+# CreateIssueInput describes one issue to create.
+@dataclass(frozen=True, slots=True)
+class CreateIssueInput:
+    # Owner is the GitHub login that owns the repository. Surrounding whitespace is ignored.
+    owner: str = ''
+    # Repository is the repository name without its owner, such as hello-world.
+    repository: str = ''
+    # Title is the issue title, 1 through 256 Unicode characters after surrounding whitespace is trimmed,
+    # without line breaks or other control characters.
+    title: str = ''
+    # Body is the Markdown issue body. The connector appends a hidden HTML comment that marks the issue for
+    # read-back, so Body holds at most 65536 characters less that marker; empty sends only the marker.
+    body: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Labels names up to 100 labels of 1 through 50 characters. GitHub applies labels only for an account
+    # with push access and drops them silently otherwise; CreatedIssue.Labels lists the labels applied.
+    labels: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Assignees lists up to 10 GitHub logins. GitHub applies assignees only for an account with push access
+    # and drops them silently otherwise; CreatedIssue.Assignees lists the assignees applied.
+    assignees: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateIssueInput, '__module__', 'dex_connectors.github.models')
+
+
+# CreatedIssue identifies the created issue. On every other branch only Owner, Repository, and Title are
+# set, echoing the request so the application can reconcile.
+@dataclass(frozen=True, slots=True)
+class CreatedIssue:
+    # Owner echoes the requested repository owner.
+    owner: str = ''
+    # Repository echoes the requested repository name.
+    repository: str = ''
+    # Title is GitHub's title of the created issue, or the requested title on other branches.
+    title: str = ''
+    # Number is the issue number within its repository.
+    number: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # ID is GitHub's numeric REST ID for the issue.
+    id: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # NodeID is GitHub's global node ID for the issue.
+    node_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'nodeId', 'dex_json_omit_default': True})
+    # URL is the issue's GitHub web URL, or empty when GitHub returns an unsafe URL.
+    url: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # State is the issue state GitHub returned, normally open.
+    state: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # CreatedAt is the creation time in UTC.
+    created_at: datetime | None = _dataclass_field(default=None, metadata={'dex_json_name': 'createdAt', 'dex_json_omit_default': True, 'dex_json_format': 'rfc3339'})
+    # Labels lists the label names GitHub applied.
+    labels: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Assignees lists the logins GitHub assigned.
+    assignees: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if isinstance(self.created_at, str):
+            object.__setattr__(self, 'created_at', parse_go_datetime(self.created_at, 'created_at'))
+        elif self.created_at is not None:
+            validate_go_datetime(self.created_at, 'created_at')
+
+
+setattr(CreatedIssue, '__module__', 'dex_connectors.github.models')
+
+
 # SetIssueStateInput names one existing issue and the state to set.
 @dataclass(frozen=True, slots=True)
 class SetIssueStateInput:
@@ -656,3 +717,43 @@ class ReplacedIssueLabels:
 ReplacedIssueLabels.__annotations__['labels'] = tuple[str, ...] | None
 ReplacedIssueLabels.__dataclass_fields__['labels'].type = tuple[str, ...] | None
 setattr(ReplacedIssueLabels, '__module__', 'dex_connectors.github.models')
+
+
+# CreateIssueCommentInput describes one comment to add to an existing issue.
+@dataclass(frozen=True, slots=True)
+class CreateIssueCommentInput:
+    # Owner is the GitHub login that owns the repository. Surrounding whitespace is ignored.
+    owner: str = ''
+    # Repository is the repository name without its owner, such as hello-world.
+    repository: str = ''
+    # IssueNumber is the positive issue number within the repository.
+    issue_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'issueNumber'})
+    # Body is the nonblank Markdown comment. The connector appends a hidden HTML comment that marks the
+    # comment for read-back, so Body holds at most 65536 characters less that marker.
+    body: str = ''
+
+
+setattr(CreateIssueCommentInput, '__module__', 'dex_connectors.github.models')
+
+
+# CreatedIssueComment identifies the created comment. On every other branch only IssueNumber is set,
+# echoing the request so the application can reconcile.
+@dataclass(frozen=True, slots=True)
+class CreatedIssueComment:
+    # IssueNumber echoes the requested issue number.
+    issue_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'issueNumber'})
+    # CommentID is GitHub's numeric REST ID for the comment.
+    comment_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'commentId', 'dex_json_omit_default': True})
+    # URL is the comment's GitHub web URL, or empty when GitHub returns an unsafe URL.
+    url: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # CreatedAt is the creation time in UTC.
+    created_at: datetime | None = _dataclass_field(default=None, metadata={'dex_json_name': 'createdAt', 'dex_json_omit_default': True, 'dex_json_format': 'rfc3339'})
+
+    def __post_init__(self) -> None:
+        if isinstance(self.created_at, str):
+            object.__setattr__(self, 'created_at', parse_go_datetime(self.created_at, 'created_at'))
+        elif self.created_at is not None:
+            validate_go_datetime(self.created_at, 'created_at')
+
+
+setattr(CreatedIssueComment, '__module__', 'dex_connectors.github.models')

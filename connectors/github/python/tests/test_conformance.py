@@ -3,6 +3,7 @@
 """Replay Go-recorded GitHub provider scenarios."""
 
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -15,47 +16,30 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-PYTHON_OPERATIONS = {
-    "getAuthenticatedProfile",
-    "listPublicRepositories",
-    "listMergedPullRequests",
-    "listPullRequestFiles",
-    "listReleases",
-    "listCommits",
-    "listIssues",
-    "setIssueState",
-    "replaceIssueLabels",
-}
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/github/scenarios.json")
-    if scenario["operation"] in PYTHON_OPERATIONS
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/github/scenarios.json")
 CONNECTION = sdk.ConnectionRef("github", "github")
 
 
 class _RejectedCredentialSource:
+    def __init__(self, credentials: github.Credentials) -> None:
+        self.credentials = credentials
+
     async def resolve(self, call: sdk.Call) -> github.Credentials:
-        return github.Credentials(
-            oauth_client_id="",
-            oauth_client_secret=sdk.SecretString(""),
-            access_token=sdk.SecretString("rejected-token"),
-            refresh_token=sdk.SecretString(""),
-        )
+        return replace(self.credentials, access_token=sdk.SecretString("rejected-token"))
 
     async def resolve_after_rejection(self, call: sdk.Call) -> github.Credentials:
-        return github.Credentials(
-            oauth_client_id="",
-            oauth_client_secret=sdk.SecretString(""),
-            access_token=sdk.SecretString("replacement-token"),
-            refresh_token=sdk.SecretString(""),
-        )
+        return replace(self.credentials, access_token=sdk.SecretString("replacement-token"))
 
 
 def _client(http_client: object, recorder: object) -> github.Client:
     token = "" if recorder.scenario["name"] == "getAuthenticatedProfile-defect" else "manifest-access-token"
     name = recorder.scenario["name"]
-    is_write = recorder.scenario["operation"] in ("setIssueState", "replaceIssueLabels")
+    is_write = recorder.scenario["operation"] in (
+        "createIssue",
+        "setIssueState",
+        "replaceIssueLabels",
+        "createIssueComment",
+    )
     repository_method = name.endswith("-repository-method") or (
         is_write and not name.endswith("-public-method")
     )
@@ -71,7 +55,7 @@ def _client(http_client: object, recorder: object) -> github.Client:
             base_url="http://127.0.0.1:12345",
             max_response_bytes=100 if "-oversized" in recorder.scenario["name"] else 2097152,
         ),
-        _RejectedCredentialSource()
+        _RejectedCredentialSource(credentials)
         if recorder.scenario["name"].endswith("-refresh-after-rejection")
         else sdk.StaticCredentialProvider({CONNECTION: credentials}),
         http_client,
@@ -79,10 +63,10 @@ def _client(http_client: object, recorder: object) -> github.Client:
     )
 
 
-ADAPTER = PythonOperationAdapter("github", CONNECTION, github, _client)
+ADAPTER = PythonOperationAdapter("github", CONNECTION, github, _client, with_context=True)
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])
 async def test_connector_conformance(scenario: dict[str, object]) -> None:
-    """Check provider requests and Query decisions against Go recordings."""
+    """Check provider requests, Query and Mutation outcomes and checkpoints against Go."""
     await replay(scenario, ADAPTER.invoke)

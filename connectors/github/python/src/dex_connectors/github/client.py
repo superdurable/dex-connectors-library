@@ -40,6 +40,10 @@ from ._generated import definitions as definitions
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from .models import (
+    CreatedIssue,
+    CreatedIssueComment,
+    CreateIssueCommentInput,
+    CreateIssueInput,
     IssuePage,
     ListIssuesInput,
     ReplacedIssueLabels,
@@ -241,28 +245,10 @@ class Client:
         query: dict[str, str] | None = None,
         payload: dict[str, Any] | None = None,
     ) -> _Response:
-        target = self._base_url + path + (("?" + _query(query)) if query else "")
         for attempt in range(2):
-            request = self._http_client.build_request(
-                method,
-                target,
-                json=payload,
-                headers={
-                    "Accept": "application/vnd.github+json",
-                    "Authorization": "Bearer " + _access_token(credential.value),
-                    "User-Agent": "superdurable-dex-github-connector/0.1",
-                    "X-GitHub-Api-Version": self.config.api_version,
-                },
-                timeout=self.config.timeout_seconds,
-            )
-            response, _ = await send_traced(self._http_client, request)
-            try:
-                body = await read_bounded_body(response, self.config.max_response_bytes)
-            except BodyTooLargeError:
-                raise _Oversized(_Response(response, b"")) from None
-            result = _Response(response, body)
+            result = await self._send_once(credential, method, path, query, payload)
             if (
-                response.status_code != 401
+                result.status != 401
                 or attempt == 1
                 or not hasattr(self._credentials, "resolve_after_rejection")
             ):
@@ -277,6 +263,36 @@ class Client:
                 return result
             credential.value = replacement
         raise AssertionError("request attempt exhausted")
+
+    async def _send_once(
+        self,
+        credential: _CredentialState,
+        method: str,
+        path: str,
+        query: dict[str, str] | None = None,
+        payload: dict[str, Any] | None = None,
+    ) -> _Response:
+        target = self._base_url + path + (("?" + _query(query)) if query else "")
+        request = self._http_client.build_request(
+            method,
+            target,
+            json=payload,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": "Bearer " + _access_token(credential.value),
+                "User-Agent": "superdurable-dex-github-connector/0.1",
+                "X-GitHub-Api-Version": self.config.api_version,
+            },
+            timeout=self.config.timeout_seconds,
+        )
+        response, _ = await send_traced(self._http_client, request)
+        try:
+            body = await read_bounded_body(response, self.config.max_response_bytes)
+        except BodyTooLargeError:
+            raise _Oversized(_Response(response, b"")) from None
+        except httpx.HTTPError:
+            raise ProviderTransportError(False, response.status_code, response.headers) from None
+        return _Response(response, body)
 
     def _branch(
         self,
@@ -446,6 +462,18 @@ class Client:
         from .issue_updates import ReplaceIssueLabelsOperation
 
         return ReplaceIssueLabelsOperation(self)
+
+    def create_issue(self) -> Mutation[CreateIssueInput, CreatedIssue]:
+        """Create a GitHub issue using bounded sends and marker read-back."""
+        from .issue_creation import CreateIssueOperation
+
+        return CreateIssueOperation(self)
+
+    def create_issue_comment(self) -> Mutation[CreateIssueCommentInput, CreatedIssueComment]:
+        """Create a GitHub issue comment using bounded sends and marker read-back."""
+        from .issue_creation import CreateIssueCommentOperation
+
+        return CreateIssueCommentOperation(self)
 
 
 class _Oversized(Exception):
