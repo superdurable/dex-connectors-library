@@ -29,13 +29,13 @@ import * as harvest from '../src/index.js';
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/harvest/scenarios.json', import.meta.url),
   { exactIntegerInputs: true },
-).filter((scenario) => /^(list|get|delete)/.test(scenario.operation));
+).filter((scenario) => /^(list|get|delete|update)/.test(scenario.operation));
 const connection = { provider: 'harvest', name: 'harvest' };
 
 it.each(scenarios)('matches Go conformance: $name', (scenario) => replay(scenario, invokeHarvest));
 
 async function invokeHarvest(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
-  if (scenario.operation.startsWith('delete')) {
+  if (/^(delete|update)/.test(scenario.operation)) {
     const sender = (request: ProviderRequest) =>
       answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before));
     return invoke('http://127.0.0.1:12345', sender);
@@ -63,6 +63,76 @@ async function invokeHarvest(scenario: Scenario, recorder: ExchangeRecorder, con
       hasTextStream: () => false,
     }) as Call;
     switch (scenario.operation) {
+      case 'updateClient':
+        return verifyMutation(
+          client.updateClient(),
+          call,
+          harvest.UpdateClientInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateProject':
+        return verifyMutation(
+          client.updateProject(),
+          call,
+          harvest.UpdateProjectInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateTimeEntry':
+        return verifyMutation(
+          client.updateTimeEntry(),
+          call,
+          harvest.UpdateTimeEntryInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateUser':
+        return verifyMutation(
+          client.updateUser(),
+          call,
+          harvest.UpdateUserInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateContact':
+        return verifyMutation(
+          client.updateContact(),
+          call,
+          harvest.UpdateContactInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateCompany':
+        return verifyMutation(
+          client.updateCompany(),
+          call,
+          harvest.UpdateCompanyInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateTask':
+        return verifyMutation(
+          client.updateTask(),
+          call,
+          harvest.UpdateTaskInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateInvoice':
+        return verifyMutation(
+          client.updateInvoice(),
+          call,
+          harvest.UpdateInvoiceInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateExpense':
+        return verifyMutation(
+          client.updateExpense(),
+          call,
+          harvest.UpdateExpenseInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
+      case 'updateEstimate':
+        return verifyMutation(
+          client.updateEstimate(),
+          call,
+          harvest.UpdateEstimateInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
       case 'deleteClient':
         return verifyMutation(
           client.deleteClient(),

@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetCompanyInput, CompanyRecord, ListClientsInput, ClientRecord, ClientPage, GetClientInput, DeleteClientInput, DeletedClient, ListContactsInput, ContactRecord, ContactPage, GetContactInput, DeleteContactInput, DeletedContact, ListTasksInput, TaskRecord, TaskPage, GetTaskInput, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoiceRecord, InvoicePage, GetInvoiceInput, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpenseRecord, ExpensePage, GetExpenseInput, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimateRecord, EstimatePage, GetEstimateInput, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserRecord, UserPage, GetUserInput, GetCurrentUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, Project, ProjectPage, GetTimeEntryInput, TimeEntryProject, TimeEntry, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, GetProjectInput, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
-import { parseExactIntegerJSON, GetCompanyInputSchema, CompanyRecordSchema, ListClientsInputSchema, ClientRecordSchema, ClientPageSchema, GetClientInputSchema, DeleteClientInputSchema, DeletedClientSchema, ListContactsInputSchema, ContactRecordSchema, ContactPageSchema, GetContactInputSchema, DeleteContactInputSchema, DeletedContactSchema, ListTasksInputSchema, TaskRecordSchema, TaskPageSchema, GetTaskInputSchema, DeleteTaskInputSchema, DeletedTaskSchema, ListInvoicesInputSchema, InvoiceRecordSchema, InvoicePageSchema, GetInvoiceInputSchema, DeleteInvoiceInputSchema, DeletedInvoiceSchema, ListExpensesInputSchema, ExpenseRecordSchema, ExpensePageSchema, GetExpenseInputSchema, DeleteExpenseInputSchema, DeletedExpenseSchema, ListEstimatesInputSchema, EstimateRecordSchema, EstimatePageSchema, GetEstimateInputSchema, DeleteEstimateInputSchema, DeletedEstimateSchema, ListUsersInputSchema, UserRecordSchema, UserPageSchema, GetUserInputSchema, GetCurrentUserInputSchema, DeleteUserInputSchema, DeletedUserSchema, ListProjectsInputSchema, ProjectSchema, ProjectPageSchema, GetTimeEntryInputSchema, TimeEntryProjectSchema, TimeEntrySchema, DeleteTimeEntryInputSchema, DeletedTimeEntrySchema, DeletedTimeEntryExternalReferenceSchema, GetProjectInputSchema, DeleteProjectInputSchema, DeletedProjectSchema, ListTimeEntriesInputSchema, TimeEntryPageSchema } from './models.js';
-import { ProviderID, ConnectorID, GetCompanyDefinition, ListClientsDefinition, GetClientDefinition, DeleteClientDefinition, ListContactsDefinition, GetContactDefinition, DeleteContactDefinition, ListTasksDefinition, GetTaskDefinition, DeleteTaskDefinition, ListInvoicesDefinition, GetInvoiceDefinition, DeleteInvoiceDefinition, ListExpensesDefinition, GetExpenseDefinition, DeleteExpenseDefinition, ListEstimatesDefinition, GetEstimateDefinition, DeleteEstimateDefinition, ListUsersDefinition, GetUserDefinition, GetCurrentUserDefinition, DeleteUserDefinition, ListProjectsDefinition, GetTimeEntryDefinition, DeleteTimeEntryDefinition, DeleteTimeEntryExternalReferenceDefinition, GetProjectDefinition, DeleteProjectDefinition, ListTimeEntriesDefinition } from './definitions.js';
+import type { GetCompanyInput, CompanyRecord, UpdateCompanyInput, ListClientsInput, ClientRecord, ClientPage, GetClientInput, UpdateClientInput, DeleteClientInput, DeletedClient, ListContactsInput, ContactRecord, ContactPage, GetContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, ListTasksInput, TaskRecord, TaskPage, GetTaskInput, UpdateTaskInput, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoiceRecord, InvoicePage, GetInvoiceInput, UpdateInvoiceInput, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpenseRecord, ExpensePage, GetExpenseInput, UpdateExpenseInput, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimateRecord, EstimatePage, GetEstimateInput, UpdateEstimateInput, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserRecord, UserPage, GetUserInput, GetCurrentUserInput, UpdateUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, Project, ProjectPage, GetTimeEntryInput, TimeEntryProject, TimeEntry, UpdateTimeEntryInput, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, GetProjectInput, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
+import { parseExactIntegerJSON, GetCompanyInputSchema, CompanyRecordSchema, UpdateCompanyInputSchema, ListClientsInputSchema, ClientRecordSchema, ClientPageSchema, GetClientInputSchema, UpdateClientInputSchema, DeleteClientInputSchema, DeletedClientSchema, ListContactsInputSchema, ContactRecordSchema, ContactPageSchema, GetContactInputSchema, UpdateContactInputSchema, DeleteContactInputSchema, DeletedContactSchema, ListTasksInputSchema, TaskRecordSchema, TaskPageSchema, GetTaskInputSchema, UpdateTaskInputSchema, DeleteTaskInputSchema, DeletedTaskSchema, ListInvoicesInputSchema, InvoiceRecordSchema, InvoicePageSchema, GetInvoiceInputSchema, UpdateInvoiceInputSchema, DeleteInvoiceInputSchema, DeletedInvoiceSchema, ListExpensesInputSchema, ExpenseRecordSchema, ExpensePageSchema, GetExpenseInputSchema, UpdateExpenseInputSchema, DeleteExpenseInputSchema, DeletedExpenseSchema, ListEstimatesInputSchema, EstimateRecordSchema, EstimatePageSchema, GetEstimateInputSchema, UpdateEstimateInputSchema, DeleteEstimateInputSchema, DeletedEstimateSchema, ListUsersInputSchema, UserRecordSchema, UserPageSchema, GetUserInputSchema, GetCurrentUserInputSchema, UpdateUserInputSchema, DeleteUserInputSchema, DeletedUserSchema, ListProjectsInputSchema, ProjectSchema, ProjectPageSchema, GetTimeEntryInputSchema, TimeEntryProjectSchema, TimeEntrySchema, UpdateTimeEntryInputSchema, DeleteTimeEntryInputSchema, DeletedTimeEntrySchema, DeletedTimeEntryExternalReferenceSchema, GetProjectInputSchema, UpdateProjectInputSchema, DeleteProjectInputSchema, DeletedProjectSchema, ListTimeEntriesInputSchema, TimeEntryPageSchema } from './models.js';
+import { ProviderID, ConnectorID, GetCompanyDefinition, UpdateCompanyDefinition, ListClientsDefinition, GetClientDefinition, UpdateClientDefinition, DeleteClientDefinition, ListContactsDefinition, GetContactDefinition, UpdateContactDefinition, DeleteContactDefinition, ListTasksDefinition, GetTaskDefinition, UpdateTaskDefinition, DeleteTaskDefinition, ListInvoicesDefinition, GetInvoiceDefinition, UpdateInvoiceDefinition, DeleteInvoiceDefinition, ListExpensesDefinition, GetExpenseDefinition, UpdateExpenseDefinition, DeleteExpenseDefinition, ListEstimatesDefinition, GetEstimateDefinition, UpdateEstimateDefinition, DeleteEstimateDefinition, ListUsersDefinition, GetUserDefinition, GetCurrentUserDefinition, UpdateUserDefinition, DeleteUserDefinition, ListProjectsDefinition, GetTimeEntryDefinition, UpdateTimeEntryDefinition, DeleteTimeEntryDefinition, DeleteTimeEntryExternalReferenceDefinition, GetProjectDefinition, UpdateProjectDefinition, DeleteProjectDefinition, ListTimeEntriesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetCompanyInput in scripted cases. */
@@ -19,6 +19,9 @@ export const emptyCompanyRecord: CompanyRecord = CompanyRecordSchema.parse({
   "isActive": false,
   "wantsTimestampTimers": false,
   "weeklyCapacitySeconds": 0,
+});
+/** Go zero value for UpdateCompanyInput in scripted cases. */
+export const emptyUpdateCompanyInput: UpdateCompanyInput = UpdateCompanyInputSchema.parse({
 });
 /** Go zero value for ListClientsInput in scripted cases. */
 export const emptyListClientsInput: ListClientsInput = ListClientsInputSchema.parse({
@@ -35,6 +38,10 @@ export const emptyClientPage: ClientPage = ClientPageSchema.parse({
 });
 /** Go zero value for GetClientInput in scripted cases. */
 export const emptyGetClientInput: GetClientInput = GetClientInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for UpdateClientInput in scripted cases. */
+export const emptyUpdateClientInput: UpdateClientInput = UpdateClientInputSchema.parse({
   "id": 0,
 });
 /** Go zero value for DeleteClientInput in scripted cases. */
@@ -63,6 +70,10 @@ export const emptyContactPage: ContactPage = ContactPageSchema.parse({
 export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
   "id": 0,
 });
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "id": 0,
+});
 /** Go zero value for DeleteContactInput in scripted cases. */
 export const emptyDeleteContactInput: DeleteContactInput = DeleteContactInputSchema.parse({
   "id": 0,
@@ -89,6 +100,10 @@ export const emptyTaskPage: TaskPage = TaskPageSchema.parse({
 });
 /** Go zero value for GetTaskInput in scripted cases. */
 export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for UpdateTaskInput in scripted cases. */
+export const emptyUpdateTaskInput: UpdateTaskInput = UpdateTaskInputSchema.parse({
   "id": 0,
 });
 /** Go zero value for DeleteTaskInput in scripted cases. */
@@ -122,6 +137,10 @@ export const emptyInvoicePage: InvoicePage = InvoicePageSchema.parse({
 export const emptyGetInvoiceInput: GetInvoiceInput = GetInvoiceInputSchema.parse({
   "id": 0,
 });
+/** Go zero value for UpdateInvoiceInput in scripted cases. */
+export const emptyUpdateInvoiceInput: UpdateInvoiceInput = UpdateInvoiceInputSchema.parse({
+  "id": 0,
+});
 /** Go zero value for DeleteInvoiceInput in scripted cases. */
 export const emptyDeleteInvoiceInput: DeleteInvoiceInput = DeleteInvoiceInputSchema.parse({
   "id": 0,
@@ -149,6 +168,10 @@ export const emptyExpensePage: ExpensePage = ExpensePageSchema.parse({
 });
 /** Go zero value for GetExpenseInput in scripted cases. */
 export const emptyGetExpenseInput: GetExpenseInput = GetExpenseInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for UpdateExpenseInput in scripted cases. */
+export const emptyUpdateExpenseInput: UpdateExpenseInput = UpdateExpenseInputSchema.parse({
   "id": 0,
 });
 /** Go zero value for DeleteExpenseInput in scripted cases. */
@@ -180,6 +203,10 @@ export const emptyEstimatePage: EstimatePage = EstimatePageSchema.parse({
 export const emptyGetEstimateInput: GetEstimateInput = GetEstimateInputSchema.parse({
   "id": 0,
 });
+/** Go zero value for UpdateEstimateInput in scripted cases. */
+export const emptyUpdateEstimateInput: UpdateEstimateInput = UpdateEstimateInputSchema.parse({
+  "id": 0,
+});
 /** Go zero value for DeleteEstimateInput in scripted cases. */
 export const emptyDeleteEstimateInput: DeleteEstimateInput = DeleteEstimateInputSchema.parse({
   "id": 0,
@@ -209,6 +236,10 @@ export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
 });
 /** Go zero value for GetCurrentUserInput in scripted cases. */
 export const emptyGetCurrentUserInput: GetCurrentUserInput = GetCurrentUserInputSchema.parse({
+});
+/** Go zero value for UpdateUserInput in scripted cases. */
+export const emptyUpdateUserInput: UpdateUserInput = UpdateUserInputSchema.parse({
+  "id": 0,
 });
 /** Go zero value for DeleteUserInput in scripted cases. */
 export const emptyDeleteUserInput: DeleteUserInput = DeleteUserInputSchema.parse({
@@ -246,6 +277,10 @@ export const emptyTimeEntry: TimeEntry = TimeEntrySchema.parse({
   "hours": 0,
   "spentDate": '',
 });
+/** Go zero value for UpdateTimeEntryInput in scripted cases. */
+export const emptyUpdateTimeEntryInput: UpdateTimeEntryInput = UpdateTimeEntryInputSchema.parse({
+  "id": 0,
+});
 /** Go zero value for DeleteTimeEntryInput in scripted cases. */
 export const emptyDeleteTimeEntryInput: DeleteTimeEntryInput = DeleteTimeEntryInputSchema.parse({
   "id": 0,
@@ -260,6 +295,10 @@ export const emptyDeletedTimeEntryExternalReference: DeletedTimeEntryExternalRef
 });
 /** Go zero value for GetProjectInput in scripted cases. */
 export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for UpdateProjectInput in scripted cases. */
+export const emptyUpdateProjectInput: UpdateProjectInput = UpdateProjectInputSchema.parse({
   "id": 0,
 });
 /** Go zero value for DeleteProjectInput in scripted cases. */
@@ -295,6 +334,22 @@ export function getCompanyDefaultAnswer(): Case<CompanyRecord> {
 }
 /** Default getCompany scenario. */
 export function getCompanyDefault(): Case<CompanyRecord> { return getCompanyDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateCompanyUpdated(value: CompanyRecord, failure?: Failure): Case<CompanyRecord> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCompanyProviderRejected(value: CompanyRecord, failure?: Failure): Case<CompanyRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateCompanyDefect(value: CompanyRecord, failure?: Failure): Case<CompanyRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCompany. */
+export function updateCompanyRetry(failure: Failure, retryAfterMs = 0): Case<CompanyRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateCompany. */
+export function updateCompanyDefaultAnswer(): Case<CompanyRecord> {
+  const value = CompanyRecordSchema.parse(parseExactIntegerJSON("{\"fullDomain\":\"meridian.harvestapp.com\",\"isActive\":true,\"name\":\"Meridian\",\"wantsTimestampTimers\":false,\"weeklyCapacitySeconds\":144000}"));
+  return branchCase("updated", value);
+}
+/** Default updateCompany scenario. */
+export function updateCompanyDefault(): Case<CompanyRecord> { return updateCompanyDefaultAnswer(); }
 
 /** Script the listed branch. */
 export function listClientsListed(value: ClientPage, failure?: Failure): Case<ClientPage> { return branchCase("listed", value, failure); }
@@ -333,6 +388,24 @@ export function getClientDefaultAnswer(): Case<ClientRecord> {
 }
 /** Default getClient scenario. */
 export function getClientDefault(): Case<ClientRecord> { return getClientDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateClientUpdated(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateClientNotFound(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateClientProviderRejected(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateClientDefect(value: ClientRecord, failure?: Failure): Case<ClientRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateClient. */
+export function updateClientRetry(failure: Failure, retryAfterMs = 0): Case<ClientRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateClient. */
+export function updateClientDefaultAnswer(): Case<ClientRecord> {
+  const value = ClientRecordSchema.parse(parseExactIntegerJSON("{\"id\":2001,\"isActive\":true,\"name\":\"Meridian\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateClient scenario. */
+export function updateClientDefault(): Case<ClientRecord> { return updateClientDefaultAnswer(); }
 
 /** Script the deleted branch. */
 export function deleteClientDeleted(value: DeletedClient, failure?: Failure): Case<DeletedClient> { return branchCase("deleted", value, failure); }
@@ -390,6 +463,24 @@ export function getContactDefaultAnswer(): Case<ContactRecord> {
 /** Default getContact scenario. */
 export function getContactDefault(): Case<ContactRecord> { return getContactDefaultAnswer(); }
 
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactRecord, failure?: Failure): Case<ContactRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateContact. */
+export function updateContactDefaultAnswer(): Case<ContactRecord> {
+  const value = ContactRecordSchema.parse(parseExactIntegerJSON("{\"clientId\":2001,\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":7001,\"lastName\":\"Lee\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactRecord> { return updateContactDefaultAnswer(); }
+
 /** Script the deleted branch. */
 export function deleteContactDeleted(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -445,6 +536,24 @@ export function getTaskDefaultAnswer(): Case<TaskRecord> {
 }
 /** Default getTask scenario. */
 export function getTaskDefault(): Case<TaskRecord> { return getTaskDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateTaskUpdated(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTaskNotFound(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTaskProviderRejected(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateTaskDefect(value: TaskRecord, failure?: Failure): Case<TaskRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTask. */
+export function updateTaskRetry(failure: Failure, retryAfterMs = 0): Case<TaskRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateTask. */
+export function updateTaskDefaultAnswer(): Case<TaskRecord> {
+  const value = TaskRecordSchema.parse(parseExactIntegerJSON("{\"billableByDefault\":false,\"defaultHourlyRate\":0,\"id\":8001,\"isActive\":true,\"isDefault\":false,\"name\":\"Planning\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateTask scenario. */
+export function updateTaskDefault(): Case<TaskRecord> { return updateTaskDefaultAnswer(); }
 
 /** Script the deleted branch. */
 export function deleteTaskDeleted(value: DeletedTask, failure?: Failure): Case<DeletedTask> { return branchCase("deleted", value, failure); }
@@ -502,6 +611,24 @@ export function getInvoiceDefaultAnswer(): Case<InvoiceRecord> {
 /** Default getInvoice scenario. */
 export function getInvoiceDefault(): Case<InvoiceRecord> { return getInvoiceDefaultAnswer(); }
 
+/** Script the updated branch. */
+export function updateInvoiceUpdated(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateInvoiceNotFound(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateInvoiceProviderRejected(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateInvoiceDefect(value: InvoiceRecord, failure?: Failure): Case<InvoiceRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateInvoice. */
+export function updateInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<InvoiceRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateInvoice. */
+export function updateInvoiceDefaultAnswer(): Case<InvoiceRecord> {
+  const value = InvoiceRecordSchema.parse(parseExactIntegerJSON("{\"amount\":100,\"clientId\":2001,\"dueAmount\":0,\"dueDate\":\"\",\"id\":9001,\"issueDate\":\"\",\"number\":\"INV-1001\",\"state\":\"draft\",\"subject\":\"Planning\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateInvoice scenario. */
+export function updateInvoiceDefault(): Case<InvoiceRecord> { return updateInvoiceDefaultAnswer(); }
+
 /** Script the deleted branch. */
 export function deleteInvoiceDeleted(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -558,6 +685,24 @@ export function getExpenseDefaultAnswer(): Case<ExpenseRecord> {
 /** Default getExpense scenario. */
 export function getExpenseDefault(): Case<ExpenseRecord> { return getExpenseDefaultAnswer(); }
 
+/** Script the updated branch. */
+export function updateExpenseUpdated(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateExpenseNotFound(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateExpenseProviderRejected(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateExpenseDefect(value: ExpenseRecord, failure?: Failure): Case<ExpenseRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateExpense. */
+export function updateExpenseRetry(failure: Failure, retryAfterMs = 0): Case<ExpenseRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateExpense. */
+export function updateExpenseDefaultAnswer(): Case<ExpenseRecord> {
+  const value = ExpenseRecordSchema.parse(parseExactIntegerJSON("{\"billable\":true,\"categoryId\":11001,\"id\":10001,\"notes\":\"Team lunch\",\"projectId\":3001,\"spentDate\":\"2026-11-01\",\"totalCost\":45}"));
+  return branchCase("updated", value);
+}
+/** Default updateExpense scenario. */
+export function updateExpenseDefault(): Case<ExpenseRecord> { return updateExpenseDefaultAnswer(); }
+
 /** Script the deleted branch. */
 export function deleteExpenseDeleted(value: DeletedExpense, failure?: Failure): Case<DeletedExpense> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -613,6 +758,24 @@ export function getEstimateDefaultAnswer(): Case<EstimateRecord> {
 }
 /** Default getEstimate scenario. */
 export function getEstimateDefault(): Case<EstimateRecord> { return getEstimateDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updateEstimateUpdated(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateEstimateNotFound(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateEstimateProviderRejected(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateEstimateDefect(value: EstimateRecord, failure?: Failure): Case<EstimateRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateEstimate. */
+export function updateEstimateRetry(failure: Failure, retryAfterMs = 0): Case<EstimateRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateEstimate. */
+export function updateEstimateDefaultAnswer(): Case<EstimateRecord> {
+  const value = EstimateRecordSchema.parse(parseExactIntegerJSON("{\"amount\":100,\"clientId\":2001,\"id\":12001,\"issueDate\":\"\",\"number\":\"EST-1001\",\"state\":\"draft\",\"subject\":\"Planning\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateEstimate scenario. */
+export function updateEstimateDefault(): Case<EstimateRecord> { return updateEstimateDefaultAnswer(); }
 
 /** Script the deleted branch. */
 export function deleteEstimateDeleted(value: DeletedEstimate, failure?: Failure): Case<DeletedEstimate> { return branchCase("deleted", value, failure); }
@@ -688,6 +851,24 @@ export function getCurrentUserDefaultAnswer(): Case<UserRecord> {
 /** Default getCurrentUser scenario. */
 export function getCurrentUserDefault(): Case<UserRecord> { return getCurrentUserDefaultAnswer(); }
 
+/** Script the updated branch. */
+export function updateUserUpdated(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateUserNotFound(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateUserProviderRejected(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateUserDefect(value: UserRecord, failure?: Failure): Case<UserRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateUser. */
+export function updateUserRetry(failure: Failure, retryAfterMs = 0): Case<UserRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateUser. */
+export function updateUserDefaultAnswer(): Case<UserRecord> {
+  const value = UserRecordSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":6001,\"isActive\":true,\"lastName\":\"Lee\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateUser scenario. */
+export function updateUserDefault(): Case<UserRecord> { return updateUserDefaultAnswer(); }
+
 /** Script the deleted branch. */
 export function deleteUserDeleted(value: DeletedUser, failure?: Failure): Case<DeletedUser> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -749,6 +930,24 @@ export function getTimeEntryDefaultAnswer(): Case<TimeEntry> {
 /** Default getTimeEntry scenario. */
 export function getTimeEntryDefault(): Case<TimeEntry> { return getTimeEntryDefaultAnswer(); }
 
+/** Script the updated branch. */
+export function updateTimeEntryUpdated(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateTimeEntryNotFound(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateTimeEntryProviderRejected(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateTimeEntryDefect(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateTimeEntry. */
+export function updateTimeEntryRetry(failure: Failure, retryAfterMs = 0): Case<TimeEntry> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateTimeEntry. */
+export function updateTimeEntryDefaultAnswer(): Case<TimeEntry> {
+  const value = TimeEntrySchema.parse(parseExactIntegerJSON("{\"hours\":2.5,\"id\":4001,\"project\":{\"id\":3001},\"spentDate\":\"2026-10-28\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateTimeEntry scenario. */
+export function updateTimeEntryDefault(): Case<TimeEntry> { return updateTimeEntryDefaultAnswer(); }
+
 /** Script the deleted branch. */
 export function deleteTimeEntryDeleted(value: DeletedTimeEntry, failure?: Failure): Case<DeletedTimeEntry> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -805,6 +1004,24 @@ export function getProjectDefaultAnswer(): Case<Project> {
 /** Default getProject scenario. */
 export function getProjectDefault(): Case<Project> { return getProjectDefaultAnswer(); }
 
+/** Script the updated branch. */
+export function updateProjectUpdated(value: Project, failure?: Failure): Case<Project> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProject. */
+export function updateProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updateProject. */
+export function updateProjectDefaultAnswer(): Case<Project> {
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"id\":3001,\"isActive\":true,\"name\":\"Meridian Website\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateProject scenario. */
+export function updateProjectDefault(): Case<Project> { return updateProjectDefaultAnswer(); }
+
 /** Script the deleted branch. */
 export function deleteProjectDeleted(value: DeletedProject, failure?: Failure): Case<DeletedProject> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -849,66 +1066,86 @@ export function listTimeEntriesInvalidKey(): Case<TimeEntryPage> {
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getCompany: MockQuery<GetCompanyInput, CompanyRecord>;
+  readonly #updateCompany: MockMutation<UpdateCompanyInput, CompanyRecord>;
   readonly #listClients: MockQuery<ListClientsInput, ClientPage>;
   readonly #getClient: MockQuery<GetClientInput, ClientRecord>;
+  readonly #updateClient: MockMutation<UpdateClientInput, ClientRecord>;
   readonly #deleteClient: MockMutation<DeleteClientInput, DeletedClient>;
   readonly #listContacts: MockQuery<ListContactsInput, ContactPage>;
   readonly #getContact: MockQuery<GetContactInput, ContactRecord>;
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactRecord>;
   readonly #deleteContact: MockMutation<DeleteContactInput, DeletedContact>;
   readonly #listTasks: MockQuery<ListTasksInput, TaskPage>;
   readonly #getTask: MockQuery<GetTaskInput, TaskRecord>;
+  readonly #updateTask: MockMutation<UpdateTaskInput, TaskRecord>;
   readonly #deleteTask: MockMutation<DeleteTaskInput, DeletedTask>;
   readonly #listInvoices: MockQuery<ListInvoicesInput, InvoicePage>;
   readonly #getInvoice: MockQuery<GetInvoiceInput, InvoiceRecord>;
+  readonly #updateInvoice: MockMutation<UpdateInvoiceInput, InvoiceRecord>;
   readonly #deleteInvoice: MockMutation<DeleteInvoiceInput, DeletedInvoice>;
   readonly #listExpenses: MockQuery<ListExpensesInput, ExpensePage>;
   readonly #getExpense: MockQuery<GetExpenseInput, ExpenseRecord>;
+  readonly #updateExpense: MockMutation<UpdateExpenseInput, ExpenseRecord>;
   readonly #deleteExpense: MockMutation<DeleteExpenseInput, DeletedExpense>;
   readonly #listEstimates: MockQuery<ListEstimatesInput, EstimatePage>;
   readonly #getEstimate: MockQuery<GetEstimateInput, EstimateRecord>;
+  readonly #updateEstimate: MockMutation<UpdateEstimateInput, EstimateRecord>;
   readonly #deleteEstimate: MockMutation<DeleteEstimateInput, DeletedEstimate>;
   readonly #listUsers: MockQuery<ListUsersInput, UserPage>;
   readonly #getUser: MockQuery<GetUserInput, UserRecord>;
   readonly #getCurrentUser: MockQuery<GetCurrentUserInput, UserRecord>;
+  readonly #updateUser: MockMutation<UpdateUserInput, UserRecord>;
   readonly #deleteUser: MockMutation<DeleteUserInput, DeletedUser>;
   readonly #listProjects: MockQuery<ListProjectsInput, ProjectPage>;
   readonly #getTimeEntry: MockQuery<GetTimeEntryInput, TimeEntry>;
+  readonly #updateTimeEntry: MockMutation<UpdateTimeEntryInput, TimeEntry>;
   readonly #deleteTimeEntry: MockMutation<DeleteTimeEntryInput, DeletedTimeEntry>;
   readonly #deleteTimeEntryExternalReference: MockMutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>;
   readonly #getProject: MockQuery<GetProjectInput, Project>;
+  readonly #updateProject: MockMutation<UpdateProjectInput, Project>;
   readonly #deleteProject: MockMutation<DeleteProjectInput, DeletedProject>;
   readonly #listTimeEntries: MockQuery<ListTimeEntriesInput, TimeEntryPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getCompany = newQuery<GetCompanyInput, CompanyRecord>(GetCompanyDefinition).default(getCompanyDefault());
+    this.#updateCompany = newMutation<UpdateCompanyInput, CompanyRecord>(UpdateCompanyDefinition).default(updateCompanyDefault());
     this.#listClients = newQuery<ListClientsInput, ClientPage>(ListClientsDefinition).default(listClientsDefault());
     this.#getClient = newQuery<GetClientInput, ClientRecord>(GetClientDefinition).default(getClientDefault());
+    this.#updateClient = newMutation<UpdateClientInput, ClientRecord>(UpdateClientDefinition).default(updateClientDefault());
     this.#deleteClient = newMutation<DeleteClientInput, DeletedClient>(DeleteClientDefinition).default(deleteClientDefault());
     this.#listContacts = newQuery<ListContactsInput, ContactPage>(ListContactsDefinition).default(listContactsDefault());
     this.#getContact = newQuery<GetContactInput, ContactRecord>(GetContactDefinition).default(getContactDefault());
+    this.#updateContact = newMutation<UpdateContactInput, ContactRecord>(UpdateContactDefinition).default(updateContactDefault());
     this.#deleteContact = newMutation<DeleteContactInput, DeletedContact>(DeleteContactDefinition).default(deleteContactDefault());
     this.#listTasks = newQuery<ListTasksInput, TaskPage>(ListTasksDefinition).default(listTasksDefault());
     this.#getTask = newQuery<GetTaskInput, TaskRecord>(GetTaskDefinition).default(getTaskDefault());
+    this.#updateTask = newMutation<UpdateTaskInput, TaskRecord>(UpdateTaskDefinition).default(updateTaskDefault());
     this.#deleteTask = newMutation<DeleteTaskInput, DeletedTask>(DeleteTaskDefinition).default(deleteTaskDefault());
     this.#listInvoices = newQuery<ListInvoicesInput, InvoicePage>(ListInvoicesDefinition).default(listInvoicesDefault());
     this.#getInvoice = newQuery<GetInvoiceInput, InvoiceRecord>(GetInvoiceDefinition).default(getInvoiceDefault());
+    this.#updateInvoice = newMutation<UpdateInvoiceInput, InvoiceRecord>(UpdateInvoiceDefinition).default(updateInvoiceDefault());
     this.#deleteInvoice = newMutation<DeleteInvoiceInput, DeletedInvoice>(DeleteInvoiceDefinition).default(deleteInvoiceDefault());
     this.#listExpenses = newQuery<ListExpensesInput, ExpensePage>(ListExpensesDefinition).default(listExpensesDefault());
     this.#getExpense = newQuery<GetExpenseInput, ExpenseRecord>(GetExpenseDefinition).default(getExpenseDefault());
+    this.#updateExpense = newMutation<UpdateExpenseInput, ExpenseRecord>(UpdateExpenseDefinition).default(updateExpenseDefault());
     this.#deleteExpense = newMutation<DeleteExpenseInput, DeletedExpense>(DeleteExpenseDefinition).default(deleteExpenseDefault());
     this.#listEstimates = newQuery<ListEstimatesInput, EstimatePage>(ListEstimatesDefinition).default(listEstimatesDefault());
     this.#getEstimate = newQuery<GetEstimateInput, EstimateRecord>(GetEstimateDefinition).default(getEstimateDefault());
+    this.#updateEstimate = newMutation<UpdateEstimateInput, EstimateRecord>(UpdateEstimateDefinition).default(updateEstimateDefault());
     this.#deleteEstimate = newMutation<DeleteEstimateInput, DeletedEstimate>(DeleteEstimateDefinition).default(deleteEstimateDefault());
     this.#listUsers = newQuery<ListUsersInput, UserPage>(ListUsersDefinition).default(listUsersDefault());
     this.#getUser = newQuery<GetUserInput, UserRecord>(GetUserDefinition).default(getUserDefault());
     this.#getCurrentUser = newQuery<GetCurrentUserInput, UserRecord>(GetCurrentUserDefinition).default(getCurrentUserDefault());
+    this.#updateUser = newMutation<UpdateUserInput, UserRecord>(UpdateUserDefinition).default(updateUserDefault());
     this.#deleteUser = newMutation<DeleteUserInput, DeletedUser>(DeleteUserDefinition).default(deleteUserDefault());
     this.#listProjects = newQuery<ListProjectsInput, ProjectPage>(ListProjectsDefinition).default(listProjectsDefault());
     this.#getTimeEntry = newQuery<GetTimeEntryInput, TimeEntry>(GetTimeEntryDefinition).default(getTimeEntryDefault());
+    this.#updateTimeEntry = newMutation<UpdateTimeEntryInput, TimeEntry>(UpdateTimeEntryDefinition).default(updateTimeEntryDefault());
     this.#deleteTimeEntry = newMutation<DeleteTimeEntryInput, DeletedTimeEntry>(DeleteTimeEntryDefinition).default(deleteTimeEntryDefault());
     this.#deleteTimeEntryExternalReference = newMutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>(DeleteTimeEntryExternalReferenceDefinition).default(deleteTimeEntryExternalReferenceDefault());
     this.#getProject = newQuery<GetProjectInput, Project>(GetProjectDefinition).default(getProjectDefault());
+    this.#updateProject = newMutation<UpdateProjectInput, Project>(UpdateProjectDefinition).default(updateProjectDefault());
     this.#deleteProject = newMutation<DeleteProjectInput, DeletedProject>(DeleteProjectDefinition).default(deleteProjectDefault());
     this.#listTimeEntries = newQuery<ListTimeEntriesInput, TimeEntryPage>(ListTimeEntriesDefinition).default(listTimeEntriesDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
@@ -916,64 +1153,84 @@ export class GeneratedMock implements Operations {
 
   connection(): Connection { return this.#connection; }
   getCompany(): MockQuery<GetCompanyInput, CompanyRecord> { return this.#getCompany; }
+  updateCompany(): MockMutation<UpdateCompanyInput, CompanyRecord> { return this.#updateCompany; }
   listClients(): MockQuery<ListClientsInput, ClientPage> { return this.#listClients; }
   getClient(): MockQuery<GetClientInput, ClientRecord> { return this.#getClient; }
+  updateClient(): MockMutation<UpdateClientInput, ClientRecord> { return this.#updateClient; }
   deleteClient(): MockMutation<DeleteClientInput, DeletedClient> { return this.#deleteClient; }
   listContacts(): MockQuery<ListContactsInput, ContactPage> { return this.#listContacts; }
   getContact(): MockQuery<GetContactInput, ContactRecord> { return this.#getContact; }
+  updateContact(): MockMutation<UpdateContactInput, ContactRecord> { return this.#updateContact; }
   deleteContact(): MockMutation<DeleteContactInput, DeletedContact> { return this.#deleteContact; }
   listTasks(): MockQuery<ListTasksInput, TaskPage> { return this.#listTasks; }
   getTask(): MockQuery<GetTaskInput, TaskRecord> { return this.#getTask; }
+  updateTask(): MockMutation<UpdateTaskInput, TaskRecord> { return this.#updateTask; }
   deleteTask(): MockMutation<DeleteTaskInput, DeletedTask> { return this.#deleteTask; }
   listInvoices(): MockQuery<ListInvoicesInput, InvoicePage> { return this.#listInvoices; }
   getInvoice(): MockQuery<GetInvoiceInput, InvoiceRecord> { return this.#getInvoice; }
+  updateInvoice(): MockMutation<UpdateInvoiceInput, InvoiceRecord> { return this.#updateInvoice; }
   deleteInvoice(): MockMutation<DeleteInvoiceInput, DeletedInvoice> { return this.#deleteInvoice; }
   listExpenses(): MockQuery<ListExpensesInput, ExpensePage> { return this.#listExpenses; }
   getExpense(): MockQuery<GetExpenseInput, ExpenseRecord> { return this.#getExpense; }
+  updateExpense(): MockMutation<UpdateExpenseInput, ExpenseRecord> { return this.#updateExpense; }
   deleteExpense(): MockMutation<DeleteExpenseInput, DeletedExpense> { return this.#deleteExpense; }
   listEstimates(): MockQuery<ListEstimatesInput, EstimatePage> { return this.#listEstimates; }
   getEstimate(): MockQuery<GetEstimateInput, EstimateRecord> { return this.#getEstimate; }
+  updateEstimate(): MockMutation<UpdateEstimateInput, EstimateRecord> { return this.#updateEstimate; }
   deleteEstimate(): MockMutation<DeleteEstimateInput, DeletedEstimate> { return this.#deleteEstimate; }
   listUsers(): MockQuery<ListUsersInput, UserPage> { return this.#listUsers; }
   getUser(): MockQuery<GetUserInput, UserRecord> { return this.#getUser; }
   getCurrentUser(): MockQuery<GetCurrentUserInput, UserRecord> { return this.#getCurrentUser; }
+  updateUser(): MockMutation<UpdateUserInput, UserRecord> { return this.#updateUser; }
   deleteUser(): MockMutation<DeleteUserInput, DeletedUser> { return this.#deleteUser; }
   listProjects(): MockQuery<ListProjectsInput, ProjectPage> { return this.#listProjects; }
   getTimeEntry(): MockQuery<GetTimeEntryInput, TimeEntry> { return this.#getTimeEntry; }
+  updateTimeEntry(): MockMutation<UpdateTimeEntryInput, TimeEntry> { return this.#updateTimeEntry; }
   deleteTimeEntry(): MockMutation<DeleteTimeEntryInput, DeletedTimeEntry> { return this.#deleteTimeEntry; }
   deleteTimeEntryExternalReference(): MockMutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference> { return this.#deleteTimeEntryExternalReference; }
   getProject(): MockQuery<GetProjectInput, Project> { return this.#getProject; }
+  updateProject(): MockMutation<UpdateProjectInput, Project> { return this.#updateProject; }
   deleteProject(): MockMutation<DeleteProjectInput, DeletedProject> { return this.#deleteProject; }
   listTimeEntries(): MockQuery<ListTimeEntriesInput, TimeEntryPage> { return this.#listTimeEntries; }
   assertNoFailures(): void {
     this.#getCompany.assertNoFailures();
+    this.#updateCompany.assertNoFailures();
     this.#listClients.assertNoFailures();
     this.#getClient.assertNoFailures();
+    this.#updateClient.assertNoFailures();
     this.#deleteClient.assertNoFailures();
     this.#listContacts.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#updateContact.assertNoFailures();
     this.#deleteContact.assertNoFailures();
     this.#listTasks.assertNoFailures();
     this.#getTask.assertNoFailures();
+    this.#updateTask.assertNoFailures();
     this.#deleteTask.assertNoFailures();
     this.#listInvoices.assertNoFailures();
     this.#getInvoice.assertNoFailures();
+    this.#updateInvoice.assertNoFailures();
     this.#deleteInvoice.assertNoFailures();
     this.#listExpenses.assertNoFailures();
     this.#getExpense.assertNoFailures();
+    this.#updateExpense.assertNoFailures();
     this.#deleteExpense.assertNoFailures();
     this.#listEstimates.assertNoFailures();
     this.#getEstimate.assertNoFailures();
+    this.#updateEstimate.assertNoFailures();
     this.#deleteEstimate.assertNoFailures();
     this.#listUsers.assertNoFailures();
     this.#getUser.assertNoFailures();
     this.#getCurrentUser.assertNoFailures();
+    this.#updateUser.assertNoFailures();
     this.#deleteUser.assertNoFailures();
     this.#listProjects.assertNoFailures();
     this.#getTimeEntry.assertNoFailures();
+    this.#updateTimeEntry.assertNoFailures();
     this.#deleteTimeEntry.assertNoFailures();
     this.#deleteTimeEntryExternalReference.assertNoFailures();
     this.#getProject.assertNoFailures();
+    this.#updateProject.assertNoFailures();
     this.#deleteProject.assertNoFailures();
     this.#listTimeEntries.assertNoFailures();
   }

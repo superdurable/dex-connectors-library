@@ -43,6 +43,16 @@ Output = TypeVar("Output")
 
 
 class _AdditionalOperations(TypedDict, total=False):
+    update_client: Mutation[models.UpdateClientInput, models.ClientRecord]
+    update_project: Mutation[models.UpdateProjectInput, models.Project]
+    update_time_entry: Mutation[models.UpdateTimeEntryInput, models.TimeEntry]
+    update_user: Mutation[models.UpdateUserInput, models.UserRecord]
+    update_contact: Mutation[models.UpdateContactInput, models.ContactRecord]
+    update_company: Mutation[models.UpdateCompanyInput, models.CompanyRecord]
+    update_task: Mutation[models.UpdateTaskInput, models.TaskRecord]
+    update_invoice: Mutation[models.UpdateInvoiceInput, models.InvoiceRecord]
+    update_expense: Mutation[models.UpdateExpenseInput, models.ExpenseRecord]
+    update_estimate: Mutation[models.UpdateEstimateInput, models.EstimateRecord]
     delete_client: Mutation[models.DeleteClientInput, models.DeletedClient]
     delete_project: Mutation[models.DeleteProjectInput, models.DeletedProject]
     delete_time_entry: Mutation[models.DeleteTimeEntryInput, models.DeletedTimeEntry]
@@ -143,6 +153,60 @@ class Connection(_GeneratedConnection):
             list_projects=list_projects,
             list_time_entries=list_time_entries,
             client=client,
+            update_client=_mutation(
+                queries.get("update_client"),
+                client,
+                Client.update_client,
+                definitions.UPDATE_CLIENT_DEFINITION,
+            ),
+            update_project=_mutation(
+                queries.get("update_project"),
+                client,
+                Client.update_project,
+                definitions.UPDATE_PROJECT_DEFINITION,
+            ),
+            update_time_entry=_mutation(
+                queries.get("update_time_entry"),
+                client,
+                Client.update_time_entry,
+                definitions.UPDATE_TIME_ENTRY_DEFINITION,
+            ),
+            update_user=_mutation(
+                queries.get("update_user"), client, Client.update_user, definitions.UPDATE_USER_DEFINITION
+            ),
+            update_contact=_mutation(
+                queries.get("update_contact"),
+                client,
+                Client.update_contact,
+                definitions.UPDATE_CONTACT_DEFINITION,
+            ),
+            update_company=_mutation(
+                queries.get("update_company"),
+                client,
+                Client.update_company,
+                definitions.UPDATE_COMPANY_DEFINITION,
+            ),
+            update_task=_mutation(
+                queries.get("update_task"), client, Client.update_task, definitions.UPDATE_TASK_DEFINITION
+            ),
+            update_invoice=_mutation(
+                queries.get("update_invoice"),
+                client,
+                Client.update_invoice,
+                definitions.UPDATE_INVOICE_DEFINITION,
+            ),
+            update_expense=_mutation(
+                queries.get("update_expense"),
+                client,
+                Client.update_expense,
+                definitions.UPDATE_EXPENSE_DEFINITION,
+            ),
+            update_estimate=_mutation(
+                queries.get("update_estimate"),
+                client,
+                Client.update_estimate,
+                definitions.UPDATE_ESTIMATE_DEFINITION,
+            ),
             delete_client=_mutation(
                 queries.get("delete_client"),
                 client,

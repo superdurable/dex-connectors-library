@@ -13,7 +13,7 @@ import java.io.*;
 import java.time.*;
 import java.util.*;
 
-/** Account binding for Harvest queries and deletions. */
+/** Account binding for Harvest queries, deletions and updates. */
 public final class HarvestClient {
     static final ObjectMapper JSON =
             new ObjectMapper()
@@ -445,6 +445,106 @@ public final class HarvestClient {
                 this, "deleteEstimate", "/estimates", "", input -> input.id, DeletedEstimate::new);
     }
 
+    /** Apply supplied fields to the selected Harvest client. */
+    public Mutation<UpdateClientInput, ClientRecord> updateClient() {
+        return new HarvestUpdate<>(
+                this,
+                "updateClient",
+                "/clients",
+                HarvestRecords::clientRecord,
+                new ClientRecord(0, "", false, "", ""));
+    }
+
+    /** Apply supplied fields to the selected Harvest project. */
+    public Mutation<UpdateProjectInput, Project> updateProject() {
+        return new HarvestUpdate<>(
+                this,
+                "updateProject",
+                "/projects",
+                HarvestRecords::project,
+                new Project(0, "", false));
+    }
+
+    /** Apply supplied fields to the selected Harvest time entry. */
+    public Mutation<UpdateTimeEntryInput, TimeEntry> updateTimeEntry() {
+        return new HarvestUpdate<>(
+                this,
+                "updateTimeEntry",
+                "/time_entries",
+                HarvestRecords::timeEntry,
+                new TimeEntry(0, null, 0, ""));
+    }
+
+    /** Apply supplied fields to the selected Harvest user. */
+    public Mutation<UpdateUserInput, UserRecord> updateUser() {
+        return new HarvestUpdate<>(
+                this,
+                "updateUser",
+                "/users",
+                HarvestRecords::userRecord,
+                new UserRecord(0, "", "", "", false));
+    }
+
+    /** Apply supplied fields to the selected Harvest contact. */
+    public Mutation<UpdateContactInput, ContactRecord> updateContact() {
+        return new HarvestUpdate<>(
+                this,
+                "updateContact",
+                "/contacts",
+                HarvestRecords::contactRecord,
+                new ContactRecord(0, 0, "", "", ""));
+    }
+
+    /** Apply supplied fields to the selected Harvest company. */
+    public Mutation<UpdateCompanyInput, CompanyRecord> updateCompany() {
+        return new HarvestUpdate<>(
+                this,
+                "updateCompany",
+                "/company",
+                HarvestRecords::companyRecord,
+                new CompanyRecord("", "", false, false, 0));
+    }
+
+    /** Apply supplied fields to the selected Harvest task. */
+    public Mutation<UpdateTaskInput, TaskRecord> updateTask() {
+        return new HarvestUpdate<>(
+                this,
+                "updateTask",
+                "/tasks",
+                HarvestRecords::taskRecord,
+                new TaskRecord(0, "", false, 0, false, false));
+    }
+
+    /** Apply supplied fields to the selected Harvest invoice. */
+    public Mutation<UpdateInvoiceInput, InvoiceRecord> updateInvoice() {
+        return new HarvestUpdate<>(
+                this,
+                "updateInvoice",
+                "/invoices",
+                HarvestRecords::invoiceRecord,
+                new InvoiceRecord(0, 0, "", "", "", 0, 0, "", ""));
+    }
+
+    /** Apply supplied fields to the selected Harvest expense. */
+    public Mutation<UpdateExpenseInput, ExpenseRecord> updateExpense() {
+        return new HarvestUpdate<>(
+                this,
+                "updateExpense",
+                "/expenses",
+                HarvestRecords::expenseRecord,
+                new ExpenseRecord(0, 0, 0, "", 0, "", false));
+    }
+
+    /** Apply supplied fields to the selected Harvest estimate. */
+    public Mutation<UpdateEstimateInput, EstimateRecord> updateEstimate() {
+        return new HarvestUpdate<>(
+                this,
+                "updateEstimate",
+                "/estimates",
+                HarvestRecords::estimateRecord,
+                new EstimateRecord(0, 0, "", "", "", 0, ""));
+    }
+
     static <T> T definition(String name, Class<T> type) {
         try {
             return JSON.treeToValue(DEFINITIONS.required(name), type);
@@ -467,15 +567,21 @@ public final class HarvestClient {
 
     ProviderHttpResponse send(String method, SecretString credentials, String path)
             throws IOException, InterruptedException {
+        return send(method, credentials, path, null);
+    }
+
+    ProviderHttpResponse send(String method, SecretString credentials, String path, byte[] body)
+            throws IOException, InterruptedException {
         String url = baseUrl + path;
         String authorization = "Bearer " + credentials.reveal();
-        return transport.send(
+        ProviderHttpRequest.Builder request =
                 ProviderHttpRequest.newBuilder(method, url)
                         .header("Accept", "application/json")
                         .header("Authorization", authorization)
                         .header("Harvest-Account-Id", accountId)
-                        .header("User-Agent", "superdurable-harvest-connector")
-                        .build());
+                        .header("User-Agent", "superdurable-harvest-connector");
+        if (body != null) request.header("Content-Type", "application/json").body(body);
+        return transport.send(request.build());
     }
 
     static final class CredentialFailure extends IOException {

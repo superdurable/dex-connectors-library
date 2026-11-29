@@ -36,3 +36,9 @@ The deletion Steps take a positive signed 64-bit Harvest ID. A confirmed HTTP 40
 `deleteClient`, `deleteProject`, `deleteTimeEntry`, `deleteTimeEntryExternalReference`, `deleteUser`, `deleteContact`, `deleteTask`, `deleteInvoice`, `deleteExpense`, `deleteEstimate`.
 
 [Runnable deletion example](examples/io/superdurable/dexconnectors/harvest/DeleteClientFlow.java).
+
+## Record updates
+
+Each update Step submits only the supplied fields. A confirmed update returns the resulting record through `updated`. A structured 404 selects `notFound` for a resource or `providerRejected` for company settings. An interrupted response retries the same update.
+
+[updateClient](examples/io/superdurable/dexconnectors/harvest/UpdateClientFlow.java), [updateProject](examples/io/superdurable/dexconnectors/harvest/UpdateProjectFlow.java), [updateTimeEntry](examples/io/superdurable/dexconnectors/harvest/UpdateTimeEntryFlow.java), [updateUser](examples/io/superdurable/dexconnectors/harvest/UpdateUserFlow.java), [updateContact](examples/io/superdurable/dexconnectors/harvest/UpdateContactFlow.java), [updateCompany](examples/io/superdurable/dexconnectors/harvest/UpdateCompanyFlow.java), [updateTask](examples/io/superdurable/dexconnectors/harvest/UpdateTaskFlow.java), [updateInvoice](examples/io/superdurable/dexconnectors/harvest/UpdateInvoiceFlow.java), [updateExpense](examples/io/superdurable/dexconnectors/harvest/UpdateExpenseFlow.java), [updateEstimate](examples/io/superdurable/dexconnectors/harvest/UpdateEstimateFlow.java).

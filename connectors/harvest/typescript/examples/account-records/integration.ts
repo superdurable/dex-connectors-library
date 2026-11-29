@@ -17,6 +17,7 @@ import {
   parseExactIntegerJSON,
   exactIntegerJSONCodec,
 } from '@superdurable/connector-harvest';
+import { HarvestAccountUpdateFlow, type AccountUpdate } from '../account-updates/flow.js';
 import { HarvestAccountDeletionFlow } from '../account-deletions/flow.js';
 import { HarvestAccountReadFlow, type AccountRead } from './flow.js';
 
@@ -33,13 +34,17 @@ interface ReadScenario {
     path: string;
     method: string;
     body: string;
+    requestBody?: unknown;
     query?: Record<string, string[]>;
     requestHeaders: Record<string, string[]>;
   }[];
 }
 
 /** Verify each public query and its retry in a local Dex Flow. */
-export async function verifyAccountReads(address: string, isDeletion = false): Promise<void> {
+export async function verifyAccountReads(
+  address: string,
+  method: 'GET' | 'DELETE' | 'PATCH' = 'GET',
+): Promise<void> {
   const fixture =
     process.env.CONNECTOR_CONFORMANCE_FIXTURE ??
     new URL('../../../../../conformance/connectors/harvest/scenarios.json', import.meta.url);
@@ -48,14 +53,14 @@ export async function verifyAccountReads(address: string, isDeletion = false): P
   };
   const cases = scenarios.filter(
     (s) =>
-      (isDeletion || s.operation === 'getClient'
+      (method === 'DELETE' || s.operation === 'getClient' || (method === 'PATCH' && s.input.id !== undefined)
         ? s.name.endsWith('-wide-id')
-        : s.name.endsWith('-success')) && s.exchanges[0]?.method === (isDeletion ? 'DELETE' : 'GET'),
+        : s.name === s.operation + '-success') && s.exchanges[0]?.method === method,
   );
-  assert.equal(new Set(cases.map((scenario) => scenario.operation)).size, isDeletion ? 10 : 20);
+  assert.equal(new Set(cases.map((scenario) => scenario.operation)).size, method === 'GET' ? 20 : 10);
   const exchanges = new Map(cases.map((s) => [s.exchanges[0]!.path, s.exchanges[0]!]));
   const counts = new Map<string, number>();
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const path = url.pathname.replace(/^\/v2/, '');
     const exchange = exchanges.get(path);
@@ -65,6 +70,11 @@ export async function verifyAccountReads(address: string, isDeletion = false): P
     try {
       assert.ok(exchange);
       assert.equal(request.method, exchange.method);
+      if (method === 'PATCH') {
+        const chunks: Buffer[] = [];
+        for await (const chunk of request) chunks.push(Buffer.from(chunk));
+        assert.deepEqual(parseExactIntegerJSON(Buffer.concat(chunks).toString()), exchange.requestBody);
+      }
       assert.deepEqual(query, exchange.query ?? {});
       for (const [name, values] of Object.entries(exchange.requestHeaders))
         assert.equal(request.headers[name.toLowerCase()], values[0]);
@@ -74,7 +84,8 @@ export async function verifyAccountReads(address: string, isDeletion = false): P
     }
     const count = (counts.get(path) ?? 0) + 1;
     counts.set(path, count);
-    if (isDeletion) response.writeHead(count === 1 ? 500 : 404).end(JSON.stringify({ error: 'absent' }));
+    if (method === 'DELETE')
+      response.writeHead(count === 1 ? 500 : 404).end(JSON.stringify({ error: 'absent' }));
     else response.writeHead(count === 1 ? 503 : 200).end(exchange.body);
   });
   server.listen(0, '127.0.0.1');
@@ -89,7 +100,8 @@ export async function verifyAccountReads(address: string, isDeletion = false): P
   const connection = newConnection(provider, reference);
   const flow = new HarvestAccountReadFlow(connection);
   const deletion = new HarvestAccountDeletionFlow(connection);
-  const registry = new Registry(isDeletion ? [deletion] : [flow]);
+  const update = new HarvestAccountUpdateFlow(connection);
+  const registry = new Registry(method === 'PATCH' ? [update] : method === 'DELETE' ? [deletion] : [flow]);
   const directory = await mkdtemp(join(tmpdir(), 'dex-harvest-records-'));
   const cache = openBlobCache({ directory, maxBytes: 64 << 20 });
   const worker = new Worker(registry, cache, { serverAddress: address });
@@ -101,12 +113,23 @@ export async function verifyAccountReads(address: string, isDeletion = false): P
       cases.map(async (scenario) => {
         const id = `harvest-ts-${scenario.operation}-${randomUUID()}`;
         const { id: recordId, clientId, projectId, ...page } = scenario.input;
-        if (isDeletion) {
+        if (method === 'DELETE') {
           assert.ok(recordId);
           await client.startFlow(deletion, id, {
             operation: scenario.operation,
             id: JSON.stringify(recordId),
           });
+        } else if (method === 'PATCH') {
+          const args = Object.fromEntries(
+            Object.entries(scenario.input).map(([key, value]) => [
+              key,
+              ['id', 'taskId', 'projectId'].includes(key) ? JSON.stringify(value) : value,
+            ]),
+          );
+          await client.startFlow(update, id, {
+            operation: scenario.operation,
+            ...args,
+          } satisfies AccountUpdate);
         } else
           await client.startFlow(flow, id, {
             operation: scenario.operation,
@@ -132,4 +155,5 @@ export async function verifyAccountReads(address: string, isDeletion = false): P
 }
 const address = process.env.DEX_FLOW_SERVICE_ADDRESS ?? '127.0.0.1:8801';
 await verifyAccountReads(address);
-await verifyAccountReads(address, true);
+await verifyAccountReads(address, 'DELETE');
+await verifyAccountReads(address, 'PATCH');

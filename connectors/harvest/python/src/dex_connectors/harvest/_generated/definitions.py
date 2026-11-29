@@ -46,6 +46,16 @@ DELETE_TASK_OPERATION_ID = "deleteTask"
 DELETE_INVOICE_OPERATION_ID = "deleteInvoice"
 DELETE_EXPENSE_OPERATION_ID = "deleteExpense"
 DELETE_ESTIMATE_OPERATION_ID = "deleteEstimate"
+UPDATE_CLIENT_OPERATION_ID = "updateClient"
+UPDATE_PROJECT_OPERATION_ID = "updateProject"
+UPDATE_TIME_ENTRY_OPERATION_ID = "updateTimeEntry"
+UPDATE_USER_OPERATION_ID = "updateUser"
+UPDATE_CONTACT_OPERATION_ID = "updateContact"
+UPDATE_COMPANY_OPERATION_ID = "updateCompany"
+UPDATE_TASK_OPERATION_ID = "updateTask"
+UPDATE_INVOICE_OPERATION_ID = "updateInvoice"
+UPDATE_EXPENSE_OPERATION_ID = "updateExpense"
+UPDATE_ESTIMATE_OPERATION_ID = "updateEstimate"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -53,6 +63,7 @@ INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+UPDATED = "updated"
 
 GET_COMPANY_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, GET_COMPANY_OPERATION_ID),
@@ -502,6 +513,155 @@ DELETE_ESTIMATE_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, DELETE_ESTIMATE_OPERATION_ID),
     (
         BranchDefinition(DELETED, "Harvest confirmed the estimate result.", False),
+        BranchDefinition(NOT_FOUND, "The estimate ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the estimate operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_CLIENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CLIENT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest updated the client.", False),
+        BranchDefinition(NOT_FOUND, "The client ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the client update.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest updated the project.", False),
+        BranchDefinition(NOT_FOUND, "The project ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the project update.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_TIME_ENTRY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_TIME_ENTRY_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest confirmed the time-entry result.", False),
+        BranchDefinition(NOT_FOUND, "The time entry does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_USER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_USER_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest confirmed the user result.", False),
+        BranchDefinition(NOT_FOUND, "The user does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest confirmed the contact result.", False),
+        BranchDefinition(NOT_FOUND, "The contact does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_COMPANY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_COMPANY_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest updated company settings.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the company update.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest confirmed the task result.", False),
+        BranchDefinition(NOT_FOUND, "The task ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the task operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_INVOICE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_INVOICE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest confirmed the invoice result.", False),
+        BranchDefinition(NOT_FOUND, "The invoice ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the invoice operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_EXPENSE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_EXPENSE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest confirmed the expense result.", False),
+        BranchDefinition(NOT_FOUND, "The expense ID does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the expense operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_ESTIMATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_ESTIMATE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Harvest confirmed the estimate result.", False),
         BranchDefinition(NOT_FOUND, "The estimate ID does not exist.", True),
         BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the estimate operation.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),

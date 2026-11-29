@@ -21,6 +21,8 @@ The [Java Worker](java/README.md) registers a typed Flow for each of the same 20
 
 Python, TypeScript, Java and Rust also support all ten resource deletion operations. A confirmed 404 on a later Dex attempt completes the deletion and returns the requested ID.
 
+The same four packages support all ten absolute record updates. Omit a field to preserve its value. Successful PATCH operations return the updated Harvest record.
+
 ## Operations
 
 | Operation | Official API reference |

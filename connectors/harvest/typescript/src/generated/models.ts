@@ -149,6 +149,13 @@ export interface CompanyRecord {
   /** WeeklyCapacitySeconds is the company's weekly capacity in seconds. */
   "weeklyCapacitySeconds": SignedInteger;
 }
+/** UpdateCompanyInput changes the two mutable Harvest company settings. */
+export interface UpdateCompanyInput {
+  /** WantsTimestampTimers selects start-and-end tracking when true, or duration tracking when false. */
+  "wantsTimestampTimers"?: boolean | undefined;
+  /** WeeklyCapacitySeconds is the positive number of working seconds per week. */
+  "weeklyCapacitySeconds"?: SignedInteger | undefined;
+}
 /** ListClientsInput selects one cursor-paginated page of Harvest clients. */
 export interface ListClientsInput {
   /** Cursor is the opaque cursor from the previous page; blank starts a listing. */
@@ -180,6 +187,19 @@ export interface ClientPage {
 export interface GetClientInput {
   /** ID is the client ID in Harvest. */
   "id": SignedInteger;
+}
+/** UpdateClientInput identifies a client and the absolute values to set. */
+export interface UpdateClientInput {
+  /** ID is the positive Harvest client ID. */
+  "id": SignedInteger;
+  /** Name replaces the display name when supplied. */
+  "name"?: string | undefined;
+  /** IsActive sets the active or archived state when supplied. */
+  "isActive"?: boolean | undefined;
+  /** Address replaces the address when supplied; empty clears it. */
+  "address"?: string | undefined;
+  /** Currency replaces the ISO 4217 currency when supplied. */
+  "currency"?: string | undefined;
 }
 /** DeleteClientInput identifies the client to delete. */
 export interface DeleteClientInput {
@@ -224,6 +244,17 @@ export interface ContactPage {
 export interface GetContactInput {
   "id": SignedInteger;
 }
+/** UpdateContactInput replaces supplied contact fields. */
+export interface UpdateContactInput {
+  /** ID is the positive contact ID. */
+  "id": SignedInteger;
+  /** FirstName replaces the given name when supplied. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the family name when supplied. */
+  "lastName"?: string | undefined;
+  /** Email replaces the email when supplied; blank clears it. */
+  "email"?: string | undefined;
+}
 /** DeleteContactInput identifies a contact to delete. */
 export interface DeleteContactInput {
   "id": SignedInteger;
@@ -266,6 +297,21 @@ export interface TaskPage {
 /** GetTaskInput identifies a task by its Harvest ID. */
 export interface GetTaskInput {
   "id": SignedInteger;
+}
+/** UpdateTaskInput replaces supplied task fields. */
+export interface UpdateTaskInput {
+  /** ID is the positive Harvest task ID. */
+  "id": SignedInteger;
+  /** Name replaces the task label when supplied. */
+  "name"?: string | undefined;
+  /** BillableByDefault replaces the default billable state. */
+  "billableByDefault"?: boolean | undefined;
+  /** DefaultHourlyRate replaces the nonnegative rate in the account currency. */
+  "defaultHourlyRate"?: number | undefined;
+  /** IsDefault replaces the automatic assignment setting. */
+  "isDefault"?: boolean | undefined;
+  /** IsActive archives or restores the task. */
+  "isActive"?: boolean | undefined;
 }
 /** DeleteTaskInput identifies a task to delete. */
 export interface DeleteTaskInput {
@@ -318,6 +364,21 @@ export interface InvoicePage {
 export interface GetInvoiceInput {
   "id": SignedInteger;
 }
+/** UpdateInvoiceInput sets absolute invoice header fields. */
+export interface UpdateInvoiceInput {
+  /** ID is the positive Harvest invoice ID. */
+  "id": SignedInteger;
+  /** Number replaces the invoice number when supplied. */
+  "number"?: string | undefined;
+  /** Subject replaces the subject when supplied. */
+  "subject"?: string | undefined;
+  /** Notes replaces the notes when supplied; blank clears them. */
+  "notes"?: string | undefined;
+  /** DueDate replaces the due date as an ISO calendar date. */
+  "dueDate"?: string | undefined;
+  /** PaymentTerm replaces the payment term. */
+  "paymentTerm"?: string | undefined;
+}
 /** DeleteInvoiceInput identifies an invoice to delete. */
 export interface DeleteInvoiceInput {
   "id": SignedInteger;
@@ -362,6 +423,19 @@ export interface ExpensePage {
 /** GetExpenseInput identifies an expense by Harvest ID. */
 export interface GetExpenseInput {
   "id": SignedInteger;
+}
+/** UpdateExpenseInput replaces supplied expense fields. */
+export interface UpdateExpenseInput {
+  /** ID is the positive Harvest expense ID. */
+  "id": SignedInteger;
+  /** SpentDate replaces the occurrence date in ISO form. */
+  "spentDate"?: string | undefined;
+  /** TotalCost replaces the positive cost in client currency. */
+  "totalCost"?: number | undefined;
+  /** Notes replaces the description; blank clears it. */
+  "notes"?: string | undefined;
+  /** Billable replaces whether the expense is billed. */
+  "billable"?: boolean | undefined;
 }
 /** DeleteExpenseInput identifies an expense to delete. */
 export interface DeleteExpenseInput {
@@ -410,6 +484,17 @@ export interface EstimatePage {
 export interface GetEstimateInput {
   "id": SignedInteger;
 }
+/** UpdateEstimateInput replaces supplied estimate header fields. */
+export interface UpdateEstimateInput {
+  /** ID is the positive Harvest estimate ID. */
+  "id": SignedInteger;
+  /** Number replaces the estimate number when supplied. */
+  "number"?: string | undefined;
+  /** Subject replaces the subject when supplied. */
+  "subject"?: string | undefined;
+  /** Notes replaces the notes when supplied; blank clears them. */
+  "notes"?: string | undefined;
+}
 /** DeleteEstimateInput identifies an estimate to delete. */
 export interface DeleteEstimateInput {
   "id": SignedInteger;
@@ -452,6 +537,19 @@ export interface GetUserInput {
 }
 /** GetCurrentUserInput selects the user who owns the connection. */
 export interface GetCurrentUserInput {
+}
+/** UpdateUserInput sets absolute user details. */
+export interface UpdateUserInput {
+  /** ID is the positive Harvest user ID. */
+  "id": SignedInteger;
+  /** FirstName replaces the first name when supplied. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the last name when supplied. */
+  "lastName"?: string | undefined;
+  /** IsActive archives or restores the user when supplied. */
+  "isActive"?: boolean | undefined;
+  /** IsContractor sets contractor status when supplied. */
+  "isContractor"?: boolean | undefined;
 }
 /** DeleteUserInput identifies one user for deletion. */
 export interface DeleteUserInput {
@@ -507,6 +605,21 @@ export interface TimeEntry {
   /** SpentDate is the tracked calendar day in YYYY-MM-DD format. */
   "spentDate": string;
 }
+/** UpdateTimeEntryInput sets absolute values on a logged time entry. */
+export interface UpdateTimeEntryInput {
+  /** ID is the positive time-entry ID. */
+  "id": SignedInteger;
+  /** ProjectID replaces the project when supplied. */
+  "projectId"?: SignedInteger | undefined;
+  /** TaskID replaces the task when supplied. */
+  "taskId"?: SignedInteger | undefined;
+  /** SpentDate replaces the YYYY-MM-DD calendar date when supplied. */
+  "spentDate"?: string | undefined;
+  /** Hours replaces the decimal duration when supplied. */
+  "hours"?: number | undefined;
+  /** Notes replace the text when supplied; empty clears it. */
+  "notes"?: string | undefined;
+}
 /** DeleteTimeEntryInput identifies one time entry for deletion. */
 export interface DeleteTimeEntryInput {
   /** ID is the positive time-entry ID. */
@@ -526,6 +639,19 @@ export interface DeletedTimeEntryExternalReference {
 export interface GetProjectInput {
   /** ID is the positive Harvest project ID. */
   "id": SignedInteger;
+}
+/** UpdateProjectInput identifies a project and absolute fields to set. */
+export interface UpdateProjectInput {
+  /** ID is the positive Harvest project ID. */
+  "id": SignedInteger;
+  /** Name replaces the project name when supplied. */
+  "name"?: string | undefined;
+  /** IsActive sets whether the project is active or archived. */
+  "isActive"?: boolean | undefined;
+  /** Code replaces the project code when supplied. */
+  "code"?: string | undefined;
+  /** Notes replace project notes when supplied. */
+  "notes"?: string | undefined;
 }
 /** DeleteProjectInput identifies one project for deletion. */
 export interface DeleteProjectInput {
@@ -565,6 +691,12 @@ export const CompanyRecordSchema = z.strictObject({
   "weeklyCapacitySeconds": signedIntegerSchema,
 }) satisfies z.ZodType<CompanyRecord>;
 
+/** Runtime validator for UpdateCompanyInput. */
+export const UpdateCompanyInputSchema = z.strictObject({
+  "wantsTimestampTimers": z.boolean().optional(),
+  "weeklyCapacitySeconds": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<UpdateCompanyInput>;
+
 /** Runtime validator for ListClientsInput. */
 export const ListClientsInputSchema = z.strictObject({
   "cursor": z.string().optional(),
@@ -590,6 +722,15 @@ export const ClientPageSchema = z.strictObject({
 export const GetClientInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetClientInput>;
+
+/** Runtime validator for UpdateClientInput. */
+export const UpdateClientInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string().optional(),
+  "isActive": z.boolean().optional(),
+  "address": z.string().optional(),
+  "currency": z.string().optional(),
+}) satisfies z.ZodType<UpdateClientInput>;
 
 /** Runtime validator for DeleteClientInput. */
 export const DeleteClientInputSchema = z.strictObject({
@@ -628,6 +769,14 @@ export const GetContactInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetContactInput>;
 
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
 /** Runtime validator for DeleteContactInput. */
 export const DeleteContactInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -665,6 +814,16 @@ export const TaskPageSchema = z.strictObject({
 export const GetTaskInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for UpdateTaskInput. */
+export const UpdateTaskInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string().optional(),
+  "billableByDefault": z.boolean().optional(),
+  "defaultHourlyRate": z.number().optional(),
+  "isDefault": z.boolean().optional(),
+  "isActive": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateTaskInput>;
 
 /** Runtime validator for DeleteTaskInput. */
 export const DeleteTaskInputSchema = z.strictObject({
@@ -708,6 +867,16 @@ export const GetInvoiceInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetInvoiceInput>;
 
+/** Runtime validator for UpdateInvoiceInput. */
+export const UpdateInvoiceInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "number": z.string().optional(),
+  "subject": z.string().optional(),
+  "notes": z.string().optional(),
+  "dueDate": z.string().optional(),
+  "paymentTerm": z.string().optional(),
+}) satisfies z.ZodType<UpdateInvoiceInput>;
+
 /** Runtime validator for DeleteInvoiceInput. */
 export const DeleteInvoiceInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -746,6 +915,15 @@ export const ExpensePageSchema = z.strictObject({
 export const GetExpenseInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetExpenseInput>;
+
+/** Runtime validator for UpdateExpenseInput. */
+export const UpdateExpenseInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "spentDate": z.string().optional(),
+  "totalCost": z.number().optional(),
+  "notes": z.string().optional(),
+  "billable": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateExpenseInput>;
 
 /** Runtime validator for DeleteExpenseInput. */
 export const DeleteExpenseInputSchema = z.strictObject({
@@ -787,6 +965,14 @@ export const GetEstimateInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetEstimateInput>;
 
+/** Runtime validator for UpdateEstimateInput. */
+export const UpdateEstimateInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "number": z.string().optional(),
+  "subject": z.string().optional(),
+  "notes": z.string().optional(),
+}) satisfies z.ZodType<UpdateEstimateInput>;
+
 /** Runtime validator for DeleteEstimateInput. */
 export const DeleteEstimateInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -826,6 +1012,15 @@ export const GetUserInputSchema = z.strictObject({
 /** Runtime validator for GetCurrentUserInput. */
 export const GetCurrentUserInputSchema = z.strictObject({
 }) satisfies z.ZodType<GetCurrentUserInput>;
+
+/** Runtime validator for UpdateUserInput. */
+export const UpdateUserInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "isActive": z.boolean().optional(),
+  "isContractor": z.boolean().optional(),
+}) satisfies z.ZodType<UpdateUserInput>;
 
 /** Runtime validator for DeleteUserInput. */
 export const DeleteUserInputSchema = z.strictObject({
@@ -874,6 +1069,16 @@ export const TimeEntrySchema = z.strictObject({
   "spentDate": z.string(),
 }) satisfies z.ZodType<TimeEntry>;
 
+/** Runtime validator for UpdateTimeEntryInput. */
+export const UpdateTimeEntryInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "projectId": signedIntegerSchema.optional(),
+  "taskId": signedIntegerSchema.optional(),
+  "spentDate": z.string().optional(),
+  "hours": z.number().optional(),
+  "notes": z.string().optional(),
+}) satisfies z.ZodType<UpdateTimeEntryInput>;
+
 /** Runtime validator for DeleteTimeEntryInput. */
 export const DeleteTimeEntryInputSchema = z.strictObject({
   "id": signedIntegerSchema,
@@ -893,6 +1098,15 @@ export const DeletedTimeEntryExternalReferenceSchema = z.strictObject({
 export const GetProjectInputSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for UpdateProjectInput. */
+export const UpdateProjectInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string().optional(),
+  "isActive": z.boolean().optional(),
+  "code": z.string().optional(),
+  "notes": z.string().optional(),
+}) satisfies z.ZodType<UpdateProjectInput>;
 
 /** Runtime validator for DeleteProjectInput. */
 export const DeleteProjectInputSchema = z.strictObject({

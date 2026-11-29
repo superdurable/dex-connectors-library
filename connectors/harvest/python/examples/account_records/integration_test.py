@@ -5,6 +5,7 @@
 import asyncio
 import json
 import os
+import re
 from collections import Counter
 from datetime import timedelta
 from pathlib import Path
@@ -18,13 +19,14 @@ from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProv
 
 from dex_connectors.harvest import Client, Config, Credentials, new_connection
 from examples.account_deletions.flow import AccountDeletion, HarvestAccountDeletionFlow
+from examples.account_updates.flow import AccountUpdate, HarvestAccountUpdateFlow
 
 from .flow import AccountRead, HarvestAccountReadFlow
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("is_deletion", [False, True], ids=["reads", "deletions"])
-async def test_account_operations(tmp_path: Path, is_deletion: bool) -> None:
+@pytest.mark.parametrize("method", ["GET", "DELETE", "PATCH"])
+async def test_account_operations(tmp_path: Path, method: str) -> None:
     fixture = Path(
         os.environ.get(
             "CONNECTOR_CONFORMANCE_FIXTURE",
@@ -36,12 +38,14 @@ async def test_account_operations(tmp_path: Path, is_deletion: bool) -> None:
         for case in json.loads(fixture.read_bytes())["scenarios"]
         if (
             case["name"].endswith("-wide-id")
-            if is_deletion or case["operation"] == "getClient"
-            else case["name"].endswith("-success")
+            if method == "DELETE"
+            or case["operation"] == "getClient"
+            or (method == "PATCH" and "id" in case["input"])
+            else case["name"] == case["operation"] + "-success"
         )
-        and case["exchanges"][0]["method"] == ("DELETE" if is_deletion else "GET")
+        and case["exchanges"][0]["method"] == method
     ]
-    assert len({case["operation"] for case in cases}) == (10 if is_deletion else 20)
+    assert len({case["operation"] for case in cases}) == (20 if method == "GET" else 10)
     exchanges = {case["exchanges"][0]["path"]: case["exchanges"][0] for case in cases}
     counts: Counter[str] = Counter()
 
@@ -55,7 +59,9 @@ async def test_account_operations(tmp_path: Path, is_deletion: bool) -> None:
         for name, values in exchange["requestHeaders"].items():
             assert request.headers[name] == values[0]
         counts[path] += 1
-        if is_deletion:
+        if method == "PATCH":
+            assert json.loads(request.content) == exchange["requestBody"]
+        if method == "DELETE":
             return httpx.Response(500 if counts[path] == 1 else 404, json={"error": "absent"})
         if counts[path] == 1:
             return httpx.Response(503)
@@ -70,7 +76,11 @@ async def test_account_operations(tmp_path: Path, is_deletion: bool) -> None:
             http,
         )
         connection = new_connection(client, reference)
-        flow = HarvestAccountDeletionFlow(connection) if is_deletion else HarvestAccountReadFlow(connection)
+        flow = {
+            "GET": HarvestAccountReadFlow,
+            "PATCH": HarvestAccountUpdateFlow,
+            "DELETE": HarvestAccountDeletionFlow,
+        }[method](connection)
         registry = dex.Registry([flow], allow_async_handlers=True)
         cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 26))
         worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address))
@@ -83,18 +93,16 @@ async def test_account_operations(tmp_path: Path, is_deletion: bool) -> None:
 
                 async def verify(case: dict[str, Any]) -> None:
                     arguments = dict(case["input"])
-                    for wire, field in [
-                        ("clientId", "client_id"),
-                        ("projectId", "project_id"),
-                        ("perPage", "per_page"),
-                        ("isActive", "is_active"),
-                    ]:
-                        if wire in arguments:
-                            arguments[field] = arguments.pop(wire)
+                    arguments = {
+                        re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", key).lower(): value
+                        for key, value in arguments.items()
+                    }
                     flow_id = f"harvest-{case['operation']}-{uuid4().hex}"
                     start = (
                         AccountDeletion(case["operation"], arguments["id"])
-                        if is_deletion
+                        if method == "DELETE"
+                        else AccountUpdate(case["operation"], **arguments)
+                        if method == "PATCH"
                         else AccountRead(case["operation"], **arguments)
                     )
                     await dex_client.start_flow(flow, flow_id, start)

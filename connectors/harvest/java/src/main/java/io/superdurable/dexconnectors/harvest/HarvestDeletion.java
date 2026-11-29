@@ -3,15 +3,11 @@
 
 package io.superdurable.dexconnectors.harvest;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.*;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.*;
-import java.util.*;
 import java.util.function.*;
 
 final class HarvestDeletion<I, O> implements Mutation<I, O> {
@@ -77,7 +73,7 @@ final class HarvestDeletion<I, O> implements Mutation<I, O> {
                     case 414:
                     case 415:
                     case 422:
-                        if (isDefiniteRefusal(response)) {
+                        if (HarvestRecords.isDefiniteRefusal(response, client.byteLimit())) {
                             if (status != 404)
                                 return failed(
                                         "providerRejected",
@@ -107,43 +103,6 @@ final class HarvestDeletion<I, O> implements Mutation<I, O> {
             return failed("defect", FailureKind.AUTHENTICATION, "Invalid Harvest credentials");
         } catch (IOException unavailable) {
             return retry(FailureKind.TRANSPORT, "Harvest request failed", Duration.ZERO);
-        }
-    }
-
-    private boolean isDefiniteRefusal(ProviderHttpResponse response) {
-        try {
-            byte[] body = response.readBoundedBody(Math.min(client.byteLimit(), 65536));
-            JsonNode envelope =
-                    HarvestClient.JSON.readTree(new String(body, StandardCharsets.UTF_8));
-            if (envelope == null
-                    || !envelope.isObject()
-                    || envelope.size() != 1
-                    || !envelope.has("error")) return false;
-            JsonNode error = envelope.get("error");
-            if (error.isTextual()) {
-                return error.textValue()
-                        .codePoints()
-                        .anyMatch(code ->
-                                !(Character.isSpaceChar(code)
-                                        || code >= 9 && code <= 13
-                                        || code == 0x85));
-            }
-            JsonNode code = null, status = null;
-            Iterator<Map.Entry<String, JsonNode>> fields = error.fields();
-            while (fields.hasNext()) {
-                Map.Entry<String, JsonNode> field = fields.next();
-                if (field.getKey().equalsIgnoreCase("code")) code = field.getValue();
-                if (field.getKey().equalsIgnoreCase("status")) status = field.getValue();
-            }
-            return code != null
-                    && code.isIntegralNumber()
-                    && code.canConvertToInt()
-                    && code.intValue() == response.getStatusCode()
-                    && status != null
-                    && status.isTextual()
-                    && !status.textValue().isEmpty();
-        } catch (IOException | BodyTooLargeException invalid) {
-            return false;
         }
     }
 

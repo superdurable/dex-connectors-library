@@ -25,6 +25,29 @@ impl GetCompany {
     }
 }
 
+pub struct UpdateCompany;
+
+impl UpdateCompany {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateCompany"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest updated company settings.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the company update.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct ListClients;
 
 impl ListClients {
@@ -66,6 +89,30 @@ impl GetClient {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateClient;
+
+impl UpdateClient {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateClient"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest updated the client.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The client ID does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the client update.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -139,6 +186,30 @@ impl GetContact {
     }
 }
 
+pub struct UpdateContact;
+
+impl UpdateContact {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateContact"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest confirmed the contact result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The contact does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the operation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteContact;
 
 impl DeleteContact {
@@ -204,6 +275,30 @@ impl GetTask {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateTask;
+
+impl UpdateTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest confirmed the task result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The task ID does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the task operation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -277,6 +372,30 @@ impl GetInvoice {
     }
 }
 
+pub struct UpdateInvoice;
+
+impl UpdateInvoice {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateInvoice"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest confirmed the invoice result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The invoice ID does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the invoice operation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteInvoice;
 
 impl DeleteInvoice {
@@ -346,6 +465,30 @@ impl GetExpense {
     }
 }
 
+pub struct UpdateExpense;
+
+impl UpdateExpense {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateExpense"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest confirmed the expense result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The expense ID does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the expense operation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteExpense;
 
 impl DeleteExpense {
@@ -411,6 +554,30 @@ impl GetEstimate {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateEstimate;
+
+impl UpdateEstimate {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateEstimate"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest confirmed the estimate result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The estimate ID does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the estimate operation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -506,6 +673,30 @@ impl GetCurrentUser {
     }
 }
 
+pub struct UpdateUser;
+
+impl UpdateUser {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateUser"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest confirmed the user result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The user does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the operation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteUser;
 
 impl DeleteUser {
@@ -571,6 +762,30 @@ impl GetTimeEntry {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateTimeEntry;
+
+impl UpdateTimeEntry {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateTimeEntry"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest confirmed the time-entry result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The time entry does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the operation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }
@@ -642,6 +857,30 @@ impl GetProject {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateProject;
+
+impl UpdateProject {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"updateProject"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Harvest updated the project.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The project ID does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the project update.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }

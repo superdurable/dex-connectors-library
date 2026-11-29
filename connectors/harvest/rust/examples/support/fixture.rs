@@ -12,7 +12,10 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     make_flow: impl Fn(&Arc<Client>) -> Result<F, ValidationError>,
 ) -> Result<(), Box<dyn Error>> {
     let doc: Value = serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
-    let name = if operation == "getClient" || operation.starts_with("delete") {
+    let name = if operation == "getClient"
+        || operation.starts_with("delete")
+        || (operation.starts_with("update") && operation != "updateCompany")
+    {
         format!("{operation}-wide-id")
     } else {
         format!("{operation}-success")
@@ -34,7 +37,7 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
             [(503, ""), (200, exchange["body"].as_str().unwrap())]
         };
         for (status, body) in replies {
-            let request = server
+            let mut request = server
                 .recv_timeout(Duration::from_secs(30))
                 .unwrap()
                 .expect("missing Harvest request");
@@ -63,6 +66,21 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
                         .eq_ignore_ascii_case(key)
                         && h.value.as_str() == vals[0].as_str().unwrap())
                 );
+            }
+            if exchange["method"] == "PATCH" {
+                let actual: Value = serde_json::from_reader(request.as_reader()).unwrap();
+                let expected = &exchange["requestBody"];
+                assert_eq!(
+                    actual.as_object().unwrap().len(),
+                    expected.as_object().unwrap().len()
+                );
+                for (key, value) in expected.as_object().unwrap() {
+                    if matches!(key.as_str(), "default_hourly_rate" | "hours" | "total_cost") {
+                        assert_eq!(actual.get(key).and_then(Value::as_f64), value.as_f64());
+                    } else {
+                        assert_eq!(actual.get(key), Some(value));
+                    }
+                }
             }
             request
                 .respond(tiny_http::Response::from_string(body).with_status_code(status))

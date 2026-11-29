@@ -126,7 +126,7 @@ impl<I, O: sdk::dex_sdk::Value + Clone> Mutation for HarvestDelete<I, O> {
         }
     }
 }
-fn definite_refusal(body: &[u8], status: u16) -> bool {
+pub(super) fn definite_refusal(body: &[u8], status: u16) -> bool {
     let Ok(envelope) =
         serde_json::from_str::<BTreeMap<String, Box<RawValue>>>(&String::from_utf8_lossy(body))
     else {
@@ -270,20 +270,20 @@ impl Client {
 pub fn new_delete_client_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteClientInput, DeletedClient>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteClientInput, DeletedClient>>, ValidationError> {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteProject Step, including its deleted branch.
 pub fn new_delete_project_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteProjectInput, DeletedProject>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteProjectInput, DeletedProject>>, ValidationError> {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteTimeEntry Step, including its deleted branch.
 pub fn new_delete_time_entry_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteTimeEntryInput, DeletedTimeEntry>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteTimeEntryInput, DeletedTimeEntry>>, ValidationError>
 {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteTimeEntryExternalReference Step, including its deleted branch.
 pub fn new_delete_time_entry_external_reference_step<I>(
@@ -295,45 +295,45 @@ pub fn new_delete_time_entry_external_reference_step<I>(
     MutationStep<I, HarvestDelete<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>>,
     ValidationError,
 > {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteUser Step, including its deleted branch.
 pub fn new_delete_user_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteUserInput, DeletedUser>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteUserInput, DeletedUser>>, ValidationError> {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteContact Step, including its deleted branch.
 pub fn new_delete_contact_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteContactInput, DeletedContact>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteContactInput, DeletedContact>>, ValidationError> {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteTask Step, including its deleted branch.
 pub fn new_delete_task_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteTaskInput, DeletedTask>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteTaskInput, DeletedTask>>, ValidationError> {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteInvoice Step, including its deleted branch.
 pub fn new_delete_invoice_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteInvoiceInput, DeletedInvoice>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteInvoiceInput, DeletedInvoice>>, ValidationError> {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteExpense Step, including its deleted branch.
 pub fn new_delete_expense_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteExpenseInput, DeletedExpense>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteExpenseInput, DeletedExpense>>, ValidationError> {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
 /// Configure the deleteEstimate Step, including its deleted branch.
 pub fn new_delete_estimate_step<I>(
     config: MutationStepConfig<I, HarvestDelete<DeleteEstimateInput, DeletedEstimate>>,
 ) -> Result<MutationStep<I, HarvestDelete<DeleteEstimateInput, DeletedEstimate>>, ValidationError> {
-    deletion_step(config)
+    harvest_mutation_step(config)
 }
-fn deletion_step<I, M: Mutation>(
+pub(super) fn harvest_mutation_step<I, M: Mutation>(
     config: MutationStepConfig<I, M>,
 ) -> Result<MutationStep<I, M>, ValidationError> {
     if config.connection.provider != "harvest" {

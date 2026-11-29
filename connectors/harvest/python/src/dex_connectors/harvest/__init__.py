@@ -32,6 +32,16 @@ from ._generated.definitions import LIST_EXPENSES_DEFINITION as LIST_EXPENSES_DE
 from ._generated.definitions import LIST_INVOICES_DEFINITION as LIST_INVOICES_DEFINITION
 from ._generated.definitions import LIST_TASKS_DEFINITION as LIST_TASKS_DEFINITION
 from ._generated.definitions import LIST_USERS_DEFINITION as LIST_USERS_DEFINITION
+from ._generated.definitions import UPDATE_CLIENT_DEFINITION as UPDATE_CLIENT_DEFINITION
+from ._generated.definitions import UPDATE_COMPANY_DEFINITION as UPDATE_COMPANY_DEFINITION
+from ._generated.definitions import UPDATE_CONTACT_DEFINITION as UPDATE_CONTACT_DEFINITION
+from ._generated.definitions import UPDATE_ESTIMATE_DEFINITION as UPDATE_ESTIMATE_DEFINITION
+from ._generated.definitions import UPDATE_EXPENSE_DEFINITION as UPDATE_EXPENSE_DEFINITION
+from ._generated.definitions import UPDATE_INVOICE_DEFINITION as UPDATE_INVOICE_DEFINITION
+from ._generated.definitions import UPDATE_PROJECT_DEFINITION as UPDATE_PROJECT_DEFINITION
+from ._generated.definitions import UPDATE_TASK_DEFINITION as UPDATE_TASK_DEFINITION
+from ._generated.definitions import UPDATE_TIME_ENTRY_DEFINITION as UPDATE_TIME_ENTRY_DEFINITION
+from ._generated.definitions import UPDATE_USER_DEFINITION as UPDATE_USER_DEFINITION
 from .client import (
     CONNECTOR_ID,
     DEFECT,
@@ -106,6 +116,16 @@ from .models import ListTasksInput as ListTasksInput
 from .models import ListUsersInput as ListUsersInput
 from .models import TaskPage as TaskPage
 from .models import TaskRecord as TaskRecord
+from .models import UpdateClientInput as UpdateClientInput
+from .models import UpdateCompanyInput as UpdateCompanyInput
+from .models import UpdateContactInput as UpdateContactInput
+from .models import UpdateEstimateInput as UpdateEstimateInput
+from .models import UpdateExpenseInput as UpdateExpenseInput
+from .models import UpdateInvoiceInput as UpdateInvoiceInput
+from .models import UpdateProjectInput as UpdateProjectInput
+from .models import UpdateTaskInput as UpdateTaskInput
+from .models import UpdateTimeEntryInput as UpdateTimeEntryInput
+from .models import UpdateUserInput as UpdateUserInput
 from .models import UserPage as UserPage
 from .models import UserRecord as UserRecord
 from .steps import new_delete_client_step as new_delete_client_step
@@ -139,8 +159,48 @@ from .steps import new_list_invoices_step as new_list_invoices_step
 from .steps import new_list_projects_step, new_list_time_entries_step
 from .steps import new_list_tasks_step as new_list_tasks_step
 from .steps import new_list_users_step as new_list_users_step
+from .steps import new_update_client_step as new_update_client_step
+from .steps import new_update_company_step as new_update_company_step
+from .steps import new_update_contact_step as new_update_contact_step
+from .steps import new_update_estimate_step as new_update_estimate_step
+from .steps import new_update_expense_step as new_update_expense_step
+from .steps import new_update_invoice_step as new_update_invoice_step
+from .steps import new_update_project_step as new_update_project_step
+from .steps import new_update_task_step as new_update_task_step
+from .steps import new_update_time_entry_step as new_update_time_entry_step
+from .steps import new_update_user_step as new_update_user_step
 
 __all__ = [
+    "UpdateClientInput",
+    "UpdateProjectInput",
+    "UpdateTimeEntryInput",
+    "UpdateUserInput",
+    "UpdateContactInput",
+    "UpdateCompanyInput",
+    "UpdateTaskInput",
+    "UpdateInvoiceInput",
+    "UpdateExpenseInput",
+    "UpdateEstimateInput",
+    "new_update_client_step",
+    "new_update_project_step",
+    "new_update_time_entry_step",
+    "new_update_user_step",
+    "new_update_contact_step",
+    "new_update_company_step",
+    "new_update_task_step",
+    "new_update_invoice_step",
+    "new_update_expense_step",
+    "new_update_estimate_step",
+    "UPDATE_CLIENT_DEFINITION",
+    "UPDATE_PROJECT_DEFINITION",
+    "UPDATE_TIME_ENTRY_DEFINITION",
+    "UPDATE_USER_DEFINITION",
+    "UPDATE_CONTACT_DEFINITION",
+    "UPDATE_COMPANY_DEFINITION",
+    "UPDATE_TASK_DEFINITION",
+    "UPDATE_INVOICE_DEFINITION",
+    "UPDATE_EXPENSE_DEFINITION",
+    "UPDATE_ESTIMATE_DEFINITION",
     "DeleteClientInput",
     "DeletedClient",
     "DeleteProjectInput",

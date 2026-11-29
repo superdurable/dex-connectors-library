@@ -69,6 +69,16 @@ from ._generated.models import TimeEntryPage as TimeEntryPage
 from ._generated.models import (
     TimeEntryProject as TimeEntryProject,
 )
+from ._generated.models import UpdateClientInput as UpdateClientInput
+from ._generated.models import UpdateCompanyInput as UpdateCompanyInput
+from ._generated.models import UpdateContactInput as UpdateContactInput
+from ._generated.models import UpdateEstimateInput as UpdateEstimateInput
+from ._generated.models import UpdateExpenseInput as UpdateExpenseInput
+from ._generated.models import UpdateInvoiceInput as UpdateInvoiceInput
+from ._generated.models import UpdateProjectInput as UpdateProjectInput
+from ._generated.models import UpdateTaskInput as UpdateTaskInput
+from ._generated.models import UpdateTimeEntryInput as UpdateTimeEntryInput
+from ._generated.models import UpdateUserInput as UpdateUserInput
 from ._generated.models import UserPage as UserPage
 from ._generated.models import UserRecord as UserRecord
 

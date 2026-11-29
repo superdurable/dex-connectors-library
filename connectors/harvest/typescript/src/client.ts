@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { isIP } from 'node:net';
 import { SecretString, newMutationBranch, newMutationRetry, type Mutation, type MutationDefinition, type MutationAttempt, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import type * as models from './generated/models.js';
+import * as schemas from './generated/models.js';
 import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger } from './generated/models.js';
 import * as definitions from './generated/definitions.js';
 import { ListProjectsDefinition, ListTimeEntriesDefinition } from './generated/definitions.js';
@@ -167,6 +169,139 @@ export class Client {
     };
   }
 
+  /** Apply the supplied absolute fields to the selected Harvest client. */
+  updateClient(): Mutation<models.UpdateClientInput, models.ClientRecord> {
+    return this.update<models.UpdateClientInput, models.ClientRecord>(
+      definitions.UpdateClientDefinition,
+      '/clients',
+      schemas.UpdateClientInputSchema,
+      () => ({ id: 0, name: '', isActive: false }),
+      decodeClientRecord,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest project. */
+  updateProject(): Mutation<models.UpdateProjectInput, models.Project> {
+    return this.update<models.UpdateProjectInput, models.Project>(
+      definitions.UpdateProjectDefinition,
+      '/projects',
+      schemas.UpdateProjectInputSchema,
+      () => ({ id: 0, name: '', isActive: false }),
+      decodeProject,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest time entry. */
+  updateTimeEntry(): Mutation<models.UpdateTimeEntryInput, models.TimeEntry> {
+    return this.update<models.UpdateTimeEntryInput, models.TimeEntry>(
+      definitions.UpdateTimeEntryDefinition,
+      '/time_entries',
+      schemas.UpdateTimeEntryInputSchema,
+      () => ({ id: 0, project: { id: 0 }, hours: 0, spentDate: '' }),
+      decodeTimeEntry,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest user. */
+  updateUser(): Mutation<models.UpdateUserInput, models.UserRecord> {
+    return this.update<models.UpdateUserInput, models.UserRecord>(
+      definitions.UpdateUserDefinition,
+      '/users',
+      schemas.UpdateUserInputSchema,
+      () => ({ id: 0, firstName: '', lastName: '', email: '', isActive: false }),
+      decodeUserRecord,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest contact. */
+  updateContact(): Mutation<models.UpdateContactInput, models.ContactRecord> {
+    return this.update<models.UpdateContactInput, models.ContactRecord>(
+      definitions.UpdateContactDefinition,
+      '/contacts',
+      schemas.UpdateContactInputSchema,
+      () => ({ id: 0, clientId: 0, firstName: '', lastName: '' }),
+      decodeContactRecord,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest company. */
+  updateCompany(): Mutation<models.UpdateCompanyInput, models.CompanyRecord> {
+    return this.update<models.UpdateCompanyInput, models.CompanyRecord>(
+      definitions.UpdateCompanyDefinition,
+      '/company',
+      schemas.UpdateCompanyInputSchema,
+      () => ({
+        name: '',
+        fullDomain: '',
+        isActive: false,
+        wantsTimestampTimers: false,
+        weeklyCapacitySeconds: 0,
+      }),
+      decodeCompanyRecord,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest task. */
+  updateTask(): Mutation<models.UpdateTaskInput, models.TaskRecord> {
+    return this.update<models.UpdateTaskInput, models.TaskRecord>(
+      definitions.UpdateTaskDefinition,
+      '/tasks',
+      schemas.UpdateTaskInputSchema,
+      () => ({
+        id: 0,
+        name: '',
+        billableByDefault: false,
+        defaultHourlyRate: 0,
+        isDefault: false,
+        isActive: false,
+      }),
+      decodeTaskRecord,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest invoice. */
+  updateInvoice(): Mutation<models.UpdateInvoiceInput, models.InvoiceRecord> {
+    return this.update<models.UpdateInvoiceInput, models.InvoiceRecord>(
+      definitions.UpdateInvoiceDefinition,
+      '/invoices',
+      schemas.UpdateInvoiceInputSchema,
+      () => ({
+        id: 0,
+        clientId: 0,
+        number: '',
+        subject: '',
+        state: '',
+        amount: 0,
+        dueAmount: 0,
+        issueDate: '',
+        dueDate: '',
+      }),
+      decodeInvoiceRecord,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest expense. */
+  updateExpense(): Mutation<models.UpdateExpenseInput, models.ExpenseRecord> {
+    return this.update<models.UpdateExpenseInput, models.ExpenseRecord>(
+      definitions.UpdateExpenseDefinition,
+      '/expenses',
+      schemas.UpdateExpenseInputSchema,
+      () => ({ id: 0, projectId: 0, categoryId: 0, notes: '', totalCost: 0, spentDate: '', billable: false }),
+      decodeExpenseRecord,
+    );
+  }
+
+  /** Apply the supplied absolute fields to the selected Harvest estimate. */
+  updateEstimate(): Mutation<models.UpdateEstimateInput, models.EstimateRecord> {
+    return this.update<models.UpdateEstimateInput, models.EstimateRecord>(
+      definitions.UpdateEstimateDefinition,
+      '/estimates',
+      schemas.UpdateEstimateInputSchema,
+      () => ({ id: 0, clientId: 0, number: '', subject: '', state: '', amount: 0, issueDate: '' }),
+      decodeEstimateRecord,
+    );
+  }
+
   /** Delete the selected Harvest client. */
   deleteClient(): Mutation<models.DeleteClientInput, models.DeletedClient> {
     return this.deletion(definitions.DeleteClientDefinition, '/clients', '');
@@ -216,16 +351,19 @@ export class Client {
   }
 
   private request(
-    method: 'DELETE' | 'GET',
+    method: 'DELETE' | 'GET' | 'PATCH',
     path: string,
     key: string,
     call: Call,
+    body?: Uint8Array,
   ): Promise<ProviderResponse> {
     return this.send({
       url: this.baseUrl + path,
       method,
+      ...(body === undefined ? {} : { body }),
       headers: {
         Accept: 'application/json',
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         Authorization: `Bearer ${key}`,
         'Harvest-Account-Id': this.accountId,
         'User-Agent': 'superdurable-harvest-connector',
@@ -235,6 +373,93 @@ export class Client {
       addressPolicy: this.baseUrl === defaultBaseUrl ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
     });
+  }
+
+  private update<Input extends object, Output>(
+    definition: MutationDefinition,
+    collection: string,
+    schema: { parse(value: unknown): Input },
+    empty: () => Output,
+    decode: (document: unknown) => Output,
+  ): Mutation<Input, Output> {
+    return {
+      definition: () => definition,
+      idempotencyKey: (callId) => callId,
+      invoke: async (call, input) => {
+        const failure = (kind: Failure['kind'], message: string): Failure => ({
+          kind,
+          provider: 'harvest',
+          operation: definition.operation.operationId,
+          message,
+        });
+        const terminal = (branch: string, kind: Failure['kind'], message: string): MutationAttempt<Output> =>
+          newMutationBranch(branch, empty(), {}, failure(kind, message));
+        let path = collection;
+        let body: Uint8Array;
+        try {
+          const parsed = schema.parse(input);
+          if (collection !== '/company')
+            path = recordPath(collection, decodeSignedInteger('id' in parsed ? parsed.id : undefined));
+          body = patchBody(parsed);
+        } catch {
+          return terminal('defect', 'VALIDATION', 'Invalid Harvest update fields');
+        }
+        let credentials: Credentials;
+        try {
+          credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+        } catch {
+          return terminal('defect', 'AUTHENTICATION', 'Harvest credentials are unavailable');
+        }
+        if (
+          !(credentials.apiKey instanceof SecretString) ||
+          !isHeaderSafeCredential(credentials.apiKey.reveal())
+        )
+          return terminal('defect', 'AUTHENTICATION', 'Invalid Harvest credentials');
+        let response: ProviderResponse;
+        try {
+          response = await this.request('PATCH', path, credentials.apiKey.reveal(), call, body);
+        } catch (error) {
+          if (
+            !(error instanceof BodyTooLargeError) ||
+            error.status === undefined ||
+            [200, 204].includes(error.status)
+          )
+            return newMutationRetry(failure('TRANSPORT', 'Harvest request failed'));
+          response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+        }
+        const { status } = response;
+        if (status === 200 || status === 204) {
+          if (response.body.length > this.maxResponseBytes)
+            return newMutationRetry(failure('TRANSPORT', 'Harvest response exceeded the limit'));
+          try {
+            return newMutationBranch('updated', decode(parseResponse(response.body)));
+          } catch {
+            return newMutationRetry(failure('PROTOCOL', 'Invalid Harvest update confirmation'));
+          }
+        }
+        if (status === 429 || status === 503) {
+          const header = retryHeader(response.headers);
+          return newMutationRetry(
+            failure(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'Harvest deferred the update'),
+            parseRetryAfter(Array.isArray(header) ? (header[0] ?? '') : (header ?? '')),
+          );
+        }
+        if (status < 400) return newMutationRetry(failure('PROTOCOL', 'Unexpected Harvest update status'));
+        if (
+          [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status) &&
+          isDefiniteRefusal(response, this.maxResponseBytes)
+        ) {
+          if (status === 404)
+            return terminal(
+              collection === '/company' ? 'providerRejected' : 'notFound',
+              'NOT_FOUND',
+              'Harvest record was not found',
+            );
+          return terminal('providerRejected', 'PROVIDER_REJECTION', 'Harvest rejected the update');
+        }
+        return newMutationRetry(failure('AVAILABILITY', 'Harvest update outcome is unknown'));
+      },
+    };
   }
 
   private deletion(
@@ -673,4 +898,99 @@ function isDefiniteRefusal(response: ProviderResponse, limit: number): boolean {
   } catch {
     return false;
   }
+}
+
+function patchBody(input: object): Uint8Array {
+  const payload: Record<string, unknown> = {};
+  for (const [field, value] of Object.entries(input)) {
+    if (field === 'id' || value === undefined) continue;
+    if (!validUpdateField(field, value)) throw new TypeError('invalid Harvest field');
+    const key =
+      field === 'weeklyCapacitySeconds'
+        ? 'weekly_capacity'
+        : field.replace(/[A-Z]/g, (letter) => '_' + letter.toLowerCase());
+    payload[key] = value;
+  }
+  if (
+    !Object.keys(payload).length ||
+    (payload.due_date && payload.payment_term && payload.payment_term !== 'custom')
+  )
+    throw new TypeError('invalid Harvest update');
+  return Buffer.from(JSON.stringify(payload));
+}
+
+function validUpdateField(field: string, value: unknown): boolean {
+  switch (field) {
+    case 'projectId':
+    case 'taskId':
+      return positive(decodeSignedInteger(value));
+    case 'weeklyCapacitySeconds':
+      return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 604800;
+    case 'hours':
+    case 'defaultHourlyRate':
+    case 'totalCost':
+      return (
+        typeof value === 'number' &&
+        Number.isFinite(value) &&
+        value >= 0 &&
+        (field !== 'totalCost' || value > 0)
+      );
+    case 'billable':
+    case 'billableByDefault':
+    case 'isDefault':
+    case 'isActive':
+    case 'isContractor':
+    case 'wantsTimestampTimers':
+      return typeof value === 'boolean';
+  }
+  if (typeof value !== 'string') return false;
+  switch (field) {
+    case 'name':
+    case 'firstName':
+    case 'lastName':
+      return /[^\p{White_Space}]/u.test(value) && Buffer.byteLength(value) <= 255;
+    case 'currency':
+      return !value || (value.length === 3 && !/[^A-Z]/.test(value));
+    case 'email':
+      return validContactEmail(value);
+    case 'dueDate':
+    case 'spentDate':
+      return (field === 'dueDate' && !value) || isHarvestDate(value);
+    case 'paymentTerm':
+      return ['', 'custom', 'upon receipt', 'net 15', 'net 30', 'net 45', 'net 60'].includes(value);
+    case 'code':
+      return Buffer.byteLength(value) <= 255;
+    case 'address':
+    case 'notes':
+      return Buffer.byteLength(value) <= 10000;
+    case 'number':
+      return Buffer.byteLength(value) <= 100;
+    case 'subject':
+      return Buffer.byteLength(value) <= 500;
+    default:
+      return false;
+  }
+}
+
+function validContactEmail(value: string): boolean {
+  if (!value) return true;
+  if (Buffer.byteLength(value) > 320) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const [local = '', domain = ''] = parts;
+  const dotAtom = (text: string) =>
+    text
+      .split('.')
+      .every(
+        (part) =>
+          !!part &&
+          [...part].every(
+            (char) =>
+              char.charCodeAt(0) >= 128 || (char >= '!' && char <= '~' && !'()<>[]:;@\\,"'.includes(char)),
+          ),
+      );
+  if (!dotAtom(local)) return false;
+  if (domain.startsWith('[') && domain.endsWith(']'))
+    return !domain.includes('%') && isIP(domain.slice(1, -1)) !== 0;
+  return dotAtom(domain);
 }

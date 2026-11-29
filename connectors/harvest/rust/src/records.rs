@@ -3,7 +3,7 @@
 
 use crate::{models::*, provider_fields::BalanceFields as Fields};
 
-fn valid_date(text: &str) -> bool {
+pub(super) fn valid_date(text: &str) -> bool {
     let b = text.as_bytes();
     if b.len() != 10
         || b[4] != b'-'

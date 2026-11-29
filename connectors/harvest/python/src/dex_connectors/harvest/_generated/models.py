@@ -770,3 +770,179 @@ class DeletedEstimate:
 
 
 setattr(DeletedEstimate, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateClientInput identifies a client and the absolute values to set.
+@dataclass(frozen=True, slots=True)
+class UpdateClientInput:
+    # ID is the positive Harvest client ID.
+    id: int = 0
+    # Name replaces the display name when supplied.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # IsActive sets the active or archived state when supplied.
+    is_active: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isActive', 'dex_json_omit_default': True})
+    # Address replaces the address when supplied; empty clears it.
+    address: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Currency replaces the ISO 4217 currency when supplied.
+    currency: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateClientInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateProjectInput identifies a project and absolute fields to set.
+@dataclass(frozen=True, slots=True)
+class UpdateProjectInput:
+    # ID is the positive Harvest project ID.
+    id: int = 0
+    # Name replaces the project name when supplied.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # IsActive sets whether the project is active or archived.
+    is_active: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isActive', 'dex_json_omit_default': True})
+    # Code replaces the project code when supplied.
+    code: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Notes replace project notes when supplied.
+    notes: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateProjectInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateTimeEntryInput sets absolute values on a logged time entry.
+@dataclass(frozen=True, slots=True)
+class UpdateTimeEntryInput:
+    # ID is the positive time-entry ID.
+    id: int = 0
+    # ProjectID replaces the project when supplied.
+    project_id: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'projectId', 'dex_json_omit_default': True})
+    # TaskID replaces the task when supplied.
+    task_id: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'taskId', 'dex_json_omit_default': True})
+    # SpentDate replaces the YYYY-MM-DD calendar date when supplied.
+    spent_date: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'spentDate', 'dex_json_omit_default': True})
+    # Hours replaces the decimal duration when supplied.
+    hours: float | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Notes replace the text when supplied; empty clears it.
+    notes: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateTimeEntryInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateUserInput sets absolute user details.
+@dataclass(frozen=True, slots=True)
+class UpdateUserInput:
+    # ID is the positive Harvest user ID.
+    id: int = 0
+    # FirstName replaces the first name when supplied.
+    first_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'firstName', 'dex_json_omit_default': True})
+    # LastName replaces the last name when supplied.
+    last_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'lastName', 'dex_json_omit_default': True})
+    # IsActive archives or restores the user when supplied.
+    is_active: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isActive', 'dex_json_omit_default': True})
+    # IsContractor sets contractor status when supplied.
+    is_contractor: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isContractor', 'dex_json_omit_default': True})
+
+
+setattr(UpdateUserInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateContactInput replaces supplied contact fields.
+@dataclass(frozen=True, slots=True)
+class UpdateContactInput:
+    # ID is the positive contact ID.
+    id: int = 0
+    # FirstName replaces the given name when supplied.
+    first_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'firstName', 'dex_json_omit_default': True})
+    # LastName replaces the family name when supplied.
+    last_name: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'lastName', 'dex_json_omit_default': True})
+    # Email replaces the email when supplied; blank clears it.
+    email: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateContactInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateCompanyInput changes the two mutable Harvest company settings.
+@dataclass(frozen=True, slots=True)
+class UpdateCompanyInput:
+    # WantsTimestampTimers selects start-and-end tracking when true, or duration tracking when false.
+    wants_timestamp_timers: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'wantsTimestampTimers', 'dex_json_omit_default': True})
+    # WeeklyCapacitySeconds is the positive number of working seconds per week.
+    weekly_capacity_seconds: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'weeklyCapacitySeconds', 'dex_json_omit_default': True})
+
+
+setattr(UpdateCompanyInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateTaskInput replaces supplied task fields.
+@dataclass(frozen=True, slots=True)
+class UpdateTaskInput:
+    # ID is the positive Harvest task ID.
+    id: int = 0
+    # Name replaces the task label when supplied.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # BillableByDefault replaces the default billable state.
+    billable_by_default: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'billableByDefault', 'dex_json_omit_default': True})
+    # DefaultHourlyRate replaces the nonnegative rate in the account currency.
+    default_hourly_rate: float | None = _dataclass_field(default=None, metadata={'dex_json_name': 'defaultHourlyRate', 'dex_json_omit_default': True})
+    # IsDefault replaces the automatic assignment setting.
+    is_default: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isDefault', 'dex_json_omit_default': True})
+    # IsActive archives or restores the task.
+    is_active: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'isActive', 'dex_json_omit_default': True})
+
+
+setattr(UpdateTaskInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateInvoiceInput sets absolute invoice header fields.
+@dataclass(frozen=True, slots=True)
+class UpdateInvoiceInput:
+    # ID is the positive Harvest invoice ID.
+    id: int = 0
+    # Number replaces the invoice number when supplied.
+    number: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Subject replaces the subject when supplied.
+    subject: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Notes replaces the notes when supplied; blank clears them.
+    notes: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # DueDate replaces the due date as an ISO calendar date.
+    due_date: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'dueDate', 'dex_json_omit_default': True})
+    # PaymentTerm replaces the payment term.
+    payment_term: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'paymentTerm', 'dex_json_omit_default': True})
+
+
+setattr(UpdateInvoiceInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateExpenseInput replaces supplied expense fields.
+@dataclass(frozen=True, slots=True)
+class UpdateExpenseInput:
+    # ID is the positive Harvest expense ID.
+    id: int = 0
+    # SpentDate replaces the occurrence date in ISO form.
+    spent_date: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'spentDate', 'dex_json_omit_default': True})
+    # TotalCost replaces the positive cost in client currency.
+    total_cost: float | None = _dataclass_field(default=None, metadata={'dex_json_name': 'totalCost', 'dex_json_omit_default': True})
+    # Notes replaces the description; blank clears it.
+    notes: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Billable replaces whether the expense is billed.
+    billable: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateExpenseInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# UpdateEstimateInput replaces supplied estimate header fields.
+@dataclass(frozen=True, slots=True)
+class UpdateEstimateInput:
+    # ID is the positive Harvest estimate ID.
+    id: int = 0
+    # Number replaces the estimate number when supplied.
+    number: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Subject replaces the subject when supplied.
+    subject: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Notes replaces the notes when supplied; blank clears them.
+    notes: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateEstimateInput, '__module__', 'dex_connectors.harvest.models')

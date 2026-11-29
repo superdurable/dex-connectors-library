@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Repeatable Harvest resource deletions."""
 
-import json
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Generic, Protocol, TypeVar
@@ -19,15 +18,13 @@ from dex_connectors.sdk import (
     Receipt,
 )
 from dex_connectors.sdk.providerhttp import (
-    BodyTooLargeError,
     ProviderTransportError,
     is_header_safe_credential,
     parse_retry_after,
-    read_bounded_body,
     send_traced,
 )
 
-from ._provider_json import reject_nonfinite_json_number
+from ._provider_json import is_definite_refusal
 
 if TYPE_CHECKING:
     from .client import Client
@@ -113,7 +110,7 @@ class HarvestDeletion(Generic[Input, Output]):
                 return MutationAttempt.retry(
                     self._failure(FailureKind.PROTOCOL, "Unexpected Harvest deletion status")
                 )
-            if status in (400, 401, 403, 404, 411, 413, 414, 415, 422) and await _is_definite_refusal(
+            if status in (400, 401, 403, 404, 411, 413, 414, 415, 422) and await is_definite_refusal(
                 response, self._client.max_response_bytes
             ):
                 if status != 404:
@@ -128,25 +125,3 @@ class HarvestDeletion(Generic[Input, Output]):
             )
         finally:
             await response.aclose()
-
-
-async def _is_definite_refusal(response: httpx.Response, limit: int) -> bool:
-    try:
-        body = await read_bounded_body(response, min(limit, 65536))
-        data = json.loads(body.decode("utf-8", errors="replace"), parse_constant=reject_nonfinite_json_number)
-    except (BodyTooLargeError, ProviderTransportError, ValueError, RecursionError):
-        return False
-    if not isinstance(data, dict) or set(data) != {"error"}:
-        return False
-    error = data["error"]
-    if isinstance(error, str):
-        return any(not char.isspace() or "\x1c" <= char <= "\x1f" for char in error)
-    if not isinstance(error, dict):
-        return False
-    fields = {key.lower(): value for key, value in error.items()}
-    return (
-        type(fields.get("code")) is int
-        and fields["code"] == response.status_code
-        and isinstance(fields.get("status"), str)
-        and bool(fields["status"])
-    )

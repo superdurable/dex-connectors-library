@@ -40,3 +40,9 @@ The deletion Steps take a positive signed 64-bit Harvest ID. A confirmed HTTP 40
 `deleteClient`, `deleteProject`, `deleteTimeEntry`, `deleteTimeEntryExternalReference`, `deleteUser`, `deleteContact`, `deleteTask`, `deleteInvoice`, `deleteExpense`, `deleteEstimate`.
 
 [Runnable deletion example](examples/account-deletions/README.md).
+
+## Record updates
+
+The ten update Steps send a PATCH containing only the supplied fields. They preserve explicit zero, false and empty values where Harvest accepts them. A successful Step returns the updated record. A missing company selects `providerRejected`. A confirmed missing resource on the other updates selects `notFound`.
+
+[Run the account update Worker](examples/account-updates/README.md).

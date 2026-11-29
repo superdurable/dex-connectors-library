@@ -40,15 +40,19 @@ class HarvestAccountFlowTest {
             String op = scenario.path("operation").asText();
             String name =
                     op
-                            + (op.equals("getClient") || op.startsWith("delete")
+                            + (op.equals("getClient")
+                                            || op.startsWith("delete")
+                                            || (op.startsWith("update")
+                                                    && !op.equals("updateCompany"))
                                     ? "-wide-id"
                                     : "-success");
             if (!name.equals(scenario.path("name").asText())
                     || !("GET".equals(scenario.at("/exchanges/0/method").asText())
-                            || op.startsWith("delete"))) continue;
+                            || op.startsWith("delete")
+                            || op.startsWith("update"))) continue;
             tests.add(DynamicTest.dynamicTest(op, () -> verify(op, scenario)));
         }
-        assertEquals(30, tests.size());
+        assertEquals(40, tests.size());
         return tests;
     }
 
@@ -84,6 +88,21 @@ class HarvestAccountFlowTest {
                                             assertEquals(
                                                     entry.getValue().get(0).asText(),
                                                     request.getHeaders().get(entry.getKey())));
+                            if ("PATCH".equals(request.getMethod()))
+                                assertTrue(
+                                        exchange.required("requestBody")
+                                                .equals(
+                                                        (left, right) ->
+                                                                left.isNumber() && right.isNumber()
+                                                                        ? left.decimalValue()
+                                                                                .compareTo(
+                                                                                        right
+                                                                                                .decimalValue())
+                                                                        : left.equals(right)
+                                                                                ? 0
+                                                                                : 1,
+                                                        HarvestClient.JSON.readTree(
+                                                                request.getBody())));
                             boolean isDelete = "DELETE".equals(request.getMethod());
                             boolean first = calls.incrementAndGet() == 1;
                             String reply =
@@ -99,6 +118,86 @@ class HarvestAccountFlowTest {
         JsonNode input = scenario.required("input");
         JsonNode expected = scenario.at("/expected/output");
         switch (operation) {
+            case "updateClient":
+                check(
+                        new UpdateClientFlow(provider.updateClient()),
+                        input,
+                        UpdateClientInput.class,
+                        ClientRecord.class,
+                        expected);
+                break;
+            case "updateProject":
+                check(
+                        new UpdateProjectFlow(provider.updateProject()),
+                        input,
+                        UpdateProjectInput.class,
+                        Project.class,
+                        expected);
+                break;
+            case "updateTimeEntry":
+                check(
+                        new UpdateTimeEntryFlow(provider.updateTimeEntry()),
+                        input,
+                        UpdateTimeEntryInput.class,
+                        TimeEntry.class,
+                        expected);
+                break;
+            case "updateUser":
+                check(
+                        new UpdateUserFlow(provider.updateUser()),
+                        input,
+                        UpdateUserInput.class,
+                        UserRecord.class,
+                        expected);
+                break;
+            case "updateContact":
+                check(
+                        new UpdateContactFlow(provider.updateContact()),
+                        input,
+                        UpdateContactInput.class,
+                        ContactRecord.class,
+                        expected);
+                break;
+            case "updateCompany":
+                check(
+                        new UpdateCompanyFlow(provider.updateCompany()),
+                        input,
+                        UpdateCompanyInput.class,
+                        CompanyRecord.class,
+                        expected);
+                break;
+            case "updateTask":
+                check(
+                        new UpdateTaskFlow(provider.updateTask()),
+                        input,
+                        UpdateTaskInput.class,
+                        TaskRecord.class,
+                        expected);
+                break;
+            case "updateInvoice":
+                check(
+                        new UpdateInvoiceFlow(provider.updateInvoice()),
+                        input,
+                        UpdateInvoiceInput.class,
+                        InvoiceRecord.class,
+                        expected);
+                break;
+            case "updateExpense":
+                check(
+                        new UpdateExpenseFlow(provider.updateExpense()),
+                        input,
+                        UpdateExpenseInput.class,
+                        ExpenseRecord.class,
+                        expected);
+                break;
+            case "updateEstimate":
+                check(
+                        new UpdateEstimateFlow(provider.updateEstimate()),
+                        input,
+                        UpdateEstimateInput.class,
+                        EstimateRecord.class,
+                        expected);
+                break;
             case "deleteClient":
                 check(
                         new DeleteClientFlow(provider.deleteClient()),

@@ -5,8 +5,11 @@ package io.superdurable.dexconnectors.harvest;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import io.superdurable.dexconnectors.sdk.providerhttp.*;
+
 import java.io.IOException;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -17,7 +20,7 @@ final class HarvestRecords {
         if (!valid) throw new IOException("Malformed Harvest provider record");
     }
 
-    private static boolean validDate(String value) {
+    static boolean validDate(String value) {
         if (!value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) return false;
         try {
             LocalDate.parse(value);
@@ -408,5 +411,42 @@ final class HarvestRecords {
         List<TimeEntry> values = new ArrayList<>();
         for (JsonNode row : rows) values.add(timeEntry(row, false));
         return new TimeEntryPage(values, nextCursor(root, "time_entries"));
+    }
+
+    static boolean isDefiniteRefusal(ProviderHttpResponse response, long limit) {
+        try {
+            byte[] body = response.readBoundedBody(Math.min(limit, 65536));
+            JsonNode envelope =
+                    HarvestClient.JSON.readTree(new String(body, StandardCharsets.UTF_8));
+            if (envelope == null
+                    || !envelope.isObject()
+                    || envelope.size() != 1
+                    || !envelope.has("error")) return false;
+            JsonNode error = envelope.get("error");
+            if (error.isTextual()) {
+                return error.textValue()
+                        .codePoints()
+                        .anyMatch(code ->
+                                !(Character.isSpaceChar(code)
+                                        || code >= 9 && code <= 13
+                                        || code == 0x85));
+            }
+            JsonNode code = null, status = null;
+            Iterator<Map.Entry<String, JsonNode>> fields = error.fields();
+            while (fields.hasNext()) {
+                Map.Entry<String, JsonNode> field = fields.next();
+                if (field.getKey().equalsIgnoreCase("code")) code = field.getValue();
+                if (field.getKey().equalsIgnoreCase("status")) status = field.getValue();
+            }
+            return code != null
+                    && code.isIntegralNumber()
+                    && code.canConvertToInt()
+                    && code.intValue() == response.getStatusCode()
+                    && status != null
+                    && status.isTextual()
+                    && !status.textValue().isEmpty();
+        } catch (IOException | BodyTooLargeException invalid) {
+            return false;
+        }
     }
 }

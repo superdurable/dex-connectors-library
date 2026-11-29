@@ -210,6 +210,65 @@ from .._generated.mock import list_users_invalid_response as list_users_invalid_
 from .._generated.mock import list_users_listed as list_users_listed
 from .._generated.mock import list_users_provider_rejected as list_users_provider_rejected
 from .._generated.mock import list_users_retry as list_users_retry
+from .._generated.mock import update_client_default_answer as update_client_default_answer
+from .._generated.mock import update_client_defect as update_client_defect
+from .._generated.mock import update_client_not_found as update_client_not_found
+from .._generated.mock import update_client_provider_rejected as update_client_provider_rejected
+from .._generated.mock import update_client_retry as update_client_retry
+from .._generated.mock import update_client_updated as update_client_updated
+from .._generated.mock import update_company_default_answer as update_company_default_answer
+from .._generated.mock import update_company_defect as update_company_defect
+from .._generated.mock import update_company_provider_rejected as update_company_provider_rejected
+from .._generated.mock import update_company_retry as update_company_retry
+from .._generated.mock import update_company_updated as update_company_updated
+from .._generated.mock import update_contact_default_answer as update_contact_default_answer
+from .._generated.mock import update_contact_defect as update_contact_defect
+from .._generated.mock import update_contact_not_found as update_contact_not_found
+from .._generated.mock import update_contact_provider_rejected as update_contact_provider_rejected
+from .._generated.mock import update_contact_retry as update_contact_retry
+from .._generated.mock import update_contact_updated as update_contact_updated
+from .._generated.mock import update_estimate_default_answer as update_estimate_default_answer
+from .._generated.mock import update_estimate_defect as update_estimate_defect
+from .._generated.mock import update_estimate_not_found as update_estimate_not_found
+from .._generated.mock import update_estimate_provider_rejected as update_estimate_provider_rejected
+from .._generated.mock import update_estimate_retry as update_estimate_retry
+from .._generated.mock import update_estimate_updated as update_estimate_updated
+from .._generated.mock import update_expense_default_answer as update_expense_default_answer
+from .._generated.mock import update_expense_defect as update_expense_defect
+from .._generated.mock import update_expense_not_found as update_expense_not_found
+from .._generated.mock import update_expense_provider_rejected as update_expense_provider_rejected
+from .._generated.mock import update_expense_retry as update_expense_retry
+from .._generated.mock import update_expense_updated as update_expense_updated
+from .._generated.mock import update_invoice_default_answer as update_invoice_default_answer
+from .._generated.mock import update_invoice_defect as update_invoice_defect
+from .._generated.mock import update_invoice_not_found as update_invoice_not_found
+from .._generated.mock import update_invoice_provider_rejected as update_invoice_provider_rejected
+from .._generated.mock import update_invoice_retry as update_invoice_retry
+from .._generated.mock import update_invoice_updated as update_invoice_updated
+from .._generated.mock import update_project_default_answer as update_project_default_answer
+from .._generated.mock import update_project_defect as update_project_defect
+from .._generated.mock import update_project_not_found as update_project_not_found
+from .._generated.mock import update_project_provider_rejected as update_project_provider_rejected
+from .._generated.mock import update_project_retry as update_project_retry
+from .._generated.mock import update_project_updated as update_project_updated
+from .._generated.mock import update_task_default_answer as update_task_default_answer
+from .._generated.mock import update_task_defect as update_task_defect
+from .._generated.mock import update_task_not_found as update_task_not_found
+from .._generated.mock import update_task_provider_rejected as update_task_provider_rejected
+from .._generated.mock import update_task_retry as update_task_retry
+from .._generated.mock import update_task_updated as update_task_updated
+from .._generated.mock import update_time_entry_default_answer as update_time_entry_default_answer
+from .._generated.mock import update_time_entry_defect as update_time_entry_defect
+from .._generated.mock import update_time_entry_not_found as update_time_entry_not_found
+from .._generated.mock import update_time_entry_provider_rejected as update_time_entry_provider_rejected
+from .._generated.mock import update_time_entry_retry as update_time_entry_retry
+from .._generated.mock import update_time_entry_updated as update_time_entry_updated
+from .._generated.mock import update_user_default_answer as update_user_default_answer
+from .._generated.mock import update_user_defect as update_user_defect
+from .._generated.mock import update_user_not_found as update_user_not_found
+from .._generated.mock import update_user_provider_rejected as update_user_provider_rejected
+from .._generated.mock import update_user_retry as update_user_retry
+from .._generated.mock import update_user_updated as update_user_updated
 from ..client import CONNECTOR_ID as CONNECTOR_ID
 from ..client import LIST_PROJECTS_DEFINITION as LIST_PROJECTS_DEFINITION
 from ..client import LIST_TIME_ENTRIES_DEFINITION as LIST_TIME_ENTRIES_DEFINITION
@@ -226,6 +285,65 @@ from ..models import TimeEntryPage as TimeEntryPage
 from ..models import TimeEntryProject as TimeEntryProject
 
 __all__ = [
+    "update_client_updated",
+    "update_client_not_found",
+    "update_client_provider_rejected",
+    "update_client_defect",
+    "update_client_retry",
+    "update_client_default_answer",
+    "update_project_updated",
+    "update_project_not_found",
+    "update_project_provider_rejected",
+    "update_project_defect",
+    "update_project_retry",
+    "update_project_default_answer",
+    "update_time_entry_updated",
+    "update_time_entry_not_found",
+    "update_time_entry_provider_rejected",
+    "update_time_entry_defect",
+    "update_time_entry_retry",
+    "update_time_entry_default_answer",
+    "update_user_updated",
+    "update_user_not_found",
+    "update_user_provider_rejected",
+    "update_user_defect",
+    "update_user_retry",
+    "update_user_default_answer",
+    "update_contact_updated",
+    "update_contact_not_found",
+    "update_contact_provider_rejected",
+    "update_contact_defect",
+    "update_contact_retry",
+    "update_contact_default_answer",
+    "update_company_updated",
+    "update_company_provider_rejected",
+    "update_company_defect",
+    "update_company_retry",
+    "update_company_default_answer",
+    "update_task_updated",
+    "update_task_not_found",
+    "update_task_provider_rejected",
+    "update_task_defect",
+    "update_task_retry",
+    "update_task_default_answer",
+    "update_invoice_updated",
+    "update_invoice_not_found",
+    "update_invoice_provider_rejected",
+    "update_invoice_defect",
+    "update_invoice_retry",
+    "update_invoice_default_answer",
+    "update_expense_updated",
+    "update_expense_not_found",
+    "update_expense_provider_rejected",
+    "update_expense_defect",
+    "update_expense_retry",
+    "update_expense_default_answer",
+    "update_estimate_updated",
+    "update_estimate_not_found",
+    "update_estimate_provider_rejected",
+    "update_estimate_defect",
+    "update_estimate_retry",
+    "update_estimate_default_answer",
     "delete_client_deleted",
     "delete_client_not_found",
     "delete_client_provider_rejected",

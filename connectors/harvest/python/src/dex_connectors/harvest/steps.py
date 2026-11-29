@@ -51,6 +51,16 @@ from ._generated.steps import (
     new_list_time_entries_step as new_list_time_entries_step,
 )
 from ._generated.steps import new_list_users_step as new_list_users_step
+from ._generated.steps import new_update_client_step as new_update_client_step
+from ._generated.steps import new_update_company_step as new_update_company_step
+from ._generated.steps import new_update_contact_step as new_update_contact_step
+from ._generated.steps import new_update_estimate_step as new_update_estimate_step
+from ._generated.steps import new_update_expense_step as new_update_expense_step
+from ._generated.steps import new_update_invoice_step as new_update_invoice_step
+from ._generated.steps import new_update_project_step as new_update_project_step
+from ._generated.steps import new_update_task_step as new_update_task_step
+from ._generated.steps import new_update_time_entry_step as new_update_time_entry_step
+from ._generated.steps import new_update_user_step as new_update_user_step
 from .connection import Connection as Connection
 from .models import ListProjectsInput as ListProjectsInput
 from .models import ListTimeEntriesInput as ListTimeEntriesInput

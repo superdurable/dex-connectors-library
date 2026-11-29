@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Harvest account client, read operations, and resource deletion bindings."""
 
-import calendar
 import json
 import math
 import re
@@ -55,6 +54,7 @@ from ._generated.definitions import LIST_TIME_ENTRIES_DEFINITION as LIST_TIME_EN
 from ._generated.definitions import LIST_TIME_ENTRIES_OPERATION_ID as LIST_TIME_ENTRIES_OPERATION_ID
 from ._generated.definitions import LISTED as LISTED
 from ._generated.definitions import PROVIDER_REJECTED as PROVIDER_REJECTED
+from ._provider_json import provider_fields as _provider_fields
 from ._provider_json import reject_nonfinite_json_number
 from .deletions import HarvestDeletion
 from .models import (
@@ -63,6 +63,8 @@ from .models import (
     ProjectPage,
     TimeEntryPage,
 )
+from .updates import HarvestUpdate
+from .updates import is_harvest_date as _is_harvest_date
 
 _DEFAULT_BASE_URL = "https://api.harvestapp.com/v2"
 _DEFAULT_TIMEOUT_SECONDS = 30
@@ -352,6 +354,116 @@ class Client:
             _decode_estimate_record,
             "found",
             "notFound",
+        )
+
+    def update_client(self) -> HarvestUpdate[models.UpdateClientInput, models.ClientRecord]:
+        """Set the supplied fields on the selected Harvest client."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_CLIENT_DEFINITION,
+            "/clients",
+            models.UpdateClientInput,
+            models.ClientRecord,
+            _decode_client_record,
+        )
+
+    def update_project(self) -> HarvestUpdate[models.UpdateProjectInput, models.Project]:
+        """Set the supplied fields on the selected Harvest project."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_PROJECT_DEFINITION,
+            "/projects",
+            models.UpdateProjectInput,
+            models.Project,
+            _decode_project,
+        )
+
+    def update_time_entry(self) -> HarvestUpdate[models.UpdateTimeEntryInput, models.TimeEntry]:
+        """Set the supplied fields on the selected Harvest time entry."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_TIME_ENTRY_DEFINITION,
+            "/time_entries",
+            models.UpdateTimeEntryInput,
+            models.TimeEntry,
+            _decode_time_entry,
+        )
+
+    def update_user(self) -> HarvestUpdate[models.UpdateUserInput, models.UserRecord]:
+        """Set the supplied fields on the selected Harvest user."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_USER_DEFINITION,
+            "/users",
+            models.UpdateUserInput,
+            models.UserRecord,
+            _decode_user_record,
+        )
+
+    def update_contact(self) -> HarvestUpdate[models.UpdateContactInput, models.ContactRecord]:
+        """Set the supplied fields on the selected Harvest contact."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_CONTACT_DEFINITION,
+            "/contacts",
+            models.UpdateContactInput,
+            models.ContactRecord,
+            _decode_contact_record,
+        )
+
+    def update_company(self) -> HarvestUpdate[models.UpdateCompanyInput, models.CompanyRecord]:
+        """Set the supplied fields on the selected Harvest company."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_COMPANY_DEFINITION,
+            "/company",
+            models.UpdateCompanyInput,
+            models.CompanyRecord,
+            _decode_company_record,
+        )
+
+    def update_task(self) -> HarvestUpdate[models.UpdateTaskInput, models.TaskRecord]:
+        """Set the supplied fields on the selected Harvest task."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_TASK_DEFINITION,
+            "/tasks",
+            models.UpdateTaskInput,
+            models.TaskRecord,
+            _decode_task_record,
+        )
+
+    def update_invoice(self) -> HarvestUpdate[models.UpdateInvoiceInput, models.InvoiceRecord]:
+        """Set the supplied fields on the selected Harvest invoice."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_INVOICE_DEFINITION,
+            "/invoices",
+            models.UpdateInvoiceInput,
+            models.InvoiceRecord,
+            _decode_invoice_record,
+        )
+
+    def update_expense(self) -> HarvestUpdate[models.UpdateExpenseInput, models.ExpenseRecord]:
+        """Set the supplied fields on the selected Harvest expense."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_EXPENSE_DEFINITION,
+            "/expenses",
+            models.UpdateExpenseInput,
+            models.ExpenseRecord,
+            _decode_expense_record,
+        )
+
+    def update_estimate(self) -> HarvestUpdate[models.UpdateEstimateInput, models.EstimateRecord]:
+        """Set the supplied fields on the selected Harvest estimate."""
+        return HarvestUpdate(
+            self,
+            definitions.UPDATE_ESTIMATE_DEFINITION,
+            "/estimates",
+            models.UpdateEstimateInput,
+            models.EstimateRecord,
+            _decode_estimate_record,
         )
 
     def delete_client(self) -> HarvestDeletion[models.DeleteClientInput, models.DeletedClient]:
@@ -687,17 +799,6 @@ def _next_cursor(document: dict[str, Any], path: str) -> str:
     if _SAFE_KEY.fullmatch(cursor) is None:
         raise ValueError
     return cursor
-
-
-def _provider_fields(fields: dict[str, Any]) -> dict[str, Any]:
-    return {key.lower().replace("ſ", "s").replace("K", "k"): value for key, value in fields.items()}
-
-
-def _is_harvest_date(text: str) -> bool:
-    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
-        return False
-    year, month, day = map(int, text.split("-"))
-    return 1 <= month <= 12 and 1 <= day <= calendar.monthrange(year, month)[1]
 
 
 def _record_path(path: str, identifier: int) -> str:

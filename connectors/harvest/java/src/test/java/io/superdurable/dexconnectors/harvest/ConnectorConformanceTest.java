@@ -40,6 +40,16 @@ class ConnectorConformanceTest extends QueryScenarios {
                                 "getExpense",
                                 "listEstimates",
                                 "getEstimate",
+                                "updateClient",
+                                "updateProject",
+                                "updateTimeEntry",
+                                "updateUser",
+                                "updateContact",
+                                "updateCompany",
+                                "updateTask",
+                                "updateInvoice",
+                                "updateExpense",
+                                "updateEstimate",
                                 "deleteClient",
                                 "deleteProject",
                                 "deleteTimeEntry",
@@ -69,16 +79,6 @@ class ConnectorConformanceTest extends QueryScenarios {
             case "createTimeEntryByStartEnd":
             case "createUser":
             case "stopTimeEntry":
-            case "updateClient":
-            case "updateCompany":
-            case "updateContact":
-            case "updateEstimate":
-            case "updateExpense":
-            case "updateInvoice":
-            case "updateProject":
-            case "updateTask":
-            case "updateTimeEntry":
-            case "updateUser":
                 return true;
             default:
                 return false;
@@ -97,6 +97,96 @@ class ConnectorConformanceTest extends QueryScenarios {
         HarvestClient client = provider(scenario, credentials, transport);
         JsonNode input = scenario.required("input");
         switch (scenario.required("operation").asText()) {
+            case "updateClient":
+                MutationScenarios.replay(
+                        client.updateClient(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateClientInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateProject":
+                MutationScenarios.replay(
+                        client.updateProject(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateProjectInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateTimeEntry":
+                MutationScenarios.replay(
+                        client.updateTimeEntry(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateTimeEntryInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateUser":
+                MutationScenarios.replay(
+                        client.updateUser(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateUserInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateContact":
+                MutationScenarios.replay(
+                        client.updateContact(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateContactInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateCompany":
+                MutationScenarios.replay(
+                        client.updateCompany(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateCompanyInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateTask":
+                MutationScenarios.replay(
+                        client.updateTask(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateTaskInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateInvoice":
+                MutationScenarios.replay(
+                        client.updateInvoice(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateInvoiceInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateExpense":
+                MutationScenarios.replay(
+                        client.updateExpense(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateExpenseInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "updateEstimate":
+                MutationScenarios.replay(
+                        client.updateEstimate(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, UpdateEstimateInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
             case "deleteClient":
                 MutationScenarios.replay(
                         client.deleteClient(),

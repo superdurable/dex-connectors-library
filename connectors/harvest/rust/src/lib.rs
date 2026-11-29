@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Bind Harvest's account queries and deletions to durable Dex Steps.
+//! Bind Harvest's account operations to durable Dex Steps.
 
 #[rustfmt::skip]
 mod generated_definitions;
 mod client;
 mod deletes;
+mod updates;
 pub use deletes::*;
+pub use updates::*;
 mod models;
 mod operations;
 mod provider_fields;

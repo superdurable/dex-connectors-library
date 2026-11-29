@@ -17,7 +17,7 @@ import connector_scenarios as conformance  # noqa: E402
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/harvest/scenarios.json")
-    if scenario["operation"].startswith(("list", "get", "delete"))
+    if scenario["operation"].startswith(("list", "get", "delete", "update"))
 ]
 CONNECTION = sdk.ConnectionRef("harvest", "harvest")
 ADAPTER = conformance.PythonOperationAdapter(

@@ -669,6 +669,336 @@ public final class HarvestSteps {
                 GetEstimateResult::new);
     }
 
+    /** Concrete Dex Step input for a UpdateClient result. */
+    public static final class UpdateClientResult extends MutationResult<ClientRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateClientResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ClientRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateClient mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateClientInput, ClientRecord, UpdateClientResult>
+                    newUpdateClientStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateClientInput, ClientRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateClientInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateClientResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateProject result. */
+    public static final class UpdateProjectResult extends MutationResult<Project> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateProjectResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Project value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateProject mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateProjectInput, Project, UpdateProjectResult>
+                    newUpdateProjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateProjectInput, Project> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateProjectInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateProjectResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateTimeEntry result. */
+    public static final class UpdateTimeEntryResult extends MutationResult<TimeEntry> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateTimeEntryResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TimeEntry value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateTimeEntry mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateTimeEntryInput, TimeEntry, UpdateTimeEntryResult>
+                    newUpdateTimeEntryStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateTimeEntryInput, TimeEntry> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateTimeEntryInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateTimeEntryResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateUser result. */
+    public static final class UpdateUserResult extends MutationResult<UserRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateUserResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") UserRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateUser mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateUserInput, UserRecord, UpdateUserResult>
+                    newUpdateUserStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateUserInput, UserRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateUserInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateUserResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateContact result. */
+    public static final class UpdateContactResult extends MutationResult<ContactRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateContactResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ContactRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateContact mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateContactInput, ContactRecord, UpdateContactResult>
+                    newUpdateContactStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateContactInput, ContactRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateContactInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateContactResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateCompany result. */
+    public static final class UpdateCompanyResult extends MutationResult<CompanyRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateCompanyResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") CompanyRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateCompany mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateCompanyInput, CompanyRecord, UpdateCompanyResult>
+                    newUpdateCompanyStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateCompanyInput, CompanyRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateCompanyInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateCompanyResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateTask result. */
+    public static final class UpdateTaskResult extends MutationResult<TaskRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateTaskResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TaskRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateTask mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateTaskInput, TaskRecord, UpdateTaskResult>
+                    newUpdateTaskStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateTaskInput, TaskRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateTaskInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateTaskResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateInvoice result. */
+    public static final class UpdateInvoiceResult extends MutationResult<InvoiceRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateInvoiceResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InvoiceRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateInvoice mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateInvoiceInput, InvoiceRecord, UpdateInvoiceResult>
+                    newUpdateInvoiceStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateInvoiceInput, InvoiceRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateInvoiceInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateInvoiceResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateExpense result. */
+    public static final class UpdateExpenseResult extends MutationResult<ExpenseRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateExpenseResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ExpenseRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateExpense mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateExpenseInput, ExpenseRecord, UpdateExpenseResult>
+                    newUpdateExpenseStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateExpenseInput, ExpenseRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateExpenseInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateExpenseResult::new);
+    }
+
+    /** Concrete Dex Step input for a UpdateEstimate result. */
+    public static final class UpdateEstimateResult extends MutationResult<EstimateRecord> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateEstimateResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EstimateRecord value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the UpdateEstimate mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateEstimateInput, EstimateRecord, UpdateEstimateResult>
+                    newUpdateEstimateStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateEstimateInput, EstimateRecord> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateEstimateInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateEstimateResult::new);
+    }
+
     /** Concrete Dex Step input for a DeleteClient result. */
     public static final class DeleteClientResult extends MutationResult<DeletedClient> {
         /** Restore the selected branch and its receipt from Dex. */

@@ -632,3 +632,198 @@ pub struct DeletedEstimate {
     /// Positive Harvest resource identifier.
     pub id: i64,
 }
+
+/// Set the supplied fields on the selected Harvest client.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateClientInput {
+    /// Address replaces the address when supplied; empty clears it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
+    /// Currency replaces the ISO 4217 currency when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    /// ID is the positive Harvest client ID.
+    pub id: i64,
+    /// IsActive sets the active or archived state when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
+    /// Name replaces the display name when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+/// Set the supplied fields on the selected Harvest project.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateProjectInput {
+    /// Code replaces the project code when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    /// ID is the positive Harvest project ID.
+    pub id: i64,
+    /// IsActive sets whether the project is active or archived.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
+    /// Name replaces the project name when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Notes replace project notes when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// Set the supplied fields on the selected Harvest time entry.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateTimeEntryInput {
+    /// Hours replaces the decimal duration when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hours: Option<f64>,
+    /// ID is the positive time-entry ID.
+    pub id: i64,
+    /// Notes replace the text when supplied; empty clears it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    /// ProjectID replaces the project when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_id: Option<i64>,
+    /// SpentDate replaces the YYYY-MM-DD calendar date when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spent_date: Option<String>,
+    /// TaskID replaces the task when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<i64>,
+}
+
+/// Set the supplied fields on the selected Harvest user.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateUserInput {
+    /// FirstName replaces the first name when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_name: Option<String>,
+    /// ID is the positive Harvest user ID.
+    pub id: i64,
+    /// IsActive archives or restores the user when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
+    /// IsContractor sets contractor status when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_contractor: Option<bool>,
+    /// LastName replaces the last name when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_name: Option<String>,
+}
+
+/// Set the supplied fields on the selected Harvest contact.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateContactInput {
+    /// Email replaces the email when supplied; blank clears it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    /// FirstName replaces the given name when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_name: Option<String>,
+    /// ID is the positive contact ID.
+    pub id: i64,
+    /// LastName replaces the family name when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_name: Option<String>,
+}
+
+/// Set the supplied fields on the selected Harvest company.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateCompanyInput {
+    /// WantsTimestampTimers selects start-and-end tracking when true, or duration tracking when false.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wants_timestamp_timers: Option<bool>,
+    /// WeeklyCapacitySeconds is the positive number of working seconds per week.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weekly_capacity_seconds: Option<i64>,
+}
+
+/// Set the supplied fields on the selected Harvest task.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateTaskInput {
+    /// BillableByDefault replaces the default billable state.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub billable_by_default: Option<bool>,
+    /// DefaultHourlyRate replaces the nonnegative rate in the account currency.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_hourly_rate: Option<f64>,
+    /// ID is the positive Harvest task ID.
+    pub id: i64,
+    /// IsActive archives or restores the task.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_active: Option<bool>,
+    /// IsDefault replaces the automatic assignment setting.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_default: Option<bool>,
+    /// Name replaces the task label when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+/// Set the supplied fields on the selected Harvest invoice.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateInvoiceInput {
+    /// DueDate replaces the due date as an ISO calendar date.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub due_date: Option<String>,
+    /// ID is the positive Harvest invoice ID.
+    pub id: i64,
+    /// Notes replaces the notes when supplied; blank clears them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    /// Number replaces the invoice number when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub number: Option<String>,
+    /// PaymentTerm replaces the payment term.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub payment_term: Option<String>,
+    /// Subject replaces the subject when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject: Option<String>,
+}
+
+/// Set the supplied fields on the selected Harvest expense.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateExpenseInput {
+    /// Billable replaces whether the expense is billed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub billable: Option<bool>,
+    /// ID is the positive Harvest expense ID.
+    pub id: i64,
+    /// Notes replaces the description; blank clears it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    /// SpentDate replaces the occurrence date in ISO form.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spent_date: Option<String>,
+    /// TotalCost replaces the positive cost in client currency.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_cost: Option<f64>,
+}
+
+/// Set the supplied fields on the selected Harvest estimate.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateEstimateInput {
+    /// ID is the positive Harvest estimate ID.
+    pub id: i64,
+    /// Notes replaces the notes when supplied; blank clears them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    /// Number replaces the estimate number when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub number: Option<String>,
+    /// Subject replaces the subject when supplied.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject: Option<String>,
+}

@@ -49,6 +49,51 @@
       }
     },
     {
+      "name": "newUpdateCompanyStep",
+      "kind": "mutation",
+      "operationId": "updateCompany",
+      "inputType": "UpdateCompanyInput",
+      "description": "Set the account's timer style or weekly capacity.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCompanyInput changes the two mutable Harvest company settings.",
+        "properties": {
+          "wantsTimestampTimers": {
+            "description": "WantsTimestampTimers selects start-and-end tracking when true, or duration tracking when false.",
+            "type": "boolean"
+          },
+          "weeklyCapacitySeconds": {
+            "description": "WeeklyCapacitySeconds is the positive number of working seconds per week.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
       "name": "newListClientsStep",
       "kind": "query",
       "operationId": "listClients",
@@ -144,6 +189,71 @@
           "id": {
             "description": "ID is the client ID in Harvest.",
             "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateClientStep",
+      "kind": "mutation",
+      "operationId": "updateClient",
+      "inputType": "UpdateClientInput",
+      "description": "Set selected Harvest client fields with an idempotent PATCH.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateClientInput identifies a client and the absolute values to set.",
+        "properties": {
+          "address": {
+            "description": "Address replaces the address when supplied; empty clears it.",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency replaces the ISO 4217 currency when supplied.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive Harvest client ID.",
+            "type": "integer"
+          },
+          "isActive": {
+            "description": "IsActive sets the active or archived state when supplied.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name replaces the display name when supplied.",
+            "type": "string"
           }
         },
         "required": [
@@ -309,6 +419,67 @@
       }
     },
     {
+      "name": "newUpdateContactStep",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Update contact through the Harvest Client Contacts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces supplied contact fields.",
+        "properties": {
+          "email": {
+            "description": "Email replaces the email when supplied; blank clears it.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the given name when supplied.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive contact ID.",
+            "type": "integer"
+          },
+          "lastName": {
+            "description": "LastName replaces the family name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newDeleteContactStep",
       "kind": "mutation",
       "operationId": "deleteContact",
@@ -455,6 +626,75 @@
         "properties": {
           "id": {
             "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTaskStep",
+      "kind": "mutation",
+      "operationId": "updateTask",
+      "inputType": "UpdateTaskInput",
+      "description": "Update a Harvest task.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTaskInput replaces supplied task fields.",
+        "properties": {
+          "billableByDefault": {
+            "description": "BillableByDefault replaces the default billable state.",
+            "type": "boolean"
+          },
+          "defaultHourlyRate": {
+            "description": "DefaultHourlyRate replaces the nonnegative rate in the account currency.",
+            "type": "number"
+          },
+          "id": {
+            "description": "ID is the positive Harvest task ID.",
+            "type": "integer"
+          },
+          "isActive": {
+            "description": "IsActive archives or restores the task.",
+            "type": "boolean"
+          },
+          "isDefault": {
+            "description": "IsDefault replaces the automatic assignment setting.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name replaces the task label when supplied.",
+            "type": "string"
           }
         },
         "required": [
@@ -623,6 +863,75 @@
       }
     },
     {
+      "name": "newUpdateInvoiceStep",
+      "kind": "mutation",
+      "operationId": "updateInvoice",
+      "inputType": "UpdateInvoiceInput",
+      "description": "Update a Harvest invoice.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInvoiceInput sets absolute invoice header fields.",
+        "properties": {
+          "dueDate": {
+            "description": "DueDate replaces the due date as an ISO calendar date.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive Harvest invoice ID.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes replaces the notes when supplied; blank clears them.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number replaces the invoice number when supplied.",
+            "type": "string"
+          },
+          "paymentTerm": {
+            "description": "PaymentTerm replaces the payment term.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject replaces the subject when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newDeleteInvoiceStep",
       "kind": "mutation",
       "operationId": "deleteInvoice",
@@ -769,6 +1078,71 @@
         "properties": {
           "id": {
             "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateExpenseStep",
+      "kind": "mutation",
+      "operationId": "updateExpense",
+      "inputType": "UpdateExpenseInput",
+      "description": "Update a Harvest expense.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateExpenseInput replaces supplied expense fields.",
+        "properties": {
+          "billable": {
+            "description": "Billable replaces whether the expense is billed.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "ID is the positive Harvest expense ID.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes replaces the description; blank clears it.",
+            "type": "string"
+          },
+          "spentDate": {
+            "description": "SpentDate replaces the occurrence date in ISO form.",
+            "type": "string"
+          },
+          "totalCost": {
+            "description": "TotalCost replaces the positive cost in client currency.",
+            "type": "number"
           }
         },
         "required": [
@@ -928,6 +1302,67 @@
         "properties": {
           "id": {
             "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateEstimateStep",
+      "kind": "mutation",
+      "operationId": "updateEstimate",
+      "inputType": "UpdateEstimateInput",
+      "description": "Update a Harvest estimate.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateEstimateInput replaces supplied estimate header fields.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive Harvest estimate ID.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes replaces the notes when supplied; blank clears them.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number replaces the estimate number when supplied.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject replaces the subject when supplied.",
+            "type": "string"
           }
         },
         "required": [
@@ -1130,6 +1565,71 @@
       }
     },
     {
+      "name": "newUpdateUserStep",
+      "kind": "mutation",
+      "operationId": "updateUser",
+      "inputType": "UpdateUserInput",
+      "description": "Update user through the Harvest Users API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateUserInput sets absolute user details.",
+        "properties": {
+          "firstName": {
+            "description": "FirstName replaces the first name when supplied.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive Harvest user ID.",
+            "type": "integer"
+          },
+          "isActive": {
+            "description": "IsActive archives or restores the user when supplied.",
+            "type": "boolean"
+          },
+          "isContractor": {
+            "description": "IsContractor sets contractor status when supplied.",
+            "type": "boolean"
+          },
+          "lastName": {
+            "description": "LastName replaces the last name when supplied.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newDeleteUserStep",
       "kind": "mutation",
       "operationId": "deleteUser",
@@ -1283,6 +1783,75 @@
       }
     },
     {
+      "name": "newUpdateTimeEntryStep",
+      "kind": "mutation",
+      "operationId": "updateTimeEntry",
+      "inputType": "UpdateTimeEntryInput",
+      "description": "Update time entry through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTimeEntryInput sets absolute values on a logged time entry.",
+        "properties": {
+          "hours": {
+            "description": "Hours replaces the decimal duration when supplied.",
+            "type": "number"
+          },
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          },
+          "notes": {
+            "description": "Notes replace the text when supplied; empty clears it.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID replaces the project when supplied.",
+            "type": "integer"
+          },
+          "spentDate": {
+            "description": "SpentDate replaces the YYYY-MM-DD calendar date when supplied.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID replaces the task when supplied.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newDeleteTimeEntryStep",
       "kind": "mutation",
       "operationId": "deleteTimeEntry",
@@ -1426,6 +1995,71 @@
           "id": {
             "description": "ID is the positive Harvest project ID.",
             "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateProjectStep",
+      "kind": "mutation",
+      "operationId": "updateProject",
+      "inputType": "UpdateProjectInput",
+      "description": "Set absolute fields on a Harvest project.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProjectInput identifies a project and absolute fields to set.",
+        "properties": {
+          "code": {
+            "description": "Code replaces the project code when supplied.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the positive Harvest project ID.",
+            "type": "integer"
+          },
+          "isActive": {
+            "description": "IsActive sets whether the project is active or archived.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Name replaces the project name when supplied.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes replace project notes when supplied.",
+            "type": "string"
           }
         },
         "required": [
