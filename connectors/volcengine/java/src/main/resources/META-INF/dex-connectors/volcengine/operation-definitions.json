@@ -1,0 +1,42 @@
+{
+  "describeRegions": {
+    "branches": [
+      {
+        "description": "ECS returned one region page, which may be empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "ECS rejected the access key, permission, or query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "ECS returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "volcengine",
+      "operationId": "describeRegions"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

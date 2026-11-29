@@ -40,8 +40,8 @@ async def test_regions_retries_503(tmp_path: Path) -> None:
         return httpx.Response(
             200,
             json={
-                "Regions": {
-                    "Region": [
+                "regions": {
+                    "region": [
                         {
                             "RegionId": "cn-hangzhou",
                             "LocalName": "华东1（杭州）",

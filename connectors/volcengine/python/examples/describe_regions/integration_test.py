@@ -30,6 +30,7 @@ async def test_describe_regions_through_dex(tmp_path: Path) -> None:
     """Run the checked-in Flow across Worker, Client, and persistence boundaries."""
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     responses = [
+        (403, '{"ResponseMetadata":{"Error":{"Code":"FlowLimitExceeded"}}}'),
         (
             200,
             '{"ResponseMetadata":{"RequestId":"request-1","Action":"DescribeRegions","Version":"2020-04-01","Service":"ecs","Region":"cn-beijing"},"Result":{"NextToken":"another-page=","Regions":[{"RegionId":"cn-beijing"},{"RegionId":"cn-shanghai"}]}}',
@@ -38,6 +39,7 @@ async def test_describe_regions_through_dex(tmp_path: Path) -> None:
     requests: list[httpx.Request] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
+        assert b"NextToken=%2B%20%2F%2A~%E9%9B%AA" in request.url.raw_path
         requests.append(request)
         status, body = responses[len(requests) - 1]
         return httpx.Response(status, content=body.encode())
@@ -57,13 +59,13 @@ async def test_describe_regions_through_dex(tmp_path: Path) -> None:
             async with dex.AsyncClient(registry, cache, dex.ClientOptions(server_address=address)) as client:
                 flow_id = f"volcengine-python-{uuid4().hex}"
                 await client.start_flow(
-                    flow, flow_id, DescribeRegionsInput(max_results=20, next_token="next-page=")
+                    flow, flow_id, DescribeRegionsInput(max_results=20, next_token="+ /*~雪")
                 )
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=40)), 45)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 output = result.single_output(DescribeRegionsOutput)
                 assert output.next_token == "another-page="
-                assert len(requests) == 1
+                assert len(requests) == 2
         finally:
             await worker.stop()
             await worker_task

@@ -7,3 +7,5 @@ Requests use [Volcengine's HMAC-SHA256 signature](https://docs.volcengine.com/do
 No live Volcengine authorization or ECS response was exercised by the mock tests.
 
 The [TypeScript package and runnable Flow](typescript/) replay the Go provider scenarios for `describeRegions`.
+
+The [Java](java/README.md) and [Rust](rust/README.md) packages include runnable DescribeRegions Workers.

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -13,7 +13,6 @@ import { expect, it } from 'vitest';
 import { ConnectionName, ECSRegionsFlow } from '../../examples/regions/flow.js';
 import { AlibabaClient } from '../../src/client.js';
 import { newConnection, type DescribeRegionsOutput } from '../../src/index.js';
-import { EmptyPayloadSHA256, SignedHeaderNames, signACS3Request } from '../../src/signature.js';
 
 it('retries a signed ECS request through Dex and persists the region list', async () => {
   const dexAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
@@ -22,18 +21,22 @@ it('retries a signed ECS request through Dex and persists the region list', asyn
   const nonces = new Set<string>();
   const server = createServer((request, response) => {
     requests++;
-    const host = request.headers.host ?? '';
     const date = request.headers['x-acs-date'];
     const nonce = request.headers['x-acs-signature-nonce'];
     if (typeof date !== 'string' || typeof nonce !== 'string') { response.writeHead(400).end(); return; }
     nonces.add(nonce);
-    const signature = signACS3Request('test-access-key-secret', 'GET', host, 'DescribeRegions', '', date, nonce);
+    const EmptyPayloadSHA256 = createHash('sha256').digest('hex');
+    const SignedHeaderNames = 'host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version';
+    const headers = SignedHeaderNames.split(';').map(name => name + ':' + request.headers[name] + '\n').join('');
+    const canonical = ['GET', '/', '', headers, SignedHeaderNames, EmptyPayloadSHA256].join('\n');
+    const digest = createHash('sha256').update(canonical).digest('hex');
+    const signature = createHmac('sha256', 'test-access-key-secret').update('ACS3-HMAC-SHA256\n' + digest).digest('hex');
     const authorization = `ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=${SignedHeaderNames},Signature=${signature}`;
     if (request.method !== 'GET' || request.url !== '/' || request.headers.authorization !== authorization || request.headers['x-acs-content-sha256'] !== EmptyPayloadSHA256 || request.headers['x-acs-version'] !== '2014-05-26') {
       response.writeHead(400).end(); return;
     }
     if (requests === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ Regions: { Region: [{ RegionId: 'cn-hangzhou', LocalName: '华东1（杭州）', RegionEndpoint: 'ecs.cn-hangzhou.aliyuncs.com', Status: 'available' }] } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ regions: { region: [{ RegionId: 'cn-hangzhou', LocalName: '华东1（杭州）', RegionEndpoint: 'ecs.cn-hangzhou.aliyuncs.com', Status: 'available' }] } }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');

@@ -461,6 +461,474 @@
       "input": {},
       "name": "describeRegions-oversized",
       "operation": "describeRegions"
+    },
+    {
+      "callId": "2e5c808f-a1a0-5f12-b6c2-f5e0ce9d24f1",
+      "exchanges": [
+        {
+          "body": "{\"REGIONS\":{\"REGION\":[{\"REGIONID\":\"cn-hangzhou\",\"LOCALNAME\":\"华东1（杭州）\",\"REGIONENDPOINT\":\"ecs.cn-hangzhou.aliyuncs.com\",\"STATUS\":\"available\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "regions": [
+            {
+              "endpoint": "ecs.cn-hangzhou.aliyuncs.com",
+              "localName": "华东1（杭州）",
+              "regionId": "cn-hangzhou",
+              "status": "available"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-case-folded",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "4e73211d-ec70-5056-81fd-4516718ebd98",
+      "exchanges": [
+        {
+          "body": "not JSON",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-malformed-rejection",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "20fd15b5-b9b4-5c94-8889-79ce28e35b9b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-request-timeout",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "86b880e3-3465-50c7-b04f-37b9f44fe3b5",
+      "exchanges": [
+        {
+          "body": "{\"Regions\":{\"Region\":[{\"RegionId\":\"cn-hangzhou\",\"LocalName\":\"华东1（杭州）\",\"RegionEndpoint\":\"ecs.cn-hangzhou.aliyuncs.com\",\"Status\":\"available\"},{\"RegionId\":\"cn-hangzhou\",\"LocalName\":\"华东1（杭州）\",\"RegionEndpoint\":\"ecs.cn-hangzhou.aliyuncs.com\",\"Status\":\"soldOut\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "regions": [
+            {
+              "endpoint": "ecs.cn-hangzhou.aliyuncs.com",
+              "localName": "华东1（杭州）",
+              "regionId": "cn-hangzhou",
+              "status": "available"
+            },
+            {
+              "endpoint": "ecs.cn-hangzhou.aliyuncs.com",
+              "localName": "华东1（杭州）",
+              "regionId": "cn-hangzhou",
+              "status": "soldOut"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-sold-out",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "3c28d0ec-d099-56fd-b037-cb0170c77264",
+      "exchanges": [
+        {
+          "body": "{\"Regions\":{\"Region\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fetched",
+        "failureKind": "",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-empty",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "39420721-b9ea-529c-811e-a3be3f266b6a",
+      "exchanges": [
+        {
+          "body": "{\"Regions\":{\"Region\":[{\"RegionId\":\"cn-hangzhou\",\"LocalName\":\"华东1（杭州）\",\"RegionEndpoint\":\"ecs.cn-hangzhou.aliyuncs.com\",\"Status\":\"unavailable\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-invalid-state",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "df70f500-e973-515b-ba0a-27c601908681",
+      "exchanges": [
+        {
+          "body": "{\"Code\":\"Throttling.User\",\"Regions\":{\"Region\":[{\"RegionId\":\"cn-hangzhou\",\"LocalName\":1,\"RegionEndpoint\":\"ecs.cn-hangzhou.aliyuncs.com\",\"Status\":\"available\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-typed-error",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "2ca39c5b-7782-5991-9f10-112d4ec1483f",
+      "exchanges": [
+        {
+          "body": "{\"Code\":\"Throttling.User\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-retry-on-code",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "f23110ff-87aa-5ac0-926b-f33d53c0447c",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "ACS3-HMAC-SHA256 Credential=test-access-key-id,SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=f79f12fbf3009a5dfd9bd95a970c8b90ede559c15fe1d914e39e067a3130e1d7"
+            ],
+            "X-Acs-Action": [
+              "DescribeRegions"
+            ],
+            "X-Acs-Content-Sha256": [
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "X-Acs-Date": [
+              "2023-10-26T10:22:32Z"
+            ],
+            "X-Acs-Signature-Nonce": [
+              "3156853299f313e23dc12e1703dc12e1"
+            ],
+            "X-Acs-Version": [
+              "2014-05-26"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "regions": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-null-error",
+      "operation": "describeRegions"
     }
   ],
   "schemaVersion": 1

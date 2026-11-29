@@ -11,3 +11,5 @@ Each call uses the documented [OpenAPI signature V3](https://help.aliyun.com/en/
 The [Python package](python/) implements the same `describeRegions` Query and includes a [runnable Flow](python/examples/regions/) with a Worker entrypoint. Its provider test reproduces the official ACS3 signing vector; Go-recorded conformance scenarios cover signed requests, provider rejection, throttling, malformed data, 429, 503, and transport failure. The Python integration test ran against a local Dex stack with a fake provider; live RAM authorization and ECS response behavior remain unverified.
 
 The [TypeScript package and runnable Flow](typescript/README.md) replay the Go-recorded provider contract and exercise the Flow against a real local Dex Server.
+
+The [Java](java/README.md) and [Rust](rust/README.md) packages include runnable DescribeRegions Workers.

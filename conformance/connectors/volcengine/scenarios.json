@@ -383,6 +383,1149 @@
       },
       "name": "describeRegions-defect",
       "operation": "describeRegions"
+    },
+    {
+      "callId": "4037f5cb-066d-59c5-92dc-767ab80e99de",
+      "exchanges": [
+        {
+          "body": "{\"RESPONSEMETADATA\":{\"REQUESTID\":\"request-1\",\"ACTION\":\"DescribeRegions\",\"VERSION\":\"2020-04-01\",\"SERVICE\":\"ecs\",\"REGION\":\"cn-beijing\"},\"RESULT\":{\"NEXTTOKEN\":\"another-page=\",\"REGIONS\":[{\"REGIONID\":\"cn-beijing\"},{\"REGIONID\":\"cn-shanghai\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextToken": "another-page=",
+          "regionIds": [
+            "cn-beijing",
+            "cn-shanghai"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-case-folded",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "4337277a-3163-5177-9fb1-dc02d3253f35",
+      "exchanges": [
+        {
+          "body": "not JSON",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-malformed-rejection",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "8e4ac7ea-b84a-5e90-9552-adf5ed6f3cab",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-request-timeout",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "301604ed-9541-50cb-a3c1-5daa9657b44d",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"Error\":{\"Code\":\"FlowLimitExceeded\"}}}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-provider-throttle",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "a76f4c98-e0bd-5e64-8719-04b667468672",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"Error\":{\"Code\":\"InternalError\"}}}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-provider-unavailable",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "8779bcf7-6bec-531b-8fbd-7f676df769b0",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"Error\":{\"Code\":\"SignatureDoesNotMatch\"}}}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-signature",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "8e126fae-1eb0-5d42-9a3e-69c8cdb87566",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"Error\":{\"Code\":\"MissingPermission\"}}}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-permission",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "997e55cb-3008-59bc-95c5-2aee4975ea30",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"Error\":{\"Code\":\"InvalidParameter\"}}}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-input-rejected",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "26724085-4b12-5e2d-8e68-dc956b9eada0",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"Error\":{\"Code\":\"OtherError\"}}}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-other",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "a07b4502-8f52-5542-b692-84afdff19f8c",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{},\"Result\":{\"Regions\":[],\"NextToken\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-empty",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "445367a0-679d-5ea7-be0c-4c75c683abb8",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{},\"Result\":{\"Regions\":[{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"},{\"RegionId\":\"example\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-too-many",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "bca1a0df-248a-5cce-af40-28b88f986543",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{},\"Result\":{\"Regions\":[{}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-invalid-id",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "da5c307a-4d62-5460-a743-bb21e107ea97",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{},\"Result\":{\"Regions\":[],\"NextToken\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-typed-token",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "4407c349-f66d-524d-b200-c4aeba7b0cdc",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"Error\":{\"Code\":\"FlowLimitExceeded\"}},\"Result\":{\"NextToken\":10}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-typed-error",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "8d3d12d4-8ce5-5490-97a6-2b27826f5f66",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"Error\":{}},\"Result\":{\"Regions\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "20"
+            ],
+            "NextToken": [
+              "next-page="
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=0f6cc4ea44c957e23a578f0d7fd2061da0dbba33201713b9f87764665af660ac"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 20,
+        "nextToken": "next-page="
+      },
+      "name": "describeRegions-missing-code",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "b4c67ddd-44d9-51d3-a58b-5c5461ae439d",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"RequestId\":\"request-1\",\"Action\":\"DescribeRegions\",\"Version\":\"2020-04-01\",\"Service\":\"ecs\",\"Region\":\"cn-beijing\"},\"Result\":{\"NextToken\":\"another-page=\",\"Regions\":[{\"RegionId\":\"cn-beijing\"},{\"RegionId\":\"cn-shanghai\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "1"
+            ],
+            "NextToken": [
+              "+ /?!'()*~%雪"
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=12ac4b2eb99a0f2295ffbba8869326f48a1d9c81aca4e347d50d584ee87e16d6"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextToken": "another-page=",
+          "regionIds": [
+            "cn-beijing",
+            "cn-shanghai"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 1,
+        "nextToken": "+ /?!'()*~%雪"
+      },
+      "name": "describeRegions-escaped-token",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "67cf8478-861a-5fd6-ad4e-be0c33754975",
+      "exchanges": [
+        {
+          "body": "{\"ResponseMetadata\":{\"RequestId\":\"request-1\",\"Action\":\"DescribeRegions\",\"Version\":\"2020-04-01\",\"Service\":\"ecs\",\"Region\":\"cn-beijing\"},\"Result\":{\"NextToken\":\"another-page=\",\"Regions\":[{\"RegionId\":\"cn-beijing\"},{\"RegionId\":\"cn-shanghai\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/",
+          "query": {
+            "Action": [
+              "DescribeRegions"
+            ],
+            "MaxResults": [
+              "10"
+            ],
+            "Version": [
+              "2020-04-01"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "HMAC-SHA256 Credential=AKLTtest-access-key/20250329/cn-beijing/ecs/request, SignedHeaders=host;x-date, Signature=add075f560549a65c81b5c858d5449d35e4d5b050953fc837d59c80717220e67"
+            ],
+            "Region": [
+              "cn-beijing"
+            ],
+            "Service": [
+              "ecs"
+            ],
+            "X-Date": [
+              "20250329T180937Z"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "nextToken": "another-page=",
+          "regionIds": [
+            "cn-beijing",
+            "cn-shanghai"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "describeRegions-default-page",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "f7bce582-45d0-52f4-a047-35f882d9d6d3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": -1
+      },
+      "name": "describeRegions-negative",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "90a0c1cf-2fa0-5096-b2cd-c2aeed5513f4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 21
+      },
+      "name": "describeRegions-page-limit",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "d96f5a7b-ed61-5f89-a119-e0e6e40ff4cb",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "nextToken": "雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪"
+      },
+      "name": "describeRegions-token-byte-limit",
+      "operation": "describeRegions"
+    },
+    {
+      "callId": "643f38a0-7f49-5f8b-b4cb-a34893e94f5b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "nextToken": "",
+          "regionIds": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "nextToken": "x"
+      },
+      "name": "describeRegions-token-whitespace",
+      "operation": "describeRegions"
     }
   ],
   "schemaVersion": 1

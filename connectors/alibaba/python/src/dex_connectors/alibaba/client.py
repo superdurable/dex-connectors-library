@@ -196,42 +196,50 @@ class DescribeRegionsOperation:
 
 def _decode_regions(body: bytes, status: int, retry_after: float) -> QueryAttempt[DescribeRegionsOutput]:
     try:
-        document: Any = json.loads(body)
-    except (ValueError, UnicodeDecodeError):
-        return _branch("invalidResponse", FailureKind.PROTOCOL, "ECS returned invalid JSON")
-    if not isinstance(document, dict):
-        return _branch("invalidResponse", FailureKind.PROTOCOL, "ECS returned invalid JSON")
-    code = document.get("Code", "")
-    if code is None:
-        code = ""
-    if not isinstance(code, str):
+        document = _object(json.loads(body.decode("utf-8", errors="replace")))
+        code = _text(document.get("code"))
+        entries = _object(document.get("regions")).get("region")
+        if entries is not None and not isinstance(entries, list):
+            raise ValueError("invalid ECS region list")
+        regions = []
+        for entry in entries or []:
+            region = _object(entry)
+            regions.append(
+                ECSRegion(
+                    _text(region.get("regionid")),
+                    _text(region.get("localname")),
+                    _text(region.get("regionendpoint")),
+                    _text(region.get("status")),
+                )
+            )
+    except ValueError:
         return _branch("invalidResponse", FailureKind.PROTOCOL, "ECS returned invalid JSON")
     if code.startswith("Throttling"):
         return _retry(FailureKind.RATE_LIMIT, "ECS rate limited the request", retry_after)
     if code or status != 200:
         return _branch("providerRejected", FailureKind.PROVIDER_REJECTION, "ECS rejected the regions request")
-    regions = document.get("Regions")
-    region_list = regions.get("Region") if isinstance(regions, dict) else None
-    if not isinstance(region_list, list):
-        return _branch("invalidResponse", FailureKind.PROTOCOL, "ECS omitted its regions list")
-    decoded: list[ECSRegion] = []
-    for region in region_list:
-        if not isinstance(region, dict):
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "ECS returned an incomplete region")
-        region_id = region.get("RegionId")
-        local_name = region.get("LocalName")
-        endpoint = region.get("RegionEndpoint")
-        status_value = region.get("Status")
-        if (
-            not isinstance(region_id, str)
-            or not region_id
-            or not isinstance(local_name, str)
-            or not local_name
-            or not isinstance(endpoint, str)
-            or not endpoint
-            or not isinstance(status_value, str)
-            or status_value not in ("available", "soldOut")
-        ):
-            return _branch("invalidResponse", FailureKind.PROTOCOL, "ECS returned an incomplete region")
-        decoded.append(ECSRegion(region_id, local_name, endpoint, status_value))
-    return QueryAttempt.branch_result("fetched", DescribeRegionsOutput(tuple(decoded)), Receipt())
+    if entries is None or any(
+        not region.region_id
+        or not region.local_name
+        or not region.endpoint
+        or region.status not in ("available", "soldOut")
+        for region in regions
+    ):
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "ECS returned an invalid region list")
+    return QueryAttempt.branch_result("fetched", DescribeRegionsOutput(tuple(regions)), Receipt())
+
+
+def _object(value: Any) -> dict[str, Any]:
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError("invalid ECS object")
+    return {name.lower(): field for name, field in value.items()}
+
+
+def _text(value: Any) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("invalid ECS string")
+    return value
