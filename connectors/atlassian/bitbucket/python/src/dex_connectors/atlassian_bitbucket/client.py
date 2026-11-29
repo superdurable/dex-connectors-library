@@ -99,6 +99,8 @@ class Client:
         config: Config,
         credentials: CredentialProvider[Credentials],
         http_client: httpx.AsyncClient | None = None,
+        *,
+        webhook_secret: SecretString | None = None,
     ) -> None:
         if config is None:
             raise ValueError("Bitbucket configuration is required")
@@ -108,6 +110,7 @@ class Client:
             raise ValueError("timeout and maxResponseBytes must be positive")
         self.base_url = validate_base_url(config.base_url or _DEFAULT_BASE_URL)
         self.max_response_bytes = config.max_response_bytes or _DEFAULT_MAX_RESPONSE_BYTES
+        self.webhook_secret = webhook_secret
         self.credentials = credentials
         self.http_client = http_client or new_provider_http_client(
             config.timeout_seconds or _DEFAULT_TIMEOUT_SECONDS

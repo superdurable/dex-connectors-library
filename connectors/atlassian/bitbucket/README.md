@@ -92,3 +92,5 @@ flow := resourceread.NewFlow(mock.Connection())
 ## Unverified live behavior
 
 No real Bitbucket account or Dex Web connection was available in this dispatch. Live credential creation, access scope selection, store configuration, provider data shapes beyond the documented fields, and response behavior remain unverified. GitHub Actions runs real Dex integration coverage; a user-controlled connection is needed for a live provider check.
+
+The [Python webhook Worker](python/examples/repository_event/README.md) and [TypeScript webhook Worker](typescript/examples/repository-event/README.md) also support `repositoryEventReceived`. Both accept the signing secret separately from the OAuth token.

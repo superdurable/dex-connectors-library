@@ -8,7 +8,7 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import ListPullRequestsInput, ListRepositoriesInput, PullRequest, PullRequestPage, Repository, RepositoryPage
+from ..models import ListPullRequestsInput, ListRepositoriesInput, PullRequest, PullRequestPage, Repository, RepositoryEvent, RepositoryEventReceivedTriggerConfiguration, RepositoryPage, RepositoryPushChange
 from .definitions import CONNECTOR_ID, DEFECT, INVALID_RESPONSE, LISTED, LIST_PULL_REQUESTS_DEFINITION, LIST_REPOSITORIES_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
 
 def list_repositories_listed(value: RepositoryPage, failure: Failure | None = None) -> Case[RepositoryPage]:

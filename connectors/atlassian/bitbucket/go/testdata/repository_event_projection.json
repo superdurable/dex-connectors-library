@@ -1,0 +1,726 @@
+[
+  {
+    "name": "repo:push",
+    "key": "repo:push",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:push",
+    "payload": {
+      "eventKey": "repo:push",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pushChanges": [
+        {
+          "oldRefType": "branch",
+          "oldBranch": "main",
+          "oldTargetHash": "1",
+          "newRefType": "branch",
+          "newBranch": "main",
+          "newTargetHash": "2"
+        },
+        {
+          "newRefType": "tag",
+          "newTag": "v1",
+          "newTargetHash": "3"
+        },
+        {
+          "oldRefType": "branch",
+          "oldBranch": "gone"
+        }
+      ]
+    }
+  },
+  {
+    "name": "repo:fork",
+    "key": "repo:fork",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:fork",
+    "payload": {
+      "eventKey": "repo:fork",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "repo:updated",
+    "key": "repo:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:updated",
+    "payload": {
+      "eventKey": "repo:updated",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "repo:commit_comment_created",
+    "key": "repo:commit_comment_created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:commit_comment_created",
+    "payload": {
+      "eventKey": "repo:commit_comment_created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "repo:commit_status_created",
+    "key": "repo:commit_status_created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:commit_status_created",
+    "payload": {
+      "eventKey": "repo:commit_status_created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "repo:commit_status_updated",
+    "key": "repo:commit_status_updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:commit_status_updated",
+    "payload": {
+      "eventKey": "repo:commit_status_updated",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "pullrequest:created",
+    "key": "pullrequest:created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:created",
+    "payload": {
+      "eventKey": "pullrequest:created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:push",
+    "key": "pullrequest:push",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:push",
+    "payload": {
+      "eventKey": "pullrequest:push",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:updated",
+    "key": "pullrequest:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:updated",
+    "payload": {
+      "eventKey": "pullrequest:updated",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:fulfilled",
+    "key": "pullrequest:fulfilled",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:fulfilled",
+    "payload": {
+      "eventKey": "pullrequest:fulfilled",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:rejected",
+    "key": "pullrequest:rejected",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:rejected",
+    "payload": {
+      "eventKey": "pullrequest:rejected",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:changes_request_created",
+    "key": "pullrequest:changes_request_created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:changes_request_created",
+    "payload": {
+      "eventKey": "pullrequest:changes_request_created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:changes_request_removed",
+    "key": "pullrequest:changes_request_removed",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:changes_request_removed",
+    "payload": {
+      "eventKey": "pullrequest:changes_request_removed",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:approved",
+    "key": "pullrequest:approved",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:approved",
+    "payload": {
+      "eventKey": "pullrequest:approved",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:unapproved",
+    "key": "pullrequest:unapproved",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:unapproved",
+    "payload": {
+      "eventKey": "pullrequest:unapproved",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42
+    }
+  },
+  {
+    "name": "pullrequest:comment_created",
+    "key": "pullrequest:comment_created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:comment_created",
+    "payload": {
+      "eventKey": "pullrequest:comment_created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42,
+      "commentId": 19
+    }
+  },
+  {
+    "name": "pullrequest:comment_updated",
+    "key": "pullrequest:comment_updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:comment_updated",
+    "payload": {
+      "eventKey": "pullrequest:comment_updated",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42,
+      "commentId": 19
+    }
+  },
+  {
+    "name": "pullrequest:comment_deleted",
+    "key": "pullrequest:comment_deleted",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:comment_deleted",
+    "payload": {
+      "eventKey": "pullrequest:comment_deleted",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42,
+      "commentId": 19
+    }
+  },
+  {
+    "name": "pullrequest:comment_resolved",
+    "key": "pullrequest:comment_resolved",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:comment_resolved",
+    "payload": {
+      "eventKey": "pullrequest:comment_resolved",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42,
+      "commentId": 19
+    }
+  },
+  {
+    "name": "pullrequest:comment_reopened",
+    "key": "pullrequest:comment_reopened",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:comment_reopened",
+    "payload": {
+      "eventKey": "pullrequest:comment_reopened",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 42,
+      "commentId": 19
+    }
+  },
+  {
+    "name": "issue:created",
+    "key": "issue:created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:issue:created",
+    "payload": {
+      "eventKey": "issue:created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "issue:updated",
+    "key": "issue:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:issue:updated",
+    "payload": {
+      "eventKey": "issue:updated",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "issue:comment_created",
+    "key": "issue:comment_created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:issue:comment_created",
+    "payload": {
+      "eventKey": "issue:comment_created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "pipeline:span_created",
+    "key": "pipeline:span_created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pipeline:span_created",
+    "payload": {
+      "eventKey": "pipeline:span_created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "project:updated",
+    "key": "project:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:project:updated",
+    "payload": {
+      "eventKey": "project:updated",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "repo:created",
+    "key": "repo:created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:created",
+    "payload": {
+      "eventKey": "repo:created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "repo:deleted",
+    "key": "repo:deleted",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:deleted",
+    "payload": {
+      "eventKey": "repo:deleted",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "repo:imported",
+    "key": "repo:imported",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:imported",
+    "payload": {
+      "eventKey": "repo:imported",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "repo:transfer",
+    "key": "repo:transfer",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:transfer",
+    "payload": {
+      "eventKey": "repo:transfer",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "unsupported-before-json",
+    "key": "unknown",
+    "uuid": "x",
+    "body": "{",
+    "decision": "ignored"
+  },
+  {
+    "name": "short-uuid",
+    "key": "repo:fork",
+    "uuid": "short",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "slash-uuid",
+    "key": "repo:fork",
+    "uuid": "bad/uuid",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "too-long-uuid",
+    "key": "repo:fork",
+    "uuid": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "utf8-limit-uuid",
+    "key": "repo:fork",
+    "uuid": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé:repo:fork",
+    "payload": {
+      "eventKey": "repo:fork",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88
+    }
+  },
+  {
+    "name": "project-alone",
+    "key": "project:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"project\":{\"key\":\"ABC\"}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:project:updated",
+    "payload": {
+      "eventKey": "project:updated",
+      "repositoryUuid": "",
+      "repositoryFullName": "",
+      "projectKey": "ABC"
+    }
+  },
+  {
+    "name": "project-null",
+    "key": "project:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "null",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:project:updated",
+    "payload": {
+      "eventKey": "project:updated",
+      "repositoryUuid": "",
+      "repositoryFullName": ""
+    }
+  },
+  {
+    "name": "repo-missing",
+    "key": "repo:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{}",
+    "decision": "malformed"
+  },
+  {
+    "name": "empty-push",
+    "key": "repo:push",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "unnamed-push",
+    "key": "repo:push",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{},null,{\"new\":{\"type\":\"commit\",\"name\":\"main\"}}]}}",
+    "decision": "ignored"
+  },
+  {
+    "name": "null-old-ref",
+    "key": "repo:push",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"r\",\"full_name\":\"w/r\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"tag\",\"name\":\"old\"},\"OLD\":null,\"new\":{\"type\":\"tag\",\"name\":\"new\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:repo:push",
+    "payload": {
+      "eventKey": "repo:push",
+      "repositoryUuid": "r",
+      "repositoryFullName": "w/r",
+      "pushChanges": [
+        {
+          "newRefType": "tag",
+          "newTag": "new"
+        }
+      ]
+    }
+  },
+  {
+    "name": "folded-merge",
+    "key": "pullrequest:created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"Repository\":{\"UUID\":\"r\"},\"repository\":{\"full_name\":\"w/r\"},\"PULLREQUEST\":{\"ID\":9007199254740993}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:created",
+    "payload": {
+      "eventKey": "pullrequest:created",
+      "repositoryUuid": "r",
+      "repositoryFullName": "w/r",
+      "pullRequestId": 9007199254740993
+    }
+  },
+  {
+    "name": "unrelated-invalid",
+    "key": "repo:fork",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":1.25},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "malformed-before-valid",
+    "key": "repo:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"ISSUE\":{\"id\":false},\"issue\":{\"id\":1},\"repository\":{\"uuid\":\"r\",\"full_name\":\"w/r\"}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "issue-minimum",
+    "key": "issue:created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":-9223372036854775808},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:issue:created",
+    "payload": {
+      "eventKey": "issue:created",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": -9223372036854775808
+    }
+  },
+  {
+    "name": "wide-comment",
+    "key": "pullrequest:comment_updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":9223372036854775807},\"comment\":{\"id\":9007199254740993},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "accepted",
+    "eventId": "bitbucket-test-delivery:pullrequest:comment_updated",
+    "payload": {
+      "eventKey": "pullrequest:comment_updated",
+      "repositoryUuid": "{repo}",
+      "repositoryFullName": "workspace/demo",
+      "workspaceSlug": "workspace",
+      "projectKey": "EX",
+      "issueId": 88,
+      "pullRequestId": 9223372036854775807,
+      "commentId": 9007199254740993
+    }
+  },
+  {
+    "name": "overflow",
+    "key": "issue:created",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":9223372036854775808},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "missing-pr",
+    "key": "pullrequest:comment_deleted",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "missing-comment",
+    "key": "pullrequest:comment_deleted",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":42,\"title\":\"private PR title\"},\"comment\":{},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "negative-pr",
+    "key": "pullrequest:comment_deleted",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":\"{repo}\",\"full_name\":\"workspace/demo\"},\"issue\":{\"id\":88},\"pullrequest\":{\"id\":-1},\"comment\":{\"id\":19,\"content\":{\"raw\":\"private comment\"}},\"workspace\":{\"slug\":\"workspace\"},\"project\":{\"key\":\"EX\"},\"push\":{\"changes\":[{\"old\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"1\"}},\"new\":{\"type\":\"branch\",\"name\":\"main\",\"target\":{\"hash\":\"2\"}}},{\"new\":{\"type\":\"tag\",\"name\":\"v1\",\"target\":{\"hash\":\"3\"}}},{\"old\":{\"type\":\"branch\",\"name\":\"gone\"}}]}}",
+    "decision": "malformed"
+  },
+  {
+    "name": "trailing",
+    "key": "repo:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{}{}",
+    "decision": "malformed"
+  },
+  {
+    "name": "array",
+    "key": "repo:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "[]",
+    "decision": "malformed"
+  },
+  {
+    "name": "bool-uuid",
+    "key": "repo:updated",
+    "uuid": " bitbucket-test-delivery ",
+    "body": "{\"repository\":{\"uuid\":false}}",
+    "decision": "malformed"
+  }
+]

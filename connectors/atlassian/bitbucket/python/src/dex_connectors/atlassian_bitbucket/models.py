@@ -15,7 +15,12 @@ from ._generated.models import PullRequestPage as PullRequestPage
 from ._generated.models import (
     Repository as Repository,
 )
+from ._generated.models import RepositoryEvent as RepositoryEvent
+from ._generated.models import (
+    RepositoryEventReceivedTriggerConfiguration as RepositoryEventReceivedTriggerConfiguration,
+)
 from ._generated.models import RepositoryPage as RepositoryPage
+from ._generated.models import RepositoryPushChange as RepositoryPushChange
 
 RepositoryPage.__doc__ = "First page of repositories; next is Bitbucket's next-page URL or blank."
 PullRequestPage.__doc__ = "First page of pull requests; next is Bitbucket's next-page URL or blank."

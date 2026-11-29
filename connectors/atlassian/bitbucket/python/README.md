@@ -1,7 +1,7 @@
 # Bitbucket connector for Python
 
-Install with `pip install dex-connector-atlassian-bitbucket==0.1.0`. The package
-requires `dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and
+Install with `pip install dex-connector-atlassian-bitbucket==0.2.0`. The package
+requires `dex-connectors-sdk>=0.12.0,<1` and `dex-python-sdk>=1.28.0`, and
 implements the manifest Queries `listRepositories` and `listPullRequests` with
 the same branches, defaults, and failure classification as the Go module.
 
@@ -36,3 +36,5 @@ a project containing the `bitbucket` connection.
 `bitbucketmock.Mock` scripts both Queries and defaults to the manifest
 answers. Run `uv run pytest tests` for provider parity and manifest contract
 checks.
+
+The [repository webhook Worker](examples/repository_event/README.md) verifies Bitbucket deliveries and starts a Flow through a durable Trigger inbox.

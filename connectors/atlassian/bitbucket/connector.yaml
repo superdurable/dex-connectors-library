@@ -11,14 +11,14 @@ spec:
   provider: bitbucket
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       operations: [listRepositories, listPullRequests]
-      triggers: []
+      triggers: [repositoryEventReceived]
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-atlassian-bitbucket"
       operations: [listRepositories, listPullRequests]
-      triggers: []
+      triggers: [repositoryEventReceived]
   codegen:
     go:
       package: bitbucket

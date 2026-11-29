@@ -4,7 +4,7 @@
 import { SecretString, type Call, type CredentialProvider } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { z } from 'zod';
-import { BitbucketClient } from './client.js';
+import { BitbucketClient, type BitbucketClientOptions } from './client.js';
 import { newProjectConnection as newGeneratedProjectConnection } from './generated/connection.js';
 import type { Config, Credentials } from './generated/models.js';
 
@@ -15,7 +15,7 @@ const projectSettingsSchema = z.strictObject({
 });
 
 /** Open a static Bitbucket connection declared in a Dex project. */
-export function newProjectConnection(project: LoadedProject, connectionName: string) {
+export function newProjectConnection(project: LoadedProject, connectionName: string, options: BitbucketClientOptions = {}) {
   return newGeneratedProjectConnection(project, connectionName, (loadedProject, name) => {
     const selected = loadedProject.configuration.connections.find(entry => entry.connectorId === 'bitbucket' && entry.connectionName === name);
     if (!selected) throw new TypeError('Bitbucket project connection is not configured');
@@ -35,7 +35,7 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
         return { accessToken: new SecretString(decoded.access_token) };
       },
     };
-    return new BitbucketClient(config, credentials);
+    return new BitbucketClient(config, credentials, options);
   });
 }
 

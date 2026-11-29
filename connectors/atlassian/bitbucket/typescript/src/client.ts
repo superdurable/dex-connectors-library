@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { SecretString, type Call, type CredentialProvider, type Failure } from '@superdurable/connectors-sdk';
+import { SecretString, defaultTriggerLogger, type TriggerLogger, type Call, type CredentialProvider, type Failure } from '@superdurable/connectors-sdk';
 import type { Config, Credentials } from './generated/models.js';
 import { ListPullRequestsOperation, ListRepositoriesOperation } from './operations.js';
 
@@ -15,6 +15,10 @@ export type BitbucketRequestSender = (request: ProviderRequest) => Promise<Provi
 
 /** Dependencies for provider tests. */
 export interface BitbucketClientOptions {
+  /** Secret configured on the Bitbucket webhook. It stays outside the API credential store. */
+  webhookSecret?: SecretString;
+  /** Destination for Trigger delivery diagnostics. */
+  logger?: TriggerLogger;
   /** Sender; defaults to the SDK's bounded, no redirect transport. */
   send?: BitbucketRequestSender;
   /** Clock for Retry-After parsing. */
@@ -27,11 +31,13 @@ export type ReadResult = { response: ProviderResponse } | { branch: 'notFound' |
 /** Bitbucket client with immutable settings and call-time credential resolution. */
 export class BitbucketClient {
   private readonly baseURL: string;
-  private readonly maxResponseBytes: number;
+  /** Maximum webhook and API response size in bytes. */ readonly maxResponseBytes: number;
   private readonly timeoutMs: number;
-  private readonly credentials: CredentialProvider<Credentials>;
+  /** Call-time API credentials shared by operations and webhooks. */ readonly credentials: CredentialProvider<Credentials>;
+  /** Process-local webhook signing secret. */ readonly webhookSecret: SecretString | undefined;
+  /** Trigger logger shared by bindings. */ readonly triggerLogger: TriggerLogger;
   private readonly send: BitbucketRequestSender;
-  private readonly now: () => Date;
+  /** Clock for webhook receipt and retry delays. */ readonly now: () => Date;
 
   /** Validate settings without contacting Bitbucket. */
   constructor(config: Config, credentials: CredentialProvider<Credentials>, options: BitbucketClientOptions = {}) {
@@ -43,6 +49,8 @@ export class BitbucketClient {
       throw new TypeError('timeout and maxResponseBytes must be positive');
     }
     this.credentials = credentials;
+    this.webhookSecret = options.webhookSecret;
+    this.triggerLogger = options.logger ?? defaultTriggerLogger;
     this.send = options.send ?? sendProviderRequest;
     this.now = options.now ?? (() => new Date());
   }

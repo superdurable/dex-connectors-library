@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-atlassian-bitbucket",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -118,6 +118,16 @@
           "workspace"
         ],
         "type": "object"
+      }
+    },
+    {
+      "name": "defineRepositoryEventReceivedTriggerBinding",
+      "kind": "trigger",
+      "triggerName": "repositoryEventReceived",
+      "fields": {
+        "connectionName": "connectionName",
+        "bindingName": "bindingName",
+        "configurationUI": "configurationUI"
       }
     }
   ]

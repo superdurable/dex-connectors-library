@@ -11,6 +11,8 @@ from dex_connectors.sdk import (
     QueryDefinition,
     RetryPolicy,
     StepDefaults,
+    TriggerDefinition,
+    TriggerRef,
     default_connector_step_execute_retry_policy,
 )
 
@@ -54,4 +56,9 @@ LIST_PULL_REQUESTS_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+REPOSITORY_EVENT_RECEIVED_TRIGGER_DEFINITION = TriggerDefinition(
+    trigger=TriggerRef(connector_id=CONNECTOR_ID, trigger_name="repositoryEventReceived"),
+    description="Receive HMAC-verified repository or workspace webhooks as identifier-only events.",
 )

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # ruff: noqa
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field as _dataclass_field
 from typing import Any
 
 def _replace_nil_slices(value: Any, depth: int) -> Any:
@@ -105,3 +105,64 @@ class PullRequestPage:
 PullRequestPage.__annotations__['values'] = tuple[PullRequest, ...] | None
 PullRequestPage.__dataclass_fields__['values'].type = tuple[PullRequest, ...] | None
 setattr(PullRequestPage, '__module__', 'dex_connectors.atlassian_bitbucket.models')
+
+
+# RepositoryPushChange reports one old and new Git ref target in a push.
+@dataclass(frozen=True, slots=True)
+class RepositoryPushChange:
+    # OldRefType identifies a branch or tag before the push.
+    old_ref_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'oldRefType', 'dex_json_omit_default': True})
+    # OldBranch is the branch before the push, if any.
+    old_branch: str = _dataclass_field(default='', metadata={'dex_json_name': 'oldBranch', 'dex_json_omit_default': True})
+    # OldTag is the tag before the push, if any.
+    old_tag: str = _dataclass_field(default='', metadata={'dex_json_name': 'oldTag', 'dex_json_omit_default': True})
+    # OldTargetHash is the old commit hash, if any.
+    old_target_hash: str = _dataclass_field(default='', metadata={'dex_json_name': 'oldTargetHash', 'dex_json_omit_default': True})
+    # NewRefType identifies a branch or tag after the push.
+    new_ref_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'newRefType', 'dex_json_omit_default': True})
+    # NewBranch is the branch after the push, if any.
+    new_branch: str = _dataclass_field(default='', metadata={'dex_json_name': 'newBranch', 'dex_json_omit_default': True})
+    # NewTag is the tag after the push, if any.
+    new_tag: str = _dataclass_field(default='', metadata={'dex_json_name': 'newTag', 'dex_json_omit_default': True})
+    # NewTargetHash is the new commit hash, if any.
+    new_target_hash: str = _dataclass_field(default='', metadata={'dex_json_name': 'newTargetHash', 'dex_json_omit_default': True})
+
+
+setattr(RepositoryPushChange, '__module__', 'dex_connectors.atlassian_bitbucket.models')
+
+
+# RepositoryEvent is one HMAC-verified Bitbucket repository or workspace webhook event.
+@dataclass(frozen=True, slots=True)
+class RepositoryEvent:
+    # EventKey is one of the supported Bitbucket event keys.
+    event_key: str = _dataclass_field(default='', metadata={'dex_json_name': 'eventKey'})
+    # RepositoryUUID is the provider repository UUID.
+    repository_uuid: str = _dataclass_field(default='', metadata={'dex_json_name': 'repositoryUuid'})
+    # RepositoryFullName is the workspace and repository slug.
+    repository_full_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'repositoryFullName'})
+    # WorkspaceSlug identifies the workspace, when supplied by Bitbucket.
+    workspace_slug: str = _dataclass_field(default='', metadata={'dex_json_name': 'workspaceSlug', 'dex_json_omit_default': True})
+    # ProjectKey identifies a project event, when supplied by Bitbucket.
+    project_key: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectKey', 'dex_json_omit_default': True})
+    # IssueID identifies an issue event, when supplied by Bitbucket.
+    issue_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'issueId', 'dex_json_omit_default': True})
+    # PullRequestID is the repository-local ID for pull request events.
+    pull_request_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pullRequestId', 'dex_json_omit_default': True})
+    # CommentID identifies a pull request comment for comment events.
+    comment_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'commentId', 'dex_json_omit_default': True})
+    # PushChanges contains branch changes for repo:push events.
+    push_changes: tuple[RepositoryPushChange, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'pushChanges', 'dex_json_omit_default': True})
+
+
+setattr(RepositoryEvent, '__module__', 'dex_connectors.atlassian_bitbucket.models')
+
+
+# RepositoryEventReceivedTriggerConfiguration limits accepted Bitbucket event keys.
+# An empty list accepts every supported event key.
+@dataclass(frozen=True, slots=True)
+class RepositoryEventReceivedTriggerConfiguration:
+    # EventKeys contains distinct supported event keys; empty accepts all.
+    event_keys: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'eventKeys', 'dex_json_omit_default': True})
+
+
+setattr(RepositoryEventReceivedTriggerConfiguration, '__module__', 'dex_connectors.atlassian_bitbucket.models')
