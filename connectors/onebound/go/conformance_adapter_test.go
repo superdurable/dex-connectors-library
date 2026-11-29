@@ -16,6 +16,9 @@ const conformanceFixturePathPrefix = ""
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	credentials := Credentials{APIKey: sdkgo.NewSecretString("testKey"), APISecret: sdkgo.NewSecretString("testSecret")}
+	if scenario.Name == "searchProducts-prehashedSecret" {
+		credentials.APISecret = sdkgo.NewSecretString("0123456789abcdef0123456789abcdef")
+	}
 	config := Config{BaseURL: endpoint}
 	if scenario.Name == "searchProducts-oversized" {
 		config.MaxResponseBytes = 16

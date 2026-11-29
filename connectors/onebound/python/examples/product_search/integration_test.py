@@ -32,6 +32,7 @@ async def test_product_search_retries_503(tmp_path: Path) -> None:
     requests: list[httpx.Request] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/gateway/1688/item_search/"
         requests.append(request)
         if len(requests) == 1:
             return httpx.Response(503)
@@ -45,7 +46,7 @@ async def test_product_search_retries_503(tmp_path: Path) -> None:
                     "item": [
                         {
                             "num_iid": "123",
-                            "title": "gloves",
+                            "title": "gloves" if len(requests) == 2 else "testSecret",
                             "price": "12",
                             "detail_url": "https://detail.1688.com/offer/123.html",
                         }
@@ -57,7 +58,11 @@ async def test_product_search_retries_503(tmp_path: Path) -> None:
     reference = ConnectionRef("onebound", CONNECTION_NAME)
     credentials = Credentials(SecretString("testKey"), SecretString("testSecret"))
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
-        provider = Client(Config(), StaticCredentialProvider({reference: credentials}), http_client)
+        provider = Client(
+            Config(base_url="http://127.0.0.1/gateway", timeout_seconds=0, max_response_bytes=0),
+            StaticCredentialProvider({reference: credentials}),
+            http_client,
+        )
         connection = new_connection(provider, reference)
         flow = ProductSearchPageFlow(connection)
         registry = dex.Registry([flow], allow_async_handlers=True)
@@ -73,6 +78,14 @@ async def test_product_search_retries_503(tmp_path: Path) -> None:
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
                 assert result.single_output(ProductSearchPage).total == 1
                 assert len(requests) == 2
+                rejected_id = f"onebound-echo-{uuid4().hex}"
+                await client.start_flow(flow, rejected_id, SearchProductsInput(keyword="echo"))
+                rejected = await asyncio.wait_for(
+                    client.wait_for_flow(rejected_id, timedelta(seconds=25)), 30
+                )
+                assert rejected.status == dex.FlowStatus.FAILED
+                assert "testSecret" not in rejected.error_message
+                assert len(requests) == 3
         finally:
             await worker.stop()
             await worker_task

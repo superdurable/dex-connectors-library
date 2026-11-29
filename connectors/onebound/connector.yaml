@@ -6,12 +6,14 @@ metadata:
   description: Search 1688 public product listings by keyword through Onebound.
   company: Onebound
   categories: [ecommerce]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: onebound
   languages:
-    python: {version: v0.1.0, operations: [searchProducts], triggers: []}
-    typescript: {version: v0.1.0, operations: [searchProducts], triggers: []}
+    java: {version: v0.1.0, operations: [searchProducts], triggers: []}
+    rust: {version: v0.1.0, operations: [searchProducts], triggers: []}
+    python: {version: v0.1.1, operations: [searchProducts], triggers: []}
+    typescript: {version: v0.1.1, operations: [searchProducts], triggers: []}
   codegen:
     go:
       package: onebound

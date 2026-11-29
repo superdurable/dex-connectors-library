@@ -11,3 +11,16 @@ The [runnable Dex Flow](go/examples/product-search/README.md) shows connection s
 ## Python
 
 The `dex-connector-onebound` Python package implements `searchProducts` with the same signed request and provider decisions as Go. See [its runnable Flow](python/examples/product_search/). Live provider authorization has not been verified.
+
+## Java and Rust Workers
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/onebound/ProductDirectoryWorker.java) and [Rust Worker](rust/examples/search_products.rs) register `JavaOneboundProductDirectory` and `RustOneboundProductDirectory` with the static `onebound` connection. The Java example uses the hosted Dex project snapshot and the Worker's AWS region and credentials. Rust also supports the local Dex Web connections file selected by `DEX_CONNECTOR_CONFIG_FILE`.
+
+From `java/`, run `./gradlew productDirectoryWorker`. From `rust/`, run `cargo run --example search_products`. Set `DEX_FLOW_SERVICE_ADDRESS` for the running Dex server. Start either Flow with `{"keyword":"gloves","pageNumber":2}`. If a product field would expose the application key or signing secret, the query selects `defect` and the example Flow fails.
+
+From the connector directory, generate and lint the Flow Definition Graphs.
+
+```sh
+dexcli visualize java/examples/io/superdurable/dexconnectors/onebound/ProductDirectoryWorker.java --language java --schema-version 2.0 --lint app --open=false
+dexcli visualize rust/examples/search_products.rs --language rust --schema-version 2.0 --lint app --open=false
+```

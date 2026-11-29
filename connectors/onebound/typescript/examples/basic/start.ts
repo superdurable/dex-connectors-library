@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { SearchProductsInputSchema, newProjectConnection } from '../../src/index.js';
+import { SearchProductsInputSchema, newProjectConnection } from '@superdurable/connector-onebound';
 import { ConnectionName, OneboundInspectionFlow } from './flow.js';
 
 const input = SearchProductsInputSchema.parse(JSON.parse(process.argv[2] || '{}') as object);

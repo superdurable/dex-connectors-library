@@ -1,0 +1,42 @@
+{
+  "searchProducts": {
+    "branches": [
+      {
+        "description": "Onebound returned a product page, possibly empty.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Onebound rejected the credentials, plan, quota, or request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Onebound returned malformed or oversized product data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local keyword, page, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "onebound",
+      "operationId": "searchProducts"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 10000000000,
+        "TotalDuration": 60000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

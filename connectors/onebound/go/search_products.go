@@ -117,6 +117,13 @@ func (operation SearchProductsOperation) Invoke(call sdkgo.Call, input SearchPro
 	}
 	switch code {
 	case "0000", "2000":
+		for _, product := range page.Products {
+			for _, field := range []string{product.ProductID, product.Title, product.Price, product.DetailURL} {
+				if strings.Contains(field, credentials.APIKey.Reveal()) || strings.Contains(field, credentials.APISecret.Reveal()) {
+					return productBranch(SearchProductsBranchDefect, sdkgo.FailureAuthentication, "Onebound product contained a credential")
+				}
+			}
+		}
 		return sdkgo.NewQueryBranch(SearchProductsBranchListed, page, nil, sdkgo.Receipt{})
 	case "4000", "4001", "4002", "4009", "4017", "5000":
 		return productRetry(sdkgo.FailureAvailability, "Onebound temporary error "+code, 0)
@@ -127,7 +134,7 @@ func (operation SearchProductsOperation) Invoke(call sdkgo.Call, input SearchPro
 	case "4006", "4007", "4012", "4013", "4016":
 		return productBranch(SearchProductsBranchProviderRejected, sdkgo.FailureAuthorization, "Onebound rejected plan or quota with code "+code)
 	default:
-		return productBranch(SearchProductsBranchProviderRejected, sdkgo.FailureProviderRejection, "Onebound rejected product search with code "+code)
+		return productBranch(SearchProductsBranchProviderRejected, sdkgo.FailureProviderRejection, "Onebound rejected product search")
 	}
 }
 

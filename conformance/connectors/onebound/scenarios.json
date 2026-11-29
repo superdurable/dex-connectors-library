@@ -642,6 +642,1547 @@
       },
       "name": "searchProducts-unauthorized",
       "operation": "searchProducts"
+    },
+    {
+      "callId": "3cd34cf7-a542-5ddb-beac-ada5c5ce67ef",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {
+            "Retry-After": "9"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 9000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-httpTimeout",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "0e8e0b95-ce16-5c6a-a6e4-c8ca334eee1a",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-httpForbidden",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "1e05de02-ad69-5993-ab3f-df7dc69e41c3",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-httpUnauthorized",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "2c587c7b-2734-54d4-9a64-51fa73441c4a",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-httpBadRequest",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "f33813a5-29e7-512b-882f-453925934fee",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-11-13 18:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "工作手套"
+            ],
+            "sign": [
+              "8f2de999eee584176b353fdc6c7cc744"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "products": [
+            {
+              "detailURL": "https://detail.1688.com/offer/123456789.html",
+              "price": "12.00",
+              "productID": "123456789",
+              "title": "Work gloves"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-13T10:00:00Z",
+      "input": {
+        "keyword": "工作手套",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-unicodeKeyword",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "89cd482d-2595-5d09-8210-b622eec5a5dc",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货"
+            ],
+            "sign": [
+              "dcb045c151336e0d204807465e43d538"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "products": [
+            {
+              "detailURL": "https://detail.1688.com/offer/123456789.html",
+              "price": "12.00",
+              "productID": "123456789",
+              "title": "Work gloves"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-keywordLimit",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "ef61dd97-285b-598e-9581-caa751ca9baf",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货货",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-longKeyword",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "97e9c468-d56b-508f-8177-4049e4ad6bb2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "AB",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-controlCharacter",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "6d09e2a1-2ec0-56f5-9a19-129f2dc6d4d7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "　x",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-edgeSpace",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "523886fa-2c6e-5391-a186-006b3321fd2a",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "﻿x"
+            ],
+            "sign": [
+              "b36d2bc79087f670592e6b8b2a3dbc0a"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "products": [
+            {
+              "detailURL": "https://detail.1688.com/offer/123456789.html",
+              "price": "12.00",
+              "productID": "123456789",
+              "title": "Work gloves"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "﻿x",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-byteOrderMark",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "fee158a4-a385-5eaf-bf8c-2807d3e8d734",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"ITEMS\":{\"page\":\"2\",\"Total_Results\":43,\"item\":[{\"num_iid\":\"123456789\",\"TITLE\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "products": [
+            {
+              "detailURL": "https://detail.1688.com/offer/123456789.html",
+              "price": "12.00",
+              "productID": "123456789",
+              "title": "Work gloves"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-caseFoldedFields",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "04402dc8-e24f-5726-ad54-4a7e4e666873",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"2000\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-11-14 00:01:02"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "1"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "@retail +%"
+            ],
+            "sign": [
+              "bc6fcdb20812f788b68ccc86a77ca97c"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 1,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-13T16:01:02Z",
+      "input": {
+        "keyword": "@retail +%",
+        "pageNumber": 0
+      },
+      "name": "searchProducts-defaultRequestedPage",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "2ca5de39-a1d0-5bc5-88ff-9558767d6509",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "bdf5960df02e69086dce90f3c3f355ea"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "products": [
+            {
+              "detailURL": "https://detail.1688.com/offer/123456789.html",
+              "price": "12.00",
+              "productID": "123456789",
+              "title": "Work gloves"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-prehashedSecret",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "cc4a67fb-ee7a-56f3-aa65-a2f930bbffe8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "products",
+        "pageNumber": 100001
+      },
+      "name": "searchProducts-oversizedPage",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "e18678cf-bd6e-5001-bba8-87d9652bcb7f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "a\u0026b",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-reservedCharacter",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "3dec8250-85e3-56ba-b84b-abd4055fa4c1",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"4001\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-providerCode4001",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "2e22576a-6e79-5a06-98ba-0e00545e8ddb",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"4016\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-providerCode4016",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "eac206b2-2468-5cff-ae6a-cac483d0805f",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"4017\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-providerCode4017",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "1905e0ca-e12e-5f6f-9b6f-ce763c28cde3",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"4999\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-providerCode4999",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "420669aa-59b6-5ac0-b00c-3fe2ac709c3c",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":2,\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-numericPage",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "ad1bb600-a0ad-577d-a027-378c38d1f919",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"+002\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pageNumber": 2,
+          "products": [
+            {
+              "detailURL": "https://detail.1688.com/offer/123456789.html",
+              "price": "12.00",
+              "productID": "123456789",
+              "title": "Work gloves"
+            }
+          ],
+          "total": 43
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-signedPage",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "ece1cb73-f4b4-5397-aa71-993572d72616",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"٢\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-unicodePage",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "58d874fc-7f98-561a-9169-763007acc111",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"99999999999999999999999\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-pageOverflow",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "3945734c-45b3-5a2b-829e-7b4ef507856c",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\" 2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-spacedPage",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "de2755cb-e8b2-57fe-b5f3-cea5fa2647e4",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-missingIdentity",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "249fa4f5-7525-53b7-81c9-6a4128077029",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"},{\"num_iid\":\"123456789\",\"title\":\"Work gloves\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-tooManyProducts",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "f2feeea3-bc12-5e31-b3f0-56687747af79",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"2000\",\"items\":{\"total_results\":\"bad\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-malformedEmptyPage",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "9288aaf9-9316-597c-ac29-4373febfac4a",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"metadata [testKey]\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-echoedKey",
+      "operation": "searchProducts"
+    },
+    {
+      "callId": "fb88d679-3ed4-5584-87d5-ffbecb3496a6",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"0000\",\"items\":{\"page\":\"2\",\"total_results\":43,\"item\":[{\"num_iid\":\"123456789\",\"title\":\"metadata [testSecre\\u0074]\",\"price\":\"12.00\",\"detail_url\":\"https://detail.1688.com/offer/123456789.html\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/1688/item_search/",
+          "query": {
+            "dateline": [
+              "2026-01-01 08:00:00"
+            ],
+            "key": [
+              "testKey"
+            ],
+            "page": [
+              "2"
+            ],
+            "page_size": [
+              "40"
+            ],
+            "q": [
+              "gloves"
+            ],
+            "sign": [
+              "a19de45eb020c5cf5d62f823883e17ca"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "pageNumber": 0,
+          "products": [],
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {
+        "keyword": "gloves",
+        "pageNumber": 2
+      },
+      "name": "searchProducts-escapedSigningSecret",
+      "operation": "searchProducts"
     }
   ],
   "schemaVersion": 1

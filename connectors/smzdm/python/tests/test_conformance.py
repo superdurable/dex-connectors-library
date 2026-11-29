@@ -27,6 +27,7 @@ def make_client(http_client: object, recorder: object) -> connector.Client:
         credentials = connector.Credentials(sdk.SecretString(""), sdk.SecretString(""))
     return connector.Client(
         connector.Config(
+            request_from="官方 + App" if scenario["name"] == "searchProducts-customSource" else "dex",
             base_url="http://127.0.0.1:1234",
             max_response_bytes=16 if scenario["name"] == "searchProducts-oversized" else 1048576,
         ),

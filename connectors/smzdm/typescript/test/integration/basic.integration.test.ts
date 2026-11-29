@@ -20,11 +20,18 @@ it('retries provider 503 and persists the result through real Dex', async () => 
   const scenarios = JSON.parse(await readFile(new URL('../../../../../conformance/connectors/smzdm/scenarios.json', import.meta.url), 'utf8')) as { scenarios: Array<{ name: string; input: object; exchanges: Array<{ status?: number; headers?: Record<string, string>; body?: string }>; expected: { output: unknown } }> };
   const fixture = scenarios.scenarios.find(scenario => scenario.name === 'searchProducts-found');
   if (!fixture) throw new Error('missing Go-recorded happy-path fixture');
+  const echoed = scenarios.scenarios.find(scenario => scenario.name === 'searchProducts-escapedSigningSecret');
+  if (!echoed) throw new Error('Missing credential echo fixture');
   let attempts = 0;
-  const server = createServer((_request, response) => {
+  const server = createServer((request, response) => {
+    const incoming = new URL(request.url ?? '', 'http://127.0.0.1');
+    if (request.method !== 'GET' || incoming.pathname !== '/gateway/v1/searchapi/search/list'
+      || incoming.searchParams.get('sign') !== "D504C1B72188E346CE127B775D8D624E") {
+      response.writeHead(400).end(); return;
+    }
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    const exchange = fixture.exchanges.at(-1)!;
+    const exchange = (attempts === 2 ? fixture : echoed).exchanges.at(-1)!;
     response.writeHead(exchange.status ?? 200, exchange.headers ?? {}).end(exchange.body ?? '');
   });
   server.listen(0, '127.0.0.1');
@@ -34,11 +41,7 @@ it('retries provider 503 and persists the result through real Dex', async () => 
   const directory = await mkdtemp(join(tmpdir(), 'dex-smzdm-ts-integration-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   const credentials: Credentials = { appKey: new SecretString('123456789'), appSecret: new SecretString('88888888') };
-  const provider = new SMZDMClient({}, { resolve: async () => credentials }, { send: async request => {
-    const target = new URL(request.url);
-    const reply = await fetch(`http://127.0.0.1:${address.port}${target.pathname}${target.search}`, { method: request.method, headers: request.headers, body: request.body ? Buffer.from(request.body) : undefined });
-    return { status: reply.status, headers: Object.fromEntries(reply.headers), body: new Uint8Array(await reply.arrayBuffer()) };
-  } });
+  const provider = new SMZDMClient({baseUrl: `http://127.0.0.1:${address.port}/gateway`, timeoutMs: 0, maxResponseBytes: 0, requestFrom: ''}, {resolve: async () => credentials}, {now: () => new Date(1731510000000)});
   const connection = newConnection(provider, { provider: 'smzdm', name: ConnectionName });
   const flow = new SMZDMInspectionFlow(connection);
   const registry = new Registry([flow]);
@@ -53,6 +56,12 @@ it('retries provider 503 and persists the result through real Dex', async () => 
     expect(result.status, result.errorMessage).toBe('completed');
     expect(result.singleOutput()).toEqual(fixture.expected.output);
     expect(attempts).toBe(2);
+    const rejectedId = `smzdm-echo-${randomUUID()}`;
+    await client.startFlow(flow, rejectedId, SearchProductsInputSchema.parse(echoed.input));
+    const rejected = await client.waitForFlow(rejectedId, 60_000);
+    expect(rejected.status).toBe('failed');
+    expect(rejected.errorMessage).not.toContain("88888888");
+    expect(attempts).toBe(3);
   } finally {
     await client.close(); await worker.close(); cache.close();
     await rm(directory, { recursive: true, force: true });
