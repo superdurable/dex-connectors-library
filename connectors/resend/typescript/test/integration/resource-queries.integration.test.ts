@@ -19,15 +19,16 @@ interface RecordedRead {
   operation: string;
   input: unknown;
   expected: { output: unknown };
-  exchanges: { path: string; query?: Record<string, string[]>; body: string }[];
+  exchanges: { method: string; path: string; query?: Record<string, string[]>; body: string }[];
 }
-function key(path: string, pairs: Iterable<[string, string]>): string {
+function key(method: string, path: string, pairs: Iterable<[string, string]>): string {
   return JSON.stringify([
+    method,
     path,
     [...pairs].sort(([a, x], [b, y]) => a.localeCompare(b) || x.localeCompare(y)),
   ]);
 }
-it('retries every resource query over HTTP and returns its recorded Go output through Dex', async () => {
+it('retries every resource operation over HTTP and returns its recorded Go output through Dex', async () => {
   const fixture =
     process.env.CONNECTOR_CONFORMANCE_FIXTURE ??
     new URL('../../../../../conformance/connectors/resend/scenarios.json', import.meta.url);
@@ -50,9 +51,9 @@ it('retries every resource query over HTTP and returns its recorded Go output th
   const attempts = new Map<string, number>();
   const server = createServer((request, response) => {
     const uri = new URL(request.url ?? '/', 'http://localhost');
-    const route = key(decodeURIComponent(uri.pathname), uri.searchParams);
+    const route = key(request.method ?? '', decodeURIComponent(uri.pathname), uri.searchParams);
     const reply = replies.get(route);
-    if (!reply || request.method !== 'GET' || request.headers.authorization !== 'Bearer test-secret-token') {
+    if (!reply || request.headers.authorization !== 'Bearer test-secret-token') {
       response.writeHead(400).end();
       return;
     }
@@ -90,6 +91,7 @@ it('retries every resource query over HTTP and returns its recorded Go output th
     const exchange = cases.get(op)?.exchanges[0];
     if (!exchange) throw new Error('missing ' + op);
     const path = key(
+      exchange.method,
       exchange.path,
       Object.entries(exchange.query ?? {}).flatMap(([k, values]) =>
         values.map((v) => [k, v] as [string, string]),
@@ -162,6 +164,25 @@ it('retries every resource query over HTTP and returns its recorded Go output th
     await verify('listEvents', flows.listEvents, models.ListEventsInputSchema);
     await verify('getUsage', flows.getUsage, models.GetUsageInputSchema);
     await verify('getEmailMetrics', flows.getEmailMetrics, models.GetEmailMetricsInputSchema);
+    await verify('deleteContact', flows.deleteContact, models.DeleteContactInputSchema);
+    await verify('deleteDomain', flows.deleteDomain, models.DeleteDomainInputSchema);
+    await verify('deleteTopic', flows.deleteTopic, models.DeleteTopicInputSchema);
+    await verify('deleteSegment', flows.deleteSegment, models.DeleteSegmentInputSchema);
+    await verify(
+      'deleteContactProperty',
+      flows.deleteContactProperty,
+      models.DeleteContactPropertyInputSchema,
+    );
+    await verify('deleteBroadcast', flows.deleteBroadcast, models.DeleteBroadcastInputSchema);
+    await verify('deleteTemplate', flows.deleteTemplate, models.DeleteTemplateInputSchema);
+    await verify('deleteSuppression', flows.deleteSuppression, models.DeleteSuppressionInputSchema);
+    await verify('deleteWebhook', flows.deleteWebhook, models.DeleteWebhookInputSchema);
+    await verify('deleteEvent', flows.deleteEvent, models.DeleteEventInputSchema);
+    await verify('deleteAutomation', flows.deleteAutomation, models.DeleteAutomationInputSchema);
+    await verify('deleteInbox', flows.deleteInbox, models.DeleteInboxInputSchema);
+    await verify('deleteInboxLabel', flows.deleteInboxLabel, models.DeleteInboxLabelInputSchema);
+    await verify('deleteInboxThread', flows.deleteInboxThread, models.DeleteInboxThreadInputSchema);
+    await verify('deleteInboxDraft', flows.deleteInboxDraft, models.DeleteInboxDraftInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

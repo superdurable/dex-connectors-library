@@ -10,6 +10,7 @@ import {
   type Failure,
   type Mutation,
   type MutationAttempt,
+  type MutationDefinition,
   type QueryDefinition,
   type Query,
   type QueryAttempt,
@@ -23,6 +24,102 @@ import * as records from './resource-fields.js';
 import type { ResendClient, ResendResponse } from './client.js';
 
 const emptySent: SentEmail = { id: '' };
+
+/** Bind an idempotent resource deletion and validate its provider acknowledgement. */
+export class ResendResourceDeletion<I, O> implements Mutation<I, O> {
+  constructor(
+    private readonly client: ResendClient,
+    private readonly contract: MutationDefinition,
+    private readonly path: (input: I) => string,
+    private readonly decode: (value: unknown) => O,
+    private readonly empty: () => O,
+  ) {}
+
+  definition(): MutationDefinition {
+    return this.contract;
+  }
+  idempotencyKey(callId: string): string {
+    return callId;
+  }
+
+  async invoke(call: Call, input: I): Promise<MutationAttempt<O>> {
+    const operation = this.contract.operation.operationId;
+    let path: string;
+    try {
+      path = this.path(input);
+    } catch {
+      return newMutationBranch(
+        'defect',
+        this.empty(),
+        {},
+        failure(operation, 'VALIDATION', 'invalid Resend resource identifier'),
+      );
+    }
+    const { apiKey, isTransient } = await this.client.resolveAPIKeyResolution(call);
+    if (isTransient)
+      return newMutationRetry(
+        failure(operation, 'AVAILABILITY', 'connection credentials are temporarily unavailable'),
+      );
+    if (!apiKey) return credentialDefect(operation, this.empty());
+    let response: ResendResponse;
+    try {
+      response = await this.client.exchange(call, apiKey, 'DELETE', path);
+    } catch {
+      return newMutationRetry(failure(operation, 'AVAILABILITY', 'provider request failed'));
+    }
+    const retry = retryResponse(operation, response);
+    if (retry) return newMutationRetry(retry.failure, retry.delay);
+    if (![200, 201, 202].includes(response.status)) {
+      if (
+        definiteRefusalStatuses.has(response.status) &&
+        !response.isTooLarge &&
+        hasResendRefusal(response.body)
+      ) {
+        if (response.status === 404)
+          return newMutationBranch(
+            'notFound',
+            this.empty(),
+            {},
+            failure(operation, 'NOT_FOUND', 'provider resource was not found'),
+          );
+        return newMutationBranch(
+          'providerRejected',
+          this.empty(),
+          {},
+          failure(
+            operation,
+            'PROVIDER_REJECTION',
+            `provider rejected the request with HTTP ${response.status}`,
+          ),
+        );
+      }
+      return newMutationRetry(
+        failure(
+          operation,
+          'AVAILABILITY',
+          `provider answered HTTP ${response.status}, so the outcome is unknown`,
+        ),
+      );
+    }
+    if (response.isTooLarge)
+      return newMutationRetry(
+        failure(operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit'),
+      );
+    try {
+      return newMutationBranch('deleted', this.decode(decodeObject(response.body)), {});
+    } catch {
+      return newMutationRetry(failure(operation, 'PROTOCOL', 'provider response is incomplete or malformed'));
+    }
+  }
+}
+
+function hasResendRefusal(body: Uint8Array): boolean {
+  try {
+    return records.hasRefusalName(decodeObject(body));
+  } catch {
+    return false;
+  }
+}
 
 /** Send one email with the stable Dex call ID as Resend's idempotency key. */
 export class SendEmailOperation implements Mutation<SendEmailInput, SentEmail> {

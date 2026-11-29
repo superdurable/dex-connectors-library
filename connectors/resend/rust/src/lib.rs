@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Read sent emails, global contacts, and sending domains from Resend through Dex Query Steps.
+//! Query and delete Resend resources through Dex Steps.
 
 #[rustfmt::skip]
 mod generated_definitions;
@@ -30,6 +30,8 @@ mod event_queries;
 pub use event_queries::*;
 mod reporting_queries;
 pub use reporting_queries::*;
+mod resource_deletions;
+pub use resource_deletions::*;
 mod queries;
 mod resource_query_parameters;
 use dex_connectors_sdk as sdk;
@@ -413,6 +415,66 @@ impl Client {
     pub fn get_email_metrics(self: &Arc<Self>) -> GetEmailMetricsOperation {
         GetEmailMetricsOperation(self.clone())
     }
+    /// Bind the deleteContact mutation to this client.
+    pub fn delete_contact(self: &Arc<Self>) -> DeleteContactOperation {
+        DeleteContactOperation(self.clone())
+    }
+    /// Bind the deleteDomain mutation to this client.
+    pub fn delete_domain(self: &Arc<Self>) -> DeleteDomainOperation {
+        DeleteDomainOperation(self.clone())
+    }
+    /// Bind the deleteTopic mutation to this client.
+    pub fn delete_topic(self: &Arc<Self>) -> DeleteTopicOperation {
+        DeleteTopicOperation(self.clone())
+    }
+    /// Bind the deleteSegment mutation to this client.
+    pub fn delete_segment(self: &Arc<Self>) -> DeleteSegmentOperation {
+        DeleteSegmentOperation(self.clone())
+    }
+    /// Bind the deleteContactProperty mutation to this client.
+    pub fn delete_contact_property(self: &Arc<Self>) -> DeleteContactPropertyOperation {
+        DeleteContactPropertyOperation(self.clone())
+    }
+    /// Bind the deleteBroadcast mutation to this client.
+    pub fn delete_broadcast(self: &Arc<Self>) -> DeleteBroadcastOperation {
+        DeleteBroadcastOperation(self.clone())
+    }
+    /// Bind the deleteTemplate mutation to this client.
+    pub fn delete_template(self: &Arc<Self>) -> DeleteTemplateOperation {
+        DeleteTemplateOperation(self.clone())
+    }
+    /// Bind the deleteSuppression mutation to this client.
+    pub fn delete_suppression(self: &Arc<Self>) -> DeleteSuppressionOperation {
+        DeleteSuppressionOperation(self.clone())
+    }
+    /// Bind the deleteWebhook mutation to this client.
+    pub fn delete_webhook(self: &Arc<Self>) -> DeleteWebhookOperation {
+        DeleteWebhookOperation(self.clone())
+    }
+    /// Bind the deleteEvent mutation to this client.
+    pub fn delete_event(self: &Arc<Self>) -> DeleteEventOperation {
+        DeleteEventOperation(self.clone())
+    }
+    /// Bind the deleteAutomation mutation to this client.
+    pub fn delete_automation(self: &Arc<Self>) -> DeleteAutomationOperation {
+        DeleteAutomationOperation(self.clone())
+    }
+    /// Bind the deleteInbox mutation to this client.
+    pub fn delete_inbox(self: &Arc<Self>) -> DeleteInboxOperation {
+        DeleteInboxOperation(self.clone())
+    }
+    /// Bind the deleteInboxLabel mutation to this client.
+    pub fn delete_inbox_label(self: &Arc<Self>) -> DeleteInboxLabelOperation {
+        DeleteInboxLabelOperation(self.clone())
+    }
+    /// Bind the deleteInboxThread mutation to this client.
+    pub fn delete_inbox_thread(self: &Arc<Self>) -> DeleteInboxThreadOperation {
+        DeleteInboxThreadOperation(self.clone())
+    }
+    /// Bind the deleteInboxDraft mutation to this client.
+    pub fn delete_inbox_draft(self: &Arc<Self>) -> DeleteInboxDraftOperation {
+        DeleteInboxDraftOperation(self.clone())
+    }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
         GetLogOperation(self.clone())
@@ -425,6 +487,99 @@ impl Client {
     pub fn list_broadcast_clicked_links(self: &Arc<Self>) -> ListBroadcastClickedLinksOperation {
         ListBroadcastClickedLinksOperation(self.clone())
     }
+    fn delete<Output: Default>(
+        &self,
+        call: &Call<'_>,
+        operation: &str,
+        path: &str,
+        decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
+    ) -> sdk::MutationAttempt<Output> {
+        let mut response = match self.resource_response(call, "DELETE", path) {
+            Ok(response) => response,
+            Err(ResourceRequestFailure::Authentication) => {
+                return deletion_failure(
+                    operation,
+                    "defect",
+                    FailureKind::Authentication,
+                    "connection credentials or request are invalid",
+                );
+            }
+            Err(ResourceRequestFailure::Retry(kind, message, delay)) => {
+                return deletion_retry(operation, kind, message, delay);
+            }
+        };
+        let status = response.status();
+        if !matches!(status, 200..=202) {
+            if matches!(status, 400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422)
+                && read_bounded_body(&mut response, self.max_response_bytes)
+                    .ok()
+                    .and_then(|body| {
+                        serde_json::from_slice::<provider_fields::ProviderFields>(&body).ok()
+                    })
+                    .is_some_and(|fields| {
+                        fields
+                            .value_or_default::<String>("name")
+                            .is_some_and(|name| !name.is_empty())
+                            && fields
+                                .value_or_default::<String>("id")
+                                .is_some_and(|id| id.is_empty())
+                    })
+            {
+                if status == 404 {
+                    return deletion_failure(
+                        operation,
+                        "notFound",
+                        FailureKind::NotFound,
+                        "provider resource was not found",
+                    );
+                }
+                return deletion_failure(
+                    operation,
+                    "providerRejected",
+                    FailureKind::ProviderRejection,
+                    &format!("provider rejected the request with HTTP {status}"),
+                );
+            }
+            return deletion_retry(
+                operation,
+                FailureKind::Availability,
+                &format!("provider answered HTTP {status}, so the outcome is unknown"),
+                0.0,
+            );
+        }
+        let body = match read_bounded_body(&mut response, self.max_response_bytes) {
+            Ok(bytes) => bytes,
+            Err(ProviderHttpError::BodyTooLarge(_)) => {
+                return deletion_retry(
+                    operation,
+                    FailureKind::ResponseTooLarge,
+                    "provider response exceeded the configured limit",
+                    0.0,
+                );
+            }
+            Err(_) => {
+                return deletion_retry(
+                    operation,
+                    FailureKind::Availability,
+                    "provider response was interrupted",
+                    0.0,
+                );
+            }
+        };
+        match serde_json::from_str(&String::from_utf8_lossy(&body))
+            .ok()
+            .as_ref()
+            .and_then(decode)
+        {
+            Some(value) => sdk::MutationAttempt::branch("deleted", value, Receipt::default(), None),
+            None => deletion_retry(
+                operation,
+                FailureKind::Protocol,
+                "provider response is incomplete or malformed",
+                0.0,
+            ),
+        }
+    }
     fn read<Output: Default>(
         &self,
         call: &Call<'_>,
@@ -434,22 +589,9 @@ impl Client {
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> QueryAttempt<Output> {
         let operation = definition.operation.operation_id.as_str();
-        let credentials = match self.credentials.resolve(call) {
-            Ok(material)
-                if !material.api_key.reveal().trim().is_empty()
-                    && is_header_safe_credential(material.api_key.reveal()) =>
-            {
-                material
-            }
-            Err(error) if !terminal_credential(&error) => {
-                return retry(
-                    operation,
-                    FailureKind::Availability,
-                    "connection credentials are temporarily unavailable",
-                    0.0,
-                );
-            }
-            _ => {
+        let mut response = match self.resource_response(call, "GET", path) {
+            Ok(response) => response,
+            Err(ResourceRequestFailure::Authentication) => {
                 return failed(
                     operation,
                     "defect",
@@ -457,47 +599,11 @@ impl Client {
                     "connection credentials or request are invalid",
                 );
             }
-        };
-        let request = ProviderHttpRequest::new("GET", format!("{}{path}", self.base_url))
-            .header(
-                "Authorization",
-                format!("Bearer {}", credentials.api_key.reveal()),
-            )
-            .header("Accept", "application/json")
-            .header("User-Agent", "superdurable-resend/0.1");
-        let mut response = match self.http.send_traced(&request) {
-            Ok(response) => response,
-            Err(_) => {
-                return retry(
-                    operation,
-                    FailureKind::Availability,
-                    "provider request failed",
-                    0.0,
-                );
+            Err(ResourceRequestFailure::Retry(kind, message, delay)) => {
+                return retry(operation, kind, message, delay);
             }
         };
         let status = response.status();
-        if matches!(status, 408 | 429 | 500..) {
-            let delay = parse_retry_after(
-                response.headers().get("Retry-After").unwrap_or(""),
-                SystemTime::now(),
-            );
-            return if status == 429 {
-                retry(
-                    operation,
-                    FailureKind::RateLimit,
-                    "provider rate limited the request",
-                    delay,
-                )
-            } else {
-                retry(
-                    operation,
-                    FailureKind::Availability,
-                    "provider is temporarily unavailable",
-                    delay,
-                )
-            };
-        }
         if status == 404
             && definition
                 .branches
@@ -550,6 +656,66 @@ impl Client {
             ),
         }
     }
+    fn resource_response(
+        &self,
+        call: &Call<'_>,
+        method: &str,
+        path: &str,
+    ) -> Result<sdk::providerhttp::ProviderHttpResponse, ResourceRequestFailure> {
+        use ResourceRequestFailure::{Authentication, Retry};
+        let credentials = match self.credentials.resolve(call) {
+            Ok(material)
+                if !material.api_key.reveal().trim().is_empty()
+                    && is_header_safe_credential(material.api_key.reveal()) =>
+            {
+                material
+            }
+            Err(error) if !terminal_credential(&error) => {
+                return Err(Retry(
+                    FailureKind::Availability,
+                    "connection credentials are temporarily unavailable",
+                    0.0,
+                ));
+            }
+            _ => return Err(Authentication),
+        };
+        let request = ProviderHttpRequest::new(method, format!("{}{path}", self.base_url))
+            .header(
+                "Authorization",
+                format!("Bearer {}", credentials.api_key.reveal()),
+            )
+            .header("Accept", "application/json")
+            .header("User-Agent", "superdurable-resend/0.1");
+        let response = self
+            .http
+            .send_traced(&request)
+            .map_err(|_| Retry(FailureKind::Availability, "provider request failed", 0.0))?;
+        let status = response.status();
+        if matches!(status, 408 | 429 | 500..) {
+            let delay = parse_retry_after(
+                response.headers().get("Retry-After").unwrap_or(""),
+                SystemTime::now(),
+            );
+            if status == 429 {
+                return Err(Retry(
+                    FailureKind::RateLimit,
+                    "provider rate limited the request",
+                    delay,
+                ));
+            }
+            return Err(Retry(
+                FailureKind::Availability,
+                "provider is temporarily unavailable",
+                delay,
+            ));
+        }
+        Ok(response)
+    }
+}
+
+enum ResourceRequestFailure {
+    Authentication,
+    Retry(FailureKind, &'static str, f64),
 }
 
 fn terminal_credential(error: &CredentialError) -> bool {
@@ -602,4 +768,26 @@ fn retry<Output>(
     delay: f64,
 ) -> QueryAttempt<Output> {
     QueryAttempt::retry(Failure::new(kind, "resend", operation, message), delay)
+}
+
+fn deletion_failure<Output: Default>(
+    operation: &str,
+    branch: &str,
+    kind: FailureKind,
+    message: &str,
+) -> sdk::MutationAttempt<Output> {
+    sdk::MutationAttempt::branch(
+        branch,
+        Output::default(),
+        Receipt::default(),
+        Some(Failure::new(kind, "resend", operation, message)),
+    )
+}
+fn deletion_retry<Output>(
+    operation: &str,
+    kind: FailureKind,
+    message: &str,
+    delay: f64,
+) -> sdk::MutationAttempt<Output> {
+    sdk::MutationAttempt::retry(Failure::new(kind, "resend", operation, message), delay)
 }

@@ -1961,3 +1961,339 @@ EmailMetrics.__dataclass_fields__['metrics'].type = tuple[str, ...] | None
 EmailMetrics.__annotations__['dimensions'] = tuple[str, ...] | None
 EmailMetrics.__dataclass_fields__['dimensions'].type = tuple[str, ...] | None
 setattr(EmailMetrics, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteContactInput selects one global contact.
+@dataclass(frozen=True, slots=True)
+class DeleteContactInput:
+    # IDOrEmail is the contact ID or email address.
+    id_or_email: str = _dataclass_field(default='', metadata={'dex_json_name': 'idOrEmail'})
+
+
+setattr(DeleteContactInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedContact records Resend's deletion acknowledgement.
+@dataclass(frozen=True, slots=True)
+class DeletedContact:
+    # Contact is the deleted contact's identifier.
+    contact: str = ''
+    # Deleted confirms that Resend accepted deletion.
+    deleted: bool = False
+
+
+setattr(DeletedContact, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteDomainInput selects one sending domain.
+@dataclass(frozen=True, slots=True)
+class DeleteDomainInput:
+    # ID is the domain ID.
+    id: str = ''
+
+
+setattr(DeleteDomainInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedDomain records Resend's deletion acknowledgement.
+@dataclass(frozen=True, slots=True)
+class DeletedDomain:
+    # ID is the deleted domain's identifier.
+    id: str = ''
+    # Deleted confirms that Resend accepted deletion.
+    deleted: bool = False
+
+
+setattr(DeletedDomain, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteTopicInput selects a topic for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteTopicInput:
+    # ID is the topic ID.
+    id: str = ''
+
+
+setattr(DeleteTopicInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedTopic records a provider deletion acknowledgement.
+@dataclass(frozen=True, slots=True)
+class DeletedTopic:
+    # ID is the deleted topic ID.
+    id: str = ''
+    # Deleted confirms that deletion succeeded.
+    deleted: bool = False
+
+
+setattr(DeletedTopic, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteSegmentInput selects a segment for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteSegmentInput:
+    # ID is the segment ID.
+    id: str = ''
+
+
+setattr(DeleteSegmentInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedSegment records a provider deletion acknowledgement.
+@dataclass(frozen=True, slots=True)
+class DeletedSegment:
+    # ID is the deleted segment ID.
+    id: str = ''
+    # Deleted confirms that deletion succeeded.
+    deleted: bool = False
+
+
+setattr(DeletedSegment, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteContactPropertyInput selects a property for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteContactPropertyInput:
+    # ID is the property ID.
+    id: str = ''
+
+
+setattr(DeleteContactPropertyInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedContactProperty records a provider deletion acknowledgement.
+@dataclass(frozen=True, slots=True)
+class DeletedContactProperty:
+    # ID is the deleted property ID.
+    id: str = ''
+    # Deleted confirms that deletion succeeded.
+    deleted: bool = False
+
+
+setattr(DeletedContactProperty, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteBroadcastInput selects a draft broadcast for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteBroadcastInput:
+    # ID is the draft broadcast ID.
+    id: str = ''
+
+
+setattr(DeleteBroadcastInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedBroadcast records a draft deletion acknowledgement.
+@dataclass(frozen=True, slots=True)
+class DeletedBroadcast:
+    # ID is the deleted broadcast ID.
+    id: str = ''
+    # Deleted confirms that deletion succeeded.
+    deleted: bool = False
+
+
+setattr(DeletedBroadcast, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteTemplateInput selects a template for deletion.
+@dataclass(frozen=True, slots=True)
+class DeleteTemplateInput:
+    # ID is the template ID or alias.
+    id: str = ''
+
+
+setattr(DeleteTemplateInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedTemplate records a deletion acknowledgement.
+@dataclass(frozen=True, slots=True)
+class DeletedTemplate:
+    # ID is the deleted template ID.
+    id: str = ''
+    # Deleted confirms the deletion.
+    deleted: bool = False
+
+
+setattr(DeletedTemplate, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteSuppressionInput selects a suppression by ID or email.
+@dataclass(frozen=True, slots=True)
+class DeleteSuppressionInput:
+    # Suppression is the ID or email address.
+    suppression: str = ''
+
+
+setattr(DeleteSuppressionInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedSuppression confirms one removal.
+@dataclass(frozen=True, slots=True)
+class DeletedSuppression:
+    # ID is the removed suppression ID.
+    id: str = ''
+    # Deleted confirms removal.
+    deleted: bool = False
+
+
+setattr(DeletedSuppression, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteWebhookInput selects a webhook for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteWebhookInput:
+    # ID is the webhook ID.
+    id: str = ''
+
+
+setattr(DeleteWebhookInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedWebhook confirms one removal.
+@dataclass(frozen=True, slots=True)
+class DeletedWebhook:
+    # ID is the removed webhook ID.
+    id: str = ''
+    # Deleted confirms removal.
+    deleted: bool = False
+
+
+setattr(DeletedWebhook, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteEventInput selects an event type for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteEventInput:
+    # Identifier is the event ID or name.
+    identifier: str = ''
+
+
+setattr(DeleteEventInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedEvent confirms one event type removal.
+@dataclass(frozen=True, slots=True)
+class DeletedEvent:
+    # ID is the removed event ID.
+    id: str = ''
+    # Deleted confirms removal.
+    deleted: bool = False
+
+
+setattr(DeletedEvent, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteAutomationInput selects an automation for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteAutomationInput:
+    # ID is the automation ID.
+    id: str = ''
+
+
+setattr(DeleteAutomationInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedAutomation confirms one removal.
+@dataclass(frozen=True, slots=True)
+class DeletedAutomation:
+    # ID is the removed automation ID.
+    id: str = ''
+    # Deleted confirms removal.
+    deleted: bool = False
+
+
+setattr(DeletedAutomation, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteInboxInput selects an inbox for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteInboxInput:
+    # ID is the inbox ID or email address.
+    id: str = ''
+
+
+setattr(DeleteInboxInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedInbox confirms one removal.
+@dataclass(frozen=True, slots=True)
+class DeletedInbox:
+    # ID is the removed inbox ID.
+    id: str = ''
+    # Deleted confirms removal.
+    deleted: bool = False
+
+
+setattr(DeletedInbox, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteInboxLabelInput selects one inbox label for removal.
+@dataclass(frozen=True, slots=True)
+class DeleteInboxLabelInput:
+    # InboxID is the inbox ID or email address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # LabelID is the label ID.
+    label_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'labelId'})
+
+
+setattr(DeleteInboxLabelInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedInboxLabel confirms one label removal.
+@dataclass(frozen=True, slots=True)
+class DeletedInboxLabel:
+    # ID is the removed label ID.
+    id: str = ''
+    # Deleted confirms removal.
+    deleted: bool = False
+
+
+setattr(DeletedInboxLabel, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteInboxThreadInput identifies a thread to move to trash.
+@dataclass(frozen=True, slots=True)
+class DeleteInboxThreadInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+
+
+setattr(DeleteInboxThreadInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedInboxThread confirms a move to trash.
+@dataclass(frozen=True, slots=True)
+class DeletedInboxThread:
+    # ID is the thread ID.
+    id: str = ''
+    # Deleted is true when this call moved the thread.
+    deleted: bool = False
+
+
+setattr(DeletedInboxThread, '__module__', 'dex_connectors.resend.models')
+
+
+# DeleteInboxDraftInput identifies a draft to discard.
+@dataclass(frozen=True, slots=True)
+class DeleteInboxDraftInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # DraftID is the draft ID.
+    draft_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'draftId'})
+
+
+setattr(DeleteInboxDraftInput, '__module__', 'dex_connectors.resend.models')
+
+
+# DeletedInboxDraft confirms draft removal.
+@dataclass(frozen=True, slots=True)
+class DeletedInboxDraft:
+    # ID is the removed draft ID.
+    id: str = ''
+    # Deleted confirms removal.
+    deleted: bool = False
+
+
+setattr(DeletedInboxDraft, '__module__', 'dex_connectors.resend.models')

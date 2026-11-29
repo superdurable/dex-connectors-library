@@ -40,6 +40,36 @@ from .models import ContactProperty as ContactProperty
 from .models import ContactPropertyPage as ContactPropertyPage
 from .models import ContactTopic as ContactTopic
 from .models import ContactTopicPage as ContactTopicPage
+from .models import DeleteAutomationInput as DeleteAutomationInput
+from .models import DeleteBroadcastInput as DeleteBroadcastInput
+from .models import DeleteContactInput as DeleteContactInput
+from .models import DeleteContactPropertyInput as DeleteContactPropertyInput
+from .models import DeletedAutomation as DeletedAutomation
+from .models import DeletedBroadcast as DeletedBroadcast
+from .models import DeletedContact as DeletedContact
+from .models import DeletedContactProperty as DeletedContactProperty
+from .models import DeletedDomain as DeletedDomain
+from .models import DeletedEvent as DeletedEvent
+from .models import DeletedInbox as DeletedInbox
+from .models import DeletedInboxDraft as DeletedInboxDraft
+from .models import DeletedInboxLabel as DeletedInboxLabel
+from .models import DeletedInboxThread as DeletedInboxThread
+from .models import DeleteDomainInput as DeleteDomainInput
+from .models import DeletedSegment as DeletedSegment
+from .models import DeletedSuppression as DeletedSuppression
+from .models import DeletedTemplate as DeletedTemplate
+from .models import DeletedTopic as DeletedTopic
+from .models import DeletedWebhook as DeletedWebhook
+from .models import DeleteEventInput as DeleteEventInput
+from .models import DeleteInboxDraftInput as DeleteInboxDraftInput
+from .models import DeleteInboxInput as DeleteInboxInput
+from .models import DeleteInboxLabelInput as DeleteInboxLabelInput
+from .models import DeleteInboxThreadInput as DeleteInboxThreadInput
+from .models import DeleteSegmentInput as DeleteSegmentInput
+from .models import DeleteSuppressionInput as DeleteSuppressionInput
+from .models import DeleteTemplateInput as DeleteTemplateInput
+from .models import DeleteTopicInput as DeleteTopicInput
+from .models import DeleteWebhookInput as DeleteWebhookInput
 from .models import Domain as Domain
 from .models import DomainClaim as DomainClaim
 from .models import DomainClaimRecord as DomainClaimRecord
@@ -139,6 +169,21 @@ from .models import WebhookEventAttempt as WebhookEventAttempt
 from .models import WebhookEventAttemptPage as WebhookEventAttemptPage
 from .models import WebhookEventPage as WebhookEventPage
 from .models import WebhookPage as WebhookPage
+from .steps import new_delete_automation_step as new_delete_automation_step
+from .steps import new_delete_broadcast_step as new_delete_broadcast_step
+from .steps import new_delete_contact_property_step as new_delete_contact_property_step
+from .steps import new_delete_contact_step as new_delete_contact_step
+from .steps import new_delete_domain_step as new_delete_domain_step
+from .steps import new_delete_event_step as new_delete_event_step
+from .steps import new_delete_inbox_draft_step as new_delete_inbox_draft_step
+from .steps import new_delete_inbox_label_step as new_delete_inbox_label_step
+from .steps import new_delete_inbox_step as new_delete_inbox_step
+from .steps import new_delete_inbox_thread_step as new_delete_inbox_thread_step
+from .steps import new_delete_segment_step as new_delete_segment_step
+from .steps import new_delete_suppression_step as new_delete_suppression_step
+from .steps import new_delete_template_step as new_delete_template_step
+from .steps import new_delete_topic_step as new_delete_topic_step
+from .steps import new_delete_webhook_step as new_delete_webhook_step
 from .steps import new_get_automation_run_step as new_get_automation_run_step
 from .steps import new_get_automation_step as new_get_automation_step
 from .steps import new_get_broadcast_step as new_get_broadcast_step
@@ -275,6 +320,51 @@ __all__ = [
     "UsageCounters",
     "new_get_usage_step",
     "new_get_email_metrics_step",
+    "DeleteContactInput",
+    "DeleteDomainInput",
+    "DeleteTopicInput",
+    "DeleteSegmentInput",
+    "DeleteContactPropertyInput",
+    "DeleteBroadcastInput",
+    "DeleteTemplateInput",
+    "DeleteSuppressionInput",
+    "DeleteWebhookInput",
+    "DeleteEventInput",
+    "DeleteAutomationInput",
+    "DeleteInboxInput",
+    "DeleteInboxLabelInput",
+    "DeleteInboxThreadInput",
+    "DeleteInboxDraftInput",
+    "DeletedContact",
+    "DeletedDomain",
+    "DeletedTopic",
+    "DeletedSegment",
+    "DeletedContactProperty",
+    "DeletedBroadcast",
+    "DeletedTemplate",
+    "DeletedSuppression",
+    "DeletedWebhook",
+    "DeletedEvent",
+    "DeletedAutomation",
+    "DeletedInbox",
+    "DeletedInboxLabel",
+    "DeletedInboxThread",
+    "DeletedInboxDraft",
+    "new_delete_contact_step",
+    "new_delete_domain_step",
+    "new_delete_topic_step",
+    "new_delete_segment_step",
+    "new_delete_contact_property_step",
+    "new_delete_broadcast_step",
+    "new_delete_template_step",
+    "new_delete_suppression_step",
+    "new_delete_webhook_step",
+    "new_delete_event_step",
+    "new_delete_automation_step",
+    "new_delete_inbox_step",
+    "new_delete_inbox_label_step",
+    "new_delete_inbox_thread_step",
+    "new_delete_inbox_draft_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

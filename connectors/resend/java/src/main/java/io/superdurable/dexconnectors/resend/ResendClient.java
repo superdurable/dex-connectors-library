@@ -16,6 +16,7 @@ import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
@@ -34,7 +35,10 @@ public final class ResendClient {
     private static final String ORIGIN = "https://api.resend.com";
     private static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
-    private static final Map<String, QueryDefinition> DEFINITIONS = loadDefinitions();
+    private static final Map<String, QueryDefinition> DEFINITIONS =
+            loadDefinitions(QueryDefinition.class);
+    private static final Map<String, MutationDefinition> DELETIONS =
+            loadDefinitions(MutationDefinition.class);
     private final String baseUrl;
     private final CredentialProvider<SecretString> credentials;
     private final ProviderHttpTransport transport;
@@ -631,6 +635,225 @@ public final class ResendClient {
         return ReportingQueries.getEmailMetrics(this);
     }
 
+    /** Bind the deleteContact mutation to this client. */
+    public Mutation<DeleteContactInput, DeletedContact> deleteContact() {
+        return new ResourceDeletion<>(
+                "deleteContact",
+                new DeletedContact("", false),
+                input ->
+                        input == null || isBlank(input.idOrEmail)
+                                ? null
+                                : "/contacts/" + escape(input.idOrEmail, false),
+                "contact",
+                true,
+                DeletedContact::new);
+    }
+
+    /** Bind the deleteDomain mutation to this client. */
+    public Mutation<DeleteDomainInput, DeletedDomain> deleteDomain() {
+        return new ResourceDeletion<>(
+                "deleteDomain",
+                new DeletedDomain("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/domains/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedDomain::new);
+    }
+
+    /** Bind the deleteTopic mutation to this client. */
+    public Mutation<DeleteTopicInput, DeletedTopic> deleteTopic() {
+        return new ResourceDeletion<>(
+                "deleteTopic",
+                new DeletedTopic("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/topics/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedTopic::new);
+    }
+
+    /** Bind the deleteSegment mutation to this client. */
+    public Mutation<DeleteSegmentInput, DeletedSegment> deleteSegment() {
+        return new ResourceDeletion<>(
+                "deleteSegment",
+                new DeletedSegment("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/segments/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedSegment::new);
+    }
+
+    /** Bind the deleteContactProperty mutation to this client. */
+    public Mutation<DeleteContactPropertyInput, DeletedContactProperty> deleteContactProperty() {
+        return new ResourceDeletion<>(
+                "deleteContactProperty",
+                new DeletedContactProperty("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/contact-properties/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedContactProperty::new);
+    }
+
+    /** Bind the deleteBroadcast mutation to this client. */
+    public Mutation<DeleteBroadcastInput, DeletedBroadcast> deleteBroadcast() {
+        return new ResourceDeletion<>(
+                "deleteBroadcast",
+                new DeletedBroadcast("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/broadcasts/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedBroadcast::new);
+    }
+
+    /** Bind the deleteTemplate mutation to this client. */
+    public Mutation<DeleteTemplateInput, DeletedTemplate> deleteTemplate() {
+        return new ResourceDeletion<>(
+                "deleteTemplate",
+                new DeletedTemplate("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/templates/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedTemplate::new);
+    }
+
+    /** Bind the deleteSuppression mutation to this client. */
+    public Mutation<DeleteSuppressionInput, DeletedSuppression> deleteSuppression() {
+        return new ResourceDeletion<>(
+                "deleteSuppression",
+                new DeletedSuppression("", false),
+                input ->
+                        input == null || isBlank(input.suppression)
+                                ? null
+                                : "/suppressions/" + escape(input.suppression, false),
+                "id",
+                true,
+                DeletedSuppression::new);
+    }
+
+    /** Bind the deleteWebhook mutation to this client. */
+    public Mutation<DeleteWebhookInput, DeletedWebhook> deleteWebhook() {
+        return new ResourceDeletion<>(
+                "deleteWebhook",
+                new DeletedWebhook("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/webhooks/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedWebhook::new);
+    }
+
+    /** Bind the deleteEvent mutation to this client. */
+    public Mutation<DeleteEventInput, DeletedEvent> deleteEvent() {
+        return new ResourceDeletion<>(
+                "deleteEvent",
+                new DeletedEvent("", false),
+                input ->
+                        input == null || isBlank(input.identifier)
+                                ? null
+                                : "/events/" + escape(input.identifier, false),
+                "id",
+                true,
+                DeletedEvent::new);
+    }
+
+    /** Bind the deleteAutomation mutation to this client. */
+    public Mutation<DeleteAutomationInput, DeletedAutomation> deleteAutomation() {
+        return new ResourceDeletion<>(
+                "deleteAutomation",
+                new DeletedAutomation("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/automations/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedAutomation::new);
+    }
+
+    /** Bind the deleteInbox mutation to this client. */
+    public Mutation<DeleteInboxInput, DeletedInbox> deleteInbox() {
+        return new ResourceDeletion<>(
+                "deleteInbox",
+                new DeletedInbox("", false),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/inboxes/" + escape(input.id, false),
+                "id",
+                true,
+                DeletedInbox::new);
+    }
+
+    /** Bind the deleteInboxLabel mutation to this client. */
+    public Mutation<DeleteInboxLabelInput, DeletedInboxLabel> deleteInboxLabel() {
+        return new ResourceDeletion<>(
+                "deleteInboxLabel",
+                new DeletedInboxLabel("", false),
+                input ->
+                        input == null || isBlank(input.inboxId) || isBlank(input.labelId)
+                                ? null
+                                : "/inboxes/"
+                                        + escape(input.inboxId, false)
+                                        + "/labels/"
+                                        + escape(input.labelId, false),
+                "id",
+                true,
+                DeletedInboxLabel::new);
+    }
+
+    /** Bind the deleteInboxThread mutation to this client. */
+    public Mutation<DeleteInboxThreadInput, DeletedInboxThread> deleteInboxThread() {
+        return new ResourceDeletion<>(
+                "deleteInboxThread",
+                new DeletedInboxThread("", false),
+                input ->
+                        input == null || isBlank(input.inboxId) || isBlank(input.threadId)
+                                ? null
+                                : "/inboxes/"
+                                        + escape(input.inboxId, false)
+                                        + "/threads/"
+                                        + escape(input.threadId, false),
+                "id",
+                false,
+                DeletedInboxThread::new);
+    }
+
+    /** Bind the deleteInboxDraft mutation to this client. */
+    public Mutation<DeleteInboxDraftInput, DeletedInboxDraft> deleteInboxDraft() {
+        return new ResourceDeletion<>(
+                "deleteInboxDraft",
+                new DeletedInboxDraft("", false),
+                input ->
+                        input == null || isBlank(input.inboxId) || isBlank(input.draftId)
+                                ? null
+                                : "/inboxes/"
+                                        + escape(input.inboxId, false)
+                                        + "/drafts/"
+                                        + escape(input.draftId, false),
+                "id",
+                true,
+                DeletedInboxDraft::new);
+    }
+
     /** Bind the getLog query using this client's settings. */
     public Query<GetLogInput, RequestLog> getLog() {
         return AccountReadsQueries.getLog(this);
@@ -645,6 +868,144 @@ public final class ResendClient {
     public Query<ListBroadcastClickedLinksInput, BroadcastClickedLinkPage>
             listBroadcastClickedLinks() {
         return AccountReadsQueries.listBroadcastClickedLinks(this);
+    }
+
+    private final class ResourceDeletion<I, O> implements Mutation<I, O> {
+        private final String operation;
+        private final O empty;
+        private final Function<I, String> path;
+        private final String identifierField;
+        private final boolean requireDeleted;
+        private final BiFunction<String, Boolean, O> acknowledgement;
+
+        ResourceDeletion(
+                String operation,
+                O empty,
+                Function<I, String> path,
+                String identifierField,
+                boolean requireDeleted,
+                BiFunction<String, Boolean, O> acknowledgement) {
+            this.operation = operation;
+            this.empty = empty;
+            this.path = path;
+            this.identifierField = identifierField;
+            this.requireDeleted = requireDeleted;
+            this.acknowledgement = acknowledgement;
+        }
+
+        public MutationDefinition definition() {
+            return DELETIONS.get(operation);
+        }
+
+        public String idempotencyKey(CallId id, I input) {
+            return id.value();
+        }
+
+        public MutationAttempt<O> invoke(Call call, I input) throws InterruptedException {
+            String route = path.apply(input);
+            if (route == null)
+                return failed(
+                        "defect", FailureKind.VALIDATION, "invalid Resend resource identifier");
+            try (ProviderHttpResponse response =
+                    transport.send(resourceRequest(call, "DELETE", route))) {
+                int status = response.getStatusCode();
+                if (status == 429 || status == 408 || status >= 500) {
+                    Duration delay =
+                            ProviderHttp.parseRetryAfter(
+                                    response.getHeaders().first("Retry-After"), Instant.now());
+                    return status == 429
+                            ? retry(
+                                    FailureKind.RATE_LIMIT,
+                                    "provider rate limited the request",
+                                    delay)
+                            : retry(
+                                    FailureKind.AVAILABILITY,
+                                    "provider is temporarily unavailable",
+                                    delay);
+                }
+                if (status < 200 || status > 202) {
+                    if ((status == 400
+                                    || status == 401
+                                    || status == 403
+                                    || status == 404
+                                    || status == 411
+                                    || status == 413
+                                    || status == 414
+                                    || status == 415
+                                    || status == 422)
+                            && hasRefusalName(response)) {
+                        if (status == 404)
+                            return failed(
+                                    "notFound",
+                                    FailureKind.NOT_FOUND,
+                                    "provider resource was not found");
+                        return failed(
+                                "providerRejected",
+                                FailureKind.PROVIDER_REJECTION,
+                                "provider rejected the request with HTTP " + status);
+                    }
+                    return retry(
+                            FailureKind.AVAILABILITY,
+                            "provider answered HTTP " + status + ", so the outcome is unknown",
+                            Duration.ZERO);
+                }
+                byte[] body = response.readBoundedBody(maxResponseBytes);
+                try {
+                    JsonNode fields = JSON.readTree(new String(body, StandardCharsets.UTF_8));
+                    if (fields == null || !fields.isObject()) throw new IllegalArgumentException();
+                    String id = text(field(fields, identifierField));
+                    boolean deleted = flag(fields, "deleted");
+                    if (id.isEmpty() || (requireDeleted && !deleted))
+                        throw new IllegalArgumentException();
+                    return MutationAttempt.branch(
+                            "deleted", acknowledgement.apply(id, deleted), Receipt.empty());
+                } catch (IOException | IllegalArgumentException malformed) {
+                    return retry(
+                            FailureKind.PROTOCOL,
+                            "provider response is incomplete or malformed",
+                            Duration.ZERO);
+                }
+            } catch (ResourceCredentialFailure unavailable) {
+                if (unavailable.kind == FailureKind.AUTHENTICATION)
+                    return failed("defect", unavailable.kind, unavailable.getMessage());
+                return retry(unavailable.kind, unavailable.getMessage(), Duration.ZERO);
+            } catch (BodyTooLargeException oversized) {
+                return retry(
+                        FailureKind.RESPONSE_TOO_LARGE,
+                        "provider response exceeded the configured limit",
+                        Duration.ZERO);
+            } catch (IOException interrupted) {
+                return retry(FailureKind.AVAILABILITY, "provider request failed", Duration.ZERO);
+            }
+        }
+
+        private boolean hasRefusalName(ProviderHttpResponse response) {
+            try {
+                JsonNode fields =
+                        JSON.readTree(
+                                new String(
+                                        response.readBoundedBody(maxResponseBytes),
+                                        StandardCharsets.UTF_8));
+                return fields != null
+                        && fields.isObject()
+                        && !text(field(fields, "name")).isEmpty()
+                        && text(field(fields, "id")).isEmpty();
+            } catch (IOException | IllegalArgumentException malformed) {
+                return false;
+            }
+        }
+
+        private MutationAttempt<O> failed(String branch, FailureKind kind, String message) {
+            return MutationAttempt.branch(
+                    branch,
+                    empty,
+                    Receipt.empty(),
+                    new Failure(kind, "resend", operation, message));
+        }
+
+        private MutationAttempt<O> retry(FailureKind kind, String message, Duration delay) {
+            return MutationAttempt.retry(new Failure(kind, "resend", operation, message), delay);
+        }
     }
 
     private final class ResourceQuery<I, O> implements Query<I, O> {
@@ -686,32 +1047,8 @@ public final class ResendClient {
             String route = path.apply(input);
             if (route == null)
                 return failed("defect", FailureKind.VALIDATION, "invalid Resend query input");
-            SecretString key;
-            try {
-                key = credentials.resolve(call);
-            } catch (IOException | RuntimeException err) {
-                if (terminalCredential(err))
-                    return failed(
-                            "defect",
-                            FailureKind.AUTHENTICATION,
-                            "connection credentials are invalid");
-                return retry(
-                        FailureKind.AVAILABILITY,
-                        "connection credentials are temporarily unavailable",
-                        Duration.ZERO);
-            }
-            if (key == null
-                    || isBlank(key.reveal())
-                    || !ProviderHttp.isHeaderSafeCredential(key.reveal()))
-                return failed(
-                        "defect", FailureKind.AUTHENTICATION, "connection credentials are invalid");
-            ProviderHttpRequest request =
-                    ProviderHttpRequest.newBuilder("GET", baseUrl + route)
-                            .header("Authorization", "Bearer " + key.reveal())
-                            .header("Accept", "application/json")
-                            .header("User-Agent", "superdurable-resend/0.1")
-                            .build();
-            try (ProviderHttpResponse response = transport.send(request)) {
+            try (ProviderHttpResponse response =
+                    transport.send(resourceRequest(call, "GET", route))) {
                 int status = response.getStatusCode();
                 if (status == 429 || status == 408 || status >= 500) {
                     Duration delay =
@@ -750,6 +1087,10 @@ public final class ResendClient {
                             FailureKind.PROTOCOL,
                             "provider response is incomplete or malformed");
                 }
+            } catch (ResourceCredentialFailure unavailable) {
+                if (unavailable.kind == FailureKind.AUTHENTICATION)
+                    return failed("defect", unavailable.kind, unavailable.getMessage());
+                return retry(unavailable.kind, unavailable.getMessage(), Duration.ZERO);
             } catch (BodyTooLargeException oversized) {
                 return failed(
                         "invalidResponse",
@@ -770,6 +1111,40 @@ public final class ResendClient {
 
         private QueryAttempt<O> retry(FailureKind kind, String message, Duration delay) {
             return QueryAttempt.retry(new Failure(kind, "resend", operation, message), delay);
+        }
+    }
+
+    private ProviderHttpRequest resourceRequest(Call call, String method, String route)
+            throws ResourceCredentialFailure, InterruptedException {
+        SecretString key;
+        try {
+            key = credentials.resolve(call);
+        } catch (IOException | RuntimeException err) {
+            if (terminalCredential(err))
+                throw new ResourceCredentialFailure(
+                        FailureKind.AUTHENTICATION, "connection credentials are invalid");
+            throw new ResourceCredentialFailure(
+                    FailureKind.AVAILABILITY, "connection credentials are temporarily unavailable");
+        }
+        if (key == null
+                || isBlank(key.reveal())
+                || !ProviderHttp.isHeaderSafeCredential(key.reveal())) {
+            throw new ResourceCredentialFailure(
+                    FailureKind.AUTHENTICATION, "connection credentials are invalid");
+        }
+        return ProviderHttpRequest.newBuilder(method, baseUrl + route)
+                .header("Authorization", "Bearer " + key.reveal())
+                .header("Accept", "application/json")
+                .header("User-Agent", "superdurable-resend/0.1")
+                .build();
+    }
+
+    private static final class ResourceCredentialFailure extends Exception {
+        private final FailureKind kind;
+
+        ResourceCredentialFailure(FailureKind kind, String message) {
+            super(message);
+            this.kind = kind;
         }
     }
 
@@ -825,18 +1200,21 @@ public final class ResendClient {
         return text.toString();
     }
 
-    private static Map<String, QueryDefinition> loadDefinitions() {
+    private static <D> Map<String, D> loadDefinitions(Class<D> type) {
         try (InputStream input =
                 ResendClient.class.getResourceAsStream(
                         "/META-INF/dex-connectors/resend/operation-definitions.json")) {
             Iterator<Map.Entry<String, JsonNode>> fields =
                     JSON.readTree(Objects.requireNonNull(input)).fields();
-            Map<String, QueryDefinition> result = new HashMap<>();
+            Map<String, D> result = new HashMap<>();
             while (fields.hasNext()) {
                 Map.Entry<String, JsonNode> field = fields.next();
-                QueryDefinition definition =
-                        JSON.treeToValue(field.getValue(), QueryDefinition.class);
-                definition.validate();
+                if (field.getValue().has("maxSends") != (type == MutationDefinition.class))
+                    continue;
+                D definition = JSON.treeToValue(field.getValue(), type);
+                if (definition instanceof QueryDefinition)
+                    ((QueryDefinition) definition).validate();
+                else ((MutationDefinition) definition).validate();
                 result.put(field.getKey(), definition);
             }
             return result;

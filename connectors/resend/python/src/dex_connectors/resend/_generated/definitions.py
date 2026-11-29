@@ -75,7 +75,23 @@ GET_EVENT_OPERATION_ID = "getEvent"
 LIST_EVENTS_OPERATION_ID = "listEvents"
 GET_USAGE_OPERATION_ID = "getUsage"
 GET_EMAIL_METRICS_OPERATION_ID = "getEmailMetrics"
+DELETE_CONTACT_OPERATION_ID = "deleteContact"
+DELETE_DOMAIN_OPERATION_ID = "deleteDomain"
+DELETE_TOPIC_OPERATION_ID = "deleteTopic"
+DELETE_SEGMENT_OPERATION_ID = "deleteSegment"
+DELETE_CONTACT_PROPERTY_OPERATION_ID = "deleteContactProperty"
+DELETE_BROADCAST_OPERATION_ID = "deleteBroadcast"
+DELETE_TEMPLATE_OPERATION_ID = "deleteTemplate"
+DELETE_SUPPRESSION_OPERATION_ID = "deleteSuppression"
+DELETE_WEBHOOK_OPERATION_ID = "deleteWebhook"
+DELETE_EVENT_OPERATION_ID = "deleteEvent"
+DELETE_AUTOMATION_OPERATION_ID = "deleteAutomation"
+DELETE_INBOX_OPERATION_ID = "deleteInbox"
+DELETE_INBOX_LABEL_OPERATION_ID = "deleteInboxLabel"
+DELETE_INBOX_THREAD_OPERATION_ID = "deleteInboxThread"
+DELETE_INBOX_DRAFT_OPERATION_ID = "deleteInboxDraft"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
@@ -991,6 +1007,246 @@ GET_EMAIL_METRICS_DEFINITION = QueryDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
         BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend deleted the contact.", False),
+        BranchDefinition(NOT_FOUND, "The contact does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the deletion.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_DOMAIN_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_DOMAIN_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend deleted the domain.", False),
+        BranchDefinition(NOT_FOUND, "The domain does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the deletion.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_TOPIC_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_TOPIC_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend deleted the topic.", False),
+        BranchDefinition(NOT_FOUND, "The topic does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_SEGMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_SEGMENT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend deleted the requested resource.", False),
+        BranchDefinition(NOT_FOUND, "The segment does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_CONTACT_PROPERTY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_CONTACT_PROPERTY_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend deleted the contact property.", False),
+        BranchDefinition(NOT_FOUND, "The property does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_BROADCAST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_BROADCAST_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend deleted the broadcast.", False),
+        BranchDefinition(NOT_FOUND, "The broadcast does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_TEMPLATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_TEMPLATE_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend completed the template request.", False),
+        BranchDefinition(NOT_FOUND, "The template does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_SUPPRESSION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_SUPPRESSION_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend completed the suppression request.", False),
+        BranchDefinition(NOT_FOUND, "The suppression does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_WEBHOOK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_WEBHOOK_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend completed the webhook request.", False),
+        BranchDefinition(NOT_FOUND, "The webhook resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_EVENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_EVENT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend completed the event request.", False),
+        BranchDefinition(NOT_FOUND, "The event does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_AUTOMATION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_AUTOMATION_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend completed the automation request.", False),
+        BranchDefinition(NOT_FOUND, "The automation resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_INBOX_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_INBOX_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend completed the inbox request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_INBOX_LABEL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_INBOX_LABEL_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend deleted the label.", False),
+        BranchDefinition(NOT_FOUND, "The label does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_INBOX_THREAD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_INBOX_THREAD_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend completed the request.", False),
+        BranchDefinition(NOT_FOUND, "The inbox resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_INBOX_DRAFT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_INBOX_DRAFT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Resend completed the draft request.", False),
+        BranchDefinition(NOT_FOUND, "The draft resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

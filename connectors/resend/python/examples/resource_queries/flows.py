@@ -8,6 +8,21 @@ import dex
 
 from dex_connectors.resend import Connection
 
+from .delete_automation import DeleteAutomationFlow
+from .delete_broadcast import DeleteBroadcastFlow
+from .delete_contact import DeleteContactFlow
+from .delete_contact_property import DeleteContactPropertyFlow
+from .delete_domain import DeleteDomainFlow
+from .delete_event import DeleteEventFlow
+from .delete_inbox import DeleteInboxFlow
+from .delete_inbox_draft import DeleteInboxDraftFlow
+from .delete_inbox_label import DeleteInboxLabelFlow
+from .delete_inbox_thread import DeleteInboxThreadFlow
+from .delete_segment import DeleteSegmentFlow
+from .delete_suppression import DeleteSuppressionFlow
+from .delete_template import DeleteTemplateFlow
+from .delete_topic import DeleteTopicFlow
+from .delete_webhook import DeleteWebhookFlow
 from .get_automation import GetAutomationFlow
 from .get_automation_run import GetAutomationRunFlow
 from .get_broadcast import GetBroadcastFlow
@@ -109,6 +124,21 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "listEvents": ListEventsFlow(connection),
         "getUsage": GetUsageFlow(connection),
         "getEmailMetrics": GetEmailMetricsFlow(connection),
+        "deleteContact": DeleteContactFlow(connection),
+        "deleteDomain": DeleteDomainFlow(connection),
+        "deleteTopic": DeleteTopicFlow(connection),
+        "deleteSegment": DeleteSegmentFlow(connection),
+        "deleteContactProperty": DeleteContactPropertyFlow(connection),
+        "deleteBroadcast": DeleteBroadcastFlow(connection),
+        "deleteTemplate": DeleteTemplateFlow(connection),
+        "deleteSuppression": DeleteSuppressionFlow(connection),
+        "deleteWebhook": DeleteWebhookFlow(connection),
+        "deleteEvent": DeleteEventFlow(connection),
+        "deleteAutomation": DeleteAutomationFlow(connection),
+        "deleteInbox": DeleteInboxFlow(connection),
+        "deleteInboxLabel": DeleteInboxLabelFlow(connection),
+        "deleteInboxThread": DeleteInboxThreadFlow(connection),
+        "deleteInboxDraft": DeleteInboxDraftFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

@@ -21,7 +21,7 @@ import dex_connectors.resend as resend
 
 from .flows import resource_flows
 
-Key = tuple[str, tuple[tuple[str, str], ...]]
+Key = tuple[str, str, tuple[tuple[str, str], ...]]
 
 
 class _RecordedProvider(ThreadingHTTPServer):
@@ -33,9 +33,15 @@ class _RecordedProvider(ThreadingHTTPServer):
 
 class _Request(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
+        self._reply()
+
+    def do_DELETE(self) -> None:
+        self._reply()
+
+    def _reply(self) -> None:
         provider = cast(_RecordedProvider, self.server)
         uri = urlsplit(self.path)
-        key = (unquote(uri.path), tuple(sorted(parse_qsl(uri.query, keep_blank_values=True))))
+        key = (self.command, unquote(uri.path), tuple(sorted(parse_qsl(uri.query, keep_blank_values=True))))
         body = provider.replies.get(key)
         if self.headers.get("Authorization") != "Bearer test-secret-token" or body is None:
             self.send_error(400)
@@ -54,7 +60,7 @@ class _Request(BaseHTTPRequestHandler):
 
 @pytest.mark.asyncio
 async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> None:
-    """Assert decoded results and request counts for every registered Query Flow."""
+    """Assert decoded results and request counts for every registered resource Flow."""
     address = os.environ.get("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801")
     fixture = Path(
         os.environ.get(
@@ -99,7 +105,7 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
             query = tuple(
                 sorted((key, value) for key, values in exchange.get("query", {}).items() for value in values)
             )
-            key = (exchange["path"], query)
+            key = (exchange["method"], exchange["path"], query)
             assert key not in provider.replies
             provider.replies[key] = exchange["body"].encode()
         await worker.wait_pull_registered(timeout=30)

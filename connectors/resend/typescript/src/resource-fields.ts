@@ -748,3 +748,91 @@ export function decodeEmailMetrics(value: unknown): Models.EmailMetrics {
     ...(rows.length ? { data: rows } : {}),
   };
 }
+
+export function hasRefusalName(value: unknown): boolean {
+  const row = fields(value);
+  return text(row.name) !== '' && text(row.id) === '';
+}
+
+function deletionFields(value: unknown, key: string, requireDeleted: boolean): [string, boolean] {
+  const row = fields(value);
+  const identifier = text(row[key]);
+  const deleted = flag(row.deleted);
+  if (!identifier || (requireDeleted && !deleted)) throw new TypeError('incomplete deletion acknowledgement');
+  return [identifier, deleted];
+}
+
+export function decodeDeletedContact(value: unknown): Models.DeletedContact {
+  const [identifier, deleted] = deletionFields(value, 'contact', true);
+  return { contact: identifier, deleted };
+}
+
+export function decodeDeletedDomain(value: unknown): Models.DeletedDomain {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedTopic(value: unknown): Models.DeletedTopic {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedSegment(value: unknown): Models.DeletedSegment {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedContactProperty(value: unknown): Models.DeletedContactProperty {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedBroadcast(value: unknown): Models.DeletedBroadcast {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedTemplate(value: unknown): Models.DeletedTemplate {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedSuppression(value: unknown): Models.DeletedSuppression {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedWebhook(value: unknown): Models.DeletedWebhook {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedEvent(value: unknown): Models.DeletedEvent {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedAutomation(value: unknown): Models.DeletedAutomation {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedInbox(value: unknown): Models.DeletedInbox {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedInboxLabel(value: unknown): Models.DeletedInboxLabel {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedInboxThread(value: unknown): Models.DeletedInboxThread {
+  const [identifier, deleted] = deletionFields(value, 'id', false);
+  return { id: identifier, deleted };
+}
+
+export function decodeDeletedInboxDraft(value: unknown): Models.DeletedInboxDraft {
+  const [identifier, deleted] = deletionFields(value, 'id', true);
+  return { id: identifier, deleted };
+}

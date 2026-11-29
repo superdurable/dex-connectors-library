@@ -540,3 +540,63 @@ export function getEmailMetrics(input: Models.GetEmailMetricsInput): string {
   }
   return filteredPath('/emails/metrics', fields);
 }
+
+export function deleteContact(value: Models.DeleteContactInput): string {
+  return `/contacts/${segment(value.idOrEmail)}`;
+}
+
+export function deleteDomain(value: Models.DeleteDomainInput): string {
+  return `/domains/${segment(value.id)}`;
+}
+
+export function deleteTopic(value: Models.DeleteTopicInput): string {
+  return `/topics/${segment(value.id)}`;
+}
+
+export function deleteSegment(value: Models.DeleteSegmentInput): string {
+  return `/segments/${segment(value.id)}`;
+}
+
+export function deleteContactProperty(value: Models.DeleteContactPropertyInput): string {
+  return `/contact-properties/${segment(value.id)}`;
+}
+
+export function deleteBroadcast(value: Models.DeleteBroadcastInput): string {
+  return `/broadcasts/${segment(value.id)}`;
+}
+
+export function deleteTemplate(value: Models.DeleteTemplateInput): string {
+  return `/templates/${segment(value.id)}`;
+}
+
+export function deleteSuppression(value: Models.DeleteSuppressionInput): string {
+  return `/suppressions/${segment(value.suppression)}`;
+}
+
+export function deleteWebhook(value: Models.DeleteWebhookInput): string {
+  return `/webhooks/${segment(value.id)}`;
+}
+
+export function deleteEvent(value: Models.DeleteEventInput): string {
+  return `/events/${segment(value.identifier)}`;
+}
+
+export function deleteAutomation(value: Models.DeleteAutomationInput): string {
+  return `/automations/${segment(value.id)}`;
+}
+
+export function deleteInbox(value: Models.DeleteInboxInput): string {
+  return `/inboxes/${segment(value.id)}`;
+}
+
+export function deleteInboxLabel(value: Models.DeleteInboxLabelInput): string {
+  return `/inboxes/${segment(value.inboxId)}/labels/${segment(value.labelId)}`;
+}
+
+export function deleteInboxThread(value: Models.DeleteInboxThreadInput): string {
+  return `/inboxes/${segment(value.inboxId)}/threads/${segment(value.threadId)}`;
+}
+
+export function deleteInboxDraft(value: Models.DeleteInboxDraftInput): string {
+  return `/inboxes/${segment(value.inboxId)}/drafts/${segment(value.draftId)}`;
+}

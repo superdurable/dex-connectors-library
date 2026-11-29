@@ -519,3 +519,63 @@ def get_email_metrics(value: models.GetEmailMetricsInput) -> str:
             raise ValueError("invalid metrics resource ID")
         fields[key] = _joined_filter(ids, 100)
     return _filtered_path("/emails/metrics", fields)
+
+
+def delete_contact(value: models.DeleteContactInput) -> str:
+    return f"/contacts/{_segment(value.id_or_email)}"
+
+
+def delete_domain(value: models.DeleteDomainInput) -> str:
+    return f"/domains/{_segment(value.id)}"
+
+
+def delete_topic(value: models.DeleteTopicInput) -> str:
+    return f"/topics/{_segment(value.id)}"
+
+
+def delete_segment(value: models.DeleteSegmentInput) -> str:
+    return f"/segments/{_segment(value.id)}"
+
+
+def delete_contact_property(value: models.DeleteContactPropertyInput) -> str:
+    return f"/contact-properties/{_segment(value.id)}"
+
+
+def delete_broadcast(value: models.DeleteBroadcastInput) -> str:
+    return f"/broadcasts/{_segment(value.id)}"
+
+
+def delete_template(value: models.DeleteTemplateInput) -> str:
+    return f"/templates/{_segment(value.id)}"
+
+
+def delete_suppression(value: models.DeleteSuppressionInput) -> str:
+    return f"/suppressions/{_segment(value.suppression)}"
+
+
+def delete_webhook(value: models.DeleteWebhookInput) -> str:
+    return f"/webhooks/{_segment(value.id)}"
+
+
+def delete_event(value: models.DeleteEventInput) -> str:
+    return f"/events/{_segment(value.identifier)}"
+
+
+def delete_automation(value: models.DeleteAutomationInput) -> str:
+    return f"/automations/{_segment(value.id)}"
+
+
+def delete_inbox(value: models.DeleteInboxInput) -> str:
+    return f"/inboxes/{_segment(value.id)}"
+
+
+def delete_inbox_label(value: models.DeleteInboxLabelInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/labels/{_segment(value.label_id)}"
+
+
+def delete_inbox_thread(value: models.DeleteInboxThreadInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/threads/{_segment(value.thread_id)}"
+
+
+def delete_inbox_draft(value: models.DeleteInboxDraftInput) -> str:
+    return f"/inboxes/{_segment(value.inbox_id)}/drafts/{_segment(value.draft_id)}"

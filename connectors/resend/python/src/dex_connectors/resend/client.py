@@ -18,6 +18,7 @@ from dex_connectors.sdk import (
     Failure,
     FailureKind,
     IdempotencyKey,
+    Mutation,
     MutationAttempt,
     MutationDefinition,
     Query,
@@ -596,6 +597,173 @@ class Client:
             "found",
         )
 
+    def delete_contact(self) -> Mutation[models.DeleteContactInput, models.DeletedContact]:
+        """Bind the deleteContact mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_CONTACT_DEFINITION,
+            models.DeleteContactInput,
+            models.DeletedContact,
+            _resource_paths.delete_contact,
+            _resource_fields.decode_deleted_contact,
+        )
+
+    def delete_domain(self) -> Mutation[models.DeleteDomainInput, models.DeletedDomain]:
+        """Bind the deleteDomain mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_DOMAIN_DEFINITION,
+            models.DeleteDomainInput,
+            models.DeletedDomain,
+            _resource_paths.delete_domain,
+            _resource_fields.decode_deleted_domain,
+        )
+
+    def delete_topic(self) -> Mutation[models.DeleteTopicInput, models.DeletedTopic]:
+        """Bind the deleteTopic mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_TOPIC_DEFINITION,
+            models.DeleteTopicInput,
+            models.DeletedTopic,
+            _resource_paths.delete_topic,
+            _resource_fields.decode_deleted_topic,
+        )
+
+    def delete_segment(self) -> Mutation[models.DeleteSegmentInput, models.DeletedSegment]:
+        """Bind the deleteSegment mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_SEGMENT_DEFINITION,
+            models.DeleteSegmentInput,
+            models.DeletedSegment,
+            _resource_paths.delete_segment,
+            _resource_fields.decode_deleted_segment,
+        )
+
+    def delete_contact_property(
+        self,
+    ) -> Mutation[models.DeleteContactPropertyInput, models.DeletedContactProperty]:
+        """Bind the deleteContactProperty mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_CONTACT_PROPERTY_DEFINITION,
+            models.DeleteContactPropertyInput,
+            models.DeletedContactProperty,
+            _resource_paths.delete_contact_property,
+            _resource_fields.decode_deleted_contact_property,
+        )
+
+    def delete_broadcast(self) -> Mutation[models.DeleteBroadcastInput, models.DeletedBroadcast]:
+        """Bind the deleteBroadcast mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_BROADCAST_DEFINITION,
+            models.DeleteBroadcastInput,
+            models.DeletedBroadcast,
+            _resource_paths.delete_broadcast,
+            _resource_fields.decode_deleted_broadcast,
+        )
+
+    def delete_template(self) -> Mutation[models.DeleteTemplateInput, models.DeletedTemplate]:
+        """Bind the deleteTemplate mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_TEMPLATE_DEFINITION,
+            models.DeleteTemplateInput,
+            models.DeletedTemplate,
+            _resource_paths.delete_template,
+            _resource_fields.decode_deleted_template,
+        )
+
+    def delete_suppression(self) -> Mutation[models.DeleteSuppressionInput, models.DeletedSuppression]:
+        """Bind the deleteSuppression mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_SUPPRESSION_DEFINITION,
+            models.DeleteSuppressionInput,
+            models.DeletedSuppression,
+            _resource_paths.delete_suppression,
+            _resource_fields.decode_deleted_suppression,
+        )
+
+    def delete_webhook(self) -> Mutation[models.DeleteWebhookInput, models.DeletedWebhook]:
+        """Bind the deleteWebhook mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_WEBHOOK_DEFINITION,
+            models.DeleteWebhookInput,
+            models.DeletedWebhook,
+            _resource_paths.delete_webhook,
+            _resource_fields.decode_deleted_webhook,
+        )
+
+    def delete_event(self) -> Mutation[models.DeleteEventInput, models.DeletedEvent]:
+        """Bind the deleteEvent mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_EVENT_DEFINITION,
+            models.DeleteEventInput,
+            models.DeletedEvent,
+            _resource_paths.delete_event,
+            _resource_fields.decode_deleted_event,
+        )
+
+    def delete_automation(self) -> Mutation[models.DeleteAutomationInput, models.DeletedAutomation]:
+        """Bind the deleteAutomation mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_AUTOMATION_DEFINITION,
+            models.DeleteAutomationInput,
+            models.DeletedAutomation,
+            _resource_paths.delete_automation,
+            _resource_fields.decode_deleted_automation,
+        )
+
+    def delete_inbox(self) -> Mutation[models.DeleteInboxInput, models.DeletedInbox]:
+        """Bind the deleteInbox mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_INBOX_DEFINITION,
+            models.DeleteInboxInput,
+            models.DeletedInbox,
+            _resource_paths.delete_inbox,
+            _resource_fields.decode_deleted_inbox,
+        )
+
+    def delete_inbox_label(self) -> Mutation[models.DeleteInboxLabelInput, models.DeletedInboxLabel]:
+        """Bind the deleteInboxLabel mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_INBOX_LABEL_DEFINITION,
+            models.DeleteInboxLabelInput,
+            models.DeletedInboxLabel,
+            _resource_paths.delete_inbox_label,
+            _resource_fields.decode_deleted_inbox_label,
+        )
+
+    def delete_inbox_thread(self) -> Mutation[models.DeleteInboxThreadInput, models.DeletedInboxThread]:
+        """Bind the deleteInboxThread mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_INBOX_THREAD_DEFINITION,
+            models.DeleteInboxThreadInput,
+            models.DeletedInboxThread,
+            _resource_paths.delete_inbox_thread,
+            _resource_fields.decode_deleted_inbox_thread,
+        )
+
+    def delete_inbox_draft(self) -> Mutation[models.DeleteInboxDraftInput, models.DeletedInboxDraft]:
+        """Bind the deleteInboxDraft mutation to this client."""
+        return _ResourceDeletion(
+            self,
+            definitions.DELETE_INBOX_DRAFT_DEFINITION,
+            models.DeleteInboxDraftInput,
+            models.DeletedInboxDraft,
+            _resource_paths.delete_inbox_draft,
+            _resource_fields.decode_deleted_inbox_draft,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -979,6 +1147,108 @@ class SendEmailOperation:
                     _failure(operation, FailureKind.PROTOCOL, _invalid_message(FailureKind.PROTOCOL))
                 )
             return MutationAttempt.branch_result(SENT, sent, Receipt())
+        finally:
+            await response.aclose()
+
+
+class _ResourceDeletion(Generic[Input, Output]):
+    def __init__(
+        self,
+        client: Client,
+        definition: MutationDefinition,
+        input_type: type[Input],
+        empty: Callable[[], Output],
+        path: Callable[[Input], str],
+        decode: Callable[[object], Output],
+    ) -> None:
+        self.client = client
+        self._definition = definition
+        self._input_type = input_type
+        self._empty = empty
+        self._path = path
+        self._decode = decode
+
+    def definition(self) -> MutationDefinition:
+        return self._definition
+
+    def idempotency_key(self, call_id: CallID, input: Input) -> IdempotencyKey:
+        return IdempotencyKey(call_id)
+
+    async def invoke(self, call: Call, input: Input) -> MutationAttempt[Output]:
+        operation = self._definition.operation.operation_id
+        try:
+            if not isinstance(input, self._input_type):
+                raise ValueError("invalid Resend input")
+            path = self._path(input)
+        except (ValueError, TypeError):
+            return _mutation_branch(
+                operation, DEFECT, self._empty(), FailureKind.VALIDATION, "invalid Resend resource identifier"
+            )
+        try:
+            response = await self.client._send(call, "DELETE", path, None, {})
+        except ProviderTransportError:
+            return MutationAttempt.retry(
+                _failure(operation, FailureKind.AVAILABILITY, "provider request failed")
+            )
+        if response == _CREDENTIALS_TEMPORARILY_UNAVAILABLE:
+            return MutationAttempt.retry(_failure(operation, FailureKind.AVAILABILITY, response))
+        if isinstance(response, str):
+            return _mutation_branch(operation, DEFECT, self._empty(), FailureKind.AUTHENTICATION, response)
+        try:
+            status = response.status_code
+            if status in (429, 408) or status >= 500:
+                kind = FailureKind.RATE_LIMIT if status == 429 else FailureKind.AVAILABILITY
+                return MutationAttempt.retry(
+                    _failure(operation, kind, _retry_message(status)), _retry_after_seconds(response)
+                )
+            if status not in (200, 201, 202):
+                if status in _DEFINITE_REFUSAL_STATUSES:
+                    content = await _read_success_body(self.client, response)
+                    if isinstance(content, bytes):
+                        try:
+                            refused = _resource_fields.has_refusal_name(
+                                json.loads(content, parse_constant=_reject_json_constant)
+                            )
+                        except (ValueError, TypeError):
+                            refused = False
+                        if refused:
+                            if status == 404:
+                                return _mutation_branch(
+                                    operation,
+                                    NOT_FOUND,
+                                    self._empty(),
+                                    FailureKind.NOT_FOUND,
+                                    "provider resource was not found",
+                                )
+                            return _mutation_branch(
+                                operation,
+                                PROVIDER_REJECTED,
+                                self._empty(),
+                                FailureKind.PROVIDER_REJECTION,
+                                f"provider rejected the request with HTTP {status}",
+                            )
+                return MutationAttempt.retry(
+                    _failure(
+                        operation,
+                        FailureKind.AVAILABILITY,
+                        f"provider answered HTTP {status}, so the outcome is unknown",
+                    )
+                )
+            content = await _read_success_body(self.client, response)
+            if isinstance(content, FailureKind):
+                message = (
+                    "provider response was interrupted"
+                    if content == FailureKind.AVAILABILITY
+                    else _invalid_message(content)
+                )
+                return MutationAttempt.retry(_failure(operation, content, message))
+            try:
+                value = self._decode(json.loads(content, parse_constant=_reject_json_constant))
+            except (ValueError, TypeError):
+                return MutationAttempt.retry(
+                    _failure(operation, FailureKind.PROTOCOL, _invalid_message(FailureKind.PROTOCOL))
+                )
+            return MutationAttempt.branch_result("deleted", value, Receipt())
         finally:
             await response.aclose()
 

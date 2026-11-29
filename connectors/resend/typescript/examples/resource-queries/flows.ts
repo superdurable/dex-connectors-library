@@ -57,6 +57,21 @@ import { GetEventFlow } from './get-event.js';
 import { ListEventsFlow } from './list-events.js';
 import { GetUsageFlow } from './get-usage.js';
 import { GetEmailMetricsFlow } from './get-email-metrics.js';
+import { DeleteContactFlow } from './delete-contact.js';
+import { DeleteDomainFlow } from './delete-domain.js';
+import { DeleteTopicFlow } from './delete-topic.js';
+import { DeleteSegmentFlow } from './delete-segment.js';
+import { DeleteContactPropertyFlow } from './delete-contact-property.js';
+import { DeleteBroadcastFlow } from './delete-broadcast.js';
+import { DeleteTemplateFlow } from './delete-template.js';
+import { DeleteSuppressionFlow } from './delete-suppression.js';
+import { DeleteWebhookFlow } from './delete-webhook.js';
+import { DeleteEventFlow } from './delete-event.js';
+import { DeleteAutomationFlow } from './delete-automation.js';
+import { DeleteInboxFlow } from './delete-inbox.js';
+import { DeleteInboxLabelFlow } from './delete-inbox-label.js';
+import { DeleteInboxThreadFlow } from './delete-inbox-thread.js';
+import { DeleteInboxDraftFlow } from './delete-inbox-draft.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -88,6 +103,21 @@ export function resourceFlows(connection: Connection) {
     listEvents: new ListEventsFlow(connection),
     getUsage: new GetUsageFlow(connection),
     getEmailMetrics: new GetEmailMetricsFlow(connection),
+    deleteContact: new DeleteContactFlow(connection),
+    deleteDomain: new DeleteDomainFlow(connection),
+    deleteTopic: new DeleteTopicFlow(connection),
+    deleteSegment: new DeleteSegmentFlow(connection),
+    deleteContactProperty: new DeleteContactPropertyFlow(connection),
+    deleteBroadcast: new DeleteBroadcastFlow(connection),
+    deleteTemplate: new DeleteTemplateFlow(connection),
+    deleteSuppression: new DeleteSuppressionFlow(connection),
+    deleteWebhook: new DeleteWebhookFlow(connection),
+    deleteEvent: new DeleteEventFlow(connection),
+    deleteAutomation: new DeleteAutomationFlow(connection),
+    deleteInbox: new DeleteInboxFlow(connection),
+    deleteInboxLabel: new DeleteInboxLabelFlow(connection),
+    deleteInboxThread: new DeleteInboxThreadFlow(connection),
+    deleteInboxDraft: new DeleteInboxDraftFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

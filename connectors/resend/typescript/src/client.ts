@@ -22,13 +22,18 @@ import {
 } from '@superdurable/connectors-sdk/projectconfig';
 import { z } from 'zod';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
-import { ResendResourceQuery, GetEmailOperation, SendEmailOperation } from './operations.js';
+import {
+  ResendResourceDeletion,
+  ResendResourceQuery,
+  GetEmailOperation,
+  SendEmailOperation,
+} from './operations.js';
 
 import type * as Models from './generated/models.js';
 import * as definitions from './generated/definitions.js';
 import * as routes from './resource-paths.js';
 import * as records from './resource-fields.js';
-import type { Query } from '@superdurable/connectors-sdk';
+import type { Mutation, Query } from '@superdurable/connectors-sdk';
 
 const publicEndpoint = 'https://api.resend.com';
 
@@ -636,6 +641,156 @@ export class ResendClient {
       records.emptyEmailMetrics,
     );
   }
+  /** Bind the deleteContact mutation to this client. */
+  deleteContact(): Mutation<Models.DeleteContactInput, Models.DeletedContact> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteContactDefinition,
+      routes.deleteContact,
+      records.decodeDeletedContact,
+      () => ({ contact: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteDomain mutation to this client. */
+  deleteDomain(): Mutation<Models.DeleteDomainInput, Models.DeletedDomain> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteDomainDefinition,
+      routes.deleteDomain,
+      records.decodeDeletedDomain,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteTopic mutation to this client. */
+  deleteTopic(): Mutation<Models.DeleteTopicInput, Models.DeletedTopic> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteTopicDefinition,
+      routes.deleteTopic,
+      records.decodeDeletedTopic,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteSegment mutation to this client. */
+  deleteSegment(): Mutation<Models.DeleteSegmentInput, Models.DeletedSegment> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteSegmentDefinition,
+      routes.deleteSegment,
+      records.decodeDeletedSegment,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteContactProperty mutation to this client. */
+  deleteContactProperty(): Mutation<Models.DeleteContactPropertyInput, Models.DeletedContactProperty> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteContactPropertyDefinition,
+      routes.deleteContactProperty,
+      records.decodeDeletedContactProperty,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteBroadcast mutation to this client. */
+  deleteBroadcast(): Mutation<Models.DeleteBroadcastInput, Models.DeletedBroadcast> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteBroadcastDefinition,
+      routes.deleteBroadcast,
+      records.decodeDeletedBroadcast,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteTemplate mutation to this client. */
+  deleteTemplate(): Mutation<Models.DeleteTemplateInput, Models.DeletedTemplate> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteTemplateDefinition,
+      routes.deleteTemplate,
+      records.decodeDeletedTemplate,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteSuppression mutation to this client. */
+  deleteSuppression(): Mutation<Models.DeleteSuppressionInput, Models.DeletedSuppression> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteSuppressionDefinition,
+      routes.deleteSuppression,
+      records.decodeDeletedSuppression,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteWebhook mutation to this client. */
+  deleteWebhook(): Mutation<Models.DeleteWebhookInput, Models.DeletedWebhook> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteWebhookDefinition,
+      routes.deleteWebhook,
+      records.decodeDeletedWebhook,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteEvent mutation to this client. */
+  deleteEvent(): Mutation<Models.DeleteEventInput, Models.DeletedEvent> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteEventDefinition,
+      routes.deleteEvent,
+      records.decodeDeletedEvent,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteAutomation mutation to this client. */
+  deleteAutomation(): Mutation<Models.DeleteAutomationInput, Models.DeletedAutomation> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteAutomationDefinition,
+      routes.deleteAutomation,
+      records.decodeDeletedAutomation,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteInbox mutation to this client. */
+  deleteInbox(): Mutation<Models.DeleteInboxInput, Models.DeletedInbox> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteInboxDefinition,
+      routes.deleteInbox,
+      records.decodeDeletedInbox,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteInboxLabel mutation to this client. */
+  deleteInboxLabel(): Mutation<Models.DeleteInboxLabelInput, Models.DeletedInboxLabel> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteInboxLabelDefinition,
+      routes.deleteInboxLabel,
+      records.decodeDeletedInboxLabel,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteInboxThread mutation to this client. */
+  deleteInboxThread(): Mutation<Models.DeleteInboxThreadInput, Models.DeletedInboxThread> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteInboxThreadDefinition,
+      routes.deleteInboxThread,
+      records.decodeDeletedInboxThread,
+      () => ({ id: '', deleted: false }),
+    );
+  }
+  /** Bind the deleteInboxDraft mutation to this client. */
+  deleteInboxDraft(): Mutation<Models.DeleteInboxDraftInput, Models.DeletedInboxDraft> {
+    return new ResendResourceDeletion(
+      this,
+      definitions.DeleteInboxDraftDefinition,
+      routes.deleteInboxDraft,
+      records.decodeDeletedInboxDraft,
+      () => ({ id: '', deleted: false }),
+    );
+  }
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(
@@ -714,7 +869,7 @@ export class ResendClient {
   async exchange(
     call: Call,
     apiKey: string,
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'DELETE',
     path: string,
     body?: Uint8Array,
   ): Promise<ResendResponse> {

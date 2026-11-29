@@ -214,6 +214,23 @@ fn replay_go_worker_queries() {
             "listEvents" => replay(client.list_events(), &call, scenario),
             "getUsage" => replay(client.get_usage(), &call, scenario),
             "getEmailMetrics" => replay(client.get_email_metrics(), &call, scenario),
+            "deleteContact" => replay_deletion(client.delete_contact(), &call, scenario),
+            "deleteDomain" => replay_deletion(client.delete_domain(), &call, scenario),
+            "deleteTopic" => replay_deletion(client.delete_topic(), &call, scenario),
+            "deleteSegment" => replay_deletion(client.delete_segment(), &call, scenario),
+            "deleteContactProperty" => {
+                replay_deletion(client.delete_contact_property(), &call, scenario)
+            }
+            "deleteBroadcast" => replay_deletion(client.delete_broadcast(), &call, scenario),
+            "deleteTemplate" => replay_deletion(client.delete_template(), &call, scenario),
+            "deleteSuppression" => replay_deletion(client.delete_suppression(), &call, scenario),
+            "deleteWebhook" => replay_deletion(client.delete_webhook(), &call, scenario),
+            "deleteEvent" => replay_deletion(client.delete_event(), &call, scenario),
+            "deleteAutomation" => replay_deletion(client.delete_automation(), &call, scenario),
+            "deleteInbox" => replay_deletion(client.delete_inbox(), &call, scenario),
+            "deleteInboxLabel" => replay_deletion(client.delete_inbox_label(), &call, scenario),
+            "deleteInboxThread" => replay_deletion(client.delete_inbox_thread(), &call, scenario),
+            "deleteInboxDraft" => replay_deletion(client.delete_inbox_draft(), &call, scenario),
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {
@@ -247,10 +264,41 @@ where
     Q::Input: serde::de::DeserializeOwned,
     Q::Output: serde::Serialize,
 {
-    let name = scenario["name"].as_str().unwrap();
     let input = serde_json::from_value(scenario["input"].clone()).unwrap();
+    assert_attempt(operation.invoke(call, &input), scenario);
+}
+
+fn replay_deletion<M: dex_connectors_sdk::Mutation>(operation: M, call: &Call<'_>, scenario: &Value)
+where
+    M::Input: serde::de::DeserializeOwned,
+    M::Output: serde::Serialize,
+{
+    use dex_connectors_sdk::MutationAttempt;
+    let input = serde_json::from_value(scenario["input"].clone()).unwrap();
+    assert_eq!(
+        operation.idempotency_key(&call.id, &input).as_str(),
+        scenario["idempotencyKey"].as_str().unwrap()
+    );
+    let attempt = match operation.invoke(call, &input) {
+        MutationAttempt::Branch {
+            branch,
+            value,
+            receipt,
+            failure,
+        } => QueryAttempt::branch(branch, value, receipt, failure),
+        MutationAttempt::Retry {
+            failure,
+            retry_after_seconds,
+        } => QueryAttempt::retry(failure, retry_after_seconds),
+        MutationAttempt::Uncertain { .. } => panic!("safe deletion returned uncertain"),
+    };
+    assert_attempt(attempt, scenario);
+}
+
+fn assert_attempt<O: serde::Serialize>(attempt: QueryAttempt<O>, scenario: &Value) {
+    let name = scenario["name"].as_str().unwrap();
     let expected = &scenario["expected"];
-    match operation.invoke(call, &input) {
+    match attempt {
         QueryAttempt::Branch {
             branch,
             value,

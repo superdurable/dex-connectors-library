@@ -18,6 +18,21 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_delete_automation_step as new_delete_automation_step
+from ._generated.steps import new_delete_broadcast_step as new_delete_broadcast_step
+from ._generated.steps import new_delete_contact_property_step as new_delete_contact_property_step
+from ._generated.steps import new_delete_contact_step as new_delete_contact_step
+from ._generated.steps import new_delete_domain_step as new_delete_domain_step
+from ._generated.steps import new_delete_event_step as new_delete_event_step
+from ._generated.steps import new_delete_inbox_draft_step as new_delete_inbox_draft_step
+from ._generated.steps import new_delete_inbox_label_step as new_delete_inbox_label_step
+from ._generated.steps import new_delete_inbox_step as new_delete_inbox_step
+from ._generated.steps import new_delete_inbox_thread_step as new_delete_inbox_thread_step
+from ._generated.steps import new_delete_segment_step as new_delete_segment_step
+from ._generated.steps import new_delete_suppression_step as new_delete_suppression_step
+from ._generated.steps import new_delete_template_step as new_delete_template_step
+from ._generated.steps import new_delete_topic_step as new_delete_topic_step
+from ._generated.steps import new_delete_webhook_step as new_delete_webhook_step
 from ._generated.steps import new_get_automation_run_step as new_get_automation_run_step
 from ._generated.steps import new_get_automation_step as new_get_automation_step
 from ._generated.steps import new_get_broadcast_step as new_get_broadcast_step

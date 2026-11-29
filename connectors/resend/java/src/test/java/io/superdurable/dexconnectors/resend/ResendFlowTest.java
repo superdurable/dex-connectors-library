@@ -21,6 +21,7 @@ import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.projectconfig.*;
@@ -74,7 +75,13 @@ class ResendFlowTest {
                             entry.getValue().forEach(value -> values.add(value.asText()));
                             params.put(entry.getKey(), values);
                         });
-                replies.put(exchange.get("path").asText() + "?" + params, exchange);
+                replies.put(
+                        exchange.get("method").asText()
+                                + " "
+                                + exchange.get("path").asText()
+                                + "?"
+                                + params,
+                        exchange);
             }
         }
         HttpServer provider = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -82,10 +89,12 @@ class ResendFlowTest {
                 "/",
                 exchange -> {
                     try {
-                        String path = requestKey(exchange.getRequestURI());
+                        String path =
+                                exchange.getRequestMethod()
+                                        + " "
+                                        + requestKey(exchange.getRequestURI());
                         JsonNode reply = replies.get(path);
                         if (reply == null
-                                || !"GET".equals(exchange.getRequestMethod())
                                 || !"Bearer test-secret-token"
                                         .equals(
                                                 exchange.getRequestHeaders()
@@ -475,6 +484,99 @@ class ResendFlowTest {
                             cases.get("getEmailMetrics"),
                             GetEmailMetricsInput.class,
                             EmailMetrics.class);
+                    verify(
+                            dex,
+                            DeleteContactFlow.class.cast(byType.get(DeleteContactFlow.class)),
+                            cases.get("deleteContact"),
+                            DeleteContactInput.class,
+                            DeletedContact.class);
+                    verify(
+                            dex,
+                            DeleteDomainFlow.class.cast(byType.get(DeleteDomainFlow.class)),
+                            cases.get("deleteDomain"),
+                            DeleteDomainInput.class,
+                            DeletedDomain.class);
+                    verify(
+                            dex,
+                            DeleteTopicFlow.class.cast(byType.get(DeleteTopicFlow.class)),
+                            cases.get("deleteTopic"),
+                            DeleteTopicInput.class,
+                            DeletedTopic.class);
+                    verify(
+                            dex,
+                            DeleteSegmentFlow.class.cast(byType.get(DeleteSegmentFlow.class)),
+                            cases.get("deleteSegment"),
+                            DeleteSegmentInput.class,
+                            DeletedSegment.class);
+                    verify(
+                            dex,
+                            DeleteContactPropertyFlow.class.cast(
+                                    byType.get(DeleteContactPropertyFlow.class)),
+                            cases.get("deleteContactProperty"),
+                            DeleteContactPropertyInput.class,
+                            DeletedContactProperty.class);
+                    verify(
+                            dex,
+                            DeleteBroadcastFlow.class.cast(byType.get(DeleteBroadcastFlow.class)),
+                            cases.get("deleteBroadcast"),
+                            DeleteBroadcastInput.class,
+                            DeletedBroadcast.class);
+                    verify(
+                            dex,
+                            DeleteTemplateFlow.class.cast(byType.get(DeleteTemplateFlow.class)),
+                            cases.get("deleteTemplate"),
+                            DeleteTemplateInput.class,
+                            DeletedTemplate.class);
+                    verify(
+                            dex,
+                            DeleteSuppressionFlow.class.cast(
+                                    byType.get(DeleteSuppressionFlow.class)),
+                            cases.get("deleteSuppression"),
+                            DeleteSuppressionInput.class,
+                            DeletedSuppression.class);
+                    verify(
+                            dex,
+                            DeleteWebhookFlow.class.cast(byType.get(DeleteWebhookFlow.class)),
+                            cases.get("deleteWebhook"),
+                            DeleteWebhookInput.class,
+                            DeletedWebhook.class);
+                    verify(
+                            dex,
+                            DeleteEventFlow.class.cast(byType.get(DeleteEventFlow.class)),
+                            cases.get("deleteEvent"),
+                            DeleteEventInput.class,
+                            DeletedEvent.class);
+                    verify(
+                            dex,
+                            DeleteAutomationFlow.class.cast(byType.get(DeleteAutomationFlow.class)),
+                            cases.get("deleteAutomation"),
+                            DeleteAutomationInput.class,
+                            DeletedAutomation.class);
+                    verify(
+                            dex,
+                            DeleteInboxFlow.class.cast(byType.get(DeleteInboxFlow.class)),
+                            cases.get("deleteInbox"),
+                            DeleteInboxInput.class,
+                            DeletedInbox.class);
+                    verify(
+                            dex,
+                            DeleteInboxLabelFlow.class.cast(byType.get(DeleteInboxLabelFlow.class)),
+                            cases.get("deleteInboxLabel"),
+                            DeleteInboxLabelInput.class,
+                            DeletedInboxLabel.class);
+                    verify(
+                            dex,
+                            DeleteInboxThreadFlow.class.cast(
+                                    byType.get(DeleteInboxThreadFlow.class)),
+                            cases.get("deleteInboxThread"),
+                            DeleteInboxThreadInput.class,
+                            DeletedInboxThread.class);
+                    verify(
+                            dex,
+                            DeleteInboxDraftFlow.class.cast(byType.get(DeleteInboxDraftFlow.class)),
+                            cases.get("deleteInboxDraft"),
+                            DeleteInboxDraftInput.class,
+                            DeletedInboxDraft.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

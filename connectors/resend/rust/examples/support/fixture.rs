@@ -44,7 +44,10 @@ where
                 .recv_timeout(Duration::from_secs(30))
                 .unwrap()
                 .expect("Dex request");
-            assert_eq!(request.method().as_str(), "GET");
+            assert_eq!(
+                request.method().as_str(),
+                exchange["method"].as_str().unwrap()
+            );
             let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
             assert_eq!(
                 percent_encoding::percent_decode_str(path)

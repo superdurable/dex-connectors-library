@@ -226,6 +226,38 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
     return client.getUsage().invoke(call, models.GetUsageInputSchema.parse(scenario.input));
   if (scenario.operation === 'getEmailMetrics')
     return client.getEmailMetrics().invoke(call, models.GetEmailMetricsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteContact')
+    return client.deleteContact().invoke(call, models.DeleteContactInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteDomain')
+    return client.deleteDomain().invoke(call, models.DeleteDomainInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteTopic')
+    return client.deleteTopic().invoke(call, models.DeleteTopicInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteSegment')
+    return client.deleteSegment().invoke(call, models.DeleteSegmentInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteContactProperty')
+    return client
+      .deleteContactProperty()
+      .invoke(call, models.DeleteContactPropertyInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteBroadcast')
+    return client.deleteBroadcast().invoke(call, models.DeleteBroadcastInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteTemplate')
+    return client.deleteTemplate().invoke(call, models.DeleteTemplateInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteSuppression')
+    return client.deleteSuppression().invoke(call, models.DeleteSuppressionInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteWebhook')
+    return client.deleteWebhook().invoke(call, models.DeleteWebhookInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteEvent')
+    return client.deleteEvent().invoke(call, models.DeleteEventInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteAutomation')
+    return client.deleteAutomation().invoke(call, models.DeleteAutomationInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteInbox')
+    return client.deleteInbox().invoke(call, models.DeleteInboxInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteInboxLabel')
+    return client.deleteInboxLabel().invoke(call, models.DeleteInboxLabelInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteInboxThread')
+    return client.deleteInboxThread().invoke(call, models.DeleteInboxThreadInputSchema.parse(scenario.input));
+  if (scenario.operation === 'deleteInboxDraft')
+    return client.deleteInboxDraft().invoke(call, models.DeleteInboxDraftInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

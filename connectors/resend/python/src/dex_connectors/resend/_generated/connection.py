@@ -9,12 +9,12 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION
-from ..models import AccountUsage, Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipientPage, Contact, ContactImport, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactTopicPage, Domain, DomainClaim, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, Event, EventPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabelList, InboxPage, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
+from .definitions import CONNECTOR_ID, DELETE_AUTOMATION_DEFINITION, DELETE_BROADCAST_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_PROPERTY_DEFINITION, DELETE_DOMAIN_DEFINITION, DELETE_EVENT_DEFINITION, DELETE_INBOX_DEFINITION, DELETE_INBOX_DRAFT_DEFINITION, DELETE_INBOX_LABEL_DEFINITION, DELETE_INBOX_THREAD_DEFINITION, DELETE_SEGMENT_DEFINITION, DELETE_SUPPRESSION_DEFINITION, DELETE_TEMPLATE_DEFINITION, DELETE_TOPIC_DEFINITION, DELETE_WEBHOOK_DEFINITION, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_PROPERTY_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_EMAIL_METRICS_DEFINITION, GET_EVENT_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_USAGE_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_PROPERTIES_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION
+from ..models import AccountUsage, Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipientPage, Contact, ContactImport, ContactImportPage, ContactPage, ContactProperty, ContactPropertyPage, ContactTopicPage, DeleteAutomationInput, DeleteBroadcastInput, DeleteContactInput, DeleteContactPropertyInput, DeleteDomainInput, DeleteEventInput, DeleteInboxDraftInput, DeleteInboxInput, DeleteInboxLabelInput, DeleteInboxThreadInput, DeleteSegmentInput, DeleteSuppressionInput, DeleteTemplateInput, DeleteTopicInput, DeleteWebhookInput, DeletedAutomation, DeletedBroadcast, DeletedContact, DeletedContactProperty, DeletedDomain, DeletedEvent, DeletedInbox, DeletedInboxDraft, DeletedInboxLabel, DeletedInboxThread, DeletedSegment, DeletedSuppression, DeletedTemplate, DeletedTopic, DeletedWebhook, Domain, DomainClaim, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailMetrics, EmailPage, Event, EventPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactPropertyInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetEmailMetricsInput, GetEventInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetUsageInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabelList, InboxPage, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactPropertiesInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListEventsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
 
 class Connection:
 
-    __slots__ = ('_send_email', '_get_email', '_list_emails', '_get_topic', '_list_topics', '_list_email_attachments', '_get_email_attachment', '_list_received_emails', '_get_received_email', '_list_received_email_attachments', '_get_received_email_attachment', '_get_segment', '_list_segments', '_list_segment_contacts', '_list_contact_segments', '_get_contact_topics', '_list_contact_imports', '_get_contact_import', '_get_broadcast', '_list_broadcasts', '_list_broadcast_clicked_links', '_get_contact', '_list_contacts', '_get_domain', '_list_domains', '_list_logs', '_get_log', '_get_template', '_list_templates', '_list_suppressions', '_get_suppression', '_get_webhook', '_list_webhooks', '_list_webhook_events', '_get_webhook_event', '_list_webhook_event_attempts', '_get_automation', '_list_automations', '_list_automation_runs', '_get_automation_run', '_get_inbox', '_list_inboxes', '_get_inbox_agent', '_list_inbox_labels', '_get_inbox_thread', '_get_domain_claim', '_list_inbox_threads', '_search_inbox_threads', '_list_inbox_thread_emails', '_get_inbox_thread_email', '_list_inbox_drafts', '_get_inbox_draft', '_list_broadcast_recipients', '_get_contact_property', '_list_contact_properties', '_get_event', '_list_events', '_get_usage', '_get_email_metrics', '_client', 'reference')
+    __slots__ = ('_send_email', '_get_email', '_list_emails', '_get_topic', '_list_topics', '_list_email_attachments', '_get_email_attachment', '_list_received_emails', '_get_received_email', '_list_received_email_attachments', '_get_received_email_attachment', '_get_segment', '_list_segments', '_list_segment_contacts', '_list_contact_segments', '_get_contact_topics', '_list_contact_imports', '_get_contact_import', '_get_broadcast', '_list_broadcasts', '_list_broadcast_clicked_links', '_get_contact', '_list_contacts', '_get_domain', '_list_domains', '_list_logs', '_get_log', '_get_template', '_list_templates', '_list_suppressions', '_get_suppression', '_get_webhook', '_list_webhooks', '_list_webhook_events', '_get_webhook_event', '_list_webhook_event_attempts', '_get_automation', '_list_automations', '_list_automation_runs', '_get_automation_run', '_get_inbox', '_list_inboxes', '_get_inbox_agent', '_list_inbox_labels', '_get_inbox_thread', '_get_domain_claim', '_list_inbox_threads', '_search_inbox_threads', '_list_inbox_thread_emails', '_get_inbox_thread_email', '_list_inbox_drafts', '_get_inbox_draft', '_list_broadcast_recipients', '_get_contact_property', '_list_contact_properties', '_get_event', '_list_events', '_get_usage', '_get_email_metrics', '_delete_contact', '_delete_domain', '_delete_topic', '_delete_segment', '_delete_contact_property', '_delete_broadcast', '_delete_template', '_delete_suppression', '_delete_webhook', '_delete_event', '_delete_automation', '_delete_inbox', '_delete_inbox_label', '_delete_inbox_thread', '_delete_inbox_draft', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -77,10 +77,25 @@ class Connection:
         list_events: Query[ListEventsInput, EventPage],
         get_usage: Query[GetUsageInput, AccountUsage],
         get_email_metrics: Query[GetEmailMetricsInput, EmailMetrics],
+        delete_contact: Mutation[DeleteContactInput, DeletedContact],
+        delete_domain: Mutation[DeleteDomainInput, DeletedDomain],
+        delete_topic: Mutation[DeleteTopicInput, DeletedTopic],
+        delete_segment: Mutation[DeleteSegmentInput, DeletedSegment],
+        delete_contact_property: Mutation[DeleteContactPropertyInput, DeletedContactProperty],
+        delete_broadcast: Mutation[DeleteBroadcastInput, DeletedBroadcast],
+        delete_template: Mutation[DeleteTemplateInput, DeletedTemplate],
+        delete_suppression: Mutation[DeleteSuppressionInput, DeletedSuppression],
+        delete_webhook: Mutation[DeleteWebhookInput, DeletedWebhook],
+        delete_event: Mutation[DeleteEventInput, DeletedEvent],
+        delete_automation: Mutation[DeleteAutomationInput, DeletedAutomation],
+        delete_inbox: Mutation[DeleteInboxInput, DeletedInbox],
+        delete_inbox_label: Mutation[DeleteInboxLabelInput, DeletedInboxLabel],
+        delete_inbox_thread: Mutation[DeleteInboxThreadInput, DeletedInboxThread],
+        delete_inbox_draft: Mutation[DeleteInboxDraftInput, DeletedInboxDraft],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or send_email is None or get_email is None or list_emails is None or get_topic is None or list_topics is None or list_email_attachments is None or get_email_attachment is None or list_received_emails is None or get_received_email is None or list_received_email_attachments is None or get_received_email_attachment is None or get_segment is None or list_segments is None or list_segment_contacts is None or list_contact_segments is None or get_contact_topics is None or list_contact_imports is None or get_contact_import is None or get_broadcast is None or list_broadcasts is None or list_broadcast_clicked_links is None or get_contact is None or list_contacts is None or get_domain is None or list_domains is None or list_logs is None or get_log is None or get_template is None or list_templates is None or list_suppressions is None or get_suppression is None or get_webhook is None or list_webhooks is None or list_webhook_events is None or get_webhook_event is None or list_webhook_event_attempts is None or get_automation is None or list_automations is None or list_automation_runs is None or get_automation_run is None or get_inbox is None or list_inboxes is None or get_inbox_agent is None or list_inbox_labels is None or get_inbox_thread is None or get_domain_claim is None or list_inbox_threads is None or search_inbox_threads is None or list_inbox_thread_emails is None or get_inbox_thread_email is None or list_inbox_drafts is None or get_inbox_draft is None or list_broadcast_recipients is None or get_contact_property is None or list_contact_properties is None or get_event is None or list_events is None or get_usage is None or get_email_metrics is None:
+        if reference.provider != CONNECTOR_ID or send_email is None or get_email is None or list_emails is None or get_topic is None or list_topics is None or list_email_attachments is None or get_email_attachment is None or list_received_emails is None or get_received_email is None or list_received_email_attachments is None or get_received_email_attachment is None or get_segment is None or list_segments is None or list_segment_contacts is None or list_contact_segments is None or get_contact_topics is None or list_contact_imports is None or get_contact_import is None or get_broadcast is None or list_broadcasts is None or list_broadcast_clicked_links is None or get_contact is None or list_contacts is None or get_domain is None or list_domains is None or list_logs is None or get_log is None or get_template is None or list_templates is None or list_suppressions is None or get_suppression is None or get_webhook is None or list_webhooks is None or list_webhook_events is None or get_webhook_event is None or list_webhook_event_attempts is None or get_automation is None or list_automations is None or list_automation_runs is None or get_automation_run is None or get_inbox is None or list_inboxes is None or get_inbox_agent is None or list_inbox_labels is None or get_inbox_thread is None or get_domain_claim is None or list_inbox_threads is None or search_inbox_threads is None or list_inbox_thread_emails is None or get_inbox_thread_email is None or list_inbox_drafts is None or get_inbox_draft is None or list_broadcast_recipients is None or get_contact_property is None or list_contact_properties is None or get_event is None or list_events is None or get_usage is None or get_email_metrics is None or delete_contact is None or delete_domain is None or delete_topic is None or delete_segment is None or delete_contact_property is None or delete_broadcast is None or delete_template is None or delete_suppression is None or delete_webhook is None or delete_event is None or delete_automation is None or delete_inbox is None or delete_inbox_label is None or delete_inbox_thread is None or delete_inbox_draft is None:
             raise ValueError("Resend connection provider and operations are required")
         if send_email.definition().operation != SEND_EMAIL_DEFINITION.operation:
             raise ValueError("Resend connection operation identity differs")
@@ -200,6 +215,36 @@ class Connection:
             raise ValueError("Resend connection operation identity differs")
         if get_email_metrics.definition().operation != GET_EMAIL_METRICS_DEFINITION.operation:
             raise ValueError("Resend connection operation identity differs")
+        if delete_contact.definition().operation != DELETE_CONTACT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_domain.definition().operation != DELETE_DOMAIN_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_topic.definition().operation != DELETE_TOPIC_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_segment.definition().operation != DELETE_SEGMENT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_contact_property.definition().operation != DELETE_CONTACT_PROPERTY_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_broadcast.definition().operation != DELETE_BROADCAST_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_template.definition().operation != DELETE_TEMPLATE_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_suppression.definition().operation != DELETE_SUPPRESSION_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_webhook.definition().operation != DELETE_WEBHOOK_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_event.definition().operation != DELETE_EVENT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_automation.definition().operation != DELETE_AUTOMATION_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_inbox.definition().operation != DELETE_INBOX_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_inbox_label.definition().operation != DELETE_INBOX_LABEL_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_inbox_thread.definition().operation != DELETE_INBOX_THREAD_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
+        if delete_inbox_draft.definition().operation != DELETE_INBOX_DRAFT_DEFINITION.operation:
+            raise ValueError("Resend connection operation identity differs")
         self.reference = reference
         self._send_email = send_email
         self._get_email = get_email
@@ -260,6 +305,21 @@ class Connection:
         self._list_events = list_events
         self._get_usage = get_usage
         self._get_email_metrics = get_email_metrics
+        self._delete_contact = delete_contact
+        self._delete_domain = delete_domain
+        self._delete_topic = delete_topic
+        self._delete_segment = delete_segment
+        self._delete_contact_property = delete_contact_property
+        self._delete_broadcast = delete_broadcast
+        self._delete_template = delete_template
+        self._delete_suppression = delete_suppression
+        self._delete_webhook = delete_webhook
+        self._delete_event = delete_event
+        self._delete_automation = delete_automation
+        self._delete_inbox = delete_inbox
+        self._delete_inbox_label = delete_inbox_label
+        self._delete_inbox_thread = delete_inbox_thread
+        self._delete_inbox_draft = delete_inbox_draft
         self._client = client
 
     def send_email(self) -> Mutation[SendEmailInput, SentEmail]:
@@ -439,6 +499,51 @@ class Connection:
     def get_email_metrics(self) -> Query[GetEmailMetricsInput, EmailMetrics]:
         return self._get_email_metrics
 
+    def delete_contact(self) -> Mutation[DeleteContactInput, DeletedContact]:
+        return self._delete_contact
+
+    def delete_domain(self) -> Mutation[DeleteDomainInput, DeletedDomain]:
+        return self._delete_domain
+
+    def delete_topic(self) -> Mutation[DeleteTopicInput, DeletedTopic]:
+        return self._delete_topic
+
+    def delete_segment(self) -> Mutation[DeleteSegmentInput, DeletedSegment]:
+        return self._delete_segment
+
+    def delete_contact_property(self) -> Mutation[DeleteContactPropertyInput, DeletedContactProperty]:
+        return self._delete_contact_property
+
+    def delete_broadcast(self) -> Mutation[DeleteBroadcastInput, DeletedBroadcast]:
+        return self._delete_broadcast
+
+    def delete_template(self) -> Mutation[DeleteTemplateInput, DeletedTemplate]:
+        return self._delete_template
+
+    def delete_suppression(self) -> Mutation[DeleteSuppressionInput, DeletedSuppression]:
+        return self._delete_suppression
+
+    def delete_webhook(self) -> Mutation[DeleteWebhookInput, DeletedWebhook]:
+        return self._delete_webhook
+
+    def delete_event(self) -> Mutation[DeleteEventInput, DeletedEvent]:
+        return self._delete_event
+
+    def delete_automation(self) -> Mutation[DeleteAutomationInput, DeletedAutomation]:
+        return self._delete_automation
+
+    def delete_inbox(self) -> Mutation[DeleteInboxInput, DeletedInbox]:
+        return self._delete_inbox
+
+    def delete_inbox_label(self) -> Mutation[DeleteInboxLabelInput, DeletedInboxLabel]:
+        return self._delete_inbox_label
+
+    def delete_inbox_thread(self) -> Mutation[DeleteInboxThreadInput, DeletedInboxThread]:
+        return self._delete_inbox_thread
+
+    def delete_inbox_draft(self) -> Mutation[DeleteInboxDraftInput, DeletedInboxDraft]:
+        return self._delete_inbox_draft
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -455,7 +560,7 @@ setattr(Connection, '__module__', 'dex_connectors.resend.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Resend client is required")
-    return Connection(reference, client.send_email(), client.get_email(), client.list_emails(), client.get_topic(), client.list_topics(), client.list_email_attachments(), client.get_email_attachment(), client.list_received_emails(), client.get_received_email(), client.list_received_email_attachments(), client.get_received_email_attachment(), client.get_segment(), client.list_segments(), client.list_segment_contacts(), client.list_contact_segments(), client.get_contact_topics(), client.list_contact_imports(), client.get_contact_import(), client.get_broadcast(), client.list_broadcasts(), client.list_broadcast_clicked_links(), client.get_contact(), client.list_contacts(), client.get_domain(), client.list_domains(), client.list_logs(), client.get_log(), client.get_template(), client.list_templates(), client.list_suppressions(), client.get_suppression(), client.get_webhook(), client.list_webhooks(), client.list_webhook_events(), client.get_webhook_event(), client.list_webhook_event_attempts(), client.get_automation(), client.list_automations(), client.list_automation_runs(), client.get_automation_run(), client.get_inbox(), client.list_inboxes(), client.get_inbox_agent(), client.list_inbox_labels(), client.get_inbox_thread(), client.get_domain_claim(), client.list_inbox_threads(), client.search_inbox_threads(), client.list_inbox_thread_emails(), client.get_inbox_thread_email(), client.list_inbox_drafts(), client.get_inbox_draft(), client.list_broadcast_recipients(), client.get_contact_property(), client.list_contact_properties(), client.get_event(), client.list_events(), client.get_usage(), client.get_email_metrics(), client)
+    return Connection(reference, client.send_email(), client.get_email(), client.list_emails(), client.get_topic(), client.list_topics(), client.list_email_attachments(), client.get_email_attachment(), client.list_received_emails(), client.get_received_email(), client.list_received_email_attachments(), client.get_received_email_attachment(), client.get_segment(), client.list_segments(), client.list_segment_contacts(), client.list_contact_segments(), client.get_contact_topics(), client.list_contact_imports(), client.get_contact_import(), client.get_broadcast(), client.list_broadcasts(), client.list_broadcast_clicked_links(), client.get_contact(), client.list_contacts(), client.get_domain(), client.list_domains(), client.list_logs(), client.get_log(), client.get_template(), client.list_templates(), client.list_suppressions(), client.get_suppression(), client.get_webhook(), client.list_webhooks(), client.list_webhook_events(), client.get_webhook_event(), client.list_webhook_event_attempts(), client.get_automation(), client.list_automations(), client.list_automation_runs(), client.get_automation_run(), client.get_inbox(), client.list_inboxes(), client.get_inbox_agent(), client.list_inbox_labels(), client.get_inbox_thread(), client.get_domain_claim(), client.list_inbox_threads(), client.search_inbox_threads(), client.list_inbox_thread_emails(), client.get_inbox_thread_email(), client.list_inbox_drafts(), client.get_inbox_draft(), client.list_broadcast_recipients(), client.get_contact_property(), client.list_contact_properties(), client.get_event(), client.list_events(), client.get_usage(), client.get_email_metrics(), client.delete_contact(), client.delete_domain(), client.delete_topic(), client.delete_segment(), client.delete_contact_property(), client.delete_broadcast(), client.delete_template(), client.delete_suppression(), client.delete_webhook(), client.delete_event(), client.delete_automation(), client.delete_inbox(), client.delete_inbox_label(), client.delete_inbox_thread(), client.delete_inbox_draft(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.resend.connection')
 
@@ -520,9 +625,24 @@ def new_connection_with_operations(
     list_events: Query[ListEventsInput, EventPage],
     get_usage: Query[GetUsageInput, AccountUsage],
     get_email_metrics: Query[GetEmailMetricsInput, EmailMetrics],
+    delete_contact: Mutation[DeleteContactInput, DeletedContact],
+    delete_domain: Mutation[DeleteDomainInput, DeletedDomain],
+    delete_topic: Mutation[DeleteTopicInput, DeletedTopic],
+    delete_segment: Mutation[DeleteSegmentInput, DeletedSegment],
+    delete_contact_property: Mutation[DeleteContactPropertyInput, DeletedContactProperty],
+    delete_broadcast: Mutation[DeleteBroadcastInput, DeletedBroadcast],
+    delete_template: Mutation[DeleteTemplateInput, DeletedTemplate],
+    delete_suppression: Mutation[DeleteSuppressionInput, DeletedSuppression],
+    delete_webhook: Mutation[DeleteWebhookInput, DeletedWebhook],
+    delete_event: Mutation[DeleteEventInput, DeletedEvent],
+    delete_automation: Mutation[DeleteAutomationInput, DeletedAutomation],
+    delete_inbox: Mutation[DeleteInboxInput, DeletedInbox],
+    delete_inbox_label: Mutation[DeleteInboxLabelInput, DeletedInboxLabel],
+    delete_inbox_thread: Mutation[DeleteInboxThreadInput, DeletedInboxThread],
+    delete_inbox_draft: Mutation[DeleteInboxDraftInput, DeletedInboxDraft],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, send_email, get_email, list_emails, get_topic, list_topics, list_email_attachments, get_email_attachment, list_received_emails, get_received_email, list_received_email_attachments, get_received_email_attachment, get_segment, list_segments, list_segment_contacts, list_contact_segments, get_contact_topics, list_contact_imports, get_contact_import, get_broadcast, list_broadcasts, list_broadcast_clicked_links, get_contact, list_contacts, get_domain, list_domains, list_logs, get_log, get_template, list_templates, list_suppressions, get_suppression, get_webhook, list_webhooks, list_webhook_events, get_webhook_event, list_webhook_event_attempts, get_automation, list_automations, list_automation_runs, get_automation_run, get_inbox, list_inboxes, get_inbox_agent, list_inbox_labels, get_inbox_thread, get_domain_claim, list_inbox_threads, search_inbox_threads, list_inbox_thread_emails, get_inbox_thread_email, list_inbox_drafts, get_inbox_draft, list_broadcast_recipients, get_contact_property, list_contact_properties, get_event, list_events, get_usage, get_email_metrics)
+    return Connection(reference, send_email, get_email, list_emails, get_topic, list_topics, list_email_attachments, get_email_attachment, list_received_emails, get_received_email, list_received_email_attachments, get_received_email_attachment, get_segment, list_segments, list_segment_contacts, list_contact_segments, get_contact_topics, list_contact_imports, get_contact_import, get_broadcast, list_broadcasts, list_broadcast_clicked_links, get_contact, list_contacts, get_domain, list_domains, list_logs, get_log, get_template, list_templates, list_suppressions, get_suppression, get_webhook, list_webhooks, list_webhook_events, get_webhook_event, list_webhook_event_attempts, get_automation, list_automations, list_automation_runs, get_automation_run, get_inbox, list_inboxes, get_inbox_agent, list_inbox_labels, get_inbox_thread, get_domain_claim, list_inbox_threads, search_inbox_threads, list_inbox_thread_emails, get_inbox_thread_email, list_inbox_drafts, get_inbox_draft, list_broadcast_recipients, get_contact_property, list_contact_properties, get_event, list_events, get_usage, get_email_metrics, delete_contact, delete_domain, delete_topic, delete_segment, delete_contact_property, delete_broadcast, delete_template, delete_suppression, delete_webhook, delete_event, delete_automation, delete_inbox, delete_inbox_label, delete_inbox_thread, delete_inbox_draft)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.resend.connection')
 

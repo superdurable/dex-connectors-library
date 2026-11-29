@@ -130,6 +130,30 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** DeleteContactInput selects one global contact. */
+export interface DeleteContactInput {
+  /** IDOrEmail is the contact ID or email address. */
+  "idOrEmail": string;
+}
+/** DeletedContact records Resend's deletion acknowledgement. */
+export interface DeletedContact {
+  /** Contact is the deleted contact's identifier. */
+  "contact": string;
+  /** Deleted confirms that Resend accepted deletion. */
+  "deleted": boolean;
+}
+/** DeleteDomainInput selects one sending domain. */
+export interface DeleteDomainInput {
+  /** ID is the domain ID. */
+  "id": string;
+}
+/** DeletedDomain records Resend's deletion acknowledgement. */
+export interface DeletedDomain {
+  /** ID is the deleted domain's identifier. */
+  "id": string;
+  /** Deleted confirms that Resend accepted deletion. */
+  "deleted": boolean;
+}
 /** SendEmailInput is the exact payload sent once per keyed email operation. */
 export interface SendEmailInput {
   /** From is the verified sender email address. */
@@ -209,6 +233,18 @@ export interface TopicPage {
   "data": Array<Topic> | null;
   /** HasMore indicates that another page exists. */
   "has_more": boolean;
+}
+/** DeleteTopicInput selects a topic for deletion. */
+export interface DeleteTopicInput {
+  /** ID is the topic ID. */
+  "id": string;
+}
+/** DeletedTopic records a provider deletion acknowledgement. */
+export interface DeletedTopic {
+  /** ID is the deleted topic ID. */
+  "id": string;
+  /** Deleted confirms that deletion succeeded. */
+  "deleted": boolean;
 }
 /** ListEmailAttachmentsInput selects a page of sent-email attachments. */
 export interface ListEmailAttachmentsInput {
@@ -364,6 +400,18 @@ export interface SegmentPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** DeleteSegmentInput selects a segment for deletion. */
+export interface DeleteSegmentInput {
+  /** ID is the segment ID. */
+  "id": string;
+}
+/** DeletedSegment records a provider deletion acknowledgement. */
+export interface DeletedSegment {
+  /** ID is the deleted segment ID. */
+  "id": string;
+  /** Deleted confirms that deletion succeeded. */
+  "deleted": boolean;
+}
 /** ListSegmentContactsInput selects contacts belonging to a segment. */
 export interface ListSegmentContactsInput {
   /** SegmentID is the segment ID. */
@@ -506,6 +554,18 @@ export interface ContactPropertyPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** DeleteContactPropertyInput selects a property for deletion. */
+export interface DeleteContactPropertyInput {
+  /** ID is the property ID. */
+  "id": string;
+}
+/** DeletedContactProperty records a provider deletion acknowledgement. */
+export interface DeletedContactProperty {
+  /** ID is the deleted property ID. */
+  "id": string;
+  /** Deleted confirms that deletion succeeded. */
+  "deleted": boolean;
+}
 /** GetBroadcastInput selects a broadcast. */
 export interface GetBroadcastInput {
   /** ID is the broadcast ID. */
@@ -547,6 +607,18 @@ export interface BroadcastPage {
   "data": Array<Broadcast> | null;
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
+}
+/** DeleteBroadcastInput selects a draft broadcast for deletion. */
+export interface DeleteBroadcastInput {
+  /** ID is the draft broadcast ID. */
+  "id": string;
+}
+/** DeletedBroadcast records a draft deletion acknowledgement. */
+export interface DeletedBroadcast {
+  /** ID is the deleted broadcast ID. */
+  "id": string;
+  /** Deleted confirms that deletion succeeded. */
+  "deleted": boolean;
 }
 /** ListBroadcastRecipientsInput filters recipients by event. */
 export interface ListBroadcastRecipientsInput {
@@ -758,6 +830,18 @@ export interface TemplatePage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** DeleteTemplateInput selects a template for deletion. */
+export interface DeleteTemplateInput {
+  /** ID is the template ID or alias. */
+  "id": string;
+}
+/** DeletedTemplate records a deletion acknowledgement. */
+export interface DeletedTemplate {
+  /** ID is the deleted template ID. */
+  "id": string;
+  /** Deleted confirms the deletion. */
+  "deleted": boolean;
+}
 /** ListSuppressionsInput selects one page, optionally filtered by origin. */
 export interface ListSuppressionsInput {
   /** Origin is bounce, complaint, or manual; blank includes all. */
@@ -792,6 +876,18 @@ export interface GetSuppressionInput {
   /** Suppression is the ID or email address. */
   "suppression": string;
 }
+/** DeleteSuppressionInput selects a suppression by ID or email. */
+export interface DeleteSuppressionInput {
+  /** Suppression is the ID or email address. */
+  "suppression": string;
+}
+/** DeletedSuppression confirms one removal. */
+export interface DeletedSuppression {
+  /** ID is the removed suppression ID. */
+  "id": string;
+  /** Deleted confirms removal. */
+  "deleted": boolean;
+}
 /** GetWebhookInput selects one webhook. */
 export interface GetWebhookInput {
   /** ID is the webhook ID. */
@@ -823,6 +919,18 @@ export interface WebhookPage {
   "data": Array<Webhook> | null;
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
+}
+/** DeleteWebhookInput selects a webhook for removal. */
+export interface DeleteWebhookInput {
+  /** ID is the webhook ID. */
+  "id": string;
+}
+/** DeletedWebhook confirms one removal. */
+export interface DeletedWebhook {
+  /** ID is the removed webhook ID. */
+  "id": string;
+  /** Deleted confirms removal. */
+  "deleted": boolean;
 }
 /** ListWebhookEventsInput selects one delivery event page. */
 export interface ListWebhookEventsInput {
@@ -919,6 +1027,18 @@ export interface EventPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** DeleteEventInput selects an event type for removal. */
+export interface DeleteEventInput {
+  /** Identifier is the event ID or name. */
+  "identifier": string;
+}
+/** DeletedEvent confirms one event type removal. */
+export interface DeletedEvent {
+  /** ID is the removed event ID. */
+  "id": string;
+  /** Deleted confirms removal. */
+  "deleted": boolean;
+}
 /** GetAutomationInput selects an automation. */
 export interface GetAutomationInput {
   /** ID is the automation ID. */
@@ -952,6 +1072,18 @@ export interface AutomationPage {
   "data": Array<Automation> | null;
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
+}
+/** DeleteAutomationInput selects an automation for removal. */
+export interface DeleteAutomationInput {
+  /** ID is the automation ID. */
+  "id": string;
+}
+/** DeletedAutomation confirms one removal. */
+export interface DeletedAutomation {
+  /** ID is the removed automation ID. */
+  "id": string;
+  /** Deleted confirms removal. */
+  "deleted": boolean;
 }
 /** ListAutomationRunsInput selects a run page. */
 export interface ListAutomationRunsInput {
@@ -1035,6 +1167,18 @@ export interface InboxPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** DeleteInboxInput selects an inbox for removal. */
+export interface DeleteInboxInput {
+  /** ID is the inbox ID or email address. */
+  "id": string;
+}
+/** DeletedInbox confirms one removal. */
+export interface DeletedInbox {
+  /** ID is the removed inbox ID. */
+  "id": string;
+  /** Deleted confirms removal. */
+  "deleted": boolean;
+}
 /** GetInboxAgentInput selects one inbox's agent settings. */
 export interface GetInboxAgentInput {
   /** InboxID is the inbox ID or email address. */
@@ -1067,6 +1211,20 @@ export interface InboxLabel {
 export interface InboxLabelList {
   /** Data contains the labels. */
   "data": Array<InboxLabel> | null;
+}
+/** DeleteInboxLabelInput selects one inbox label for removal. */
+export interface DeleteInboxLabelInput {
+  /** InboxID is the inbox ID or email address. */
+  "inboxId": string;
+  /** LabelID is the label ID. */
+  "labelId": string;
+}
+/** DeletedInboxLabel confirms one label removal. */
+export interface DeletedInboxLabel {
+  /** ID is the removed label ID. */
+  "id": string;
+  /** Deleted confirms removal. */
+  "deleted": boolean;
 }
 /** ListInboxThreadsInput selects one page of thread metadata. */
 export interface ListInboxThreadsInput {
@@ -1162,6 +1320,20 @@ export interface InboxThreadReference {
   /** Read reports whether all messages are read after a change. */
   "read": boolean;
 }
+/** DeleteInboxThreadInput identifies a thread to move to trash. */
+export interface DeleteInboxThreadInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+}
+/** DeletedInboxThread confirms a move to trash. */
+export interface DeletedInboxThread {
+  /** ID is the thread ID. */
+  "id": string;
+  /** Deleted is true when this call moved the thread. */
+  "deleted": boolean;
+}
 /** ListInboxThreadEmailsInput selects a page of thread email metadata. */
 export interface ListInboxThreadEmailsInput {
   /** InboxID is the inbox ID or address. */
@@ -1252,6 +1424,20 @@ export interface GetInboxDraftInput {
   /** DraftID is the draft ID. */
   "draftId": string;
 }
+/** DeleteInboxDraftInput identifies a draft to discard. */
+export interface DeleteInboxDraftInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** DraftID is the draft ID. */
+  "draftId": string;
+}
+/** DeletedInboxDraft confirms draft removal. */
+export interface DeletedInboxDraft {
+  /** ID is the removed draft ID. */
+  "id": string;
+  /** Deleted confirms removal. */
+  "deleted": boolean;
+}
 /** GetDomainClaimInput selects a placeholder domain's latest claim. */
 export interface GetDomainClaimInput {
   /** DomainID is the placeholder domain ID. */
@@ -1283,6 +1469,28 @@ export interface DomainClaim {
   /** Record is the public DNS TXT challenge. */
   "record": DomainClaimRecord;
 }
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "idOrEmail": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for DeletedContact. */
+export const DeletedContactSchema = z.strictObject({
+  "contact": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedContact>;
+
+/** Runtime validator for DeleteDomainInput. */
+export const DeleteDomainInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteDomainInput>;
+
+/** Runtime validator for DeletedDomain. */
+export const DeletedDomainSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedDomain>;
 
 /** Runtime validator for SendEmailInput. */
 export const SendEmailInputSchema = z.strictObject({
@@ -1348,6 +1556,17 @@ export const TopicPageSchema = z.strictObject({
   "data": z.array(TopicSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<TopicPage>;
+
+/** Runtime validator for DeleteTopicInput. */
+export const DeleteTopicInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteTopicInput>;
+
+/** Runtime validator for DeletedTopic. */
+export const DeletedTopicSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedTopic>;
 
 /** Runtime validator for ListEmailAttachmentsInput. */
 export const ListEmailAttachmentsInputSchema = z.strictObject({
@@ -1466,6 +1685,17 @@ export const SegmentPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<SegmentPage>;
 
+/** Runtime validator for DeleteSegmentInput. */
+export const DeleteSegmentInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteSegmentInput>;
+
+/** Runtime validator for DeletedSegment. */
+export const DeletedSegmentSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedSegment>;
+
 /** Runtime validator for ListSegmentContactsInput. */
 export const ListSegmentContactsInputSchema = z.strictObject({
   "segmentId": z.string(),
@@ -1577,6 +1807,17 @@ export const ContactPropertyPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<ContactPropertyPage>;
 
+/** Runtime validator for DeleteContactPropertyInput. */
+export const DeleteContactPropertyInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteContactPropertyInput>;
+
+/** Runtime validator for DeletedContactProperty. */
+export const DeletedContactPropertySchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedContactProperty>;
+
 /** Runtime validator for GetBroadcastInput. */
 export const GetBroadcastInputSchema = z.strictObject({
   "id": z.string(),
@@ -1607,6 +1848,17 @@ export const BroadcastPageSchema = z.strictObject({
   "data": z.array(BroadcastSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<BroadcastPage>;
+
+/** Runtime validator for DeleteBroadcastInput. */
+export const DeleteBroadcastInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteBroadcastInput>;
+
+/** Runtime validator for DeletedBroadcast. */
+export const DeletedBroadcastSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedBroadcast>;
 
 /** Runtime validator for ListBroadcastRecipientsInput. */
 export const ListBroadcastRecipientsInputSchema = z.strictObject({
@@ -1773,6 +2025,17 @@ export const TemplatePageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<TemplatePage>;
 
+/** Runtime validator for DeleteTemplateInput. */
+export const DeleteTemplateInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteTemplateInput>;
+
+/** Runtime validator for DeletedTemplate. */
+export const DeletedTemplateSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedTemplate>;
+
 /** Runtime validator for ListSuppressionsInput. */
 export const ListSuppressionsInputSchema = z.strictObject({
   "origin": z.string().optional(),
@@ -1800,6 +2063,17 @@ export const GetSuppressionInputSchema = z.strictObject({
   "suppression": z.string(),
 }) satisfies z.ZodType<GetSuppressionInput>;
 
+/** Runtime validator for DeleteSuppressionInput. */
+export const DeleteSuppressionInputSchema = z.strictObject({
+  "suppression": z.string(),
+}) satisfies z.ZodType<DeleteSuppressionInput>;
+
+/** Runtime validator for DeletedSuppression. */
+export const DeletedSuppressionSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedSuppression>;
+
 /** Runtime validator for GetWebhookInput. */
 export const GetWebhookInputSchema = z.strictObject({
   "id": z.string(),
@@ -1825,6 +2099,17 @@ export const WebhookPageSchema = z.strictObject({
   "data": z.array(WebhookSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<WebhookPage>;
+
+/** Runtime validator for DeleteWebhookInput. */
+export const DeleteWebhookInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteWebhookInput>;
+
+/** Runtime validator for DeletedWebhook. */
+export const DeletedWebhookSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedWebhook>;
 
 /** Runtime validator for ListWebhookEventsInput. */
 export const ListWebhookEventsInputSchema = z.strictObject({
@@ -1901,6 +2186,17 @@ export const EventPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<EventPage>;
 
+/** Runtime validator for DeleteEventInput. */
+export const DeleteEventInputSchema = z.strictObject({
+  "identifier": z.string(),
+}) satisfies z.ZodType<DeleteEventInput>;
+
+/** Runtime validator for DeletedEvent. */
+export const DeletedEventSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedEvent>;
+
 /** Runtime validator for GetAutomationInput. */
 export const GetAutomationInputSchema = z.strictObject({
   "id": z.string(),
@@ -1927,6 +2223,17 @@ export const AutomationPageSchema = z.strictObject({
   "data": z.array(AutomationSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<AutomationPage>;
+
+/** Runtime validator for DeleteAutomationInput. */
+export const DeleteAutomationInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteAutomationInput>;
+
+/** Runtime validator for DeletedAutomation. */
+export const DeletedAutomationSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedAutomation>;
 
 /** Runtime validator for ListAutomationRunsInput. */
 export const ListAutomationRunsInputSchema = z.strictObject({
@@ -1989,6 +2296,17 @@ export const InboxPageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<InboxPage>;
 
+/** Runtime validator for DeleteInboxInput. */
+export const DeleteInboxInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteInboxInput>;
+
+/** Runtime validator for DeletedInbox. */
+export const DeletedInboxSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedInbox>;
+
 /** Runtime validator for GetInboxAgentInput. */
 export const GetInboxAgentInputSchema = z.strictObject({
   "inboxId": z.string(),
@@ -2017,6 +2335,18 @@ export const InboxLabelSchema = z.strictObject({
 export const InboxLabelListSchema = z.strictObject({
   "data": z.array(InboxLabelSchema).nullable(),
 }) satisfies z.ZodType<InboxLabelList>;
+
+/** Runtime validator for DeleteInboxLabelInput. */
+export const DeleteInboxLabelInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "labelId": z.string(),
+}) satisfies z.ZodType<DeleteInboxLabelInput>;
+
+/** Runtime validator for DeletedInboxLabel. */
+export const DeletedInboxLabelSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedInboxLabel>;
 
 /** Runtime validator for ListInboxThreadsInput. */
 export const ListInboxThreadsInputSchema = z.strictObject({
@@ -2079,6 +2409,18 @@ export const InboxThreadReferenceSchema = z.strictObject({
   "folder": z.string(),
   "read": z.boolean(),
 }) satisfies z.ZodType<InboxThreadReference>;
+
+/** Runtime validator for DeleteInboxThreadInput. */
+export const DeleteInboxThreadInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+}) satisfies z.ZodType<DeleteInboxThreadInput>;
+
+/** Runtime validator for DeletedInboxThread. */
+export const DeletedInboxThreadSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedInboxThread>;
 
 /** Runtime validator for ListInboxThreadEmailsInput. */
 export const ListInboxThreadEmailsInputSchema = z.strictObject({
@@ -2144,6 +2486,18 @@ export const GetInboxDraftInputSchema = z.strictObject({
   "inboxId": z.string(),
   "draftId": z.string(),
 }) satisfies z.ZodType<GetInboxDraftInput>;
+
+/** Runtime validator for DeleteInboxDraftInput. */
+export const DeleteInboxDraftInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "draftId": z.string(),
+}) satisfies z.ZodType<DeleteInboxDraftInput>;
+
+/** Runtime validator for DeletedInboxDraft. */
+export const DeletedInboxDraftSchema = z.strictObject({
+  "id": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedInboxDraft>;
 
 /** Runtime validator for GetDomainClaimInput. */
 export const GetDomainClaimInputSchema = z.strictObject({

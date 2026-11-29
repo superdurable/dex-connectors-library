@@ -8,10 +8,17 @@ from typing import Generic, TypedDict, TypeVar, Unpack
 
 import httpx as httpx
 from dex_connectors.sdk import Call as Call
+from dex_connectors.sdk import (
+    CallID,
+    IdempotencyKey,
+    MutationAttempt,
+    MutationDefinition,
+    QueryAttempt,
+    QueryDefinition,
+)
 from dex_connectors.sdk import ConnectionRef as ConnectionRef
 from dex_connectors.sdk import Mutation as Mutation
 from dex_connectors.sdk import Query as Query
-from dex_connectors.sdk import QueryAttempt, QueryDefinition
 from dex_connectors.sdk import SecretString as SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey as ConnectionKey
 from dex_connectors.sdk.projectconfig import LoadedProject as LoadedProject
@@ -35,7 +42,7 @@ Input = TypeVar("Input")
 Output = TypeVar("Output")
 
 
-class _QueryBindings(TypedDict, total=False):
+class _OperationBindings(TypedDict, total=False):
     list_emails: Query[models.ListEmailsInput, models.EmailPage]
     get_topic: Query[models.GetTopicInput, models.Topic]
     list_topics: Query[models.ListTopicsInput, models.TopicPage]
@@ -77,6 +84,21 @@ class _QueryBindings(TypedDict, total=False):
     list_events: Query[models.ListEventsInput, models.EventPage]
     get_usage: Query[models.GetUsageInput, models.AccountUsage]
     get_email_metrics: Query[models.GetEmailMetricsInput, models.EmailMetrics]
+    delete_contact: Mutation[models.DeleteContactInput, models.DeletedContact]
+    delete_domain: Mutation[models.DeleteDomainInput, models.DeletedDomain]
+    delete_topic: Mutation[models.DeleteTopicInput, models.DeletedTopic]
+    delete_segment: Mutation[models.DeleteSegmentInput, models.DeletedSegment]
+    delete_contact_property: Mutation[models.DeleteContactPropertyInput, models.DeletedContactProperty]
+    delete_broadcast: Mutation[models.DeleteBroadcastInput, models.DeletedBroadcast]
+    delete_template: Mutation[models.DeleteTemplateInput, models.DeletedTemplate]
+    delete_suppression: Mutation[models.DeleteSuppressionInput, models.DeletedSuppression]
+    delete_webhook: Mutation[models.DeleteWebhookInput, models.DeletedWebhook]
+    delete_event: Mutation[models.DeleteEventInput, models.DeletedEvent]
+    delete_automation: Mutation[models.DeleteAutomationInput, models.DeletedAutomation]
+    delete_inbox: Mutation[models.DeleteInboxInput, models.DeletedInbox]
+    delete_inbox_label: Mutation[models.DeleteInboxLabelInput, models.DeletedInboxLabel]
+    delete_inbox_thread: Mutation[models.DeleteInboxThreadInput, models.DeletedInboxThread]
+    delete_inbox_draft: Mutation[models.DeleteInboxDraftInput, models.DeletedInboxDraft]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -123,8 +145,35 @@ def _query(
     return _UnboundQuery(definition)
 
 
+class _UnboundMutation(Generic[Input, Output]):
+    def __init__(self, definition: MutationDefinition) -> None:
+        self._definition = definition
+
+    def definition(self) -> MutationDefinition:
+        return self._definition
+
+    def idempotency_key(self, call_id: CallID, input: Input) -> IdempotencyKey:
+        return IdempotencyKey(call_id)
+
+    async def invoke(self, call: Call, input: Input) -> MutationAttempt[Output]:
+        raise ValueError(f"Resend mutation {self._definition.operation.operation_id} was not bound")
+
+
+def _mutation(
+    override: Mutation[Input, Output] | None,
+    client: Client | None,
+    factory: Callable[[Client], Mutation[Input, Output]],
+    definition: MutationDefinition,
+) -> Mutation[Input, Output]:
+    if override is not None:
+        return override
+    if client is not None:
+        return factory(client)
+    return _UnboundMutation(definition)
+
+
 class Connection(_GeneratedConnection):
-    """Named Resend operations. Explicit overrides take precedence over the client's queries."""
+    """Named Resend operations. Explicit overrides take precedence over the client's operations."""
 
     __slots__ = ()
 
@@ -134,7 +183,7 @@ class Connection(_GeneratedConnection):
         send_email: Mutation[SendEmailInput, SentEmail],
         get_email: Query[GetEmailInput, Email],
         client: Client | None = None,
-        **queries: Unpack[_QueryBindings],
+        **queries: Unpack[_OperationBindings],
     ) -> None:
         """Bind email operations and query overrides. A client supplies the remaining queries."""
         super().__init__(
@@ -330,6 +379,87 @@ class Connection(_GeneratedConnection):
                 Client.get_email_metrics,
                 definitions.GET_EMAIL_METRICS_DEFINITION,
             ),
+            delete_contact=_mutation(
+                queries.get("delete_contact"),
+                client,
+                Client.delete_contact,
+                definitions.DELETE_CONTACT_DEFINITION,
+            ),
+            delete_domain=_mutation(
+                queries.get("delete_domain"),
+                client,
+                Client.delete_domain,
+                definitions.DELETE_DOMAIN_DEFINITION,
+            ),
+            delete_topic=_mutation(
+                queries.get("delete_topic"), client, Client.delete_topic, definitions.DELETE_TOPIC_DEFINITION
+            ),
+            delete_segment=_mutation(
+                queries.get("delete_segment"),
+                client,
+                Client.delete_segment,
+                definitions.DELETE_SEGMENT_DEFINITION,
+            ),
+            delete_contact_property=_mutation(
+                queries.get("delete_contact_property"),
+                client,
+                Client.delete_contact_property,
+                definitions.DELETE_CONTACT_PROPERTY_DEFINITION,
+            ),
+            delete_broadcast=_mutation(
+                queries.get("delete_broadcast"),
+                client,
+                Client.delete_broadcast,
+                definitions.DELETE_BROADCAST_DEFINITION,
+            ),
+            delete_template=_mutation(
+                queries.get("delete_template"),
+                client,
+                Client.delete_template,
+                definitions.DELETE_TEMPLATE_DEFINITION,
+            ),
+            delete_suppression=_mutation(
+                queries.get("delete_suppression"),
+                client,
+                Client.delete_suppression,
+                definitions.DELETE_SUPPRESSION_DEFINITION,
+            ),
+            delete_webhook=_mutation(
+                queries.get("delete_webhook"),
+                client,
+                Client.delete_webhook,
+                definitions.DELETE_WEBHOOK_DEFINITION,
+            ),
+            delete_event=_mutation(
+                queries.get("delete_event"), client, Client.delete_event, definitions.DELETE_EVENT_DEFINITION
+            ),
+            delete_automation=_mutation(
+                queries.get("delete_automation"),
+                client,
+                Client.delete_automation,
+                definitions.DELETE_AUTOMATION_DEFINITION,
+            ),
+            delete_inbox=_mutation(
+                queries.get("delete_inbox"), client, Client.delete_inbox, definitions.DELETE_INBOX_DEFINITION
+            ),
+            delete_inbox_label=_mutation(
+                queries.get("delete_inbox_label"),
+                client,
+                Client.delete_inbox_label,
+                definitions.DELETE_INBOX_LABEL_DEFINITION,
+            ),
+            delete_inbox_thread=_mutation(
+                queries.get("delete_inbox_thread"),
+                client,
+                Client.delete_inbox_thread,
+                definitions.DELETE_INBOX_THREAD_DEFINITION,
+            ),
+            delete_inbox_draft=_mutation(
+                queries.get("delete_inbox_draft"),
+                client,
+                Client.delete_inbox_draft,
+                definitions.DELETE_INBOX_DRAFT_DEFINITION,
+            ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(
                 queries.get("get_template"), client, Client.get_template, definitions.GET_TEMPLATE_DEFINITION
@@ -448,9 +578,9 @@ def new_connection_with_operations(
     send_email: Mutation[SendEmailInput, SentEmail],
     get_email: Query[GetEmailInput, Email],
     reference: ConnectionRef,
-    **queries: Unpack[_QueryBindings],
+    **queries: Unpack[_OperationBindings],
 ) -> Connection:
-    """Bind supplied operations to a connection. Pass additional query bindings by their Python names."""
+    """Bind supplied operations to a connection. Pass additional operation bindings by their Python names."""
     return Connection(reference, send_email, get_email, **queries)
 
 

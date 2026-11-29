@@ -19,6 +19,7 @@ import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
 import io.superdurable.dexconnectors.resend.WebhooksModels.*;
 import io.superdurable.dexconnectors.sdk.*;
@@ -65,6 +66,23 @@ class ConnectorConformanceTest {
         assertEquals(declared, checked);
         assertFalse(tests.isEmpty());
         return tests;
+    }
+
+    private static <I, O> QueryAttempt<O> deletionAttempt(
+            Mutation<I, O> operation, Call call, I input, JsonNode scenario)
+            throws InterruptedException {
+        assertEquals(
+                scenario.get("idempotencyKey").asText(),
+                operation.idempotencyKey(call.getId(), input));
+        MutationAttempt<O> attempt = operation.invoke(call, input);
+        assertNotEquals(MutationAttempt.Kind.UNCERTAIN, attempt.getKind());
+        if (attempt.getKind() == MutationAttempt.Kind.RETRY)
+            return QueryAttempt.retry(attempt.getFailure(), attempt.getRetryAfter());
+        return QueryAttempt.branch(
+                attempt.getBranch(),
+                attempt.getValue(),
+                attempt.getReceipt(),
+                attempt.getFailure());
     }
 
     private void replay(JsonNode scenario) throws Exception {
@@ -350,6 +368,126 @@ class ConnectorConformanceTest {
                 attempt =
                         client.getEmailMetrics()
                                 .invoke(call, JSON.treeToValue(input, GetEmailMetricsInput.class));
+                break;
+            case "deleteContact":
+                attempt =
+                        deletionAttempt(
+                                client.deleteContact(),
+                                call,
+                                JSON.treeToValue(input, DeleteContactInput.class),
+                                scenario);
+                break;
+            case "deleteDomain":
+                attempt =
+                        deletionAttempt(
+                                client.deleteDomain(),
+                                call,
+                                JSON.treeToValue(input, DeleteDomainInput.class),
+                                scenario);
+                break;
+            case "deleteTopic":
+                attempt =
+                        deletionAttempt(
+                                client.deleteTopic(),
+                                call,
+                                JSON.treeToValue(input, DeleteTopicInput.class),
+                                scenario);
+                break;
+            case "deleteSegment":
+                attempt =
+                        deletionAttempt(
+                                client.deleteSegment(),
+                                call,
+                                JSON.treeToValue(input, DeleteSegmentInput.class),
+                                scenario);
+                break;
+            case "deleteContactProperty":
+                attempt =
+                        deletionAttempt(
+                                client.deleteContactProperty(),
+                                call,
+                                JSON.treeToValue(input, DeleteContactPropertyInput.class),
+                                scenario);
+                break;
+            case "deleteBroadcast":
+                attempt =
+                        deletionAttempt(
+                                client.deleteBroadcast(),
+                                call,
+                                JSON.treeToValue(input, DeleteBroadcastInput.class),
+                                scenario);
+                break;
+            case "deleteTemplate":
+                attempt =
+                        deletionAttempt(
+                                client.deleteTemplate(),
+                                call,
+                                JSON.treeToValue(input, DeleteTemplateInput.class),
+                                scenario);
+                break;
+            case "deleteSuppression":
+                attempt =
+                        deletionAttempt(
+                                client.deleteSuppression(),
+                                call,
+                                JSON.treeToValue(input, DeleteSuppressionInput.class),
+                                scenario);
+                break;
+            case "deleteWebhook":
+                attempt =
+                        deletionAttempt(
+                                client.deleteWebhook(),
+                                call,
+                                JSON.treeToValue(input, DeleteWebhookInput.class),
+                                scenario);
+                break;
+            case "deleteEvent":
+                attempt =
+                        deletionAttempt(
+                                client.deleteEvent(),
+                                call,
+                                JSON.treeToValue(input, DeleteEventInput.class),
+                                scenario);
+                break;
+            case "deleteAutomation":
+                attempt =
+                        deletionAttempt(
+                                client.deleteAutomation(),
+                                call,
+                                JSON.treeToValue(input, DeleteAutomationInput.class),
+                                scenario);
+                break;
+            case "deleteInbox":
+                attempt =
+                        deletionAttempt(
+                                client.deleteInbox(),
+                                call,
+                                JSON.treeToValue(input, DeleteInboxInput.class),
+                                scenario);
+                break;
+            case "deleteInboxLabel":
+                attempt =
+                        deletionAttempt(
+                                client.deleteInboxLabel(),
+                                call,
+                                JSON.treeToValue(input, DeleteInboxLabelInput.class),
+                                scenario);
+                break;
+            case "deleteInboxThread":
+                attempt =
+                        deletionAttempt(
+                                client.deleteInboxThread(),
+                                call,
+                                JSON.treeToValue(input, DeleteInboxThreadInput.class),
+                                scenario);
+                break;
+            case "deleteInboxDraft":
+                attempt =
+                        deletionAttempt(
+                                client.deleteInboxDraft(),
+                                call,
+                                JSON.treeToValue(input, DeleteInboxDraftInput.class),
+                                scenario);
                 break;
             case "getLog":
                 attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));

@@ -788,3 +788,77 @@ def decode_email_metrics(value: object) -> models.EmailMetrics:
         totals={key: _metric_total(number) for key, number in totals.items()},
         data=_items(fields.get("data"), _metric_row),
     )
+
+
+def has_refusal_name(value: object) -> bool:
+    fields = _object(value)
+    return bool(_text(fields.get("name"))) and not _text(fields.get("id"))
+
+
+def _deletion_fields(value: object, key: str, *, require_deleted: bool) -> tuple[str, bool]:
+    fields = _object(value)
+    identifier = _text(fields.get(key))
+    deleted = _flag(fields.get("deleted"))
+    if not identifier or (require_deleted and not deleted):
+        raise ValueError("incomplete Resend deletion acknowledgement")
+    return identifier, deleted
+
+
+def decode_deleted_contact(value: object) -> models.DeletedContact:
+    return models.DeletedContact(*_deletion_fields(value, "contact", require_deleted=True))
+
+
+def decode_deleted_domain(value: object) -> models.DeletedDomain:
+    return models.DeletedDomain(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_topic(value: object) -> models.DeletedTopic:
+    return models.DeletedTopic(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_segment(value: object) -> models.DeletedSegment:
+    return models.DeletedSegment(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_contact_property(value: object) -> models.DeletedContactProperty:
+    return models.DeletedContactProperty(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_broadcast(value: object) -> models.DeletedBroadcast:
+    return models.DeletedBroadcast(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_template(value: object) -> models.DeletedTemplate:
+    return models.DeletedTemplate(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_suppression(value: object) -> models.DeletedSuppression:
+    return models.DeletedSuppression(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_webhook(value: object) -> models.DeletedWebhook:
+    return models.DeletedWebhook(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_event(value: object) -> models.DeletedEvent:
+    return models.DeletedEvent(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_automation(value: object) -> models.DeletedAutomation:
+    return models.DeletedAutomation(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_inbox(value: object) -> models.DeletedInbox:
+    return models.DeletedInbox(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_inbox_label(value: object) -> models.DeletedInboxLabel:
+    return models.DeletedInboxLabel(*_deletion_fields(value, "id", require_deleted=True))
+
+
+def decode_deleted_inbox_thread(value: object) -> models.DeletedInboxThread:
+    return models.DeletedInboxThread(*_deletion_fields(value, "id", require_deleted=False))
+
+
+def decode_deleted_inbox_draft(value: object) -> models.DeletedInboxDraft:
+    return models.DeletedInboxDraft(*_deletion_fields(value, "id", require_deleted=True))

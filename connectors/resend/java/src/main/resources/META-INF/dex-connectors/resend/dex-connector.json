@@ -8,6 +8,114 @@
   },
   "factories": [
     {
+      "name": "newDeleteContactStep",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete a global contact by ID or email address.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput selects one global contact.",
+        "properties": {
+          "idOrEmail": {
+            "description": "IDOrEmail is the contact ID or email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idOrEmail"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteDomainStep",
+      "kind": "mutation",
+      "operationId": "deleteDomain",
+      "inputType": "DeleteDomainInput",
+      "description": "Delete a sending domain by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteDomainInput selects one sending domain.",
+        "properties": {
+          "id": {
+            "description": "ID is the domain ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetEmailStep",
       "kind": "query",
       "operationId": "getEmail",
@@ -212,6 +320,60 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTopicStep",
+      "kind": "mutation",
+      "operationId": "deleteTopic",
+      "inputType": "DeleteTopicInput",
+      "description": "Delete one subscription topic by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTopicInput selects a topic for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the topic ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },
@@ -749,6 +911,60 @@
       }
     },
     {
+      "name": "newDeleteSegmentStep",
+      "kind": "mutation",
+      "operationId": "deleteSegment",
+      "inputType": "DeleteSegmentInput",
+      "description": "Delete Segment through the Resend Segments API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSegmentInput selects a segment for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the segment ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListSegmentContactsStep",
       "kind": "query",
       "operationId": "listSegmentContacts",
@@ -1137,6 +1353,60 @@
       }
     },
     {
+      "name": "newDeleteContactPropertyStep",
+      "kind": "mutation",
+      "operationId": "deleteContactProperty",
+      "inputType": "DeleteContactPropertyInput",
+      "description": "Delete Contact Property through the Resend Contact Properties API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactPropertyInput selects a property for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the property ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetBroadcastStep",
       "kind": "query",
       "operationId": "getBroadcast",
@@ -1237,6 +1507,60 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteBroadcastStep",
+      "kind": "mutation",
+      "operationId": "deleteBroadcast",
+      "inputType": "DeleteBroadcastInput",
+      "description": "Delete Broadcast through the Resend Broadcasts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteBroadcastInput selects a draft broadcast for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the draft broadcast ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },
@@ -1830,6 +2154,60 @@
       }
     },
     {
+      "name": "newDeleteTemplateStep",
+      "kind": "mutation",
+      "operationId": "deleteTemplate",
+      "inputType": "DeleteTemplateInput",
+      "description": "Delete one reusable email template.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTemplateInput selects a template for deletion.",
+        "properties": {
+          "id": {
+            "description": "ID is the template ID or alias.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListSuppressionsStep",
       "kind": "query",
       "operationId": "listSuppressions",
@@ -1925,6 +2303,60 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetSuppressionInput selects a suppression by ID or email.",
+        "properties": {
+          "suppression": {
+            "description": "Suppression is the ID or email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suppression"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteSuppressionStep",
+      "kind": "mutation",
+      "operationId": "deleteSuppression",
+      "inputType": "DeleteSuppressionInput",
+      "description": "Remove one suppressed address.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSuppressionInput selects a suppression by ID or email.",
         "properties": {
           "suppression": {
             "description": "Suppression is the ID or email address.",
@@ -2038,6 +2470,60 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteWebhookStep",
+      "kind": "mutation",
+      "operationId": "deleteWebhook",
+      "inputType": "DeleteWebhookInput",
+      "description": "Delete a webhook subscription.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteWebhookInput selects a webhook for removal.",
+        "properties": {
+          "id": {
+            "description": "ID is the webhook ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },
@@ -2324,6 +2810,60 @@
       }
     },
     {
+      "name": "newDeleteEventStep",
+      "kind": "mutation",
+      "operationId": "deleteEvent",
+      "inputType": "DeleteEventInput",
+      "description": "Delete one automation event type.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteEventInput selects an event type for removal.",
+        "properties": {
+          "identifier": {
+            "description": "Identifier is the event ID or name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetAutomationStep",
       "kind": "query",
       "operationId": "getAutomation",
@@ -2428,6 +2968,60 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteAutomationStep",
+      "kind": "mutation",
+      "operationId": "deleteAutomation",
+      "inputType": "DeleteAutomationInput",
+      "description": "Delete an automation graph.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteAutomationInput selects an automation for removal.",
+        "properties": {
+          "id": {
+            "description": "ID is the automation ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },
@@ -2656,6 +3250,60 @@
       }
     },
     {
+      "name": "newDeleteInboxStep",
+      "kind": "mutation",
+      "operationId": "deleteInbox",
+      "inputType": "DeleteInboxInput",
+      "description": "Delete one inbox.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInboxInput selects an inbox for removal.",
+        "properties": {
+          "id": {
+            "description": "ID is the inbox ID or email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetInboxAgentStep",
       "kind": "query",
       "operationId": "getInboxAgent",
@@ -2759,6 +3407,65 @@
         },
         "required": [
           "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteInboxLabelStep",
+      "kind": "mutation",
+      "operationId": "deleteInboxLabel",
+      "inputType": "DeleteInboxLabelInput",
+      "description": "Delete a label from an inbox.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInboxLabelInput selects one inbox label for removal.",
+        "properties": {
+          "inboxId": {
+            "description": "InboxID is the inbox ID or email address.",
+            "type": "string"
+          },
+          "labelId": {
+            "description": "LabelID is the label ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "labelId"
         ],
         "type": "object"
       }
@@ -3035,6 +3742,65 @@
       }
     },
     {
+      "name": "newDeleteInboxThreadStep",
+      "kind": "mutation",
+      "operationId": "deleteInboxThread",
+      "inputType": "DeleteInboxThreadInput",
+      "description": "DeleteInboxThread on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInboxThreadInput identifies a thread to move to trash.",
+        "properties": {
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListInboxThreadEmailsStep",
       "kind": "query",
       "operationId": "listInboxThreadEmails",
@@ -3277,6 +4043,65 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetInboxDraftInput identifies one unsent draft.",
+        "properties": {
+          "draftId": {
+            "description": "DraftID is the draft ID.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "draftId",
+          "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteInboxDraftStep",
+      "kind": "mutation",
+      "operationId": "deleteInboxDraft",
+      "inputType": "DeleteInboxDraftInput",
+      "description": "DeleteInboxDraft on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInboxDraftInput identifies a draft to discard.",
         "properties": {
           "draftId": {
             "description": "DraftID is the draft ID.",
