@@ -10,9 +10,11 @@ metadata:
 spec:
   provider: gugudata
   languages:
-    python: {version: v0.1.0, operations: [segmentText], triggers: []}
+    java: {version: v0.1.0, operations: [segmentText], triggers: []}
+    rust: {version: v0.1.0, operations: [segmentText], triggers: []}
+    python: {version: v0.1.1, operations: [segmentText], triggers: []}
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-gugudata"
       operations: [segmentText]
       triggers: []

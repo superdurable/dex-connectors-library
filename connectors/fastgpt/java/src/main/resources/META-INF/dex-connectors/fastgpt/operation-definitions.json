@@ -1,0 +1,42 @@
+{
+  "getDatasetDetails": {
+    "branches": [
+      {
+        "description": "FastGPT returned the knowledge base metadata.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "FastGPT rejected access or the knowledge base ID.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "FastGPT returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local credentials or knowledge base ID are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "fastgpt",
+      "operationId": "getDatasetDetails"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

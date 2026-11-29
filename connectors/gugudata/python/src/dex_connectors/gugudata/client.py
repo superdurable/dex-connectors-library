@@ -58,11 +58,12 @@ class Client:
     ) -> None:
         if config is None or credentials is None:
             raise ValueError("GuGuData configuration and credential source are required")
-        if config.timeout_seconds <= 0 or not 0 < config.max_response_bytes <= 16 << 20:
+        if config.timeout_seconds < 0 or not 0 <= config.max_response_bytes <= 16 << 20:
             raise ValueError("GuGuData timeout or response limit is invalid")
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
+        timeout_seconds = config.timeout_seconds or Config().timeout_seconds
+        self.http_client = http_client or new_provider_http_client(timeout_seconds)
         self._owns_client = http_client is None
 
     def segment_text(self) -> "SegmentTextOperation":
@@ -93,7 +94,7 @@ class SegmentTextOperation:
             text_units = len(input.text.encode("utf-16-le")) // 2
         except UnicodeEncodeError:
             text_units = 2001
-        if not input.text.strip() or text_units > 2000:
+        if not input.text.strip(_GO_SPACE) or text_units > 2000:
             return _branch(
                 "defect",
                 FailureKind.VALIDATION,
@@ -156,24 +157,51 @@ class SegmentTextOperation:
 
 def _decode_segmentation(body: bytes) -> QueryAttempt[SegmentTextOutput]:
     try:
-        document: Any = json.loads(body)
+        document: Any = json.loads(
+            body.decode("utf-8", "replace"),
+            object_pairs_hook=_provider_fields,
+            parse_constant=_invalid_number,
+        )
     except (ValueError, UnicodeDecodeError):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "GuGuData returned invalid segmentation data")
     if not isinstance(document, dict):
         return _branch("invalidResponse", FailureKind.PROTOCOL, "GuGuData returned invalid segmentation data")
-    status = document.get("DataStatus")
-    if not isinstance(status, dict) or type(status.get("StatusCode")) is not int:
+    status = document.get("datastatus")
+    if not isinstance(status, dict) or type(status.get("statuscode")) is not int:
         return _branch("invalidResponse", FailureKind.PROTOCOL, "GuGuData returned invalid segmentation data")
-    code = status["StatusCode"]
+    code = status["statuscode"]
+    data = document.get("data")
+    if not -(1 << 63) <= code < 1 << 63 or (
+        data is not None
+        and (
+            not isinstance(data, dict)
+            or (data.get("segmentarytext") is not None and not isinstance(data["segmentarytext"], str))
+        )
+    ):
+        return _branch("invalidResponse", FailureKind.PROTOCOL, "GuGuData returned invalid segmentation data")
     if code != 100:
         return _branch(
             "providerRejected",
             FailureKind.PROVIDER_REJECTION,
             f"GuGuData rejected segmentation with code {code}",
         )
-    data = document.get("Data")
-    if not isinstance(data, dict) or not isinstance(data.get("SegmentaryText"), str):
+    if data is None:
         return _branch("invalidResponse", FailureKind.PROTOCOL, "GuGuData returned no segmentation data")
     return QueryAttempt.branch_result(
-        "segmented", SegmentTextOutput(segmented_text=data["SegmentaryText"]), Receipt()
+        "segmented", SegmentTextOutput(segmented_text=data.get("segmentarytext") or ""), Receipt()
     )
+
+
+# Go's Unicode whitespace excludes the four ASCII information separators.
+_GO_SPACE = (
+    "\t\n\v\f\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
+    "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+)
+
+
+def _provider_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.lower().replace("ſ", "s"): value for name, value in pairs}
+
+
+def _invalid_number(token: str) -> None:
+    raise ValueError("invalid JSON number")

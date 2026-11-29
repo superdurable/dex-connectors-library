@@ -53,12 +53,13 @@ class Client:
         """Validate settings without calling FastGPT; injected transports remain caller-owned."""
         if config is None or credentials is None:
             raise ValueError("FastGPT configuration and credential source are required")
-        if config.timeout_seconds <= 0 or config.max_response_bytes <= 0:
+        if config.timeout_seconds < 0 or config.max_response_bytes < 0:
             raise ValueError("FastGPT timeout and maxResponseBytes must be positive")
-        self.base_url = validate_base_url(config.base_url)
-        self.max_response_bytes = config.max_response_bytes
+        self.base_url = validate_base_url(config.base_url or Config().base_url)
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
         self.credentials = credentials
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        timeout_seconds = config.timeout_seconds or Config().timeout_seconds
+        self.http_client = http_client or new_provider_http_client(timeout_seconds)
         self.owns_http_client = http_client is None
 
     def get_dataset_details(self) -> "GetDatasetDetailsOperation":
@@ -172,23 +173,42 @@ def _valid_api_key(value: object) -> bool:
 def _valid_id(value: object) -> bool:
     return (
         isinstance(value, str)
-        and 0 < len(value) <= 128
-        and value.strip() == value
+        and 0 < len(value.encode("utf-8", "surrogatepass")) <= 128
+        and value.strip(_GO_SPACE) == value
         and not any(c in value for c in "/?#&")
     )
 
 
 def _decode_wire(body: bytes) -> dict[str, Any] | None:
     try:
-        wire: Any = json.loads(body.decode("utf-8"))
+        wire: Any = json.loads(
+            body.decode("utf-8", "replace"),
+            object_pairs_hook=_provider_fields,
+            parse_constant=_invalid_number,
+        )
     except (UnicodeDecodeError, ValueError):
         return None
-    return wire if isinstance(wire, dict) and type(wire.get("code")) is int else None
+    if (
+        not isinstance(wire, dict)
+        or type(wire.get("code")) is not int
+        or not -(1 << 63) <= wire["code"] < 1 << 63
+    ):
+        return None
+    data = wire.get("data")
+    if data is not None and (
+        not isinstance(data, dict)
+        or any(
+            data.get(k) is not None and not isinstance(data[k], str)
+            for k in ("_id", "name", "type", "status")
+        )
+    ):
+        return None
+    return wire
 
 
 def _valid_metadata(data: dict[str, Any], requested_id: str) -> bool:
     return data.get("_id") == requested_id and all(
-        isinstance(data.get(field), str) and 0 < len(data[field]) <= limit
+        isinstance(data.get(field), str) and 0 < len(data[field].encode("utf-8", "replace")) <= limit
         for field, limit in (("name", 512), ("type", 128), ("status", 128))
     )
 
@@ -204,3 +224,18 @@ def _branch(branch: str, kind: FailureKind, message: str) -> QueryAttempt[GetDat
 
 def _retry(kind: FailureKind, message: str, after: float = 0) -> QueryAttempt[GetDatasetDetailsOutput]:
     return QueryAttempt.retry(Failure(kind, CONNECTOR_ID, GET_DATASET_DETAILS_OPERATION_ID, message), after)
+
+
+# Go's Unicode whitespace excludes the four ASCII information separators.
+_GO_SPACE = (
+    "\t\n\v\f\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
+    "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+)
+
+
+def _provider_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.lower().replace("ſ", "s"): value for name, value in pairs}
+
+
+def _invalid_number(token: str) -> None:
+    raise ValueError("invalid JSON number")

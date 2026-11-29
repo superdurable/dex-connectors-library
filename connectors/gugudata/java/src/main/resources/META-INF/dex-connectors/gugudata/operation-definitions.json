@@ -1,0 +1,42 @@
+{
+  "segmentText": {
+    "branches": [
+      {
+        "description": "GuGuData returned segmented text.",
+        "id": "segmented",
+        "optional": false
+      },
+      {
+        "description": "GuGuData rejected the key, permission, quota, or text.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "GuGuData returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection configuration is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "gugudata",
+      "operationId": "segmentText"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

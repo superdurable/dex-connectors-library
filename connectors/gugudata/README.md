@@ -9,3 +9,7 @@ See the [runnable Dex Flow](go/examples/segment-text/README.md) for local mock v
 The [TypeScript package](typescript/) provides the same `segmentText` Query, Go-recorded provider replay, and a [runnable Dex Worker/Client Flow](typescript/examples/basic/).
 
 The [Python package](python/) implements `segmentText` and replays the Go-recorded provider scenarios. Its checked-in Flow tests retry and persistence against a real Dex Worker and Client.
+
+## Java and Rust
+
+Use the static `gugudata` connection to run `segmentText` in a Dex Worker. The public result contains the provider’s comma-separated words in source order. An empty segmentation is a successful result. [Java Worker and setup](java/README.md) · [Rust Worker and setup](rust/README.md)
