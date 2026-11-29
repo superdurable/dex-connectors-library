@@ -49,3 +49,43 @@ class GetCollectionItemOutput:
 
 
 setattr(GetCollectionItemOutput, '__module__', 'dex_connectors.webflow.models')
+
+
+# ListCollectionsInput selects the site whose CMS collections are listed.
+@dataclass(frozen=True, slots=True)
+class ListCollectionsInput:
+    # SiteID is the 24-character Webflow site ID.
+    site_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'siteId'})
+
+
+setattr(ListCollectionsInput, '__module__', 'dex_connectors.webflow.models')
+
+
+# ListCollectionsOutput preserves Webflow's collection list.
+@dataclass(frozen=True, slots=True)
+class ListCollectionsOutput:
+    # Data contains the collections array.
+    data: Any = None
+
+
+setattr(ListCollectionsOutput, '__module__', 'dex_connectors.webflow.models')
+
+
+# GetCollectionInput selects a CMS collection.
+@dataclass(frozen=True, slots=True)
+class GetCollectionInput:
+    # CollectionID is the 24-character CMS collection ID.
+    collection_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'collectionId'})
+
+
+setattr(GetCollectionInput, '__module__', 'dex_connectors.webflow.models')
+
+
+# GetCollectionOutput preserves the collection schema.
+@dataclass(frozen=True, slots=True)
+class GetCollectionOutput:
+    # Data contains the collection and its fields.
+    data: Any = None
+
+
+setattr(GetCollectionOutput, '__module__', 'dex_connectors.webflow.models')

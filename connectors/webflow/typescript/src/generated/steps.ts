@@ -5,7 +5,128 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListCollectionItemsInput, ListCollectionItemsOutput, GetCollectionItemInput, GetCollectionItemOutput } from './models.js';
+import type { ListCollectionsInput, ListCollectionsOutput, GetCollectionInput, GetCollectionOutput, ListCollectionItemsInput, ListCollectionItemsOutput, GetCollectionItemInput, GetCollectionItemOutput } from './models.js';
+
+/** Configuration for the listCollections connector Step. */
+export interface ListCollectionsStepConfig<StepInput, OperationInput = ListCollectionsInput, OperationOutput = ListCollectionsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCollections(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Listed CMS collections. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The site does not exist or is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider rejected the request or credentials. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCollections Step from a named connection. */
+export function newListCollectionsStep<StepInput, OperationInput = ListCollectionsInput, OperationOutput = ListCollectionsOutput>(configuration: ListCollectionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCollections(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCollection connector Step. */
+export interface GetCollectionStepConfig<StepInput, OperationInput = GetCollectionInput, OperationOutput = GetCollectionOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCollection(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Found the CMS collection. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The collection does not exist or is not visible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider rejected the request or credentials. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCollection Step from a named connection. */
+export function newGetCollectionStep<StepInput, OperationInput = GetCollectionInput, OperationOutput = GetCollectionOutput>(configuration: GetCollectionStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCollection(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listLiveCollectionItems connector Step. */
+export interface ListLiveCollectionItemsStepConfig<StepInput, OperationInput = ListCollectionItemsInput, OperationOutput = ListCollectionItemsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listLiveCollectionItems(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Listed published CMS items. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider rejected the request or credentials. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listLiveCollectionItems Step from a named connection. */
+export function newListLiveCollectionItemsStep<StepInput, OperationInput = ListCollectionItemsInput, OperationOutput = ListCollectionItemsOutput>(configuration: ListLiveCollectionItemsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLiveCollectionItems(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getLiveCollectionItem connector Step. */
+export interface GetLiveCollectionItemStepConfig<StepInput, OperationInput = GetCollectionItemInput, OperationOutput = GetCollectionItemOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getLiveCollectionItem(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Found the published CMS item. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The item does not exist or is not published. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider rejected the request or credentials. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** The provider returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, configuration, or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getLiveCollectionItem Step from a named connection. */
+export function newGetLiveCollectionItemStep<StepInput, OperationInput = GetCollectionItemInput, OperationOutput = GetCollectionItemOutput>(configuration: GetLiveCollectionItemStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getLiveCollectionItem(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listCollectionItems connector Step. */
 export interface ListCollectionItemsStepConfig<StepInput, OperationInput = ListCollectionItemsInput, OperationOutput = ListCollectionItemsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

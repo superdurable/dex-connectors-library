@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/webflow/scenarios.json")
-    if scenario["operation"] in {"listCollectionItems", "getCollectionItem"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/webflow/scenarios.json")
 CONNECTION = sdk.ConnectionRef("webflow", "webflow")
 ADAPTER = conformance.PythonOperationAdapter(
     "webflow",
@@ -29,6 +25,10 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, webflow.Credentials(sdk.SecretString("test-token"))),
         client,
     ),
+    input_types={
+        "getLiveCollectionItem": webflow.GetCollectionItemInput,
+        "listLiveCollectionItems": webflow.ListCollectionItemsInput,
+    },
 )
 
 

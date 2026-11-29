@@ -64,6 +64,26 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListCollectionsInput selects the site whose CMS collections are listed. */
+export interface ListCollectionsInput {
+  /** SiteID is the 24-character Webflow site ID. */
+  "siteId": string;
+}
+/** ListCollectionsOutput preserves Webflow's collection list. */
+export interface ListCollectionsOutput {
+  /** Data contains the collections array. */
+  "data": unknown | null;
+}
+/** GetCollectionInput selects a CMS collection. */
+export interface GetCollectionInput {
+  /** CollectionID is the 24-character CMS collection ID. */
+  "collectionId": string;
+}
+/** GetCollectionOutput preserves the collection schema. */
+export interface GetCollectionOutput {
+  /** Data contains the collection and its fields. */
+  "data": unknown | null;
+}
 /** ListCollectionItemsInput selects one staged CMS page. */
 export interface ListCollectionItemsInput {
   /** CollectionID is the 24-character CMS collection ID. */
@@ -90,6 +110,26 @@ export interface GetCollectionItemOutput {
   /** Data is the item's JSON object. */
   "data": unknown | null;
 }
+
+/** Runtime validator for ListCollectionsInput. */
+export const ListCollectionsInputSchema = z.strictObject({
+  "siteId": z.string(),
+}) satisfies z.ZodType<ListCollectionsInput>;
+
+/** Runtime validator for ListCollectionsOutput. */
+export const ListCollectionsOutputSchema = z.strictObject({
+  "data": z.unknown().nullable(),
+}) satisfies z.ZodType<ListCollectionsOutput>;
+
+/** Runtime validator for GetCollectionInput. */
+export const GetCollectionInputSchema = z.strictObject({
+  "collectionId": z.string(),
+}) satisfies z.ZodType<GetCollectionInput>;
+
+/** Runtime validator for GetCollectionOutput. */
+export const GetCollectionOutputSchema = z.strictObject({
+  "data": z.unknown().nullable(),
+}) satisfies z.ZodType<GetCollectionOutput>;
 
 /** Runtime validator for ListCollectionItemsInput. */
 export const ListCollectionItemsInputSchema = z.strictObject({

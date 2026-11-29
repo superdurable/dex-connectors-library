@@ -4,11 +4,27 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListCollectionItemsInput, ListCollectionItemsOutput, GetCollectionItemInput, GetCollectionItemOutput } from './models.js';
-import { ListCollectionItemsInputSchema, ListCollectionItemsOutputSchema, GetCollectionItemInputSchema, GetCollectionItemOutputSchema } from './models.js';
-import { ProviderID, ListCollectionItemsDefinition, GetCollectionItemDefinition } from './definitions.js';
+import type { ListCollectionsInput, ListCollectionsOutput, GetCollectionInput, GetCollectionOutput, ListCollectionItemsInput, ListCollectionItemsOutput, GetCollectionItemInput, GetCollectionItemOutput } from './models.js';
+import { ListCollectionsInputSchema, ListCollectionsOutputSchema, GetCollectionInputSchema, GetCollectionOutputSchema, ListCollectionItemsInputSchema, ListCollectionItemsOutputSchema, GetCollectionItemInputSchema, GetCollectionItemOutputSchema } from './models.js';
+import { ProviderID, ListCollectionsDefinition, GetCollectionDefinition, ListLiveCollectionItemsDefinition, GetLiveCollectionItemDefinition, ListCollectionItemsDefinition, GetCollectionItemDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListCollectionsInput in scripted cases. */
+export const emptyListCollectionsInput: ListCollectionsInput = ListCollectionsInputSchema.parse({
+  "siteId": '',
+});
+/** Go zero value for ListCollectionsOutput in scripted cases. */
+export const emptyListCollectionsOutput: ListCollectionsOutput = ListCollectionsOutputSchema.parse({
+  "data": null,
+});
+/** Go zero value for GetCollectionInput in scripted cases. */
+export const emptyGetCollectionInput: GetCollectionInput = GetCollectionInputSchema.parse({
+  "collectionId": '',
+});
+/** Go zero value for GetCollectionOutput in scripted cases. */
+export const emptyGetCollectionOutput: GetCollectionOutput = GetCollectionOutputSchema.parse({
+  "data": null,
+});
 /** Go zero value for ListCollectionItemsInput in scripted cases. */
 export const emptyListCollectionItemsInput: ListCollectionItemsInput = ListCollectionItemsInputSchema.parse({
   "collectionId": '',
@@ -26,6 +42,84 @@ export const emptyGetCollectionItemInput: GetCollectionItemInput = GetCollection
 export const emptyGetCollectionItemOutput: GetCollectionItemOutput = GetCollectionItemOutputSchema.parse({
   "data": null,
 });
+
+/** Script the listed branch. */
+export function listCollectionsListed(value: ListCollectionsOutput, failure?: Failure): Case<ListCollectionsOutput> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listCollectionsNotFound(value: ListCollectionsOutput, failure?: Failure): Case<ListCollectionsOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listCollectionsProviderRejected(value: ListCollectionsOutput, failure?: Failure): Case<ListCollectionsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCollectionsInvalidResponse(value: ListCollectionsOutput, failure?: Failure): Case<ListCollectionsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCollectionsDefect(value: ListCollectionsOutput, failure?: Failure): Case<ListCollectionsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCollections. */
+export function listCollectionsRetry(failure: Failure, retryAfterMs = 0): Case<ListCollectionsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListCollections for listCollections. */
+export function listCollectionsDefaultListCollections(): Case<ListCollectionsOutput> {
+  const value = ListCollectionsOutputSchema.parse({"data":{"collections":[{"displayName":"Articles","id":"62b720ef280c7a7a3be8cabe"}]}});
+  return branchCase("listed", value);
+}
+/** Default listCollections scenario. */
+export function listCollectionsDefault(): Case<ListCollectionsOutput> { return listCollectionsDefaultListCollections(); }
+
+/** Script the found branch. */
+export function getCollectionFound(value: GetCollectionOutput, failure?: Failure): Case<GetCollectionOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCollectionNotFound(value: GetCollectionOutput, failure?: Failure): Case<GetCollectionOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCollectionProviderRejected(value: GetCollectionOutput, failure?: Failure): Case<GetCollectionOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCollectionInvalidResponse(value: GetCollectionOutput, failure?: Failure): Case<GetCollectionOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCollectionDefect(value: GetCollectionOutput, failure?: Failure): Case<GetCollectionOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCollection. */
+export function getCollectionRetry(failure: Failure, retryAfterMs = 0): Case<GetCollectionOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetCollection for getCollection. */
+export function getCollectionDefaultGetCollection(): Case<GetCollectionOutput> {
+  const value = GetCollectionOutputSchema.parse({"data":{"displayName":"Articles","fields":[],"id":"62b720ef280c7a7a3be8cabe"}});
+  return branchCase("found", value);
+}
+/** Default getCollection scenario. */
+export function getCollectionDefault(): Case<GetCollectionOutput> { return getCollectionDefaultGetCollection(); }
+
+/** Script the listed branch. */
+export function listLiveCollectionItemsListed(value: ListCollectionItemsOutput, failure?: Failure): Case<ListCollectionItemsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listLiveCollectionItemsProviderRejected(value: ListCollectionItemsOutput, failure?: Failure): Case<ListCollectionItemsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLiveCollectionItemsInvalidResponse(value: ListCollectionItemsOutput, failure?: Failure): Case<ListCollectionItemsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLiveCollectionItemsDefect(value: ListCollectionItemsOutput, failure?: Failure): Case<ListCollectionItemsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLiveCollectionItems. */
+export function listLiveCollectionItemsRetry(failure: Failure, retryAfterMs = 0): Case<ListCollectionItemsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultListLiveCollectionItems for listLiveCollectionItems. */
+export function listLiveCollectionItemsDefaultListLiveCollectionItems(): Case<ListCollectionItemsOutput> {
+  const value = ListCollectionItemsOutputSchema.parse({"data":{"items":[{"fieldData":{"name":"Meridian"},"id":"62b720ef280c7a7a3be8cabe"}],"pagination":{"limit":100,"offset":0,"total":1}}});
+  return branchCase("listed", value);
+}
+/** Default listLiveCollectionItems scenario. */
+export function listLiveCollectionItemsDefault(): Case<ListCollectionItemsOutput> { return listLiveCollectionItemsDefaultListLiveCollectionItems(); }
+
+/** Script the found branch. */
+export function getLiveCollectionItemFound(value: GetCollectionItemOutput, failure?: Failure): Case<GetCollectionItemOutput> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getLiveCollectionItemNotFound(value: GetCollectionItemOutput, failure?: Failure): Case<GetCollectionItemOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getLiveCollectionItemProviderRejected(value: GetCollectionItemOutput, failure?: Failure): Case<GetCollectionItemOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getLiveCollectionItemInvalidResponse(value: GetCollectionItemOutput, failure?: Failure): Case<GetCollectionItemOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getLiveCollectionItemDefect(value: GetCollectionItemOutput, failure?: Failure): Case<GetCollectionItemOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getLiveCollectionItem. */
+export function getLiveCollectionItemRetry(failure: Failure, retryAfterMs = 0): Case<GetCollectionItemOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultGetLiveCollectionItem for getLiveCollectionItem. */
+export function getLiveCollectionItemDefaultGetLiveCollectionItem(): Case<GetCollectionItemOutput> {
+  const value = GetCollectionItemOutputSchema.parse({"data":{"fieldData":{"name":"Meridian"},"id":"62b720ef280c7a7a3be8cabe"}});
+  return branchCase("found", value);
+}
+/** Default getLiveCollectionItem scenario. */
+export function getLiveCollectionItemDefault(): Case<GetCollectionItemOutput> { return getLiveCollectionItemDefaultGetLiveCollectionItem(); }
 
 /** Script the listed branch. */
 export function listCollectionItemsListed(value: ListCollectionItemsOutput, failure?: Failure): Case<ListCollectionItemsOutput> { return branchCase("listed", value, failure); }
@@ -67,20 +161,36 @@ export function getCollectionItemDefault(): Case<GetCollectionItemOutput> { retu
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listCollections: MockQuery<ListCollectionsInput, ListCollectionsOutput>;
+  readonly #getCollection: MockQuery<GetCollectionInput, GetCollectionOutput>;
+  readonly #listLiveCollectionItems: MockQuery<ListCollectionItemsInput, ListCollectionItemsOutput>;
+  readonly #getLiveCollectionItem: MockQuery<GetCollectionItemInput, GetCollectionItemOutput>;
   readonly #listCollectionItems: MockQuery<ListCollectionItemsInput, ListCollectionItemsOutput>;
   readonly #getCollectionItem: MockQuery<GetCollectionItemInput, GetCollectionItemOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listCollections = newQuery<ListCollectionsInput, ListCollectionsOutput>(ListCollectionsDefinition).default(listCollectionsDefault());
+    this.#getCollection = newQuery<GetCollectionInput, GetCollectionOutput>(GetCollectionDefinition).default(getCollectionDefault());
+    this.#listLiveCollectionItems = newQuery<ListCollectionItemsInput, ListCollectionItemsOutput>(ListLiveCollectionItemsDefinition).default(listLiveCollectionItemsDefault());
+    this.#getLiveCollectionItem = newQuery<GetCollectionItemInput, GetCollectionItemOutput>(GetLiveCollectionItemDefinition).default(getLiveCollectionItemDefault());
     this.#listCollectionItems = newQuery<ListCollectionItemsInput, ListCollectionItemsOutput>(ListCollectionItemsDefinition).default(listCollectionItemsDefault());
     this.#getCollectionItem = newQuery<GetCollectionItemInput, GetCollectionItemOutput>(GetCollectionItemDefinition).default(getCollectionItemDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listCollections(): MockQuery<ListCollectionsInput, ListCollectionsOutput> { return this.#listCollections; }
+  getCollection(): MockQuery<GetCollectionInput, GetCollectionOutput> { return this.#getCollection; }
+  listLiveCollectionItems(): MockQuery<ListCollectionItemsInput, ListCollectionItemsOutput> { return this.#listLiveCollectionItems; }
+  getLiveCollectionItem(): MockQuery<GetCollectionItemInput, GetCollectionItemOutput> { return this.#getLiveCollectionItem; }
   listCollectionItems(): MockQuery<ListCollectionItemsInput, ListCollectionItemsOutput> { return this.#listCollectionItems; }
   getCollectionItem(): MockQuery<GetCollectionItemInput, GetCollectionItemOutput> { return this.#getCollectionItem; }
   assertNoFailures(): void {
+    this.#listCollections.assertNoFailures();
+    this.#getCollection.assertNoFailures();
+    this.#listLiveCollectionItems.assertNoFailures();
+    this.#getLiveCollectionItem.assertNoFailures();
     this.#listCollectionItems.assertNoFailures();
     this.#getCollectionItem.assertNoFailures();
   }

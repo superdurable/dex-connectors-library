@@ -8,15 +8,17 @@ import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig'
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, ListItemsFlow } from './flow.js';
 
+import { PublishedItemFlow } from './published.js';
+
 const shutdown = new AbortController();
 process.once('SIGINT', () => shutdown.abort());
 process.once('SIGTERM', () => shutdown.abort());
 try {
   const project = await loadFromEnvironment();
-  const flow = new ListItemsFlow(newProjectConnection(project, ConnectionName));
+  const connection = newProjectConnection(project, ConnectionName);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-webflow-list-items'), maxBytes: 1 << 30 });
   try {
-    const worker = new Worker(new Registry([flow]), blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
+    const worker = new Worker(new Registry([new ListItemsFlow(connection), new PublishedItemFlow(connection)]), blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
     try {
       await worker.start();
       await worker.waitPullRegistered({ timeoutMs: 10_000, signal: shutdown.signal });

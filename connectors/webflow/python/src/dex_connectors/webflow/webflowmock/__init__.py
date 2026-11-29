@@ -8,10 +8,22 @@ from dex_connectors.sdk.connectormock import Query as Query
 
 from .._generated.mock import Mock as Mock
 from .._generated.mock import (
+    get_collection_default_get_collection as get_collection_default_get_collection,  # noqa: E501
+)
+from .._generated.mock import (
     get_collection_item_default_get_collection_item as get_collection_item_default_get_collection_item,
 )
 from .._generated.mock import (
+    get_live_collection_item_default_get_live_collection_item as get_live_collection_item_default_get_live_collection_item,  # noqa: E501
+)
+from .._generated.mock import (
     list_collection_items_default_list_collection_items as list_collection_items_default_list_collection_items,  # noqa: E501
+)
+from .._generated.mock import (
+    list_collections_default_list_collections as list_collections_default_list_collections,  # noqa: E501
+)
+from .._generated.mock import (
+    list_live_collection_items_default_list_live_collection_items as list_live_collection_items_default_list_live_collection_items,  # noqa: E501
 )
 from ..client import CONNECTOR_ID as CONNECTOR_ID
 from ..client import GET_COLLECTION_ITEM_DEFINITION as GET_COLLECTION_ITEM_DEFINITION
@@ -24,6 +36,10 @@ from ..models import ListCollectionItemsInput as ListCollectionItemsInput
 from ..models import ListCollectionItemsOutput as ListCollectionItemsOutput
 
 __all__ = [
+    "list_collections_default_list_collections",
+    "get_collection_default_get_collection",
+    "list_live_collection_items_default_list_live_collection_items",
+    "get_live_collection_item_default_get_live_collection_item",
     "Mock",
     "list_collection_items_default_list_collection_items",
     "get_collection_item_default_get_collection_item",

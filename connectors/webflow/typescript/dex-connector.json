@@ -4,9 +4,233 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-webflow",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListCollectionsStep",
+      "kind": "query",
+      "operationId": "listCollections",
+      "inputType": "ListCollectionsInput",
+      "description": "List CMS collections for a site.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCollectionsInput selects the site whose CMS collections are listed.",
+        "properties": {
+          "siteId": {
+            "description": "SiteID is the 24-character Webflow site ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCollectionStep",
+      "kind": "query",
+      "operationId": "getCollection",
+      "inputType": "GetCollectionInput",
+      "description": "Get CMS collection details and fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCollectionInput selects a CMS collection.",
+        "properties": {
+          "collectionId": {
+            "description": "CollectionID is the 24-character CMS collection ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListLiveCollectionItemsStep",
+      "kind": "query",
+      "operationId": "listLiveCollectionItems",
+      "inputType": "ListCollectionItemsInput",
+      "description": "List a page of published CMS items.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCollectionItemsInput selects one staged CMS page.",
+        "properties": {
+          "collectionId": {
+            "description": "CollectionID is the 24-character CMS collection ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps items at 100; zero uses the provider default.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "collectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetLiveCollectionItemStep",
+      "kind": "query",
+      "operationId": "getLiveCollectionItem",
+      "inputType": "GetCollectionItemInput",
+      "description": "Get a published CMS item.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCollectionItemInput selects one staged CMS item.",
+        "properties": {
+          "collectionId": {
+            "description": "CollectionID is the 24-character CMS collection ID.",
+            "type": "string"
+          },
+          "itemId": {
+            "description": "ItemID is the 24-character CMS item ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId",
+          "itemId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newListCollectionItemsStep",
       "kind": "query",

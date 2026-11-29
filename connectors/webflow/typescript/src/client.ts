@@ -3,8 +3,8 @@
 
 import { newQueryBranch, newQueryRetry, SecretString, type Call, type CredentialProvider, type Failure, type QueryAttempt } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import type { Config, Credentials, GetCollectionItemInput, GetCollectionItemOutput, ListCollectionItemsInput, ListCollectionItemsOutput } from './generated/models.js';
-import { GetCollectionItemDefinition, ListCollectionItemsDefinition } from './generated/definitions.js';
+import type { ListCollectionsInput, ListCollectionsOutput, GetCollectionInput, GetCollectionOutput, Config, Credentials, GetCollectionItemInput, GetCollectionItemOutput, ListCollectionItemsInput, ListCollectionItemsOutput } from './generated/models.js';
+import { ListCollectionsDefinition, GetCollectionDefinition, ListLiveCollectionItemsDefinition, GetLiveCollectionItemDefinition, GetCollectionItemDefinition, ListCollectionItemsDefinition } from './generated/definitions.js';
 
 const objectID = /^[0-9a-fA-F]{24}$/;
 const emptyOutput = { data: null };
@@ -38,6 +38,18 @@ export class WebflowClient {
   /** Bind the list query. */ listCollectionItems() { return new ListCollectionItemsOperation(this); }
   /** Bind the item query. */ getCollectionItem() { return new GetCollectionItemOperation(this); }
 
+  /** Bind the listCollections query. */
+  listCollections() { return new ListCollectionsOperation(this); }
+
+  /** Bind the getCollection query. */
+  getCollection() { return new GetCollectionOperation(this); }
+
+  /** Bind the listLiveCollectionItems query. */
+  listLiveCollectionItems() { return new ListLiveCollectionItemsOperation(this); }
+
+  /** Bind the getLiveCollectionItem query. */
+  getLiveCollectionItem() { return new GetLiveCollectionItemOperation(this); }
+
   /** Send one provider request and classify its response. */
   async request(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<{ body: Uint8Array } | { attempt: QueryAttempt<{ data: unknown | null }> }> {
     let token: string;
@@ -64,32 +76,86 @@ export class WebflowClient {
 
 /** List one staged CMS collection page. */
 export class ListCollectionItemsOperation {
+  protected readonly pathSuffix: string = '';
+  protected readonly incomplete: string = 'provider returned an incomplete response';
   /** Bind the client. */ constructor(private readonly client: WebflowClient) {}
   /** Return the manifest operation. */ definition() { return ListCollectionItemsDefinition; }
   /** Validate input and invoke Webflow. */
   async invoke(call: Call, input: ListCollectionItemsInput): Promise<QueryAttempt<ListCollectionItemsOutput>> {
+    const operation = this.definition().operation.operationId;
     if (!objectID.test(input.collectionId) || !Number.isSafeInteger(input.limit ?? 0) || (input.limit ?? 0) < 0 || (input.limit ?? 0) > 100 || !Number.isSafeInteger(input.offset ?? 0) || (input.offset ?? 0) < 0)
-      return failed('listCollectionItems', 'defect', 'VALIDATION', 'invalid collection ID, limit, or offset');
+      return failed(operation, 'defect', 'VALIDATION', 'invalid collection ID, limit, or offset');
     const query = new URLSearchParams();
     if (input.limit) query.set('limit', String(input.limit));
     if (input.offset) query.set('offset', String(input.offset));
     const suffix = query.size ? `?${query.toString()}` : '';
-    const result = await this.client.request(call, 'listCollectionItems', `/collections/${input.collectionId}/items${suffix}`, false);
+    const result = await this.client.request(call, operation, `/collections/${input.collectionId}/items${this.pathSuffix}${suffix}`, false);
     if ('attempt' in result) return result.attempt;
-    return decodeResponse('listCollectionItems', 'listed', 'items', result.body);
+    return decodeResponse(operation, 'listed', 'items', result.body, this.incomplete);
   }
+}
+
+/** Read published Webflow CMS item list data. */
+export class ListLiveCollectionItemsOperation extends ListCollectionItemsOperation {
+  protected override readonly pathSuffix = '/live';
+  protected override readonly incomplete = 'provider returned an incomplete item list';
+  /** Return the live-content manifest operation. */
+  override definition() { return ListLiveCollectionItemsDefinition; }
 }
 
 /** Read one staged CMS collection item. */
 export class GetCollectionItemOperation {
+  protected readonly pathSuffix: string = '';
+  protected readonly incomplete: string = 'provider returned an incomplete response';
   /** Bind the client. */ constructor(private readonly client: WebflowClient) {}
   /** Return the manifest operation. */ definition() { return GetCollectionItemDefinition; }
   /** Validate input and invoke Webflow. */
   async invoke(call: Call, input: GetCollectionItemInput): Promise<QueryAttempt<GetCollectionItemOutput>> {
-    if (!objectID.test(input.collectionId) || !objectID.test(input.itemId)) return failed('getCollectionItem', 'defect', 'VALIDATION', 'collection and item IDs must be 24 hexadecimal characters');
-    const result = await this.client.request(call, 'getCollectionItem', `/collections/${input.collectionId}/items/${input.itemId}`, true);
+    const operation = this.definition().operation.operationId;
+    if (!objectID.test(input.collectionId) || !objectID.test(input.itemId)) return failed(operation, 'defect', 'VALIDATION', 'collection and item IDs must be 24 hexadecimal characters');
+    const result = await this.client.request(call, operation, `/collections/${input.collectionId}/items/${input.itemId}${this.pathSuffix}`, true);
     if ('attempt' in result) return result.attempt;
-    return decodeResponse('getCollectionItem', 'found', 'id', result.body);
+    return decodeResponse(operation, 'found', 'id', result.body, this.incomplete);
+  }
+}
+
+/** Read published Webflow CMS item data. */
+export class GetLiveCollectionItemOperation extends GetCollectionItemOperation {
+  protected override readonly pathSuffix = '/live';
+  protected override readonly incomplete = 'provider returned an incomplete item';
+  /** Return the live-content manifest operation. */
+  override definition() { return GetLiveCollectionItemDefinition; }
+}
+
+/** Read a site collection list. */
+export class ListCollectionsOperation {
+  /** Bind the Webflow client. */
+  constructor(private readonly client: WebflowClient) {}
+  /** Return the manifest operation. */
+  definition() { return ListCollectionsDefinition; }
+  /** Validate the identifier and perform the read. */
+  async invoke(call: Call, input: ListCollectionsInput): Promise<QueryAttempt<ListCollectionsOutput>> {
+    const operation = 'listCollections';
+    if (!objectID.test(input.siteId)) return failed(operation, 'defect', 'VALIDATION', 'site ID must be 24 hexadecimal characters');
+    const result = await this.client.request(call, operation, `/sites/${input.siteId}/collections`, true);
+    if ('attempt' in result) return result.attempt;
+    return decodeResponse(operation, 'listed', 'collections', result.body, 'provider returned an incomplete collection list');
+  }
+}
+
+/** Read one CMS collection schema. */
+export class GetCollectionOperation {
+  /** Bind the Webflow client. */
+  constructor(private readonly client: WebflowClient) {}
+  /** Return the manifest operation. */
+  definition() { return GetCollectionDefinition; }
+  /** Validate the identifier and perform the read. */
+  async invoke(call: Call, input: GetCollectionInput): Promise<QueryAttempt<GetCollectionOutput>> {
+    const operation = 'getCollection';
+    if (!objectID.test(input.collectionId)) return failed(operation, 'defect', 'VALIDATION', 'collection ID must be 24 hexadecimal characters');
+    const result = await this.client.request(call, operation, `/collections/${input.collectionId}`, true);
+    if ('attempt' in result) return result.attempt;
+    return decodeResponse(operation, 'found', 'id', result.body, 'provider returned an incomplete collection');
   }
 }
 
@@ -100,12 +166,13 @@ function classifyResponse(operation: string, status: number, body: Uint8Array, r
   if (body.length > maxResponseBytes) return { attempt: failed(operation, 'invalidResponse', 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
   return { body };
 }
-function decodeResponse(operation: string, branch: string, shape: 'items' | 'id', body: Uint8Array): QueryAttempt<{ data: unknown | null }> {
+function decodeResponse(operation: string, branch: string, shape: 'items' | 'id' | 'collections', body: Uint8Array, incomplete: string): QueryAttempt<{ data: unknown | null }> {
   let decoded: unknown;
   try { decoded = parseProviderJSON(Buffer.from(body).toString('utf8')); }
   catch { return failed(operation, 'invalidResponse', 'PROTOCOL', 'provider returned malformed JSON'); }
-  if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded) || !(shape in decoded) || (shape === 'items' ? !Array.isArray((decoded as Record<string, unknown>).items) : typeof (decoded as Record<string, unknown>).id !== 'string' || !(decoded as Record<string, unknown>).id))
-    return failed(operation, 'invalidResponse', 'PROTOCOL', 'provider returned an incomplete response');
+  const value = decoded && typeof decoded === 'object' ? (decoded as Record<string, unknown>)[shape] : undefined;
+  if (value == null || (shape === 'items' && !Array.isArray(value)) || (shape === 'id' && (typeof value !== 'string' || !value)))
+    return failed(operation, 'invalidResponse', 'PROTOCOL', incomplete);
   return newQueryBranch(branch, { data: decoded }, {});
 }
 function parseProviderJSON(value: string): unknown {

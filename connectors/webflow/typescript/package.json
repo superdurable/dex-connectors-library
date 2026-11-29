@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-webflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Webflow CMS connector for Dex TypeScript applications",
   "repository": {
@@ -39,6 +39,7 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "example:list-items": "tsx examples/list-items/main.ts",
+    "integration:published": "tsx examples/list-items/published.integration.ts",
     "integration:list-items": "tsx examples/list-items/integration.ts"
   },
   "dependencies": {

@@ -9,6 +9,134 @@ export const ConnectorID = "webflow";
 /** Provider identity for named connections. */
 export const ProviderID = "webflow";
 
+/** Branch IDs for listCollections. */
+export const ListCollectionsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Listed CMS collections. */
+export const ListCollectionsBranchListed = ListCollectionsBranch.Listed;
+/** The site does not exist or is not visible. */
+export const ListCollectionsBranchNotFound = ListCollectionsBranch.NotFound;
+/** The provider rejected the request or credentials. */
+export const ListCollectionsBranchProviderRejected = ListCollectionsBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const ListCollectionsBranchInvalidResponse = ListCollectionsBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const ListCollectionsBranchDefect = ListCollectionsBranch.Defect;
+/** Manifest definition for listCollections. */
+export const ListCollectionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCollections" },
+  branches: [
+    { id: "listed", description: "Listed CMS collections." },
+    { id: "notFound", description: "The site does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "The provider rejected the request or credentials.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCollections. */
+export const ListCollectionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCollection. */
+export const GetCollectionBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Found the CMS collection. */
+export const GetCollectionBranchFound = GetCollectionBranch.Found;
+/** The collection does not exist or is not visible. */
+export const GetCollectionBranchNotFound = GetCollectionBranch.NotFound;
+/** The provider rejected the request or credentials. */
+export const GetCollectionBranchProviderRejected = GetCollectionBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const GetCollectionBranchInvalidResponse = GetCollectionBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const GetCollectionBranchDefect = GetCollectionBranch.Defect;
+/** Manifest definition for getCollection. */
+export const GetCollectionDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCollection" },
+  branches: [
+    { id: "found", description: "Found the CMS collection." },
+    { id: "notFound", description: "The collection does not exist or is not visible.", optional: true },
+    { id: "providerRejected", description: "The provider rejected the request or credentials.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCollection. */
+export const GetCollectionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLiveCollectionItems. */
+export const ListLiveCollectionItemsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Listed published CMS items. */
+export const ListLiveCollectionItemsBranchListed = ListLiveCollectionItemsBranch.Listed;
+/** The provider rejected the request or credentials. */
+export const ListLiveCollectionItemsBranchProviderRejected = ListLiveCollectionItemsBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const ListLiveCollectionItemsBranchInvalidResponse = ListLiveCollectionItemsBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const ListLiveCollectionItemsBranchDefect = ListLiveCollectionItemsBranch.Defect;
+/** Manifest definition for listLiveCollectionItems. */
+export const ListLiveCollectionItemsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLiveCollectionItems" },
+  branches: [
+    { id: "listed", description: "Listed published CMS items." },
+    { id: "providerRejected", description: "The provider rejected the request or credentials.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLiveCollectionItems. */
+export const ListLiveCollectionItemsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getLiveCollectionItem. */
+export const GetLiveCollectionItemBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Found the published CMS item. */
+export const GetLiveCollectionItemBranchFound = GetLiveCollectionItemBranch.Found;
+/** The item does not exist or is not published. */
+export const GetLiveCollectionItemBranchNotFound = GetLiveCollectionItemBranch.NotFound;
+/** The provider rejected the request or credentials. */
+export const GetLiveCollectionItemBranchProviderRejected = GetLiveCollectionItemBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const GetLiveCollectionItemBranchInvalidResponse = GetLiveCollectionItemBranch.InvalidResponse;
+/** Local input, configuration, or credentials are invalid. */
+export const GetLiveCollectionItemBranchDefect = GetLiveCollectionItemBranch.Defect;
+/** Manifest definition for getLiveCollectionItem. */
+export const GetLiveCollectionItemDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getLiveCollectionItem" },
+  branches: [
+    { id: "found", description: "Found the published CMS item." },
+    { id: "notFound", description: "The item does not exist or is not published.", optional: true },
+    { id: "providerRejected", description: "The provider rejected the request or credentials.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input, configuration, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getLiveCollectionItem. */
+export const GetLiveCollectionItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listCollectionItems. */
 export const ListCollectionItemsBranch = {
   Listed: "listed",

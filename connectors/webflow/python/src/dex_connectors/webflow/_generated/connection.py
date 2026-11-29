@@ -9,29 +9,45 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_COLLECTION_ITEM_DEFINITION, LIST_COLLECTION_ITEMS_DEFINITION
-from ..models import GetCollectionItemInput, GetCollectionItemOutput, ListCollectionItemsInput, ListCollectionItemsOutput
+from .definitions import CONNECTOR_ID, GET_COLLECTION_DEFINITION, GET_COLLECTION_ITEM_DEFINITION, GET_LIVE_COLLECTION_ITEM_DEFINITION, LIST_COLLECTIONS_DEFINITION, LIST_COLLECTION_ITEMS_DEFINITION, LIST_LIVE_COLLECTION_ITEMS_DEFINITION
+from ..models import GetCollectionInput, GetCollectionItemInput, GetCollectionItemOutput, GetCollectionOutput, ListCollectionItemsInput, ListCollectionItemsOutput, ListCollectionsInput, ListCollectionsOutput
 
 class Connection:
 
-    __slots__ = ('_list_collection_items', '_get_collection_item', '_client', 'reference')
+    __slots__ = ('_list_collection_items', '_get_collection_item', '_list_collections', '_get_collection', '_list_live_collection_items', '_get_live_collection_item', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_collection_items: Query[ListCollectionItemsInput, ListCollectionItemsOutput],
         get_collection_item: Query[GetCollectionItemInput, GetCollectionItemOutput],
+        list_collections: Query[ListCollectionsInput, ListCollectionsOutput],
+        get_collection: Query[GetCollectionInput, GetCollectionOutput],
+        list_live_collection_items: Query[ListCollectionItemsInput, ListCollectionItemsOutput],
+        get_live_collection_item: Query[GetCollectionItemInput, GetCollectionItemOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_collection_items is None or get_collection_item is None:
+        if reference.provider != CONNECTOR_ID or list_collection_items is None or get_collection_item is None or list_collections is None or get_collection is None or list_live_collection_items is None or get_live_collection_item is None:
             raise ValueError("Webflow connection provider and operations are required")
         if list_collection_items.definition().operation != LIST_COLLECTION_ITEMS_DEFINITION.operation:
             raise ValueError("Webflow connection operation identity differs")
         if get_collection_item.definition().operation != GET_COLLECTION_ITEM_DEFINITION.operation:
             raise ValueError("Webflow connection operation identity differs")
+        if list_collections.definition().operation != LIST_COLLECTIONS_DEFINITION.operation:
+            raise ValueError("Webflow connection operation identity differs")
+        if get_collection.definition().operation != GET_COLLECTION_DEFINITION.operation:
+            raise ValueError("Webflow connection operation identity differs")
+        if list_live_collection_items.definition().operation != LIST_LIVE_COLLECTION_ITEMS_DEFINITION.operation:
+            raise ValueError("Webflow connection operation identity differs")
+        if get_live_collection_item.definition().operation != GET_LIVE_COLLECTION_ITEM_DEFINITION.operation:
+            raise ValueError("Webflow connection operation identity differs")
         self.reference = reference
         self._list_collection_items = list_collection_items
         self._get_collection_item = get_collection_item
+        self._list_collections = list_collections
+        self._get_collection = get_collection
+        self._list_live_collection_items = list_live_collection_items
+        self._get_live_collection_item = get_live_collection_item
         self._client = client
 
     def list_collection_items(self) -> Query[ListCollectionItemsInput, ListCollectionItemsOutput]:
@@ -39,6 +55,18 @@ class Connection:
 
     def get_collection_item(self) -> Query[GetCollectionItemInput, GetCollectionItemOutput]:
         return self._get_collection_item
+
+    def list_collections(self) -> Query[ListCollectionsInput, ListCollectionsOutput]:
+        return self._list_collections
+
+    def get_collection(self) -> Query[GetCollectionInput, GetCollectionOutput]:
+        return self._get_collection
+
+    def list_live_collection_items(self) -> Query[ListCollectionItemsInput, ListCollectionItemsOutput]:
+        return self._list_live_collection_items
+
+    def get_live_collection_item(self) -> Query[GetCollectionItemInput, GetCollectionItemOutput]:
+        return self._get_live_collection_item
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +84,7 @@ setattr(Connection, '__module__', 'dex_connectors.webflow.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Webflow client is required")
-    return Connection(reference, client.list_collection_items(), client.get_collection_item(), client)
+    return Connection(reference, client.list_collection_items(), client.get_collection_item(), client.list_collections(), client.get_collection(), client.list_live_collection_items(), client.get_live_collection_item(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.webflow.connection')
 
@@ -64,9 +92,13 @@ setattr(new_connection, '__module__', 'dex_connectors.webflow.connection')
 def new_connection_with_operations(
     list_collection_items: Query[ListCollectionItemsInput, ListCollectionItemsOutput],
     get_collection_item: Query[GetCollectionItemInput, GetCollectionItemOutput],
+    list_collections: Query[ListCollectionsInput, ListCollectionsOutput],
+    get_collection: Query[GetCollectionInput, GetCollectionOutput],
+    list_live_collection_items: Query[ListCollectionItemsInput, ListCollectionItemsOutput],
+    get_live_collection_item: Query[GetCollectionItemInput, GetCollectionItemOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_collection_items, get_collection_item)
+    return Connection(reference, list_collection_items, get_collection_item, list_collections, get_collection, list_live_collection_items, get_live_collection_item)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.webflow.connection')
 

@@ -4,11 +4,19 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListCollectionItemsInput, ListCollectionItemsOutput, GetCollectionItemInput, GetCollectionItemOutput } from './models.js';
+import type { ListCollectionsInput, ListCollectionsOutput, GetCollectionInput, GetCollectionOutput, ListCollectionItemsInput, ListCollectionItemsOutput, GetCollectionItemInput, GetCollectionItemOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listCollections through this connection. */
+  listCollections(): Query<ListCollectionsInput, ListCollectionsOutput>;
+  /** Invoke getCollection through this connection. */
+  getCollection(): Query<GetCollectionInput, GetCollectionOutput>;
+  /** Invoke listLiveCollectionItems through this connection. */
+  listLiveCollectionItems(): Query<ListCollectionItemsInput, ListCollectionItemsOutput>;
+  /** Invoke getLiveCollectionItem through this connection. */
+  getLiveCollectionItem(): Query<GetCollectionItemInput, GetCollectionItemOutput>;
   /** Invoke listCollectionItems through this connection. */
   listCollectionItems(): Query<ListCollectionItemsInput, ListCollectionItemsOutput>;
   /** Invoke getCollectionItem through this connection. */
