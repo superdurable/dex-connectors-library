@@ -707,6 +707,717 @@
       },
       "name": "listInvoices-defect",
       "operation": "listInvoices"
+    },
+    {
+      "callId": "78b38963-37c8-5374-8206-8d1e4bc2edd0",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoice\":{\"accountid\":\"KAG77\",\"invoiceid\":9223372036854775807,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":\"unpaid\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices/9223372036854775807",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "accountId": "KAG77",
+          "amount": "800.00",
+          "currencyCode": "USD",
+          "invoiceId": 9223372036854775807,
+          "invoiceNumber": "0000003",
+          "paymentStatus": "unpaid"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "invoiceId": 9223372036854775807
+      },
+      "name": "getInvoice-wide-id",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "ecc68fef-66ad-5479-a2d8-e80d5454cae9",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoice\":{\"accountid\":\"KAG77\",\"invoiceid\":2201278.0,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":\"unpaid\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices/2201278",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "amount": "",
+          "currencyCode": "",
+          "invoiceId": 0,
+          "invoiceNumber": "",
+          "paymentStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "invoiceId": 2201278
+      },
+      "name": "getInvoice-fractional-id",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "2f707087-4f6a-5f09-9b4f-4d960fdc4d52",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoice\":{\"accountid\":\"Other\",\"invoiceid\":2201278,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":\"unpaid\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices/2201278",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "amount": "",
+          "currencyCode": "",
+          "invoiceId": 0,
+          "invoiceNumber": "",
+          "paymentStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "invoiceId": 2201278
+      },
+      "name": "getInvoice-wrong-account",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "264b42fa-9b85-5702-9274-0de012b6daa8",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoice\":{\"accountid\":\"KAG77\",\"invoiceid\":2201278,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"-000.314159265358979323846\",\"code\":\"CAD\"},\"payment_status\":\"unpaid\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices/2201278",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "accountId": "KAG77",
+          "amount": "-000.314159265358979323846",
+          "currencyCode": "CAD",
+          "invoiceId": 2201278,
+          "invoiceNumber": "0000003",
+          "paymentStatus": "unpaid"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "invoiceId": 2201278
+      },
+      "name": "getInvoice-mantissa-as-string",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "4deba20d-4430-51a0-a0dc-49556966d7d5",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoice\":{\"accountid\":\"KAG77\",\"invoiceid\":2201278,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"1e-9\",\"code\":\"USD\"},\"payment_status\":\"unpaid\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices/2201278",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "amount": "",
+          "currencyCode": "",
+          "invoiceId": 0,
+          "invoiceNumber": "",
+          "paymentStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "invoiceId": 2201278
+      },
+      "name": "getInvoice-invalid-amount",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "68b5d41a-3f23-5029-8220-dbd13b339496",
+      "exchanges": [
+        {
+          "body": "{\"RESPONSE\":{\"result\":{\"invoice\":{\"accountid\":\"KAG77\",\"invoiceid\":2201278,\"INVOICE_NUMBER\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":\"unpaid\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices/2201278",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "accountId": "KAG77",
+          "amount": "800.00",
+          "currencyCode": "USD",
+          "invoiceId": 2201278,
+          "invoiceNumber": "0000003",
+          "paymentStatus": "unpaid"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "invoiceId": 2201278
+      },
+      "name": "getInvoice-provider-field-case",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "e9d4d9a1-9dba-5ae5-91de-d46517b8a691",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoice\":{\"accountid\":\"KAG77\",\"invoiceid\":2201278,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":\"test-freshbooks-\\u0074oken\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices/2201278",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "accountId": "",
+          "amount": "",
+          "currencyCode": "",
+          "invoiceId": 0,
+          "invoiceNumber": "",
+          "paymentStatus": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "invoiceId": 2201278
+      },
+      "name": "getInvoice-encoded-token",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "9f0e3962-43f5-5728-87dd-1eaddc8f2153",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "accountId": "",
+          "amount": "",
+          "currencyCode": "",
+          "invoiceId": 0,
+          "invoiceNumber": "",
+          "paymentStatus": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "invoiceId": 2201278
+      },
+      "name": "getInvoice-missing-token",
+      "operation": "getInvoice"
+    },
+    {
+      "callId": "57e5c3d9-8178-5807-a837-49c5fc5ff5e9",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoices\":[],\"page\":1,\"pages\":null,\"total\":null}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices",
+          "query": {
+            "page": [
+              "1"
+            ],
+            "per_page": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "accountId": "KAG77",
+          "invoices": [],
+          "page": 1,
+          "pageCount": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "page": 0
+      },
+      "name": "listInvoices-default-empty",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "d177b4e9-2305-5c35-ae16-2582d3bc96cb",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoices\":[],\"page\":10000,\"pages\":10000,\"total\":10000}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices",
+          "query": {
+            "page": [
+              "10000"
+            ],
+            "per_page": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "accountId": "KAG77",
+          "invoices": [],
+          "page": 10000,
+          "pageCount": 10000,
+          "total": 10000
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "page": 10000
+      },
+      "name": "listInvoices-page-limit",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "0e192daa-36d2-5056-85f9-e000b83cba90",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "accountId": "",
+          "invoices": [],
+          "page": 0,
+          "pageCount": 0,
+          "total": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "page": 10001
+      },
+      "name": "listInvoices-page-too-large",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "0a0adef5-09dc-5873-8bdb-e1d06a3626e4",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoices\":[{\"accountid\":\"KAG77\",\"invoiceid\":9223372036854775807,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":\"unpaid\"}],\"page\":2,\"pages\":4611686018427387905,\"total\":9223372036854775807}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "accountId": "KAG77",
+          "invoices": [
+            {
+              "accountId": "KAG77",
+              "amount": "800.00",
+              "currencyCode": "USD",
+              "invoiceId": 9223372036854775807,
+              "invoiceNumber": "0000003",
+              "paymentStatus": "unpaid"
+            }
+          ],
+          "page": 2,
+          "pageCount": 4611686018427387905,
+          "total": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "page": 2
+      },
+      "name": "listInvoices-wide-metadata",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "dac07949-94e6-5b96-8bf7-1a881acfef32",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoices\":[],\"page\":2,\"pages\":3,\"total\":9223372036854775808}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "invoices": [],
+          "page": 0,
+          "pageCount": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "page": 2
+      },
+      "name": "listInvoices-metadata-out-of-range",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "023f3767-922f-5353-af64-a7ffe12be7fc",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoices\":[{\"accountid\":\"KAG77\",\"invoiceid\":2201278,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":\"unpaid\"},{\"accountid\":\"KAG77\",\"invoiceid\":2201278,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":3}],\"page\":2,\"pages\":1,\"total\":2}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "accountId": "",
+          "invoices": [],
+          "page": 0,
+          "pageCount": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "page": 2
+      },
+      "name": "listInvoices-invalid-second-row",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "6adf5b00-a606-5502-8469-d0e77b3faad3",
+      "exchanges": [
+        {
+          "body": "{\"response\":{\"result\":{\"invoices\":[{\"accountid\":\"KAG77\",\"invoiceid\":2201278,\"invoice_number\":\"0000003\",\"amount\":{\"amount\":\"800.00\",\"code\":\"USD\"},\"payment_status\":\"unpaid\"}],\"page\":2,\"pages\":3,\"per_page\":100,\"total\":101}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "accountId": "",
+          "invoices": [],
+          "page": 0,
+          "pageCount": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "page": 2
+      },
+      "name": "listInvoices-oversized",
+      "operation": "listInvoices"
+    },
+    {
+      "callId": "da66abc4-14ae-556a-91fe-caf40f965f3a",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"test-freshbooks-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/accounting/account/KAG77/invoices/invoices",
+          "query": {
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-freshbooks-token"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "accountId": "",
+          "invoices": [],
+          "page": 0,
+          "pageCount": 0,
+          "total": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "accountId": "KAG77",
+        "page": 2
+      },
+      "name": "listInvoices-token-before-retry",
+      "operation": "listInvoices"
     }
   ],
   "schemaVersion": 1

@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetInvoiceInput, Invoice, ListInvoicesInput, InvoicePage } from './models.js';
-import { GetInvoiceInputSchema, InvoiceSchema, ListInvoicesInputSchema, InvoicePageSchema } from './models.js';
+import { parseExactIntegerJSON, GetInvoiceInputSchema, InvoiceSchema, ListInvoicesInputSchema, InvoicePageSchema } from './models.js';
 import { ProviderID, GetInvoiceDefinition, ListInvoicesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -50,7 +50,7 @@ export function getInvoiceDefect(value: Invoice, failure?: Failure): Case<Invoic
 export function getInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<Invoice> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getInvoice. */
 export function getInvoiceFoundDefault(): Case<Invoice> {
-  const value = InvoiceSchema.parse({"accountId":"KAG77","amount":"800.00","currencyCode":"USD","invoiceId":2201278,"invoiceNumber":"0000003","paymentStatus":"unpaid"});
+  const value = InvoiceSchema.parse(parseExactIntegerJSON("{\"accountId\":\"KAG77\",\"amount\":\"800.00\",\"currencyCode\":\"USD\",\"invoiceId\":2201278,\"invoiceNumber\":\"0000003\",\"paymentStatus\":\"unpaid\"}"));
   return branchCase("found", value);
 }
 /** Default getInvoice scenario. */
@@ -70,7 +70,7 @@ export function listInvoicesDefect(value: InvoicePage, failure?: Failure): Case<
 export function listInvoicesRetry(failure: Failure, retryAfterMs = 0): Case<InvoicePage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listInvoices. */
 export function listInvoicesListedDefault(): Case<InvoicePage> {
-  const value = InvoicePageSchema.parse({"accountId":"KAG77","invoices":[{"accountId":"KAG77","amount":"800.00","currencyCode":"USD","invoiceId":2201278,"invoiceNumber":"0000003","paymentStatus":"unpaid"}],"page":1,"pageCount":1,"total":1});
+  const value = InvoicePageSchema.parse(parseExactIntegerJSON("{\"accountId\":\"KAG77\",\"invoices\":[{\"accountId\":\"KAG77\",\"amount\":\"800.00\",\"currencyCode\":\"USD\",\"invoiceId\":2201278,\"invoiceNumber\":\"0000003\",\"paymentStatus\":\"unpaid\"}],\"page\":1,\"pageCount\":1,\"total\":1}"));
   return branchCase("listed", value);
 }
 /** Default listInvoices scenario. */

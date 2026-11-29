@@ -6,10 +6,12 @@ metadata:
   description: Read and list invoices from a FreshBooks accounting account.
   company: FreshBooks
   categories: [finance-payments]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: freshbooks
   languages:
+    java: {version: v0.1.0, operations: [getInvoice, listInvoices], triggers: []}
+    rust: {version: v0.1.0, operations: [getInvoice, listInvoices], triggers: []}
     python:
       version: v0.2.0
       package: dex-connector-freshbooks
@@ -17,6 +19,7 @@ spec:
       triggers: []
     typescript:
       version: v0.2.0
+      exactIntegerModels: [GetInvoiceInput, Invoice, InvoicePage]
       package: '@superdurable/connector-freshbooks'
       operations: [getInvoice, listInvoices]
       triggers: []

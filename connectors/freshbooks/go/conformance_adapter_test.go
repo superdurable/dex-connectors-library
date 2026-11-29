@@ -21,10 +21,17 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		OAuthClientID: "synthetic-client-id", OAuthClientSecret: sdkgo.NewSecretString("synthetic-client-secret"),
 		AccessToken: sdkgo.NewSecretString("test-freshbooks-token"), RefreshToken: sdkgo.NewSecretString("synthetic-refresh-token"),
 	}
-	client, err := New(Config{BaseURL: endpoint, RedirectURI: "https://dex.example/callback"}, sdkgo.StaticCredentialProvider[Credentials]{reference: credentials}, WithHTTPClient(transport))
+	config := Config{BaseURL: endpoint, RedirectURI: "https://dex.example/callback"}
+	if scenario.Name == "listInvoices-oversized" {
+		config.MaxResponseBytes = 16
+	}
+	if scenario.Name == "getInvoice-missing-token" {
+		credentials.AccessToken = sdkgo.NewSecretString("")
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{reference: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
-		"getInvoice": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetInvoice(), reference),
+		"getInvoice":   newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetInvoice(), reference),
 		"listInvoices": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.ListInvoices(), reference),
 	}}
 }

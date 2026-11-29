@@ -60,9 +60,21 @@ def _read_failure(exchange: Exchange, operation: str, empty: _Output) -> QueryAt
     return None
 
 
+def _provider_fields(fields: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {key.lower(): value for key, value in fields}
+
+
+def _invalid_constant(value: str) -> None:
+    raise ValueError("invalid JSON numeric literal")
+
+
 def _result(body: bytes) -> dict[str, Any]:
     try:
-        document: Any = json.loads(body)
+        document: Any = json.loads(
+            body.decode("utf-8", errors="replace"),
+            object_pairs_hook=_provider_fields,
+            parse_constant=_invalid_constant,
+        )
     except (ValueError, UnicodeDecodeError):
         return {}
     if not isinstance(document, dict):
@@ -89,6 +101,7 @@ def _decode_invoice(invoice: object, input: GetInvoiceInput) -> Invoice | None:
         account_id != input.account_id
         or invoice_id != input.invoice_id
         or type(invoice_id) is not int
+        or not 0 < invoice_id < 2**63
         or not isinstance(number, str)
         or not number
         or not isinstance(value, str)
@@ -117,7 +130,7 @@ class GetInvoiceOperation:
         if (
             not _ACCOUNT_ID.fullmatch(input.account_id)
             or type(input.invoice_id) is not int
-            or input.invoice_id <= 0
+            or not 0 < input.invoice_id < 2**63
         ):
             return _invalid(
                 "getInvoice",
@@ -199,14 +212,16 @@ class ListInvoicesOperation:
 def _invoice_page(result: dict[str, Any], account_id: str, page: int) -> InvoicePage | None:
     rows, actual_page = result.get("invoices"), result.get("page")
     pages, total = result.get("pages", 0), result.get("total", 0)
+    pages = 0 if pages is None else pages
+    total = 0 if total is None else total
     if (
         not isinstance(rows, list)
         or type(actual_page) is not int
         or actual_page != page
         or type(pages) is not int
-        or pages < 0
+        or not 0 <= pages < 2**63
         or type(total) is not int
-        or total < 0
+        or not 0 <= total < 2**63
     ):
         return None
     invoices = []

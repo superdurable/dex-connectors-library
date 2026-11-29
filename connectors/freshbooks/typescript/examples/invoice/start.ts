@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { exactIntegerJSONCodec, newProjectConnection, type Invoice } from '../../src/index.js';
 import { ConnectionName, InvoiceFlow } from './flow.js';
 
 const project = await loadFromEnvironment();
@@ -18,5 +18,5 @@ try {
   const flowId = `freshbooks-invoice-${randomUUID()}`;
   await client.startFlow(flow, flowId, { accountId: 'KAG77', invoiceId: 2201278 });
   const result = await client.waitForFlow(flowId, 60_000);
-  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput() : undefined }));
+  console.log(JSON.stringify({ flowId, status: result.status, output: result.status === 'completed' ? result.singleOutput(exactIntegerJSONCodec<Invoice>()) : undefined }));
 } finally { await client.close(); blobCache.close(); }

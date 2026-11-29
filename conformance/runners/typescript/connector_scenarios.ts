@@ -208,7 +208,8 @@ function parseExactJSONIntegers(source: string): unknown {
       ? nativeJSON.rawJSON(context.source) : value);
 }
 
-export function loadScenarios(url: URL): Scenario[] {
+/** Load Go recordings. Opt in to exact integer inputs for connectors with signed 64-bit input models. */
+export function loadScenarios(url: URL, options: { exactIntegerInputs?: boolean } = {}): Scenario[] {
   const fixture = process.env.CONNECTOR_CONFORMANCE_FIXTURE ?? url;
   const source = readFileSync(fixture, 'utf8');
   const document = record(JSON.parse(source), ['schemaVersion', 'connector', 'scenarios'], [], url.pathname);
@@ -294,6 +295,7 @@ export function loadScenarios(url: URL): Scenario[] {
   // Keep application inputs in their existing SDK types while comparing complete integer tokens on the output wire.
   const recordings = (parseExactJSONIntegers(source) as { scenarios: Scenario[] }).scenarios;
   for (const [index, scenario] of scenarios.entries()) {
+    if (options.exactIntegerInputs) scenario.input = recordings[index]!.input;
     if (!('output' in scenario.expected)) continue;
     const exact = JSON.stringify(recordings[index]!.expected.output);
     if (exact !== JSON.stringify(scenario.expected.output)) scenario.recordedOutputJSON = exact;

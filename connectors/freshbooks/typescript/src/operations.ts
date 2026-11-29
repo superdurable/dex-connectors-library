@@ -3,6 +3,7 @@
 
 import { newQueryBranch, newQueryRetry, type Call, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { GetInvoiceDefinition, ListInvoicesDefinition } from './generated/definitions.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger } from './generated/models.js';
 import type { GetInvoiceInput, Invoice, InvoicePage, ListInvoicesInput } from './generated/models.js';
 import type { FreshBooksClient, FreshBooksExchange } from './client.js';
 
@@ -15,9 +16,10 @@ export class GetInvoiceOperation implements Query<GetInvoiceInput, Invoice> {
   /** Return the generated Query contract. */ definition(): QueryDefinition { return GetInvoiceDefinition; }
   /** Read one bounded response and project selected financial fields. */
   async invoke(call: Call, input: GetInvoiceInput): Promise<QueryAttempt<Invoice>> {
-    if (!input || !accountIDPattern.test(input.accountId) || !Number.isSafeInteger(input.invoiceId) || input.invoiceId <= 0)
+    const id = positiveInvoiceId(input?.invoiceId);
+    if (!input || typeof input.accountId !== 'string' || !accountIDPattern.test(input.accountId) || id === undefined)
       return branch('getInvoice', emptyInvoice(), 'defect', 'VALIDATION', 'FreshBooks account ID or invoice ID is invalid');
-    const exchange = await this.client.get(call, `/accounting/account/${input.accountId}/invoices/invoices/${input.invoiceId}`);
+    const exchange = await this.client.get(call, `/accounting/account/${input.accountId}/invoices/invoices/${integerText(id)}`);
     const failed = classifyRead(exchange, 'getInvoice', emptyInvoice());
     if (failed) return failed;
     const invoice = decodeInvoice(invoiceResult(exchange.body)?.invoice, input);
@@ -53,38 +55,59 @@ export class ListInvoicesOperation implements Query<ListInvoicesInput, InvoicePa
 }
 
 function invoiceResult(body: Uint8Array): Record<string, unknown> | undefined {
-  const document = parseDocument(body);
-  const response = isObject(document?.response) ? document.response : undefined;
-  return isObject(response?.result) ? response.result : undefined;
+  try {
+    const root = providerFields(parseJSONNumberTokens(Buffer.from(body).toString('utf8')));
+    return providerFields(providerFields(root?.response)?.result);
+  } catch { return undefined; }
+}
+
+function providerFields(value: unknown): Record<string, unknown> | undefined {
+  if (!isObject(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+}
+
+function integerText(integer: SignedInteger): string {
+  return typeof integer === 'number' ? String(integer) : integer.rawJSON;
+}
+
+function nonnegativeInteger(value: unknown): SignedInteger | undefined {
+  try {
+    const integer = decodeSignedInteger(value);
+    return integerText(integer).startsWith('-') ? undefined : integer;
+  } catch { return undefined; }
+}
+
+function positiveInvoiceId(value: unknown): SignedInteger | undefined {
+  const integer = nonnegativeInteger(value);
+  return integer === 0 ? undefined : integer;
 }
 
 function decodePage(result: Record<string, unknown> | undefined, accountId: string, page: number): InvoicePage | undefined {
-  if (!result || !Array.isArray(result.invoices) || result.page !== page) return undefined;
-  const { pages = 0, total = 0 } = result;
-  if (typeof pages !== 'number' || !Number.isSafeInteger(pages) || pages < 0 ||
-      typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) return undefined;
+  if (!result || !Array.isArray(result.invoices) || nonnegativeInteger(result.page) !== page) return undefined;
+  const pageCount = nonnegativeInteger(result.pages ?? 0);
+  const total = nonnegativeInteger(result.total ?? 0);
+  if (pageCount === undefined || total === undefined) return undefined;
   const invoices: Invoice[] = [];
   for (const row of result.invoices) {
-    if (!isObject(row) || typeof row.invoiceid !== 'number' || !Number.isSafeInteger(row.invoiceid) || row.invoiceid <= 0) return undefined;
-    const invoice = decodeInvoice(row, { accountId, invoiceId: row.invoiceid });
+    const invoice = decodeInvoice(row, { accountId });
     if (!invoice) return undefined;
     invoices.push(invoice);
   }
-  return { accountId, invoices, page, pageCount: pages, total };
+  return { accountId, invoices, page, pageCount, total };
 }
 
-function decodeInvoice(raw: unknown, input: GetInvoiceInput): Invoice | undefined {
-  if (!isObject(raw)) return undefined;
-  const invoice = raw;
-    const amount = isObject(invoice?.amount) ? invoice.amount : undefined;
-    if (!invoice || !amount || invoice.accountid !== input.accountId || invoice.invoiceid !== input.invoiceId ||
+function decodeInvoice(raw: unknown, input: { accountId: string; invoiceId?: SignedInteger }): Invoice | undefined {
+  const invoice = providerFields(raw);
+  const amount = providerFields(invoice?.amount);
+  const invoiceId = positiveInvoiceId(invoice?.invoiceid);
+  if (!invoice || !amount || invoice.accountid !== input.accountId || invoiceId === undefined ||
+      (input.invoiceId !== undefined && integerText(input.invoiceId) !== integerText(invoiceId)) ||
       typeof invoice.invoice_number !== 'string' || !invoice.invoice_number ||
       typeof amount.amount !== 'string' || !/^-?[0-9]+(?:\.[0-9]+)?$/.test(amount.amount) ||
       typeof amount.code !== 'string' || !/^[A-Z]{3}$/.test(amount.code) ||
-      typeof invoice.payment_status !== 'string' || !invoice.payment_status)
-      return undefined;
-    return { accountId: input.accountId, invoiceId: input.invoiceId,
-      invoiceNumber: invoice.invoice_number, amount: amount.amount, currencyCode: amount.code, paymentStatus: invoice.payment_status };
+      typeof invoice.payment_status !== 'string' || !invoice.payment_status) return undefined;
+  return { accountId: input.accountId, invoiceId, invoiceNumber: invoice.invoice_number,
+    amount: amount.amount, currencyCode: amount.code, paymentStatus: invoice.payment_status };
 }
 
 function classifyRead<T>(exchange: FreshBooksExchange, operation: string, empty: T): QueryAttempt<T> | undefined {
@@ -100,10 +123,6 @@ function classifyRead<T>(exchange: FreshBooksExchange, operation: string, empty:
   }
   if (exchange.status !== 200) return branch(operation, empty, 'providerRejected', 'PROVIDER_REJECTION', `FreshBooks rejected HTTP ${exchange.status}`);
   return undefined;
-}
-function parseDocument(body: Uint8Array): Record<string, unknown> | undefined {
-  try { const value: unknown = JSON.parse(Buffer.from(body).toString('utf8')); return isObject(value) ? value : undefined; }
-  catch { return undefined; }
 }
 function isObject(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function branch<T>(operation: string, empty: T, branchId: string, kind: Failure['kind'], message: string): QueryAttempt<T> {
