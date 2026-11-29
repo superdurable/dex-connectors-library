@@ -430,6 +430,28 @@ impl ListBroadcasts {
     }
 }
 
+pub struct ListBroadcastRecipients;
+
+impl ListBroadcastRecipients {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"listBroadcastRecipients"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Resend listed the broadcast.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
 pub struct ListBroadcastClickedLinks;
 
 impl ListBroadcastClickedLinks {
@@ -970,6 +992,52 @@ impl ListInboxLabels {
     }
 }
 
+pub struct ListInboxThreads;
+
+impl ListInboxThreads {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"listInboxThreads"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct SearchInboxThreads;
+
+impl SearchInboxThreads {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"searchInboxThreads"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
 pub struct GetInboxThread;
 
 impl GetInboxThread {
@@ -979,6 +1047,98 @@ impl GetInboxThread {
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"found", r"Resend completed the request.", false),
                 sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListInboxThreadEmails;
+
+impl ListInboxThreadEmails {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"listInboxThreadEmails"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct GetInboxThreadEmail;
+
+impl GetInboxThreadEmail {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"getInboxThreadEmail"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Resend completed the request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The inbox resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct ListInboxDrafts;
+
+impl ListInboxDrafts {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"listInboxDrafts"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"listed", r"Resend completed the draft request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The draft resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+        }
+    }
+}
+
+pub struct GetInboxDraft;
+
+impl GetInboxDraft {
+    pub fn definition() -> sdk::QueryDefinition {
+        sdk::QueryDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"getInboxDraft"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"found", r"Resend completed the draft request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The draft resource does not exist.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
                 sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),

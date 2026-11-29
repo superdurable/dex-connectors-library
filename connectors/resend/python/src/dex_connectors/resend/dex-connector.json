@@ -1114,6 +1114,76 @@
       }
     },
     {
+      "name": "new_list_broadcast_recipients_step",
+      "kind": "query",
+      "operationId": "listBroadcastRecipients",
+      "inputType": "ListBroadcastRecipientsInput",
+      "description": "List Broadcast Recipients through the Resend Broadcasts API.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBroadcastRecipientsInput filters recipients by event.",
+        "properties": {
+          "after": {
+            "description": "After is the exclusive opaque recipient cursor.",
+            "type": "string"
+          },
+          "bounceType": {
+            "description": "BounceType optionally filters bounced events by permanent, transient, or undetermined.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email optionally filters by an address substring.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the broadcast ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100; zero uses Resend's default.",
+            "type": "integer"
+          },
+          "type": {
+            "description": "Type is sent, delivered, opened, clicked, bounced, complained, unsubscribed, or suppressed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_broadcast_clicked_links_step",
       "kind": "query",
       "operationId": "listBroadcastClickedLinks",
@@ -2417,6 +2487,218 @@
       }
     },
     {
+      "name": "new_list_inbox_threads_step",
+      "kind": "query",
+      "operationId": "listInboxThreads",
+      "inputType": "ListInboxThreadsInput",
+      "description": "ListInboxThreads on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInboxThreadsInput selects one page of thread metadata.",
+        "properties": {
+          "after": {
+            "description": "After is an exclusive thread ID cursor.",
+            "type": "string"
+          },
+          "before": {
+            "description": "Before is an exclusive thread ID cursor.",
+            "type": "string"
+          },
+          "folders": {
+            "description": "Folders filters by inbox, archive, spam, sent, or trash.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "labels": {
+            "description": "Labels filters by up to 50 label IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100.",
+            "type": "integer"
+          },
+          "read": {
+            "description": "Read filters by all-read or at-least-one-unread.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_inbox_threads_step",
+      "kind": "query",
+      "operationId": "searchInboxThreads",
+      "inputType": "SearchInboxThreadsInput",
+      "description": "SearchInboxThreads on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchInboxThreadsInput searches thread metadata.",
+        "properties": {
+          "after": {
+            "description": "After is an exclusive thread ID cursor.",
+            "type": "string"
+          },
+          "bcc": {
+            "description": "Bcc matches one or more BCC recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "before": {
+            "description": "Before is an exclusive thread ID cursor.",
+            "type": "string"
+          },
+          "cc": {
+            "description": "Cc matches one or more CC recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "endDate": {
+            "description": "EndDate is the inclusive date or ISO 8601 timestamp.",
+            "type": "string"
+          },
+          "folders": {
+            "description": "Folders filters by inbox, archive, spam, sent, or trash.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "from": {
+            "description": "From matches one or more senders.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hasAttachment": {
+            "description": "HasAttachment filters by attachment presence.",
+            "type": "boolean"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "labels": {
+            "description": "Labels filters by label IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "description": "Limit is the page size.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query searches subject, body, senders, recipients, and attachment names.",
+            "type": "string"
+          },
+          "read": {
+            "description": "Read filters by all-read or at-least-one-unread.",
+            "type": "boolean"
+          },
+          "startDate": {
+            "description": "StartDate is the inclusive date or ISO 8601 timestamp.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To matches one or more recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_inbox_thread_step",
       "kind": "query",
       "operationId": "getInboxThread",
@@ -2471,6 +2753,266 @@
         "required": [
           "inboxId",
           "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_inbox_thread_emails_step",
+      "kind": "query",
+      "operationId": "listInboxThreadEmails",
+      "inputType": "ListInboxThreadEmailsInput",
+      "description": "ListInboxThreadEmails on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInboxThreadEmailsInput selects a page of thread email metadata.",
+        "properties": {
+          "after": {
+            "description": "After is an exclusive email ID cursor.",
+            "type": "string"
+          },
+          "before": {
+            "description": "Before is an exclusive email ID cursor.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size, from 1 through 100.",
+            "type": "integer"
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxId",
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_inbox_thread_email_step",
+      "kind": "query",
+      "operationId": "getInboxThreadEmail",
+      "inputType": "GetInboxThreadEmailInput",
+      "description": "GetInboxThreadEmail on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInboxThreadEmailInput identifies one email within a thread.",
+        "properties": {
+          "emailId": {
+            "description": "EmailID is the email ID.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "threadId": {
+            "description": "ThreadID is the thread ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailId",
+          "inboxId",
+          "threadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_inbox_drafts_step",
+      "kind": "query",
+      "operationId": "listInboxDrafts",
+      "inputType": "ListInboxDraftsInput",
+      "description": "ListInboxDrafts on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInboxDraftsInput selects a page of unsent drafts.",
+        "properties": {
+          "after": {
+            "description": "After is an exclusive draft ID cursor.",
+            "type": "string"
+          },
+          "before": {
+            "description": "Before is an exclusive draft ID cursor.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the page size from 1 to 100.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inboxId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_inbox_draft_step",
+      "kind": "query",
+      "operationId": "getInboxDraft",
+      "inputType": "GetInboxDraftInput",
+      "description": "GetInboxDraft on a Resend inbox without exposing message bodies.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInboxDraftInput identifies one unsent draft.",
+        "properties": {
+          "draftId": {
+            "description": "DraftID is the draft ID.",
+            "type": "string"
+          },
+          "inboxId": {
+            "description": "InboxID is the inbox ID or address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "draftId",
+          "inboxId"
         ],
         "type": "object"
       }

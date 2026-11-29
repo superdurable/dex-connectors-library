@@ -531,3 +531,97 @@ export function decodeInboxPage(value: unknown): Models.InboxPage {
     has_more: flag(row.has_more),
   };
 }
+
+/** Read the public InboxThread fields from a Resend response. */
+export function decodeInboxThread(value: unknown): Models.InboxThread {
+  const row = fields(value);
+  const matchedEmailId = text(row.matched_email_id);
+  return {
+    id: text(row.id),
+    subject: text(row.subject),
+    folder: text(row.folder),
+    read: flag(row.read),
+    email_count: decodeSignedInteger(row.email_count ?? 0),
+    has_attachment: flag(row.has_attachment),
+    has_draft: flag(row.has_draft),
+    received_at: text(row.received_at),
+    ...(matchedEmailId ? { matched_email_id: matchedEmailId } : {}),
+  };
+}
+
+/** Read the public InboxThreadPage fields from a Resend response. */
+export function decodeInboxThreadPage(value: unknown): Models.InboxThreadPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeInboxThread, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public InboxThreadEmail fields from a Resend response. */
+export function decodeInboxThreadEmail(value: unknown): Models.InboxThreadEmail {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    direction: text(row.direction),
+    from: text(row.from),
+    to: items(row.to, text),
+    subject: text(row.subject),
+    read: flag(row.read),
+    received_at: text(row.received_at),
+  };
+}
+
+/** Read the public InboxThreadEmailPage fields from a Resend response. */
+export function decodeInboxThreadEmailPage(value: unknown): Models.InboxThreadEmailPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeInboxThreadEmail, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public InboxDraft fields from a Resend response. */
+export function decodeInboxDraft(value: unknown): Models.InboxDraft {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    type: text(row.type),
+    thread_id: text(row.thread_id),
+    reply_to_email_id: text(row.reply_to_email_id),
+    subject: text(row.subject),
+    to: items(row.to, text),
+    created_at: text(row.created_at),
+    updated_at: text(row.updated_at),
+  };
+}
+
+/** Read the public InboxDraftPage fields from a Resend response. */
+export function decodeInboxDraftPage(value: unknown): Models.InboxDraftPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeInboxDraft, true),
+    has_more: flag(row.has_more),
+  };
+}
+
+/** Read the public BroadcastRecipient fields from a Resend response. */
+export function decodeBroadcastRecipient(value: unknown): Models.BroadcastRecipient {
+  const row = fields(value);
+  return {
+    id: text(row.id),
+    contact_id: text(row.contact_id),
+    email: text(row.email),
+    count: decodeSignedInteger(row.count ?? 0),
+    bounce_type: text(row.bounce_type),
+  };
+}
+
+/** Read the public BroadcastRecipientPage fields from a Resend response. */
+export function decodeBroadcastRecipientPage(value: unknown): Models.BroadcastRecipientPage {
+  const row = fields(value);
+  return {
+    data: items(row.data, decodeBroadcastRecipient, true),
+    has_more: flag(row.has_more),
+  };
+}

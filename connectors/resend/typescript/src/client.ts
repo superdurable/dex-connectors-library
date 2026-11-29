@@ -497,6 +497,78 @@ export class ResendClient {
       records.decodeRequestLogPage,
     );
   }
+  /** Bind the listInboxThreads query to this client. */
+  listInboxThreads(): Query<Models.ListInboxThreadsInput, Models.InboxThreadPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListInboxThreadsDefinition,
+      'listed',
+      routes.listInboxThreads,
+      records.decodeInboxThreadPage,
+    );
+  }
+  /** Bind the searchInboxThreads query to this client. */
+  searchInboxThreads(): Query<Models.SearchInboxThreadsInput, Models.InboxThreadPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.SearchInboxThreadsDefinition,
+      'listed',
+      routes.searchInboxThreads,
+      records.decodeInboxThreadPage,
+    );
+  }
+  /** Bind the listInboxThreadEmails query to this client. */
+  listInboxThreadEmails(): Query<Models.ListInboxThreadEmailsInput, Models.InboxThreadEmailPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListInboxThreadEmailsDefinition,
+      'listed',
+      routes.listInboxThreadEmails,
+      records.decodeInboxThreadEmailPage,
+    );
+  }
+  /** Bind the getInboxThreadEmail query to this client. */
+  getInboxThreadEmail(): Query<Models.GetInboxThreadEmailInput, Models.InboxThreadEmail> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetInboxThreadEmailDefinition,
+      'found',
+      routes.getInboxThreadEmail,
+      records.decodeInboxThreadEmail,
+      ['id'],
+    );
+  }
+  /** Bind the listInboxDrafts query to this client. */
+  listInboxDrafts(): Query<Models.ListInboxDraftsInput, Models.InboxDraftPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListInboxDraftsDefinition,
+      'listed',
+      routes.listInboxDrafts,
+      records.decodeInboxDraftPage,
+    );
+  }
+  /** Bind the getInboxDraft query to this client. */
+  getInboxDraft(): Query<Models.GetInboxDraftInput, Models.InboxDraft> {
+    return new ResendResourceQuery(
+      this,
+      definitions.GetInboxDraftDefinition,
+      'found',
+      routes.getInboxDraft,
+      records.decodeInboxDraft,
+      ['id'],
+    );
+  }
+  /** Bind the listBroadcastRecipients query to this client. */
+  listBroadcastRecipients(): Query<Models.ListBroadcastRecipientsInput, Models.BroadcastRecipientPage> {
+    return new ResendResourceQuery(
+      this,
+      definitions.ListBroadcastRecipientsDefinition,
+      'listed',
+      routes.listBroadcastRecipients,
+      records.decodeBroadcastRecipientPage,
+    );
+  }
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

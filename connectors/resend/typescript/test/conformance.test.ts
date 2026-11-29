@@ -188,6 +188,28 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
       .invoke(call, models.ListBroadcastClickedLinksInputSchema.parse(scenario.input));
   if (scenario.operation === 'listLogs')
     return client.listLogs().invoke(call, models.ListLogsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listInboxThreads')
+    return client.listInboxThreads().invoke(call, models.ListInboxThreadsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'searchInboxThreads')
+    return client
+      .searchInboxThreads()
+      .invoke(call, models.SearchInboxThreadsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listInboxThreadEmails')
+    return client
+      .listInboxThreadEmails()
+      .invoke(call, models.ListInboxThreadEmailsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getInboxThreadEmail')
+    return client
+      .getInboxThreadEmail()
+      .invoke(call, models.GetInboxThreadEmailInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listInboxDrafts')
+    return client.listInboxDrafts().invoke(call, models.ListInboxDraftsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getInboxDraft')
+    return client.getInboxDraft().invoke(call, models.GetInboxDraftInputSchema.parse(scenario.input));
+  if (scenario.operation === 'listBroadcastRecipients')
+    return client
+      .listBroadcastRecipients()
+      .invoke(call, models.ListBroadcastRecipientsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

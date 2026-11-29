@@ -12,8 +12,10 @@ import com.sun.net.httpserver.HttpServer;
 import io.superdurable.dex.*;
 import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
 import io.superdurable.dexconnectors.resend.AutomationsModels.*;
+import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
@@ -386,6 +388,52 @@ class ResendFlowTest {
                             cases.get("getDomainClaim"),
                             GetDomainClaimInput.class,
                             DomainClaim.class);
+                    verify(
+                            dex,
+                            ListInboxThreadsFlow.class.cast(byType.get(ListInboxThreadsFlow.class)),
+                            cases.get("listInboxThreads"),
+                            ListInboxThreadsInput.class,
+                            InboxThreadPage.class);
+                    verify(
+                            dex,
+                            SearchInboxThreadsFlow.class.cast(
+                                    byType.get(SearchInboxThreadsFlow.class)),
+                            cases.get("searchInboxThreads"),
+                            SearchInboxThreadsInput.class,
+                            InboxThreadPage.class);
+                    verify(
+                            dex,
+                            ListInboxThreadEmailsFlow.class.cast(
+                                    byType.get(ListInboxThreadEmailsFlow.class)),
+                            cases.get("listInboxThreadEmails"),
+                            ListInboxThreadEmailsInput.class,
+                            InboxThreadEmailPage.class);
+                    verify(
+                            dex,
+                            GetInboxThreadEmailFlow.class.cast(
+                                    byType.get(GetInboxThreadEmailFlow.class)),
+                            cases.get("getInboxThreadEmail"),
+                            GetInboxThreadEmailInput.class,
+                            InboxThreadEmail.class);
+                    verify(
+                            dex,
+                            ListInboxDraftsFlow.class.cast(byType.get(ListInboxDraftsFlow.class)),
+                            cases.get("listInboxDrafts"),
+                            ListInboxDraftsInput.class,
+                            InboxDraftPage.class);
+                    verify(
+                            dex,
+                            GetInboxDraftFlow.class.cast(byType.get(GetInboxDraftFlow.class)),
+                            cases.get("getInboxDraft"),
+                            GetInboxDraftInput.class,
+                            InboxDraft.class);
+                    verify(
+                            dex,
+                            ListBroadcastRecipientsFlow.class.cast(
+                                    byType.get(ListBroadcastRecipientsFlow.class)),
+                            cases.get("listBroadcastRecipients"),
+                            ListBroadcastRecipientsInput.class,
+                            BroadcastRecipientPage.class);
                     verify(
                             dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),

@@ -7,8 +7,10 @@ import com.fasterxml.jackson.databind.*;
 
 import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
 import io.superdurable.dexconnectors.resend.AutomationsModels.*;
+import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
@@ -524,6 +526,41 @@ public final class ResendClient {
     /** Bind the getDomainClaim query using this client's settings. */
     public Query<GetDomainClaimInput, DomainClaim> getDomainClaim() {
         return AccountReadsQueries.getDomainClaim(this);
+    }
+
+    /** Bind the listInboxThreads Query to this client. */
+    public Query<ListInboxThreadsInput, InboxThreadPage> listInboxThreads() {
+        return InboxMessageQueries.listInboxThreads(this);
+    }
+
+    /** Bind the searchInboxThreads Query to this client. */
+    public Query<SearchInboxThreadsInput, InboxThreadPage> searchInboxThreads() {
+        return InboxMessageQueries.searchInboxThreads(this);
+    }
+
+    /** Bind the listInboxThreadEmails Query to this client. */
+    public Query<ListInboxThreadEmailsInput, InboxThreadEmailPage> listInboxThreadEmails() {
+        return InboxMessageQueries.listInboxThreadEmails(this);
+    }
+
+    /** Bind the getInboxThreadEmail Query to this client. */
+    public Query<GetInboxThreadEmailInput, InboxThreadEmail> getInboxThreadEmail() {
+        return InboxMessageQueries.getInboxThreadEmail(this);
+    }
+
+    /** Bind the listInboxDrafts Query to this client. */
+    public Query<ListInboxDraftsInput, InboxDraftPage> listInboxDrafts() {
+        return InboxMessageQueries.listInboxDrafts(this);
+    }
+
+    /** Bind the getInboxDraft Query to this client. */
+    public Query<GetInboxDraftInput, InboxDraft> getInboxDraft() {
+        return InboxMessageQueries.getInboxDraft(this);
+    }
+
+    /** Bind the listBroadcastRecipients Query to this client. */
+    public Query<ListBroadcastRecipientsInput, BroadcastRecipientPage> listBroadcastRecipients() {
+        return BroadcastRecipientQueries.listBroadcastRecipients(this);
     }
 
     /** Bind the getLog query using this client's settings. */

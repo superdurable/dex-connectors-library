@@ -10,8 +10,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
 import io.superdurable.dexconnectors.resend.AutomationsModels.*;
+import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
@@ -267,6 +269,50 @@ class ConnectorConformanceTest {
                 attempt =
                         client.getDomainClaim()
                                 .invoke(call, JSON.treeToValue(input, GetDomainClaimInput.class));
+                break;
+            case "listInboxThreads":
+                attempt =
+                        client.listInboxThreads()
+                                .invoke(call, JSON.treeToValue(input, ListInboxThreadsInput.class));
+                break;
+            case "searchInboxThreads":
+                attempt =
+                        client.searchInboxThreads()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, SearchInboxThreadsInput.class));
+                break;
+            case "listInboxThreadEmails":
+                attempt =
+                        client.listInboxThreadEmails()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, ListInboxThreadEmailsInput.class));
+                break;
+            case "getInboxThreadEmail":
+                attempt =
+                        client.getInboxThreadEmail()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(input, GetInboxThreadEmailInput.class));
+                break;
+            case "listInboxDrafts":
+                attempt =
+                        client.listInboxDrafts()
+                                .invoke(call, JSON.treeToValue(input, ListInboxDraftsInput.class));
+                break;
+            case "getInboxDraft":
+                attempt =
+                        client.getInboxDraft()
+                                .invoke(call, JSON.treeToValue(input, GetInboxDraftInput.class));
+                break;
+            case "listBroadcastRecipients":
+                attempt =
+                        client.listBroadcastRecipients()
+                                .invoke(
+                                        call,
+                                        JSON.treeToValue(
+                                                input, ListBroadcastRecipientsInput.class));
                 break;
             case "getLog":
                 attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));

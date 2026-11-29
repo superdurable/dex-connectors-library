@@ -27,6 +27,8 @@ from .models import Broadcast as Broadcast
 from .models import BroadcastClickedLink as BroadcastClickedLink
 from .models import BroadcastClickedLinkPage as BroadcastClickedLinkPage
 from .models import BroadcastPage as BroadcastPage
+from .models import BroadcastRecipient as BroadcastRecipient
+from .models import BroadcastRecipientPage as BroadcastRecipientPage
 from .models import Contact as Contact
 from .models import ContactImport as ContactImport
 from .models import ContactImportCounts as ContactImportCounts
@@ -52,7 +54,9 @@ from .models import GetDomainClaimInput as GetDomainClaimInput
 from .models import GetDomainInput as GetDomainInput
 from .models import GetEmailAttachmentInput as GetEmailAttachmentInput
 from .models import GetInboxAgentInput as GetInboxAgentInput
+from .models import GetInboxDraftInput as GetInboxDraftInput
 from .models import GetInboxInput as GetInboxInput
+from .models import GetInboxThreadEmailInput as GetInboxThreadEmailInput
 from .models import GetInboxThreadInput as GetInboxThreadInput
 from .models import GetLogInput as GetLogInput
 from .models import GetReceivedEmailAttachmentInput as GetReceivedEmailAttachmentInput
@@ -65,13 +69,20 @@ from .models import GetWebhookEventInput as GetWebhookEventInput
 from .models import GetWebhookInput as GetWebhookInput
 from .models import Inbox as Inbox
 from .models import InboxAgentSettings as InboxAgentSettings
+from .models import InboxDraft as InboxDraft
+from .models import InboxDraftPage as InboxDraftPage
 from .models import InboxLabel as InboxLabel
 from .models import InboxLabelList as InboxLabelList
 from .models import InboxPage as InboxPage
+from .models import InboxThread as InboxThread
+from .models import InboxThreadEmail as InboxThreadEmail
+from .models import InboxThreadEmailPage as InboxThreadEmailPage
+from .models import InboxThreadPage as InboxThreadPage
 from .models import InboxThreadReference as InboxThreadReference
 from .models import ListAutomationRunsInput as ListAutomationRunsInput
 from .models import ListAutomationsInput as ListAutomationsInput
 from .models import ListBroadcastClickedLinksInput as ListBroadcastClickedLinksInput
+from .models import ListBroadcastRecipientsInput as ListBroadcastRecipientsInput
 from .models import ListBroadcastsInput as ListBroadcastsInput
 from .models import ListContactImportsInput as ListContactImportsInput
 from .models import ListContactSegmentsInput as ListContactSegmentsInput
@@ -79,8 +90,11 @@ from .models import ListContactsInput as ListContactsInput
 from .models import ListDomainsInput as ListDomainsInput
 from .models import ListEmailAttachmentsInput as ListEmailAttachmentsInput
 from .models import ListEmailsInput as ListEmailsInput
+from .models import ListInboxDraftsInput as ListInboxDraftsInput
 from .models import ListInboxesInput as ListInboxesInput
 from .models import ListInboxLabelsInput as ListInboxLabelsInput
+from .models import ListInboxThreadEmailsInput as ListInboxThreadEmailsInput
+from .models import ListInboxThreadsInput as ListInboxThreadsInput
 from .models import ListLogsInput as ListLogsInput
 from .models import ListReceivedEmailAttachmentsInput as ListReceivedEmailAttachmentsInput
 from .models import ListReceivedEmailsInput as ListReceivedEmailsInput
@@ -96,6 +110,7 @@ from .models import ReceivedEmail as ReceivedEmail
 from .models import ReceivedEmailPage as ReceivedEmailPage
 from .models import RequestLog as RequestLog
 from .models import RequestLogPage as RequestLogPage
+from .models import SearchInboxThreadsInput as SearchInboxThreadsInput
 from .models import Segment as Segment
 from .models import SegmentPage as SegmentPage
 from .models import Suppression as Suppression
@@ -121,7 +136,9 @@ from .steps import new_get_domain_step as new_get_domain_step
 from .steps import new_get_email_attachment_step as new_get_email_attachment_step
 from .steps import new_get_email_step, new_send_email_step
 from .steps import new_get_inbox_agent_step as new_get_inbox_agent_step
+from .steps import new_get_inbox_draft_step as new_get_inbox_draft_step
 from .steps import new_get_inbox_step as new_get_inbox_step
+from .steps import new_get_inbox_thread_email_step as new_get_inbox_thread_email_step
 from .steps import new_get_inbox_thread_step as new_get_inbox_thread_step
 from .steps import new_get_log_step as new_get_log_step
 from .steps import new_get_received_email_attachment_step as new_get_received_email_attachment_step
@@ -135,6 +152,7 @@ from .steps import new_get_webhook_step as new_get_webhook_step
 from .steps import new_list_automation_runs_step as new_list_automation_runs_step
 from .steps import new_list_automations_step as new_list_automations_step
 from .steps import new_list_broadcast_clicked_links_step as new_list_broadcast_clicked_links_step
+from .steps import new_list_broadcast_recipients_step as new_list_broadcast_recipients_step
 from .steps import new_list_broadcasts_step as new_list_broadcasts_step
 from .steps import new_list_contact_imports_step as new_list_contact_imports_step
 from .steps import new_list_contact_segments_step as new_list_contact_segments_step
@@ -142,7 +160,10 @@ from .steps import new_list_contacts_step as new_list_contacts_step
 from .steps import new_list_domains_step as new_list_domains_step
 from .steps import new_list_email_attachments_step as new_list_email_attachments_step
 from .steps import new_list_emails_step as new_list_emails_step
+from .steps import new_list_inbox_drafts_step as new_list_inbox_drafts_step
 from .steps import new_list_inbox_labels_step as new_list_inbox_labels_step
+from .steps import new_list_inbox_thread_emails_step as new_list_inbox_thread_emails_step
+from .steps import new_list_inbox_threads_step as new_list_inbox_threads_step
 from .steps import new_list_inboxes_step as new_list_inboxes_step
 from .steps import new_list_logs_step as new_list_logs_step
 from .steps import new_list_received_email_attachments_step as new_list_received_email_attachments_step
@@ -155,6 +176,7 @@ from .steps import new_list_topics_step as new_list_topics_step
 from .steps import new_list_webhook_event_attempts_step as new_list_webhook_event_attempts_step
 from .steps import new_list_webhook_events_step as new_list_webhook_events_step
 from .steps import new_list_webhooks_step as new_list_webhooks_step
+from .steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 
 __all__ = [
     "Automation",
@@ -191,6 +213,28 @@ __all__ = [
     "GetInboxAgentInput",
     "GetInboxInput",
     "GetInboxThreadInput",
+    "ListInboxThreadsInput",
+    "SearchInboxThreadsInput",
+    "ListInboxThreadEmailsInput",
+    "GetInboxThreadEmailInput",
+    "ListInboxDraftsInput",
+    "GetInboxDraftInput",
+    "ListBroadcastRecipientsInput",
+    "InboxThread",
+    "InboxThreadPage",
+    "InboxThreadEmail",
+    "InboxThreadEmailPage",
+    "InboxDraft",
+    "InboxDraftPage",
+    "BroadcastRecipient",
+    "BroadcastRecipientPage",
+    "new_list_inbox_threads_step",
+    "new_search_inbox_threads_step",
+    "new_list_inbox_thread_emails_step",
+    "new_get_inbox_thread_email_step",
+    "new_list_inbox_drafts_step",
+    "new_get_inbox_draft_step",
+    "new_list_broadcast_recipients_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

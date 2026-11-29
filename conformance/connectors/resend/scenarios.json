@@ -18620,7 +18620,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"data\":[{\"id\":\"recipient-1\",\"contact_id\":\"contact-1\",\"email\":\"reader@example.test\",\"count\":1,\"bounce_type\":\"permanent\"}],\"has_more\":false}",
+          "body": "{\"id\":\"sample\",\"data\":\"wrong-array-type\"}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -18657,18 +18657,10 @@
         }
       ],
       "expected": {
-        "branch": "listed",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "data": [
-            {
-              "bounce_type": "permanent",
-              "contact_id": "contact-1",
-              "count": 1,
-              "email": "reader@example.test",
-              "id": "recipient-1"
-            }
-          ],
+          "data": [],
           "has_more": false
         },
         "requestCount": 1,
@@ -43727,7 +43719,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"inbox\",\"labels\":[],\"read\":false,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\"}],\"has_more\":false}",
+          "body": "{\"id\":\"sample\",\"data\":\"wrong-array-type\"}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -43764,21 +43756,10 @@
         }
       ],
       "expected": {
-        "branch": "listed",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "data": [
-            {
-              "email_count": 1,
-              "folder": "inbox",
-              "has_attachment": false,
-              "has_draft": false,
-              "id": "thread-1",
-              "read": false,
-              "received_at": "2026-01-01T00:00:00Z",
-              "subject": "Hello"
-            }
-          ],
+          "data": [],
           "has_more": false
         },
         "requestCount": 1,
@@ -44323,7 +44304,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"inbox\",\"labels\":[],\"read\":false,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"matched_email_id\":\"email-1\"}],\"has_more\":false}",
+          "body": "{\"id\":\"sample\",\"data\":\"wrong-array-type\"}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -44384,22 +44365,10 @@
         }
       ],
       "expected": {
-        "branch": "listed",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "data": [
-            {
-              "email_count": 1,
-              "folder": "inbox",
-              "has_attachment": false,
-              "has_draft": false,
-              "id": "thread-1",
-              "matched_email_id": "email-1",
-              "read": false,
-              "received_at": "2026-01-01T00:00:00Z",
-              "subject": "Hello"
-            }
-          ],
+          "data": [],
           "has_more": false
         },
         "requestCount": 1,
@@ -47096,7 +47065,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"email-1\",\"direction\":\"inbound\",\"from\":\"customer@example.test\",\"to\":[\"support@example.test\"],\"subject\":\"Hello\",\"read\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"html\":\"\u003cp\u003eMessage\u003c/p\u003e\",\"text\":\"Message\"}],\"has_more\":false}",
+          "body": "{\"id\":\"sample\",\"data\":\"wrong-array-type\"}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -47124,22 +47093,10 @@
         }
       ],
       "expected": {
-        "branch": "listed",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "data": [
-            {
-              "direction": "inbound",
-              "from": "customer@example.test",
-              "id": "email-1",
-              "read": false,
-              "received_at": "2026-01-01T00:00:00Z",
-              "subject": "Hello",
-              "to": [
-                "support@example.test"
-              ]
-            }
-          ],
+          "data": [],
           "has_more": false
         },
         "requestCount": 1,
@@ -47524,7 +47481,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"id\":\"email-1\",\"direction\":\"inbound\",\"from\":\"customer@example.test\",\"to\":[\"support@example.test\"],\"subject\":\"Hello\",\"read\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"html\":\"\u003cp\u003eMessage\u003c/p\u003e\",\"text\":\"Message\"}",
+          "body": "{\"id\":\"sample\",\"to\":\"wrong-array-type\"}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -47544,18 +47501,16 @@
         }
       ],
       "expected": {
-        "branch": "found",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "direction": "inbound",
-          "from": "customer@example.test",
-          "id": "email-1",
+          "direction": "",
+          "from": "",
+          "id": "",
           "read": false,
-          "received_at": "2026-01-01T00:00:00Z",
-          "subject": "Hello",
-          "to": [
-            "support@example.test"
-          ]
+          "received_at": "",
+          "subject": "",
+          "to": []
         },
         "requestCount": 1,
         "retry": false,
@@ -49123,7 +49078,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_draft\",\"id\":\"draft-1\",\"type\":\"reply\",\"to\":[\"customer@example.test\"],\"cc\":[],\"bcc\":[],\"subject\":\"Re: Hello\",\"html\":\"\u003cp\u003eReply\u003c/p\u003e\",\"text\":\"Reply\",\"thread_id\":\"thread-1\",\"reply_to_email_id\":\"email-1\",\"email_id\":null,\"created_at\":\"2026-01-01T00:00:00Z\",\"updated_at\":\"2026-01-01T00:00:00Z\",\"attachments\":[]}],\"has_more\":false}",
+          "body": "{\"id\":\"sample\",\"data\":\"wrong-array-type\"}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -49151,23 +49106,10 @@
         }
       ],
       "expected": {
-        "branch": "listed",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "data": [
-            {
-              "created_at": "2026-01-01T00:00:00Z",
-              "id": "draft-1",
-              "reply_to_email_id": "email-1",
-              "subject": "Re: Hello",
-              "thread_id": "thread-1",
-              "to": [
-                "customer@example.test"
-              ],
-              "type": "reply",
-              "updated_at": "2026-01-01T00:00:00Z"
-            }
-          ],
+          "data": [],
           "has_more": false
         },
         "requestCount": 1,
@@ -50089,7 +50031,7 @@
       "callId": "f5a24267-6493-5857-b6d8-b7e7ac6bd35e",
       "exchanges": [
         {
-          "body": "{\"object\":\"inbox_draft\",\"id\":\"draft-1\",\"type\":\"reply\",\"to\":[\"customer@example.test\"],\"cc\":[],\"bcc\":[],\"subject\":\"Re: Hello\",\"html\":\"\u003cp\u003eReply\u003c/p\u003e\",\"text\":\"Reply\",\"thread_id\":\"thread-1\",\"reply_to_email_id\":\"email-1\",\"email_id\":null,\"created_at\":\"2026-01-01T00:00:00Z\",\"updated_at\":\"2026-01-01T00:00:00Z\",\"attachments\":[]}",
+          "body": "{\"id\":\"sample\",\"to\":\"wrong-array-type\"}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -50109,19 +50051,17 @@
         }
       ],
       "expected": {
-        "branch": "found",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
-          "created_at": "2026-01-01T00:00:00Z",
-          "id": "draft-1",
-          "reply_to_email_id": "email-1",
-          "subject": "Re: Hello",
-          "thread_id": "thread-1",
-          "to": [
-            "customer@example.test"
-          ],
-          "type": "reply",
-          "updated_at": "2026-01-01T00:00:00Z"
+          "created_at": "",
+          "id": "",
+          "reply_to_email_id": "",
+          "subject": "",
+          "thread_id": "",
+          "to": [],
+          "type": "",
+          "updated_at": ""
         },
         "requestCount": 1,
         "retry": false,
@@ -55483,6 +55423,2481 @@
       },
       "name": "getWebhookEvent-escaped-path",
       "operation": "getWebhookEvent"
+    },
+    {
+      "callId": "b66ce8c2-1dea-5cfe-9d65-e52fab458542",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "next",
+        "before": "prev",
+        "inboxId": "inbox-1",
+        "limit": 2
+      },
+      "name": "listInboxDrafts-bothCursors",
+      "operation": "listInboxDrafts"
+    },
+    {
+      "callId": "1740e3e6-0d29-57bd-9c86-424b18dc1ee8",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_draft\",\"id\":\"draft-1\",\"type\":\"reply\",\"to\":[\"customer@example.test\"],\"cc\":[],\"bcc\":[],\"subject\":\"Re: Hello\",\"html\":\"\u003cp\u003eReply\u003c/p\u003e\",\"text\":\"Reply\",\"thread_id\":\"thread-1\",\"reply_to_email_id\":\"email-1\",\"email_id\":null,\"created_at\":\"2026-01-01T00:00:00Z\",\"updated_at\":\"2026-01-01T00:00:00Z\",\"attachments\":[]}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/drafts",
+          "query": {
+            "before": [
+              "id /?"
+            ],
+            "limit": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "draft-1",
+              "reply_to_email_id": "email-1",
+              "subject": "Re: Hello",
+              "thread_id": "thread-1",
+              "to": [
+                "customer@example.test"
+              ],
+              "type": "reply",
+              "updated_at": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "",
+        "before": "id /?",
+        "inboxId": "inbox-1",
+        "limit": 2
+      },
+      "name": "listInboxDrafts-backwardCursor",
+      "operation": "listInboxDrafts"
+    },
+    {
+      "callId": "46425cb2-28be-5125-89b4-6490c65f1fa2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "next",
+        "before": "prev",
+        "inboxId": "inbox-1",
+        "limit": 2,
+        "threadId": "thread-1"
+      },
+      "name": "listInboxThreadEmails-bothCursors",
+      "operation": "listInboxThreadEmails"
+    },
+    {
+      "callId": "bc670de8-884c-558e-b401-7f7b00aee55f",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"email-1\",\"direction\":\"inbound\",\"from\":\"customer@example.test\",\"to\":[\"support@example.test\"],\"subject\":\"Hello\",\"read\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"html\":\"\u003cp\u003eMessage\u003c/p\u003e\",\"text\":\"Message\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/thread-1/emails",
+          "query": {
+            "before": [
+              "id /?"
+            ],
+            "limit": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "direction": "inbound",
+              "from": "customer@example.test",
+              "id": "email-1",
+              "read": false,
+              "received_at": "2026-01-01T00:00:00Z",
+              "subject": "Hello",
+              "to": [
+                "support@example.test"
+              ]
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "",
+        "before": "id /?",
+        "inboxId": "inbox-1",
+        "limit": 2,
+        "threadId": "thread-1"
+      },
+      "name": "listInboxThreadEmails-backwardCursor",
+      "operation": "listInboxThreadEmails"
+    },
+    {
+      "callId": "81aa59f3-9e9a-50fc-b68b-176bad00e441",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "next",
+        "before": "prev",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "read": true
+      },
+      "name": "listInboxThreads-bothCursors",
+      "operation": "listInboxThreads"
+    },
+    {
+      "callId": "a5927df9-c46f-5e2b-8ea7-fc011573885b",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"inbox\",\"labels\":[],\"read\":false,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads",
+          "query": {
+            "before": [
+              "id /?"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "read": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "email_count": 1,
+              "folder": "inbox",
+              "has_attachment": false,
+              "has_draft": false,
+              "id": "thread-1",
+              "read": false,
+              "received_at": "2026-01-01T00:00:00Z",
+              "subject": "Hello"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "",
+        "before": "id /?",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "read": true
+      },
+      "name": "listInboxThreads-backwardCursor",
+      "operation": "listInboxThreads"
+    },
+    {
+      "callId": "835becbe-f297-59fa-ad8a-418116c5e4e4",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "next",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "before": "prev",
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-bothCursors",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "3a8930f2-1855-5644-a0e2-c45bd7cf5044",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"inbox\",\"labels\":[],\"read\":false,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"matched_email_id\":\"email-1\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/search",
+          "query": {
+            "bcc": [
+              "bcc@example.test"
+            ],
+            "before": [
+              "id /?"
+            ],
+            "cc": [
+              "cc@example.test"
+            ],
+            "end_date": [
+              "2026-01-31"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "from": [
+              "customer@example.test"
+            ],
+            "has_attachment": [
+              "true"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "query": [
+              "Hello"
+            ],
+            "read": [
+              "true"
+            ],
+            "start_date": [
+              "2026-01-01"
+            ],
+            "to": [
+              "support@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "email_count": 1,
+              "folder": "inbox",
+              "has_attachment": false,
+              "has_draft": false,
+              "id": "thread-1",
+              "matched_email_id": "email-1",
+              "read": false,
+              "received_at": "2026-01-01T00:00:00Z",
+              "subject": "Hello"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "before": "id /?",
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-backwardCursor",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "67a60784-0550-59bb-b204-5c800b8afdc3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "folders": [
+          "draft"
+        ],
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "read": true
+      },
+      "name": "listInboxThreads-invalidFolder",
+      "operation": "listInboxThreads"
+    },
+    {
+      "callId": "e33da739-a462-5527-a318-e9097fc453ed",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "inboxId": "inbox-1",
+        "labels": [
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news"
+        ],
+        "limit": 2,
+        "read": true
+      },
+      "name": "listInboxThreads-fiftyOneLabels",
+      "operation": "listInboxThreads"
+    },
+    {
+      "callId": "4868e65a-a050-58ef-b3e3-44c4e24dd292",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "inboxId": "inbox-1",
+        "labels": [
+          "　"
+        ],
+        "limit": 2,
+        "read": true
+      },
+      "name": "listInboxThreads-blankLabel",
+      "operation": "listInboxThreads"
+    },
+    {
+      "callId": "719d6833-dbcc-5136-8bc1-b819a9539c30",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"inbox\",\"labels\":[],\"read\":false,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads",
+          "query": {
+            "after": [
+              "thread-0"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "read": [
+              "false"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "email_count": 1,
+              "folder": "inbox",
+              "has_attachment": false,
+              "has_draft": false,
+              "id": "thread-1",
+              "read": false,
+              "received_at": "2026-01-01T00:00:00Z",
+              "subject": "Hello"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "read": false
+      },
+      "name": "listInboxThreads-falseRead",
+      "operation": "listInboxThreads"
+    },
+    {
+      "callId": "a02003c4-a87d-5efc-b3ec-4dc7f62d5a0a",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"email_count\":9223372036854775807,\"matched_email_id\":\"\"}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads",
+          "query": {
+            "after": [
+              "thread-0"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "read": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "email_count": 9223372036854775807,
+              "folder": "",
+              "has_attachment": false,
+              "has_draft": false,
+              "id": "",
+              "read": false,
+              "received_at": "",
+              "subject": ""
+            }
+          ],
+          "has_more": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "read": true
+      },
+      "name": "listInboxThreads-signedCount",
+      "operation": "listInboxThreads"
+    },
+    {
+      "callId": "01e6ead2-ef29-5d15-9f84-25cfd50bbc21",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"email_count\":9223372036854775808}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads",
+          "query": {
+            "after": [
+              "thread-0"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "read": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "read": true
+      },
+      "name": "listInboxThreads-invalidCount",
+      "operation": "listInboxThreads"
+    },
+    {
+      "callId": "c9567ab3-8935-5643-a10f-6638907e5120",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "draft"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-invalidFolder",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "994d029b-db7a-5dc0-bbea-f3ddf08ceb3e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news",
+          "news"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-fiftyOneLabels",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "0a5df342-c636-5033-bdd5-df9b3430ce03",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "　"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-blankLabel",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "3a2ca229-a80b-586b-b201-568013af3e3c",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"inbox\",\"labels\":[],\"read\":false,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"matched_email_id\":\"email-1\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/search",
+          "query": {
+            "after": [
+              "thread-0"
+            ],
+            "bcc": [
+              "bcc@example.test"
+            ],
+            "cc": [
+              "cc@example.test"
+            ],
+            "end_date": [
+              "2026-01-31"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "from": [
+              "customer@example.test"
+            ],
+            "has_attachment": [
+              "true"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "query": [
+              "Hello"
+            ],
+            "read": [
+              "false"
+            ],
+            "start_date": [
+              "2026-01-01"
+            ],
+            "to": [
+              "support@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "email_count": 1,
+              "folder": "inbox",
+              "has_attachment": false,
+              "has_draft": false,
+              "id": "thread-1",
+              "matched_email_id": "email-1",
+              "read": false,
+              "received_at": "2026-01-01T00:00:00Z",
+              "subject": "Hello"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": false,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-falseRead",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "92e855ae-dddc-54e2-a2bc-c3d948e44454",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"email_count\":9223372036854775807,\"matched_email_id\":\"\"}],\"has_more\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/search",
+          "query": {
+            "after": [
+              "thread-0"
+            ],
+            "bcc": [
+              "bcc@example.test"
+            ],
+            "cc": [
+              "cc@example.test"
+            ],
+            "end_date": [
+              "2026-01-31"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "from": [
+              "customer@example.test"
+            ],
+            "has_attachment": [
+              "true"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "query": [
+              "Hello"
+            ],
+            "read": [
+              "true"
+            ],
+            "start_date": [
+              "2026-01-01"
+            ],
+            "to": [
+              "support@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "email_count": 9223372036854775807,
+              "folder": "",
+              "has_attachment": false,
+              "has_draft": false,
+              "id": "",
+              "read": false,
+              "received_at": "",
+              "subject": ""
+            }
+          ],
+          "has_more": true
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-signedCount",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "c1b5d823-e66c-516c-973d-7508a2b44c57",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"email_count\":9223372036854775808}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/search",
+          "query": {
+            "after": [
+              "thread-0"
+            ],
+            "bcc": [
+              "bcc@example.test"
+            ],
+            "cc": [
+              "cc@example.test"
+            ],
+            "end_date": [
+              "2026-01-31"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "from": [
+              "customer@example.test"
+            ],
+            "has_attachment": [
+              "true"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "query": [
+              "Hello"
+            ],
+            "read": [
+              "true"
+            ],
+            "start_date": [
+              "2026-01-01"
+            ],
+            "to": [
+              "support@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-invalidCount",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "7267f95a-e305-5f47-8148-7c031a2f076e",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"inbox\",\"labels\":[],\"read\":false,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"matched_email_id\":\"email-1\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/商/店,;@ +?/threads/search",
+          "query": {
+            "after": [
+              "thread-0"
+            ],
+            "bcc": [
+              "bcc@example.test"
+            ],
+            "cc": [
+              "cc@example.test"
+            ],
+            "end_date": [
+              "2026-01-31"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "from": [
+              "customer@example.test"
+            ],
+            "has_attachment": [
+              "false"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "query": [
+              "合同 +?"
+            ],
+            "read": [
+              "true"
+            ],
+            "start_date": [
+              "2026-01-01"
+            ],
+            "to": [
+              "support@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "email_count": 1,
+              "folder": "inbox",
+              "has_attachment": false,
+              "has_draft": false,
+              "id": "thread-1",
+              "matched_email_id": "email-1",
+              "read": false,
+              "received_at": "2026-01-01T00:00:00Z",
+              "subject": "Hello"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": false,
+        "inboxId": "商/店,;@ +?",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "合同 +?",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-encodedInbox",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "9ea6642b-9e09-50bb-89e2-30f2782e4c98",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-longQuery",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "d9117d11-bcb4-5cb2-9209-a122c5538da3",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_thread\",\"id\":\"thread-1\",\"subject\":\"Hello\",\"folder\":\"inbox\",\"labels\":[],\"read\":false,\"email_count\":1,\"has_attachment\":false,\"has_draft\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"matched_email_id\":\"email-1\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/search",
+          "query": {
+            "after": [
+              "thread-0"
+            ],
+            "bcc": [
+              "bcc@example.test"
+            ],
+            "cc": [
+              "cc@example.test"
+            ],
+            "end_date": [
+              "2026-01-31"
+            ],
+            "folders": [
+              "inbox,sent"
+            ],
+            "from": [
+              "customer@example.test"
+            ],
+            "has_attachment": [
+              "true"
+            ],
+            "labels": [
+              "label-1"
+            ],
+            "limit": [
+              "2"
+            ],
+            "query": [
+              "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+            ],
+            "read": [
+              "true"
+            ],
+            "start_date": [
+              "2026-01-01"
+            ],
+            "to": [
+              "support@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "email_count": 1,
+              "folder": "inbox",
+              "has_attachment": false,
+              "has_draft": false,
+              "id": "thread-1",
+              "matched_email_id": "email-1",
+              "read": false,
+              "received_at": "2026-01-01T00:00:00Z",
+              "subject": "Hello"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-maximumQuery",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "bd5baa14-6523-5979-a0cc-34b47a7695a2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          "customer@example.test"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-tooManyParticipants",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "9c049758-d7db-5ec1-b9fc-8f3bf9b3ecb0",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "thread-0",
+        "bcc": [
+          "bcc@example.test"
+        ],
+        "cc": [
+          "cc@example.test"
+        ],
+        "endDate": "2026-01-31",
+        "folders": [
+          "inbox",
+          "sent"
+        ],
+        "from": [
+          " \t"
+        ],
+        "hasAttachment": true,
+        "inboxId": "inbox-1",
+        "labels": [
+          "label-1"
+        ],
+        "limit": 2,
+        "query": "Hello",
+        "read": true,
+        "startDate": "2026-01-01",
+        "to": [
+          "support@example.test"
+        ]
+      },
+      "name": "searchInboxThreads-blankSender",
+      "operation": "searchInboxThreads"
+    },
+    {
+      "callId": "49738f44-c089-5438-a943-dbfb89f70a00",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"inbox_draft\",\"id\":\"draft-1\",\"type\":\"reply\",\"to\":[\"customer@example.test\"],\"cc\":[],\"bcc\":[],\"subject\":\"Re: Hello\",\"html\":\"\u003cp\u003eReply\u003c/p\u003e\",\"text\":\"Reply\",\"thread_id\":\"thread-1\",\"reply_to_email_id\":\"email-1\",\"email_id\":null,\"created_at\":\"2026-01-01T00:00:00Z\",\"updated_at\":\"2026-01-01T00:00:00Z\",\"attachments\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/drafts/draft/id @+?#",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "created_at": "2026-01-01T00:00:00Z",
+          "id": "draft-1",
+          "reply_to_email_id": "email-1",
+          "subject": "Re: Hello",
+          "thread_id": "thread-1",
+          "to": [
+            "customer@example.test"
+          ],
+          "type": "reply",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "draftId": "draft/id @+?#",
+        "inboxId": "inbox-1"
+      },
+      "name": "getInboxDraft-escapedIdentifier",
+      "operation": "getInboxDraft"
+    },
+    {
+      "callId": "d14b08e9-f9bb-5f5f-af68-325c609c7ee6",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"email-1\",\"direction\":\"inbound\",\"from\":\"customer@example.test\",\"to\":[\"support@example.test\"],\"subject\":\"Hello\",\"read\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"html\":\"\u003cp\u003eMessage\u003c/p\u003e\",\"text\":\"Message\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/thread-1/emails/draft/id @+?#",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "direction": "inbound",
+          "from": "customer@example.test",
+          "id": "email-1",
+          "read": false,
+          "received_at": "2026-01-01T00:00:00Z",
+          "subject": "Hello",
+          "to": [
+            "support@example.test"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "emailId": "draft/id @+?#",
+        "inboxId": "inbox-1",
+        "threadId": "thread-1"
+      },
+      "name": "getInboxThreadEmail-escapedIdentifier",
+      "operation": "getInboxThreadEmail"
+    },
+    {
+      "callId": "a699ba9d-c134-5cf9-a486-715ab295f439",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"object\":\"inbox_draft\",\"id\":\"draft-1\",\"type\":\"reply\",\"to\":[\"customer@example.test\"],\"cc\":[],\"bcc\":[],\"subject\":\"Re: Hello\",\"html\":\"\u003cp\u003eReply\u003c/p\u003e\",\"text\":\"Reply\",\"thread_id\":\"thread-1\",\"reply_to_email_id\":\"email-1\",\"email_id\":null,\"created_at\":\"2026-01-01T00:00:00Z\",\"updated_at\":\"2026-01-01T00:00:00Z\",\"attachments\":[]}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/draft/id @+?#/drafts",
+          "query": {
+            "after": [
+              "draft-0"
+            ],
+            "limit": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "created_at": "2026-01-01T00:00:00Z",
+              "id": "draft-1",
+              "reply_to_email_id": "email-1",
+              "subject": "Re: Hello",
+              "thread_id": "thread-1",
+              "to": [
+                "customer@example.test"
+              ],
+              "type": "reply",
+              "updated_at": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "draft-0",
+        "inboxId": "draft/id @+?#",
+        "limit": 2
+      },
+      "name": "listInboxDrafts-escapedIdentifier",
+      "operation": "listInboxDrafts"
+    },
+    {
+      "callId": "a0f11496-503b-5f86-805a-ed148634fca2",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"email-1\",\"direction\":\"inbound\",\"from\":\"customer@example.test\",\"to\":[\"support@example.test\"],\"subject\":\"Hello\",\"read\":false,\"received_at\":\"2026-01-01T00:00:00Z\",\"html\":\"\u003cp\u003eMessage\u003c/p\u003e\",\"text\":\"Message\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/draft/id @+?#/emails",
+          "query": {
+            "after": [
+              "email-0"
+            ],
+            "limit": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "direction": "inbound",
+              "from": "customer@example.test",
+              "id": "email-1",
+              "read": false,
+              "received_at": "2026-01-01T00:00:00Z",
+              "subject": "Hello",
+              "to": [
+                "support@example.test"
+              ]
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "email-0",
+        "inboxId": "inbox-1",
+        "limit": 2,
+        "threadId": "draft/id @+?#"
+      },
+      "name": "listInboxThreadEmails-escapedIdentifier",
+      "operation": "listInboxThreadEmails"
+    },
+    {
+      "callId": "e8c69589-c897-511b-a7fb-5eb48ae821bf",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"\",\"to\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/drafts/draft-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "created_at": "",
+          "id": "",
+          "reply_to_email_id": "",
+          "subject": "",
+          "thread_id": "",
+          "to": [],
+          "type": "",
+          "updated_at": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "draftId": "draft-1",
+        "inboxId": "inbox-1"
+      },
+      "name": "getInboxDraft-emptyId",
+      "operation": "getInboxDraft"
+    },
+    {
+      "callId": "9883cc70-71d4-54d3-87dc-aed317336226",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"synthetic\",\"To\":[null,\"team@example.test\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/drafts/draft-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "created_at": "",
+          "id": "synthetic",
+          "reply_to_email_id": "",
+          "subject": "",
+          "thread_id": "",
+          "to": [
+            "",
+            "team@example.test"
+          ],
+          "type": "",
+          "updated_at": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "draftId": "draft-1",
+        "inboxId": "inbox-1"
+      },
+      "name": "getInboxDraft-nullRecipient",
+      "operation": "getInboxDraft"
+    },
+    {
+      "callId": "ea010ec3-e5e8-5a29-bb8d-d5b990a37c33",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"\",\"to\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/thread-1/emails/email-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "direction": "",
+          "from": "",
+          "id": "",
+          "read": false,
+          "received_at": "",
+          "subject": "",
+          "to": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "emailId": "email-1",
+        "inboxId": "inbox-1",
+        "threadId": "thread-1"
+      },
+      "name": "getInboxThreadEmail-emptyId",
+      "operation": "getInboxThreadEmail"
+    },
+    {
+      "callId": "7c07935d-f5f7-5e3d-8b84-8322c08f9524",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"synthetic\",\"To\":[null,\"team@example.test\"]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/inbox-1/threads/thread-1/emails/email-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "direction": "",
+          "from": "",
+          "id": "synthetic",
+          "read": false,
+          "received_at": "",
+          "subject": "",
+          "to": [
+            "",
+            "team@example.test"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "emailId": "email-1",
+        "inboxId": "inbox-1",
+        "threadId": "thread-1"
+      },
+      "name": "getInboxThreadEmail-nullRecipient",
+      "operation": "getInboxThreadEmail"
+    },
+    {
+      "callId": "f5813d3f-8d26-53f5-b178-83dc761286ea",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "recipient-0",
+        "bounceType": "transient",
+        "email": "reader",
+        "id": "broadcast-1",
+        "limit": 10,
+        "type": "sent"
+      },
+      "name": "listBroadcastRecipients-wrongBounceEvent",
+      "operation": "listBroadcastRecipients"
+    },
+    {
+      "callId": "8784689d-20c4-5d39-a9d8-6154187ecb32",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "recipient-0",
+        "bounceType": "other",
+        "email": "reader",
+        "id": "broadcast-1",
+        "limit": 10,
+        "type": "bounced"
+      },
+      "name": "listBroadcastRecipients-unknownBounce",
+      "operation": "listBroadcastRecipients"
+    },
+    {
+      "callId": "122d5f8b-68ee-5e64-a20e-019680bbe41c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "recipient-0",
+        "bounceType": "permanent",
+        "email": "reader",
+        "id": "broadcast-1",
+        "limit": 10,
+        "type": "other"
+      },
+      "name": "listBroadcastRecipients-unknownEvent",
+      "operation": "listBroadcastRecipients"
+    },
+    {
+      "callId": "f6739a09-01e3-5a4e-b6a6-ceb3a1052952",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"recipient-1\",\"contact_id\":\"contact-1\",\"email\":\"reader@example.test\",\"count\":1,\"bounce_type\":\"permanent\"}],\"has_more\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/us/east/recipients",
+          "query": {
+            "after": [
+              "idx+1"
+            ],
+            "bounce_type": [
+              "permanent"
+            ],
+            "email": [
+              "team+news@example.test"
+            ],
+            "limit": [
+              "10"
+            ],
+            "type": [
+              "bounced"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "bounce_type": "permanent",
+              "contact_id": "contact-1",
+              "count": 1,
+              "email": "reader@example.test",
+              "id": "recipient-1"
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "idx+1",
+        "bounceType": "permanent",
+        "email": "team+news@example.test",
+        "id": "us/east",
+        "limit": 10,
+        "type": "bounced"
+      },
+      "name": "listBroadcastRecipients-filteredPage",
+      "operation": "listBroadcastRecipients"
+    },
+    {
+      "callId": "73db46b0-a661-5bd2-9eea-32c9c5a5b0d2",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"count\":9223372036854775807}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1/recipients",
+          "query": {
+            "after": [
+              "recipient-0"
+            ],
+            "bounce_type": [
+              "permanent"
+            ],
+            "email": [
+              "reader"
+            ],
+            "limit": [
+              "10"
+            ],
+            "type": [
+              "bounced"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "bounce_type": "",
+              "contact_id": "",
+              "count": 9223372036854775807,
+              "email": "",
+              "id": ""
+            }
+          ],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "recipient-0",
+        "bounceType": "permanent",
+        "email": "reader",
+        "id": "broadcast-1",
+        "limit": 10,
+        "type": "bounced"
+      },
+      "name": "listBroadcastRecipients-largeCount",
+      "operation": "listBroadcastRecipients"
+    },
+    {
+      "callId": "23d59ddc-f191-5557-b414-01297fad09ea",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"count\":1.0}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1/recipients",
+          "query": {
+            "after": [
+              "recipient-0"
+            ],
+            "bounce_type": [
+              "permanent"
+            ],
+            "email": [
+              "reader"
+            ],
+            "limit": [
+              "10"
+            ],
+            "type": [
+              "bounced"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": [],
+          "has_more": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "recipient-0",
+        "bounceType": "permanent",
+        "email": "reader",
+        "id": "broadcast-1",
+        "limit": 10,
+        "type": "bounced"
+      },
+      "name": "listBroadcastRecipients-fractionalCount",
+      "operation": "listBroadcastRecipients"
     }
   ],
   "schemaVersion": 1

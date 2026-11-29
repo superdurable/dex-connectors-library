@@ -17,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLinkPage, BroadcastPage, Contact, ContactImport, ContactImportPage, ContactPage, ContactTopicPage, Domain, DomainClaim, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetInboxAgentInput, GetInboxInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxLabelList, InboxPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastsInput, ListContactImportsInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListInboxLabelsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
+from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipientPage, Contact, ContactImport, ContactImportPage, ContactPage, ContactTopicPage, Domain, DomainClaim, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabelList, InboxPage, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
 
 StepInput = TypeVar("StepInput")
 
@@ -2389,6 +2389,374 @@ def new_get_domain_claim_step(
     )
 
 setattr(new_get_domain_claim_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_list_inbox_threads_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListInboxThreadsInput],
+    listed: dex.StepTarget[QueryResult[InboxThreadPage]],
+    not_found: dex.StepTarget[QueryResult[InboxThreadPage]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[InboxThreadPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[InboxThreadPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[InboxThreadPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[InboxThreadPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListInboxThreadsInput, InboxThreadPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_inbox_threads"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_inbox_threads_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_search_inbox_threads_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SearchInboxThreadsInput],
+    listed: dex.StepTarget[QueryResult[InboxThreadPage]],
+    not_found: dex.StepTarget[QueryResult[InboxThreadPage]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[InboxThreadPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[InboxThreadPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[InboxThreadPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[InboxThreadPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, SearchInboxThreadsInput, InboxThreadPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "search_inbox_threads"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_search_inbox_threads_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_list_inbox_thread_emails_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListInboxThreadEmailsInput],
+    listed: dex.StepTarget[QueryResult[InboxThreadEmailPage]],
+    not_found: dex.StepTarget[QueryResult[InboxThreadEmailPage]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[InboxThreadEmailPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[InboxThreadEmailPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[InboxThreadEmailPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[InboxThreadEmailPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListInboxThreadEmailsInput, InboxThreadEmailPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_inbox_thread_emails"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_inbox_thread_emails_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_get_inbox_thread_email_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetInboxThreadEmailInput],
+    found: dex.StepTarget[QueryResult[InboxThreadEmail]],
+    not_found: dex.StepTarget[QueryResult[InboxThreadEmail]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[InboxThreadEmail]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[InboxThreadEmail]] | None = None,
+    defect: dex.StepTarget[QueryResult[InboxThreadEmail]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[InboxThreadEmail]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetInboxThreadEmailInput, InboxThreadEmail]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_inbox_thread_email"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_inbox_thread_email_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_list_inbox_drafts_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListInboxDraftsInput],
+    listed: dex.StepTarget[QueryResult[InboxDraftPage]],
+    not_found: dex.StepTarget[QueryResult[InboxDraftPage]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[InboxDraftPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[InboxDraftPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[InboxDraftPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[InboxDraftPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListInboxDraftsInput, InboxDraftPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_inbox_drafts"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_inbox_drafts_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_get_inbox_draft_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetInboxDraftInput],
+    found: dex.StepTarget[QueryResult[InboxDraft]],
+    not_found: dex.StepTarget[QueryResult[InboxDraft]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[InboxDraft]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[InboxDraft]] | None = None,
+    defect: dex.StepTarget[QueryResult[InboxDraft]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[InboxDraft]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetInboxDraftInput, InboxDraft]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_inbox_draft"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_inbox_draft_step, '__module__', 'dex_connectors.resend.steps')
+
+def new_list_broadcast_recipients_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListBroadcastRecipientsInput],
+    listed: dex.StepTarget[QueryResult[BroadcastRecipientPage]],
+    provider_rejected: dex.StepTarget[QueryResult[BroadcastRecipientPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[BroadcastRecipientPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[BroadcastRecipientPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[BroadcastRecipientPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListBroadcastRecipientsInput, BroadcastRecipientPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Resend Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Resend Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Resend Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_broadcast_recipients"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_broadcast_recipients_step, '__module__', 'dex_connectors.resend.steps')
 
 
 def _bound_operation(connection: Connection, operation_name: str) -> Any:

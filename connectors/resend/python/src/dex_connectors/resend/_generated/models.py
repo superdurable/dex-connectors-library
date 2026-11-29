@@ -1435,3 +1435,311 @@ class DomainClaim:
 
 
 setattr(DomainClaim, '__module__', 'dex_connectors.resend.models')
+
+
+# ListInboxThreadsInput selects one page of thread metadata.
+@dataclass(frozen=True, slots=True)
+class ListInboxThreadsInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # Folders filters by inbox, archive, spam, sent, or trash.
+    folders: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Labels filters by up to 50 label IDs.
+    labels: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Read filters by all-read or at-least-one-unread.
+    read: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Limit is the page size, from 1 through 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is an exclusive thread ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Before is an exclusive thread ID cursor.
+    before: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListInboxThreadsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxThread is safe thread metadata without message bodies.
+@dataclass(frozen=True, slots=True)
+class InboxThread:
+    # ID is the thread ID.
+    id: str = ''
+    # Subject is the latest subject.
+    subject: str = ''
+    # Folder is inbox, archive, spam, sent, or trash.
+    folder: str = ''
+    # Read reports whether all messages are read.
+    read: bool = False
+    # EmailCount counts messages.
+    email_count: int = 0
+    # HasAttachment reports an attachment on the latest message.
+    has_attachment: bool = False
+    # HasDraft reports an unsent draft.
+    has_draft: bool = False
+    # ReceivedAt is the latest activity timestamp.
+    received_at: str = ''
+    # MatchedEmailID is the matching email in a search result.
+    matched_email_id: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(InboxThread, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxThreadPage is one page of thread summaries.
+@dataclass(frozen=True, slots=True)
+class InboxThreadPage:
+    # Data contains thread summaries.
+    data: tuple[InboxThread, ...] = ()
+    # HasMore indicates another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+InboxThreadPage.__annotations__['data'] = tuple[InboxThread, ...] | None
+InboxThreadPage.__dataclass_fields__['data'].type = tuple[InboxThread, ...] | None
+setattr(InboxThreadPage, '__module__', 'dex_connectors.resend.models')
+
+
+# SearchInboxThreadsInput searches thread metadata.
+@dataclass(frozen=True, slots=True)
+class SearchInboxThreadsInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # Folders filters by inbox, archive, spam, sent, or trash.
+    folders: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Labels filters by label IDs.
+    labels: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Read filters by all-read or at-least-one-unread.
+    read: bool | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Limit is the page size.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is an exclusive thread ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Before is an exclusive thread ID cursor.
+    before: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Query searches subject, body, senders, recipients, and attachment names.
+    query: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # From matches one or more senders.
+    from_: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'from', 'dex_json_omit_default': True})
+    # To matches one or more recipients.
+    to: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Cc matches one or more CC recipients.
+    cc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Bcc matches one or more BCC recipients.
+    bcc: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # HasAttachment filters by attachment presence.
+    has_attachment: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'hasAttachment', 'dex_json_omit_default': True})
+    # StartDate is the inclusive date or ISO 8601 timestamp.
+    start_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'startDate', 'dex_json_omit_default': True})
+    # EndDate is the inclusive date or ISO 8601 timestamp.
+    end_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'endDate', 'dex_json_omit_default': True})
+
+
+setattr(SearchInboxThreadsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ListInboxThreadEmailsInput selects a page of thread email metadata.
+@dataclass(frozen=True, slots=True)
+class ListInboxThreadEmailsInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+    # Limit is the page size, from 1 through 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is an exclusive email ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Before is an exclusive email ID cursor.
+    before: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListInboxThreadEmailsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxThreadEmail exposes message metadata without body or attachments.
+@dataclass(frozen=True, slots=True)
+class InboxThreadEmail:
+    # ID is the message ID.
+    id: str = ''
+    # Direction is inbound or outbound.
+    direction: str = ''
+    # From is the sender.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from'})
+    # To lists recipients.
+    to: tuple[str, ...] = ()
+    # Subject is the message subject.
+    subject: str = ''
+    # Read reports read state.
+    read: bool = False
+    # ReceivedAt is the arrival or send timestamp.
+    received_at: str = ''
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'to', _replace_nil_slices(self.to, 1))
+
+
+InboxThreadEmail.__annotations__['to'] = tuple[str, ...] | None
+InboxThreadEmail.__dataclass_fields__['to'].type = tuple[str, ...] | None
+setattr(InboxThreadEmail, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxThreadEmailPage is one page of email metadata.
+@dataclass(frozen=True, slots=True)
+class InboxThreadEmailPage:
+    # Data contains email metadata.
+    data: tuple[InboxThreadEmail, ...] = ()
+    # HasMore indicates another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+InboxThreadEmailPage.__annotations__['data'] = tuple[InboxThreadEmail, ...] | None
+InboxThreadEmailPage.__dataclass_fields__['data'].type = tuple[InboxThreadEmail, ...] | None
+setattr(InboxThreadEmailPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetInboxThreadEmailInput identifies one email within a thread.
+@dataclass(frozen=True, slots=True)
+class GetInboxThreadEmailInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # ThreadID is the thread ID.
+    thread_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'threadId'})
+    # EmailID is the email ID.
+    email_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailId'})
+
+
+setattr(GetInboxThreadEmailInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ListInboxDraftsInput selects a page of unsent drafts.
+@dataclass(frozen=True, slots=True)
+class ListInboxDraftsInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # Limit is the page size from 1 to 100.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is an exclusive draft ID cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Before is an exclusive draft ID cursor.
+    before: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListInboxDraftsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxDraft contains metadata without message bodies or attachments.
+@dataclass(frozen=True, slots=True)
+class InboxDraft:
+    # ID is the draft ID.
+    id: str = ''
+    # Type is standalone or reply.
+    type: str = ''
+    # ThreadID is the reply thread, if any.
+    thread_id: str = ''
+    # ReplyToEmailID is the replied-to email, if any.
+    reply_to_email_id: str = ''
+    # Subject is the message subject.
+    subject: str = ''
+    # To lists recipients.
+    to: tuple[str, ...] = ()
+    # CreatedAt is the creation time.
+    created_at: str = ''
+    # UpdatedAt is the latest update time.
+    updated_at: str = ''
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'to', _replace_nil_slices(self.to, 1))
+
+
+InboxDraft.__annotations__['to'] = tuple[str, ...] | None
+InboxDraft.__dataclass_fields__['to'].type = tuple[str, ...] | None
+setattr(InboxDraft, '__module__', 'dex_connectors.resend.models')
+
+
+# InboxDraftPage is one page of unsent draft metadata.
+@dataclass(frozen=True, slots=True)
+class InboxDraftPage:
+    # Data contains draft metadata.
+    data: tuple[InboxDraft, ...] = ()
+    # HasMore indicates another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+InboxDraftPage.__annotations__['data'] = tuple[InboxDraft, ...] | None
+InboxDraftPage.__dataclass_fields__['data'].type = tuple[InboxDraft, ...] | None
+setattr(InboxDraftPage, '__module__', 'dex_connectors.resend.models')
+
+
+# GetInboxDraftInput identifies one unsent draft.
+@dataclass(frozen=True, slots=True)
+class GetInboxDraftInput:
+    # InboxID is the inbox ID or address.
+    inbox_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'inboxId'})
+    # DraftID is the draft ID.
+    draft_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'draftId'})
+
+
+setattr(GetInboxDraftInput, '__module__', 'dex_connectors.resend.models')
+
+
+# ListBroadcastRecipientsInput filters recipients by event.
+@dataclass(frozen=True, slots=True)
+class ListBroadcastRecipientsInput:
+    # ID is the broadcast ID.
+    id: str = ''
+    # Type is sent, delivered, opened, clicked, bounced, complained, unsubscribed, or suppressed.
+    type: str = ''
+    # Email optionally filters by an address substring.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # BounceType optionally filters bounced events by permanent, transient, or undetermined.
+    bounce_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'bounceType', 'dex_json_omit_default': True})
+    # Limit is the page size, from 1 through 100; zero uses Resend's default.
+    limit: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # After is the exclusive opaque recipient cursor.
+    after: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListBroadcastRecipientsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# BroadcastRecipient contains a recipient event summary.
+@dataclass(frozen=True, slots=True)
+class BroadcastRecipient:
+    # ID is an opaque pagination cursor.
+    id: str = ''
+    # ContactID is the associated contact ID when available.
+    contact_id: str = ''
+    # Email is the recipient address.
+    email: str = ''
+    # Count is the number of matching events.
+    count: int = 0
+    # BounceType classifies a bounced recipient.
+    bounce_type: str = ''
+
+
+setattr(BroadcastRecipient, '__module__', 'dex_connectors.resend.models')
+
+
+# BroadcastRecipientPage contains one recipient page.
+@dataclass(frozen=True, slots=True)
+class BroadcastRecipientPage:
+    # Data contains recipient event summaries.
+    data: tuple[BroadcastRecipient, ...] = ()
+    # HasMore reports whether another page exists.
+    has_more: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+BroadcastRecipientPage.__annotations__['data'] = tuple[BroadcastRecipient, ...] | None
+BroadcastRecipientPage.__dataclass_fields__['data'].type = tuple[BroadcastRecipient, ...] | None
+setattr(BroadcastRecipientPage, '__module__', 'dex_connectors.resend.models')

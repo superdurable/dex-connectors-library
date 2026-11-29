@@ -37,9 +37,15 @@ it('retries every resource query over HTTP and returns its recorded Go output th
   const cases = new Map(
     rows.filter((row) => row.name === row.operation + '-success').map((row) => [row.operation, row]),
   );
-  const maximumStatus = rows.find((row) => row.name === 'getLog-null-user-agent');
-  if (!maximumStatus) throw new Error('missing Go recording for maximum signed integer');
-  cases.set('getLog', maximumStatus);
+  for (const name of [
+    'getLog-null-user-agent',
+    'listInboxThreads-signedCount',
+    'listBroadcastRecipients-largeCount',
+  ]) {
+    const scenario = rows.find((row) => row.name === name);
+    if (!scenario) throw new Error('missing integer-boundary scenario ' + name);
+    cases.set(scenario.operation, scenario);
+  }
   const replies = new Map<string, string>();
   const attempts = new Map<string, number>();
   const server = createServer((request, response) => {
@@ -131,6 +137,21 @@ it('retries every resource query over HTTP and returns its recorded Go output th
       models.ListBroadcastClickedLinksInputSchema,
     );
     await verify('listLogs', flows.listLogs, models.ListLogsInputSchema);
+    await verify('listInboxThreads', flows.listInboxThreads, models.ListInboxThreadsInputSchema);
+    await verify('searchInboxThreads', flows.searchInboxThreads, models.SearchInboxThreadsInputSchema);
+    await verify(
+      'listInboxThreadEmails',
+      flows.listInboxThreadEmails,
+      models.ListInboxThreadEmailsInputSchema,
+    );
+    await verify('getInboxThreadEmail', flows.getInboxThreadEmail, models.GetInboxThreadEmailInputSchema);
+    await verify('listInboxDrafts', flows.listInboxDrafts, models.ListInboxDraftsInputSchema);
+    await verify('getInboxDraft', flows.getInboxDraft, models.GetInboxDraftInputSchema);
+    await verify(
+      'listBroadcastRecipients',
+      flows.listBroadcastRecipients,
+      models.ListBroadcastRecipientsInputSchema,
+    );
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

@@ -20,7 +20,12 @@ mod email_reads;
 pub use email_reads::*;
 mod account_reads;
 pub use account_reads::*;
+mod inbox_message_queries;
+pub use inbox_message_queries::*;
+mod broadcast_recipient_queries;
+pub use broadcast_recipient_queries::*;
 mod queries;
+mod resource_query_parameters;
 use dex_connectors_sdk as sdk;
 pub use queries::*;
 use sdk::projectconfig::{
@@ -349,6 +354,34 @@ impl Client {
     /// Bind the getDomainClaim query to this client.
     pub fn get_domain_claim(self: &Arc<Self>) -> GetDomainClaimOperation {
         GetDomainClaimOperation(self.clone())
+    }
+    /// Bind the listInboxThreads query to this client.
+    pub fn list_inbox_threads(self: &Arc<Self>) -> ListInboxThreadsOperation {
+        ListInboxThreadsOperation(self.clone())
+    }
+    /// Bind the searchInboxThreads query to this client.
+    pub fn search_inbox_threads(self: &Arc<Self>) -> SearchInboxThreadsOperation {
+        SearchInboxThreadsOperation(self.clone())
+    }
+    /// Bind the listInboxThreadEmails query to this client.
+    pub fn list_inbox_thread_emails(self: &Arc<Self>) -> ListInboxThreadEmailsOperation {
+        ListInboxThreadEmailsOperation(self.clone())
+    }
+    /// Bind the getInboxThreadEmail query to this client.
+    pub fn get_inbox_thread_email(self: &Arc<Self>) -> GetInboxThreadEmailOperation {
+        GetInboxThreadEmailOperation(self.clone())
+    }
+    /// Bind the listInboxDrafts query to this client.
+    pub fn list_inbox_drafts(self: &Arc<Self>) -> ListInboxDraftsOperation {
+        ListInboxDraftsOperation(self.clone())
+    }
+    /// Bind the getInboxDraft query to this client.
+    pub fn get_inbox_draft(self: &Arc<Self>) -> GetInboxDraftOperation {
+        GetInboxDraftOperation(self.clone())
+    }
+    /// Bind the listBroadcastRecipients query to this client.
+    pub fn list_broadcast_recipients(self: &Arc<Self>) -> ListBroadcastRecipientsOperation {
+        ListBroadcastRecipientsOperation(self.clone())
     }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {

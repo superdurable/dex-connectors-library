@@ -64,6 +64,13 @@ class _QueryBindings(TypedDict, total=False):
     get_domain: Query[models.GetDomainInput, models.Domain]
     list_domains: Query[models.ListDomainsInput, models.DomainPage]
     list_logs: Query[models.ListLogsInput, models.RequestLogPage]
+    list_inbox_threads: Query[models.ListInboxThreadsInput, models.InboxThreadPage]
+    search_inbox_threads: Query[models.SearchInboxThreadsInput, models.InboxThreadPage]
+    list_inbox_thread_emails: Query[models.ListInboxThreadEmailsInput, models.InboxThreadEmailPage]
+    get_inbox_thread_email: Query[models.GetInboxThreadEmailInput, models.InboxThreadEmail]
+    list_inbox_drafts: Query[models.ListInboxDraftsInput, models.InboxDraftPage]
+    get_inbox_draft: Query[models.GetInboxDraftInput, models.InboxDraft]
+    list_broadcast_recipients: Query[models.ListBroadcastRecipientsInput, models.BroadcastRecipientPage]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -247,6 +254,48 @@ class Connection(_GeneratedConnection):
             ),
             list_logs=_query(
                 queries.get("list_logs"), client, Client.list_logs, definitions.LIST_LOGS_DEFINITION
+            ),
+            list_inbox_threads=_query(
+                queries.get("list_inbox_threads"),
+                client,
+                Client.list_inbox_threads,
+                definitions.LIST_INBOX_THREADS_DEFINITION,
+            ),
+            search_inbox_threads=_query(
+                queries.get("search_inbox_threads"),
+                client,
+                Client.search_inbox_threads,
+                definitions.SEARCH_INBOX_THREADS_DEFINITION,
+            ),
+            list_inbox_thread_emails=_query(
+                queries.get("list_inbox_thread_emails"),
+                client,
+                Client.list_inbox_thread_emails,
+                definitions.LIST_INBOX_THREAD_EMAILS_DEFINITION,
+            ),
+            get_inbox_thread_email=_query(
+                queries.get("get_inbox_thread_email"),
+                client,
+                Client.get_inbox_thread_email,
+                definitions.GET_INBOX_THREAD_EMAIL_DEFINITION,
+            ),
+            list_inbox_drafts=_query(
+                queries.get("list_inbox_drafts"),
+                client,
+                Client.list_inbox_drafts,
+                definitions.LIST_INBOX_DRAFTS_DEFINITION,
+            ),
+            get_inbox_draft=_query(
+                queries.get("get_inbox_draft"),
+                client,
+                Client.get_inbox_draft,
+                definitions.GET_INBOX_DRAFT_DEFINITION,
+            ),
+            list_broadcast_recipients=_query(
+                queries.get("list_broadcast_recipients"),
+                client,
+                Client.list_broadcast_recipients,
+                definitions.LIST_BROADCAST_RECIPIENTS_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

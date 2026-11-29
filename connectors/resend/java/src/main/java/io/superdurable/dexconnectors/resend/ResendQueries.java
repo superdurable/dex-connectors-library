@@ -7,8 +7,10 @@ import com.fasterxml.jackson.annotation.*;
 
 import io.superdurable.dexconnectors.resend.AccountReadsModels.*;
 import io.superdurable.dexconnectors.resend.AutomationsModels.*;
+import io.superdurable.dexconnectors.resend.BroadcastRecipientModels.*;
 import io.superdurable.dexconnectors.resend.ContactsModels.*;
 import io.superdurable.dexconnectors.resend.EmailReadsModels.*;
+import io.superdurable.dexconnectors.resend.InboxMessageModels.*;
 import io.superdurable.dexconnectors.resend.InboxesModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
@@ -1522,6 +1524,269 @@ public final class ResendQueries {
                 connection,
                 mapInput,
                 GetDomainClaimResult::new);
+    }
+
+    /** Concrete Dex Step input for the listInboxThreads result. */
+    public static final class ListInboxThreadsResult extends QueryResult<InboxThreadPage> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public ListInboxThreadsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxThreadPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the listInboxThreads query to a named Resend connection and its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<
+                            I, ListInboxThreadsInput, InboxThreadPage, ListInboxThreadsResult>
+                    newListInboxThreadsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListInboxThreadsInput, InboxThreadPage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListInboxThreadsInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListInboxThreadsResult::new);
+    }
+
+    /** Concrete Dex Step input for the searchInboxThreads result. */
+    public static final class SearchInboxThreadsResult extends QueryResult<InboxThreadPage> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public SearchInboxThreadsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxThreadPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the searchInboxThreads query to a named Resend connection and its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<
+                            I, SearchInboxThreadsInput, InboxThreadPage, SearchInboxThreadsResult>
+                    newSearchInboxThreadsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<SearchInboxThreadsInput, InboxThreadPage> operation,
+                            ConnectionRef connection,
+                            Function<I, SearchInboxThreadsInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                SearchInboxThreadsResult::new);
+    }
+
+    /** Concrete Dex Step input for the listInboxThreadEmails result. */
+    public static final class ListInboxThreadEmailsResult
+            extends QueryResult<InboxThreadEmailPage> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public ListInboxThreadEmailsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxThreadEmailPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the listInboxThreadEmails query to a named Resend connection and its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<
+                            I,
+                            ListInboxThreadEmailsInput,
+                            InboxThreadEmailPage,
+                            ListInboxThreadEmailsResult>
+                    newListInboxThreadEmailsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListInboxThreadEmailsInput, InboxThreadEmailPage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListInboxThreadEmailsInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListInboxThreadEmailsResult::new);
+    }
+
+    /** Concrete Dex Step input for the getInboxThreadEmail result. */
+    public static final class GetInboxThreadEmailResult extends QueryResult<InboxThreadEmail> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public GetInboxThreadEmailResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxThreadEmail value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the getInboxThreadEmail query to a named Resend connection and its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<
+                            I,
+                            GetInboxThreadEmailInput,
+                            InboxThreadEmail,
+                            GetInboxThreadEmailResult>
+                    newGetInboxThreadEmailStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetInboxThreadEmailInput, InboxThreadEmail> operation,
+                            ConnectionRef connection,
+                            Function<I, GetInboxThreadEmailInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetInboxThreadEmailResult::new);
+    }
+
+    /** Concrete Dex Step input for the listInboxDrafts result. */
+    public static final class ListInboxDraftsResult extends QueryResult<InboxDraftPage> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public ListInboxDraftsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxDraftPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the listInboxDrafts query to a named Resend connection and its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, ListInboxDraftsInput, InboxDraftPage, ListInboxDraftsResult>
+                    newListInboxDraftsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListInboxDraftsInput, InboxDraftPage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListInboxDraftsInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListInboxDraftsResult::new);
+    }
+
+    /** Concrete Dex Step input for the getInboxDraft result. */
+    public static final class GetInboxDraftResult extends QueryResult<InboxDraft> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public GetInboxDraftResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") InboxDraft value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the getInboxDraft query to a named Resend connection and its branch targets. */
+    public static <I>
+            QueryStep.ConfigBuilder<I, GetInboxDraftInput, InboxDraft, GetInboxDraftResult>
+                    newGetInboxDraftStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<GetInboxDraftInput, InboxDraft> operation,
+                            ConnectionRef connection,
+                            Function<I, GetInboxDraftInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                GetInboxDraftResult::new);
+    }
+
+    /** Concrete Dex Step input for the listBroadcastRecipients result. */
+    public static final class ListBroadcastRecipientsResult
+            extends QueryResult<BroadcastRecipientPage> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public ListBroadcastRecipientsResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") BroadcastRecipientPage value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Bind the listBroadcastRecipients query to a named Resend connection and its branch targets.
+     */
+    public static <I>
+            QueryStep.ConfigBuilder<
+                            I,
+                            ListBroadcastRecipientsInput,
+                            BroadcastRecipientPage,
+                            ListBroadcastRecipientsResult>
+                    newListBroadcastRecipientsStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Query<ListBroadcastRecipientsInput, BroadcastRecipientPage> operation,
+                            ConnectionRef connection,
+                            Function<I, ListBroadcastRecipientsInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return QueryStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ListBroadcastRecipientsResult::new);
     }
 
     /** Concrete Dex Step input for the getLog result. */

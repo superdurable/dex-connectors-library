@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, ListEmailAttachmentsInput, EmailAttachment, EmailAttachmentPage, GetEmailAttachmentInput, ListReceivedEmailsInput, ReceivedEmail, ReceivedEmailPage, GetReceivedEmailInput, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, ListSegmentContactsInput, Contact, ContactPage, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, ListContactImportsInput, ContactImportCounts, ContactImport, ContactImportPage, GetContactImportInput, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, ListBroadcastClickedLinksInput, BroadcastClickedLink, BroadcastClickedLinkPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, ListLogsInput, RequestLog, RequestLogPage, GetLogInput, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, ListWebhookEventAttemptsInput, WebhookEventAttempt, WebhookEventAttemptPage, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxInput, Inbox, ListInboxesInput, InboxPage, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, GetInboxThreadInput, InboxThreadReference, GetDomainClaimInput, DomainClaimRecord, DomainClaim } from './models.js';
-import { parseExactIntegerJSON, SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, ListEmailAttachmentsInputSchema, EmailAttachmentSchema, EmailAttachmentPageSchema, GetEmailAttachmentInputSchema, ListReceivedEmailsInputSchema, ReceivedEmailSchema, ReceivedEmailPageSchema, GetReceivedEmailInputSchema, ListReceivedEmailAttachmentsInputSchema, GetReceivedEmailAttachmentInputSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, ListContactImportsInputSchema, ContactImportCountsSchema, ContactImportSchema, ContactImportPageSchema, GetContactImportInputSchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, ListBroadcastClickedLinksInputSchema, BroadcastClickedLinkSchema, BroadcastClickedLinkPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, ListLogsInputSchema, RequestLogSchema, RequestLogPageSchema, GetLogInputSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, ListWebhookEventAttemptsInputSchema, WebhookEventAttemptSchema, WebhookEventAttemptPageSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxInputSchema, InboxSchema, ListInboxesInputSchema, InboxPageSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema } from './models.js';
-import { ProviderID, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, ListEmailAttachmentsDefinition, GetEmailAttachmentDefinition, ListReceivedEmailsDefinition, GetReceivedEmailDefinition, ListReceivedEmailAttachmentsDefinition, GetReceivedEmailAttachmentDefinition, GetSegmentDefinition, ListSegmentsDefinition, ListSegmentContactsDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, ListContactImportsDefinition, GetContactImportDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, ListBroadcastClickedLinksDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, ListLogsDefinition, GetLogDefinition, GetTemplateDefinition, ListTemplatesDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, ListWebhookEventAttemptsDefinition, GetAutomationDefinition, ListAutomationsDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxDefinition, ListInboxesDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, GetInboxThreadDefinition, GetDomainClaimDefinition } from './definitions.js';
+import type { SendEmailInput, SentEmail, GetEmailInput, Email, ListEmailsInput, EmailPage, GetTopicInput, Topic, ListTopicsInput, TopicPage, ListEmailAttachmentsInput, EmailAttachment, EmailAttachmentPage, GetEmailAttachmentInput, ListReceivedEmailsInput, ReceivedEmail, ReceivedEmailPage, GetReceivedEmailInput, ListReceivedEmailAttachmentsInput, GetReceivedEmailAttachmentInput, GetSegmentInput, Segment, ListSegmentsInput, SegmentPage, ListSegmentContactsInput, Contact, ContactPage, ListContactSegmentsInput, GetContactTopicsInput, ContactTopic, ContactTopicPage, ListContactImportsInput, ContactImportCounts, ContactImport, ContactImportPage, GetContactImportInput, GetBroadcastInput, Broadcast, ListBroadcastsInput, BroadcastPage, ListBroadcastRecipientsInput, BroadcastRecipient, BroadcastRecipientPage, ListBroadcastClickedLinksInput, BroadcastClickedLink, BroadcastClickedLinkPage, GetContactInput, ListContactsInput, GetDomainInput, Domain, ListDomainsInput, DomainPage, ListLogsInput, RequestLog, RequestLogPage, GetLogInput, GetTemplateInput, Template, ListTemplatesInput, TemplatePage, ListSuppressionsInput, Suppression, SuppressionPage, GetSuppressionInput, GetWebhookInput, Webhook, ListWebhooksInput, WebhookPage, ListWebhookEventsInput, WebhookEvent, WebhookEventPage, GetWebhookEventInput, ListWebhookEventAttemptsInput, WebhookEventAttempt, WebhookEventAttemptPage, GetAutomationInput, Automation, ListAutomationsInput, AutomationPage, ListAutomationRunsInput, AutomationRun, AutomationRunPage, GetAutomationRunInput, GetInboxInput, Inbox, ListInboxesInput, InboxPage, GetInboxAgentInput, InboxAgentSettings, ListInboxLabelsInput, InboxLabel, InboxLabelList, ListInboxThreadsInput, InboxThread, InboxThreadPage, SearchInboxThreadsInput, GetInboxThreadInput, InboxThreadReference, ListInboxThreadEmailsInput, InboxThreadEmail, InboxThreadEmailPage, GetInboxThreadEmailInput, ListInboxDraftsInput, InboxDraft, InboxDraftPage, GetInboxDraftInput, GetDomainClaimInput, DomainClaimRecord, DomainClaim } from './models.js';
+import { parseExactIntegerJSON, SendEmailInputSchema, SentEmailSchema, GetEmailInputSchema, EmailSchema, ListEmailsInputSchema, EmailPageSchema, GetTopicInputSchema, TopicSchema, ListTopicsInputSchema, TopicPageSchema, ListEmailAttachmentsInputSchema, EmailAttachmentSchema, EmailAttachmentPageSchema, GetEmailAttachmentInputSchema, ListReceivedEmailsInputSchema, ReceivedEmailSchema, ReceivedEmailPageSchema, GetReceivedEmailInputSchema, ListReceivedEmailAttachmentsInputSchema, GetReceivedEmailAttachmentInputSchema, GetSegmentInputSchema, SegmentSchema, ListSegmentsInputSchema, SegmentPageSchema, ListSegmentContactsInputSchema, ContactSchema, ContactPageSchema, ListContactSegmentsInputSchema, GetContactTopicsInputSchema, ContactTopicSchema, ContactTopicPageSchema, ListContactImportsInputSchema, ContactImportCountsSchema, ContactImportSchema, ContactImportPageSchema, GetContactImportInputSchema, GetBroadcastInputSchema, BroadcastSchema, ListBroadcastsInputSchema, BroadcastPageSchema, ListBroadcastRecipientsInputSchema, BroadcastRecipientSchema, BroadcastRecipientPageSchema, ListBroadcastClickedLinksInputSchema, BroadcastClickedLinkSchema, BroadcastClickedLinkPageSchema, GetContactInputSchema, ListContactsInputSchema, GetDomainInputSchema, DomainSchema, ListDomainsInputSchema, DomainPageSchema, ListLogsInputSchema, RequestLogSchema, RequestLogPageSchema, GetLogInputSchema, GetTemplateInputSchema, TemplateSchema, ListTemplatesInputSchema, TemplatePageSchema, ListSuppressionsInputSchema, SuppressionSchema, SuppressionPageSchema, GetSuppressionInputSchema, GetWebhookInputSchema, WebhookSchema, ListWebhooksInputSchema, WebhookPageSchema, ListWebhookEventsInputSchema, WebhookEventSchema, WebhookEventPageSchema, GetWebhookEventInputSchema, ListWebhookEventAttemptsInputSchema, WebhookEventAttemptSchema, WebhookEventAttemptPageSchema, GetAutomationInputSchema, AutomationSchema, ListAutomationsInputSchema, AutomationPageSchema, ListAutomationRunsInputSchema, AutomationRunSchema, AutomationRunPageSchema, GetAutomationRunInputSchema, GetInboxInputSchema, InboxSchema, ListInboxesInputSchema, InboxPageSchema, GetInboxAgentInputSchema, InboxAgentSettingsSchema, ListInboxLabelsInputSchema, InboxLabelSchema, InboxLabelListSchema, ListInboxThreadsInputSchema, InboxThreadSchema, InboxThreadPageSchema, SearchInboxThreadsInputSchema, GetInboxThreadInputSchema, InboxThreadReferenceSchema, ListInboxThreadEmailsInputSchema, InboxThreadEmailSchema, InboxThreadEmailPageSchema, GetInboxThreadEmailInputSchema, ListInboxDraftsInputSchema, InboxDraftSchema, InboxDraftPageSchema, GetInboxDraftInputSchema, GetDomainClaimInputSchema, DomainClaimRecordSchema, DomainClaimSchema } from './models.js';
+import { ProviderID, SendEmailDefinition, GetEmailDefinition, ListEmailsDefinition, GetTopicDefinition, ListTopicsDefinition, ListEmailAttachmentsDefinition, GetEmailAttachmentDefinition, ListReceivedEmailsDefinition, GetReceivedEmailDefinition, ListReceivedEmailAttachmentsDefinition, GetReceivedEmailAttachmentDefinition, GetSegmentDefinition, ListSegmentsDefinition, ListSegmentContactsDefinition, ListContactSegmentsDefinition, GetContactTopicsDefinition, ListContactImportsDefinition, GetContactImportDefinition, GetBroadcastDefinition, ListBroadcastsDefinition, ListBroadcastRecipientsDefinition, ListBroadcastClickedLinksDefinition, GetContactDefinition, ListContactsDefinition, GetDomainDefinition, ListDomainsDefinition, ListLogsDefinition, GetLogDefinition, GetTemplateDefinition, ListTemplatesDefinition, ListSuppressionsDefinition, GetSuppressionDefinition, GetWebhookDefinition, ListWebhooksDefinition, ListWebhookEventsDefinition, GetWebhookEventDefinition, ListWebhookEventAttemptsDefinition, GetAutomationDefinition, ListAutomationsDefinition, ListAutomationRunsDefinition, GetAutomationRunDefinition, GetInboxDefinition, ListInboxesDefinition, GetInboxAgentDefinition, ListInboxLabelsDefinition, ListInboxThreadsDefinition, SearchInboxThreadsDefinition, GetInboxThreadDefinition, ListInboxThreadEmailsDefinition, GetInboxThreadEmailDefinition, ListInboxDraftsDefinition, GetInboxDraftDefinition, GetDomainClaimDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SendEmailInput in scripted cases. */
@@ -218,6 +218,24 @@ export const emptyListBroadcastsInput: ListBroadcastsInput = ListBroadcastsInput
 });
 /** Go zero value for BroadcastPage in scripted cases. */
 export const emptyBroadcastPage: BroadcastPage = BroadcastPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for ListBroadcastRecipientsInput in scripted cases. */
+export const emptyListBroadcastRecipientsInput: ListBroadcastRecipientsInput = ListBroadcastRecipientsInputSchema.parse({
+  "id": '',
+  "type": '',
+});
+/** Go zero value for BroadcastRecipient in scripted cases. */
+export const emptyBroadcastRecipient: BroadcastRecipient = BroadcastRecipientSchema.parse({
+  "id": '',
+  "contact_id": '',
+  "email": '',
+  "count": 0,
+  "bounce_type": '',
+});
+/** Go zero value for BroadcastRecipientPage in scripted cases. */
+export const emptyBroadcastRecipientPage: BroadcastRecipientPage = BroadcastRecipientPageSchema.parse({
   "data": [],
   "has_more": false,
 });
@@ -479,6 +497,30 @@ export const emptyInboxLabel: InboxLabel = InboxLabelSchema.parse({
 export const emptyInboxLabelList: InboxLabelList = InboxLabelListSchema.parse({
   "data": [],
 });
+/** Go zero value for ListInboxThreadsInput in scripted cases. */
+export const emptyListInboxThreadsInput: ListInboxThreadsInput = ListInboxThreadsInputSchema.parse({
+  "inboxId": '',
+});
+/** Go zero value for InboxThread in scripted cases. */
+export const emptyInboxThread: InboxThread = InboxThreadSchema.parse({
+  "id": '',
+  "subject": '',
+  "folder": '',
+  "read": false,
+  "email_count": 0,
+  "has_attachment": false,
+  "has_draft": false,
+  "received_at": '',
+});
+/** Go zero value for InboxThreadPage in scripted cases. */
+export const emptyInboxThreadPage: InboxThreadPage = InboxThreadPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for SearchInboxThreadsInput in scripted cases. */
+export const emptySearchInboxThreadsInput: SearchInboxThreadsInput = SearchInboxThreadsInputSchema.parse({
+  "inboxId": '',
+});
 /** Go zero value for GetInboxThreadInput in scripted cases. */
 export const emptyGetInboxThreadInput: GetInboxThreadInput = GetInboxThreadInputSchema.parse({
   "inboxId": '',
@@ -489,6 +531,57 @@ export const emptyInboxThreadReference: InboxThreadReference = InboxThreadRefere
   "id": '',
   "folder": '',
   "read": false,
+});
+/** Go zero value for ListInboxThreadEmailsInput in scripted cases. */
+export const emptyListInboxThreadEmailsInput: ListInboxThreadEmailsInput = ListInboxThreadEmailsInputSchema.parse({
+  "inboxId": '',
+  "threadId": '',
+});
+/** Go zero value for InboxThreadEmail in scripted cases. */
+export const emptyInboxThreadEmail: InboxThreadEmail = InboxThreadEmailSchema.parse({
+  "id": '',
+  "direction": '',
+  "from": '',
+  "to": [],
+  "subject": '',
+  "read": false,
+  "received_at": '',
+});
+/** Go zero value for InboxThreadEmailPage in scripted cases. */
+export const emptyInboxThreadEmailPage: InboxThreadEmailPage = InboxThreadEmailPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetInboxThreadEmailInput in scripted cases. */
+export const emptyGetInboxThreadEmailInput: GetInboxThreadEmailInput = GetInboxThreadEmailInputSchema.parse({
+  "inboxId": '',
+  "threadId": '',
+  "emailId": '',
+});
+/** Go zero value for ListInboxDraftsInput in scripted cases. */
+export const emptyListInboxDraftsInput: ListInboxDraftsInput = ListInboxDraftsInputSchema.parse({
+  "inboxId": '',
+});
+/** Go zero value for InboxDraft in scripted cases. */
+export const emptyInboxDraft: InboxDraft = InboxDraftSchema.parse({
+  "id": '',
+  "type": '',
+  "thread_id": '',
+  "reply_to_email_id": '',
+  "subject": '',
+  "to": [],
+  "created_at": '',
+  "updated_at": '',
+});
+/** Go zero value for InboxDraftPage in scripted cases. */
+export const emptyInboxDraftPage: InboxDraftPage = InboxDraftPageSchema.parse({
+  "data": [],
+  "has_more": false,
+});
+/** Go zero value for GetInboxDraftInput in scripted cases. */
+export const emptyGetInboxDraftInput: GetInboxDraftInput = GetInboxDraftInputSchema.parse({
+  "inboxId": '',
+  "draftId": '',
 });
 /** Go zero value for GetDomainClaimInput in scripted cases. */
 export const emptyGetDomainClaimInput: GetDomainClaimInput = GetDomainClaimInputSchema.parse({
@@ -888,6 +981,24 @@ export function listBroadcastsListBroadcastsDefault(): Case<BroadcastPage> {
 }
 /** Default listBroadcasts scenario. */
 export function listBroadcastsDefault(): Case<BroadcastPage> { return listBroadcastsListBroadcastsDefault(); }
+
+/** Script the listed branch. */
+export function listBroadcastRecipientsListed(value: BroadcastRecipientPage, failure?: Failure): Case<BroadcastRecipientPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBroadcastRecipientsProviderRejected(value: BroadcastRecipientPage, failure?: Failure): Case<BroadcastRecipientPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBroadcastRecipientsInvalidResponse(value: BroadcastRecipientPage, failure?: Failure): Case<BroadcastRecipientPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBroadcastRecipientsDefect(value: BroadcastRecipientPage, failure?: Failure): Case<BroadcastRecipientPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBroadcastRecipients. */
+export function listBroadcastRecipientsRetry(failure: Failure, retryAfterMs = 0): Case<BroadcastRecipientPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listBroadcastRecipientsDefault for listBroadcastRecipients. */
+export function listBroadcastRecipientsListBroadcastRecipientsDefault(): Case<BroadcastRecipientPage> {
+  const value = BroadcastRecipientPageSchema.parse(parseExactIntegerJSON("{\"data\":[{\"bounce_type\":\"\",\"contact_id\":\"\",\"count\":0,\"email\":\"reader@example.test\",\"id\":\"recipient-1\"}],\"has_more\":false}"));
+  return branchCase("listed", value);
+}
+/** Default listBroadcastRecipients scenario. */
+export function listBroadcastRecipientsDefault(): Case<BroadcastRecipientPage> { return listBroadcastRecipientsListBroadcastRecipientsDefault(); }
 
 /** Script the listed branch. */
 export function listBroadcastClickedLinksListed(value: BroadcastClickedLinkPage, failure?: Failure): Case<BroadcastClickedLinkPage> { return branchCase("listed", value, failure); }
@@ -1345,6 +1456,46 @@ export function listInboxLabelsListInboxLabelsDefault(): Case<InboxLabelList> {
 /** Default listInboxLabels scenario. */
 export function listInboxLabelsDefault(): Case<InboxLabelList> { return listInboxLabelsListInboxLabelsDefault(); }
 
+/** Script the listed branch. */
+export function listInboxThreadsListed(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listInboxThreadsNotFound(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listInboxThreadsProviderRejected(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInboxThreadsInvalidResponse(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInboxThreadsDefect(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInboxThreads. */
+export function listInboxThreadsRetry(failure: Failure, retryAfterMs = 0): Case<InboxThreadPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listInboxThreadsDefault for listInboxThreads. */
+export function listInboxThreadsListInboxThreadsDefault(): Case<InboxThreadPage> {
+  const value = InboxThreadPageSchema.parse(parseExactIntegerJSON("{\"data\":[{\"email_count\":0,\"folder\":\"inbox\",\"has_attachment\":false,\"has_draft\":false,\"id\":\"thread-1\",\"read\":false,\"received_at\":\"\",\"subject\":\"Hello\"}],\"has_more\":false}"));
+  return branchCase("listed", value);
+}
+/** Default listInboxThreads scenario. */
+export function listInboxThreadsDefault(): Case<InboxThreadPage> { return listInboxThreadsListInboxThreadsDefault(); }
+
+/** Script the listed branch. */
+export function searchInboxThreadsListed(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function searchInboxThreadsNotFound(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function searchInboxThreadsProviderRejected(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchInboxThreadsInvalidResponse(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchInboxThreadsDefect(value: InboxThreadPage, failure?: Failure): Case<InboxThreadPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchInboxThreads. */
+export function searchInboxThreadsRetry(failure: Failure, retryAfterMs = 0): Case<InboxThreadPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario searchInboxThreadsDefault for searchInboxThreads. */
+export function searchInboxThreadsSearchInboxThreadsDefault(): Case<InboxThreadPage> {
+  const value = InboxThreadPageSchema.parse(parseExactIntegerJSON("{\"data\":[{\"email_count\":0,\"folder\":\"inbox\",\"has_attachment\":false,\"has_draft\":false,\"id\":\"thread-1\",\"matched_email_id\":\"email-1\",\"read\":false,\"received_at\":\"\",\"subject\":\"Hello\"}],\"has_more\":false}"));
+  return branchCase("listed", value);
+}
+/** Default searchInboxThreads scenario. */
+export function searchInboxThreadsDefault(): Case<InboxThreadPage> { return searchInboxThreadsSearchInboxThreadsDefault(); }
+
 /** Script the found branch. */
 export function getInboxThreadFound(value: InboxThreadReference, failure?: Failure): Case<InboxThreadReference> { return branchCase("found", value, failure); }
 /** Script the notFound branch. */
@@ -1364,6 +1515,86 @@ export function getInboxThreadGetInboxThreadDefault(): Case<InboxThreadReference
 }
 /** Default getInboxThread scenario. */
 export function getInboxThreadDefault(): Case<InboxThreadReference> { return getInboxThreadGetInboxThreadDefault(); }
+
+/** Script the listed branch. */
+export function listInboxThreadEmailsListed(value: InboxThreadEmailPage, failure?: Failure): Case<InboxThreadEmailPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listInboxThreadEmailsNotFound(value: InboxThreadEmailPage, failure?: Failure): Case<InboxThreadEmailPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listInboxThreadEmailsProviderRejected(value: InboxThreadEmailPage, failure?: Failure): Case<InboxThreadEmailPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInboxThreadEmailsInvalidResponse(value: InboxThreadEmailPage, failure?: Failure): Case<InboxThreadEmailPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInboxThreadEmailsDefect(value: InboxThreadEmailPage, failure?: Failure): Case<InboxThreadEmailPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInboxThreadEmails. */
+export function listInboxThreadEmailsRetry(failure: Failure, retryAfterMs = 0): Case<InboxThreadEmailPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listInboxThreadEmailsDefault for listInboxThreadEmails. */
+export function listInboxThreadEmailsListInboxThreadEmailsDefault(): Case<InboxThreadEmailPage> {
+  const value = InboxThreadEmailPageSchema.parse(parseExactIntegerJSON("{\"data\":[{\"direction\":\"inbound\",\"from\":\"customer@example.test\",\"id\":\"email-1\",\"read\":false,\"received_at\":\"\",\"subject\":\"Hello\",\"to\":[\"support@example.test\"]}],\"has_more\":false}"));
+  return branchCase("listed", value);
+}
+/** Default listInboxThreadEmails scenario. */
+export function listInboxThreadEmailsDefault(): Case<InboxThreadEmailPage> { return listInboxThreadEmailsListInboxThreadEmailsDefault(); }
+
+/** Script the found branch. */
+export function getInboxThreadEmailFound(value: InboxThreadEmail, failure?: Failure): Case<InboxThreadEmail> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInboxThreadEmailNotFound(value: InboxThreadEmail, failure?: Failure): Case<InboxThreadEmail> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInboxThreadEmailProviderRejected(value: InboxThreadEmail, failure?: Failure): Case<InboxThreadEmail> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInboxThreadEmailInvalidResponse(value: InboxThreadEmail, failure?: Failure): Case<InboxThreadEmail> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInboxThreadEmailDefect(value: InboxThreadEmail, failure?: Failure): Case<InboxThreadEmail> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInboxThreadEmail. */
+export function getInboxThreadEmailRetry(failure: Failure, retryAfterMs = 0): Case<InboxThreadEmail> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getInboxThreadEmailDefault for getInboxThreadEmail. */
+export function getInboxThreadEmailGetInboxThreadEmailDefault(): Case<InboxThreadEmail> {
+  const value = InboxThreadEmailSchema.parse(parseExactIntegerJSON("{\"direction\":\"inbound\",\"from\":\"customer@example.test\",\"id\":\"email-1\",\"read\":false,\"received_at\":\"\",\"subject\":\"Hello\",\"to\":[\"support@example.test\"]}"));
+  return branchCase("found", value);
+}
+/** Default getInboxThreadEmail scenario. */
+export function getInboxThreadEmailDefault(): Case<InboxThreadEmail> { return getInboxThreadEmailGetInboxThreadEmailDefault(); }
+
+/** Script the listed branch. */
+export function listInboxDraftsListed(value: InboxDraftPage, failure?: Failure): Case<InboxDraftPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listInboxDraftsNotFound(value: InboxDraftPage, failure?: Failure): Case<InboxDraftPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listInboxDraftsProviderRejected(value: InboxDraftPage, failure?: Failure): Case<InboxDraftPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInboxDraftsInvalidResponse(value: InboxDraftPage, failure?: Failure): Case<InboxDraftPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInboxDraftsDefect(value: InboxDraftPage, failure?: Failure): Case<InboxDraftPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInboxDrafts. */
+export function listInboxDraftsRetry(failure: Failure, retryAfterMs = 0): Case<InboxDraftPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listInboxDraftsDefault for listInboxDrafts. */
+export function listInboxDraftsListInboxDraftsDefault(): Case<InboxDraftPage> {
+  const value = InboxDraftPageSchema.parse(parseExactIntegerJSON("{\"data\":[{\"created_at\":\"\",\"id\":\"draft-1\",\"reply_to_email_id\":\"\",\"subject\":\"Hello\",\"thread_id\":\"\",\"to\":null,\"type\":\"standalone\",\"updated_at\":\"\"}],\"has_more\":false}"));
+  return branchCase("listed", value);
+}
+/** Default listInboxDrafts scenario. */
+export function listInboxDraftsDefault(): Case<InboxDraftPage> { return listInboxDraftsListInboxDraftsDefault(); }
+
+/** Script the found branch. */
+export function getInboxDraftFound(value: InboxDraft, failure?: Failure): Case<InboxDraft> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInboxDraftNotFound(value: InboxDraft, failure?: Failure): Case<InboxDraft> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInboxDraftProviderRejected(value: InboxDraft, failure?: Failure): Case<InboxDraft> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInboxDraftInvalidResponse(value: InboxDraft, failure?: Failure): Case<InboxDraft> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInboxDraftDefect(value: InboxDraft, failure?: Failure): Case<InboxDraft> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInboxDraft. */
+export function getInboxDraftRetry(failure: Failure, retryAfterMs = 0): Case<InboxDraft> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getInboxDraftDefault for getInboxDraft. */
+export function getInboxDraftGetInboxDraftDefault(): Case<InboxDraft> {
+  const value = InboxDraftSchema.parse(parseExactIntegerJSON("{\"created_at\":\"\",\"id\":\"draft-1\",\"reply_to_email_id\":\"\",\"subject\":\"Hello\",\"thread_id\":\"\",\"to\":null,\"type\":\"standalone\",\"updated_at\":\"\"}"));
+  return branchCase("found", value);
+}
+/** Default getInboxDraft scenario. */
+export function getInboxDraftDefault(): Case<InboxDraft> { return getInboxDraftGetInboxDraftDefault(); }
 
 /** Script the found branch. */
 export function getDomainClaimFound(value: DomainClaim, failure?: Failure): Case<DomainClaim> { return branchCase("found", value, failure); }
@@ -1407,6 +1638,7 @@ export class GeneratedMock implements Operations {
   readonly #getContactImport: MockQuery<GetContactImportInput, ContactImport>;
   readonly #getBroadcast: MockQuery<GetBroadcastInput, Broadcast>;
   readonly #listBroadcasts: MockQuery<ListBroadcastsInput, BroadcastPage>;
+  readonly #listBroadcastRecipients: MockQuery<ListBroadcastRecipientsInput, BroadcastRecipientPage>;
   readonly #listBroadcastClickedLinks: MockQuery<ListBroadcastClickedLinksInput, BroadcastClickedLinkPage>;
   readonly #getContact: MockQuery<GetContactInput, Contact>;
   readonly #listContacts: MockQuery<ListContactsInput, ContactPage>;
@@ -1431,7 +1663,13 @@ export class GeneratedMock implements Operations {
   readonly #listInboxes: MockQuery<ListInboxesInput, InboxPage>;
   readonly #getInboxAgent: MockQuery<GetInboxAgentInput, InboxAgentSettings>;
   readonly #listInboxLabels: MockQuery<ListInboxLabelsInput, InboxLabelList>;
+  readonly #listInboxThreads: MockQuery<ListInboxThreadsInput, InboxThreadPage>;
+  readonly #searchInboxThreads: MockQuery<SearchInboxThreadsInput, InboxThreadPage>;
   readonly #getInboxThread: MockQuery<GetInboxThreadInput, InboxThreadReference>;
+  readonly #listInboxThreadEmails: MockQuery<ListInboxThreadEmailsInput, InboxThreadEmailPage>;
+  readonly #getInboxThreadEmail: MockQuery<GetInboxThreadEmailInput, InboxThreadEmail>;
+  readonly #listInboxDrafts: MockQuery<ListInboxDraftsInput, InboxDraftPage>;
+  readonly #getInboxDraft: MockQuery<GetInboxDraftInput, InboxDraft>;
   readonly #getDomainClaim: MockQuery<GetDomainClaimInput, DomainClaim>;
   readonly #connection: Connection;
 
@@ -1456,6 +1694,7 @@ export class GeneratedMock implements Operations {
     this.#getContactImport = newQuery<GetContactImportInput, ContactImport>(GetContactImportDefinition).default(getContactImportDefault());
     this.#getBroadcast = newQuery<GetBroadcastInput, Broadcast>(GetBroadcastDefinition).default(getBroadcastDefault());
     this.#listBroadcasts = newQuery<ListBroadcastsInput, BroadcastPage>(ListBroadcastsDefinition).default(listBroadcastsDefault());
+    this.#listBroadcastRecipients = newQuery<ListBroadcastRecipientsInput, BroadcastRecipientPage>(ListBroadcastRecipientsDefinition).default(listBroadcastRecipientsDefault());
     this.#listBroadcastClickedLinks = newQuery<ListBroadcastClickedLinksInput, BroadcastClickedLinkPage>(ListBroadcastClickedLinksDefinition).default(listBroadcastClickedLinksDefault());
     this.#getContact = newQuery<GetContactInput, Contact>(GetContactDefinition).default(getContactDefault());
     this.#listContacts = newQuery<ListContactsInput, ContactPage>(ListContactsDefinition).default(listContactsDefault());
@@ -1480,7 +1719,13 @@ export class GeneratedMock implements Operations {
     this.#listInboxes = newQuery<ListInboxesInput, InboxPage>(ListInboxesDefinition).default(listInboxesDefault());
     this.#getInboxAgent = newQuery<GetInboxAgentInput, InboxAgentSettings>(GetInboxAgentDefinition).default(getInboxAgentDefault());
     this.#listInboxLabels = newQuery<ListInboxLabelsInput, InboxLabelList>(ListInboxLabelsDefinition).default(listInboxLabelsDefault());
+    this.#listInboxThreads = newQuery<ListInboxThreadsInput, InboxThreadPage>(ListInboxThreadsDefinition).default(listInboxThreadsDefault());
+    this.#searchInboxThreads = newQuery<SearchInboxThreadsInput, InboxThreadPage>(SearchInboxThreadsDefinition).default(searchInboxThreadsDefault());
     this.#getInboxThread = newQuery<GetInboxThreadInput, InboxThreadReference>(GetInboxThreadDefinition).default(getInboxThreadDefault());
+    this.#listInboxThreadEmails = newQuery<ListInboxThreadEmailsInput, InboxThreadEmailPage>(ListInboxThreadEmailsDefinition).default(listInboxThreadEmailsDefault());
+    this.#getInboxThreadEmail = newQuery<GetInboxThreadEmailInput, InboxThreadEmail>(GetInboxThreadEmailDefinition).default(getInboxThreadEmailDefault());
+    this.#listInboxDrafts = newQuery<ListInboxDraftsInput, InboxDraftPage>(ListInboxDraftsDefinition).default(listInboxDraftsDefault());
+    this.#getInboxDraft = newQuery<GetInboxDraftInput, InboxDraft>(GetInboxDraftDefinition).default(getInboxDraftDefault());
     this.#getDomainClaim = newQuery<GetDomainClaimInput, DomainClaim>(GetDomainClaimDefinition).default(getDomainClaimDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
@@ -1506,6 +1751,7 @@ export class GeneratedMock implements Operations {
   getContactImport(): MockQuery<GetContactImportInput, ContactImport> { return this.#getContactImport; }
   getBroadcast(): MockQuery<GetBroadcastInput, Broadcast> { return this.#getBroadcast; }
   listBroadcasts(): MockQuery<ListBroadcastsInput, BroadcastPage> { return this.#listBroadcasts; }
+  listBroadcastRecipients(): MockQuery<ListBroadcastRecipientsInput, BroadcastRecipientPage> { return this.#listBroadcastRecipients; }
   listBroadcastClickedLinks(): MockQuery<ListBroadcastClickedLinksInput, BroadcastClickedLinkPage> { return this.#listBroadcastClickedLinks; }
   getContact(): MockQuery<GetContactInput, Contact> { return this.#getContact; }
   listContacts(): MockQuery<ListContactsInput, ContactPage> { return this.#listContacts; }
@@ -1530,7 +1776,13 @@ export class GeneratedMock implements Operations {
   listInboxes(): MockQuery<ListInboxesInput, InboxPage> { return this.#listInboxes; }
   getInboxAgent(): MockQuery<GetInboxAgentInput, InboxAgentSettings> { return this.#getInboxAgent; }
   listInboxLabels(): MockQuery<ListInboxLabelsInput, InboxLabelList> { return this.#listInboxLabels; }
+  listInboxThreads(): MockQuery<ListInboxThreadsInput, InboxThreadPage> { return this.#listInboxThreads; }
+  searchInboxThreads(): MockQuery<SearchInboxThreadsInput, InboxThreadPage> { return this.#searchInboxThreads; }
   getInboxThread(): MockQuery<GetInboxThreadInput, InboxThreadReference> { return this.#getInboxThread; }
+  listInboxThreadEmails(): MockQuery<ListInboxThreadEmailsInput, InboxThreadEmailPage> { return this.#listInboxThreadEmails; }
+  getInboxThreadEmail(): MockQuery<GetInboxThreadEmailInput, InboxThreadEmail> { return this.#getInboxThreadEmail; }
+  listInboxDrafts(): MockQuery<ListInboxDraftsInput, InboxDraftPage> { return this.#listInboxDrafts; }
+  getInboxDraft(): MockQuery<GetInboxDraftInput, InboxDraft> { return this.#getInboxDraft; }
   getDomainClaim(): MockQuery<GetDomainClaimInput, DomainClaim> { return this.#getDomainClaim; }
   assertNoFailures(): void {
     this.#sendEmail.assertNoFailures();
@@ -1553,6 +1805,7 @@ export class GeneratedMock implements Operations {
     this.#getContactImport.assertNoFailures();
     this.#getBroadcast.assertNoFailures();
     this.#listBroadcasts.assertNoFailures();
+    this.#listBroadcastRecipients.assertNoFailures();
     this.#listBroadcastClickedLinks.assertNoFailures();
     this.#getContact.assertNoFailures();
     this.#listContacts.assertNoFailures();
@@ -1577,7 +1830,13 @@ export class GeneratedMock implements Operations {
     this.#listInboxes.assertNoFailures();
     this.#getInboxAgent.assertNoFailures();
     this.#listInboxLabels.assertNoFailures();
+    this.#listInboxThreads.assertNoFailures();
+    this.#searchInboxThreads.assertNoFailures();
     this.#getInboxThread.assertNoFailures();
+    this.#listInboxThreadEmails.assertNoFailures();
+    this.#getInboxThreadEmail.assertNoFailures();
+    this.#listInboxDrafts.assertNoFailures();
+    this.#getInboxDraft.assertNoFailures();
     this.#getDomainClaim.assertNoFailures();
   }
 }

@@ -281,3 +281,134 @@ export function getInbox(input: Models.GetInboxInput): string {
 export function listInboxes(input: Models.ListInboxesInput): string {
   return `/inboxes` + page(input.limit, input.after);
 }
+
+function cursorFields(limit = 0, after = '', before = ''): Record<string, string> {
+  if (!Number.isInteger(limit) || limit < 0 || limit > 100 || (after && before))
+    throw new TypeError('invalid Resend pagination');
+  return { limit: limit ? String(limit) : '', after, before };
+}
+
+function filteredPath(path: string, fields: Record<string, string>): string {
+  const parts: string[] = [];
+  for (const key of Object.keys(fields).sort()) {
+    const value = fields[key];
+    if (typeof value !== 'string') throw new TypeError('invalid Resend query parameter');
+    if (value) parts.push(key + '=' + escape(value, true));
+  }
+  return parts.length ? path + '?' + parts.join('&') : path;
+}
+
+function optionalFlag(value?: boolean): string {
+  if (value == null) return '';
+  if (typeof value !== 'boolean') throw new TypeError('invalid Resend filter flag');
+  return String(value);
+}
+
+function joinedFilter(values: string[] = [], maximum: number): string {
+  if (
+    !Array.isArray(values) ||
+    values.length > maximum ||
+    values.some((value) => typeof value !== 'string' || /^\p{White_Space}*$/u.test(value))
+  )
+    throw new TypeError('invalid Resend filter list');
+  return values.join(',');
+}
+
+function threadFields(input: Models.ListInboxThreadsInput): Record<string, string> {
+  const folders = input.folders ?? [];
+  if (
+    !Array.isArray(folders) ||
+    folders.some((folder) => !['inbox', 'archive', 'spam', 'sent', 'trash'].includes(folder))
+  )
+    throw new TypeError('invalid inbox folder');
+  return {
+    ...cursorFields(input.limit, input.after, input.before),
+    folders: folders.join(','),
+    labels: joinedFilter(input.labels, 50),
+    read: optionalFlag(input.read),
+  };
+}
+
+/** Build the filtered thread listing. */
+export function listInboxThreads(input: Models.ListInboxThreadsInput): string {
+  return filteredPath('/inboxes/' + segment(input.inboxId) + '/threads', threadFields(input));
+}
+
+/** Build a search with thread, participant, time and attachment filters. */
+export function searchInboxThreads(input: Models.SearchInboxThreadsInput): string {
+  const query = input.query ?? '';
+  if (typeof query !== 'string' || Buffer.byteLength(query) > 256)
+    throw new TypeError('invalid inbox search query');
+  // Go appends /search to URL.Path, then re-escapes the entire decoded path.
+  const inbox = segment(input.inboxId).replace(/%2F/g, '/').replace(/%2C/g, ',').replace(/%3B/g, ';');
+  return filteredPath('/inboxes/' + inbox + '/threads/search', {
+    ...threadFields(input),
+    query,
+    from: joinedFilter(input.from, 20),
+    to: joinedFilter(input.to, 20),
+    cc: joinedFilter(input.cc, 20),
+    bcc: joinedFilter(input.bcc, 20),
+    has_attachment: optionalFlag(input.hasAttachment),
+    start_date: input.startDate ?? '',
+    end_date: input.endDate ?? '',
+  });
+}
+
+/** Build a thread email page. */
+export function listInboxThreadEmails(input: Models.ListInboxThreadEmailsInput): string {
+  const path = '/inboxes/' + segment(input.inboxId) + '/threads/' + segment(input.threadId) + '/emails';
+  return filteredPath(path, cursorFields(input.limit, input.after, input.before));
+}
+
+/** Build a single thread email lookup. */
+export function getInboxThreadEmail(input: Models.GetInboxThreadEmailInput): string {
+  return (
+    '/inboxes/' +
+    segment(input.inboxId) +
+    '/threads/' +
+    segment(input.threadId) +
+    '/emails/' +
+    segment(input.emailId)
+  );
+}
+
+/** Build a draft page. */
+export function listInboxDrafts(input: Models.ListInboxDraftsInput): string {
+  return filteredPath(
+    '/inboxes/' + segment(input.inboxId) + '/drafts',
+    cursorFields(input.limit, input.after, input.before),
+  );
+}
+
+/** Build a single draft lookup. */
+export function getInboxDraft(input: Models.GetInboxDraftInput): string {
+  return '/inboxes/' + segment(input.inboxId) + '/drafts/' + segment(input.draftId);
+}
+
+/** Build a recipient page for a broadcast event type. */
+export function listBroadcastRecipients(input: Models.ListBroadcastRecipientsInput): string {
+  if (
+    ![
+      'sent',
+      'delivered',
+      'opened',
+      'clicked',
+      'bounced',
+      'complained',
+      'unsubscribed',
+      'suppressed',
+    ].includes(input.type)
+  )
+    throw new TypeError('invalid broadcast event type');
+  if (
+    input.bounceType &&
+    (input.type !== 'bounced' || !['permanent', 'transient', 'undetermined'].includes(input.bounceType))
+  )
+    throw new TypeError('invalid bounce filter');
+  return filteredPath('/broadcasts/' + segment(input.id) + '/recipients', {
+    ...cursorFields(input.limit, input.after),
+    type: input.type,
+    email: input.email ?? '',
+    bounce_type: input.bounceType ?? '',
+  });
+}

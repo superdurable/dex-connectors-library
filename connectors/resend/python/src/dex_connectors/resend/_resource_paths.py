@@ -282,3 +282,123 @@ def get_inbox_thread(value: models.GetInboxThreadInput) -> str:
 def get_domain_claim(value: models.GetDomainClaimInput) -> str:
     """Build the getDomainClaim route."""
     return f"/domains/{_segment(value.domain_id)}/claim"
+
+
+def _cursor_fields(limit: int, after: str, before: str) -> dict[str, str]:
+    if type(limit) is not int or not 0 <= limit <= 100 or (after and before):
+        raise ValueError("invalid Resend pagination")
+    return {"limit": str(limit) if limit else "", "after": after, "before": before}
+
+
+def _filtered_path(path: str, fields: dict[str, str]) -> str:
+    if not all(isinstance(value, str) for value in fields.values()):
+        raise ValueError("invalid Resend query parameter")
+    query = urlencode(sorted((key, value) for key, value in fields.items() if value))
+    return f"{path}?{query}" if query else path
+
+
+def _optional_flag(value: bool | None) -> str:
+    if value is None:
+        return ""
+    if type(value) is not bool:
+        raise ValueError("invalid Resend filter flag")
+    return "true" if value else "false"
+
+
+def _joined_filter(values: tuple[str, ...], maximum: int) -> str:
+    if (
+        not isinstance(values, (tuple, list))
+        or len(values) > maximum
+        or any(not isinstance(value, str) or not value.strip(_GO_SPACE) for value in values)
+    ):
+        raise ValueError("invalid Resend filter list")
+    return ",".join(values)
+
+
+def _thread_fields(value: models.ListInboxThreadsInput | models.SearchInboxThreadsInput) -> dict[str, str]:
+    if not isinstance(value.folders, (tuple, list)) or any(
+        folder not in ("inbox", "archive", "spam", "sent", "trash") for folder in value.folders
+    ):
+        raise ValueError("invalid inbox folder")
+    return {
+        **_cursor_fields(value.limit, value.after, value.before),
+        "folders": ",".join(value.folders),
+        "labels": _joined_filter(value.labels, 50),
+        "read": _optional_flag(value.read),
+    }
+
+
+def list_inbox_threads(value: models.ListInboxThreadsInput) -> str:
+    """Build the filtered thread listing."""
+    return _filtered_path(f"/inboxes/{_segment(value.inbox_id)}/threads", _thread_fields(value))
+
+
+def search_inbox_threads(value: models.SearchInboxThreadsInput) -> str:
+    """Build the thread search with participant, time and attachment filters."""
+    if not isinstance(value.query, str) or len(value.query.encode()) > 256:
+        raise ValueError("invalid inbox search query")
+    _segment(value.inbox_id)
+    # Go appends /search to URL.Path, then re-escapes the entire decoded path.
+    inbox = quote(value.inbox_id, safe="/$&+:=@,;")
+    fields = {
+        **_thread_fields(value),
+        "query": value.query,
+        "from": _joined_filter(value.from_, 20),
+        "to": _joined_filter(value.to, 20),
+        "cc": _joined_filter(value.cc, 20),
+        "bcc": _joined_filter(value.bcc, 20),
+        "has_attachment": _optional_flag(value.has_attachment),
+        "start_date": value.start_date,
+        "end_date": value.end_date,
+    }
+    return _filtered_path(f"/inboxes/{inbox}/threads/search", fields)
+
+
+def list_inbox_thread_emails(value: models.ListInboxThreadEmailsInput) -> str:
+    """Build a thread email page."""
+    path = f"/inboxes/{_segment(value.inbox_id)}/threads/{_segment(value.thread_id)}/emails"
+    return _filtered_path(path, _cursor_fields(value.limit, value.after, value.before))
+
+
+def get_inbox_thread_email(value: models.GetInboxThreadEmailInput) -> str:
+    """Build a single thread email lookup."""
+    thread = f"/inboxes/{_segment(value.inbox_id)}/threads/{_segment(value.thread_id)}"
+    return f"{thread}/emails/{_segment(value.email_id)}"
+
+
+def list_inbox_drafts(value: models.ListInboxDraftsInput) -> str:
+    """Build a draft page."""
+    return _filtered_path(
+        f"/inboxes/{_segment(value.inbox_id)}/drafts", _cursor_fields(value.limit, value.after, value.before)
+    )
+
+
+def get_inbox_draft(value: models.GetInboxDraftInput) -> str:
+    """Build a single draft lookup."""
+    return f"/inboxes/{_segment(value.inbox_id)}/drafts/{_segment(value.draft_id)}"
+
+
+def list_broadcast_recipients(value: models.ListBroadcastRecipientsInput) -> str:
+    """Build a recipient page for a broadcast event type."""
+    if value.type not in (
+        "sent",
+        "delivered",
+        "opened",
+        "clicked",
+        "bounced",
+        "complained",
+        "unsubscribed",
+        "suppressed",
+    ):
+        raise ValueError("invalid broadcast event type")
+    if value.bounce_type and (
+        value.type != "bounced" or value.bounce_type not in ("permanent", "transient", "undetermined")
+    ):
+        raise ValueError("invalid bounce filter")
+    fields = {
+        **_cursor_fields(value.limit, value.after, ""),
+        "type": value.type,
+        "email": value.email,
+        "bounce_type": value.bounce_type,
+    }
+    return _filtered_path(f"/broadcasts/{_segment(value.id)}/recipients", fields)

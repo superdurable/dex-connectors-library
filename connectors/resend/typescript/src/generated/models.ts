@@ -480,6 +480,41 @@ export interface BroadcastPage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** ListBroadcastRecipientsInput filters recipients by event. */
+export interface ListBroadcastRecipientsInput {
+  /** ID is the broadcast ID. */
+  "id": string;
+  /** Type is sent, delivered, opened, clicked, bounced, complained, unsubscribed, or suppressed. */
+  "type": string;
+  /** Email optionally filters by an address substring. */
+  "email"?: string | undefined;
+  /** BounceType optionally filters bounced events by permanent, transient, or undetermined. */
+  "bounceType"?: string | undefined;
+  /** Limit is the page size, from 1 through 100; zero uses Resend's default. */
+  "limit"?: number | undefined;
+  /** After is the exclusive opaque recipient cursor. */
+  "after"?: string | undefined;
+}
+/** BroadcastRecipient contains a recipient event summary. */
+export interface BroadcastRecipient {
+  /** ID is an opaque pagination cursor. */
+  "id": string;
+  /** ContactID is the associated contact ID when available. */
+  "contact_id": string;
+  /** Email is the recipient address. */
+  "email": string;
+  /** Count is the number of matching events. */
+  "count": SignedInteger;
+  /** BounceType classifies a bounced recipient. */
+  "bounce_type": string;
+}
+/** BroadcastRecipientPage contains one recipient page. */
+export interface BroadcastRecipientPage {
+  /** Data contains recipient event summaries. */
+  "data": Array<BroadcastRecipient> | null;
+  /** HasMore reports whether another page exists. */
+  "has_more": boolean;
+}
 /** ListBroadcastClickedLinksInput selects a clicked-link page. */
 export interface ListBroadcastClickedLinksInput {
   /** ID is the broadcast ID. */
@@ -903,6 +938,84 @@ export interface InboxLabelList {
   /** Data contains the labels. */
   "data": Array<InboxLabel> | null;
 }
+/** ListInboxThreadsInput selects one page of thread metadata. */
+export interface ListInboxThreadsInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** Folders filters by inbox, archive, spam, sent, or trash. */
+  "folders"?: Array<string> | undefined;
+  /** Labels filters by up to 50 label IDs. */
+  "labels"?: Array<string> | undefined;
+  /** Read filters by all-read or at-least-one-unread. */
+  "read"?: boolean | undefined;
+  /** Limit is the page size, from 1 through 100. */
+  "limit"?: number | undefined;
+  /** After is an exclusive thread ID cursor. */
+  "after"?: string | undefined;
+  /** Before is an exclusive thread ID cursor. */
+  "before"?: string | undefined;
+}
+/** InboxThread is safe thread metadata without message bodies. */
+export interface InboxThread {
+  /** ID is the thread ID. */
+  "id": string;
+  /** Subject is the latest subject. */
+  "subject": string;
+  /** Folder is inbox, archive, spam, sent, or trash. */
+  "folder": string;
+  /** Read reports whether all messages are read. */
+  "read": boolean;
+  /** EmailCount counts messages. */
+  "email_count": SignedInteger;
+  /** HasAttachment reports an attachment on the latest message. */
+  "has_attachment": boolean;
+  /** HasDraft reports an unsent draft. */
+  "has_draft": boolean;
+  /** ReceivedAt is the latest activity timestamp. */
+  "received_at": string;
+  /** MatchedEmailID is the matching email in a search result. */
+  "matched_email_id"?: string | undefined;
+}
+/** InboxThreadPage is one page of thread summaries. */
+export interface InboxThreadPage {
+  /** Data contains thread summaries. */
+  "data": Array<InboxThread> | null;
+  /** HasMore indicates another page exists. */
+  "has_more": boolean;
+}
+/** SearchInboxThreadsInput searches thread metadata. */
+export interface SearchInboxThreadsInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** Folders filters by inbox, archive, spam, sent, or trash. */
+  "folders"?: Array<string> | undefined;
+  /** Labels filters by label IDs. */
+  "labels"?: Array<string> | undefined;
+  /** Read filters by all-read or at-least-one-unread. */
+  "read"?: boolean | undefined;
+  /** Limit is the page size. */
+  "limit"?: number | undefined;
+  /** After is an exclusive thread ID cursor. */
+  "after"?: string | undefined;
+  /** Before is an exclusive thread ID cursor. */
+  "before"?: string | undefined;
+  /** Query searches subject, body, senders, recipients, and attachment names. */
+  "query"?: string | undefined;
+  /** From matches one or more senders. */
+  "from"?: Array<string> | undefined;
+  /** To matches one or more recipients. */
+  "to"?: Array<string> | undefined;
+  /** Cc matches one or more CC recipients. */
+  "cc"?: Array<string> | undefined;
+  /** Bcc matches one or more BCC recipients. */
+  "bcc"?: Array<string> | undefined;
+  /** HasAttachment filters by attachment presence. */
+  "hasAttachment"?: boolean | undefined;
+  /** StartDate is the inclusive date or ISO 8601 timestamp. */
+  "startDate"?: string | undefined;
+  /** EndDate is the inclusive date or ISO 8601 timestamp. */
+  "endDate"?: string | undefined;
+}
 /** GetInboxThreadInput identifies an inbox thread. */
 export interface GetInboxThreadInput {
   /** InboxID is the inbox ID or address. */
@@ -918,6 +1031,96 @@ export interface InboxThreadReference {
   "folder": string;
   /** Read reports whether all messages are read after a change. */
   "read": boolean;
+}
+/** ListInboxThreadEmailsInput selects a page of thread email metadata. */
+export interface ListInboxThreadEmailsInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+  /** Limit is the page size, from 1 through 100. */
+  "limit"?: number | undefined;
+  /** After is an exclusive email ID cursor. */
+  "after"?: string | undefined;
+  /** Before is an exclusive email ID cursor. */
+  "before"?: string | undefined;
+}
+/** InboxThreadEmail exposes message metadata without body or attachments. */
+export interface InboxThreadEmail {
+  /** ID is the message ID. */
+  "id": string;
+  /** Direction is inbound or outbound. */
+  "direction": string;
+  /** From is the sender. */
+  "from": string;
+  /** To lists recipients. */
+  "to": Array<string> | null;
+  /** Subject is the message subject. */
+  "subject": string;
+  /** Read reports read state. */
+  "read": boolean;
+  /** ReceivedAt is the arrival or send timestamp. */
+  "received_at": string;
+}
+/** InboxThreadEmailPage is one page of email metadata. */
+export interface InboxThreadEmailPage {
+  /** Data contains email metadata. */
+  "data": Array<InboxThreadEmail> | null;
+  /** HasMore indicates another page exists. */
+  "has_more": boolean;
+}
+/** GetInboxThreadEmailInput identifies one email within a thread. */
+export interface GetInboxThreadEmailInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** ThreadID is the thread ID. */
+  "threadId": string;
+  /** EmailID is the email ID. */
+  "emailId": string;
+}
+/** ListInboxDraftsInput selects a page of unsent drafts. */
+export interface ListInboxDraftsInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** Limit is the page size from 1 to 100. */
+  "limit"?: number | undefined;
+  /** After is an exclusive draft ID cursor. */
+  "after"?: string | undefined;
+  /** Before is an exclusive draft ID cursor. */
+  "before"?: string | undefined;
+}
+/** InboxDraft contains metadata without message bodies or attachments. */
+export interface InboxDraft {
+  /** ID is the draft ID. */
+  "id": string;
+  /** Type is standalone or reply. */
+  "type": string;
+  /** ThreadID is the reply thread, if any. */
+  "thread_id": string;
+  /** ReplyToEmailID is the replied-to email, if any. */
+  "reply_to_email_id": string;
+  /** Subject is the message subject. */
+  "subject": string;
+  /** To lists recipients. */
+  "to": Array<string> | null;
+  /** CreatedAt is the creation time. */
+  "created_at": string;
+  /** UpdatedAt is the latest update time. */
+  "updated_at": string;
+}
+/** InboxDraftPage is one page of unsent draft metadata. */
+export interface InboxDraftPage {
+  /** Data contains draft metadata. */
+  "data": Array<InboxDraft> | null;
+  /** HasMore indicates another page exists. */
+  "has_more": boolean;
+}
+/** GetInboxDraftInput identifies one unsent draft. */
+export interface GetInboxDraftInput {
+  /** InboxID is the inbox ID or address. */
+  "inboxId": string;
+  /** DraftID is the draft ID. */
+  "draftId": string;
 }
 /** GetDomainClaimInput selects a placeholder domain's latest claim. */
 export interface GetDomainClaimInput {
@@ -1225,6 +1428,31 @@ export const BroadcastPageSchema = z.strictObject({
   "data": z.array(BroadcastSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<BroadcastPage>;
+
+/** Runtime validator for ListBroadcastRecipientsInput. */
+export const ListBroadcastRecipientsInputSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "email": z.string().optional(),
+  "bounceType": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListBroadcastRecipientsInput>;
+
+/** Runtime validator for BroadcastRecipient. */
+export const BroadcastRecipientSchema = z.strictObject({
+  "id": z.string(),
+  "contact_id": z.string(),
+  "email": z.string(),
+  "count": signedIntegerSchema,
+  "bounce_type": z.string(),
+}) satisfies z.ZodType<BroadcastRecipient>;
+
+/** Runtime validator for BroadcastRecipientPage. */
+export const BroadcastRecipientPageSchema = z.strictObject({
+  "data": z.array(BroadcastRecipientSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<BroadcastRecipientPage>;
 
 /** Runtime validator for ListBroadcastClickedLinksInput. */
 export const ListBroadcastClickedLinksInputSchema = z.strictObject({
@@ -1560,6 +1788,55 @@ export const InboxLabelListSchema = z.strictObject({
   "data": z.array(InboxLabelSchema).nullable(),
 }) satisfies z.ZodType<InboxLabelList>;
 
+/** Runtime validator for ListInboxThreadsInput. */
+export const ListInboxThreadsInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "folders": z.array(z.string()).optional(),
+  "labels": z.array(z.string()).optional(),
+  "read": z.boolean().optional(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+  "before": z.string().optional(),
+}) satisfies z.ZodType<ListInboxThreadsInput>;
+
+/** Runtime validator for InboxThread. */
+export const InboxThreadSchema = z.strictObject({
+  "id": z.string(),
+  "subject": z.string(),
+  "folder": z.string(),
+  "read": z.boolean(),
+  "email_count": signedIntegerSchema,
+  "has_attachment": z.boolean(),
+  "has_draft": z.boolean(),
+  "received_at": z.string(),
+  "matched_email_id": z.string().optional(),
+}) satisfies z.ZodType<InboxThread>;
+
+/** Runtime validator for InboxThreadPage. */
+export const InboxThreadPageSchema = z.strictObject({
+  "data": z.array(InboxThreadSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<InboxThreadPage>;
+
+/** Runtime validator for SearchInboxThreadsInput. */
+export const SearchInboxThreadsInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "folders": z.array(z.string()).optional(),
+  "labels": z.array(z.string()).optional(),
+  "read": z.boolean().optional(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+  "before": z.string().optional(),
+  "query": z.string().optional(),
+  "from": z.array(z.string()).optional(),
+  "to": z.array(z.string()).optional(),
+  "cc": z.array(z.string()).optional(),
+  "bcc": z.array(z.string()).optional(),
+  "hasAttachment": z.boolean().optional(),
+  "startDate": z.string().optional(),
+  "endDate": z.string().optional(),
+}) satisfies z.ZodType<SearchInboxThreadsInput>;
+
 /** Runtime validator for GetInboxThreadInput. */
 export const GetInboxThreadInputSchema = z.strictObject({
   "inboxId": z.string(),
@@ -1572,6 +1849,71 @@ export const InboxThreadReferenceSchema = z.strictObject({
   "folder": z.string(),
   "read": z.boolean(),
 }) satisfies z.ZodType<InboxThreadReference>;
+
+/** Runtime validator for ListInboxThreadEmailsInput. */
+export const ListInboxThreadEmailsInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+  "before": z.string().optional(),
+}) satisfies z.ZodType<ListInboxThreadEmailsInput>;
+
+/** Runtime validator for InboxThreadEmail. */
+export const InboxThreadEmailSchema = z.strictObject({
+  "id": z.string(),
+  "direction": z.string(),
+  "from": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "subject": z.string(),
+  "read": z.boolean(),
+  "received_at": z.string(),
+}) satisfies z.ZodType<InboxThreadEmail>;
+
+/** Runtime validator for InboxThreadEmailPage. */
+export const InboxThreadEmailPageSchema = z.strictObject({
+  "data": z.array(InboxThreadEmailSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<InboxThreadEmailPage>;
+
+/** Runtime validator for GetInboxThreadEmailInput. */
+export const GetInboxThreadEmailInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "threadId": z.string(),
+  "emailId": z.string(),
+}) satisfies z.ZodType<GetInboxThreadEmailInput>;
+
+/** Runtime validator for ListInboxDraftsInput. */
+export const ListInboxDraftsInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+  "before": z.string().optional(),
+}) satisfies z.ZodType<ListInboxDraftsInput>;
+
+/** Runtime validator for InboxDraft. */
+export const InboxDraftSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "thread_id": z.string(),
+  "reply_to_email_id": z.string(),
+  "subject": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "created_at": z.string(),
+  "updated_at": z.string(),
+}) satisfies z.ZodType<InboxDraft>;
+
+/** Runtime validator for InboxDraftPage. */
+export const InboxDraftPageSchema = z.strictObject({
+  "data": z.array(InboxDraftSchema).nullable(),
+  "has_more": z.boolean(),
+}) satisfies z.ZodType<InboxDraftPage>;
+
+/** Runtime validator for GetInboxDraftInput. */
+export const GetInboxDraftInputSchema = z.strictObject({
+  "inboxId": z.string(),
+  "draftId": z.string(),
+}) satisfies z.ZodType<GetInboxDraftInput>;
 
 /** Runtime validator for GetDomainClaimInput. */
 export const GetDomainClaimInputSchema = z.strictObject({

@@ -625,6 +625,35 @@ export const ListBroadcastsDefinition: QueryDefinition = {
 /** Manifest metadata for listBroadcasts. */
 export const ListBroadcastsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for listBroadcastRecipients. */
+export const ListBroadcastRecipientsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend listed the broadcast. */
+export const ListBroadcastRecipientsBranchListed = ListBroadcastRecipientsBranch.Listed;
+/** Resend definitively rejected the request. */
+export const ListBroadcastRecipientsBranchProviderRejected = ListBroadcastRecipientsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const ListBroadcastRecipientsBranchInvalidResponse = ListBroadcastRecipientsBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const ListBroadcastRecipientsBranchDefect = ListBroadcastRecipientsBranch.Defect;
+/** Manifest definition for listBroadcastRecipients. */
+export const ListBroadcastRecipientsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBroadcastRecipients" },
+  branches: [
+    { id: "listed", description: "Resend listed the broadcast." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBroadcastRecipients. */
+export const ListBroadcastRecipientsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listBroadcastClickedLinks. */
 export const ListBroadcastClickedLinksBranch = {
   Listed: "listed",
@@ -1369,6 +1398,72 @@ export const ListInboxLabelsDefinition: QueryDefinition = {
 /** Manifest metadata for listInboxLabels. */
 export const ListInboxLabelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for listInboxThreads. */
+export const ListInboxThreadsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const ListInboxThreadsBranchListed = ListInboxThreadsBranch.Listed;
+/** The inbox resource does not exist. */
+export const ListInboxThreadsBranchNotFound = ListInboxThreadsBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const ListInboxThreadsBranchProviderRejected = ListInboxThreadsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const ListInboxThreadsBranchInvalidResponse = ListInboxThreadsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListInboxThreadsBranchDefect = ListInboxThreadsBranch.Defect;
+/** Manifest definition for listInboxThreads. */
+export const ListInboxThreadsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInboxThreads" },
+  branches: [
+    { id: "listed", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInboxThreads. */
+export const ListInboxThreadsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchInboxThreads. */
+export const SearchInboxThreadsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const SearchInboxThreadsBranchListed = SearchInboxThreadsBranch.Listed;
+/** The inbox resource does not exist. */
+export const SearchInboxThreadsBranchNotFound = SearchInboxThreadsBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const SearchInboxThreadsBranchProviderRejected = SearchInboxThreadsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const SearchInboxThreadsBranchInvalidResponse = SearchInboxThreadsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const SearchInboxThreadsBranchDefect = SearchInboxThreadsBranch.Defect;
+/** Manifest definition for searchInboxThreads. */
+export const SearchInboxThreadsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchInboxThreads" },
+  branches: [
+    { id: "listed", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchInboxThreads. */
+export const SearchInboxThreadsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getInboxThread. */
 export const GetInboxThreadBranch = {
   Found: "found",
@@ -1401,6 +1496,138 @@ export const GetInboxThreadDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getInboxThread. */
 export const GetInboxThreadMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listInboxThreadEmails. */
+export const ListInboxThreadEmailsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const ListInboxThreadEmailsBranchListed = ListInboxThreadEmailsBranch.Listed;
+/** The inbox resource does not exist. */
+export const ListInboxThreadEmailsBranchNotFound = ListInboxThreadEmailsBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const ListInboxThreadEmailsBranchProviderRejected = ListInboxThreadEmailsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const ListInboxThreadEmailsBranchInvalidResponse = ListInboxThreadEmailsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListInboxThreadEmailsBranchDefect = ListInboxThreadEmailsBranch.Defect;
+/** Manifest definition for listInboxThreadEmails. */
+export const ListInboxThreadEmailsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInboxThreadEmails" },
+  branches: [
+    { id: "listed", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInboxThreadEmails. */
+export const ListInboxThreadEmailsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInboxThreadEmail. */
+export const GetInboxThreadEmailBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the request. */
+export const GetInboxThreadEmailBranchFound = GetInboxThreadEmailBranch.Found;
+/** The inbox resource does not exist. */
+export const GetInboxThreadEmailBranchNotFound = GetInboxThreadEmailBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const GetInboxThreadEmailBranchProviderRejected = GetInboxThreadEmailBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const GetInboxThreadEmailBranchInvalidResponse = GetInboxThreadEmailBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetInboxThreadEmailBranchDefect = GetInboxThreadEmailBranch.Defect;
+/** Manifest definition for getInboxThreadEmail. */
+export const GetInboxThreadEmailDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInboxThreadEmail" },
+  branches: [
+    { id: "found", description: "Resend completed the request." },
+    { id: "notFound", description: "The inbox resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInboxThreadEmail. */
+export const GetInboxThreadEmailMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listInboxDrafts. */
+export const ListInboxDraftsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the draft request. */
+export const ListInboxDraftsBranchListed = ListInboxDraftsBranch.Listed;
+/** The draft resource does not exist. */
+export const ListInboxDraftsBranchNotFound = ListInboxDraftsBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const ListInboxDraftsBranchProviderRejected = ListInboxDraftsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const ListInboxDraftsBranchInvalidResponse = ListInboxDraftsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListInboxDraftsBranchDefect = ListInboxDraftsBranch.Defect;
+/** Manifest definition for listInboxDrafts. */
+export const ListInboxDraftsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInboxDrafts" },
+  branches: [
+    { id: "listed", description: "Resend completed the draft request." },
+    { id: "notFound", description: "The draft resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInboxDrafts. */
+export const ListInboxDraftsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInboxDraft. */
+export const GetInboxDraftBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the draft request. */
+export const GetInboxDraftBranchFound = GetInboxDraftBranch.Found;
+/** The draft resource does not exist. */
+export const GetInboxDraftBranchNotFound = GetInboxDraftBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const GetInboxDraftBranchProviderRejected = GetInboxDraftBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const GetInboxDraftBranchInvalidResponse = GetInboxDraftBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetInboxDraftBranchDefect = GetInboxDraftBranch.Defect;
+/** Manifest definition for getInboxDraft. */
+export const GetInboxDraftDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInboxDraft" },
+  branches: [
+    { id: "found", description: "Resend completed the draft request." },
+    { id: "notFound", description: "The draft resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInboxDraft. */
+export const GetInboxDraftMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getDomainClaim. */
 export const GetDomainClaimBranch = {

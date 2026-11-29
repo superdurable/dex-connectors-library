@@ -20,7 +20,9 @@ from .get_email import GetEmailFlow
 from .get_email_attachment import GetEmailAttachmentFlow
 from .get_inbox import GetInboxFlow
 from .get_inbox_agent import GetInboxAgentFlow
+from .get_inbox_draft import GetInboxDraftFlow
 from .get_inbox_thread import GetInboxThreadFlow
+from .get_inbox_thread_email import GetInboxThreadEmailFlow
 from .get_log import GetLogFlow
 from .get_received_email import GetReceivedEmailFlow
 from .get_received_email_attachment import GetReceivedEmailAttachmentFlow
@@ -33,6 +35,7 @@ from .get_webhook_event import GetWebhookEventFlow
 from .list_automation_runs import ListAutomationRunsFlow
 from .list_automations import ListAutomationsFlow
 from .list_broadcast_clicked_links import ListBroadcastClickedLinksFlow
+from .list_broadcast_recipients import ListBroadcastRecipientsFlow
 from .list_broadcasts import ListBroadcastsFlow
 from .list_contact_imports import ListContactImportsFlow
 from .list_contact_segments import ListContactSegmentsFlow
@@ -40,7 +43,10 @@ from .list_contacts import ListContactsFlow
 from .list_domains import ListDomainsFlow
 from .list_email_attachments import ListEmailAttachmentsFlow
 from .list_emails import ListEmailsFlow
+from .list_inbox_drafts import ListInboxDraftsFlow
 from .list_inbox_labels import ListInboxLabelsFlow
+from .list_inbox_thread_emails import ListInboxThreadEmailsFlow
+from .list_inbox_threads import ListInboxThreadsFlow
 from .list_inboxes import ListInboxesFlow
 from .list_logs import ListLogsFlow
 from .list_received_email_attachments import ListReceivedEmailAttachmentsFlow
@@ -53,6 +59,7 @@ from .list_topics import ListTopicsFlow
 from .list_webhook_event_attempts import ListWebhookEventAttemptsFlow
 from .list_webhook_events import ListWebhookEventsFlow
 from .list_webhooks import ListWebhooksFlow
+from .search_inbox_threads import SearchInboxThreadsFlow
 
 
 def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
@@ -83,6 +90,13 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "getDomain": GetDomainFlow(connection),
         "listDomains": ListDomainsFlow(connection),
         "listLogs": ListLogsFlow(connection),
+        "listInboxThreads": ListInboxThreadsFlow(connection),
+        "searchInboxThreads": SearchInboxThreadsFlow(connection),
+        "listInboxThreadEmails": ListInboxThreadEmailsFlow(connection),
+        "getInboxThreadEmail": GetInboxThreadEmailFlow(connection),
+        "listInboxDrafts": ListInboxDraftsFlow(connection),
+        "getInboxDraft": GetInboxDraftFlow(connection),
+        "listBroadcastRecipients": ListBroadcastRecipientsFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

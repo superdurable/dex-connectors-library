@@ -199,6 +199,15 @@ fn replay_go_worker_queries() {
                 replay(client.list_received_email_attachments(), &call, scenario)
             }
             "getDomainClaim" => replay(client.get_domain_claim(), &call, scenario),
+            "listInboxThreads" => replay(client.list_inbox_threads(), &call, scenario),
+            "searchInboxThreads" => replay(client.search_inbox_threads(), &call, scenario),
+            "listInboxThreadEmails" => replay(client.list_inbox_thread_emails(), &call, scenario),
+            "getInboxThreadEmail" => replay(client.get_inbox_thread_email(), &call, scenario),
+            "listInboxDrafts" => replay(client.list_inbox_drafts(), &call, scenario),
+            "getInboxDraft" => replay(client.get_inbox_draft(), &call, scenario),
+            "listBroadcastRecipients" => {
+                replay(client.list_broadcast_recipients(), &call, scenario)
+            }
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {

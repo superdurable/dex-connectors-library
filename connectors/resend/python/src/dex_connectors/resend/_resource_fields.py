@@ -556,3 +556,96 @@ def decode_domain_claim(value: object) -> models.DomainClaim:
         region=_text(fields.get("region")),
         record=decode_domain_claim_record(fields.get("record")),
     )
+
+
+def decode_inbox_thread(value: object) -> models.InboxThread:
+    """Project the provider record onto the public InboxThread fields."""
+    fields = _object(value)
+    return models.InboxThread(
+        id=_text(fields.get("id")),
+        subject=_text(fields.get("subject")),
+        folder=_text(fields.get("folder")),
+        read=_flag(fields.get("read")),
+        email_count=_integer(fields.get("email_count")),
+        has_attachment=_flag(fields.get("has_attachment")),
+        has_draft=_flag(fields.get("has_draft")),
+        received_at=_text(fields.get("received_at")),
+        matched_email_id=_text(fields.get("matched_email_id")),
+    )
+
+
+def decode_inbox_thread_page(value: object) -> models.InboxThreadPage:
+    """Project the provider record onto the public InboxThreadPage fields."""
+    fields = _object(value)
+    return models.InboxThreadPage(
+        data=_items(fields.get("data"), decode_inbox_thread, required=True),
+        has_more=_flag(fields.get("has_more")),
+    )
+
+
+def decode_inbox_thread_email(value: object) -> models.InboxThreadEmail:
+    """Project the provider record onto the public InboxThreadEmail fields."""
+    fields = _object(value)
+    return models.InboxThreadEmail(
+        id=_text(fields.get("id")),
+        direction=_text(fields.get("direction")),
+        from_=_text(fields.get("from")),
+        to=_items(fields.get("to"), _text),
+        subject=_text(fields.get("subject")),
+        read=_flag(fields.get("read")),
+        received_at=_text(fields.get("received_at")),
+    )
+
+
+def decode_inbox_thread_email_page(value: object) -> models.InboxThreadEmailPage:
+    """Project the provider record onto the public InboxThreadEmailPage fields."""
+    fields = _object(value)
+    return models.InboxThreadEmailPage(
+        data=_items(fields.get("data"), decode_inbox_thread_email, required=True),
+        has_more=_flag(fields.get("has_more")),
+    )
+
+
+def decode_inbox_draft(value: object) -> models.InboxDraft:
+    """Project the provider record onto the public InboxDraft fields."""
+    fields = _object(value)
+    return models.InboxDraft(
+        id=_text(fields.get("id")),
+        type=_text(fields.get("type")),
+        thread_id=_text(fields.get("thread_id")),
+        reply_to_email_id=_text(fields.get("reply_to_email_id")),
+        subject=_text(fields.get("subject")),
+        to=_items(fields.get("to"), _text),
+        created_at=_text(fields.get("created_at")),
+        updated_at=_text(fields.get("updated_at")),
+    )
+
+
+def decode_inbox_draft_page(value: object) -> models.InboxDraftPage:
+    """Project the provider record onto the public InboxDraftPage fields."""
+    fields = _object(value)
+    return models.InboxDraftPage(
+        data=_items(fields.get("data"), decode_inbox_draft, required=True),
+        has_more=_flag(fields.get("has_more")),
+    )
+
+
+def decode_broadcast_recipient(value: object) -> models.BroadcastRecipient:
+    """Project the provider record onto the public BroadcastRecipient fields."""
+    fields = _object(value)
+    return models.BroadcastRecipient(
+        id=_text(fields.get("id")),
+        contact_id=_text(fields.get("contact_id")),
+        email=_text(fields.get("email")),
+        count=_integer(fields.get("count")),
+        bounce_type=_text(fields.get("bounce_type")),
+    )
+
+
+def decode_broadcast_recipient_page(value: object) -> models.BroadcastRecipientPage:
+    """Project the provider record onto the public BroadcastRecipientPage fields."""
+    fields = _object(value)
+    return models.BroadcastRecipientPage(
+        data=_items(fields.get("data"), decode_broadcast_recipient, required=True),
+        has_more=_flag(fields.get("has_more")),
+    )

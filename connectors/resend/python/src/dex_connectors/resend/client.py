@@ -431,6 +431,96 @@ class Client:
             "listed",
         )
 
+    def list_inbox_threads(self) -> Query[models.ListInboxThreadsInput, models.InboxThreadPage]:
+        """Bind the listInboxThreads query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_INBOX_THREADS_DEFINITION,
+            models.ListInboxThreadsInput,
+            models.InboxThreadPage,
+            _resource_paths.list_inbox_threads,
+            _resource_fields.decode_inbox_thread_page,
+            "listed",
+        )
+
+    def search_inbox_threads(self) -> Query[models.SearchInboxThreadsInput, models.InboxThreadPage]:
+        """Bind the searchInboxThreads query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.SEARCH_INBOX_THREADS_DEFINITION,
+            models.SearchInboxThreadsInput,
+            models.InboxThreadPage,
+            _resource_paths.search_inbox_threads,
+            _resource_fields.decode_inbox_thread_page,
+            "listed",
+        )
+
+    def list_inbox_thread_emails(
+        self,
+    ) -> Query[models.ListInboxThreadEmailsInput, models.InboxThreadEmailPage]:
+        """Bind the listInboxThreadEmails query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_INBOX_THREAD_EMAILS_DEFINITION,
+            models.ListInboxThreadEmailsInput,
+            models.InboxThreadEmailPage,
+            _resource_paths.list_inbox_thread_emails,
+            _resource_fields.decode_inbox_thread_email_page,
+            "listed",
+        )
+
+    def get_inbox_thread_email(self) -> Query[models.GetInboxThreadEmailInput, models.InboxThreadEmail]:
+        """Bind the getInboxThreadEmail query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_INBOX_THREAD_EMAIL_DEFINITION,
+            models.GetInboxThreadEmailInput,
+            models.InboxThreadEmail,
+            _resource_paths.get_inbox_thread_email,
+            _resource_fields.decode_inbox_thread_email,
+            "found",
+            ("id",),
+        )
+
+    def list_inbox_drafts(self) -> Query[models.ListInboxDraftsInput, models.InboxDraftPage]:
+        """Bind the listInboxDrafts query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_INBOX_DRAFTS_DEFINITION,
+            models.ListInboxDraftsInput,
+            models.InboxDraftPage,
+            _resource_paths.list_inbox_drafts,
+            _resource_fields.decode_inbox_draft_page,
+            "listed",
+        )
+
+    def get_inbox_draft(self) -> Query[models.GetInboxDraftInput, models.InboxDraft]:
+        """Bind the getInboxDraft query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.GET_INBOX_DRAFT_DEFINITION,
+            models.GetInboxDraftInput,
+            models.InboxDraft,
+            _resource_paths.get_inbox_draft,
+            _resource_fields.decode_inbox_draft,
+            "found",
+            ("id",),
+        )
+
+    def list_broadcast_recipients(
+        self,
+    ) -> Query[models.ListBroadcastRecipientsInput, models.BroadcastRecipientPage]:
+        """Bind the listBroadcastRecipients query to this client."""
+        return _ResourceQuery(
+            self,
+            definitions.LIST_BROADCAST_RECIPIENTS_DEFINITION,
+            models.ListBroadcastRecipientsInput,
+            models.BroadcastRecipientPage,
+            _resource_paths.list_broadcast_recipients,
+            _resource_fields.decode_broadcast_recipient_page,
+            "listed",
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(

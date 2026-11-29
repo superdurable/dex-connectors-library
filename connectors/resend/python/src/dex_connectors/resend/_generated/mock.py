@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactTopic, ContactTopicPage, Domain, DomainClaim, DomainClaimRecord, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetInboxAgentInput, GetInboxInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxLabel, InboxLabelList, InboxPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastsInput, ListContactImportsInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListInboxLabelsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SEND_EMAIL_DEFINITION, SENT
+from ..models import Automation, AutomationPage, AutomationRun, AutomationRunPage, Broadcast, BroadcastClickedLink, BroadcastClickedLinkPage, BroadcastPage, BroadcastRecipient, BroadcastRecipientPage, Contact, ContactImport, ContactImportCounts, ContactImportPage, ContactPage, ContactTopic, ContactTopicPage, Domain, DomainClaim, DomainClaimRecord, DomainPage, Email, EmailAttachment, EmailAttachmentPage, EmailPage, GetAutomationInput, GetAutomationRunInput, GetBroadcastInput, GetContactImportInput, GetContactInput, GetContactTopicsInput, GetDomainClaimInput, GetDomainInput, GetEmailAttachmentInput, GetEmailInput, GetInboxAgentInput, GetInboxDraftInput, GetInboxInput, GetInboxThreadEmailInput, GetInboxThreadInput, GetLogInput, GetReceivedEmailAttachmentInput, GetReceivedEmailInput, GetSegmentInput, GetSuppressionInput, GetTemplateInput, GetTopicInput, GetWebhookEventInput, GetWebhookInput, Inbox, InboxAgentSettings, InboxDraft, InboxDraftPage, InboxLabel, InboxLabelList, InboxPage, InboxThread, InboxThreadEmail, InboxThreadEmailPage, InboxThreadPage, InboxThreadReference, ListAutomationRunsInput, ListAutomationsInput, ListBroadcastClickedLinksInput, ListBroadcastRecipientsInput, ListBroadcastsInput, ListContactImportsInput, ListContactSegmentsInput, ListContactsInput, ListDomainsInput, ListEmailAttachmentsInput, ListEmailsInput, ListInboxDraftsInput, ListInboxLabelsInput, ListInboxThreadEmailsInput, ListInboxThreadsInput, ListInboxesInput, ListLogsInput, ListReceivedEmailAttachmentsInput, ListReceivedEmailsInput, ListSegmentContactsInput, ListSegmentsInput, ListSuppressionsInput, ListTemplatesInput, ListTopicsInput, ListWebhookEventAttemptsInput, ListWebhookEventsInput, ListWebhooksInput, ReceivedEmail, ReceivedEmailPage, RequestLog, RequestLogPage, SearchInboxThreadsInput, Segment, SegmentPage, SendEmailInput, SentEmail, Suppression, SuppressionPage, Template, TemplatePage, Topic, TopicPage, Webhook, WebhookEvent, WebhookEventAttempt, WebhookEventAttemptPage, WebhookEventPage, WebhookPage
+from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_AUTOMATION_DEFINITION, GET_AUTOMATION_RUN_DEFINITION, GET_BROADCAST_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_IMPORT_DEFINITION, GET_CONTACT_TOPICS_DEFINITION, GET_DOMAIN_CLAIM_DEFINITION, GET_DOMAIN_DEFINITION, GET_EMAIL_ATTACHMENT_DEFINITION, GET_EMAIL_DEFINITION, GET_INBOX_AGENT_DEFINITION, GET_INBOX_DEFINITION, GET_INBOX_DRAFT_DEFINITION, GET_INBOX_THREAD_DEFINITION, GET_INBOX_THREAD_EMAIL_DEFINITION, GET_LOG_DEFINITION, GET_RECEIVED_EMAIL_ATTACHMENT_DEFINITION, GET_RECEIVED_EMAIL_DEFINITION, GET_SEGMENT_DEFINITION, GET_SUPPRESSION_DEFINITION, GET_TEMPLATE_DEFINITION, GET_TOPIC_DEFINITION, GET_WEBHOOK_DEFINITION, GET_WEBHOOK_EVENT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_AUTOMATIONS_DEFINITION, LIST_AUTOMATION_RUNS_DEFINITION, LIST_BROADCASTS_DEFINITION, LIST_BROADCAST_CLICKED_LINKS_DEFINITION, LIST_BROADCAST_RECIPIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_IMPORTS_DEFINITION, LIST_CONTACT_SEGMENTS_DEFINITION, LIST_DOMAINS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_EMAIL_ATTACHMENTS_DEFINITION, LIST_INBOXES_DEFINITION, LIST_INBOX_DRAFTS_DEFINITION, LIST_INBOX_LABELS_DEFINITION, LIST_INBOX_THREADS_DEFINITION, LIST_INBOX_THREAD_EMAILS_DEFINITION, LIST_LOGS_DEFINITION, LIST_RECEIVED_EMAILS_DEFINITION, LIST_RECEIVED_EMAIL_ATTACHMENTS_DEFINITION, LIST_SEGMENTS_DEFINITION, LIST_SEGMENT_CONTACTS_DEFINITION, LIST_SUPPRESSIONS_DEFINITION, LIST_TEMPLATES_DEFINITION, LIST_TOPICS_DEFINITION, LIST_WEBHOOKS_DEFINITION, LIST_WEBHOOK_EVENTS_DEFINITION, LIST_WEBHOOK_EVENT_ATTEMPTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, SEARCH_INBOX_THREADS_DEFINITION, SEND_EMAIL_DEFINITION, SENT
 
 def send_email_sent(value: SentEmail, failure: Failure | None = None) -> Case[SentEmail]:
     return Case.branch_result(SENT, value, failure)
@@ -1506,6 +1506,246 @@ def get_domain_claim_default() -> Case[DomainClaim]:
 
 setattr(get_domain_claim_default, '__module__', "dex_connectors.resend.resendmock")
 
+def list_inbox_threads_listed(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_inbox_threads_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_threads_not_found(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_inbox_threads_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_threads_provider_rejected(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_inbox_threads_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_threads_invalid_response(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_inbox_threads_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_threads_defect(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_inbox_threads_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_threads_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxThreadPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_inbox_threads_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_threads_default() -> Case[InboxThreadPage]:
+    return Case.branch_result(LISTED, InboxThreadPage(data=(InboxThread(id='thread-1', subject='Hello', folder='inbox', read=False),), has_more=False))
+
+setattr(list_inbox_threads_default, '__module__', "dex_connectors.resend.resendmock")
+
+def search_inbox_threads_listed(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(search_inbox_threads_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def search_inbox_threads_not_found(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(search_inbox_threads_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def search_inbox_threads_provider_rejected(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(search_inbox_threads_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def search_inbox_threads_invalid_response(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(search_inbox_threads_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def search_inbox_threads_defect(value: InboxThreadPage, failure: Failure | None = None) -> Case[InboxThreadPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(search_inbox_threads_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def search_inbox_threads_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxThreadPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(search_inbox_threads_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def search_inbox_threads_default() -> Case[InboxThreadPage]:
+    return Case.branch_result(LISTED, InboxThreadPage(data=(InboxThread(id='thread-1', subject='Hello', folder='inbox', read=False, matched_email_id='email-1'),), has_more=False))
+
+setattr(search_inbox_threads_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_thread_emails_listed(value: InboxThreadEmailPage, failure: Failure | None = None) -> Case[InboxThreadEmailPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_inbox_thread_emails_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_thread_emails_not_found(value: InboxThreadEmailPage, failure: Failure | None = None) -> Case[InboxThreadEmailPage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_inbox_thread_emails_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_thread_emails_provider_rejected(value: InboxThreadEmailPage, failure: Failure | None = None) -> Case[InboxThreadEmailPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_inbox_thread_emails_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_thread_emails_invalid_response(value: InboxThreadEmailPage, failure: Failure | None = None) -> Case[InboxThreadEmailPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_inbox_thread_emails_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_thread_emails_defect(value: InboxThreadEmailPage, failure: Failure | None = None) -> Case[InboxThreadEmailPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_inbox_thread_emails_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_thread_emails_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxThreadEmailPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_inbox_thread_emails_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_thread_emails_default() -> Case[InboxThreadEmailPage]:
+    return Case.branch_result(LISTED, InboxThreadEmailPage(data=(InboxThreadEmail(id='email-1', direction='inbound', from_='customer@example.test', to=('support@example.test',), subject='Hello'),), has_more=False))
+
+setattr(list_inbox_thread_emails_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_email_found(value: InboxThreadEmail, failure: Failure | None = None) -> Case[InboxThreadEmail]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_inbox_thread_email_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_email_not_found(value: InboxThreadEmail, failure: Failure | None = None) -> Case[InboxThreadEmail]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_inbox_thread_email_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_email_provider_rejected(value: InboxThreadEmail, failure: Failure | None = None) -> Case[InboxThreadEmail]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_inbox_thread_email_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_email_invalid_response(value: InboxThreadEmail, failure: Failure | None = None) -> Case[InboxThreadEmail]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_inbox_thread_email_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_email_defect(value: InboxThreadEmail, failure: Failure | None = None) -> Case[InboxThreadEmail]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_inbox_thread_email_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_email_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxThreadEmail]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_inbox_thread_email_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_thread_email_default() -> Case[InboxThreadEmail]:
+    return Case.branch_result(FOUND, InboxThreadEmail(id='email-1', direction='inbound', from_='customer@example.test', to=('support@example.test',), subject='Hello'))
+
+setattr(get_inbox_thread_email_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_drafts_listed(value: InboxDraftPage, failure: Failure | None = None) -> Case[InboxDraftPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_inbox_drafts_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_drafts_not_found(value: InboxDraftPage, failure: Failure | None = None) -> Case[InboxDraftPage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_inbox_drafts_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_drafts_provider_rejected(value: InboxDraftPage, failure: Failure | None = None) -> Case[InboxDraftPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_inbox_drafts_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_drafts_invalid_response(value: InboxDraftPage, failure: Failure | None = None) -> Case[InboxDraftPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_inbox_drafts_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_drafts_defect(value: InboxDraftPage, failure: Failure | None = None) -> Case[InboxDraftPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_inbox_drafts_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_drafts_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxDraftPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_inbox_drafts_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_inbox_drafts_default() -> Case[InboxDraftPage]:
+    return Case.branch_result(LISTED, InboxDraftPage(data=(InboxDraft(id='draft-1', type='standalone', subject='Hello'),), has_more=False))
+
+setattr(list_inbox_drafts_default, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_draft_found(value: InboxDraft, failure: Failure | None = None) -> Case[InboxDraft]:
+    return Case.branch_result(FOUND, value, failure)
+
+setattr(get_inbox_draft_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_draft_not_found(value: InboxDraft, failure: Failure | None = None) -> Case[InboxDraft]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(get_inbox_draft_not_found, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_draft_provider_rejected(value: InboxDraft, failure: Failure | None = None) -> Case[InboxDraft]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(get_inbox_draft_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_draft_invalid_response(value: InboxDraft, failure: Failure | None = None) -> Case[InboxDraft]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(get_inbox_draft_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_draft_defect(value: InboxDraft, failure: Failure | None = None) -> Case[InboxDraft]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(get_inbox_draft_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_draft_retry(failure: Failure, after_seconds: float = 0) -> Case[InboxDraft]:
+    return Case.retry(failure, after_seconds)
+
+setattr(get_inbox_draft_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def get_inbox_draft_default() -> Case[InboxDraft]:
+    return Case.branch_result(FOUND, InboxDraft(id='draft-1', type='standalone', subject='Hello'))
+
+setattr(get_inbox_draft_default, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_recipients_listed(value: BroadcastRecipientPage, failure: Failure | None = None) -> Case[BroadcastRecipientPage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_broadcast_recipients_listed, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_recipients_provider_rejected(value: BroadcastRecipientPage, failure: Failure | None = None) -> Case[BroadcastRecipientPage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_broadcast_recipients_provider_rejected, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_recipients_invalid_response(value: BroadcastRecipientPage, failure: Failure | None = None) -> Case[BroadcastRecipientPage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_broadcast_recipients_invalid_response, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_recipients_defect(value: BroadcastRecipientPage, failure: Failure | None = None) -> Case[BroadcastRecipientPage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_broadcast_recipients_defect, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_recipients_retry(failure: Failure, after_seconds: float = 0) -> Case[BroadcastRecipientPage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_broadcast_recipients_retry, '__module__', "dex_connectors.resend.resendmock")
+
+def list_broadcast_recipients_default() -> Case[BroadcastRecipientPage]:
+    return Case.branch_result(LISTED, BroadcastRecipientPage(data=(BroadcastRecipient(id='recipient-1', email='reader@example.test'),), has_more=False))
+
+setattr(list_broadcast_recipients_default, '__module__', "dex_connectors.resend.resendmock")
+
 
 class Mock:
 
@@ -1602,6 +1842,20 @@ class Mock:
         self.get_inbox_thread_script.default(get_inbox_thread_default())
         self.get_domain_claim_script: Query[GetDomainClaimInput, DomainClaim] = Query(GET_DOMAIN_CLAIM_DEFINITION)
         self.get_domain_claim_script.default(get_domain_claim_default())
+        self.list_inbox_threads_script: Query[ListInboxThreadsInput, InboxThreadPage] = Query(LIST_INBOX_THREADS_DEFINITION)
+        self.list_inbox_threads_script.default(list_inbox_threads_default())
+        self.search_inbox_threads_script: Query[SearchInboxThreadsInput, InboxThreadPage] = Query(SEARCH_INBOX_THREADS_DEFINITION)
+        self.search_inbox_threads_script.default(search_inbox_threads_default())
+        self.list_inbox_thread_emails_script: Query[ListInboxThreadEmailsInput, InboxThreadEmailPage] = Query(LIST_INBOX_THREAD_EMAILS_DEFINITION)
+        self.list_inbox_thread_emails_script.default(list_inbox_thread_emails_default())
+        self.get_inbox_thread_email_script: Query[GetInboxThreadEmailInput, InboxThreadEmail] = Query(GET_INBOX_THREAD_EMAIL_DEFINITION)
+        self.get_inbox_thread_email_script.default(get_inbox_thread_email_default())
+        self.list_inbox_drafts_script: Query[ListInboxDraftsInput, InboxDraftPage] = Query(LIST_INBOX_DRAFTS_DEFINITION)
+        self.list_inbox_drafts_script.default(list_inbox_drafts_default())
+        self.get_inbox_draft_script: Query[GetInboxDraftInput, InboxDraft] = Query(GET_INBOX_DRAFT_DEFINITION)
+        self.get_inbox_draft_script.default(get_inbox_draft_default())
+        self.list_broadcast_recipients_script: Query[ListBroadcastRecipientsInput, BroadcastRecipientPage] = Query(LIST_BROADCAST_RECIPIENTS_DEFINITION)
+        self.list_broadcast_recipients_script.default(list_broadcast_recipients_default())
         self._connection = new_connection_with_operations(
             send_email=self.send_email_script,
             get_email=self.get_email_script,
@@ -1649,6 +1903,13 @@ class Mock:
             list_inbox_labels=self.list_inbox_labels_script,
             get_inbox_thread=self.get_inbox_thread_script,
             get_domain_claim=self.get_domain_claim_script,
+            list_inbox_threads=self.list_inbox_threads_script,
+            search_inbox_threads=self.search_inbox_threads_script,
+            list_inbox_thread_emails=self.list_inbox_thread_emails_script,
+            get_inbox_thread_email=self.get_inbox_thread_email_script,
+            list_inbox_drafts=self.list_inbox_drafts_script,
+            get_inbox_draft=self.get_inbox_draft_script,
+            list_broadcast_recipients=self.list_broadcast_recipients_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -1958,4 +2219,52 @@ __all__ = [
     "get_domain_claim_defect",
     "get_domain_claim_retry",
     "get_domain_claim_default",
+    "list_inbox_threads_listed",
+    "list_inbox_threads_not_found",
+    "list_inbox_threads_provider_rejected",
+    "list_inbox_threads_invalid_response",
+    "list_inbox_threads_defect",
+    "list_inbox_threads_retry",
+    "list_inbox_threads_default",
+    "search_inbox_threads_listed",
+    "search_inbox_threads_not_found",
+    "search_inbox_threads_provider_rejected",
+    "search_inbox_threads_invalid_response",
+    "search_inbox_threads_defect",
+    "search_inbox_threads_retry",
+    "search_inbox_threads_default",
+    "list_inbox_thread_emails_listed",
+    "list_inbox_thread_emails_not_found",
+    "list_inbox_thread_emails_provider_rejected",
+    "list_inbox_thread_emails_invalid_response",
+    "list_inbox_thread_emails_defect",
+    "list_inbox_thread_emails_retry",
+    "list_inbox_thread_emails_default",
+    "get_inbox_thread_email_found",
+    "get_inbox_thread_email_not_found",
+    "get_inbox_thread_email_provider_rejected",
+    "get_inbox_thread_email_invalid_response",
+    "get_inbox_thread_email_defect",
+    "get_inbox_thread_email_retry",
+    "get_inbox_thread_email_default",
+    "list_inbox_drafts_listed",
+    "list_inbox_drafts_not_found",
+    "list_inbox_drafts_provider_rejected",
+    "list_inbox_drafts_invalid_response",
+    "list_inbox_drafts_defect",
+    "list_inbox_drafts_retry",
+    "list_inbox_drafts_default",
+    "get_inbox_draft_found",
+    "get_inbox_draft_not_found",
+    "get_inbox_draft_provider_rejected",
+    "get_inbox_draft_invalid_response",
+    "get_inbox_draft_defect",
+    "get_inbox_draft_retry",
+    "get_inbox_draft_default",
+    "list_broadcast_recipients_listed",
+    "list_broadcast_recipients_provider_rejected",
+    "list_broadcast_recipients_invalid_response",
+    "list_broadcast_recipients_defect",
+    "list_broadcast_recipients_retry",
+    "list_broadcast_recipients_default",
 ]

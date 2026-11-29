@@ -44,6 +44,13 @@ import { ListContactImportsFlow } from './list-contact-imports.js';
 import { GetContactImportFlow } from './get-contact-import.js';
 import { ListBroadcastClickedLinksFlow } from './list-broadcast-clicked-links.js';
 import { ListLogsFlow } from './list-logs.js';
+import { ListInboxThreadsFlow } from './list-inbox-threads.js';
+import { SearchInboxThreadsFlow } from './search-inbox-threads.js';
+import { ListInboxThreadEmailsFlow } from './list-inbox-thread-emails.js';
+import { GetInboxThreadEmailFlow } from './get-inbox-thread-email.js';
+import { ListInboxDraftsFlow } from './list-inbox-drafts.js';
+import { GetInboxDraftFlow } from './get-inbox-draft.js';
+import { ListBroadcastRecipientsFlow } from './list-broadcast-recipients.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -62,6 +69,13 @@ export function resourceFlows(connection: Connection) {
     getContactImport: new GetContactImportFlow(connection),
     listBroadcastClickedLinks: new ListBroadcastClickedLinksFlow(connection),
     listLogs: new ListLogsFlow(connection),
+    listInboxThreads: new ListInboxThreadsFlow(connection),
+    searchInboxThreads: new SearchInboxThreadsFlow(connection),
+    listInboxThreadEmails: new ListInboxThreadEmailsFlow(connection),
+    getInboxThreadEmail: new GetInboxThreadEmailFlow(connection),
+    listInboxDrafts: new ListInboxDraftsFlow(connection),
+    getInboxDraft: new GetInboxDraftFlow(connection),
+    listBroadcastRecipients: new ListBroadcastRecipientsFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),
