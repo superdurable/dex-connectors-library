@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { ListFormsPageInput, FormMetadata, ListFormsPageOutput } from './models.js';
-import { ListFormsPageInputSchema, FormMetadataSchema, ListFormsPageOutputSchema } from './models.js';
+import { parseExactIntegerJSON, ListFormsPageInputSchema, FormMetadataSchema, ListFormsPageOutputSchema } from './models.js';
 import { ProviderID, ListFormsPageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -38,7 +38,7 @@ export function listFormsPageDefect(value: ListFormsPageOutput, failure?: Failur
 export function listFormsPageRetry(failure: Failure, retryAfterMs = 0): Case<ListFormsPageOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario oneForm for listFormsPage. */
 export function listFormsPageOneForm(): Case<ListFormsPageOutput> {
-  const value = ListFormsPageOutputSchema.parse({"count":1,"forms":[{"name":"需求调研表","token":"a1B2C3"}],"next":"","total":1});
+  const value = ListFormsPageOutputSchema.parse(parseExactIntegerJSON("{\"count\":1,\"forms\":[{\"name\":\"需求调研表\",\"token\":\"a1B2C3\"}],\"next\":\"\",\"total\":1}"));
   return branchCase("listed", value);
 }
 /** Default listFormsPage scenario. */

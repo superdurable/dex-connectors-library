@@ -9,6 +9,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/superdurable/dex-connectors-library/sdkgo"
@@ -106,6 +107,11 @@ func (operation ListWorksheetsOperation) Invoke(call sdkgo.Call, _ ListWorksheet
 			return worksheetBranch(ListWorksheetsBranchInvalidResponse, sdkgo.FailureProtocol, "Mingdao returned incomplete worksheet metadata")
 		}
 		output.Worksheets = append(output.Worksheets, Worksheet{ID: worksheet.ID, Name: worksheet.Name})
+	}
+	for _, record := range output.Worksheets {
+		if strings.Contains(record.ID, credentials.AppKey.Reveal()) || strings.Contains(record.ID, credentials.Sign.Reveal()) || strings.Contains(record.Name, credentials.AppKey.Reveal()) || strings.Contains(record.Name, credentials.Sign.Reveal()) {
+			return worksheetBranch(ListWorksheetsBranchDefect, sdkgo.FailureAuthentication, "Mingdao returned a connection credential")
+		}
 	}
 	return sdkgo.NewQueryBranch(ListWorksheetsBranchListed, output, nil, sdkgo.Receipt{})
 }

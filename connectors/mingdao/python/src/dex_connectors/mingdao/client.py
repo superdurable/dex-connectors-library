@@ -37,6 +37,10 @@ from ._generated.definitions import (
 from .models import ListWorksheetsInput, ListWorksheetsOutput, Worksheet
 
 
+def _record_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {key.lower(): value for key, value in pairs}
+
+
 class Client:
     """Own a bounded transport and resolve private credentials per call."""
 
@@ -49,13 +53,15 @@ class Client:
         if (
             config is None
             or credentials is None
-            or config.timeout_seconds <= 0
-            or not 0 < config.max_response_bytes <= 16 << 20
+            or config.timeout_seconds < 0
+            or not 0 <= config.max_response_bytes <= 16 << 20
         ):
             raise ValueError("Mingdao configuration and credentials are invalid")
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or Config().max_response_bytes
+        self.http_client = http_client or new_provider_http_client(
+            config.timeout_seconds or Config().timeout_seconds
+        )
 
     def list_worksheets(self) -> "ListWorksheetsOperation":
         """Bind the read-only provider Query."""
@@ -140,13 +146,25 @@ class ListWorksheetsOperation:
                 return _retry(FailureKind.AVAILABILITY, "Mingdao response was interrupted")
             try:
                 data: Any = json.loads(
-                    body, parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid JSON number"))
+                    body.decode("utf-8", "replace"),
+                    object_pairs_hook=_record_fields,
+                    parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid JSON number")),
                 )
                 result = _decode(data, input)
             except (ValueError, TypeError, KeyError, OverflowError):
                 return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Mingdao returned invalid data")
             if isinstance(result, QueryAttempt):
                 return result
+            if any(
+                credentials.app_key.reveal() in record.id
+                or credentials.app_key.reveal() in record.name
+                or credentials.sign.reveal() in record.id
+                or credentials.sign.reveal() in record.name
+                for record in result.worksheets
+            ):
+                return _branch(
+                    "defect", FailureKind.AUTHENTICATION, "Mingdao returned a connection credential"
+                )
             return QueryAttempt.branch_result(LISTED, result, Receipt())
         finally:
             await response.aclose()
@@ -162,6 +180,23 @@ def _decode(
     if not isinstance(data, dict) or type(data.get("success")) is not bool:
         raise ValueError("invalid envelope")
     code = data.get("error_code")
+    if code is not None and (type(code) is not int or not -(2**63) <= code < 2**63):
+        raise ValueError("invalid provider error code")
+    records = data.get("data")
+    if records is not None and (
+        not isinstance(records, list)
+        or any(
+            record is not None
+            and (
+                not isinstance(record, dict)
+                or any(
+                    record.get(key) is not None and not isinstance(record[key], str) for key in ("id", "name")
+                )
+            )
+            for record in records
+        )
+    ):
+        raise ValueError("invalid worksheet response")
     if not data["success"]:
         if code in (51, 90000):
             return _retry(FailureKind.RATE_LIMIT, "Mingdao rate limited the request")

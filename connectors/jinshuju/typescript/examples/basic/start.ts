@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListFormsPageInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListFormsPageInputSchema, newProjectConnection } from '@superdurable/connector-jinshuju';
 import { ConnectionName, JinshujuInspectionFlow } from './flow.js';
 
 const input = ListFormsPageInputSchema.parse(JSON.parse(process.argv[2] || '{"next":""}') as unknown);

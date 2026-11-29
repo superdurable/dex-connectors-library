@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListWorksheetsInputSchema, newProjectConnection } from '../../src/index.js';
+import { ListWorksheetsInputSchema, newProjectConnection } from '@superdurable/connector-mingdao';
 import { ConnectionName, MingdaoInspectionFlow } from './flow.js';
 
 const input = ListWorksheetsInputSchema.parse(JSON.parse(process.argv[2] || '{}') as object);
