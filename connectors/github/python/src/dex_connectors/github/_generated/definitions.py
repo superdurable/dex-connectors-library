@@ -22,6 +22,9 @@ LIST_MERGED_PULL_REQUESTS_OPERATION_ID = "listMergedPullRequests"
 LIST_PULL_REQUEST_FILES_OPERATION_ID = "listPullRequestFiles"
 LIST_RELEASES_OPERATION_ID = "listReleases"
 LIST_COMMITS_OPERATION_ID = "listCommits"
+LIST_ISSUES_OPERATION_ID = "listIssues"
+SET_ISSUE_STATE_OPERATION_ID = "setIssueState"
+REPLACE_ISSUE_LABELS_OPERATION_ID = "replaceIssueLabels"
 AUTHORIZATION_REVOKED = "authorizationRevoked"
 DEFECT = "defect"
 INSUFFICIENT_SCOPE = "insufficientScope"
@@ -30,7 +33,9 @@ LISTED = "listed"
 NOT_FOUND = "notFound"
 PROFILE_LOADED = "profileLoaded"
 PROVIDER_REJECTED = "providerRejected"
+REPLACED = "replaced"
 REPOSITORIES_LOADED = "repositoriesLoaded"
+UPDATED = "updated"
 VERIFIED_EMAIL_REQUIRED = "verifiedEmailRequired"
 
 GET_AUTHENTICATED_PROFILE_DEFINITION = QueryDefinition(
@@ -133,6 +138,60 @@ LIST_COMMITS_DEFINITION = QueryDefinition(
         BranchDefinition(NOT_FOUND, "The repository or starting ref was not found.", True),
         BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the commit query.", True),
         BranchDefinition(INVALID_RESPONSE, "GitHub returned an invalid or oversized commit response.", True),
+        BranchDefinition(DEFECT, "Local input, connection configuration, or connector definition is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=RetryPolicy(timedelta(seconds=1), 2, timedelta(seconds=30), 0, timedelta(seconds=3900)),
+    ),
+)
+
+LIST_ISSUES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_ISSUES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "One bounded page of issues was loaded, possibly empty.", False),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The OAuth grant does not match the scopes of the connection's authorization method.", True),
+        BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked.", True),
+        BranchDefinition(NOT_FOUND, "The repository was not found or the connection cannot read it, such as a private repository on a github-oauth connection.", True),
+        BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the issue query, such as a repository with issues disabled.", True),
+        BranchDefinition(INVALID_RESPONSE, "GitHub returned an invalid or oversized issue response.", True),
+        BranchDefinition(DEFECT, "Local input, connection configuration, or connector definition is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=RetryPolicy(timedelta(seconds=1), 2, timedelta(seconds=30), 0, timedelta(seconds=3900)),
+    ),
+)
+
+SET_ISSUE_STATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SET_ISSUE_STATE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "GitHub set the issue to the requested state, or it already had that state and reason.", False),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", True),
+        BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked; the issue is unchanged.", True),
+        BranchDefinition(NOT_FOUND, "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the update, such as an issue that was deleted, a repository with issues disabled, or a state reason GitHub refuses; the issue is unchanged.", True),
+        BranchDefinition(INVALID_RESPONSE, "Kept for compatibility and no longer selected: an invalid or oversized issue after an accepted update now retries, because sending the same state again is safe.", True),
+        BranchDefinition(DEFECT, "Local input, connection configuration, or connector definition is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=RetryPolicy(timedelta(seconds=1), 2, timedelta(seconds=30), 0, timedelta(seconds=3900)),
+    ),
+)
+
+REPLACE_ISSUE_LABELS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REPLACE_ISSUE_LABELS_OPERATION_ID),
+    (
+        BranchDefinition(REPLACED, "The issue now carries exactly the requested labels, as GitHub reported them.", False),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", True),
+        BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked; the labels are unchanged.", True),
+        BranchDefinition(NOT_FOUND, "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", True),
+        BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the labels, such as an issue that was deleted or an invalid label name; the labels are unchanged.", True),
+        BranchDefinition(INVALID_RESPONSE, "Kept for compatibility and no longer selected: an invalid or oversized label list after an accepted replacement now retries, because sending the same set again is safe.", True),
         BranchDefinition(DEFECT, "Local input, connection configuration, or connector definition is invalid.", True),
     ),
     StepDefaults(

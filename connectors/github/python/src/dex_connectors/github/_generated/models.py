@@ -462,3 +462,197 @@ class CommitPage:
 CommitPage.__annotations__['commits'] = tuple[CommitSummary, ...] | None
 CommitPage.__dataclass_fields__['commits'].type = tuple[CommitSummary, ...] | None
 setattr(CommitPage, '__module__', 'dex_connectors.github.models')
+
+
+# ListIssuesInput selects one page of a repository's issues, newest created first.
+@dataclass(frozen=True, slots=True)
+class ListIssuesInput:
+    # Owner is the GitHub login that owns the repository. Surrounding whitespace is ignored.
+    owner: str = ''
+    # Repository is the repository name without its owner, such as hello-world.
+    repository: str = ''
+    # State is open, closed, or all. Empty selects open.
+    state: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Labels keeps only issues that carry every listed label name. A name cannot contain a comma, because
+    # GitHub receives the list comma-separated.
+    labels: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Creator keeps only issues opened by this GitHub login.
+    creator: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # UpdatedSince keeps only issues updated at or after this time. GitHub receives it in UTC with second
+    # precision.
+    updated_since: datetime | None = _dataclass_field(default=None, metadata={'dex_json_name': 'updatedSince', 'dex_json_omit_default': True, 'dex_json_format': 'rfc3339'})
+    # PageSize is 1 through 100. Zero selects 30.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Page is one-based. Zero selects 1.
+    page: int = _dataclass_field(default=0, metadata={'dex_json_omit_default': True})
+    # MaxBodyCharacters bounds each issue body to 1 through 16384 Unicode characters. Zero selects 4000.
+    max_body_characters: int = _dataclass_field(default=0, metadata={'dex_json_name': 'maxBodyCharacters', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if isinstance(self.updated_since, str):
+            object.__setattr__(self, 'updated_since', parse_go_datetime(self.updated_since, 'updated_since'))
+        elif self.updated_since is not None:
+            validate_go_datetime(self.updated_since, 'updated_since')
+
+
+setattr(ListIssuesInput, '__module__', 'dex_connectors.github.models')
+
+
+# Issue is one repository issue with a bounded body.
+@dataclass(frozen=True, slots=True)
+class Issue:
+    # Number is the issue number within its repository.
+    number: int = 0
+    # NodeID is GitHub's global node ID for the issue, such as I_kwDOAbCdEs4AAAAM.
+    node_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'nodeId'})
+    # Title is the trimmed issue title, bounded to 1024 bytes.
+    title: str = ''
+    # Body is the beginning of the Markdown body, bounded by ListIssuesInput.MaxBodyCharacters. It keeps the
+    # hidden marker comment of an issue that createIssue wrote.
+    body: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # BodyTruncated reports that Body omits the end of the issue body.
+    body_truncated: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'bodyTruncated'})
+    # State is open or closed.
+    state: str = ''
+    # StateReason is GitHub's reason for the state, such as completed, not_planned, or reopened, when set.
+    state_reason: str = _dataclass_field(default='', metadata={'dex_json_name': 'stateReason', 'dex_json_omit_default': True})
+    # URL is the issue's GitHub web URL, or empty when GitHub returns an unsafe URL.
+    url: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # AuthorLogin is the login of the account that opened the issue, or empty when GitHub omits it.
+    author_login: str = _dataclass_field(default='', metadata={'dex_json_name': 'authorLogin', 'dex_json_omit_default': True})
+    # Labels holds up to 100 label names, each bounded to 256 bytes.
+    labels: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Assignees holds up to 100 assignee logins.
+    assignees: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # Comments is the number of comments on the issue.
+    comments: int = 0
+    # CreatedAt is the creation time in UTC.
+    created_at: datetime = _dataclass_field(default_factory=lambda: datetime.min.replace(tzinfo=UTC), metadata={'dex_json_name': 'createdAt', 'dex_json_format': 'rfc3339'})
+    # UpdatedAt is the last update time in UTC.
+    updated_at: datetime = _dataclass_field(default_factory=lambda: datetime.min.replace(tzinfo=UTC), metadata={'dex_json_name': 'updatedAt', 'dex_json_format': 'rfc3339'})
+    # ClosedAt is the close time in UTC, absent for an open issue.
+    closed_at: datetime | None = _dataclass_field(default=None, metadata={'dex_json_name': 'closedAt', 'dex_json_omit_default': True, 'dex_json_format': 'rfc3339'})
+
+    def __post_init__(self) -> None:
+        if isinstance(self.created_at, str):
+            object.__setattr__(self, 'created_at', parse_go_datetime(self.created_at, 'created_at'))
+        elif self.created_at is not None:
+            validate_go_datetime(self.created_at, 'created_at')
+        if isinstance(self.updated_at, str):
+            object.__setattr__(self, 'updated_at', parse_go_datetime(self.updated_at, 'updated_at'))
+        elif self.updated_at is not None:
+            validate_go_datetime(self.updated_at, 'updated_at')
+        if isinstance(self.closed_at, str):
+            object.__setattr__(self, 'closed_at', parse_go_datetime(self.closed_at, 'closed_at'))
+        elif self.closed_at is not None:
+            validate_go_datetime(self.closed_at, 'closed_at')
+
+
+setattr(Issue, '__module__', 'dex_connectors.github.models')
+
+
+# IssuePage is one bounded page of issues. NextPage is zero when no page follows.
+@dataclass(frozen=True, slots=True)
+class IssuePage:
+    # Issues holds this page's issues, newest created first. GitHub lists pull requests with issues; they are
+    # left out, so a page can hold fewer than PageSize issues while NextPage is nonzero.
+    issues: tuple[Issue, ...] = ()
+    # NextPage is the one-based page that follows, or zero when this is the last page.
+    next_page: int = _dataclass_field(default=0, metadata={'dex_json_name': 'nextPage'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'issues', _replace_nil_slices(self.issues, 1))
+
+
+IssuePage.__annotations__['issues'] = tuple[Issue, ...] | None
+IssuePage.__dataclass_fields__['issues'].type = tuple[Issue, ...] | None
+setattr(IssuePage, '__module__', 'dex_connectors.github.models')
+
+
+# SetIssueStateInput names one existing issue and the state to set.
+@dataclass(frozen=True, slots=True)
+class SetIssueStateInput:
+    # Owner is the GitHub login that owns the repository. Surrounding whitespace is ignored.
+    owner: str = ''
+    # Repository is the repository name without its owner, such as hello-world.
+    repository: str = ''
+    # IssueNumber is the positive issue number within the repository.
+    issue_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'issueNumber'})
+    # State is open or closed.
+    state: str = ''
+    # StateReason is completed or not_planned with State closed, or reopened with State open. Empty lets
+    # GitHub choose: completed for a close and reopened for a reopen. Setting the same state with another
+    # reason changes only the reason.
+    state_reason: str = _dataclass_field(default='', metadata={'dex_json_name': 'stateReason', 'dex_json_omit_default': True})
+
+
+setattr(SetIssueStateInput, '__module__', 'dex_connectors.github.models')
+
+
+# UpdatedIssueState is the issue's state after the update. On every other branch only Number is set,
+# echoing the requested issue number.
+@dataclass(frozen=True, slots=True)
+class UpdatedIssueState:
+    # Number is the issue number within its repository.
+    number: int = 0
+    # URL is the issue's GitHub web URL, or empty when GitHub returns an unsafe URL.
+    url: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # State is open or closed as GitHub returned it.
+    state: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # StateReason is GitHub's reason for the state, such as completed, not_planned, or reopened, when set.
+    state_reason: str = _dataclass_field(default='', metadata={'dex_json_name': 'stateReason', 'dex_json_omit_default': True})
+    # UpdatedAt is the issue's last update time in UTC.
+    updated_at: datetime | None = _dataclass_field(default=None, metadata={'dex_json_name': 'updatedAt', 'dex_json_omit_default': True, 'dex_json_format': 'rfc3339'})
+
+    def __post_init__(self) -> None:
+        if isinstance(self.updated_at, str):
+            object.__setattr__(self, 'updated_at', parse_go_datetime(self.updated_at, 'updated_at'))
+        elif self.updated_at is not None:
+            validate_go_datetime(self.updated_at, 'updated_at')
+
+
+setattr(UpdatedIssueState, '__module__', 'dex_connectors.github.models')
+
+
+# ReplaceIssueLabelsInput names one existing issue and the complete label set it should carry.
+@dataclass(frozen=True, slots=True)
+class ReplaceIssueLabelsInput:
+    # Owner is the GitHub login that owns the repository. Surrounding whitespace is ignored.
+    owner: str = ''
+    # Repository is the repository name without its owner, such as hello-world.
+    repository: str = ''
+    # IssueNumber is the positive issue number within the repository.
+    issue_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'issueNumber'})
+    # Labels names up to 100 labels of 1 through 50 characters that replace every current label; surrounding
+    # whitespace is trimmed and an empty list removes all labels. GitHub creates a named label the repository
+    # lacks.
+    labels: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'labels', _replace_nil_slices(self.labels, 1))
+
+
+ReplaceIssueLabelsInput.__annotations__['labels'] = tuple[str, ...] | None
+ReplaceIssueLabelsInput.__dataclass_fields__['labels'].type = tuple[str, ...] | None
+setattr(ReplaceIssueLabelsInput, '__module__', 'dex_connectors.github.models')
+
+
+# ReplacedIssueLabels is the issue's label set after the replacement. On every other branch only Number is
+# set, echoing the requested issue number.
+@dataclass(frozen=True, slots=True)
+class ReplacedIssueLabels:
+    # Number is the issue number within its repository.
+    number: int = 0
+    # Labels lists the label names GitHub reports on the issue, each bounded to 256 bytes.
+    labels: tuple[str, ...] = ()
+    # URL is the issue's GitHub web URL, derived from the configured base URL for GitHub.com or a GitHub
+    # Enterprise Server /api/v3 URL, and empty otherwise.
+    url: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'labels', _replace_nil_slices(self.labels, 1))
+
+
+ReplacedIssueLabels.__annotations__['labels'] = tuple[str, ...] | None
+ReplacedIssueLabels.__dataclass_fields__['labels'].type = tuple[str, ...] | None
+setattr(ReplacedIssueLabels, '__module__', 'dex_connectors.github.models')

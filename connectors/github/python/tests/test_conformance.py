@@ -15,10 +15,16 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-# listIssues and createIssue are Go only; replay just the operations this package implements.
 PYTHON_OPERATIONS = {
-    "getAuthenticatedProfile", "listPublicRepositories", "listMergedPullRequests", "listPullRequestFiles",
-    "listReleases", "listCommits",
+    "getAuthenticatedProfile",
+    "listPublicRepositories",
+    "listMergedPullRequests",
+    "listPullRequestFiles",
+    "listReleases",
+    "listCommits",
+    "listIssues",
+    "setIssueState",
+    "replaceIssueLabels",
 }
 SCENARIOS = [
     scenario
@@ -48,7 +54,13 @@ class _RejectedCredentialSource:
 
 def _client(http_client: object, recorder: object) -> github.Client:
     token = "" if recorder.scenario["name"] == "getAuthenticatedProfile-defect" else "manifest-access-token"
+    name = recorder.scenario["name"]
+    is_write = recorder.scenario["operation"] in ("setIssueState", "replaceIssueLabels")
+    repository_method = name.endswith("-repository-method") or (
+        is_write and not name.endswith("-public-method")
+    )
     credentials = github.Credentials(
+        auth_method_id="github-oauth-repository" if repository_method else "github-oauth",
         oauth_client_id="manifest-client-id",
         oauth_client_secret=sdk.SecretString("manifest-client-secret"),
         access_token=sdk.SecretString(token),

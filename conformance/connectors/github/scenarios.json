@@ -6122,6 +6122,191 @@
       "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
       "exchanges": [
         {
+          "body": "[{\"number\": 17, \"state\": \"open\", \"body\": \"修复🧪\", \"title\": \"  Issue  \", \"labels\": [{\"name\": \" triage \"}], \"comments\": -1, \"created_at\": \"2026-05-01T15:00:00+03:00\", \"updated_at\": \"2026-05-01T15:00:00+03:00\"}]",
+          "headers": {
+            "Link": "\u003chttps://api.github.com/repositories/1/issues?page=3\u003e; rel=\"next\"",
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "read:user, user:email"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/repos/octocat/hello-world/issues",
+          "query": {
+            "creator": [
+              "octocat"
+            ],
+            "direction": [
+              "desc"
+            ],
+            "labels": [
+              "bug,needs-triage"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "3"
+            ],
+            "since": [
+              "2026-03-01T00:00:00Z"
+            ],
+            "sort": [
+              "created"
+            ],
+            "state": [
+              "all"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "issues": [
+            {
+              "body": "修复",
+              "bodyTruncated": true,
+              "comments": 0,
+              "createdAt": "2026-05-01T12:00:00Z",
+              "labels": [
+                "triage"
+              ],
+              "nodeId": "",
+              "number": 17,
+              "state": "open",
+              "title": "Issue",
+              "updatedAt": "2026-05-01T12:00:00Z"
+            }
+          ],
+          "nextPage": 3
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "creator": "octocat",
+        "labels": [
+          "bug",
+          "needs-triage"
+        ],
+        "maxBodyCharacters": 2,
+        "owner": "octocat",
+        "page": 2,
+        "pageSize": 3,
+        "repository": "hello-world",
+        "state": "all",
+        "updatedSince": "2026-03-01T00:00:00Z"
+      },
+      "name": "listIssues-unicode-body",
+      "operation": "listIssues"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "[{\"pull_request\": {}}]",
+          "headers": {
+            "Link": "\u003chttps://api.github.com/repositories/1/issues?page=3\u003e; rel=\"next\"",
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "read:user, user:email"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/repos/octocat/hello-world/issues",
+          "query": {
+            "creator": [
+              "octocat"
+            ],
+            "direction": [
+              "desc"
+            ],
+            "labels": [
+              "bug,needs-triage"
+            ],
+            "page": [
+              "2"
+            ],
+            "per_page": [
+              "3"
+            ],
+            "since": [
+              "2026-03-01T00:00:00Z"
+            ],
+            "sort": [
+              "created"
+            ],
+            "state": [
+              "all"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "issues": [],
+          "nextPage": 3
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "creator": "octocat",
+        "labels": [
+          "bug",
+          "needs-triage"
+        ],
+        "maxBodyCharacters": 12,
+        "owner": "octocat",
+        "page": 2,
+        "pageSize": 3,
+        "repository": "hello-world",
+        "state": "all",
+        "updatedSince": "2026-03-01T00:00:00Z"
+      },
+      "name": "listIssues-pr-only-page",
+      "operation": "listIssues"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
           "body": "[]",
           "headers": {
             "X-GitHub-Request-Id": "request-1",
@@ -6181,6 +6366,267 @@
         "repository": "hello-world"
       },
       "name": "listIssues-listed-repository-method",
+      "operation": "listIssues"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {
+            "Link": "\u003c?page=4_5\u003e; rel=\"next\"",
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "repo"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/repos/octocat/hello-world/issues",
+          "query": {
+            "direction": [
+              "desc"
+            ],
+            "page": [
+              "1"
+            ],
+            "per_page": [
+              "30"
+            ],
+            "sort": [
+              "created"
+            ],
+            "state": [
+              "open"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "issues": [],
+          "nextPage": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "owner": "octocat",
+        "repository": "hello-world"
+      },
+      "name": "listIssues-invalid-next-page-repository-method",
+      "operation": "listIssues"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "[{\"pull_request\":{},\"extra\":NaN}]",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "repo"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/repos/octocat/hello-world/issues",
+          "query": {
+            "direction": [
+              "desc"
+            ],
+            "page": [
+              "1"
+            ],
+            "per_page": [
+              "30"
+            ],
+            "sort": [
+              "created"
+            ],
+            "state": [
+              "open"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "issues": [],
+          "nextPage": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "owner": "octocat",
+        "repository": "hello-world"
+      },
+      "name": "listIssues-invalid-json-number-repository-method",
+      "operation": "listIssues"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "repo"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/repos/octocat/hello-world/issues",
+          "query": {
+            "direction": [
+              "desc"
+            ],
+            "page": [
+              "1"
+            ],
+            "per_page": [
+              "30"
+            ],
+            "sort": [
+              "created"
+            ],
+            "state": [
+              "open"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "issues": [],
+          "nextPage": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "owner": "octocat",
+        "repository": "hello-world"
+      },
+      "name": "listIssues-repo-grant-on-public-method",
+      "operation": "listIssues"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "read:user, user:email"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/repos/octocat/hello-world/issues",
+          "query": {
+            "direction": [
+              "desc"
+            ],
+            "page": [
+              "1"
+            ],
+            "per_page": [
+              "30"
+            ],
+            "sort": [
+              "created"
+            ],
+            "state": [
+              "open"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "issues": [],
+          "nextPage": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "owner": "octocat",
+        "repository": "hello-world"
+      },
+      "name": "listIssues-public-grant-on-repository-method",
       "operation": "listIssues"
     },
     {
@@ -6702,6 +7148,56 @@
         "state": "Open"
       },
       "name": "listIssues-defect",
+      "operation": "listIssues"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "issues": [],
+          "nextPage": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxBodyCharacters": 16385,
+        "owner": "octocat",
+        "repository": "hello-world",
+        "state": "all"
+      },
+      "name": "listIssues-body-limit",
+      "operation": "listIssues"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "issues": [],
+          "nextPage": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "labels": [
+          "a,b"
+        ],
+        "owner": "octocat",
+        "repository": "hello-world",
+        "state": "open"
+      },
+      "name": "listIssues-comma-label",
       "operation": "listIssues"
     },
     {
@@ -9103,6 +9599,116 @@
     },
     {
       "callId": "822e8395-57fb-53b6-8fee-fa88f4d4bd2e",
+      "exchanges": [
+        {
+          "body": "{\"message\": \"Gone\"}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "repo"
+          },
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/repos/octocat/hello-world/issues/42",
+          "requestBody": {
+            "state": "closed",
+            "state_reason": "not_planned"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 410
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROVIDER_REJECTION",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "822e8395-57fb-53b6-8fee-fa88f4d4bd2e",
+      "input": {
+        "issueNumber": 42,
+        "owner": "octocat",
+        "repository": "hello-world",
+        "state": "closed",
+        "stateReason": "not_planned"
+      },
+      "name": "setIssueState-410-retry",
+      "operation": "setIssueState"
+    },
+    {
+      "callId": "822e8395-57fb-53b6-8fee-fa88f4d4bd2e",
+      "exchanges": [
+        {
+          "body": "{\"number\": 777, \"state\": \"closed\", \"updated_at\": \"2026-05-01T00:00:00Z\"}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "repo"
+          },
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/repos/octocat/hello-world/issues/42",
+          "requestBody": {
+            "state": "closed",
+            "state_reason": "not_planned"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "822e8395-57fb-53b6-8fee-fa88f4d4bd2e",
+      "input": {
+        "issueNumber": 42,
+        "owner": "octocat",
+        "repository": "hello-world",
+        "state": "closed",
+        "stateReason": "not_planned"
+      },
+      "name": "setIssueState-transferred-issue",
+      "operation": "setIssueState"
+    },
+    {
+      "callId": "822e8395-57fb-53b6-8fee-fa88f4d4bd2e",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -10091,6 +10697,65 @@
     },
     {
       "callId": "e939d021-717f-5cd1-9923-0e39c8d28374",
+      "exchanges": [
+        {
+          "body": "{\"message\": \"Gone\"}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "repo"
+          },
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/repos/octocat/hello-world/issues/42/labels",
+          "requestBody": {
+            "labels": [
+              "bug",
+              "triaged"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 410
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROVIDER_REJECTION",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e939d021-717f-5cd1-9923-0e39c8d28374",
+      "input": {
+        "issueNumber": 42,
+        "labels": [
+          "bug",
+          " triaged "
+        ],
+        "owner": "octocat",
+        "repository": "hello-world"
+      },
+      "name": "replaceIssueLabels-410-retry",
+      "operation": "replaceIssueLabels"
+    },
+    {
+      "callId": "e939d021-717f-5cd1-9923-0e39c8d28374",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -10115,6 +10780,33 @@
         "repository": "hello-world"
       },
       "name": "replaceIssueLabels-defect",
+      "operation": "replaceIssueLabels"
+    },
+    {
+      "callId": "e939d021-717f-5cd1-9923-0e39c8d28374",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "labels": [],
+          "number": 42
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e939d021-717f-5cd1-9923-0e39c8d28374",
+      "input": {
+        "issueNumber": 42,
+        "labels": [
+          "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+        ],
+        "owner": "octocat",
+        "repository": "hello-world"
+      },
+      "name": "replaceIssueLabels-overlong-label",
       "operation": "replaceIssueLabels"
     },
     {

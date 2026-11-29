@@ -5,11 +5,11 @@
 from datetime import datetime
 
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Query
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import AuthenticatedProfile, CommitPage, CommitSummary, GetAuthenticatedProfileInput, ListCommitsInput, ListMergedPullRequestsInput, ListPublicRepositoriesInput, ListPullRequestFilesInput, ListReleasesInput, MergedPullRequest, MergedPullRequestPage, PublicRepositories, PullRequestFile, PullRequestFilePage, Release, ReleasePage, Repository
-from .definitions import CONNECTOR_ID, AUTHORIZATION_REVOKED, DEFECT, GET_AUTHENTICATED_PROFILE_DEFINITION, INSUFFICIENT_SCOPE, INVALID_RESPONSE, LISTED, LIST_COMMITS_DEFINITION, LIST_MERGED_PULL_REQUESTS_DEFINITION, LIST_PUBLIC_REPOSITORIES_DEFINITION, LIST_PULL_REQUEST_FILES_DEFINITION, LIST_RELEASES_DEFINITION, NOT_FOUND, PROFILE_LOADED, PROVIDER_REJECTED, REPOSITORIES_LOADED, VERIFIED_EMAIL_REQUIRED
+from ..models import AuthenticatedProfile, CommitPage, CommitSummary, GetAuthenticatedProfileInput, Issue, IssuePage, ListCommitsInput, ListIssuesInput, ListMergedPullRequestsInput, ListPublicRepositoriesInput, ListPullRequestFilesInput, ListReleasesInput, MergedPullRequest, MergedPullRequestPage, PublicRepositories, PullRequestFile, PullRequestFilePage, Release, ReleasePage, ReplaceIssueLabelsInput, ReplacedIssueLabels, Repository, SetIssueStateInput, UpdatedIssueState
+from .definitions import CONNECTOR_ID, AUTHORIZATION_REVOKED, DEFECT, GET_AUTHENTICATED_PROFILE_DEFINITION, INSUFFICIENT_SCOPE, INVALID_RESPONSE, LISTED, LIST_COMMITS_DEFINITION, LIST_ISSUES_DEFINITION, LIST_MERGED_PULL_REQUESTS_DEFINITION, LIST_PUBLIC_REPOSITORIES_DEFINITION, LIST_PULL_REQUEST_FILES_DEFINITION, LIST_RELEASES_DEFINITION, NOT_FOUND, PROFILE_LOADED, PROVIDER_REJECTED, REPLACED, REPLACE_ISSUE_LABELS_DEFINITION, REPOSITORIES_LOADED, SET_ISSUE_STATE_DEFINITION, UPDATED, VERIFIED_EMAIL_REQUIRED
 
 def get_authenticated_profile_profile_loaded(value: AuthenticatedProfile, failure: Failure | None = None) -> Case[AuthenticatedProfile]:
     return Case.branch_result(PROFILE_LOADED, value, failure)
@@ -526,6 +526,261 @@ def list_commits_defect_failure() -> Case[CommitPage]:
 
 setattr(list_commits_defect_failure, '__module__', "dex_connectors.github.githubmock")
 
+def list_issues_listed(value: IssuePage, failure: Failure | None = None) -> Case[IssuePage]:
+    return Case.branch_result(LISTED, value, failure)
+
+setattr(list_issues_listed, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_insufficient_scope(value: IssuePage, failure: Failure | None = None) -> Case[IssuePage]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, value, failure)
+
+setattr(list_issues_insufficient_scope, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_authorization_revoked(value: IssuePage, failure: Failure | None = None) -> Case[IssuePage]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, value, failure)
+
+setattr(list_issues_authorization_revoked, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_not_found(value: IssuePage, failure: Failure | None = None) -> Case[IssuePage]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(list_issues_not_found, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_provider_rejected(value: IssuePage, failure: Failure | None = None) -> Case[IssuePage]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(list_issues_provider_rejected, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_invalid_response(value: IssuePage, failure: Failure | None = None) -> Case[IssuePage]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(list_issues_invalid_response, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_defect(value: IssuePage, failure: Failure | None = None) -> Case[IssuePage]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(list_issues_defect, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_retry(failure: Failure, after_seconds: float = 0) -> Case[IssuePage]:
+    return Case.retry(failure, after_seconds)
+
+setattr(list_issues_retry, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_three_pages_newest_first() -> Case[IssuePage]:
+    return Case.paged(LISTED, (IssuePage(issues=(Issue(number=12, node_id='I_kwDOAbCdEs4AAAAM', title='Crash when saving an empty draft', body='Steps to reproduce: open a new draft and save it.', body_truncated=False, state='open', url='https://github.com/octocat/hello-world/issues/12', author_login='octocat', labels=('bug', 'needs-triage'), assignees=('hubot',), comments=2, created_at=datetime.fromisoformat("2026-03-06T10:00:00Z".replace('Z', '+00:00')), updated_at=datetime.fromisoformat("2026-03-06T11:30:00Z".replace('Z', '+00:00'))), Issue(number=11, node_id='I_kwDOAbCdEs4AAAAL', title='Document the export format', body_truncated=False, state='open', url='https://github.com/octocat/hello-world/issues/11', author_login='hubot', labels=('docs',), comments=0, created_at=datetime.fromisoformat("2026-03-05T09:00:00Z".replace('Z', '+00:00')), updated_at=datetime.fromisoformat("2026-03-05T09:00:00Z".replace('Z', '+00:00')))), next_page=2), IssuePage(issues=(Issue(number=11, node_id='I_kwDOAbCdEs4AAAAL', title='Document the export format', body_truncated=False, state='open', url='https://github.com/octocat/hello-world/issues/11', author_login='hubot', labels=('docs',), comments=0, created_at=datetime.fromisoformat("2026-03-05T09:00:00Z".replace('Z', '+00:00')), updated_at=datetime.fromisoformat("2026-03-05T09:00:00Z".replace('Z', '+00:00'))), Issue(number=9, node_id='I_kwDOAbCdEs4AAAAJ', title='Slow startup on large projects', body='A long profile of the startup path', body_truncated=True, state='closed', state_reason='completed', url='https://github.com/octocat/hello-world/issues/9', author_login='octocat', labels=('bug', 'performance'), comments=7, created_at=datetime.fromisoformat("2026-03-01T08:00:00Z".replace('Z', '+00:00')), updated_at=datetime.fromisoformat("2026-03-04T16:00:00Z".replace('Z', '+00:00')), closed_at=datetime.fromisoformat("2026-03-04T16:00:00Z".replace('Z', '+00:00')))), next_page=3), IssuePage(issues=(Issue(number=3, node_id='I_kwDOAbCdEs4AAAAD', title='Add a dark theme', body_truncated=False, state='closed', state_reason='not_planned', url='https://github.com/octocat/hello-world/issues/3', author_login='octocat', comments=1, created_at=datetime.fromisoformat("2026-02-10T12:00:00Z".replace('Z', '+00:00')), updated_at=datetime.fromisoformat("2026-02-12T12:00:00Z".replace('Z', '+00:00')), closed_at=datetime.fromisoformat("2026-02-12T12:00:00Z".replace('Z', '+00:00'))),), next_page=0)))
+
+setattr(list_issues_three_pages_newest_first, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_no_issues() -> Case[IssuePage]:
+    return Case.branch_result(LISTED, IssuePage(issues=(), next_page=0))
+
+setattr(list_issues_no_issues, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_rate_limited() -> Case[IssuePage]:
+    return Case.retry(Failure(FailureKind.RATE_LIMIT, CONNECTOR_ID, "listIssues", "GitHub rate limit was reached."), 1)
+
+setattr(list_issues_rate_limited, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_insufficient_scope_failure() -> Case[IssuePage]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, IssuePage(), Failure(FailureKind.AUTHORIZATION, CONNECTOR_ID, "listIssues", "The OAuth grant does not match the scopes of the connection's authorization method."))
+
+setattr(list_issues_insufficient_scope_failure, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_authorization_revoked_failure() -> Case[IssuePage]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, IssuePage(), Failure(FailureKind.AUTHENTICATION, CONNECTOR_ID, "listIssues", "The OAuth grant is invalid or revoked."))
+
+setattr(list_issues_authorization_revoked_failure, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_not_found_failure() -> Case[IssuePage]:
+    return Case.branch_result(NOT_FOUND, IssuePage(), Failure(FailureKind.NOT_FOUND, CONNECTOR_ID, "listIssues", "The repository was not found or the connection cannot read it."))
+
+setattr(list_issues_not_found_failure, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_provider_rejected_failure() -> Case[IssuePage]:
+    return Case.branch_result(PROVIDER_REJECTED, IssuePage(), Failure(FailureKind.PROVIDER_REJECTION, CONNECTOR_ID, "listIssues", "GitHub conclusively rejected the issue query."))
+
+setattr(list_issues_provider_rejected_failure, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_invalid_response_failure() -> Case[IssuePage]:
+    return Case.branch_result(INVALID_RESPONSE, IssuePage(), Failure(FailureKind.PROTOCOL, CONNECTOR_ID, "listIssues", "GitHub returned an invalid or oversized issue response."))
+
+setattr(list_issues_invalid_response_failure, '__module__', "dex_connectors.github.githubmock")
+
+def list_issues_defect_failure() -> Case[IssuePage]:
+    return Case.branch_result(DEFECT, IssuePage(), Failure(FailureKind.VALIDATION, CONNECTOR_ID, "listIssues", "Local input, connection configuration, or connector definition is invalid."))
+
+setattr(list_issues_defect_failure, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_updated(value: UpdatedIssueState, failure: Failure | None = None) -> Case[UpdatedIssueState]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(set_issue_state_updated, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_insufficient_scope(value: UpdatedIssueState, failure: Failure | None = None) -> Case[UpdatedIssueState]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, value, failure)
+
+setattr(set_issue_state_insufficient_scope, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_authorization_revoked(value: UpdatedIssueState, failure: Failure | None = None) -> Case[UpdatedIssueState]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, value, failure)
+
+setattr(set_issue_state_authorization_revoked, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_not_found(value: UpdatedIssueState, failure: Failure | None = None) -> Case[UpdatedIssueState]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(set_issue_state_not_found, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_provider_rejected(value: UpdatedIssueState, failure: Failure | None = None) -> Case[UpdatedIssueState]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(set_issue_state_provider_rejected, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_invalid_response(value: UpdatedIssueState, failure: Failure | None = None) -> Case[UpdatedIssueState]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(set_issue_state_invalid_response, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_defect(value: UpdatedIssueState, failure: Failure | None = None) -> Case[UpdatedIssueState]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(set_issue_state_defect, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_retry(failure: Failure, after_seconds: float = 0) -> Case[UpdatedIssueState]:
+    return Case.retry(failure, after_seconds)
+
+setattr(set_issue_state_retry, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_closed_completed() -> Case[UpdatedIssueState]:
+    return Case.branch_result(UPDATED, UpdatedIssueState(number=42, url='https://github.com/octocat/hello-world/issues/42', state='closed', state_reason='completed', updated_at=datetime.fromisoformat("2026-03-08T09:30:00Z".replace('Z', '+00:00'))))
+
+setattr(set_issue_state_closed_completed, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_reopened() -> Case[UpdatedIssueState]:
+    return Case.branch_result(UPDATED, UpdatedIssueState(number=42, url='https://github.com/octocat/hello-world/issues/42', state='open', state_reason='reopened', updated_at=datetime.fromisoformat("2026-03-09T14:00:00Z".replace('Z', '+00:00'))))
+
+setattr(set_issue_state_reopened, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_rate_limited() -> Case[UpdatedIssueState]:
+    return Case.retry(Failure(FailureKind.RATE_LIMIT, CONNECTOR_ID, "setIssueState", "GitHub rate limit was reached."), 1)
+
+setattr(set_issue_state_rate_limited, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_insufficient_scope_failure() -> Case[UpdatedIssueState]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, UpdatedIssueState(number=42), Failure(FailureKind.AUTHORIZATION, CONNECTOR_ID, "setIssueState", "The connection does not use the github-oauth-repository method."))
+
+setattr(set_issue_state_insufficient_scope_failure, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_authorization_revoked_failure() -> Case[UpdatedIssueState]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, UpdatedIssueState(number=42), Failure(FailureKind.AUTHENTICATION, CONNECTOR_ID, "setIssueState", "The OAuth grant is invalid or revoked."))
+
+setattr(set_issue_state_authorization_revoked_failure, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_not_found_failure() -> Case[UpdatedIssueState]:
+    return Case.branch_result(NOT_FOUND, UpdatedIssueState(number=4242), Failure(FailureKind.NOT_FOUND, CONNECTOR_ID, "setIssueState", "The repository or issue was not found or the connection cannot reach it."))
+
+setattr(set_issue_state_not_found_failure, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_issue_deleted_rejection() -> Case[UpdatedIssueState]:
+    return Case.branch_result(PROVIDER_REJECTED, UpdatedIssueState(number=42), Failure(FailureKind.PROVIDER_REJECTION, CONNECTOR_ID, "setIssueState", "GitHub rejected the issue state update with HTTP 410."))
+
+setattr(set_issue_state_issue_deleted_rejection, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_invalid_response_failure() -> Case[UpdatedIssueState]:
+    return Case.branch_result(INVALID_RESPONSE, UpdatedIssueState(number=42), Failure(FailureKind.PROTOCOL, CONNECTOR_ID, "setIssueState", "GitHub returned an invalid issue."))
+
+setattr(set_issue_state_invalid_response_failure, '__module__', "dex_connectors.github.githubmock")
+
+def set_issue_state_defect_failure() -> Case[UpdatedIssueState]:
+    return Case.branch_result(DEFECT, UpdatedIssueState(number=42), Failure(FailureKind.VALIDATION, CONNECTOR_ID, "setIssueState", "GitHub issue state reason reopened requires state open."))
+
+setattr(set_issue_state_defect_failure, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_replaced(value: ReplacedIssueLabels, failure: Failure | None = None) -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(REPLACED, value, failure)
+
+setattr(replace_issue_labels_replaced, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_insufficient_scope(value: ReplacedIssueLabels, failure: Failure | None = None) -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, value, failure)
+
+setattr(replace_issue_labels_insufficient_scope, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_authorization_revoked(value: ReplacedIssueLabels, failure: Failure | None = None) -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, value, failure)
+
+setattr(replace_issue_labels_authorization_revoked, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_not_found(value: ReplacedIssueLabels, failure: Failure | None = None) -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(replace_issue_labels_not_found, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_provider_rejected(value: ReplacedIssueLabels, failure: Failure | None = None) -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(replace_issue_labels_provider_rejected, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_invalid_response(value: ReplacedIssueLabels, failure: Failure | None = None) -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(replace_issue_labels_invalid_response, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_defect(value: ReplacedIssueLabels, failure: Failure | None = None) -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(replace_issue_labels_defect, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_retry(failure: Failure, after_seconds: float = 0) -> Case[ReplacedIssueLabels]:
+    return Case.retry(failure, after_seconds)
+
+setattr(replace_issue_labels_retry, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_triaged_labels() -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(REPLACED, ReplacedIssueLabels(number=42, labels=('bug', 'triaged'), url='https://github.com/octocat/hello-world/issues/42'))
+
+setattr(replace_issue_labels_triaged_labels, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_labels_cleared() -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(REPLACED, ReplacedIssueLabels(number=42, labels=(), url='https://github.com/octocat/hello-world/issues/42'))
+
+setattr(replace_issue_labels_labels_cleared, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_rate_limited() -> Case[ReplacedIssueLabels]:
+    return Case.retry(Failure(FailureKind.RATE_LIMIT, CONNECTOR_ID, "replaceIssueLabels", "GitHub rate limit was reached."), 1)
+
+setattr(replace_issue_labels_rate_limited, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_insufficient_scope_failure() -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(INSUFFICIENT_SCOPE, ReplacedIssueLabels(number=42), Failure(FailureKind.AUTHORIZATION, CONNECTOR_ID, "replaceIssueLabels", "The connection does not use the github-oauth-repository method."))
+
+setattr(replace_issue_labels_insufficient_scope_failure, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_authorization_revoked_failure() -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(AUTHORIZATION_REVOKED, ReplacedIssueLabels(number=42), Failure(FailureKind.AUTHENTICATION, CONNECTOR_ID, "replaceIssueLabels", "The OAuth grant is invalid or revoked."))
+
+setattr(replace_issue_labels_authorization_revoked_failure, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_not_found_failure() -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(NOT_FOUND, ReplacedIssueLabels(number=4242), Failure(FailureKind.NOT_FOUND, CONNECTOR_ID, "replaceIssueLabels", "The repository or issue was not found or the connection cannot reach it."))
+
+setattr(replace_issue_labels_not_found_failure, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_invalid_label_rejection() -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(PROVIDER_REJECTED, ReplacedIssueLabels(number=42), Failure(FailureKind.VALIDATION, CONNECTOR_ID, "replaceIssueLabels", "GitHub rejected the issue labels with HTTP 422."))
+
+setattr(replace_issue_labels_invalid_label_rejection, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_invalid_response_failure() -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(INVALID_RESPONSE, ReplacedIssueLabels(number=42), Failure(FailureKind.PROTOCOL, CONNECTOR_ID, "replaceIssueLabels", "GitHub returned an invalid label list."))
+
+setattr(replace_issue_labels_invalid_response_failure, '__module__', "dex_connectors.github.githubmock")
+
+def replace_issue_labels_defect_failure() -> Case[ReplacedIssueLabels]:
+    return Case.branch_result(DEFECT, ReplacedIssueLabels(number=42), Failure(FailureKind.VALIDATION, CONNECTOR_ID, "replaceIssueLabels", "GitHub issue labels must be one line of 1 through 50 characters."))
+
+setattr(replace_issue_labels_defect_failure, '__module__', "dex_connectors.github.githubmock")
+
 
 class Mock:
 
@@ -542,6 +797,12 @@ class Mock:
         self.list_releases_script.default(list_releases_three_unordered_pages())
         self.list_commits_script: Query[ListCommitsInput, CommitPage] = Query(LIST_COMMITS_DEFINITION)
         self.list_commits_script.default(list_commits_three_pages_newest_first())
+        self.list_issues_script: Query[ListIssuesInput, IssuePage] = Query(LIST_ISSUES_DEFINITION)
+        self.list_issues_script.default(list_issues_three_pages_newest_first())
+        self.set_issue_state_script: Mutation[SetIssueStateInput, UpdatedIssueState] = Mutation(SET_ISSUE_STATE_DEFINITION)
+        self.set_issue_state_script.default(set_issue_state_closed_completed())
+        self.replace_issue_labels_script: Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels] = Mutation(REPLACE_ISSUE_LABELS_DEFINITION)
+        self.replace_issue_labels_script.default(replace_issue_labels_triaged_labels())
         self._connection = new_connection_with_operations(
             get_authenticated_profile=self.get_authenticated_profile_script,
             list_public_repositories=self.list_public_repositories_script,
@@ -549,6 +810,9 @@ class Mock:
             list_pull_request_files=self.list_pull_request_files_script,
             list_releases=self.list_releases_script,
             list_commits=self.list_commits_script,
+            list_issues=self.list_issues_script,
+            set_issue_state=self.set_issue_state_script,
+            replace_issue_labels=self.replace_issue_labels_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -662,4 +926,55 @@ __all__ = [
     "list_commits_provider_rejected_failure",
     "list_commits_invalid_response_failure",
     "list_commits_defect_failure",
+    "list_issues_listed",
+    "list_issues_insufficient_scope",
+    "list_issues_authorization_revoked",
+    "list_issues_not_found",
+    "list_issues_provider_rejected",
+    "list_issues_invalid_response",
+    "list_issues_defect",
+    "list_issues_retry",
+    "list_issues_three_pages_newest_first",
+    "list_issues_no_issues",
+    "list_issues_rate_limited",
+    "list_issues_insufficient_scope_failure",
+    "list_issues_authorization_revoked_failure",
+    "list_issues_not_found_failure",
+    "list_issues_provider_rejected_failure",
+    "list_issues_invalid_response_failure",
+    "list_issues_defect_failure",
+    "set_issue_state_updated",
+    "set_issue_state_insufficient_scope",
+    "set_issue_state_authorization_revoked",
+    "set_issue_state_not_found",
+    "set_issue_state_provider_rejected",
+    "set_issue_state_invalid_response",
+    "set_issue_state_defect",
+    "set_issue_state_retry",
+    "set_issue_state_closed_completed",
+    "set_issue_state_reopened",
+    "set_issue_state_rate_limited",
+    "set_issue_state_insufficient_scope_failure",
+    "set_issue_state_authorization_revoked_failure",
+    "set_issue_state_not_found_failure",
+    "set_issue_state_issue_deleted_rejection",
+    "set_issue_state_invalid_response_failure",
+    "set_issue_state_defect_failure",
+    "replace_issue_labels_replaced",
+    "replace_issue_labels_insufficient_scope",
+    "replace_issue_labels_authorization_revoked",
+    "replace_issue_labels_not_found",
+    "replace_issue_labels_provider_rejected",
+    "replace_issue_labels_invalid_response",
+    "replace_issue_labels_defect",
+    "replace_issue_labels_retry",
+    "replace_issue_labels_triaged_labels",
+    "replace_issue_labels_labels_cleared",
+    "replace_issue_labels_rate_limited",
+    "replace_issue_labels_insufficient_scope_failure",
+    "replace_issue_labels_authorization_revoked_failure",
+    "replace_issue_labels_not_found_failure",
+    "replace_issue_labels_invalid_label_rejection",
+    "replace_issue_labels_invalid_response_failure",
+    "replace_issue_labels_defect_failure",
 ]

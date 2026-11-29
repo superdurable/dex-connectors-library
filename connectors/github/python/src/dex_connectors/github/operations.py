@@ -193,11 +193,11 @@ def _page(response: _Response, current: int) -> int:
         if "next" not in match.group(2).lower().split():
             continue
         values = parse_qs(urlsplit(match.group(1)).query)
-        try:
-            number = int(values.get("page", [""])[0])
-        except ValueError as error:
-            raise ValueError("GitHub pagination link is invalid") from error
-        if number <= current:
+        token = values.get("page", [""])[0]
+        if not re.fullmatch(r"[+-]?[0-9]+", token):
+            raise ValueError("GitHub pagination link is invalid")
+        number = int(token)
+        if not current < number <= (1 << 63) - 1:
             raise ValueError("GitHub pagination link does not advance")
         return number
     return 0
@@ -217,28 +217,23 @@ def _provider_time(value: datetime) -> str:
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _repository_coordinates(owner: str, repository: str) -> tuple[str, str]:
+    owner, repository = owner.strip(), repository.strip()
+    if not _LOGIN.fullmatch(owner):
+        raise ValueError("GitHub repository owner is invalid")
+    if not _REPOSITORY.fullmatch(repository) or repository in (".", ".."):
+        raise ValueError("GitHub repository name is invalid")
+    return owner, repository
+
+
 def _repository_input(
     client: Client, operation: str, value: Any, empty: Any
 ) -> tuple[str, str, QueryAttempt[Any] | None]:
-    owner = value.owner.strip()
-    repository = value.repository.strip()
-    if not _LOGIN.fullmatch(owner):
-        return (
-            "",
-            "",
-            client._branch(
-                operation, "defect", empty, FailureKind.VALIDATION, "GitHub repository owner is invalid"
-            ),
-        )
-    if not _REPOSITORY.fullmatch(repository) or repository in (".", ".."):
-        return (
-            "",
-            "",
-            client._branch(
-                operation, "defect", empty, FailureKind.VALIDATION, "GitHub repository name is invalid"
-            ),
-        )
-    return owner, repository, None
+    try:
+        owner, repository = _repository_coordinates(value.owner, value.repository)
+        return owner, repository, None
+    except ValueError as error:
+        return "", "", client._branch(operation, "defect", empty, FailureKind.VALIDATION, str(error))
 
 
 def _page_input(

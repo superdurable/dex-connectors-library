@@ -487,13 +487,10 @@ The TypeScript package `@superdurable/connector-github` implements every Go oper
 
 ## Python package
 
-The [Python package](python/README.md) implements the six profile, repository,
-change, and release Queries with operation-specific Step factories;
-`listIssues` and the issue writes are Go only. It uses generated OAuth refresh and project
-connection wiring, with provider calls in hand-written Query invocations. The
-[profile Flow example](python/examples/profile/README.md) has a Worker entrypoint
-and a real Dex integration test using an inert provider stand-in. Python
-provider replay uses the Go-recorded scenarios under
-[`conformance/connectors/github`](../../conformance/connectors/github/).
-The Python package has its own `v0.1.1` release version; the Go connector remains
-at its current release version.
+The [Python package](python/README.md) at `v0.3.0` implements all seven
+GitHub Queries, plus `setIssueState` and `replaceIssueLabels`. The
+[issue page example](python/examples/repository_issues/README.md) runs with
+either OAuth method. The [issue update examples](python/examples/issue_updates/README.md)
+require repository authorization and resend the same absolute update after an
+unknown outcome. The [profile example](python/examples/profile/README.md)
+uses the public read-only connection.
