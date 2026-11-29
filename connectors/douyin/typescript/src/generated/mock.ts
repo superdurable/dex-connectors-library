@@ -5,7 +5,7 @@
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetBehaviorSummaryInput, GetBehaviorSummaryOutput } from './models.js';
-import { GetBehaviorSummaryInputSchema, GetBehaviorSummaryOutputSchema } from './models.js';
+import { parseExactIntegerJSON, GetBehaviorSummaryInputSchema, GetBehaviorSummaryOutputSchema } from './models.js';
 import { ProviderID, GetBehaviorSummaryDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -34,7 +34,7 @@ export function getBehaviorSummaryDefect(value: GetBehaviorSummaryOutput, failur
 export function getBehaviorSummaryRetry(failure: Failure, retryAfterMs = 0): Case<GetBehaviorSummaryOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario summary for getBehaviorSummary. */
 export function getBehaviorSummarySummary(): Case<GetBehaviorSummaryOutput> {
-  const value = GetBehaviorSummaryOutputSchema.parse({"activeUserCount":113,"newUserCount":74,"openCount":190,"shareCount":8,"totalUserCount":285227});
+  const value = GetBehaviorSummaryOutputSchema.parse(parseExactIntegerJSON("{\"activeUserCount\":113,\"newUserCount\":74,\"openCount\":190,\"shareCount\":8,\"totalUserCount\":285227}"));
   return branchCase("found", value);
 }
 /** Default getBehaviorSummary scenario. */

@@ -1,0 +1,42 @@
+{
+  "getBehaviorSummary": {
+    "branches": [
+      {
+        "description": "Douyin returned behavior summary counts.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "Douyin rejected credentials or report request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Douyin returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local date or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "douyin",
+      "operationId": "getBehaviorSummary"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

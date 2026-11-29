@@ -6,17 +6,20 @@ metadata:
   description: Read aggregate behavior counts for a Douyin mini app's completed reporting day.
   company: Douyin
   categories: [analytics]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: douyin
   languages:
+    java: {version: v0.1.0, operations: [getBehaviorSummary], triggers: []}
+    rust: {version: v0.1.0, operations: [getBehaviorSummary], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.1.1
       package: dex-connector-douyin
       operations: [getBehaviorSummary]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
+      exactIntegerModels: [GetBehaviorSummaryOutput]
       package: "@superdurable/connector-douyin"
       operations: [getBehaviorSummary]
       triggers: []

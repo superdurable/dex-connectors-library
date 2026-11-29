@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetBehaviorSummaryDefinition } from './generated/definitions.js';
-import type { Config, Credentials, GetBehaviorSummaryInput, GetBehaviorSummaryOutput } from './generated/models.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger, type Config, type Credentials, type GetBehaviorSummaryInput, type GetBehaviorSummaryOutput } from './generated/models.js';
 
 const tokenEndpoint = 'https://open.douyin.com/oauth/client_token/';
 const behaviorEndpoint = 'https://open.douyin.com/api/platform/v2/data_analysis/query_behavior_data/';
@@ -25,6 +25,7 @@ export class DouyinClient {
   private readonly maxResponseBytes: number;
   private readonly send: (request: ProviderRequest) => Promise<ProviderResponse>;
   private readonly now: () => Date;
+  private readonly acquisitions = new Map<string, Promise<void>>();
   private readonly tokens = new Map<string, CachedToken>();
 
   /** Validate local settings without contacting Douyin. */
@@ -39,11 +40,28 @@ export class DouyinClient {
 
   /** Bind the daily aggregate Query. */ getBehaviorSummary(): GetBehaviorSummaryOperation { return new GetBehaviorSummaryOperation(this); }
   /** Return the current clock value. */ currentTime(): Date { return this.now(); }
-  /** Forget a rejected short-lived token. */ forgetToken(credentials: Credentials): void { this.tokens.delete(tokenKey(credentials)); }
+  /** Forget a rejected short-lived token. */ forgetToken(credentials: Credentials, rejected?: string): void {
+    const key = tokenKey(credentials);
+    if (rejected === undefined || this.tokens.get(key)?.value === rejected) this.tokens.delete(key);
+  }
 
   /** Acquire a cached token or make one bounded OAuth client-credential request. */
   async tokenFor(call: Call, credentials: Credentials): Promise<{ token?: string; attempt?: QueryAttempt<GetBehaviorSummaryOutput> }> {
     const key = tokenKey(credentials);
+    const previous = this.acquisitions.get(key);
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    this.acquisitions.set(key, gate);
+    try {
+      await previous;
+      return await this.acquireToken(call, credentials, key);
+    } finally {
+      release();
+      if (this.acquisitions.get(key) === gate) this.acquisitions.delete(key);
+    }
+  }
+
+  private async acquireToken(call: Call, credentials: Credentials, key: string): Promise<{ token?: string; attempt?: QueryAttempt<GetBehaviorSummaryOutput> }> {
     const cached = this.tokens.get(key);
     if (cached && cached.expiresAt > this.now().getTime() + 60_000) return { token: cached.value };
     const body = Buffer.from(JSON.stringify({ grant_type: 'client_credential', client_key: credentials.clientKey, client_secret: credentials.clientSecret.reveal() }), 'utf8');
@@ -51,14 +69,17 @@ export class DouyinClient {
     const httpAttempt = classifyHTTP(exchange);
     if (httpAttempt) return { attempt: httpAttempt };
     if (exchange.error === 'tooLarge') return { attempt: branch('invalidResponse', 'RESPONSE_TOO_LARGE') };
-    let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(exchange.response!.body)); } catch { return { attempt: branch('invalidResponse', 'PROTOCOL') }; }
-    if (!isRecord(wire) || !isRecord(wire.data) || !Number.isInteger(wire.data.error_code)) return { attempt: branch('invalidResponse', 'PROTOCOL') };
-    if (wire.data.error_code === 10020) return { attempt: retry('RATE_LIMIT') };
-    if (wire.data.error_code !== 0) return { attempt: branch('providerRejected', 'AUTHENTICATION') };
-    if (!validOpaque(wire.data.access_token) || !Number.isInteger(wire.data.expires_in) || (wire.data.expires_in as number) <= 60 || (wire.data.expires_in as number) > 86_400) return { attempt: branch('invalidResponse', 'PROTOCOL') };
-    const token = wire.data.access_token as string;
-    this.tokens.set(key, { value: token, expiresAt: this.now().getTime() + (wire.data.expires_in as number) * 1000 });
+    const data = fields(fields(parseBody(exchange.response!.body))?.data);
+    const code = signed(data?.error_code);
+    const expiry = signed(data?.expires_in);
+    if (code === undefined || (data?.access_token != null && typeof data.access_token !== 'string') ||
+        (data?.expires_in != null && expiry === undefined)) return { attempt: branch('invalidResponse', 'PROTOCOL') };
+    if (code === 10020) return { attempt: retry('RATE_LIMIT') };
+    if (code !== 0) return { attempt: branch('providerRejected', 'AUTHENTICATION') };
+    const token = data?.access_token;
+    if (!validOpaque(token) || typeof expiry !== 'number' || expiry <= 60 || expiry > 86400)
+      return { attempt: branch('invalidResponse', 'PROTOCOL') };
+    this.tokens.set(key, { value: token, expiresAt: this.now().getTime() + expiry * 1000 });
     return { token };
   }
 
@@ -72,7 +93,7 @@ export class DouyinClient {
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')) };
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -95,24 +116,30 @@ export class GetBehaviorSummaryOperation implements Query<GetBehaviorSummaryInpu
     if (start.getTime() < today.getTime() - 90 * 86_400_000 || start.getTime() > latest) return branch('defect', 'VALIDATION');
     let credentials: Credentials;
     try { credentials = await this.client.credentials.resolve(call, call.context.cancellationSignal); } catch { return branch('defect', 'AUTHENTICATION'); }
-    if (!validOpaque(credentials.clientKey) || !(credentials.clientSecret instanceof SecretString) || !validOpaque(credentials.clientSecret.reveal())) return branch('defect', 'AUTHENTICATION');
+    if (!validOpaque(credentials?.clientKey) || !(credentials.clientSecret instanceof SecretString) || !validOpaque(credentials.clientSecret.reveal())) return branch('defect', 'AUTHENTICATION');
     const authorization = await this.client.tokenFor(call, credentials);
     if (authorization.attempt) return authorization.attempt;
     const exchange = await this.client.readBehavior(call, authorization.token!, Math.floor(start.getTime() / 1000));
     const httpAttempt = classifyHTTP(exchange);
     if (httpAttempt) return httpAttempt;
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
-    let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(exchange.response!.body)); } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(wire) || !Number.isInteger(wire.err_no)) return branch('invalidResponse', 'PROTOCOL');
-    if (wire.err_no === -1) return retry('AVAILABILITY');
-    if (wire.err_no === 28001008) { this.client.forgetToken(credentials); return retry('AUTHENTICATION'); }
-    if (wire.err_no !== 0) return branch('providerRejected', 'PROVIDER_REJECTION');
-    if (!isRecord(wire.data) || !isRecord(wire.data.sum)) return branch('invalidResponse', 'PROTOCOL');
-    const sum = wire.data.sum;
-    const values = [sum.active_user_num, sum.new_user_num, sum.total_user_num, sum.open_time, sum.share_time];
-    if (values.some(value => !Number.isSafeInteger(value) || (value as number) < 0)) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('found', { activeUserCount: values[0] as number, newUserCount: values[1] as number, totalUserCount: values[2] as number, openCount: values[3] as number, shareCount: values[4] as number }, {});
+    const wire = fields(parseBody(exchange.response!.body));
+    const code = signed(wire?.err_no);
+    const data = fields(wire?.data);
+    const counts = fields(data?.sum);
+    if (code === undefined || (wire?.data != null && !data) || (data?.sum != null && !counts))
+      return branch('invalidResponse', 'PROTOCOL');
+    const names = ['active_user_num', 'new_user_num', 'total_user_num', 'open_time', 'share_time'];
+    const values = names.map(name => signed(counts?.[name]));
+    if (names.some((name, index) => counts?.[name] != null && values[index] === undefined))
+      return branch('invalidResponse', 'PROTOCOL');
+    if (code === -1) return retry('AVAILABILITY');
+    if (code === 28001008) { this.client.forgetToken(credentials, authorization.token); return retry('AUTHENTICATION'); }
+    if (code !== 0) return branch('providerRejected', 'PROVIDER_REJECTION');
+    const [activeUserCount, newUserCount, totalUserCount, openCount, shareCount] = values;
+    if (!nonnegative(activeUserCount) || !nonnegative(newUserCount) || !nonnegative(totalUserCount) || !nonnegative(openCount) || !nonnegative(shareCount))
+      return branch('invalidResponse', 'PROTOCOL');
+    return newQueryBranch('found', { activeUserCount, newUserCount, totalUserCount, openCount, shareCount });
   }
 }
 
@@ -126,7 +153,19 @@ function classifyHTTP(exchange: Exchange): QueryAttempt<GetBehaviorSummaryOutput
 }
 function validOpaque(value: unknown): value is string { return typeof value === 'string' && !!value && value.length <= 1024 && !/[^\x21-\x7e]/.test(value); }
 function tokenKey(credentials: Credentials): string { return createHash('sha256').update(credentials.clientKey + '\0' + credentials.clientSecret.reveal()).digest('hex'); }
-function isRecord(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+function parseBody(bytes: Uint8Array): unknown {
+  try { return parseJSONNumberTokens(new TextDecoder().decode(bytes)); } catch { return undefined; }
+}
+function fields(value: unknown): Record<string, unknown> | undefined {
+  if (value == null || typeof value !== 'object' || Array.isArray(value) || Object.getPrototypeOf(value) === null) return undefined;
+  return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase(), field]));
+}
+function signed(value: unknown): SignedInteger | undefined {
+  try { return decodeSignedInteger(value); } catch { return undefined; }
+}
+function nonnegative(value: SignedInteger | undefined): value is SignedInteger {
+  return value !== undefined && (typeof value === 'number' ? value >= 0 : !value.rawJSON.startsWith('-'));
+}
 function header(headers: Record<string, string | string[] | undefined>, name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
 function failure(kind: Failure['kind']): Failure { return { provider: 'douyin', operation: 'getBehaviorSummary', kind, message: 'Douyin behavior query failed' }; }
 function branch(name: string, kind: Failure['kind']): QueryAttempt<GetBehaviorSummaryOutput> { return newQueryBranch(name, emptyOutput, {}, failure(kind)); }

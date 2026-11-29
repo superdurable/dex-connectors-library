@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Verify expired-token recovery and the China 10:00 report cutoff."""
 
+import asyncio
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -86,3 +87,33 @@ async def test_expired_token_is_reacquired_without_secret_leak() -> None:
     assert "test-client-secret" not in first.failure.message
     assert second.branch == FOUND
     assert token_requests == 2 and report_requests == 2
+
+
+@pytest.mark.asyncio
+async def test_concurrent_refresh_and_late_rejection() -> None:
+    requests = 0
+    now = FIXED_TIME
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        nonlocal requests
+        requests += 1
+        return httpx.Response(
+            200, json={"data": {"error_code": 0, "expires_in": 7200, "access_token": f"token-{requests}"}}
+        )
+
+    reference = ConnectionRef("douyin", "douyin")
+    credentials = Credentials("sample", SecretString("test-secret"))
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
+        client = Client(
+            Config(),
+            StaticCredentialProvider({reference: credentials}),
+            http_client,
+            current_time=lambda: now,
+        )
+        assert await client.token_for(credentials) == ("token-1", None)
+        now += timedelta(minutes=119)
+        refreshed = await asyncio.gather(client.token_for(credentials), client.token_for(credentials))
+        assert refreshed == [("token-2", None), ("token-2", None)]
+        await client.forget_token(credentials, "token-1")
+        assert await client.token_for(credentials) == ("token-2", None)
+        assert requests == 2

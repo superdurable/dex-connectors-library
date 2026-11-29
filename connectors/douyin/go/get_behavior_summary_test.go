@@ -174,3 +174,26 @@ func TestLatestAvailableBehaviorDateUsesChinaTenAMCutoff(t *testing.T) {
 	require.Equal(t, "2026-11-11", latestAvailableBehaviorDate(before).Format("2006-01-02"))
 	require.Equal(t, "2026-11-12", latestAvailableBehaviorDate(after).Format("2006-01-02"))
 }
+
+func TestLateExpiryKeepsReplacementToken(t *testing.T) {
+	now := time.Now()
+	requests := 0
+	client := newTestClient(t, roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		requests++
+		return reply(200, strings.Replace(authResponse(), "test-token", "token-"+strconv.Itoa(requests), 1)), nil
+	}))
+	client.clock = func() time.Time { return now }
+	call := sdkgo.Call{Context: queryContext{}}
+	account := Credentials{ClientKey: "sample", ClientSecret: sdkgo.NewSecretString("test-secret")}
+	first, attempt := client.tokenFor(call, account)
+	require.Nil(t, attempt)
+	now = now.Add(119 * time.Minute)
+	second, attempt := client.tokenFor(call, account)
+	require.Nil(t, attempt)
+	require.NotEqual(t, first, second)
+	client.forgetToken(account, first)
+	retained, attempt := client.tokenFor(call, account)
+	require.Nil(t, attempt)
+	require.Equal(t, second, retained)
+	require.Equal(t, 2, requests)
+}
