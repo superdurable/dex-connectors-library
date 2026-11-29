@@ -62,10 +62,12 @@ var errCredential = errors.New("Chargebee credential unavailable")
 var errRequest = errors.New("Chargebee request failed")
 
 type providerResponse struct {
-	body       []byte
-	status     int
-	retryAfter time.Duration
-	err        error
+	credentials Credentials
+	basic       string
+	body        []byte
+	status      int
+	retryAfter  time.Duration
+	err         error
 }
 
 func (client *Client) get(call sdkgo.Call, path string) providerResponse {
@@ -82,7 +84,8 @@ func (client *Client) get(call sdkgo.Call, path string) providerResponse {
 		return providerResponse{err: errRequest}
 	}
 	request.Header.Set("Accept", "application/json")
-	request.Header.Set("Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte(apiKey+":")))
+	basic := base64.StdEncoding.EncodeToString([]byte(apiKey + ":"))
+	request.Header.Set("Authorization", "Basic "+basic)
 	response, err := client.httpClient.Do(request)
 	if err != nil {
 		return providerResponse{err: errRequest}
@@ -90,5 +93,14 @@ func (client *Client) get(call sdkgo.Call, path string) providerResponse {
 	defer func() { _ = response.Body.Close() }()
 	retryAfter := providerhttp.ParseRetryAfter(response.Header.Get("Retry-After"), time.Now())
 	body, err := providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
-	return providerResponse{body: body, status: response.StatusCode, retryAfter: retryAfter, err: err}
+	return providerResponse{credentials: credentials, basic: basic, body: body, status: response.StatusCode, retryAfter: retryAfter, err: err}
+}
+
+func (response providerResponse) containsCredential(fields ...string) bool {
+	for _, value := range fields {
+		if strings.Contains(value, response.credentials.APIKey.Reveal()) || strings.Contains(value, response.basic) {
+			return true
+		}
+	}
+	return false
 }

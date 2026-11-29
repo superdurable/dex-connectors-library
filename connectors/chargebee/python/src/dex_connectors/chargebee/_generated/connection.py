@@ -9,29 +9,78 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_SUBSCRIPTION_DEFINITION
-from ..models import GetSubscriptionInput, SubscriptionStatus
+from .definitions import CONNECTOR_ID, GET_CUSTOMER_DEFINITION, GET_EVENT_DEFINITION, GET_INVOICE_DEFINITION, GET_SUBSCRIPTION_DEFINITION, LIST_CUSTOMERS_DEFINITION, LIST_EVENTS_DEFINITION, LIST_INVOICES_DEFINITION, LIST_SUBSCRIPTIONS_DEFINITION
+from ..models import CustomerIdentity, CustomerPage, EventPage, EventSummary, GetCustomerInput, GetEventInput, GetInvoiceInput, GetSubscriptionInput, InvoicePage, InvoiceStatus, ListCustomersInput, ListEventsInput, ListInvoicesInput, ListSubscriptionsInput, SubscriptionPage, SubscriptionStatus
 
 class Connection:
 
-    __slots__ = ('_get_subscription', '_client', 'reference')
+    __slots__ = ('_get_subscription', '_list_subscriptions', '_get_customer', '_list_customers', '_get_invoice', '_list_invoices', '_get_event', '_list_events', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_subscription: Query[GetSubscriptionInput, SubscriptionStatus],
+        list_subscriptions: Query[ListSubscriptionsInput, SubscriptionPage],
+        get_customer: Query[GetCustomerInput, CustomerIdentity],
+        list_customers: Query[ListCustomersInput, CustomerPage],
+        get_invoice: Query[GetInvoiceInput, InvoiceStatus],
+        list_invoices: Query[ListInvoicesInput, InvoicePage],
+        get_event: Query[GetEventInput, EventSummary],
+        list_events: Query[ListEventsInput, EventPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_subscription is None:
+        if reference.provider != CONNECTOR_ID or get_subscription is None or list_subscriptions is None or get_customer is None or list_customers is None or get_invoice is None or list_invoices is None or get_event is None or list_events is None:
             raise ValueError("Chargebee connection provider and operations are required")
         if get_subscription.definition().operation != GET_SUBSCRIPTION_DEFINITION.operation:
             raise ValueError("Chargebee connection operation identity differs")
+        if list_subscriptions.definition().operation != LIST_SUBSCRIPTIONS_DEFINITION.operation:
+            raise ValueError("Chargebee connection operation identity differs")
+        if get_customer.definition().operation != GET_CUSTOMER_DEFINITION.operation:
+            raise ValueError("Chargebee connection operation identity differs")
+        if list_customers.definition().operation != LIST_CUSTOMERS_DEFINITION.operation:
+            raise ValueError("Chargebee connection operation identity differs")
+        if get_invoice.definition().operation != GET_INVOICE_DEFINITION.operation:
+            raise ValueError("Chargebee connection operation identity differs")
+        if list_invoices.definition().operation != LIST_INVOICES_DEFINITION.operation:
+            raise ValueError("Chargebee connection operation identity differs")
+        if get_event.definition().operation != GET_EVENT_DEFINITION.operation:
+            raise ValueError("Chargebee connection operation identity differs")
+        if list_events.definition().operation != LIST_EVENTS_DEFINITION.operation:
+            raise ValueError("Chargebee connection operation identity differs")
         self.reference = reference
         self._get_subscription = get_subscription
+        self._list_subscriptions = list_subscriptions
+        self._get_customer = get_customer
+        self._list_customers = list_customers
+        self._get_invoice = get_invoice
+        self._list_invoices = list_invoices
+        self._get_event = get_event
+        self._list_events = list_events
         self._client = client
 
     def get_subscription(self) -> Query[GetSubscriptionInput, SubscriptionStatus]:
         return self._get_subscription
+
+    def list_subscriptions(self) -> Query[ListSubscriptionsInput, SubscriptionPage]:
+        return self._list_subscriptions
+
+    def get_customer(self) -> Query[GetCustomerInput, CustomerIdentity]:
+        return self._get_customer
+
+    def list_customers(self) -> Query[ListCustomersInput, CustomerPage]:
+        return self._list_customers
+
+    def get_invoice(self) -> Query[GetInvoiceInput, InvoiceStatus]:
+        return self._get_invoice
+
+    def list_invoices(self) -> Query[ListInvoicesInput, InvoicePage]:
+        return self._list_invoices
+
+    def get_event(self) -> Query[GetEventInput, EventSummary]:
+        return self._get_event
+
+    def list_events(self) -> Query[ListEventsInput, EventPage]:
+        return self._list_events
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +98,23 @@ setattr(Connection, '__module__', 'dex_connectors.chargebee.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Chargebee client is required")
-    return Connection(reference, client.get_subscription(), client)
+    return Connection(reference, client.get_subscription(), client.list_subscriptions(), client.get_customer(), client.list_customers(), client.get_invoice(), client.list_invoices(), client.get_event(), client.list_events(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.chargebee.connection')
 
 
 def new_connection_with_operations(
     get_subscription: Query[GetSubscriptionInput, SubscriptionStatus],
+    list_subscriptions: Query[ListSubscriptionsInput, SubscriptionPage],
+    get_customer: Query[GetCustomerInput, CustomerIdentity],
+    list_customers: Query[ListCustomersInput, CustomerPage],
+    get_invoice: Query[GetInvoiceInput, InvoiceStatus],
+    list_invoices: Query[ListInvoicesInput, InvoicePage],
+    get_event: Query[GetEventInput, EventSummary],
+    list_events: Query[ListEventsInput, EventPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_subscription)
+    return Connection(reference, get_subscription, list_subscriptions, get_customer, list_customers, get_invoice, list_invoices, get_event, list_events)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.chargebee.connection')
 

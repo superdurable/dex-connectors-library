@@ -6,19 +6,20 @@ metadata:
   description: Read Chargebee subscriptions, customers, invoices, and events through the v2 API.
   company: Chargebee
   categories: [finance-payments]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: chargebee
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-chargebee
-      operations: [getSubscription]
+      operations: [getSubscription, listSubscriptions, getCustomer, listCustomers, getInvoice, listInvoices, getEvent, listEvents]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-chargebee"
-      operations: [getSubscription]
+      exactIntegerModels: [EventSummary, InvoiceStatus]
+      operations: [getSubscription, listSubscriptions, getCustomer, listCustomers, getInvoice, listInvoices, getEvent, listEvents]
       triggers: []
   codegen:
     go:

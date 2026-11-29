@@ -9,6 +9,221 @@ export const ConnectorID = "chargebee";
 /** Provider identity for named connections. */
 export const ProviderID = "chargebee";
 
+/** Branch IDs for getEvent. */
+export const GetEventBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Chargebee returned the event. */
+export const GetEventBranchFound = GetEventBranch.Found;
+/** Chargebee did not find a recent event. */
+export const GetEventBranchNotFound = GetEventBranch.NotFound;
+/** Chargebee rejected the request. */
+export const GetEventBranchProviderRejected = GetEventBranch.ProviderRejected;
+/** Chargebee returned invalid JSON. */
+export const GetEventBranchInvalidResponse = GetEventBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetEventBranchDefect = GetEventBranch.Defect;
+/** Manifest definition for getEvent. */
+export const GetEventDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEvent" },
+  branches: [
+    { id: "found", description: "Chargebee returned the event." },
+    { id: "notFound", description: "Chargebee did not find a recent event.", optional: true },
+    { id: "providerRejected", description: "Chargebee rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Chargebee returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEvent. */
+export const GetEventMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listEvents. */
+export const ListEventsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Chargebee returned an event page. */
+export const ListEventsBranchListed = ListEventsBranch.Listed;
+/** Chargebee rejected the request. */
+export const ListEventsBranchProviderRejected = ListEventsBranch.ProviderRejected;
+/** Chargebee returned invalid JSON. */
+export const ListEventsBranchInvalidResponse = ListEventsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListEventsBranchDefect = ListEventsBranch.Defect;
+/** Manifest definition for listEvents. */
+export const ListEventsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEvents" },
+  branches: [
+    { id: "listed", description: "Chargebee returned an event page." },
+    { id: "providerRejected", description: "Chargebee rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Chargebee returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEvents. */
+export const ListEventsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSubscriptions. */
+export const ListSubscriptionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Chargebee returned a subscription page. */
+export const ListSubscriptionsBranchListed = ListSubscriptionsBranch.Listed;
+/** Chargebee rejected the request. */
+export const ListSubscriptionsBranchProviderRejected = ListSubscriptionsBranch.ProviderRejected;
+/** Chargebee returned invalid JSON. */
+export const ListSubscriptionsBranchInvalidResponse = ListSubscriptionsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListSubscriptionsBranchDefect = ListSubscriptionsBranch.Defect;
+/** Manifest definition for listSubscriptions. */
+export const ListSubscriptionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubscriptions" },
+  branches: [
+    { id: "listed", description: "Chargebee returned a subscription page." },
+    { id: "providerRejected", description: "Chargebee rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Chargebee returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubscriptions. */
+export const ListSubscriptionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCustomer. */
+export const GetCustomerBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Chargebee returned the customer. */
+export const GetCustomerBranchFound = GetCustomerBranch.Found;
+/** Chargebee did not find the customer. */
+export const GetCustomerBranchNotFound = GetCustomerBranch.NotFound;
+/** Chargebee rejected the request. */
+export const GetCustomerBranchProviderRejected = GetCustomerBranch.ProviderRejected;
+/** Chargebee returned invalid JSON. */
+export const GetCustomerBranchInvalidResponse = GetCustomerBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetCustomerBranchDefect = GetCustomerBranch.Defect;
+/** Manifest definition for getCustomer. */
+export const GetCustomerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCustomer" },
+  branches: [
+    { id: "found", description: "Chargebee returned the customer." },
+    { id: "notFound", description: "Chargebee did not find the customer.", optional: true },
+    { id: "providerRejected", description: "Chargebee rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Chargebee returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCustomer. */
+export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCustomers. */
+export const ListCustomersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Chargebee returned a customer page. */
+export const ListCustomersBranchListed = ListCustomersBranch.Listed;
+/** Chargebee rejected the request. */
+export const ListCustomersBranchProviderRejected = ListCustomersBranch.ProviderRejected;
+/** Chargebee returned invalid JSON. */
+export const ListCustomersBranchInvalidResponse = ListCustomersBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListCustomersBranchDefect = ListCustomersBranch.Defect;
+/** Manifest definition for listCustomers. */
+export const ListCustomersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomers" },
+  branches: [
+    { id: "listed", description: "Chargebee returned a customer page." },
+    { id: "providerRejected", description: "Chargebee rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Chargebee returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomers. */
+export const ListCustomersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInvoice. */
+export const GetInvoiceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Chargebee returned the invoice. */
+export const GetInvoiceBranchFound = GetInvoiceBranch.Found;
+/** Chargebee did not find the invoice. */
+export const GetInvoiceBranchNotFound = GetInvoiceBranch.NotFound;
+/** Chargebee rejected the request. */
+export const GetInvoiceBranchProviderRejected = GetInvoiceBranch.ProviderRejected;
+/** Chargebee returned invalid JSON. */
+export const GetInvoiceBranchInvalidResponse = GetInvoiceBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetInvoiceBranchDefect = GetInvoiceBranch.Defect;
+/** Manifest definition for getInvoice. */
+export const GetInvoiceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInvoice" },
+  branches: [
+    { id: "found", description: "Chargebee returned the invoice." },
+    { id: "notFound", description: "Chargebee did not find the invoice.", optional: true },
+    { id: "providerRejected", description: "Chargebee rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Chargebee returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInvoice. */
+export const GetInvoiceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listInvoices. */
+export const ListInvoicesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Chargebee returned an invoice page. */
+export const ListInvoicesBranchListed = ListInvoicesBranch.Listed;
+/** Chargebee rejected the request. */
+export const ListInvoicesBranchProviderRejected = ListInvoicesBranch.ProviderRejected;
+/** Chargebee returned invalid JSON. */
+export const ListInvoicesBranchInvalidResponse = ListInvoicesBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListInvoicesBranchDefect = ListInvoicesBranch.Defect;
+/** Manifest definition for listInvoices. */
+export const ListInvoicesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInvoices" },
+  branches: [
+    { id: "listed", description: "Chargebee returned an invoice page." },
+    { id: "providerRejected", description: "Chargebee rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Chargebee returned invalid JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInvoices. */
+export const ListInvoicesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getSubscription. */
 export const GetSubscriptionBranch = {
   Found: "found",

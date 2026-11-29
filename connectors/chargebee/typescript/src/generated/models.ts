@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,10 +130,40 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetSubscriptionInput selects a subscription by its non-secret Chargebee ID. */
-export interface GetSubscriptionInput {
-  /** SubscriptionID is the ID shown in Chargebee Subscriptions or returned by the API. */
-  "subscriptionId": string;
+/** GetEventInput selects one recent Chargebee event by ID. */
+export interface GetEventInput {
+  /** EventID is the ID shown in Chargebee Events or returned by listEvents. */
+  "eventId": string;
+}
+/** EventSummary excludes event content, user identity, and payment details. */
+export interface EventSummary {
+  /** ID is the Chargebee event ID. */
+  "id": string;
+  /** EventType identifies the business event. */
+  "eventType": string;
+  /** OccurredAt is the event time in Unix seconds. */
+  "occurredAt": SignedInteger;
+}
+/** ListEventsInput selects one page of Chargebee events. */
+export interface ListEventsInput {
+  /** Limit is 1 to 100; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** Offset is Chargebee's opaque next_offset; blank begins at the first page. */
+  "offset"?: string | undefined;
+}
+/** EventPage contains selected event metadata and a pagination token. */
+export interface EventPage {
+  /** Events contains this page's event summaries. */
+  "events": Array<EventSummary> | null;
+  /** NextOffset is passed to the next request; blank means no more pages. */
+  "nextOffset"?: string | undefined;
+}
+/** ListSubscriptionsInput selects one page of subscriptions. */
+export interface ListSubscriptionsInput {
+  /** Limit is 1 to 100; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** Offset is Chargebee's opaque next_offset; blank begins at the first page. */
+  "offset"?: string | undefined;
 }
 /** SubscriptionStatus excludes customer and payment details. */
 export interface SubscriptionStatus {
@@ -78,11 +174,104 @@ export interface SubscriptionStatus {
   /** Status is the subscription state such as active. */
   "status": string;
 }
+/** SubscriptionPage contains selected subscription status and a pagination token. */
+export interface SubscriptionPage {
+  /** Subscriptions contains this page's selected subscriptions. */
+  "subscriptions": Array<SubscriptionStatus> | null;
+  /** NextOffset is passed to the next request; blank means no more pages. */
+  "nextOffset"?: string | undefined;
+}
+/** GetCustomerInput selects one customer by ID. */
+export interface GetCustomerInput {
+  /** CustomerID is the ID shown in Chargebee Customers or returned by the API. */
+  "customerId": string;
+}
+/** CustomerIdentity excludes cards, balances, and billing addresses. */
+export interface CustomerIdentity {
+  /** ID is the Chargebee customer ID. */
+  "id": string;
+  /** Email is the customer's email when configured; it may be blank. */
+  "email"?: string | undefined;
+}
+/** ListCustomersInput selects one page of customers. */
+export interface ListCustomersInput {
+  /** Limit is 1 to 100; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** Offset is Chargebee's opaque next_offset; blank begins at the first page. */
+  "offset"?: string | undefined;
+}
+/** CustomerPage contains customer identities and a pagination token. */
+export interface CustomerPage {
+  /** Customers contains this page's customers without billing data. */
+  "customers": Array<CustomerIdentity> | null;
+  /** NextOffset is passed to the next request; blank means no more pages. */
+  "nextOffset"?: string | undefined;
+}
+/** GetInvoiceInput selects one invoice by ID. */
+export interface GetInvoiceInput {
+  /** InvoiceID is the ID shown in Chargebee Invoices or returned by the API. */
+  "invoiceId": string;
+}
+/** InvoiceStatus contains selected invoice fields without payment details. */
+export interface InvoiceStatus {
+  /** ID is the Chargebee invoice ID. */
+  "id": string;
+  /** Status is the provider state, such as paid or payment_due. */
+  "status": string;
+  /** CurrencyCode is the invoice's three-letter ISO 4217 currency. */
+  "currencyCode": string;
+  /** Total is the invoice total in the currency's minor unit. */
+  "total": SignedInteger;
+}
+/** ListInvoicesInput selects one page of invoices. */
+export interface ListInvoicesInput {
+  /** Limit is 1 to 100; zero uses the provider default. */
+  "limit"?: number | undefined;
+  /** Offset is Chargebee's opaque next_offset; blank begins at the first page. */
+  "offset"?: string | undefined;
+}
+/** InvoicePage contains selected invoice status and a pagination token. */
+export interface InvoicePage {
+  /** Invoices contains this page's selected invoices. */
+  "invoices": Array<InvoiceStatus> | null;
+  /** NextOffset is passed to the next request; blank means no more pages. */
+  "nextOffset"?: string | undefined;
+}
+/** GetSubscriptionInput selects a subscription by its non-secret Chargebee ID. */
+export interface GetSubscriptionInput {
+  /** SubscriptionID is the ID shown in Chargebee Subscriptions or returned by the API. */
+  "subscriptionId": string;
+}
 
-/** Runtime validator for GetSubscriptionInput. */
-export const GetSubscriptionInputSchema = z.strictObject({
-  "subscriptionId": z.string(),
-}) satisfies z.ZodType<GetSubscriptionInput>;
+/** Runtime validator for GetEventInput. */
+export const GetEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<GetEventInput>;
+
+/** Runtime validator for EventSummary. */
+export const EventSummarySchema = z.strictObject({
+  "id": z.string(),
+  "eventType": z.string(),
+  "occurredAt": signedIntegerSchema,
+}) satisfies z.ZodType<EventSummary>;
+
+/** Runtime validator for ListEventsInput. */
+export const ListEventsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "offset": z.string().optional(),
+}) satisfies z.ZodType<ListEventsInput>;
+
+/** Runtime validator for EventPage. */
+export const EventPageSchema = z.strictObject({
+  "events": z.array(EventSummarySchema).nullable(),
+  "nextOffset": z.string().optional(),
+}) satisfies z.ZodType<EventPage>;
+
+/** Runtime validator for ListSubscriptionsInput. */
+export const ListSubscriptionsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "offset": z.string().optional(),
+}) satisfies z.ZodType<ListSubscriptionsInput>;
 
 /** Runtime validator for SubscriptionStatus. */
 export const SubscriptionStatusSchema = z.strictObject({
@@ -90,3 +279,62 @@ export const SubscriptionStatusSchema = z.strictObject({
   "currencyCode": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<SubscriptionStatus>;
+
+/** Runtime validator for SubscriptionPage. */
+export const SubscriptionPageSchema = z.strictObject({
+  "subscriptions": z.array(SubscriptionStatusSchema).nullable(),
+  "nextOffset": z.string().optional(),
+}) satisfies z.ZodType<SubscriptionPage>;
+
+/** Runtime validator for GetCustomerInput. */
+export const GetCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<GetCustomerInput>;
+
+/** Runtime validator for CustomerIdentity. */
+export const CustomerIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<CustomerIdentity>;
+
+/** Runtime validator for ListCustomersInput. */
+export const ListCustomersInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "offset": z.string().optional(),
+}) satisfies z.ZodType<ListCustomersInput>;
+
+/** Runtime validator for CustomerPage. */
+export const CustomerPageSchema = z.strictObject({
+  "customers": z.array(CustomerIdentitySchema).nullable(),
+  "nextOffset": z.string().optional(),
+}) satisfies z.ZodType<CustomerPage>;
+
+/** Runtime validator for GetInvoiceInput. */
+export const GetInvoiceInputSchema = z.strictObject({
+  "invoiceId": z.string(),
+}) satisfies z.ZodType<GetInvoiceInput>;
+
+/** Runtime validator for InvoiceStatus. */
+export const InvoiceStatusSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "currencyCode": z.string(),
+  "total": signedIntegerSchema,
+}) satisfies z.ZodType<InvoiceStatus>;
+
+/** Runtime validator for ListInvoicesInput. */
+export const ListInvoicesInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+  "offset": z.string().optional(),
+}) satisfies z.ZodType<ListInvoicesInput>;
+
+/** Runtime validator for InvoicePage. */
+export const InvoicePageSchema = z.strictObject({
+  "invoices": z.array(InvoiceStatusSchema).nullable(),
+  "nextOffset": z.string().optional(),
+}) satisfies z.ZodType<InvoicePage>;
+
+/** Runtime validator for GetSubscriptionInput. */
+export const GetSubscriptionInputSchema = z.strictObject({
+  "subscriptionId": z.string(),
+}) satisfies z.ZodType<GetSubscriptionInput>;

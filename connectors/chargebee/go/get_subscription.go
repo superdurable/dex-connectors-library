@@ -77,6 +77,9 @@ func (operation GetSubscriptionOperation) Invoke(call sdkgo.Call, input GetSubsc
 	if err != nil {
 		return subscriptionBranch(GetSubscriptionBranchInvalidResponse, sdkgo.FailureProtocol, "Chargebee returned invalid subscription JSON")
 	}
+	if subscriptionStatus.containsCredential(response) {
+		return subscriptionBranch(GetSubscriptionBranchDefect, sdkgo.FailureAuthentication, "Chargebee returned the connection credential")
+	}
 	return sdkgo.NewQueryBranch(GetSubscriptionBranchFound, subscriptionStatus, nil, sdkgo.Receipt{})
 }
 
@@ -118,4 +121,8 @@ func subscriptionFailure(kind sdkgo.FailureKind, message string) sdkgo.Failure {
 func subscriptionBranch(branch sdkgo.BranchID, kind sdkgo.FailureKind, message string) sdkgo.QueryAttempt[SubscriptionStatus] {
 	failure := subscriptionFailure(kind, message)
 	return sdkgo.NewQueryBranch(branch, SubscriptionStatus{}, &failure, sdkgo.Receipt{})
+}
+
+func (v SubscriptionStatus) containsCredential(response providerResponse) bool {
+	return response.containsCredential(v.ID, v.Status, v.CurrencyCode)
 }
