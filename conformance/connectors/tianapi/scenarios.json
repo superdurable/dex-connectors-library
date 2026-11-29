@@ -305,6 +305,1030 @@
       },
       "name": "getHolidayStatus-defect",
       "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "637269b7-b6e0-55fa-a391-fcaca5fc7045",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "1900-02-29"
+      },
+      "name": "getHolidayStatus-invalidCenturyLeap",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "5eaf88d8-7d86-5f90-88c8-3a7884e079e2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-1-1"
+      },
+      "name": "getHolidayStatus-unpaddedDate",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "e5fd5b3b-c450-57ad-83a5-cde9cd4066fd",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"0000-02-29\",\"daycode\":1,\"isnotwork\":1}]}}",
+          "form": {
+            "date": [
+              "0000-02-29"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "date": "0000-02-29",
+          "dayCode": 1,
+          "isNotWork": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "0000-02-29"
+      },
+      "name": "getHolidayStatus-epochLeap",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "c21204b5-c3a3-5fd4-b34f-fc9ef8667131",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":200,\"Result\":{\"LiSt\":[{\"DATE\":\"2021-01-01\",\"DayCode\":3,\"IsNotWork\":0}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "date": "2021-01-01",
+          "dayCode": 3,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-mixedCase",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "41178422-b133-5ee7-88f6-29d70ec3f0c2",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"2021-01-02\",\"daycode\":1,\"isnotwork\":1}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-dateMismatch",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "07c557ad-2057-5715-9e63-469df6bc96e9",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"2021-01-01\",\"daycode\":1,\"isnotwork\":1},{\"date\":\"2021-01-01\",\"daycode\":1,\"isnotwork\":1}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-multipleDates",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "6c4b1526-e3d8-5369-9422-2a14d5354bfa",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"2021-01-01\",\"daycode\":4,\"isnotwork\":1}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-invalidDayCode",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "5877e98b-0238-58f0-ab87-b9b1290180ca",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"2021-01-01\",\"daycode\":1,\"isnotwork\":-1}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-invalidRest",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "61a22507-31aa-54d8-8f2b-5aa5af75d552",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"2021-01-01\",\"isnotwork\":0}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-missingDayCode",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "c18e4a3a-2123-54cd-b235-85f14d026272",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"2021-01-01\",\"daycode\":1,\"isnotwork\":null}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-nullRest",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "f3df5e9a-a317-53a0-a802-27e08ac06cbd",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"2021-01-01\",\"daycode\":1.0,\"isnotwork\":1}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-decimalDayCode",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "92701293-558d-5fa6-a21f-e9a1f18dd2fc",
+      "exchanges": [
+        {
+          "body": "{\"code\":2e2}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-exponentCode",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "3c622cde-cff8-5c61-96e6-14781d52a029",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775808}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-overflowCode",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "50ac6088-c39b-5162-8971-fe576db5b525",
+      "exchanges": [
+        {
+          "body": "{\"code\":130,\"result\":{\"list\":[{\"date\":\"2021-01-01\",\"daycode\":\"1\",\"isnotwork\":1}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-malformedRateLimit",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "12255b3f-3f34-53e6-b31e-8fa716000c17",
+      "exchanges": [
+        {
+          "body": "{\"code\":130}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-providerLimit",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "bd290178-be0a-5a50-89c7-7856907e0c97",
+      "exchanges": [
+        {
+          "body": "{\"code\":100}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-providerUnavailable",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "b8e93076-5e1c-526a-9185-efb85dfe7783",
+      "exchanges": [
+        {
+          "body": "{\"code\":120}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-maintenance",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "4184c3d4-b627-5b9c-b421-a121a0c531a5",
+      "exchanges": [
+        {
+          "body": "{\"code\":150}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-quotaExhausted",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "faaf0d7e-12ca-5e46-a06b-2ead9f8e8bdb",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"result\":{\"list\":[{\"date\":\"2021-01-01\",\"daycode\":1,\"isnotwork\":1}]}}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-oversized",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "a9e9d600-f0b1-55c0-9e4d-0e32d0ec1940",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-forbidden",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "397fd355-014f-5bd9-b641-a093f978de37",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-requestTimeout",
+      "operation": "getHolidayStatus"
+    },
+    {
+      "callId": "4d41d795-989f-5c5f-a877-93f260778785",
+      "exchanges": [
+        {
+          "body": "{}",
+          "form": {
+            "date": [
+              "2021-01-01"
+            ],
+            "key": [
+              "test-secret"
+            ],
+            "type": [
+              "0"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/jiejiari/index",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "date": "",
+          "dayCode": 0,
+          "isNotWork": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2021-01-01"
+      },
+      "name": "getHolidayStatus-unexpectedSuccess",
+      "operation": "getHolidayStatus"
     }
   ],
   "schemaVersion": 1

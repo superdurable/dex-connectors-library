@@ -1,0 +1,42 @@
+{
+  "getHolidayStatus": {
+    "branches": [
+      {
+        "description": "TianAPI returned one date's holiday status.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "TianAPI rejected the request or key.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "TianAPI returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The local input or key is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tianapi",
+      "operationId": "getHolidayStatus"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 2000000000,
+        "MaximumAttempts": 3,
+        "MaximumInterval": 30000000000,
+        "TotalDuration": 300000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

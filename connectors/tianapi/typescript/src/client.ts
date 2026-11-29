@@ -36,12 +36,12 @@ export class TianapiClient {
     try { const credentials = await this.credentials.resolve(call, call.context.cancellationSignal); key = credentials.key instanceof SecretString ? credentials.key.reveal() : ''; }
     catch { return { error: 'credential', retryAfterMs: 0 }; }
     if (!key || key.length > 1024 || /[^\x21-\x7e]/.test(key)) return { error: 'credential', retryAfterMs: 0 };
-    const form = new URLSearchParams({ key, date: input.date, type: '0' });
+    const form = new URLSearchParams({ date: input.date, key, type: '0' });
     const request: ProviderRequest = { url: endpoint, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new TextEncoder().encode(form.toString()), timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: 0 };
+      if (error instanceof BodyTooLargeError && error.status !== undefined) return { response: { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() }, error: 'tooLarge', retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')) };
       return { error: 'transport', retryAfterMs: 0 };
     }
     return { response, error: response.body.length > this.maxResponseBytes ? 'tooLarge' : undefined, retryAfterMs: parseRetryAfter(header(response.headers, 'retry-after')) };
@@ -64,18 +64,43 @@ export class GetHolidayStatusOperation implements Query<GetHolidayStatusInput, G
     if (status !== 200) return branch('providerRejected', status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION');
     if (exchange.error === 'tooLarge') return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     let wire: unknown;
-    try { wire = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isObject(wire) || !Number.isInteger(wire.code)) return branch('invalidResponse', 'PROTOCOL');
-    if (wire.code === 130) return retry('RATE_LIMIT');
-    if (wire.code === 100 || wire.code === 120) return retry('AVAILABILITY');
-    if (wire.code !== 200) return branch('providerRejected', 'PROVIDER_REJECTION');
-    const result = isObject(wire.result) ? wire.result : undefined;
-    const list = result?.list;
-    if (!Array.isArray(list) || list.length !== 1 || !isObject(list[0])) return branch('invalidResponse', 'PROTOCOL');
-    const item = list[0];
-    if (item.date !== input.date || !Number.isInteger(item.daycode) || typeof item.daycode !== 'number' || item.daycode < 0 || item.daycode > 3 || (item.isnotwork !== 0 && item.isnotwork !== 1)) return branch('invalidResponse', 'PROTOCOL');
-    return newQueryBranch('found', { date: item.date, dayCode: item.daycode, isNotWork: item.isnotwork });
+    try {
+      wire = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(body), decodeProviderField);
+    } catch {
+      return branch('invalidResponse', 'PROTOCOL');
+    }
+    if (!isObject(wire) || !isProviderInteger(wire.code)) return branch('invalidResponse', 'PROTOCOL');
+    if (wire.result != null && !isObject(wire.result)) return branch('invalidResponse', 'PROTOCOL');
+    const items = wire.result?.list;
+    if (items != null && (!Array.isArray(items) || !items.every(isHolidayItem))) return branch('invalidResponse', 'PROTOCOL');
+    if (wire.code === 130n) return retry('RATE_LIMIT');
+    if (wire.code === 100n || wire.code === 120n) return retry('AVAILABILITY');
+    if (wire.code !== 200n) return branch('providerRejected', 'PROVIDER_REJECTION');
+    const item: unknown = Array.isArray(items) && items.length === 1 ? items[0] : undefined;
+    if (!isObject(item) || item.date !== input.date || !isProviderInteger(item.daycode) || item.daycode < 0n || item.daycode > 3n || (item.isnotwork !== 0n && item.isnotwork !== 1n)) return branch('invalidResponse', 'PROTOCOL');
+    return newQueryBranch('found', { date: input.date, dayCode: Number(item.daycode), isNotWork: Number(item.isnotwork) });
   }
+}
+
+function decodeProviderField(_key: string, value: unknown, context?: { source?: string }): unknown {
+  if (isObject(value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+  }
+  // Go integer fields reject decimals and exponents, including tokens that JavaScript rounds to an integer.
+  const source = context?.source;
+  return typeof value === 'number' && source && source.length <= 20 && /^-?[0-9]+$/.test(source)
+    ? BigInt(source) : value;
+}
+
+function isProviderInteger(value: unknown): value is bigint {
+  return typeof value === 'bigint' && value >= -(1n << 63n) && value < (1n << 63n);
+}
+
+function isHolidayItem(value: unknown): boolean {
+  return value === null || (isObject(value)
+    && (value.date == null || typeof value.date === 'string')
+    && (value.daycode == null || isProviderInteger(value.daycode))
+    && (value.isnotwork == null || isProviderInteger(value.isnotwork)));
 }
 
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }

@@ -21,7 +21,7 @@ it('retries a provider 503 and persists the result through real Dex', async () =
   const server = createServer((_request, response) => {
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 200, result: { list: [{ date: '2021-01-01', daycode: 1, isnotwork: 1 }] } }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ Code: 200, Result: { List: [{ Date: '0000-02-29', DayCode: 1, IsNotWork: 1 }] } }));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -40,10 +40,10 @@ it('retries a provider 503 and persists the result through real Dex', async () =
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000 });
     const flowId = `tianapi-typescript-${randomUUID()}`;
-    await client.startFlow(flow, flowId, { date: '2021-01-01' });
+    await client.startFlow(flow, flowId, { date: '0000-02-29' });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput()).toEqual({ date: '2021-01-01', dayCode: 1, isNotWork: 1 });
+    expect(result.singleOutput()).toEqual({ date: '0000-02-29', dayCode: 1, isNotWork: 1 });
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();
