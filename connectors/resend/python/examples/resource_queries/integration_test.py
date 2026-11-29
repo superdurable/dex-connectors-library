@@ -29,6 +29,7 @@ class _RecordedProvider(ThreadingHTTPServer):
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Request)
         self.unknown_template: Key = ("POST", "/templates/unconfirmed/duplicate", ())
+        self.recovery_requests: list[str] = []
         self.replies: dict[Key, bytes] = {}
         self.delivery_keys: dict[Key, str | None] = {}
         self.expected_bodies: dict[Key, object] = {}
@@ -81,7 +82,12 @@ class _Request(BaseHTTPRequestHandler):
         count = provider.attempts.get(key, 0) + 1
         provider.attempts[key] = count
         status = 500 if key == provider.unknown_template else 200
-        self.send_response(503 if count == 1 else status)
+        if uri.path.startswith("/broadcasts/recovery-broadcast"):
+            provider.recovery_requests.append(self.command)
+            status = (500 if self.command == "POST" else 503) if count == 1 else 200
+        else:
+            status = 503 if count == 1 else status
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -168,6 +174,20 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
                 assert result.status == dex.FlowStatus.COMPLETED, (operation, result.error_message)
                 assert result.single_output(dict[str, Any]) == row["expected"]["output"], operation
             assert provider.attempts == dict.fromkeys(provider.replies, 2)
+            provider.replies[("POST", "/broadcasts/recovery-broadcast/send", ())] = (
+                b'{"id":"recovery-broadcast"}'
+            )
+            provider.replies[("GET", "/broadcasts/recovery-broadcast", ())] = (
+                b'{"id":"recovery-broadcast","status":"draft"}'
+            )
+            recovery_id = f"resend-broadcast-recovery-{uuid4().hex}"
+            await client.start_flow(
+                flows["sendBroadcast"], recovery_id, resend.SendBroadcastInput(id="recovery-broadcast")
+            )
+            recovered = await client.wait_for_flow(recovery_id, timedelta(seconds=30))
+            assert recovered.status == dex.FlowStatus.COMPLETED, recovered.error_message
+            assert recovered.single_output(dict[str, Any]) == {"id": "recovery-broadcast"}
+            assert provider.recovery_requests == ["POST", "GET", "GET", "POST"]
             provider.replies[provider.unknown_template] = b"{}"
             flow_id = f"resend-unknown-template-{uuid4().hex}"
             await client.start_flow(

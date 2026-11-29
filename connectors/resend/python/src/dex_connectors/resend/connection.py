@@ -138,6 +138,11 @@ class _OperationBindings(TypedDict, total=False):
     duplicate_template: Mutation[models.DuplicateTemplateInput, models.TemplateReference]
     replay_webhook_event: Mutation[models.ReplayWebhookEventInput, models.WebhookEvent]
     send_event: Mutation[models.SendEventInput, models.EventSendReference]
+    create_contact: Mutation[models.CreateContactInput, models.ContactReference]
+    create_inbox: Mutation[models.CreateInboxInput, models.InboxReference]
+    create_suppression: Mutation[models.CreateSuppressionInput, models.SuppressionReference]
+    batch_add_suppressions: Mutation[models.BatchAddSuppressionsInput, models.SuppressionBatch]
+    send_broadcast: Mutation[models.SendBroadcastInput, models.BroadcastReference]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -720,6 +725,33 @@ class Connection(_GeneratedConnection):
             ),
             send_event=_mutation(
                 queries.get("send_event"), client, Client.send_event, definitions.SEND_EVENT_DEFINITION
+            ),
+            create_contact=_mutation(
+                queries.get("create_contact"),
+                client,
+                Client.create_contact,
+                definitions.CREATE_CONTACT_DEFINITION,
+            ),
+            create_inbox=_mutation(
+                queries.get("create_inbox"), client, Client.create_inbox, definitions.CREATE_INBOX_DEFINITION
+            ),
+            create_suppression=_mutation(
+                queries.get("create_suppression"),
+                client,
+                Client.create_suppression,
+                definitions.CREATE_SUPPRESSION_DEFINITION,
+            ),
+            batch_add_suppressions=_mutation(
+                queries.get("batch_add_suppressions"),
+                client,
+                Client.batch_add_suppressions,
+                definitions.BATCH_ADD_SUPPRESSIONS_DEFINITION,
+            ),
+            send_broadcast=_mutation(
+                queries.get("send_broadcast"),
+                client,
+                Client.send_broadcast,
+                definitions.SEND_BROADCAST_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

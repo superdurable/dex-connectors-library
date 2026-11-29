@@ -247,7 +247,9 @@ export function updateEvent(value: Models.UpdateEventInput): Record<string, unkn
 const scheduleTimestamp =
   /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))$/;
 
-export function updateScheduledEmail(value: Models.UpdateScheduledEmailInput): Record<string, unknown> {
+export function updateScheduledEmail(
+  value: Pick<Models.UpdateScheduledEmailInput, 'scheduledAt'>,
+): Record<string, unknown> {
   const match = scheduleTimestamp.exec(value.scheduledAt);
   if (!match || match[0] !== value.scheduledAt) throw new TypeError('invalid scheduled email timestamp');
   const year = Number(match[1]);
@@ -379,4 +381,48 @@ export function batchRemoveSuppressions(input: Models.BatchRemoveSuppressionsInp
   if (!values || values.length > 100 || values.some(isBlank))
     throw new TypeError('expected one to 100 nonblank values');
   return input.emails?.length ? { emails: values } : { ids: values };
+}
+
+export function createContact(value: Models.CreateContactInput): Record<string, unknown> {
+  if (!value.email?.includes('@')) throw new TypeError('valid contact email is required');
+  return {
+    email: value.email,
+    first_name: value.firstName ?? '',
+    last_name: value.lastName ?? '',
+    unsubscribed: value.unsubscribed ?? false,
+  };
+}
+export function createInbox(value: Models.CreateInboxInput): Record<string, unknown> {
+  if (!value.emailAddress?.includes('@'))
+    throw new TypeError('valid inbox email address is required');
+  const fields: Record<string, unknown> = {
+    email_address: value.emailAddress,
+    forwarding: value.forwarding ?? false,
+  };
+  if (value.name) fields.name = value.name;
+  if (value.fromName) fields.from_name = value.fromName;
+  return fields;
+}
+export function createSuppression(value: Models.CreateSuppressionInput): Record<string, unknown> {
+  if (isBlank(value.email)) throw new TypeError('email is required');
+  return { email: value.email };
+}
+export function batchAddSuppressions(
+  value: Models.BatchAddSuppressionsInput,
+): Record<string, unknown> {
+  if (
+    !value.emails ||
+    value.emails.length < 1 ||
+    value.emails.length > 100 ||
+    value.emails.some(isBlank)
+  )
+    throw new TypeError('1 through 100 nonblank emails are required');
+  return { emails: value.emails };
+}
+export function sendBroadcast(
+  value: Models.SendBroadcastInput,
+): Record<string, unknown> | undefined {
+  return value.scheduledAt
+    ? updateScheduledEmail({ ...value, scheduledAt: value.scheduledAt })
+    : undefined;
 }

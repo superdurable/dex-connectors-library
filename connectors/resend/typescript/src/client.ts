@@ -36,6 +36,7 @@ import * as definitions from './generated/definitions.js';
 import * as inboxFields from './inbox-message-fields.js';
 import * as routes from './resource-paths.js';
 import * as updates from './update-fields.js';
+import * as lookups from './resource-lookups.js';
 import * as records from './resource-fields.js';
 import type { Mutation, Query } from '@superdurable/connectors-sdk';
 
@@ -1284,6 +1285,77 @@ export class ResendClient {
       () => ({ event: '' }),
       'sent',
       records.eventDeliveryFields,
+    );
+  }
+
+  /** Bind createContact with provider read-back and a bounded resend policy. */
+  createContact(): Mutation<Models.CreateContactInput, Models.ContactReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateContactDefinition,
+      () => '/contacts',
+      records.decodeContactReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createContact,
+      lookups.createContact,
+    );
+  }
+
+  /** Bind createInbox with provider read-back and a bounded resend policy. */
+  createInbox(): Mutation<Models.CreateInboxInput, Models.InboxReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateInboxDefinition,
+      () => '/inboxes',
+      records.decodeInboxReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createInbox,
+      lookups.createInbox,
+    );
+  }
+
+  /** Bind createSuppression with provider read-back and a bounded resend policy. */
+  createSuppression(): Mutation<Models.CreateSuppressionInput, Models.SuppressionReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateSuppressionDefinition,
+      () => '/suppressions',
+      records.decodeSuppressionReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createSuppression,
+      lookups.createSuppression,
+    );
+  }
+
+  /** Bind batchAddSuppressions with provider read-back and a bounded resend policy. */
+  batchAddSuppressions(): Mutation<Models.BatchAddSuppressionsInput, Models.SuppressionBatch> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.BatchAddSuppressionsDefinition,
+      () => '/suppressions/batch/add',
+      records.decodeSuppressionBatch,
+      () => ({ data: [] }),
+      'added',
+      updates.batchAddSuppressions,
+      lookups.batchAddSuppressions,
+    );
+  }
+
+  /** Bind sendBroadcast with provider read-back and a bounded resend policy. */
+  sendBroadcast(): Mutation<Models.SendBroadcastInput, Models.BroadcastReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.SendBroadcastDefinition,
+      (x) => routes.getBroadcast({ id: x.id }) + '/send',
+      records.decodeBroadcastReference,
+      () => ({ id: '' }),
+      'sent',
+      updates.sendBroadcast,
+      lookups.sendBroadcast,
+      (value, result) => value.id === result.id,
     );
   }
 

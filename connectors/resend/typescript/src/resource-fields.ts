@@ -1001,3 +1001,13 @@ export function eventDeliveryFields(input: Models.SendEventInput): Record<string
   if (input.payload != null) fields.payload = input.payload;
   return fields;
 }
+
+export function decodeSuppressionReference(value: unknown): Models.SuppressionReference {
+  return { id: acknowledgedResourceId(value) };
+}
+export function decodeSuppressionBatch(value: unknown): Models.SuppressionBatch {
+  const rows = fields(value).data;
+  if (!Array.isArray(rows) || !rows.length)
+    throw new TypeError('missing suppression acknowledgements');
+  return { data: rows.map(decodeSuppressionReference) };
+}

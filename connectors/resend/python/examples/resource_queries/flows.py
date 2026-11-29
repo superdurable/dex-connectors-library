@@ -10,10 +10,14 @@ from dex_connectors.resend import Connection
 
 from .add_contact_to_segment import AddContactToSegmentFlow
 from .add_inbox_thread_labels import AddInboxThreadLabelsFlow
+from .batch_add_suppressions import BatchAddSuppressionsFlow
 from .batch_remove_suppressions import BatchRemoveSuppressionsFlow
 from .cancel_broadcast import CancelBroadcastFlow
 from .cancel_scheduled_email import CancelScheduledEmailFlow
+from .create_contact import CreateContactFlow
+from .create_inbox import CreateInboxFlow
 from .create_inbox_draft import CreateInboxDraftFlow
+from .create_suppression import CreateSuppressionFlow
 from .delete_automation import DeleteAutomationFlow
 from .delete_broadcast import DeleteBroadcastFlow
 from .delete_contact import DeleteContactFlow
@@ -97,6 +101,7 @@ from .replay_webhook_event import ReplayWebhookEventFlow
 from .reply_inbox_thread_email import ReplyInboxThreadEmailFlow
 from .search_inbox_threads import SearchInboxThreadsFlow
 from .send_batch_emails import SendBatchEmailsFlow
+from .send_broadcast import SendBroadcastFlow
 from .send_event import SendEventFlow
 from .send_inbox_draft import SendInboxDraftFlow
 from .set_inbox_thread_labels import SetInboxThreadLabelsFlow
@@ -217,6 +222,11 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "duplicateTemplate": DuplicateTemplateFlow(connection),
         "replayWebhookEvent": ReplayWebhookEventFlow(connection),
         "sendEvent": SendEventFlow(connection),
+        "createContact": CreateContactFlow(connection),
+        "createInbox": CreateInboxFlow(connection),
+        "createSuppression": CreateSuppressionFlow(connection),
+        "batchAddSuppressions": BatchAddSuppressionsFlow(connection),
+        "sendBroadcast": SendBroadcastFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

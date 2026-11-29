@@ -3330,7 +3330,7 @@ func SendBroadcastProviderRejected(value resend.BroadcastReference, failure *sdk
 	return connectormock.Branch(resend.SendBroadcastBranchProviderRejected, value, failure)
 }
 
-// SendBroadcastInvalidResponse selects the invalidResponse branch: Resend returned an invalid response.
+// SendBroadcastInvalidResponse selects the invalidResponse branch: Retained for existing broadcast Flows.
 func SendBroadcastInvalidResponse(value resend.BroadcastReference, failure *sdkgo.Failure) connectormock.Case[resend.BroadcastReference] {
 	return connectormock.Branch(resend.SendBroadcastBranchInvalidResponse, value, failure)
 }

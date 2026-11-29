@@ -51,13 +51,38 @@ where
     let rows = fixture["scenarios"].as_array().unwrap();
     let update = format!("{operation}-workerUpdate");
     let success = format!("{operation}-success");
-    let row = rows
+    let recovery = format!("{operation}-recover-after-lookup-outage");
+    let recovery_row = rows
         .iter()
-        .find(|row| row["name"] == update)
+        .find(|row| !should_exhaust_cap && row["name"] == recovery);
+    let row = recovery_row
+        .or_else(|| rows.iter().find(|row| row["name"] == update))
         .or_else(|| rows.iter().find(|row| row["name"] == success))
         .unwrap();
     let input = serde_json::from_value(row["input"].clone())?;
-    let exchange = row["exchanges"][0].clone();
+    let exchanges: Vec<(u16, Value)> = if recovery_row.is_some() {
+        row["exchanges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|exchange| {
+                (
+                    exchange["status"].as_u64().unwrap().try_into().unwrap(),
+                    exchange.clone(),
+                )
+            })
+            .collect()
+    } else {
+        let statuses: &[u16] = if should_exhaust_cap {
+            &[503, 500, 500]
+        } else {
+            &[503, 200]
+        };
+        statuses
+            .iter()
+            .map(|&status| (status, row["exchanges"][0].clone()))
+            .collect()
+    };
     let server = Server::http("127.0.0.1:0").map_err(|error| error.to_string())?;
     let mut settings = tempfile::NamedTempFile::new()?;
     let project = json!({"schemaVersion":"connectors.dex.dev/local-connections/v1alpha1","connections":[{
@@ -70,12 +95,7 @@ where
     let (finished, completion) = std::sync::mpsc::channel::<()>();
     let provider = std::thread::spawn(move || {
         let mut first_key = None;
-        let statuses: &[u16] = if should_exhaust_cap {
-            &[503, 500, 500]
-        } else {
-            &[503, 200]
-        };
-        for &status in statuses {
+        for (status, exchange) in exchanges {
             let mut request = server
                 .recv_timeout(Duration::from_secs(30))
                 .unwrap()

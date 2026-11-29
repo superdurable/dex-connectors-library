@@ -54,7 +54,7 @@ final class ContactsQueries {
                 flag(fields, "has_more"));
     }
 
-    private static Suppression decodeSuppression(JsonNode fields) {
+    static Suppression decodeSuppression(JsonNode fields) {
         return new Suppression(
                 text(field(fields, "id")),
                 text(field(fields, "email")),

@@ -111,6 +111,11 @@ import { DuplicateBroadcastFlow } from './duplicate-broadcast.js';
 import { DuplicateTemplateFlow } from './duplicate-template.js';
 import { ReplayWebhookEventFlow } from './replay-webhook-event.js';
 import { SendEventFlow } from './send-event.js';
+import { CreateContactFlow } from './create-contact.js';
+import { CreateInboxFlow } from './create-inbox.js';
+import { CreateSuppressionFlow } from './create-suppression.js';
+import { BatchAddSuppressionsFlow } from './batch-add-suppressions.js';
+import { SendBroadcastFlow } from './send-broadcast.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -196,6 +201,11 @@ export function resourceFlows(connection: Connection) {
     duplicateTemplate: new DuplicateTemplateFlow(connection),
     replayWebhookEvent: new ReplayWebhookEventFlow(connection),
     sendEvent: new SendEventFlow(connection),
+    createContact: new CreateContactFlow(connection),
+    createInbox: new CreateInboxFlow(connection),
+    createSuppression: new CreateSuppressionFlow(connection),
+    batchAddSuppressions: new BatchAddSuppressionsFlow(connection),
+    sendBroadcast: new SendBroadcastFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

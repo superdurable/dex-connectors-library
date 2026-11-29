@@ -28,7 +28,7 @@ created a resource, so an ambiguous matching result selects `uncertain`.
 
 ## Resource queries by language
 
-Python, TypeScript, Java and Rust implement all 58 Go queries and 55 mutations on the static `resend` connection, including `sendEmail` and `sendBatchEmails`.
+Python, TypeScript, Java and Rust implement all 58 Go queries and 60 mutations on the static `resend` connection, including `sendEmail` and `sendBatchEmails`.
 
 | Resource | Queries |
 | --- | --- |
@@ -125,7 +125,17 @@ All five languages support the following operations with bounded retries. Their 
 | `replayWebhookEvent` | [Python](python/examples/resource_queries/replay_webhook_event.py) | [TypeScript](typescript/examples/resource-queries/replay-webhook-event.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/ReplayWebhookEventFlow.java) | [Rust](rust/examples/replay_webhook_event.rs) |
 | `sendEvent` | [Python](python/examples/resource_queries/send_event.py) | [TypeScript](typescript/examples/resource-queries/send-event.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendEventFlow.java) | [Rust](rust/examples/send_event.rs) |
 
-The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 113 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+The five operations below look up the affected resource after an ambiguous write, before resending. A temporary lookup failure retries the read without sending another write. Even a matching resource can predate the request. Once the send limit is reached, a completed lookup leaves the outcome `uncertain`. All packages use the Go provider’s Unicode simple-fold classes for email comparison. Regenerate the shared table from `go/` with `go run ./internal/writecasefold > ../unicode-simple-fold.json`. Batch suppression checks email addresses in input order and stops at the first missing or conflicting record. An unscheduled broadcast sends an empty POST body. Its historical `invalidResponse` branch remains available for existing Flow definitions. A malformed acknowledgement follows the same recovery path as a lost reply.
+
+| Operation | Python Flow | TypeScript Flow | Java Flow | Rust Flow |
+| --- | --- | --- | --- | --- |
+| `createContact` | [Python](python/examples/resource_queries/create_contact.py) | [TypeScript](typescript/examples/resource-queries/create-contact.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateContactFlow.java) | [Rust](rust/examples/create_contact.rs) |
+| `createInbox` | [Python](python/examples/resource_queries/create_inbox.py) | [TypeScript](typescript/examples/resource-queries/create-inbox.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateInboxFlow.java) | [Rust](rust/examples/create_inbox.rs) |
+| `createSuppression` | [Python](python/examples/resource_queries/create_suppression.py) | [TypeScript](typescript/examples/resource-queries/create-suppression.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/CreateSuppressionFlow.java) | [Rust](rust/examples/create_suppression.rs) |
+| `batchAddSuppressions` | [Python](python/examples/resource_queries/batch_add_suppressions.py) | [TypeScript](typescript/examples/resource-queries/batch-add-suppressions.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/BatchAddSuppressionsFlow.java) | [Rust](rust/examples/batch_add_suppressions.rs) |
+| `sendBroadcast` | [Python](python/examples/resource_queries/send_broadcast.py) | [TypeScript](typescript/examples/resource-queries/send-broadcast.ts) | [Java](java/examples/io/superdurable/dexconnectors/resend/SendBroadcastFlow.java) | [Rust](rust/examples/send_broadcast.rs) |
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) loads the `resend` connection from the Dex project. It also accepts an explicit `RESEND_API_KEY` environment override. Run `./gradlew resendWorker` in `java/` to serve all 118 Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
 
 Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
 

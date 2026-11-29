@@ -733,7 +733,7 @@ fn decode_topic(fields: &ProviderFields) -> Option<Topic> {
             .unwrap_or_default(),
     })
 }
-fn decode_broadcast(fields: &ProviderFields) -> Option<Broadcast> {
+pub(super) fn decode_broadcast(fields: &ProviderFields) -> Option<Broadcast> {
     Some(Broadcast {
         id: fields.optional::<String>("id").ok()?.unwrap_or_default(),
         name: fields.optional::<String>("name").ok()?.unwrap_or_default(),

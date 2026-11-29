@@ -150,6 +150,11 @@ export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
     private readonly empty: () => O,
     private readonly successBranch: string,
     private readonly requestFields?: (input: I) => unknown,
+    private readonly readBack?: (
+      lookup: (path: string) => Promise<unknown>,
+      input: I,
+    ) => Promise<void>,
+    private readonly accepts?: (input: I, output: O) => boolean,
   ) {}
 
   definition(): MutationDefinition {
@@ -165,8 +170,9 @@ export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
     let body: Uint8Array | undefined;
     try {
       path = this.path(input);
-      if (this.requestFields)
-        body = new TextEncoder().encode(JSON.stringify(this.requestFields(input), finiteJSONNumber));
+      const fields = this.requestFields?.(input);
+      if (fields !== undefined)
+        body = new TextEncoder().encode(JSON.stringify(fields, finiteJSONNumber));
     } catch {
       return newMutationBranch(
         'defect',
@@ -202,8 +208,16 @@ export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
     const decision = fence.decide();
     const priorSends = decision.priorSendUpperBound ?? 0;
     if (decision.kind === 'failClosed')
-      return newMutationRetry(failure(operation, 'AVAILABILITY', 'create checkpoint cannot be trusted'));
-    if (decision.kind === 'readBackRequired') return this.uncertain();
+      return newMutationRetry(
+        failure(operation, 'AVAILABILITY', 'create checkpoint cannot be trusted'),
+      );
+    if (decision.kind === 'readBackRequired' || decision.kind === 'readBackThenResendAllowed') {
+      if (!(await this.canFinishLookup(call, input)))
+        return newMutationRetry(
+          failure(operation, 'AVAILABILITY', 'provider read-back is temporarily unavailable'),
+        );
+      if (decision.kind === 'readBackRequired') return this.uncertain();
+    }
     const key = await this.client.resolveAPIKey(call);
     if (!key) {
       if (priorSends > 0)
@@ -254,7 +268,9 @@ export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
     if (response && !response.isTooLarge) {
       if ([200, 201, 202].includes(status)) {
         try {
-          return newMutationBranch(this.successBranch, this.decode(decodeObject(response.body)), {});
+          const output = this.decode(decodeObject(response.body));
+          if (!this.accepts || this.accepts(input, output))
+            return newMutationBranch(this.successBranch, output, {});
         } catch {
           // A malformed acknowledgement leaves this send unconfirmed.
         }
@@ -264,6 +280,14 @@ export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
         } catch {
           return newMutationRetry(failure(operation, 'AVAILABILITY', 'refusal checkpoint unavailable'));
         }
+        if (status === 404 && this.contract.branches?.some((branch) => branch.id === 'notFound')) {
+          return newMutationBranch(
+            'notFound',
+            this.empty(),
+            {},
+            failure(operation, 'NOT_FOUND', 'provider resource was not found'),
+          );
+        }
         return newMutationBranch(
           'providerRejected',
           this.empty(),
@@ -272,11 +296,36 @@ export class ResendLimitedWrite<I, O> implements Mutation<I, O> {
         );
       }
     }
-    if (priorSends + 1 >= (call.maxSendsOverride ?? configuredCap)) return this.uncertain();
+    const retryDelay = status === 408 || status >= 500 || response?.isTooLarge ? delay : 0;
+    if (priorSends + 1 >= (call.maxSendsOverride ?? configuredCap)) {
+      if (!(await this.canFinishLookup(call, input)))
+        return newMutationRetry(
+          failure(operation, 'AVAILABILITY', 'provider read-back is unavailable'),
+          retryDelay,
+        );
+      return this.uncertain();
+    }
     return newMutationRetry(
       failure(operation, 'AVAILABILITY', 'create outcome is unknown'),
-      status === 408 || status >= 500 || response?.isTooLarge ? delay : 0,
+      retryDelay,
     );
+  }
+  private async canFinishLookup(call: Call, input: I): Promise<boolean> {
+    if (!this.readBack) return true;
+    try {
+      await this.readBack(async (path) => {
+        const key = await this.client.resolveAPIKey(call);
+        if (!key) throw new Error('connection unavailable');
+        const response = await this.client.exchange(call, key, 'GET', path);
+        if (response.status === 404) return undefined;
+        if (response.status !== 200 || response.isTooLarge)
+          throw new Error('resource lookup unavailable');
+        return decodeObject(response.body);
+      }, input);
+      return true;
+    } catch {
+      return false;
+    }
   }
   private uncertain(): MutationAttempt<O> {
     return newMutationUncertain(

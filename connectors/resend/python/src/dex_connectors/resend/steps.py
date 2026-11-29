@@ -20,10 +20,14 @@ from ._generated.steps import (
 )
 from ._generated.steps import new_add_contact_to_segment_step as new_add_contact_to_segment_step
 from ._generated.steps import new_add_inbox_thread_labels_step as new_add_inbox_thread_labels_step
+from ._generated.steps import new_batch_add_suppressions_step as new_batch_add_suppressions_step
 from ._generated.steps import new_batch_remove_suppressions_step as new_batch_remove_suppressions_step
 from ._generated.steps import new_cancel_broadcast_step as new_cancel_broadcast_step
 from ._generated.steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
+from ._generated.steps import new_create_contact_step as new_create_contact_step
 from ._generated.steps import new_create_inbox_draft_step as new_create_inbox_draft_step
+from ._generated.steps import new_create_inbox_step as new_create_inbox_step
+from ._generated.steps import new_create_suppression_step as new_create_suppression_step
 from ._generated.steps import new_delete_automation_step as new_delete_automation_step
 from ._generated.steps import new_delete_broadcast_step as new_delete_broadcast_step
 from ._generated.steps import new_delete_contact_property_step as new_delete_contact_property_step
@@ -111,6 +115,7 @@ from ._generated.steps import new_replay_webhook_event_step as new_replay_webhoo
 from ._generated.steps import new_reply_inbox_thread_email_step as new_reply_inbox_thread_email_step
 from ._generated.steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 from ._generated.steps import new_send_batch_emails_step as new_send_batch_emails_step
+from ._generated.steps import new_send_broadcast_step as new_send_broadcast_step
 from ._generated.steps import (
     new_send_email_step as new_send_email_step,
 )

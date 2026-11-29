@@ -38,7 +38,9 @@ mod inbox_message_writes;
 pub use inbox_message_writes::*;
 mod email_delivery;
 mod limited_writes;
+mod resource_creations;
 pub use limited_writes::*;
+pub use resource_creations::*;
 mod resource_actions;
 pub use email_delivery::*;
 pub use resource_actions::*;
@@ -631,6 +633,26 @@ impl Client {
     pub fn duplicate_template(self: &Arc<Self>) -> DuplicateTemplateOperation {
         DuplicateTemplateOperation(self.clone())
     }
+    /// Bind sendBroadcast to this Resend client.
+    pub fn send_broadcast(self: &Arc<Self>) -> SendBroadcastOperation {
+        SendBroadcastOperation(self.clone())
+    }
+    /// Bind batchAddSuppressions to this Resend client.
+    pub fn batch_add_suppressions(self: &Arc<Self>) -> BatchAddSuppressionsOperation {
+        BatchAddSuppressionsOperation(self.clone())
+    }
+    /// Bind createSuppression to this Resend client.
+    pub fn create_suppression(self: &Arc<Self>) -> CreateSuppressionOperation {
+        CreateSuppressionOperation(self.clone())
+    }
+    /// Bind createInbox to this Resend client.
+    pub fn create_inbox(self: &Arc<Self>) -> CreateInboxOperation {
+        CreateInboxOperation(self.clone())
+    }
+    /// Bind createContact to this Resend client.
+    pub fn create_contact(self: &Arc<Self>) -> CreateContactOperation {
+        CreateContactOperation(self.clone())
+    }
     /// Bind replyInboxThreadEmail to this client.
     pub fn reply_inbox_thread_email(self: &Arc<Self>) -> ReplyInboxThreadEmailOperation {
         ReplyInboxThreadEmailOperation(self.clone())
@@ -925,9 +947,9 @@ impl Client {
         &self,
         call: &Call<'_>,
         definition: &sdk::MutationDefinition,
-        path: &str,
-        body: Option<Vec<u8>>,
+        request: (String, Option<Vec<u8>>),
         success_branch: &str,
+        read_back: impl Fn() -> Result<(), ()>,
         decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
     ) -> sdk::MutationAttempt<Output> {
         use sdk::singledispatch::{DecisionKind, Fence};
@@ -958,12 +980,20 @@ impl Client {
             );
         };
         let decision = fence.decide();
+        if matches!(
+            decision.kind,
+            DecisionKind::ReadBackRequired | DecisionKind::ReadBackThenResendAllowed
+        ) && read_back().is_err()
+        {
+            return retry("provider read-back is temporarily unavailable");
+        }
         match decision.kind {
             DecisionKind::FailClosed => return retry("create checkpoint cannot be trusted"),
             DecisionKind::ReadBackRequired => return uncertain(),
             _ => {}
         }
-        let request = match self.prepare_resource_request(call, "POST", path, body, None) {
+        let request = match self.prepare_resource_request(call, "POST", &request.0, request.1, None)
+        {
             Ok(request) => request,
             Err(_) if decision.prior_send_upper_bound > 0 => {
                 return retry("connection unavailable after a possible create");
@@ -1035,6 +1065,20 @@ impl Client {
                 if fence.record_can_resend().is_err() {
                     return retry("refusal checkpoint unavailable");
                 }
+                if status == 404
+                    && definition
+                        .branches
+                        .iter()
+                        .flatten()
+                        .any(|b| b.id == "notFound")
+                {
+                    return mutation_failure(
+                        operation,
+                        "notFound",
+                        FailureKind::NotFound,
+                        "provider resource was not found",
+                    );
+                }
                 return mutation_failure(
                     operation,
                     "providerRejected",
@@ -1043,14 +1087,23 @@ impl Client {
                 );
             }
         }
-        if decision.prior_send_upper_bound + 1 >= call.max_sends() {
-            return uncertain();
-        }
         let delay = if status == 408 || status >= 500 || content.is_none() {
             retry_after
         } else {
             0.0
         };
+        if decision.prior_send_upper_bound + 1 >= call.max_sends() {
+            return if read_back().is_err() {
+                mutation_retry(
+                    operation,
+                    FailureKind::Availability,
+                    "provider read-back is unavailable",
+                    delay,
+                )
+            } else {
+                uncertain()
+            };
+        }
         mutation_retry(
             operation,
             FailureKind::Availability,
@@ -1059,6 +1112,27 @@ impl Client {
         )
     }
 
+    fn lookup_resource<Output>(
+        &self,
+        call: &Call<'_>,
+        path: &str,
+        decode: impl FnOnce(&provider_fields::ProviderFields) -> Option<Output>,
+    ) -> Result<Option<Output>, ()> {
+        let mut response = self
+            .resource_response(call, "GET", path, None, None)
+            .map_err(|_| ())?;
+        match response.status() {
+            404 => Ok(None),
+            200 => {
+                let bytes =
+                    read_bounded_body(&mut response, self.max_response_bytes).map_err(|_| ())?;
+                let fields =
+                    serde_json::from_str(&String::from_utf8_lossy(&bytes)).map_err(|_| ())?;
+                decode(&fields).map(Some).ok_or(())
+            }
+            _ => Err(()),
+        }
+    }
     fn resource_response(
         &self,
         call: &Call<'_>,

@@ -9,6 +9,37 @@ export const ConnectorID = "resend";
 /** Provider identity for named connections. */
 export const ProviderID = "resend";
 
+/** Branch IDs for createContact. */
+export const CreateContactBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend created or confirmed the contact. */
+export const CreateContactBranchCreated = CreateContactBranch.Created;
+/** Resend definitively rejected creation. */
+export const CreateContactBranchProviderRejected = CreateContactBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateContactBranchDefect = CreateContactBranch.Defect;
+/** The send cap was reached without confirming creation. */
+export const CreateContactBranchUncertain = CreateContactBranch.Uncertain;
+/** Manifest definition for createContact. */
+export const CreateContactDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContact" },
+  branches: [
+    { id: "created", description: "Resend created or confirmed the contact." },
+    { id: "providerRejected", description: "Resend definitively rejected creation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without confirming creation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContact. */
+export const CreateContactMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateContact. */
 export const UpdateContactBranch = {
   Updated: "updated",
@@ -1359,6 +1390,45 @@ export const DeleteBroadcastDefinition: MutationDefinition = {
 /** Manifest metadata for deleteBroadcast. */
 export const DeleteBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for sendBroadcast. */
+export const SendBroadcastBranch = {
+  Sent: "sent",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend sent the broadcast. */
+export const SendBroadcastBranchSent = SendBroadcastBranch.Sent;
+/** The broadcast does not exist. */
+export const SendBroadcastBranchNotFound = SendBroadcastBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const SendBroadcastBranchProviderRejected = SendBroadcastBranch.ProviderRejected;
+/** Retained for existing broadcast Flows. */
+export const SendBroadcastBranchInvalidResponse = SendBroadcastBranch.InvalidResponse;
+/** Local input or connection is invalid. */
+export const SendBroadcastBranchDefect = SendBroadcastBranch.Defect;
+/** The send may have reached Resend and cannot be attributed to this request. */
+export const SendBroadcastBranchUncertain = SendBroadcastBranch.Uncertain;
+/** Manifest definition for sendBroadcast. */
+export const SendBroadcastDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendBroadcast" },
+  branches: [
+    { id: "sent", description: "Resend sent the broadcast." },
+    { id: "notFound", description: "The broadcast does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Retained for existing broadcast Flows.", optional: true },
+    { id: "defect", description: "Local input or connection is invalid.", optional: true },
+    { id: "uncertain", description: "The send may have reached Resend and cannot be attributed to this request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendBroadcast. */
+export const SendBroadcastMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for cancelBroadcast. */
 export const CancelBroadcastBranch = {
   Cancelled: "cancelled",
@@ -1892,6 +1962,37 @@ export const DuplicateTemplateDefinition: MutationDefinition = {
 /** Manifest metadata for duplicateTemplate. */
 export const DuplicateTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for createSuppression. */
+export const CreateSuppressionBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the suppression request. */
+export const CreateSuppressionBranchCreated = CreateSuppressionBranch.Created;
+/** Resend definitively rejected the request. */
+export const CreateSuppressionBranchProviderRejected = CreateSuppressionBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateSuppressionBranchDefect = CreateSuppressionBranch.Defect;
+/** Bounded sends ended without confirming suppression. */
+export const CreateSuppressionBranchUncertain = CreateSuppressionBranch.Uncertain;
+/** Manifest definition for createSuppression. */
+export const CreateSuppressionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSuppression" },
+  branches: [
+    { id: "created", description: "Resend completed the suppression request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming suppression.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSuppression. */
+export const CreateSuppressionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listSuppressions. */
 export const ListSuppressionsBranch = {
   Listed: "listed",
@@ -1987,6 +2088,37 @@ export const DeleteSuppressionDefinition: MutationDefinition = {
 };
 /** Manifest metadata for deleteSuppression. */
 export const DeleteSuppressionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for batchAddSuppressions. */
+export const BatchAddSuppressionsBranch = {
+  Added: "added",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the suppression request. */
+export const BatchAddSuppressionsBranchAdded = BatchAddSuppressionsBranch.Added;
+/** Resend definitively rejected the request. */
+export const BatchAddSuppressionsBranchProviderRejected = BatchAddSuppressionsBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const BatchAddSuppressionsBranchDefect = BatchAddSuppressionsBranch.Defect;
+/** Bounded sends ended without confirming suppression. */
+export const BatchAddSuppressionsBranchUncertain = BatchAddSuppressionsBranch.Uncertain;
+/** Manifest definition for batchAddSuppressions. */
+export const BatchAddSuppressionsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "batchAddSuppressions" },
+  branches: [
+    { id: "added", description: "Resend completed the suppression request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming suppression.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for batchAddSuppressions. */
+export const BatchAddSuppressionsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for batchRemoveSuppressions. */
 export const BatchRemoveSuppressionsBranch = {
@@ -2687,6 +2819,37 @@ export const GetAutomationRunDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getAutomationRun. */
 export const GetAutomationRunMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createInbox. */
+export const CreateInboxBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the inbox request. */
+export const CreateInboxBranchCreated = CreateInboxBranch.Created;
+/** Resend definitively rejected the request. */
+export const CreateInboxBranchProviderRejected = CreateInboxBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateInboxBranchDefect = CreateInboxBranch.Defect;
+/** Bounded sends ended without confirming the request. */
+export const CreateInboxBranchUncertain = CreateInboxBranch.Uncertain;
+/** Manifest definition for createInbox. */
+export const CreateInboxDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createInbox" },
+  branches: [
+    { id: "created", description: "Resend completed the inbox request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createInbox. */
+export const CreateInboxMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getInbox. */
 export const GetInboxBranch = {

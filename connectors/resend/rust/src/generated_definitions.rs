@@ -3,6 +3,30 @@
 use dex_connectors_sdk as sdk;
 use std::time::Duration;
 
+pub struct CreateContact;
+
+impl CreateContact {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createContact"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend created or confirmed the contact.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected creation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap was reached without confirming creation.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateContact;
 
 impl UpdateContact {
@@ -995,6 +1019,32 @@ impl DeleteBroadcast {
     }
 }
 
+pub struct SendBroadcast;
+
+impl SendBroadcast {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"sendBroadcast"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"sent", r"Resend sent the broadcast.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The broadcast does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Retained for existing broadcast Flows.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or connection is invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send may have reached Resend and cannot be attributed to this request.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct CancelBroadcast;
 
 impl CancelBroadcast {
@@ -1389,6 +1439,30 @@ impl DuplicateTemplate {
     }
 }
 
+pub struct CreateSuppression;
+
+impl CreateSuppression {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createSuppression"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend completed the suppression request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming suppression.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct ListSuppressions;
 
 impl ListSuppressions {
@@ -1455,6 +1529,30 @@ impl DeleteSuppression {
             },
             repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
             max_sends: 0,
+        }
+    }
+}
+
+pub struct BatchAddSuppressions;
+
+impl BatchAddSuppressions {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"batchAddSuppressions"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"added", r"Resend completed the suppression request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming suppression.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }
@@ -1973,6 +2071,30 @@ impl GetAutomationRun {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct CreateInbox;
+
+impl CreateInbox {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createInbox"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend completed the inbox request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }

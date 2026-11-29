@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs';
 import { UpdateEventInputSchema } from '../src/event-schema.js';
-import { UpdateAutomationInputSchema, UpdateContactTopicsInputSchema } from '../src/index.js';
+import { createContactInputWithDefaults, UpdateAutomationInputSchema, UpdateContactTopicsInputSchema } from '../src/index.js';
 import * as models from '../src/generated/models.js';
 import { expect, it } from 'vitest';
 import {
@@ -411,6 +411,41 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder, cont
       client.sendEvent(),
       call,
       models.SendEventInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createContact')
+    return replayMutation(
+      client.createContact(),
+      call,
+      createContactInputWithDefaults(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createInbox')
+    return replayMutation(
+      client.createInbox(),
+      call,
+      models.CreateInboxInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createSuppression')
+    return replayMutation(
+      client.createSuppression(),
+      call,
+      models.CreateSuppressionInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'batchAddSuppressions')
+    return replayMutation(
+      client.batchAddSuppressions(),
+      call,
+      models.BatchAddSuppressionsInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'sendBroadcast')
+    return replayMutation(
+      client.sendBroadcast(),
+      call,
+      models.SendBroadcastInputSchema.parse(scenario.input),
       scenario.idempotencyKey!,
     );
   if (scenario.operation === 'getLog')

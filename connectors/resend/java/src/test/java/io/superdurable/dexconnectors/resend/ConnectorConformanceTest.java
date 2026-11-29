@@ -24,6 +24,7 @@ import io.superdurable.dexconnectors.resend.LimitedWriteModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
+import io.superdurable.dexconnectors.resend.ResourceCreationModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
@@ -154,6 +155,46 @@ class ConnectorConformanceTest {
                         client.sendEvent(),
                         call,
                         JSON.treeToValue(input, SendEventInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createContact":
+                replayLimited(
+                        client.createContact(),
+                        call,
+                        JSON.treeToValue(input, CreateContactInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createInbox":
+                replayLimited(
+                        client.createInbox(),
+                        call,
+                        JSON.treeToValue(input, CreateInboxInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createSuppression":
+                replayLimited(
+                        client.createSuppression(),
+                        call,
+                        JSON.treeToValue(input, CreateSuppressionInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "batchAddSuppressions":
+                replayLimited(
+                        client.batchAddSuppressions(),
+                        call,
+                        JSON.treeToValue(input, BatchAddSuppressionsInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "sendBroadcast":
+                replayLimited(
+                        client.sendBroadcast(),
+                        call,
+                        JSON.treeToValue(input, SendBroadcastInput.class),
                         scenario,
                         provider);
                 return;

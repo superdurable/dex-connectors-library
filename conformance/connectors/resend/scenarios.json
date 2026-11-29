@@ -96187,6 +96187,6737 @@
       },
       "name": "sendEvent-nested-payload",
       "operation": "sendEvent"
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"contact-1\", \"email\": \"reader@example.test\", \"first_name\": \"Ada\", \"last_name\": \"Lovelace\", \"unsubscribed\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-identity-match-at-cap",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"contact-1\", \"email\": \"reader@example.test\", \"first_name\": \"Ada\", \"last_name\": \"Lovelace\", \"unsubscribed\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"id\":\"contact-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "contact-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-matching-resource-before-cap",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{\"unfinished\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-malformed-lookup-at-cap",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"contact-1\", \"email\": \"different\", \"first_name\": \"Ada\", \"last_name\": \"Lovelace\", \"unsubscribed\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-lookup-conflict-at-cap",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"contact-1\", \"email\": \"different\", \"first_name\": \"Ada\", \"last_name\": \"Lovelace\", \"unsubscribed\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"id\":\"contact-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "contact-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-lookup-conflict-before-cap",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"contact-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "contact-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-lookup-absent-before-cap",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\": \"contact-1\", \"email\": \"reader@example.test\", \"first_name\": \"Ada\", \"last_name\": \"Lovelace\", \"unsubscribed\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-last-post-ambiguous-lookup-matches",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-last-post-ambiguous-lookup-unavailable",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"id\":\"contact-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "contact-1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "createContact-recover-definite-429-after-lookup",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"contact-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "contact-1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createContact-response-lost-then-lookup",
+      "operation": "createContact"
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"inbox\", \"id\": \"inbox-1\", \"email_address\": \"support@example.test\", \"name\": \"Support\", \"from_name\": \"Team\", \"domain_id\": \"domain-1\", \"receiving_address\": \"forward@resend.test\", \"unread\": 2, \"drafts\": 1, \"created_at\": \"2026-11-16T00:00:00Z\", \"updated_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-identity-match-at-cap",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"inbox\", \"id\": \"inbox-1\", \"email_address\": \"support@example.test\", \"name\": \"Support\", \"from_name\": \"Team\", \"domain_id\": \"domain-1\", \"receiving_address\": \"forward@resend.test\", \"unread\": 2, \"drafts\": 1, \"created_at\": \"2026-11-16T00:00:00Z\", \"updated_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"inbox\",\"id\":\"inbox-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "inbox-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-matching-resource-before-cap",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{\"unfinished\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-malformed-lookup-at-cap",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"inbox\", \"id\": \"inbox-1\", \"email_address\": \"support@example.test\", \"name\": \"different\", \"from_name\": \"Team\", \"domain_id\": \"domain-1\", \"receiving_address\": \"forward@resend.test\", \"unread\": 2, \"drafts\": 1, \"created_at\": \"2026-11-16T00:00:00Z\", \"updated_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-lookup-conflict-at-cap",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"inbox\", \"id\": \"inbox-1\", \"email_address\": \"support@example.test\", \"name\": \"different\", \"from_name\": \"Team\", \"domain_id\": \"domain-1\", \"receiving_address\": \"forward@resend.test\", \"unread\": 2, \"drafts\": 1, \"created_at\": \"2026-11-16T00:00:00Z\", \"updated_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"inbox\",\"id\":\"inbox-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "inbox-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-lookup-conflict-before-cap",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"object\":\"inbox\",\"id\":\"inbox-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "inbox-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-lookup-absent-before-cap",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"object\": \"inbox\", \"id\": \"inbox-1\", \"email_address\": \"support@example.test\", \"name\": \"Support\", \"from_name\": \"Team\", \"domain_id\": \"domain-1\", \"receiving_address\": \"forward@resend.test\", \"unread\": 2, \"drafts\": 1, \"created_at\": \"2026-11-16T00:00:00Z\", \"updated_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-last-post-ambiguous-lookup-matches",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-last-post-ambiguous-lookup-unavailable",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"object\":\"inbox\",\"id\":\"inbox-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "inbox-1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "createInbox-recover-definite-429-after-lookup",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"object\":\"inbox\",\"id\":\"inbox-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "inbox-1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createInbox-response-lost-then-lookup",
+      "operation": "createInbox"
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-identity-match-at-cap",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"suppression\",\"id\":\"suppression-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "suppression-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-matching-resource-before-cap",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{\"unfinished\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-malformed-lookup-at-cap",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"different\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-lookup-conflict-at-cap",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"different\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"suppression\",\"id\":\"suppression-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "suppression-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-lookup-conflict-before-cap",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"object\":\"suppression\",\"id\":\"suppression-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "suppression-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-lookup-absent-before-cap",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-last-post-ambiguous-lookup-matches",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-last-post-ambiguous-lookup-unavailable",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"object\":\"suppression\",\"id\":\"suppression-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "suppression-1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "createSuppression-recover-definite-429-after-lookup",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"object\":\"suppression\",\"id\":\"suppression-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "suppression-1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createSuppression-response-lost-then-lookup",
+      "operation": "createSuppression"
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-2\", \"email\": \"blocked2@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-identity-match-at-cap",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-2\", \"email\": \"blocked2@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":[{\"id\":\"suppression-1\"},{\"id\":\"suppression-2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "data": [
+            {
+              "id": "suppression-1"
+            },
+            {
+              "id": "suppression-2"
+            }
+          ]
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-matching-resource-before-cap",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"unfinished\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-malformed-lookup-at-cap",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"different\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-lookup-conflict-at-cap",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"different\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":[{\"id\":\"suppression-1\"},{\"id\":\"suppression-2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "data": [
+            {
+              "id": "suppression-1"
+            },
+            {
+              "id": "suppression-2"
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-lookup-conflict-before-cap",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"data\":[{\"id\":\"suppression-1\"},{\"id\":\"suppression-2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "data": [
+            {
+              "id": "suppression-1"
+            },
+            {
+              "id": "suppression-2"
+            }
+          ]
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-lookup-absent-before-cap",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-2\", \"email\": \"blocked2@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "data": []
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-last-post-ambiguous-lookup-matches",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-last-post-ambiguous-lookup-unavailable",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"data\":[{\"id\":\"suppression-1\"},{\"id\":\"suppression-2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "data": [
+            {
+              "id": "suppression-1"
+            },
+            {
+              "id": "suppression-2"
+            }
+          ]
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "batchAddSuppressions-recover-definite-429-after-lookup",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"data\":[{\"id\":\"suppression-1\"},{\"id\":\"suppression-2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "data": [
+            {
+              "id": "suppression-1"
+            },
+            {
+              "id": "suppression-2"
+            }
+          ]
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "batchAddSuppressions-response-lost-then-lookup",
+      "operation": "batchAddSuppressions"
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"data\":[{\"id\":\"suppression-1\"},{\"id\":\"suppression-2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "data": [
+            {
+              "id": "suppression-1"
+            },
+            {
+              "id": "suppression-2"
+            }
+          ]
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-second-address-absent",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-second-address-read-unavailable",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"broadcast-1\", \"name\": \"Newsletter\", \"segment_id\": \"segment-1\", \"from\": \"news@example.test\", \"subject\": \"Hello\", \"status\": \"draft\", \"topic_id\": \"topic-1\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"text\": \"Hello\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-identity-match-at-cap",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"broadcast-1\", \"name\": \"Newsletter\", \"segment_id\": \"segment-1\", \"from\": \"news@example.test\", \"subject\": \"Hello\", \"status\": \"draft\", \"topic_id\": \"topic-1\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"text\": \"Hello\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"id\":\"broadcast-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-matching-resource-before-cap",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{\"unfinished\":",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-malformed-lookup-at-cap",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"different\", \"name\": \"Newsletter\", \"segment_id\": \"segment-1\", \"from\": \"news@example.test\", \"subject\": \"Hello\", \"status\": \"draft\", \"topic_id\": \"topic-1\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"text\": \"Hello\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-lookup-conflict-at-cap",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"broadcast-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-lookup-absent-before-cap",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\": \"broadcast-1\", \"name\": \"Newsletter\", \"segment_id\": \"segment-1\", \"from\": \"news@example.test\", \"subject\": \"Hello\", \"status\": \"draft\", \"topic_id\": \"topic-1\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"text\": \"Hello\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-last-post-ambiguous-lookup-matches",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-last-post-ambiguous-lookup-unavailable",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 429
+        },
+        {
+          "body": "{\"id\":\"broadcast-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "068218df-d54e-5a99-9757-a341df456da3",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 2000
+        }
+      ],
+      "name": "sendBroadcast-recover-definite-429-after-lookup",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 2,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 2,
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        },
+        {
+          "body": "{\"id\":\"broadcast-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-1"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "068218df-d54e-5a99-9757-a341df456da3",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "sendBroadcast-response-lost-then-lookup",
+      "operation": "sendBroadcast"
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"resource_missing\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "state": "canResend"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-named-404",
+      "operation": "sendBroadcast"
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"another-broadcast\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-wrong-broadcast-ack",
+      "operation": "sendBroadcast"
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-missing-identity-at-cap",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{\"ID\":123}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-invalid-provider-field-at-cap",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "name": "createContact-blank-source",
+      "operation": "createContact"
+    },
+    {
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"contact-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "a/b+测试@sample.test",
+            "first_name": "",
+            "last_name": "",
+            "unsubscribed": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "contact-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "a/b+测试@sample.test"
+      },
+      "name": "createContact-minimal-fields",
+      "operation": "createContact"
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-missing-identity-at-cap",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{\"ID\":123}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-invalid-provider-field-at-cap",
+      "operation": "createInbox",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "name": "createInbox-blank-source",
+      "operation": "createInbox"
+    },
+    {
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"inbox\",\"id\":\"inbox-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "a/b+测试@sample.test",
+            "forwarding": false
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "inbox-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "a/b+测试@sample.test"
+      },
+      "name": "createInbox-minimal-fields",
+      "operation": "createInbox"
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-missing-identity-at-cap",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{\"ID\":123}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "name": "createSuppression-invalid-provider-field-at-cap",
+      "operation": "createSuppression",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": ""
+      },
+      "name": "createSuppression-blank-source",
+      "operation": "createSuppression"
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-missing-identity-at-cap",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"ID\":123}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-invalid-provider-field-at-cap",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          ""
+        ]
+      },
+      "name": "batchAddSuppressions-blank-source",
+      "operation": "batchAddSuppressions"
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": []
+      },
+      "name": "batchAddSuppressions-zero",
+      "operation": "batchAddSuppressions"
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      "name": "batchAddSuppressions-over-limit",
+      "operation": "batchAddSuppressions"
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"suppression-1\"},{\"id\":\"suppression-2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "data": [
+            {
+              "id": "suppression-1"
+            },
+            {
+              "id": "suppression-2"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      "name": "batchAddSuppressions-at-limit",
+      "operation": "batchAddSuppressions"
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-missing-identity-at-cap",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{\"ID\":123}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-invalid-provider-field-at-cap",
+      "operation": "sendBroadcast",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "068218df-d54e-5a99-9757-a341df456da3",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "name": "sendBroadcast-blank-source",
+      "operation": "sendBroadcast"
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"broadcast-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1"
+      },
+      "name": "sendBroadcast-immediate",
+      "operation": "sendBroadcast"
+    },
+    {
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-02-31T12:00:00Z"
+      },
+      "name": "sendBroadcast-invalid-schedule",
+      "operation": "sendBroadcast"
+    },
+    {
+      "attempts": 3,
+      "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\": \"contact-1\", \"email\": \"reader@example.test\", \"first_name\": \"Ada\", \"last_name\": \"Lovelace\", \"unsubscribed\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/reader@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"id\":\"contact-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/contacts",
+          "requestBody": {
+            "email": "reader@example.test",
+            "first_name": "Ada",
+            "last_name": "Lovelace",
+            "unsubscribed": true
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "contact-1"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "77b56df0-f538-5349-a1bf-5535116b7af0",
+      "input": {
+        "email": "reader@example.test",
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "unsubscribed": true
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "77b56df0-f538-5349-a1bf-5535116b7af0",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createContact-recover-after-lookup-outage",
+      "operation": "createContact"
+    },
+    {
+      "attempts": 3,
+      "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"object\": \"inbox\", \"id\": \"inbox-1\", \"email_address\": \"support@example.test\", \"name\": \"Support\", \"from_name\": \"Team\", \"domain_id\": \"domain-1\", \"receiving_address\": \"forward@resend.test\", \"unread\": 2, \"drafts\": 1, \"created_at\": \"2026-11-16T00:00:00Z\", \"updated_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes/support@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"inbox\",\"id\":\"inbox-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inboxes",
+          "requestBody": {
+            "email_address": "support@example.test",
+            "forwarding": true,
+            "from_name": "Team",
+            "name": "Support"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "inbox-1"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+      "input": {
+        "emailAddress": "support@example.test",
+        "forwarding": true,
+        "fromName": "Team",
+        "name": "Support"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "664eebd8-4a16-51e0-9e59-e0528c4fb58d",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createInbox-recover-after-lookup-outage",
+      "operation": "createInbox"
+    },
+    {
+      "attempts": 3,
+      "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"suppression\",\"id\":\"suppression-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions",
+          "requestBody": {
+            "email": "blocked@example.test"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "suppression-1"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+      "input": {
+        "email": "blocked@example.test"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "2fe0e373-e73e-550a-9d20-ee1c9daaa0bd",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createSuppression-recover-after-lookup-outage",
+      "operation": "createSuppression"
+    },
+    {
+      "attempts": 3,
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-1\", \"email\": \"blocked@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-2\", \"email\": \"blocked2@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":[{\"id\":\"suppression-1\"},{\"id\":\"suppression-2\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/add",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "data": [
+            {
+              "id": "suppression-1"
+            },
+            {
+              "id": "suppression-2"
+            }
+          ]
+        },
+        "requestCount": 5,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "batchAddSuppressions-recover-after-lookup-outage",
+      "operation": "batchAddSuppressions"
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"email\": \"S@x\", \"id\": \"id\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/ſ@x",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-2\", \"email\": \"blocked2@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "ſ@x",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-unicode-case-pair",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"email\": \"i@x\", \"id\": \"id\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/İ@x",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "İ@x",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-turkish-mismatch",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"email\": \"ss@x\", \"id\": \"id\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/ß@x",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "ß@x",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-full-fold-mismatch",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"email\": \"\\u00df@x\", \"id\": \"id\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/ẞ@x",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-2\", \"email\": \"blocked2@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "ẞ@x",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-expanded-pair",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"email\": \"\\ufb06@x\", \"id\": \"id\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/ﬅ@x",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "ﬅ@x",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-ligature-mismatch",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 3,
+      "callId": "068218df-d54e-5a99-9757-a341df456da3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\": \"broadcast-1\", \"name\": \"Newsletter\", \"segment_id\": \"segment-1\", \"from\": \"news@example.test\", \"subject\": \"Hello\", \"status\": \"draft\", \"topic_id\": \"topic-1\", \"html\": \"\u003cp\u003eHello\u003c/p\u003e\", \"text\": \"Hello\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/broadcasts/broadcast-1",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"id\":\"broadcast-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/broadcasts/broadcast-1/send",
+          "requestBody": {
+            "scheduled_at": "2026-11-20T12:00:00Z"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "sent",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "068218df-d54e-5a99-9757-a341df456da3",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "broadcast-1"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "068218df-d54e-5a99-9757-a341df456da3",
+      "input": {
+        "id": "broadcast-1",
+        "scheduledAt": "2026-11-20T12:00:00Z"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "068218df-d54e-5a99-9757-a341df456da3",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "sendBroadcast-recover-after-lookup-outage",
+      "operation": "sendBroadcast"
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"email\": \"\\ud803\\udd70@x\", \"id\": \"id\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/𐵐@x",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "𐵐@x",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-post-unicode15-distinct",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "exchanges": [
+        {
+          "body": "{\"email\": \"\\ud801\\udc28@x\", \"id\": \"id\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/𐐀@x",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\": \"suppression\", \"id\": \"suppression-2\", \"email\": \"blocked2@example.test\", \"origin\": \"manual\", \"source_id\": \"event-1\", \"created_at\": \"2026-11-16T00:00:00Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/suppressions/blocked2@example.test",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "data": []
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+      "input": {
+        "emails": [
+          "𐐀@x",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchAddSuppressions-supplementary-case-match",
+      "operation": "batchAddSuppressions",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "60de16b2-4e0c-5719-83d8-2a92491c8f26",
+        "sendCount": 3,
+        "state": "claimed"
+      }
     }
   ],
   "schemaVersion": 1

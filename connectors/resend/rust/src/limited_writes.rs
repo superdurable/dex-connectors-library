@@ -50,7 +50,7 @@ impl Mutation for DuplicateTemplateOperation {
         IdempotencyKey::new(id.as_str())
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
-        let Some((path, body)) = input.request() else {
+        let Some(request) = input.request() else {
             return crate::mutation_failure(
                 "duplicateTemplate",
                 "defect",
@@ -61,9 +61,9 @@ impl Mutation for DuplicateTemplateOperation {
         self.0.limited_write(
             call,
             &self.definition(),
-            &path,
-            body,
+            request,
             "duplicated",
+            || Ok(()),
             |fields| acknowledged_id(fields).map(|id| TemplateReference { id }),
         )
     }
@@ -108,7 +108,7 @@ impl Mutation for DuplicateAutomationOperation {
         IdempotencyKey::new(id.as_str())
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
-        let Some((path, body)) = input.request() else {
+        let Some(request) = input.request() else {
             return crate::mutation_failure(
                 "duplicateAutomation",
                 "defect",
@@ -119,9 +119,9 @@ impl Mutation for DuplicateAutomationOperation {
         self.0.limited_write(
             call,
             &self.definition(),
-            &path,
-            body,
+            request,
             "duplicated",
+            || Ok(()),
             |fields| acknowledged_id(fields).map(|id| AutomationReference { id }),
         )
     }
@@ -166,7 +166,7 @@ impl Mutation for DuplicateBroadcastOperation {
         IdempotencyKey::new(id.as_str())
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
-        let Some((path, body)) = input.request() else {
+        let Some(request) = input.request() else {
             return crate::mutation_failure(
                 "duplicateBroadcast",
                 "defect",
@@ -177,9 +177,9 @@ impl Mutation for DuplicateBroadcastOperation {
         self.0.limited_write(
             call,
             &self.definition(),
-            &path,
-            body,
+            request,
             "duplicated",
+            || Ok(()),
             |fields| acknowledged_id(fields).map(|id| BroadcastReference { id }),
         )
     }
@@ -231,7 +231,7 @@ impl Mutation for ReplayWebhookEventOperation {
         IdempotencyKey::new(id.as_str())
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
-        let Some((path, body)) = input.request() else {
+        let Some(request) = input.request() else {
             return crate::mutation_failure(
                 "replayWebhookEvent",
                 "defect",
@@ -242,9 +242,9 @@ impl Mutation for ReplayWebhookEventOperation {
         self.0.limited_write(
             call,
             &self.definition(),
-            &path,
-            body,
+            request,
             "replayed",
+            || Ok(()),
             |fields| {
                 acknowledged_id(fields)?;
                 crate::webhooks::decode_webhook_event(fields)
@@ -313,7 +313,7 @@ impl Mutation for SendEventOperation {
         IdempotencyKey::new(id.as_str())
     }
     fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
-        let Some((path, body)) = input.request() else {
+        let Some(request) = input.request() else {
             return crate::mutation_failure(
                 "sendEvent",
                 "defect",
@@ -321,11 +321,17 @@ impl Mutation for SendEventOperation {
                 "invalid Resend write input",
             );
         };
-        self.0
-            .limited_write(call, &self.definition(), &path, body, "sent", |fields| {
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "sent",
+            || Ok(()),
+            |fields| {
                 let event: String = fields.value_or_default("event")?;
                 (!event.is_empty()).then_some(EventSendReference { event })
-            })
+            },
+        )
     }
 }
 /// Bind sendEvent to a named Resend connection and its branch targets.

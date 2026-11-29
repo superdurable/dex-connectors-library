@@ -56,6 +56,11 @@ def test_manifest_operations_branches_and_mocks() -> None:
             "duplicateAutomation",
             "duplicateBroadcast",
             "duplicateTemplate",
+            "createContact",
+            "createInbox",
+            "createSuppression",
+            "batchAddSuppressions",
+            "sendBroadcast",
             "replayWebhookEvent",
             "sendEvent",
         }

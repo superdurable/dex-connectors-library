@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Typed Resend email inputs and provider records."""
 
-
 from ._compatibility_models import Email as Email
 from ._compatibility_models import SendEmailInput as SendEmailInput
 from ._generated.models import _ABSENT_JSON as _ABSENT_JSON
@@ -16,6 +15,7 @@ from ._generated.models import AutomationRun as AutomationRun
 from ._generated.models import AutomationRunPage as AutomationRunPage
 from ._generated.models import AutomationStatus as AutomationStatus
 from ._generated.models import AutomationStep as AutomationStep
+from ._generated.models import BatchAddSuppressionsInput as BatchAddSuppressionsInput
 from ._generated.models import BatchRemoveSuppressionsInput as BatchRemoveSuppressionsInput
 from ._generated.models import Broadcast as Broadcast
 from ._generated.models import BroadcastClickedLink as BroadcastClickedLink
@@ -41,7 +41,10 @@ from ._generated.models import ContactSegmentReference as ContactSegmentReferenc
 from ._generated.models import ContactTopic as ContactTopic
 from ._generated.models import ContactTopicPage as ContactTopicPage
 from ._generated.models import ContactTopicSubscription as ContactTopicSubscription
+from ._generated.models import CreateContactInput as CreateContactInput
 from ._generated.models import CreateInboxDraftInput as CreateInboxDraftInput
+from ._generated.models import CreateInboxInput as CreateInboxInput
+from ._generated.models import CreateSuppressionInput as CreateSuppressionInput
 from ._generated.models import DeleteAutomationInput as DeleteAutomationInput
 from ._generated.models import DeleteBroadcastInput as DeleteBroadcastInput
 from ._generated.models import DeleteContactInput as DeleteContactInput
@@ -179,6 +182,7 @@ from ._generated.models import Segment as Segment
 from ._generated.models import SegmentPage as SegmentPage
 from ._generated.models import SegmentReference as SegmentReference
 from ._generated.models import SendBatchEmailsInput as SendBatchEmailsInput
+from ._generated.models import SendBroadcastInput as SendBroadcastInput
 from ._generated.models import SendEventInput as SendEventInput
 from ._generated.models import SendInboxDraftInput as SendInboxDraftInput
 from ._generated.models import SentEmail as SentEmail
@@ -187,7 +191,9 @@ from ._generated.models import SentInboxDraft as SentInboxDraft
 from ._generated.models import SentInboxThreadEmail as SentInboxThreadEmail
 from ._generated.models import StopAutomationInput as StopAutomationInput
 from ._generated.models import Suppression as Suppression
+from ._generated.models import SuppressionBatch as SuppressionBatch
 from ._generated.models import SuppressionPage as SuppressionPage
+from ._generated.models import SuppressionReference as SuppressionReference
 from ._generated.models import Template as Template
 from ._generated.models import TemplatePage as TemplatePage
 from ._generated.models import TemplateReference as TemplateReference

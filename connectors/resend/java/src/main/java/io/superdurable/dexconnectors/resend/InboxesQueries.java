@@ -15,7 +15,7 @@ import java.util.*;
 final class InboxesQueries {
     private InboxesQueries() {}
 
-    private static Inbox decodeInbox(JsonNode fields) {
+    static Inbox decodeInbox(JsonNode fields) {
         return new Inbox(
                 text(field(fields, "id")),
                 text(field(fields, "name")),

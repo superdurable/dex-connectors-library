@@ -206,7 +206,7 @@ fn decode_contact_topic_page(fields: &ProviderFields) -> Option<ContactTopicPage
         has_more: fields.value_or_default("has_more")?,
     })
 }
-fn decode_suppression(fields: &ProviderFields) -> Option<Suppression> {
+pub(super) fn decode_suppression(fields: &ProviderFields) -> Option<Suppression> {
     Some(Suppression {
         id: fields.value_or_default("id")?,
         email: fields.value_or_default("email")?,

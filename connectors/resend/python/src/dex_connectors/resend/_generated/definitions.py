@@ -130,6 +130,11 @@ DUPLICATE_BROADCAST_OPERATION_ID = "duplicateBroadcast"
 DUPLICATE_TEMPLATE_OPERATION_ID = "duplicateTemplate"
 REPLAY_WEBHOOK_EVENT_OPERATION_ID = "replayWebhookEvent"
 SEND_EVENT_OPERATION_ID = "sendEvent"
+CREATE_CONTACT_OPERATION_ID = "createContact"
+CREATE_INBOX_OPERATION_ID = "createInbox"
+CREATE_SUPPRESSION_OPERATION_ID = "createSuppression"
+BATCH_ADD_SUPPRESSIONS_OPERATION_ID = "batchAddSuppressions"
+SEND_BROADCAST_OPERATION_ID = "sendBroadcast"
 ADDED = "added"
 CANCELLED = "cancelled"
 CREATED = "created"
@@ -1973,6 +1978,93 @@ SEND_EVENT_DEFINITION = MutationDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
         BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend created or confirmed the contact.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected creation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "The send cap was reached without confirming creation.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_INBOX_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_INBOX_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend completed the inbox request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_SUPPRESSION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_SUPPRESSION_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend completed the suppression request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming suppression.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+BATCH_ADD_SUPPRESSIONS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, BATCH_ADD_SUPPRESSIONS_OPERATION_ID),
+    (
+        BranchDefinition(ADDED, "Resend completed the suppression request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming suppression.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+SEND_BROADCAST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SEND_BROADCAST_OPERATION_ID),
+    (
+        BranchDefinition(SENT, "Resend sent the broadcast.", False),
+        BranchDefinition(NOT_FOUND, "The broadcast does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retained for existing broadcast Flows.", True),
+        BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+        BranchDefinition(UNCERTAIN, "The send may have reached Resend and cannot be attributed to this request.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

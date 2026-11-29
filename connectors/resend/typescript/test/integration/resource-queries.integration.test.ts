@@ -50,14 +50,16 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
   );
   for (const name of [
     'getLog-null-user-agent',
+    'createContact-minimal-fields',
     'listInboxThreads-signedCount',
     'listBroadcastRecipients-largeCount',
   ]) {
     const scenario = rows.find((row) => row.name === name);
-    if (!scenario) throw new Error('missing integer-boundary scenario ' + name);
+    if (!scenario) throw new Error('missing Worker scenario ' + name);
     cases.set(scenario.operation, scenario);
   }
   for (const row of rows) if (row.name.endsWith('-workerUpdate')) cases.set(row.operation, row);
+  const recoveryRequests: string[] = [];
   const unknownTemplate = key('POST', '/templates/unconfirmed/duplicate', []);
   const replies = new Map<string, string>();
   const expectedBodies = new Map<string, unknown>();
@@ -102,7 +104,18 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     const count = (attempts.get(route) ?? 0) + 1;
     attempts.set(route, count);
     const status = route === unknownTemplate ? 500 : 200;
-    response.writeHead(count === 1 ? 503 : status, { 'content-type': 'application/json' }).end(reply);
+    if (uri.pathname.startsWith('/broadcasts/recovery-broadcast')) {
+      recoveryRequests.push(request.method!);
+      response
+        .writeHead(count === 1 ? (request.method === 'POST' ? 500 : 503) : 200, {
+          'Content-Type': 'application/json',
+        })
+        .end(reply);
+      return;
+    }
+    response
+      .writeHead(count === 1 ? 503 : status, { 'content-type': 'application/json' })
+      .end(reply);
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -300,6 +313,15 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     await verify('duplicateTemplate', flows.duplicateTemplate, models.DuplicateTemplateInputSchema);
     await verify('replayWebhookEvent', flows.replayWebhookEvent, models.ReplayWebhookEventInputSchema);
     await verify('sendEvent', flows.sendEvent, models.SendEventInputSchema);
+    await verify('createContact', flows.createContact, models.CreateContactInputSchema.pick({ email: true }));
+    await verify('createInbox', flows.createInbox, models.CreateInboxInputSchema);
+    await verify('createSuppression', flows.createSuppression, models.CreateSuppressionInputSchema);
+    await verify(
+      'batchAddSuppressions',
+      flows.batchAddSuppressions,
+      models.BatchAddSuppressionsInputSchema,
+    );
+    await verify('sendBroadcast', flows.sendBroadcast, models.SendBroadcastInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',
@@ -340,6 +362,20 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     await verify('getInboxThread', flows.getInboxThread, models.GetInboxThreadInputSchema);
     await verify('getDomainClaim', flows.getDomainClaim, models.GetDomainClaimInputSchema);
     expect(attempts).toEqual(new Map([...replies.keys()].map((k) => [k, 2])));
+    replies.set(
+      key('POST', '/broadcasts/recovery-broadcast/send', []),
+      '{"id":"recovery-broadcast"}',
+    );
+    replies.set(
+      key('GET', '/broadcasts/recovery-broadcast', []),
+      '{"id":"recovery-broadcast","status":"draft"}',
+    );
+    const recoveredId = 'resend-readback-' + randomUUID();
+    await client.startFlow(flows.sendBroadcast, recoveredId, { id: 'recovery-broadcast' });
+    const recovered = await client.waitForFlow(recoveredId, 30000);
+    expect(recovered.status).toBe('completed');
+    expect(recovered.singleOutput(models.exactIntegerJSONCodec<unknown>())).toEqual({ id: 'recovery-broadcast' });
+    expect(recoveryRequests).toEqual(['POST', 'GET', 'GET', 'POST']);
     replies.set(unknownTemplate, '{}');
     const flowId = 'resend-unknown-template-' + randomUUID();
     await client.startFlow(flows.duplicateTemplate, flowId, { id: 'unconfirmed' });

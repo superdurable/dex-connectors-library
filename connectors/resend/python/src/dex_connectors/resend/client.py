@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Resend provider calls and Go-compatible branch classification."""
 
+import functools
 import json
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
+from importlib import resources
 from typing import Any, Generic, TypeVar
 
 import httpx
@@ -1320,6 +1322,77 @@ class Client:
             request_fields=_event_delivery_fields,
         )
 
+    def create_contact(self) -> Mutation[models.CreateContactInput, models.ContactReference]:
+        """Bind createContact with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_CONTACT_DEFINITION,
+            models.CreateContactInput,
+            models.ContactReference,
+            lambda _: "/contacts",
+            _resource_fields.decode_contact_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_contact,
+            read_back=_lookup_contact,
+        )
+
+    def create_inbox(self) -> Mutation[models.CreateInboxInput, models.InboxReference]:
+        """Bind createInbox with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_INBOX_DEFINITION,
+            models.CreateInboxInput,
+            models.InboxReference,
+            lambda _: "/inboxes",
+            _resource_fields.decode_inbox_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_inbox,
+            read_back=_lookup_inbox,
+        )
+
+    def create_suppression(self) -> Mutation[models.CreateSuppressionInput, models.SuppressionReference]:
+        """Bind createSuppression with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_SUPPRESSION_DEFINITION,
+            models.CreateSuppressionInput,
+            models.SuppressionReference,
+            lambda _: "/suppressions",
+            _resource_fields.decode_suppression_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_suppression,
+            read_back=_lookup_suppression,
+        )
+
+    def batch_add_suppressions(self) -> Mutation[models.BatchAddSuppressionsInput, models.SuppressionBatch]:
+        """Bind batchAddSuppressions with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.BATCH_ADD_SUPPRESSIONS_DEFINITION,
+            models.BatchAddSuppressionsInput,
+            models.SuppressionBatch,
+            lambda _: "/suppressions/batch/add",
+            _resource_fields.decode_suppression_batch,
+            success_branch="added",
+            request_fields=_update_fields.batch_add_suppressions,
+            read_back=_lookup_suppression_batch,
+        )
+
+    def send_broadcast(self) -> Mutation[models.SendBroadcastInput, models.BroadcastReference]:
+        """Bind sendBroadcast with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.SEND_BROADCAST_DEFINITION,
+            models.SendBroadcastInput,
+            models.BroadcastReference,
+            lambda x: f"/broadcasts/{_resource_paths._segment(x.id)}/send",
+            _resource_fields.decode_broadcast_reference,
+            success_branch="sent",
+            request_fields=_update_fields.send_broadcast,
+            read_back=_lookup_broadcast,
+            accepts=lambda value, result: value.id == result.id,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -1618,7 +1691,7 @@ class Client:
 
 
 class _LimitedWrite(Generic[Input, Output]):
-    """Resend POSTs without a request-specific lookup or provider idempotency key."""
+    """Resend POSTs with a durable send cap and optional provider read-back."""
 
     def __init__(
         self,
@@ -1631,6 +1704,8 @@ class _LimitedWrite(Generic[Input, Output]):
         *,
         success_branch: str,
         request_fields: Callable[[Input], object] | None = None,
+        read_back: Callable[[Client, Call, Input], Awaitable[None]] | None = None,
+        accepts: Callable[[Input, Output], bool] | None = None,
     ) -> None:
         self._client = client
         self._definition = definition
@@ -1640,6 +1715,8 @@ class _LimitedWrite(Generic[Input, Output]):
         self._decode = decode
         self._success_branch = success_branch
         self._request_fields = request_fields
+        self._read_back = read_back
+        self._accepts = accepts
 
     def definition(self) -> MutationDefinition:
         return self._definition
@@ -1660,18 +1737,26 @@ class _LimitedWrite(Generic[Input, Output]):
         )
         return MutationAttempt.uncertain(self._empty(), failure, Receipt())
 
+    async def _can_finish_lookup(self, call: Call, input: Input) -> bool:
+        if self._read_back is None:
+            return True
+        try:
+            await self._read_back(self._client, call, input)
+            return True
+        except (_ResourceLookupUnavailable, ValueError, TypeError):
+            return False
+
     async def invoke(self, call: Call, input: Input) -> MutationAttempt[Output]:
         operation = self._definition.operation.operation_id
         try:
             if not isinstance(input, self._input_type):
                 raise ValueError("invalid input type")
             path = self._path(input)
+            fields = self._request_fields(input) if self._request_fields else None
             body = (
                 None
-                if self._request_fields is None
-                else json.dumps(
-                    self._request_fields(input), allow_nan=False, ensure_ascii=False, separators=(",", ":")
-                ).encode()
+                if fields is None
+                else json.dumps(fields, allow_nan=False, ensure_ascii=False, separators=(",", ":")).encode()
             )
         except (ValueError, TypeError):
             return _mutation_branch(
@@ -1694,6 +1779,9 @@ class _LimitedWrite(Generic[Input, Output]):
         decision = await fence.decide()
         if decision.kind == DecisionKind.FAIL_CLOSED:
             return self._retry("create checkpoint cannot be trusted")
+        if decision.kind in (DecisionKind.READ_BACK_REQUIRED, DecisionKind.READ_BACK_THEN_RESEND_ALLOWED):
+            if not await self._can_finish_lookup(call, input):
+                return self._retry("provider read-back is temporarily unavailable")
         if decision.kind == DecisionKind.READ_BACK_REQUIRED:
             return self._uncertain()
         request = await self._client._prepare_request(call, "POST", path, body, {})
@@ -1724,7 +1812,9 @@ class _LimitedWrite(Generic[Input, Output]):
             try:
                 value = json.loads(dispatch.content, parse_constant=_reject_json_constant)
                 if status in (200, 201, 202):
-                    return MutationAttempt.branch_result(self._success_branch, self._decode(value), Receipt())
+                    confirmed = self._decode(value)
+                    if self._accepts is None or self._accepts(input, confirmed):
+                        return MutationAttempt.branch_result(self._success_branch, confirmed, Receipt())
                 if (
                     decision.prior_send_upper_bound == 0
                     and status in _DEFINITE_REFUSAL_STATUSES
@@ -1734,6 +1824,16 @@ class _LimitedWrite(Generic[Input, Output]):
                         await fence.record_can_resend()
                     except Exception:
                         return self._retry("refusal checkpoint unavailable")
+                    if status == 404 and any(
+                        branch.id == NOT_FOUND for branch in (self._definition.branches or ())
+                    ):
+                        return _mutation_branch(
+                            operation,
+                            NOT_FOUND,
+                            self._empty(),
+                            FailureKind.NOT_FOUND,
+                            "provider resource was not found",
+                        )
                     return _mutation_branch(
                         operation,
                         PROVIDER_REJECTED,
@@ -1743,9 +1843,11 @@ class _LimitedWrite(Generic[Input, Output]):
                     )
             except (ValueError, TypeError):
                 pass  # A malformed acknowledgement leaves the write unconfirmed.
-        if decision.prior_send_upper_bound + 1 >= call.max_sends:
-            return self._uncertain()
         delay = dispatch.retry_after if status == 408 or status >= 500 or dispatch.content is None else 0
+        if decision.prior_send_upper_bound + 1 >= call.max_sends:
+            if not await self._can_finish_lookup(call, input):
+                return self._retry("provider read-back is unavailable", delay)
+            return self._uncertain()
         return self._retry("create outcome is unknown", delay)
 
 
@@ -2175,3 +2277,86 @@ def _optional_string(document: dict[str, Any], name: str) -> str:
 
 Config.__doc__ = "Resend HTTP settings; zero or blank values use manifest defaults."
 Credentials.__doc__ = "Resend API key, resolved anew for every provider attempt."
+
+
+class _ResourceLookupUnavailable(Exception):
+    """The current provider state could not be established during recovery."""
+
+
+async def _lookup_resource(client: Client, call: Call, path: str) -> object | None:
+    try:
+        response = await client._send(call, "GET", path, None, {})
+        if isinstance(response, str):
+            raise _ResourceLookupUnavailable
+        try:
+            if response.status_code == 404:
+                return None
+            if response.status_code != 200:
+                raise _ResourceLookupUnavailable
+            body = await _read_success_body(client, response)
+            if not isinstance(body, bytes):
+                raise _ResourceLookupUnavailable
+            content = json.loads(body, parse_constant=_reject_json_constant)
+            if not isinstance(content, dict):
+                raise _ResourceLookupUnavailable
+            return content
+        finally:
+            await response.aclose()
+    except (ProviderTransportError, httpx.HTTPError, ValueError, UnicodeError) as error:
+        raise _ResourceLookupUnavailable from error
+
+
+async def _lookup_contact(client: Client, call: Call, data: models.CreateContactInput) -> None:
+    value = await _lookup_resource(client, call, "/contacts/" + _resource_paths._segment(data.email))
+    if value is not None:
+        resource = _resource_fields.decode_contact(value)
+        if not resource.id or not resource.email:
+            raise _ResourceLookupUnavailable
+
+
+async def _lookup_inbox(client: Client, call: Call, data: models.CreateInboxInput) -> None:
+    value = await _lookup_resource(client, call, "/inboxes/" + _resource_paths._segment(data.email_address))
+    if value is not None:
+        resource = _resource_fields.decode_inbox(value)
+        if not resource.id or not resource.email_address:
+            raise _ResourceLookupUnavailable
+
+
+async def _lookup_suppression(client: Client, call: Call, data: models.CreateSuppressionInput) -> None:
+    value = await _lookup_resource(client, call, "/suppressions/" + _resource_paths._segment(data.email))
+    if value is not None:
+        resource = _resource_fields.decode_suppression(value)
+        if not resource.id or not resource.email:
+            raise _ResourceLookupUnavailable
+
+
+def _same_email(left: str, right: str) -> bool:
+    return left.translate(_simple_fold_map()) == right.translate(_simple_fold_map())
+
+
+@functools.cache
+def _simple_fold_map() -> dict[int, str]:
+    classes: list[str] = json.loads(
+        resources.files("dex_connectors.resend").joinpath("unicode-simple-fold.json").read_bytes()
+    )
+    return {ord(character): group[0] for group in classes for character in group}
+
+
+async def _lookup_suppression_batch(
+    client: Client, call: Call, data: models.BatchAddSuppressionsInput
+) -> None:
+    for email in data.emails:
+        value = await _lookup_resource(client, call, "/suppressions/" + _resource_paths._segment(email))
+        if value is None:
+            return
+        suppression = _resource_fields.decode_suppression(value)
+        if not suppression.id or not suppression.email:
+            raise _ResourceLookupUnavailable
+        if not _same_email(suppression.email, email):
+            return
+
+
+async def _lookup_broadcast(client: Client, call: Call, data: models.SendBroadcastInput) -> None:
+    value = await _lookup_resource(client, call, "/broadcasts/" + _resource_paths._segment(data.id))
+    if value is not None and _resource_fields.decode_broadcast(value).id != data.id:
+        raise _ResourceLookupUnavailable

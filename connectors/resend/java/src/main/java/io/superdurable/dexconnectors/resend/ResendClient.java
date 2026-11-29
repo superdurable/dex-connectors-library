@@ -20,6 +20,7 @@ import io.superdurable.dexconnectors.resend.LimitedWriteModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
+import io.superdurable.dexconnectors.resend.ResourceCreationModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
@@ -1420,6 +1421,117 @@ public final class ResendClient {
                 });
     }
 
+    /** Bind createContact with provider read-back and bounded retries. */
+    public Mutation<CreateContactInput, ContactReference> createContact() {
+        return new ResourceMutation<>(
+                "createContact",
+                new ContactReference(""),
+                x -> x != null && x.email.contains("@") ? "/contacts" : null,
+                "POST",
+                "created",
+                (x, fields) -> new ContactReference(requiredResourceId(fields, "id")),
+                x ->
+                        JSON.createObjectNode()
+                                .put("email", x.email)
+                                .put("first_name", x.firstName)
+                                .put("last_name", x.lastName)
+                                .put("unsubscribed", x.unsubscribed),
+                false,
+                this::lookupCreateContact);
+    }
+
+    /** Bind createInbox with provider read-back and bounded retries. */
+    public Mutation<CreateInboxInput, InboxReference> createInbox() {
+        return new ResourceMutation<>(
+                "createInbox",
+                new InboxReference(""),
+                x -> x != null && x.emailAddress.contains("@") ? "/inboxes" : null,
+                "POST",
+                "created",
+                (x, fields) -> new InboxReference(requiredResourceId(fields, "id")),
+                x -> {
+                    com.fasterxml.jackson.databind.node.ObjectNode fields =
+                            JSON.createObjectNode()
+                                    .put("email_address", x.emailAddress)
+                                    .put("forwarding", x.forwarding);
+                    if (!x.name.isEmpty()) fields.put("name", x.name);
+                    if (!x.fromName.isEmpty()) fields.put("from_name", x.fromName);
+                    return fields;
+                },
+                false,
+                this::lookupCreateInbox);
+    }
+
+    /** Bind createSuppression with provider read-back and bounded retries. */
+    public Mutation<CreateSuppressionInput, SuppressionReference> createSuppression() {
+        return new ResourceMutation<>(
+                "createSuppression",
+                new SuppressionReference(""),
+                x -> x != null && !isBlank(x.email) ? "/suppressions" : null,
+                "POST",
+                "created",
+                (x, fields) -> new SuppressionReference(requiredResourceId(fields, "id")),
+                x -> JSON.createObjectNode().put("email", x.email),
+                false,
+                this::lookupCreateSuppression);
+    }
+
+    /** Bind batchAddSuppressions with provider read-back and bounded retries. */
+    public Mutation<BatchAddSuppressionsInput, SuppressionBatch> batchAddSuppressions() {
+        return new ResourceMutation<>(
+                "batchAddSuppressions",
+                new SuppressionBatch(Collections.emptyList()),
+                x ->
+                        x != null
+                                        && !x.emails.isEmpty()
+                                        && x.emails.size() <= 100
+                                        && x.emails.stream().noneMatch(ResendClient::isBlank)
+                                ? "/suppressions/batch/add"
+                                : null,
+                "POST",
+                "added",
+                (x, fields) -> {
+                    List<SuppressionReference> items =
+                            records(
+                                    field(fields, "data"),
+                                    true,
+                                    row ->
+                                            new SuppressionReference(
+                                                    requiredResourceId(object(row), "id")));
+                    if (items.isEmpty())
+                        throw new IllegalArgumentException("missing suppression acknowledgements");
+                    return new SuppressionBatch(items);
+                },
+                x -> JSON.createObjectNode().set("emails", JSON.valueToTree(x.emails)),
+                false,
+                this::lookupBatchAddSuppressions);
+    }
+
+    /** Bind sendBroadcast with provider read-back and bounded retries. */
+    public Mutation<SendBroadcastInput, BroadcastReference> sendBroadcast() {
+        return new ResourceMutation<>(
+                "sendBroadcast",
+                new BroadcastReference(""),
+                x ->
+                        x != null && !isBlank(x.id)
+                                ? "/broadcasts/" + escape(x.id, false) + "/send"
+                                : null,
+                "POST",
+                "sent",
+                (x, fields) -> {
+                    String id = requiredResourceId(fields, "id");
+                    if (!id.equals(x.id))
+                        throw new IllegalArgumentException("wrong broadcast acknowledgement");
+                    return new BroadcastReference(id);
+                },
+                x ->
+                        x.scheduledAt.isEmpty()
+                                ? null
+                                : ResourceUpdateFields.scheduleFields(x.scheduledAt),
+                false,
+                this::lookupSendBroadcast);
+    }
+
     /** Bind replyInboxThreadEmail using the stable Dex call ID for provider deduplication. */
     public Mutation<ReplyInboxThreadEmailInput, SentInboxThreadEmail> replyInboxThreadEmail() {
         return new ResourceMutation<>(
@@ -1570,6 +1682,109 @@ public final class ResendClient {
                 true);
     }
 
+    @FunctionalInterface
+    private interface ReadBack<I> {
+        void run(Call call, I input)
+                throws IOException, InterruptedException, ResourceCredentialFailure;
+    }
+
+    private JsonNode lookupResource(Call call, String path)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        try (ProviderHttpResponse response =
+                transport.send(resourceRequest(call, "GET", path, null, null))) {
+            if (response.getStatusCode() == 404) return null;
+            if (response.getStatusCode() != 200)
+                throw new IOException("provider read-back unavailable");
+            JsonNode fields =
+                    JSON.readTree(
+                            new String(
+                                    response.readBoundedBody(maxResponseBytes),
+                                    StandardCharsets.UTF_8));
+            if (fields == null || !fields.isObject())
+                throw new IOException("invalid provider read-back");
+            return fields;
+        }
+    }
+
+    private void lookupCreateContact(Call call, CreateContactInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        JsonNode fields = lookupResource(call, "/contacts/" + escape(input.email, false));
+        if (fields != null) {
+            Contact value = decodeContact(fields);
+            if (value.id.isEmpty() || value.email.isEmpty())
+                throw new IOException("missing contact identity");
+        }
+    }
+
+    private void lookupCreateInbox(Call call, CreateInboxInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        JsonNode fields = lookupResource(call, "/inboxes/" + escape(input.emailAddress, false));
+        if (fields != null) {
+            Inbox value = InboxesQueries.decodeInbox(fields);
+            if (value.id.isEmpty() || value.emailAddress.isEmpty())
+                throw new IOException("missing inbox identity");
+        }
+    }
+
+    private Suppression lookupSuppression(Call call, String email)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        JsonNode fields = lookupResource(call, "/suppressions/" + escape(email, false));
+        if (fields == null) return null;
+        Suppression result = ContactsQueries.decodeSuppression(fields);
+        if (result.id.isEmpty() || result.email.isEmpty())
+            throw new IOException("missing suppression identity");
+        return result;
+    }
+
+    private void lookupCreateSuppression(Call call, CreateSuppressionInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        lookupSuppression(call, input.email);
+    }
+
+    private void lookupBatchAddSuppressions(Call call, BatchAddSuppressionsInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        for (String email : input.emails) {
+            Suppression result = lookupSuppression(call, email);
+            if (result == null || !sameEmail(result.email, email)) return;
+        }
+    }
+
+    private static boolean sameEmail(String left, String right) {
+        return Arrays.equals(
+                left.codePoints().map(EmailCaseFold::foldCharacter).toArray(),
+                right.codePoints().map(EmailCaseFold::foldCharacter).toArray());
+    }
+
+    private static final class EmailCaseFold {
+        private static final Map<Integer, Integer> CHARACTERS = loadCharacters();
+
+        private static Map<Integer, Integer> loadCharacters() {
+            Map<Integer, Integer> characters = new HashMap<>();
+            try (InputStream input =
+                    ResendClient.class.getResourceAsStream(
+                            "/META-INF/dex-connectors/resend/unicode-simple-fold.json")) {
+                String[] classes = JSON.readValue(input, String[].class);
+                for (String group : classes)
+                    group.codePoints()
+                            .forEach(member -> characters.put(member, group.codePointAt(0)));
+            } catch (IOException error) {
+                throw new ExceptionInInitializerError(error);
+            }
+            return characters;
+        }
+
+        private static int foldCharacter(int character) {
+            return CHARACTERS.getOrDefault(character, character);
+        }
+    }
+
+    private void lookupSendBroadcast(Call call, SendBroadcastInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        JsonNode fields = lookupResource(call, "/broadcasts/" + escape(input.id, false));
+        if (fields != null && !decodeBroadcast(fields).id.equals(input.id))
+            throw new IOException("wrong broadcast identifier");
+    }
+
     private final class ResourceMutation<I, O> implements Mutation<I, O> {
         private final String operation;
         private final O empty;
@@ -1579,6 +1794,8 @@ public final class ResendClient {
         private final BiFunction<I, JsonNode, O> decode;
         private final boolean usesProviderKey;
         private final Function<I, JsonNode> requestFields;
+
+        private final ReadBack<I> readBack;
 
         ResourceMutation(
                 String operation,
@@ -1639,6 +1856,29 @@ public final class ResendClient {
                 BiFunction<I, JsonNode, O> decode,
                 Function<I, JsonNode> requestFields,
                 boolean usesProviderKey) {
+            this(
+                    operation,
+                    empty,
+                    path,
+                    method,
+                    successBranch,
+                    decode,
+                    requestFields,
+                    usesProviderKey,
+                    null);
+        }
+
+        ResourceMutation(
+                String operation,
+                O empty,
+                Function<I, String> path,
+                String method,
+                String successBranch,
+                BiFunction<I, JsonNode, O> decode,
+                Function<I, JsonNode> requestFields,
+                boolean usesProviderKey,
+                ReadBack<I> readBack) {
+            this.readBack = readBack;
             this.usesProviderKey = usesProviderKey;
             this.requestFields = requestFields;
             this.operation = operation;
@@ -1671,7 +1911,8 @@ public final class ResendClient {
             byte[] bodyBytes = null;
             if (requestFields != null) {
                 try {
-                    bodyBytes = JSON.writeValueAsBytes(requestFields.apply(input));
+                    JsonNode fields = requestFields.apply(input);
+                    if (fields != null) bodyBytes = JSON.writeValueAsBytes(fields);
                 } catch (IOException | IllegalArgumentException invalid) {
                     return failed("defect", FailureKind.VALIDATION, "invalid Resend update fields");
                 }
@@ -1775,7 +2016,15 @@ public final class ResendClient {
                         FailureKind.AVAILABILITY,
                         "create checkpoint cannot be trusted",
                         Duration.ZERO);
-            if (decision.getKind() == DecisionKind.READ_BACK_REQUIRED) return uncertain();
+            if (decision.getKind() == DecisionKind.READ_BACK_REQUIRED
+                    || decision.getKind() == DecisionKind.READ_BACK_THEN_RESEND_ALLOWED) {
+                if (!canFinishLookup(call, input))
+                    return retry(
+                            FailureKind.AVAILABILITY,
+                            "provider read-back is temporarily unavailable",
+                            Duration.ZERO);
+                if (decision.getKind() == DecisionKind.READ_BACK_REQUIRED) return uncertain();
+            }
             ProviderHttpRequest request;
             try {
                 request = resourceRequest(call, "POST", route, body, null);
@@ -1852,6 +2101,13 @@ public final class ResendClient {
                                         "refusal checkpoint unavailable",
                                         Duration.ZERO);
                             }
+                            if (status == 404
+                                    && definition().getBranches().stream()
+                                            .anyMatch(branch -> "notFound".equals(branch.getId())))
+                                return failed(
+                                        "notFound",
+                                        FailureKind.NOT_FOUND,
+                                        "provider resource was not found");
                             return failed(
                                     "providerRejected",
                                     FailureKind.PROVIDER_REJECTION,
@@ -1862,12 +2118,32 @@ public final class ResendClient {
                     // The provider may have processed the unconfirmed request.
                 }
             }
-            if (decision.getMaximumPriorSends() + 1 >= call.getMaxSends()) return uncertain();
+
             Duration delay =
                     status == 408 || status >= 500 || response.content == null
                             ? response.retryAfter
                             : Duration.ZERO;
+            if (decision.getMaximumPriorSends() + 1 >= call.getMaxSends()) {
+                return canFinishLookup(call, input)
+                        ? uncertain()
+                        : retry(
+                                FailureKind.AVAILABILITY,
+                                "provider read-back is unavailable",
+                                delay);
+            }
             return retry(FailureKind.AVAILABILITY, "create outcome is unknown", delay);
+        }
+
+        private boolean canFinishLookup(Call call, I input) throws InterruptedException {
+            if (readBack == null) return true;
+            try {
+                readBack.run(call, input);
+                return true;
+            } catch (IOException
+                    | IllegalArgumentException
+                    | ResourceCredentialFailure unavailable) {
+                return false;
+            }
         }
 
         private MutationAttempt<O> uncertain() {

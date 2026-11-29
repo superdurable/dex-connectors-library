@@ -1032,3 +1032,14 @@ def decode_event_send_reference(value: object) -> models.EventSendReference:
 def decode_replayed_webhook_event(value: object) -> models.WebhookEvent:
     _acknowledged_resource_id(value)
     return decode_webhook_event(value)
+
+
+def decode_suppression_reference(value: object) -> models.SuppressionReference:
+    return models.SuppressionReference(id=_acknowledged_resource_id(value))
+
+
+def decode_suppression_batch(value: object) -> models.SuppressionBatch:
+    items = _object(value).get("data")
+    if not isinstance(items, list) or not items:
+        raise ValueError("missing suppression acknowledgements")
+    return models.SuppressionBatch(data=tuple(decode_suppression_reference(row) for row in items))

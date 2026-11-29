@@ -1200,38 +1200,40 @@ pub fn new_update_contact_property_step<I>(
 
 impl UpdateScheduledEmailInput {
     fn update_fields(&self) -> Option<Value> {
-        static TIMESTAMP: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-            regex::Regex::new(r"^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))$").expect("constant timestamp pattern")
-        });
-        let parts = TIMESTAMP.captures(&self.scheduled_at)?;
-        let number = |i| {
-            parts
-                .get(i)
-                .map_or(Some(0u32), |part| part.as_str().parse().ok())
-        };
-        let year = number(1)?;
-        let days = match number(2)? {
-            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-            4 | 6 | 9 | 11 => 30,
-            2 if year.is_multiple_of(400)
-                || (year.is_multiple_of(4) && !year.is_multiple_of(100)) =>
-            {
-                29
-            }
-            2 => 28,
-            _ => return None,
-        };
-        if !(1..=days).contains(&number(3)?)
-            || number(4)? >= 24
-            || number(5)? >= 60
-            || number(6)? >= 60
-            || number(7)? > 24
-            || number(8)? > 60
-        {
-            return None;
-        }
-        Some(json!({"scheduled_at":self.scheduled_at}))
+        schedule_fields(&self.scheduled_at)
     }
+}
+
+pub(super) fn schedule_fields(scheduled_at: &str) -> Option<Value> {
+    static TIMESTAMP: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{1,2}):([0-9]{2}):([0-9]{2})(?:[.,][0-9]+)?(?:Z|[+-]([0-9]{2}):([0-9]{2}))$").expect("constant timestamp pattern")
+    });
+    let parts = TIMESTAMP.captures(scheduled_at)?;
+    let number = |i| {
+        parts
+            .get(i)
+            .map_or(Some(0u32), |part| part.as_str().parse().ok())
+    };
+    let year = number(1)?;
+    let days = match number(2)? {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if year.is_multiple_of(400) || (year.is_multiple_of(4) && !year.is_multiple_of(100)) => {
+            29
+        }
+        2 => 28,
+        _ => return None,
+    };
+    if !(1..=days).contains(&number(3)?)
+        || number(4)? >= 24
+        || number(5)? >= 60
+        || number(6)? >= 60
+        || number(7)? > 24
+        || number(8)? > 60
+    {
+        return None;
+    }
+    Some(json!({"scheduled_at":scheduled_at}))
 }
 impl UpdateContactPropertyInput {
     fn update_fields(&self) -> Option<Value> {

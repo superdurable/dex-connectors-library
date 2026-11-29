@@ -25,6 +25,7 @@ import io.superdurable.dexconnectors.resend.LimitedWriteModels.*;
 import io.superdurable.dexconnectors.resend.ReportingModels.*;
 import io.superdurable.dexconnectors.resend.ResendModels.*;
 import io.superdurable.dexconnectors.resend.ResourceActionModels.*;
+import io.superdurable.dexconnectors.resend.ResourceCreationModels.*;
 import io.superdurable.dexconnectors.resend.ResourceDeletionModels.*;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.*;
 import io.superdurable.dexconnectors.resend.TemplatesModels.*;
@@ -95,6 +96,7 @@ class ResendFlowTest {
         }
         java.util.concurrent.atomic.AtomicInteger cappedRequests =
                 new java.util.concurrent.atomic.AtomicInteger();
+        List<String> recoveryRequests = Collections.synchronizedList(new ArrayList<>());
         HttpServer provider = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         provider.createContext(
                 "/",
@@ -104,6 +106,24 @@ class ResendFlowTest {
                                 exchange.getRequestMethod()
                                         + " "
                                         + requestKey(exchange.getRequestURI());
+                        if (exchange.getRequestURI()
+                                .getPath()
+                                .startsWith("/broadcasts/recovery-broadcast")) {
+                            recoveryRequests.add(path);
+                            assertEquals(
+                                    "Bearer test-secret-token",
+                                    exchange.getRequestHeaders().getFirst("Authorization"));
+                            assertNull(exchange.getRequestHeaders().getFirst("Idempotency-Key"));
+                            assertEquals(-1, exchange.getRequestBody().read());
+                            int requestNumber = recoveryRequests.size();
+                            int status = requestNumber == 1 ? 500 : requestNumber == 2 ? 503 : 200;
+                            byte[] body =
+                                    "{\"id\":\"recovery-broadcast\",\"status\":\"draft\"}"
+                                            .getBytes(StandardCharsets.UTF_8);
+                            exchange.sendResponseHeaders(status, body.length);
+                            exchange.getResponseBody().write(body);
+                            return;
+                        }
                         if ("POST /templates/capped-template/duplicate?{}".equals(path)) {
                             assertEquals(
                                     "Bearer test-secret-token",
@@ -881,6 +901,38 @@ class ResendFlowTest {
                             EventSendReference.class);
                     verify(
                             dex,
+                            CreateContactFlow.class.cast(byType.get(CreateContactFlow.class)),
+                            cases.get("createContact"),
+                            CreateContactInput.class,
+                            ContactReference.class);
+                    verify(
+                            dex,
+                            CreateInboxFlow.class.cast(byType.get(CreateInboxFlow.class)),
+                            cases.get("createInbox"),
+                            CreateInboxInput.class,
+                            InboxReference.class);
+                    verify(
+                            dex,
+                            CreateSuppressionFlow.class.cast(
+                                    byType.get(CreateSuppressionFlow.class)),
+                            cases.get("createSuppression"),
+                            CreateSuppressionInput.class,
+                            SuppressionReference.class);
+                    verify(
+                            dex,
+                            BatchAddSuppressionsFlow.class.cast(
+                                    byType.get(BatchAddSuppressionsFlow.class)),
+                            cases.get("batchAddSuppressions"),
+                            BatchAddSuppressionsInput.class,
+                            SuppressionBatch.class);
+                    verify(
+                            dex,
+                            SendBroadcastFlow.class.cast(byType.get(SendBroadcastFlow.class)),
+                            cases.get("sendBroadcast"),
+                            SendBroadcastInput.class,
+                            BroadcastReference.class);
+                    verify(
+                            dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
                             cases.get("getLog"),
                             GetLogInput.class,
@@ -898,6 +950,26 @@ class ResendFlowTest {
                             cases.get("listBroadcastClickedLinks"),
                             ListBroadcastClickedLinksInput.class,
                             BroadcastClickedLinkPage.class);
+                    String recoveryId = "resend-read-back-" + UUID.randomUUID();
+                    dex.startFlow(
+                            SendBroadcastFlow.class.cast(byType.get(SendBroadcastFlow.class)),
+                            recoveryId,
+                            new SendBroadcastInput("recovery-broadcast", ""));
+                    FlowResult recovered = dex.waitForFlow(recoveryId, Duration.ofSeconds(30));
+                    assertEquals(
+                            FlowStatus.COMPLETED,
+                            recovered.getStatus(),
+                            recovered.getErrorMessage());
+                    assertEquals(
+                            "recovery-broadcast",
+                            recovered.getSingleOutput(BroadcastReference.class).id);
+                    assertEquals(
+                            Arrays.asList(
+                                    "POST /broadcasts/recovery-broadcast/send?{}",
+                                    "GET /broadcasts/recovery-broadcast?{}",
+                                    "GET /broadcasts/recovery-broadcast?{}",
+                                    "POST /broadcasts/recovery-broadcast/send?{}"),
+                            recoveryRequests);
                     String cappedId = "resend-capped-" + UUID.randomUUID();
                     dex.startFlow(
                             DuplicateTemplateFlow.class.cast(

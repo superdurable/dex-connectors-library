@@ -191,6 +191,15 @@ fn replay_go_worker_queries() {
                 replay_limited(client.replay_webhook_event(), &call, scenario, &recorded)
             }
             "sendEvent" => replay_limited(client.send_event(), &call, scenario, &recorded),
+            "createContact" => replay_limited(client.create_contact(), &call, scenario, &recorded),
+            "createInbox" => replay_limited(client.create_inbox(), &call, scenario, &recorded),
+            "createSuppression" => {
+                replay_limited(client.create_suppression(), &call, scenario, &recorded)
+            }
+            "batchAddSuppressions" => {
+                replay_limited(client.batch_add_suppressions(), &call, scenario, &recorded)
+            }
+            "sendBroadcast" => replay_limited(client.send_broadcast(), &call, scenario, &recorded),
             "getEmail" => replay(client.get_email(), &call, scenario),
             "listEmails" => replay(client.list_emails(), &call, scenario),
             "getTemplate" => replay(client.get_template(), &call, scenario),

@@ -4,9 +4,22 @@
 import { z } from 'zod';
 import {
   AutomationStepSchema,
+  CreateContactInputSchema,
+  type CreateContactInput,
   UpdateAutomationInputSchema as automationInput,
   UpdateContactTopicsInputSchema as contactTopicsInput,
 } from './generated/models.js';
+
+const contactProfile = CreateContactInputSchema.extend({
+  firstName: CreateContactInputSchema.shape.firstName.default(''),
+  lastName: CreateContactInputSchema.shape.lastName.default(''),
+  unsubscribed: CreateContactInputSchema.shape.unsubscribed.default(false),
+});
+
+/** Build a complete operation input from an email and optional profile fields. Invalid field types throw a validation error. */
+export function createContactInputWithDefaults(profile: unknown): CreateContactInput {
+  return contactProfile.parse(profile);
+}
 
 /** Accepts omitted or null subscriptions as an empty replacement, matching the Go input. */
 export const UpdateContactTopicsInputSchema = contactTopicsInput.extend({

@@ -262,7 +262,11 @@ final class ResourceUpdateFields {
     }
 
     static ObjectNode scheduledEmail(UpdateScheduledEmailInput input) {
-        java.util.regex.Matcher timestamp = SCHEDULE_TIMESTAMP.matcher(input.scheduledAt);
+        return scheduleFields(input.scheduledAt);
+    }
+
+    static ObjectNode scheduleFields(String scheduledAt) {
+        java.util.regex.Matcher timestamp = SCHEDULE_TIMESTAMP.matcher(scheduledAt);
         if (!timestamp.matches())
             throw new IllegalArgumentException("invalid scheduled email timestamp");
         try {
@@ -280,7 +284,7 @@ final class ResourceUpdateFields {
                         && (Integer.parseInt(timestamp.group(7)) > 24
                                 || Integer.parseInt(timestamp.group(8)) > 60)))
             throw new IllegalArgumentException("invalid scheduled email time or offset");
-        return JsonNodeFactory.instance.objectNode().put("scheduled_at", input.scheduledAt);
+        return JsonNodeFactory.instance.objectNode().put("scheduled_at", scheduledAt);
     }
 
     static ObjectNode contactProperty(UpdateContactPropertyInput input) {

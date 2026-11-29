@@ -3221,3 +3221,97 @@ class EventSendReference:
 
 
 setattr(EventSendReference, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateContactInput creates a global contact under its unique email address.
+@dataclass(frozen=True, slots=True)
+class CreateContactInput:
+    # Email is the contact's unique email address.
+    email: str = ''
+    # FirstName is the optional given name.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    # LastName is the optional family name.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    # Unsubscribed is the desired global subscription state.
+    unsubscribed: bool = False
+
+
+setattr(CreateContactInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateInboxInput creates a sending and receiving inbox on a verified domain.
+@dataclass(frozen=True, slots=True)
+class CreateInboxInput:
+    # EmailAddress is the inbox address on a verified domain.
+    email_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailAddress'})
+    # Name is an optional internal name; blank uses the address.
+    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # FromName is the optional recipient-visible sender name.
+    from_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'fromName', 'dex_json_omit_default': True})
+    # Forwarding provisions a receiving address without requiring an inbound MX record.
+    forwarding: bool = _dataclass_field(default=False, metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateInboxInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateSuppressionInput blocks delivery to one email address.
+@dataclass(frozen=True, slots=True)
+class CreateSuppressionInput:
+    # Email is the address to suppress.
+    email: str = ''
+
+
+setattr(CreateSuppressionInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SuppressionReference identifies a created suppression.
+@dataclass(frozen=True, slots=True)
+class SuppressionReference:
+    # ID is the provider suppression ID.
+    id: str = ''
+
+
+setattr(SuppressionReference, '__module__', 'dex_connectors.resend.models')
+
+
+# BatchAddSuppressionsInput blocks up to 100 addresses.
+@dataclass(frozen=True, slots=True)
+class BatchAddSuppressionsInput:
+    # Emails contains 1 through 100 addresses.
+    emails: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'emails', _replace_nil_slices(self.emails, 1))
+
+
+BatchAddSuppressionsInput.__annotations__['emails'] = tuple[str, ...] | None
+BatchAddSuppressionsInput.__dataclass_fields__['emails'].type = tuple[str, ...] | None
+setattr(BatchAddSuppressionsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# SuppressionBatch contains created suppression IDs.
+@dataclass(frozen=True, slots=True)
+class SuppressionBatch:
+    # Data contains created suppression IDs.
+    data: tuple[SuppressionReference, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+SuppressionBatch.__annotations__['data'] = tuple[SuppressionReference, ...] | None
+SuppressionBatch.__dataclass_fields__['data'].type = tuple[SuppressionReference, ...] | None
+setattr(SuppressionBatch, '__module__', 'dex_connectors.resend.models')
+
+
+# SendBroadcastInput sends or schedules a draft broadcast.
+@dataclass(frozen=True, slots=True)
+class SendBroadcastInput:
+    # ID is the draft broadcast ID.
+    id: str = ''
+    # ScheduledAt is an optional RFC 3339 delivery time; blank sends now.
+    scheduled_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'scheduledAt', 'dex_json_omit_default': True})
+
+
+setattr(SendBroadcastInput, '__module__', 'dex_connectors.resend.models')

@@ -122,7 +122,7 @@ pub struct InboxAgentSettings {
     /// Enabled provider action names.
     pub actions: Vec<String>,
 }
-fn decode_inbox(fields: &ProviderFields) -> Option<Inbox> {
+pub(super) fn decode_inbox(fields: &ProviderFields) -> Option<Inbox> {
     Some(Inbox {
         id: fields.value_or_default("id")?,
         name: fields.value_or_default("name")?,

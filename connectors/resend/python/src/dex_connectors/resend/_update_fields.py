@@ -268,7 +268,9 @@ _SCHEDULE_TIMESTAMP = re.compile(
 )
 
 
-def update_scheduled_email(value: models.UpdateScheduledEmailInput) -> dict[str, object]:
+def update_scheduled_email(
+    value: models.UpdateScheduledEmailInput | models.SendBroadcastInput,
+) -> dict[str, object]:
     timestamp = _SCHEDULE_TIMESTAMP.fullmatch(value.scheduled_at)
     if timestamp is None:
         raise ValueError("invalid scheduled email timestamp")
@@ -392,3 +394,41 @@ def batch_remove_suppressions(value: models.BatchRemoveSuppressionsInput) -> dic
     if not selected or len(selected) > 100 or any(not entry.strip(_GO_SPACE) for entry in selected):
         raise ValueError("expected one to 100 nonblank values")
     return {"emails" if value.emails else "ids": selected}
+
+
+def create_contact(value: models.CreateContactInput) -> dict[str, object]:
+    if "@" not in value.email:
+        raise ValueError("valid contact email is required")
+    return {
+        "email": value.email,
+        "first_name": value.first_name,
+        "last_name": value.last_name,
+        "unsubscribed": value.unsubscribed,
+    }
+
+
+def create_inbox(value: models.CreateInboxInput) -> dict[str, object]:
+    if "@" not in value.email_address:
+        raise ValueError("valid inbox email address is required")
+    fields: dict[str, object] = {"email_address": value.email_address, "forwarding": value.forwarding}
+    if value.name:
+        fields["name"] = value.name
+    if value.from_name:
+        fields["from_name"] = value.from_name
+    return fields
+
+
+def create_suppression(value: models.CreateSuppressionInput) -> dict[str, object]:
+    if not value.email.strip(_GO_SPACE):
+        raise ValueError("email is required")
+    return {"email": value.email}
+
+
+def batch_add_suppressions(value: models.BatchAddSuppressionsInput) -> dict[str, object]:
+    if not 1 <= len(value.emails) <= 100 or any(not email.strip(_GO_SPACE) for email in value.emails):
+        raise ValueError("1 through 100 nonblank emails are required")
+    return {"emails": value.emails}
+
+
+def send_broadcast(value: models.SendBroadcastInput) -> dict[str, object] | None:
+    return update_scheduled_email(value) if value.scheduled_at else None

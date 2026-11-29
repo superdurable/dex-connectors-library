@@ -8,6 +8,70 @@
   },
   "factories": [
     {
+      "name": "newCreateContactStep",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create one global contact by email address.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput creates a global contact under its unique email address.",
+        "properties": {
+          "email": {
+            "description": "Email is the contact's unique email address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the optional given name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the optional family name.",
+            "type": "string"
+          },
+          "unsubscribed": {
+            "description": "Unsubscribed is the desired global subscription state.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "unsubscribed"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateContactStep",
       "kind": "mutation",
       "operationId": "updateContact",
@@ -2524,6 +2588,69 @@
       }
     },
     {
+      "name": "newSendBroadcastStep",
+      "kind": "mutation",
+      "operationId": "sendBroadcast",
+      "inputType": "SendBroadcastInput",
+      "description": "Send Broadcast through the Resend Broadcasts API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendBroadcastInput sends or schedules a draft broadcast.",
+        "properties": {
+          "id": {
+            "description": "ID is the draft broadcast ID.",
+            "type": "string"
+          },
+          "scheduledAt": {
+            "description": "ScheduledAt is an optional RFC 3339 delivery time; blank sends now.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newCancelBroadcastStep",
       "kind": "mutation",
       "operationId": "cancelBroadcast",
@@ -3495,6 +3622,55 @@
       }
     },
     {
+      "name": "newCreateSuppressionStep",
+      "kind": "mutation",
+      "operationId": "createSuppression",
+      "inputType": "CreateSuppressionInput",
+      "description": "Suppress one email address.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSuppressionInput blocks delivery to one email address.",
+        "properties": {
+          "email": {
+            "description": "Email is the address to suppress.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListSuppressionsStep",
       "kind": "query",
       "operationId": "listSuppressions",
@@ -3652,6 +3828,61 @@
         },
         "required": [
           "suppression"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newBatchAddSuppressionsStep",
+      "kind": "mutation",
+      "operationId": "batchAddSuppressions",
+      "inputType": "BatchAddSuppressionsInput",
+      "description": "Suppress 1 through 100 email addresses in one request.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "BatchAddSuppressionsInput blocks up to 100 addresses.",
+        "properties": {
+          "emails": {
+            "description": "Emails contains 1 through 100 addresses.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "emails"
         ],
         "type": "object"
       }
@@ -4974,6 +5205,67 @@
         "required": [
           "automationId",
           "runId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateInboxStep",
+      "kind": "mutation",
+      "operationId": "createInbox",
+      "inputType": "CreateInboxInput",
+      "description": "Create a sending and receiving inbox on a verified domain.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateInboxInput creates a sending and receiving inbox on a verified domain.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is the inbox address on a verified domain.",
+            "type": "string"
+          },
+          "forwarding": {
+            "description": "Forwarding provisions a receiving address without requiring an inbound MX record.",
+            "type": "boolean"
+          },
+          "fromName": {
+            "description": "FromName is the optional recipient-visible sender name.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is an optional internal name; blank uses the address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailAddress"
         ],
         "type": "object"
       }

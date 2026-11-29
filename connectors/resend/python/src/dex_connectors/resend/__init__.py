@@ -29,6 +29,7 @@ from .models import AutomationRun as AutomationRun
 from .models import AutomationRunPage as AutomationRunPage
 from .models import AutomationStatus as AutomationStatus
 from .models import AutomationStep as AutomationStep
+from .models import BatchAddSuppressionsInput as BatchAddSuppressionsInput
 from .models import BatchRemoveSuppressionsInput as BatchRemoveSuppressionsInput
 from .models import Broadcast as Broadcast
 from .models import BroadcastClickedLink as BroadcastClickedLink
@@ -54,7 +55,10 @@ from .models import ContactSegmentReference as ContactSegmentReference
 from .models import ContactTopic as ContactTopic
 from .models import ContactTopicPage as ContactTopicPage
 from .models import ContactTopicSubscription as ContactTopicSubscription
+from .models import CreateContactInput as CreateContactInput
 from .models import CreateInboxDraftInput as CreateInboxDraftInput
+from .models import CreateInboxInput as CreateInboxInput
+from .models import CreateSuppressionInput as CreateSuppressionInput
 from .models import DeleteAutomationInput as DeleteAutomationInput
 from .models import DeleteBroadcastInput as DeleteBroadcastInput
 from .models import DeleteContactInput as DeleteContactInput
@@ -192,6 +196,7 @@ from .models import Segment as Segment
 from .models import SegmentPage as SegmentPage
 from .models import SegmentReference as SegmentReference
 from .models import SendBatchEmailsInput as SendBatchEmailsInput
+from .models import SendBroadcastInput as SendBroadcastInput
 from .models import SendEventInput as SendEventInput
 from .models import SendInboxDraftInput as SendInboxDraftInput
 from .models import SentEmailPage as SentEmailPage
@@ -199,7 +204,9 @@ from .models import SentInboxDraft as SentInboxDraft
 from .models import SentInboxThreadEmail as SentInboxThreadEmail
 from .models import StopAutomationInput as StopAutomationInput
 from .models import Suppression as Suppression
+from .models import SuppressionBatch as SuppressionBatch
 from .models import SuppressionPage as SuppressionPage
+from .models import SuppressionReference as SuppressionReference
 from .models import Template as Template
 from .models import TemplatePage as TemplatePage
 from .models import TemplateReference as TemplateReference
@@ -237,10 +244,14 @@ from .models import WebhookPage as WebhookPage
 from .models import WebhookReference as WebhookReference
 from .steps import new_add_contact_to_segment_step as new_add_contact_to_segment_step
 from .steps import new_add_inbox_thread_labels_step as new_add_inbox_thread_labels_step
+from .steps import new_batch_add_suppressions_step as new_batch_add_suppressions_step
 from .steps import new_batch_remove_suppressions_step as new_batch_remove_suppressions_step
 from .steps import new_cancel_broadcast_step as new_cancel_broadcast_step
 from .steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
+from .steps import new_create_contact_step as new_create_contact_step
 from .steps import new_create_inbox_draft_step as new_create_inbox_draft_step
+from .steps import new_create_inbox_step as new_create_inbox_step
+from .steps import new_create_suppression_step as new_create_suppression_step
 from .steps import new_delete_automation_step as new_delete_automation_step
 from .steps import new_delete_broadcast_step as new_delete_broadcast_step
 from .steps import new_delete_contact_property_step as new_delete_contact_property_step
@@ -324,6 +335,7 @@ from .steps import new_replay_webhook_event_step as new_replay_webhook_event_ste
 from .steps import new_reply_inbox_thread_email_step as new_reply_inbox_thread_email_step
 from .steps import new_search_inbox_threads_step as new_search_inbox_threads_step
 from .steps import new_send_batch_emails_step as new_send_batch_emails_step
+from .steps import new_send_broadcast_step as new_send_broadcast_step
 from .steps import new_send_event_step as new_send_event_step
 from .steps import new_send_inbox_draft_step as new_send_inbox_draft_step
 from .steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
@@ -572,6 +584,18 @@ __all__ = [
     "new_duplicate_template_step",
     "new_replay_webhook_event_step",
     "new_send_event_step",
+    "CreateContactInput",
+    "CreateInboxInput",
+    "CreateSuppressionInput",
+    "BatchAddSuppressionsInput",
+    "SendBroadcastInput",
+    "SuppressionReference",
+    "SuppressionBatch",
+    "new_create_contact_step",
+    "new_create_inbox_step",
+    "new_create_suppression_step",
+    "new_batch_add_suppressions_step",
+    "new_send_broadcast_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

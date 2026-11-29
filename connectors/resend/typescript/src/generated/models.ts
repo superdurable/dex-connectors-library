@@ -130,6 +130,22 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateContactInput creates a global contact under its unique email address. */
+export interface CreateContactInput {
+  /** Email is the contact's unique email address. */
+  "email": string;
+  /** FirstName is the optional given name. */
+  "firstName": string;
+  /** LastName is the optional family name. */
+  "lastName": string;
+  /** Unsubscribed is the desired global subscription state. */
+  "unsubscribed": boolean;
+}
+/** ContactReference identifies a changed contact. */
+export interface ContactReference {
+  /** ID is the changed contact's stable identifier. */
+  "id": string;
+}
 /** UpdateContactInput replaces a contact's name and global subscription state. */
 export interface UpdateContactInput {
   /** IDOrEmail is the contact ID or email address. */
@@ -140,11 +156,6 @@ export interface UpdateContactInput {
   "lastName": string;
   /** Unsubscribed is the desired global subscription state. */
   "unsubscribed": boolean;
-}
-/** ContactReference identifies a changed contact. */
-export interface ContactReference {
-  /** ID is the changed contact's stable identifier. */
-  "id": string;
 }
 /** DeleteContactInput selects one global contact. */
 export interface DeleteContactInput {
@@ -802,6 +813,13 @@ export interface DeletedBroadcast {
   /** Deleted confirms that deletion succeeded. */
   "deleted": boolean;
 }
+/** SendBroadcastInput sends or schedules a draft broadcast. */
+export interface SendBroadcastInput {
+  /** ID is the draft broadcast ID. */
+  "id": string;
+  /** ScheduledAt is an optional RFC 3339 delivery time; blank sends now. */
+  "scheduledAt"?: string | undefined;
+}
 /** CancelBroadcastInput selects a scheduled or queued broadcast. */
 export interface CancelBroadcastInput {
   /** ID is the broadcast ID. */
@@ -1079,6 +1097,16 @@ export interface DuplicateTemplateInput {
   /** ID is the source template ID or alias. */
   "id": string;
 }
+/** CreateSuppressionInput blocks delivery to one email address. */
+export interface CreateSuppressionInput {
+  /** Email is the address to suppress. */
+  "email": string;
+}
+/** SuppressionReference identifies a created suppression. */
+export interface SuppressionReference {
+  /** ID is the provider suppression ID. */
+  "id": string;
+}
 /** ListSuppressionsInput selects one page, optionally filtered by origin. */
 export interface ListSuppressionsInput {
   /** Origin is bounce, complaint, or manual; blank includes all. */
@@ -1124,6 +1152,16 @@ export interface DeletedSuppression {
   "id": string;
   /** Deleted confirms removal. */
   "deleted": boolean;
+}
+/** BatchAddSuppressionsInput blocks up to 100 addresses. */
+export interface BatchAddSuppressionsInput {
+  /** Emails contains 1 through 100 addresses. */
+  "emails": Array<string> | null;
+}
+/** SuppressionBatch contains created suppression IDs. */
+export interface SuppressionBatch {
+  /** Data contains created suppression IDs. */
+  "data": Array<SuppressionReference> | null;
 }
 /** BatchRemoveSuppressionsInput removes suppressions by email or ID. */
 export interface BatchRemoveSuppressionsInput {
@@ -1478,6 +1516,22 @@ export interface GetAutomationRunInput {
   /** RunID is the run ID. */
   "runId": string;
 }
+/** CreateInboxInput creates a sending and receiving inbox on a verified domain. */
+export interface CreateInboxInput {
+  /** EmailAddress is the inbox address on a verified domain. */
+  "emailAddress": string;
+  /** Name is an optional internal name; blank uses the address. */
+  "name"?: string | undefined;
+  /** FromName is the optional recipient-visible sender name. */
+  "fromName"?: string | undefined;
+  /** Forwarding provisions a receiving address without requiring an inbound MX record. */
+  "forwarding"?: boolean | undefined;
+}
+/** InboxReference identifies a created or changed inbox. */
+export interface InboxReference {
+  /** ID is the provider inbox ID. */
+  "id": string;
+}
 /** GetInboxInput selects an inbox by ID or email address. */
 export interface GetInboxInput {
   /** ID is the inbox ID or email address. */
@@ -1530,11 +1584,6 @@ export interface UpdateInboxInput {
   "name"?: string | undefined;
   /** FromName replaces the recipient-visible name; blank clears it. */
   "fromName"?: string | undefined;
-}
-/** InboxReference identifies a created or changed inbox. */
-export interface InboxReference {
-  /** ID is the provider inbox ID. */
-  "id": string;
 }
 /** DeleteInboxInput selects an inbox for removal. */
 export interface DeleteInboxInput {
@@ -2018,6 +2067,19 @@ export interface VerifyDomainClaimInput {
   "domainId": string;
 }
 
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "email": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "unsubscribed": z.boolean(),
+}) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for ContactReference. */
+export const ContactReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ContactReference>;
+
 /** Runtime validator for UpdateContactInput. */
 export const UpdateContactInputSchema = z.strictObject({
   "idOrEmail": z.string(),
@@ -2025,11 +2087,6 @@ export const UpdateContactInputSchema = z.strictObject({
   "lastName": z.string(),
   "unsubscribed": z.boolean(),
 }) satisfies z.ZodType<UpdateContactInput>;
-
-/** Runtime validator for ContactReference. */
-export const ContactReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<ContactReference>;
 
 /** Runtime validator for DeleteContactInput. */
 export const DeleteContactInputSchema = z.strictObject({
@@ -2559,6 +2616,12 @@ export const DeletedBroadcastSchema = z.strictObject({
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedBroadcast>;
 
+/** Runtime validator for SendBroadcastInput. */
+export const SendBroadcastInputSchema = z.strictObject({
+  "id": z.string(),
+  "scheduledAt": z.string().optional(),
+}) satisfies z.ZodType<SendBroadcastInput>;
+
 /** Runtime validator for CancelBroadcastInput. */
 export const CancelBroadcastInputSchema = z.strictObject({
   "id": z.string(),
@@ -2780,6 +2843,16 @@ export const DuplicateTemplateInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<DuplicateTemplateInput>;
 
+/** Runtime validator for CreateSuppressionInput. */
+export const CreateSuppressionInputSchema = z.strictObject({
+  "email": z.string(),
+}) satisfies z.ZodType<CreateSuppressionInput>;
+
+/** Runtime validator for SuppressionReference. */
+export const SuppressionReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<SuppressionReference>;
+
 /** Runtime validator for ListSuppressionsInput. */
 export const ListSuppressionsInputSchema = z.strictObject({
   "origin": z.string().optional(),
@@ -2817,6 +2890,16 @@ export const DeletedSuppressionSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedSuppression>;
+
+/** Runtime validator for BatchAddSuppressionsInput. */
+export const BatchAddSuppressionsInputSchema = z.strictObject({
+  "emails": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<BatchAddSuppressionsInput>;
+
+/** Runtime validator for SuppressionBatch. */
+export const SuppressionBatchSchema = z.strictObject({
+  "data": z.array(SuppressionReferenceSchema).nullable(),
+}) satisfies z.ZodType<SuppressionBatch>;
 
 /** Runtime validator for BatchRemoveSuppressionsInput. */
 export const BatchRemoveSuppressionsInputSchema = z.strictObject({
@@ -3107,6 +3190,19 @@ export const GetAutomationRunInputSchema = z.strictObject({
   "runId": z.string(),
 }) satisfies z.ZodType<GetAutomationRunInput>;
 
+/** Runtime validator for CreateInboxInput. */
+export const CreateInboxInputSchema = z.strictObject({
+  "emailAddress": z.string(),
+  "name": z.string().optional(),
+  "fromName": z.string().optional(),
+  "forwarding": z.boolean().optional(),
+}) satisfies z.ZodType<CreateInboxInput>;
+
+/** Runtime validator for InboxReference. */
+export const InboxReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<InboxReference>;
+
 /** Runtime validator for GetInboxInput. */
 export const GetInboxInputSchema = z.strictObject({
   "id": z.string(),
@@ -3145,11 +3241,6 @@ export const UpdateInboxInputSchema = z.strictObject({
   "name": z.string().optional(),
   "fromName": z.string().optional(),
 }) satisfies z.ZodType<UpdateInboxInput>;
-
-/** Runtime validator for InboxReference. */
-export const InboxReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<InboxReference>;
 
 /** Runtime validator for DeleteInboxInput. */
 export const DeleteInboxInputSchema = z.strictObject({
