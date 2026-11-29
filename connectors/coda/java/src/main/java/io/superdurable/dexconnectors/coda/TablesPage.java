@@ -1,0 +1,26 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.coda;
+
+import com.fasterxml.jackson.annotation.*;
+
+import java.util.List;
+
+/** One page of table identities. */
+public final class TablesPage {
+    /** Provider identities in page order. */
+    public final List<Table> items;
+
+    /** Opaque next page token. Blank marks the final page. */
+    public final String nextPageToken;
+
+    /** Construct the value used by Dex. */
+    @JsonCreator
+    public TablesPage(
+            @JsonProperty("items") List<Table> items,
+            @JsonProperty("nextPageToken") String nextPageToken) {
+        this.items = items;
+        this.nextPageToken = nextPageToken;
+    }
+}

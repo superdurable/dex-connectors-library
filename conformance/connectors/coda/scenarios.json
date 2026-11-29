@@ -2803,6 +2803,354 @@
       },
       "name": "getTable-invalidInput",
       "operation": "getTable"
+    },
+    {
+      "callId": "217268b4-8210-5e4e-aafe-bd911dd7135b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH"
+      },
+      "name": "getDoc-missing-token",
+      "operation": "getDoc"
+    },
+    {
+      "callId": "d52ca910-8607-57bf-99e1-189a8aca4235",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":\"c-Name\",\"name\":\"Name\"}],\"nextPageToken\":\"later-page\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH/tables/grid-pqRst-U/columns",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "limit": 10,
+        "pageToken": "next-page",
+        "tableId": "grid-pqRst-U"
+      },
+      "name": "listColumns-oversized",
+      "operation": "listColumns"
+    },
+    {
+      "callId": "4865a1b4-c9ff-555a-b813-1df36b54a001",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":\"i-Meridian\",\"name\":\"Meridian\",\"values\":{\"c-Name\":\"Meridian\"}}],\"nextPageToken\":\"later-page\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH/tables/grid-pqRst-U/rows",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "limit": 10,
+        "pageToken": "next-page",
+        "tableId": "grid-pqRst-U"
+      },
+      "name": "listRows-missing-table",
+      "operation": "listRows"
+    },
+    {
+      "callId": "f05fdd43-6148-595e-9bd6-4515f8b98414",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":\"AbCDeFGH\",\"name\":\"Meridian\"}],\"nextPageToken\":\"later-page\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "items": [],
+          "nextPageToken": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "pageToken": "next-page"
+      },
+      "name": "listDocs-provider-404",
+      "operation": "listDocs"
+    },
+    {
+      "callId": "d52c6c3d-f38a-540f-b2ca-82971d4cd8ff",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"AbCDeFGH\",\"name\":\"Meridian\"}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH"
+      },
+      "name": "getDoc-conflict",
+      "operation": "getDoc"
+    },
+    {
+      "callId": "94faf667-b7eb-564c-8818-26abc1822657",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"row-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH/tables/grid-pqRst-U/rows/i-Meridian",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "rowId": "i-Meridian",
+        "tableId": "grid-pqRst-U"
+      },
+      "name": "getRow-case-sensitive-row-id",
+      "operation": "getRow"
+    },
+    {
+      "callId": "d16a4b98-ccfc-5f31-9a90-1b6bdc59dfd5",
+      "exchanges": [
+        {
+          "body": "{\"Items\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH/tables/grid-pqRst-U/rows",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "pageToken": [
+              "next-page"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "limit": 10,
+        "pageToken": "next-page",
+        "tableId": "grid-pqRst-U"
+      },
+      "name": "listRows-case-sensitive-items",
+      "operation": "listRows"
+    },
+    {
+      "callId": "93598153-d357-509c-be79-56399129b840",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"test-token\"",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/apis/v1/docs/AbCDeFGH/tables/grid-pqRst-U",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-coda/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "docId": "AbCDeFGH",
+        "tableId": "grid-pqRst-U"
+      },
+      "name": "getTable-malformed-echo",
+      "operation": "getTable"
     }
   ],
   "schemaVersion": 1

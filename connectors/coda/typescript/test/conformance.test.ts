@@ -34,8 +34,8 @@ it.each(scenarios.filter(scenario => scenario.name.endsWith('-large-integer')))(
 
 async function invokeCoda(scenario: Scenario, recorder: ExchangeRecorder) {
   const sender = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
-  const client = new CodaClient({ baseUrl: 'http://127.0.0.1:12345/apis/v1' }, {
-    resolve: async () => ({ apiToken: new SecretString('test-token') }),
+  const client = new CodaClient({ baseUrl: 'http://127.0.0.1:12345/apis/v1', maxResponseBytes: scenario.name === 'listColumns-oversized' ? 16 : 0 }, {
+    resolve: async () => ({ apiToken: new SecretString(scenario.name === 'getDoc-missing-token' ? '' : 'test-token') }),
   }, { send: sender });
   const call = scenarioCall(scenario, connection, 'coda', {
     flowId: 'coda-conformance', cancellationSignal: new AbortController().signal,

@@ -1,0 +1,307 @@
+{
+  "getDoc": {
+    "branches": [
+      {
+        "description": "Coda returned the doc.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The doc does not exist or is inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Coda conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Coda returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "coda",
+      "operationId": "getDoc"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getRow": {
+    "branches": [
+      {
+        "description": "Get one row in a Coda table.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The requested provider resource does not exist or is not visible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider conclusively rejected the request or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "coda",
+      "operationId": "getRow"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTable": {
+    "branches": [
+      {
+        "description": "Coda returned the table.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The table does not exist or is inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Coda conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Coda returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "coda",
+      "operationId": "getTable"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listColumns": {
+    "branches": [
+      {
+        "description": "Coda returned the column page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The table does not exist or is inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Coda conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Coda returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "coda",
+      "operationId": "listColumns"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listDocs": {
+    "branches": [
+      {
+        "description": "Coda returned the doc page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "Coda conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Coda returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "coda",
+      "operationId": "listDocs"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listRows": {
+    "branches": [
+      {
+        "description": "List one page of rows in a Coda table.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The provider conclusively rejected the request or credentials.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input, configuration, or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "coda",
+      "operationId": "listRows"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listTables": {
+    "branches": [
+      {
+        "description": "Coda returned the table page.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The doc does not exist or is inaccessible.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Coda conclusively rejected the read.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Coda returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "coda",
+      "operationId": "listTables"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -107,6 +107,9 @@ export class CodaClient {
       const kind = status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : status === 400 || status === 422 ? 'VALIDATION' : 'PROVIDER_REJECTION';
       return { outcome: this.failure('providerRejected', operation, kind, `provider rejected the request with HTTP ${status}`) };
     }
+    if (response.body.byteLength > this.maxResponseBytes) {
+      return { outcome: this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
+    }
     try { JSON.parse(Buffer.from(response.body).toString('utf8')); }
     catch { return { outcome: this.failure('invalidResponse', operation, 'PROTOCOL', 'provider returned malformed JSON') }; }
     if (containsAccessToken(response.body, token)) return { outcome: this.failure('defect', operation, 'AUTHENTICATION', 'provider returned the connection credential') };

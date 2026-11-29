@@ -17,8 +17,16 @@ const conformanceFixturePathPrefix = ""
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	connection := sdkgo.ConnectionRef{Provider: "coda", Name: "coda"}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		connection: {APIToken: sdkgo.NewSecretString("test-token")},
+	config := Config{BaseURL: endpoint}
+	token := "test-token"
+	if scenario.Name == "getDoc-missing-token" {
+		token = ""
+	}
+	if scenario.Name == "listColumns-oversized" {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
+		connection: {APIToken: sdkgo.NewSecretString(token)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{

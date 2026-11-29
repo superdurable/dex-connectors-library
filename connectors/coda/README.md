@@ -4,9 +4,11 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/coda`.
 
-This Dex connector exposes `listDocs`, `getDoc`, `listTables`, `getTable`, `listColumns`, `listRows`, and `getRow` in Go, Python, and TypeScript. The runnable [sample Flow](go/examples/sample-coda/flow/workflow.go) reads table metadata and rows with the static `coda` connection. Each operation uses the generated typed Step factory.
+This Dex connector exposes `listDocs`, `getDoc`, `listTables`, `getTable`, `listColumns`, `listRows`, and `getRow` in Go, Python, TypeScript, Java, and Rust. The runnable [sample Flow](go/examples/sample-coda/flow/workflow.go) reads table metadata and rows with the static `coda` connection. Each operation uses the generated typed Step factory.
 
 The [Python](python/examples/sample_coda/table_schema.py) and [TypeScript](typescript/examples/schema-discovery/flow.ts) schema discovery Flows use all five metadata queries. They select the first accessible document and table on the requested page, then return a page of columns. An empty document or table page completes with an empty column page.
+
+The [Java Worker](java/README.md) registers seven operation-specific Flows. The [Rust examples](rust/README.md) each run one of the seven Flows. Both clients resolve the API token on every provider attempt and preserve row cell values through Dex persistence.
 
 The Python package is [`dex-connector-coda`](python/README.md), imported as
 `dex_connectors.coda`.

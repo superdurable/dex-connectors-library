@@ -20,9 +20,17 @@ ADAPTER = conformance.PythonOperationAdapter(
     "coda",
     CONNECTION,
     coda,
-    lambda client, _: coda.Client(
-        coda.Config(base_url="http://127.0.0.1:12345/apis/v1"),
-        conformance.static_credentials(CONNECTION, coda.Credentials(sdk.SecretString("test-token"))),
+    lambda client, recorder: coda.Client(
+        coda.Config(
+            base_url="http://127.0.0.1:12345/apis/v1",
+            max_response_bytes=16 if recorder.scenario["name"] == "listColumns-oversized" else 0,
+        ),
+        conformance.static_credentials(
+            CONNECTION,
+            coda.Credentials(
+                sdk.SecretString("" if recorder.scenario["name"] == "getDoc-missing-token" else "test-token")
+            ),
+        ),
         client,
     ),
 )
