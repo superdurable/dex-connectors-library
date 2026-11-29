@@ -45,3 +45,5 @@ References: [signing](https://docs.rongcloud.cn/platform-chat-api/auth),
 [status codes](https://docs.rongcloud.cn/platform-chat-api/code).
 
 The [TypeScript package](typescript/) includes a [runnable Dex Flow](typescript/examples/basic/) and Go conformance replay. Live provider authorization remains unverified.
+
+The [Java Worker](java/README.md) and [Rust Worker](rust/README.md) check IM user presence through the same signed Server API request.

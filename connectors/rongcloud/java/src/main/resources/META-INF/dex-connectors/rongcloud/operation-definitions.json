@@ -1,0 +1,42 @@
+{
+  "checkUserOnline": {
+    "branches": [
+      {
+        "description": "RongCloud returned the user's online state.",
+        "id": "checked",
+        "optional": false
+      },
+      {
+        "description": "RongCloud rejected the app credentials or user query.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "RongCloud returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "rongcloud",
+      "operationId": "checkUserOnline"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
