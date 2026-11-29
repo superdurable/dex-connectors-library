@@ -6,12 +6,14 @@ metadata:
   description: Search public web pages using Bocha AI Search.
   company: Bocha
   categories: [data-search, ai]
-  version: v0.1.1
+  version: v0.1.2
 spec:
   provider: bocha
   languages:
-    python: {version: v0.1.0, operations: [searchWeb], triggers: []}
-    typescript: {version: v0.1.0, package: "@superdurable/connector-bocha", operations: [searchWeb], triggers: []}
+    java: {version: v0.1.0, operations: [searchWeb], triggers: []}
+    rust: {version: v0.1.0, operations: [searchWeb], triggers: []}
+    python: {version: v0.1.1, operations: [searchWeb], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-bocha", operations: [searchWeb], triggers: []}
   codegen:
     go:
       package: bocha

@@ -6,16 +6,18 @@ metadata:
   description: Search Chinese electricity policy cards with government source links.
   company: Enlvon
   categories: [data-search]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: enlvon
   languages:
+    java: {version: v0.1.0, operations: [searchPolicies], triggers: []}
+    rust: {version: v0.1.0, operations: [searchPolicies], triggers: []}
     python:
-      version: v0.1.0
+      version: v0.1.1
       operations: [searchPolicies]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.1.1
       package: "@superdurable/connector-enlvon"
       operations: [searchPolicies]
       triggers: []

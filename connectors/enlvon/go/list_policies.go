@@ -68,7 +68,8 @@ func (operation SearchPoliciesOperation) Invoke(call sdkgo.Call, input SearchPol
 	if err != nil {
 		return policyBranch(SearchPoliciesBranchDefect, sdkgo.FailureValidation, "Enlvon search request is invalid")
 	}
-	request.Header.Set("X-API-Key", credentials.APIKey.Reveal())
+	apiKey := credentials.APIKey.Reveal()
+	request.Header.Set("X-API-Key", apiKey)
 	request.Header.Set("Accept", "application/json")
 	response, err := operation.client.httpClient.Do(request)
 	if err != nil {
@@ -120,6 +121,9 @@ func (operation SearchPoliciesOperation) Invoke(call sdkgo.Call, input SearchPol
 	for _, item := range wire.Results {
 		if item.Title == "" || len(item.Title) > 2048 || len(item.Date) > 128 || len(item.Source) > 128 || len(item.OriginalURL) > 4096 {
 			return policyBranch(SearchPoliciesBranchInvalidResponse, sdkgo.FailureProtocol, "Enlvon returned invalid policy metadata")
+		}
+		if strings.Contains(item.Title, apiKey) || strings.Contains(item.Date, apiKey) || strings.Contains(item.Source, apiKey) || strings.Contains(item.OriginalURL, apiKey) {
+			return policyBranch(SearchPoliciesBranchDefect, sdkgo.FailureAuthentication, "provider returned the connection credential")
 		}
 		policies = append(policies, PolicyCard{Title: item.Title, Date: item.Date, Source: item.Source, OriginalURL: item.OriginalURL})
 	}

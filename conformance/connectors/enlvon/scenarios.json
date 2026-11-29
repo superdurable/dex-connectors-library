@@ -750,6 +750,854 @@
       },
       "name": "searchPolicies-invalid-top-k",
       "operation": "searchPolicies"
+    },
+    {
+      "callId": "df849a24-3fba-53e3-b95c-5e4bc0c7bc2b",
+      "exchanges": [
+        {
+          "body": "{\"count\":1,\"results\":[{\"标题\":\"甲\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "policies": [
+            {
+              "date": "",
+              "originalURL": "",
+              "source": "",
+              "title": "甲"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-absent-fields",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "a9478084-a8dc-5b87-a768-3193e49bd5a3",
+      "exchanges": [
+        {
+          "body": "{\"count\":1,\"results\":[{\"标题\":\"甲\",\"来源\":null,\"日期\":null,\"原文链接\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "policies": [
+            {
+              "date": "",
+              "originalURL": "",
+              "source": "",
+              "title": "甲"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-null-fields",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "1e128356-4326-51d3-bd12-add635a8b841",
+      "exchanges": [
+        {
+          "body": "{\"COUNT\":1,\"RESULTS\":[{\"标题\":\"甲\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "policies": [
+            {
+              "date": "",
+              "originalURL": "",
+              "source": "",
+              "title": "甲"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-case-fold",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "f8639143-c436-565c-8816-65b5727d0866",
+      "exchanges": [
+        {
+          "body": "{\"count\":0,\"results\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "政策 *~\u0026+/#"
+            ],
+            "top_k": [
+              "50"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "policies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "政策 *~\u0026+/#",
+        "topK": 50
+      },
+      "name": "searchPolicies-encoded-query",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "51bec4ae-4c44-5cdb-82fa-ff6e36895bae",
+      "exchanges": [
+        {
+          "body": "{\"count\":50,\"results\":[{\"标题\":\"0\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"1\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"2\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"3\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"4\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"5\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"6\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"7\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"8\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"9\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"10\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"11\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"12\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"13\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"14\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"15\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"16\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"17\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"18\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"19\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"20\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"21\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"22\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"23\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"24\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"25\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"26\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"27\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"28\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"29\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"30\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"31\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"32\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"33\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"34\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"35\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"36\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"37\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"38\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"39\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"40\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"41\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"42\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"43\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"44\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"45\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"46\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"47\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"48\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"49\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "policies": [
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "0"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "1"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "2"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "3"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "4"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "5"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "6"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "7"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "8"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "9"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "10"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "11"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "12"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "13"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "14"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "15"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "16"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "17"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "18"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "19"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "20"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "21"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "22"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "23"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "24"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "25"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "26"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "27"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "28"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "29"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "30"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "31"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "32"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "33"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "34"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "35"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "36"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "37"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "38"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "39"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "40"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "41"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "42"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "43"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "44"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "45"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "46"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "47"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "48"
+            },
+            {
+              "date": "2026",
+              "originalURL": "https://www.example.gov/notice",
+              "source": "ndrc",
+              "title": "49"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-bounded-result-page",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "40a3d60a-e447-5573-95d9-931307aecb56",
+      "exchanges": [
+        {
+          "body": "{\"count\":51,\"results\":[{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"},{\"标题\":\"政策\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "policies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-beyond-page-limit",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "0714004d-48fe-558c-ad73-e3e186b55c2b",
+      "exchanges": [
+        {
+          "body": "{\"count\":1,\"results\":[{\"标题\":\"政策\",\"来源\":\"甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "policies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-multibyte-source",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "f96c4313-dac3-5020-b805-a6a097de43dd",
+      "exchanges": [
+        {
+          "body": "{\"count\":1,\"results\":[{\"标题\":\"甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲\",\"来源\":\"ndrc\",\"日期\":\"2026\",\"原文链接\":\"https://www.example.gov/notice\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "policies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-multibyte-title",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "c0d11b1b-1c19-57fd-8683-097d9066d14a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "policies": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+        "topK": 1
+      },
+      "name": "searchPolicies-multibyte-query",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "6c735c63-c820-5c59-90eb-b824af539fd8",
+      "exchanges": [
+        {
+          "body": "{\"count\": 1, \"results\": [{\"标题\": \"政策\", \"来源\": \"returned enl_test-\\u0073ecret\", \"日期\": \"2026\", \"原文链接\": \"https://www.example.gov/notice\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "policies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-reflected-api-key",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "7f3bba44-7733-5769-856f-2bfd87fed8e8",
+      "exchanges": [
+        {
+          "body": "bad",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "policies": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-forbidden",
+      "operation": "searchPolicies"
+    },
+    {
+      "callId": "cdcc56a3-29b7-5c94-8dbd-89b0da038d77",
+      "exchanges": [
+        {
+          "body": "bad",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/api/search",
+          "query": {
+            "q": [
+              "分时电价"
+            ],
+            "top_k": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "enl_test-secret"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "query": "分时电价",
+        "topK": 1
+      },
+      "name": "searchPolicies-upstream-timeout",
+      "operation": "searchPolicies"
     }
   ],
   "schemaVersion": 1

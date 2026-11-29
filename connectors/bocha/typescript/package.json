@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-bocha",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "bocha connector for Dex TypeScript applications",
   "repository": {
@@ -36,7 +36,7 @@
     "build": "tsup src/index.ts src/mock.ts --format esm --dts --clean",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",
-    "test": "vitest run --exclude test/integration/**",
+    "test": "vitest run --exclude 'test/integration/**'",
     "test:integration": "vitest run test/integration/*.integration.test.ts",
     "example:worker": "tsx examples/basic/worker.ts",
     "example:start": "tsx examples/basic/start.ts",

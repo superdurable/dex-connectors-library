@@ -49,8 +49,10 @@ _INT64_MAX = 2**63 - 1
 
 
 def _valid_api_key(value: str) -> bool:
-    return value.startswith("enl_") and len(value.encode()) <= 2_048 and all(
-        33 <= ord(character) <= 126 for character in value
+    return (
+        value.startswith("enl_")
+        and len(value.encode()) <= 2_048
+        and all(33 <= ord(character) <= 126 for character in value)
     )
 
 
@@ -115,32 +117,31 @@ class SearchPoliciesOperation:
         """Return generated Query identity, branches, and bounded retry policy."""
         return SEARCH_POLICIES_DEFINITION
 
-    async def invoke(
-        self, call: Call, input: SearchPoliciesInput
-    ) -> QueryAttempt[SearchPoliciesOutput]:
+    async def invoke(self, call: Call, input: SearchPoliciesInput) -> QueryAttempt[SearchPoliciesOutput]:
         """GET policy cards and classify quota, provider, and protocol outcomes."""
         if (
-            not input.query or len(input.query.encode()) > 1_024
-            or type(input.top_k) is not int or input.top_k < 0 or input.top_k > 50
+            not input.query
+            or any(0xD800 <= ord(ch) <= 0xDFFF for ch in input.query)
+            or len(input.query.encode()) > 1_024
+            or type(input.top_k) is not int
+            or input.top_k < 0
+            or input.top_k > 50
         ):
             return _branch(DEFECT, FailureKind.VALIDATION, "Enlvon search query or topK is invalid")
         try:
             credentials = await self.client.credentials.resolve(call)
             api_key = credentials.api_key.reveal()
         except Exception:  # noqa: BLE001
-            return _branch(
-                DEFECT, FailureKind.AUTHENTICATION, "Enlvon API key is unavailable or invalid"
-            )
+            return _branch(DEFECT, FailureKind.AUTHENTICATION, "Enlvon API key is unavailable or invalid")
         if not _valid_api_key(api_key):
-            return _branch(
-                DEFECT, FailureKind.AUTHENTICATION, "Enlvon API key is unavailable or invalid"
-            )
+            return _branch(DEFECT, FailureKind.AUTHENTICATION, "Enlvon API key is unavailable or invalid")
         values = {"q": [input.query]}
         if input.top_k > 0:
             values["top_k"] = [str(input.top_k)]
         try:
             request = self.client.http_client.build_request(
-                "GET", self.client.base_url + "/api/search?" + encode_query_values(values),
+                "GET",
+                self.client.base_url + "/api/search?" + encode_query_values(values),
                 headers={"X-API-Key": api_key, "Accept": "application/json"},
             )
         except (httpx.HTTPError, ValueError, TypeError):
@@ -148,9 +149,7 @@ class SearchPoliciesOperation:
         try:
             response, _ = await send_traced(self.client.http_client, request)
         except ProviderTransportError:
-            return QueryAttempt.retry(
-                _failure(FailureKind.AVAILABILITY, "Enlvon search transport failed")
-            )
+            return QueryAttempt.retry(_failure(FailureKind.AVAILABILITY, "Enlvon search transport failed"))
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
@@ -168,7 +167,8 @@ class SearchPoliciesOperation:
                 content = await read_bounded_body(response, self.client.max_response_bytes)
             except BodyTooLargeError:
                 return _branch(
-                    INVALID_RESPONSE, FailureKind.RESPONSE_TOO_LARGE,
+                    INVALID_RESPONSE,
+                    FailureKind.RESPONSE_TOO_LARGE,
                     "Enlvon search response exceeded the configured limit",
                 )
             except ProviderTransportError:
@@ -176,40 +176,34 @@ class SearchPoliciesOperation:
                     _failure(FailureKind.AVAILABILITY, "Enlvon search response was interrupted")
                 )
             if status != 200:
-                kind = (
-                    FailureKind.AUTHENTICATION if status in (401, 403)
-                    else FailureKind.PROVIDER_REJECTION
-                )
-                return _branch(
-                    PROVIDER_REJECTED, kind, f"Enlvon rejected search with HTTP {status}"
-                )
+                kind = FailureKind.AUTHENTICATION if status in (401, 403) else FailureKind.PROVIDER_REJECTION
+                return _branch(PROVIDER_REJECTED, kind, f"Enlvon rejected search with HTTP {status}")
             try:
                 document = json.loads(content)
                 if not isinstance(document, dict):
                     raise ValueError("search response is not an object")
             except (ValueError, UnicodeDecodeError):
-                return _branch(
-                    INVALID_RESPONSE, FailureKind.PROTOCOL, "Enlvon returned invalid search JSON"
-                )
+                return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Enlvon returned invalid search JSON")
             count = _wire_field(document, "count")
             results = _wire_field(document, "results")
             if (
-                type(count) is not int or not _INT64_MIN <= count <= _INT64_MAX
+                type(count) is not int
+                or not _INT64_MIN <= count <= _INT64_MAX
                 or not isinstance(results, list)
             ):
-                return _branch(
-                    INVALID_RESPONSE, FailureKind.PROTOCOL, "Enlvon returned invalid search JSON"
-                )
+                return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Enlvon returned invalid search JSON")
             if count != len(results) or len(results) > 50:
                 return _branch(
-                    INVALID_RESPONSE, FailureKind.PROTOCOL,
+                    INVALID_RESPONSE,
+                    FailureKind.PROTOCOL,
                     "Enlvon returned an inconsistent result count",
                 )
             policies: list[PolicyCard] = []
             for item in results:
                 if not isinstance(item, dict):
                     return _branch(
-                        INVALID_RESPONSE, FailureKind.PROTOCOL,
+                        INVALID_RESPONSE,
+                        FailureKind.PROTOCOL,
                         "Enlvon returned invalid search JSON",
                     )
                 title = _wire_field(item, "标题")
@@ -223,19 +217,27 @@ class SearchPoliciesOperation:
                 if original_url is None:
                     original_url = ""
                 if not (
-                    isinstance(title, str) and bool(title) and len(title.encode()) <= 2_048
-                    and isinstance(date, str) and len(date.encode()) <= 128
-                    and isinstance(source, str) and len(source.encode()) <= 128
-                    and isinstance(original_url, str) and len(original_url.encode()) <= 4_096
+                    isinstance(title, str)
+                    and bool(title)
+                    and len(title.encode()) <= 2_048
+                    and isinstance(date, str)
+                    and len(date.encode()) <= 128
+                    and isinstance(source, str)
+                    and len(source.encode()) <= 128
+                    and isinstance(original_url, str)
+                    and len(original_url.encode()) <= 4_096
                 ):
                     return _branch(
-                        INVALID_RESPONSE, FailureKind.PROTOCOL,
+                        INVALID_RESPONSE,
+                        FailureKind.PROTOCOL,
                         "Enlvon returned invalid policy metadata",
                     )
+                if any(api_key in value for value in (title, date, source, original_url)):
+                    return _branch(
+                        DEFECT, FailureKind.AUTHENTICATION, "Provider returned the connection credential"
+                    )
                 policies.append(PolicyCard(title, date, source, original_url))
-            return QueryAttempt.branch_result(
-                FOUND, SearchPoliciesOutput(tuple(policies)), Receipt()
-            )
+            return QueryAttempt.branch_result(FOUND, SearchPoliciesOutput(tuple(policies)), Receipt())
         finally:
             await response.aclose()
 

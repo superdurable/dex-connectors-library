@@ -1,10 +1,10 @@
 {
   "connectorId": "enlvon",
-  "releaseTag": "connectors/enlvon/go/v0.1.0",
+  "releaseTag": "connectors/enlvon/go/v0.1.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-enlvon",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "factories": [
     {

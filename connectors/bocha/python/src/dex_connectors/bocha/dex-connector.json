@@ -1,10 +1,10 @@
 {
   "connectorId": "bocha",
-  "releaseTag": "connectors/bocha/go/v0.1.1",
+  "releaseTag": "connectors/bocha/go/v0.1.2",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-bocha",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "factories": [
     {

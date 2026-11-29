@@ -41,7 +41,7 @@ async def test_policy_quota_retry_and_filtered_completion(monkeypatch: pytest.Mo
         return httpx.Response(200, json={
             "count": 1,
             "results": [{
-                "标题": "政策 A", "日期": "2026-01-01", "来源": "ndrc",
+                "标题": "政策 A", "日期": "2026-01-01", "来源": "enl_test-secret" if len(requests) == 3 else "ndrc",
                 "原文链接": "https://www.ndrc.gov.cn/example",
                 "核心要点": ["private analysis"],
                 "电力实体": {"private": "omitted"},
@@ -93,6 +93,15 @@ async def test_policy_quota_retry_and_filtered_completion(monkeypatch: pytest.Mo
                         assert len(requests) == 2
                         assert "private analysis" not in repr(output)
                         assert "enl_test-secret" not in repr(output)
+
+                        rejected_id = "enlvon-reflected-" + uuid4().hex
+                        assert await start_policy_directory(rejected_id, "分时电价", 1)
+                        rejected = await client.wait_for_flow(rejected_id, timedelta(seconds=30))
+                        assert rejected.status == dex.FlowStatus.FAILED
+                        assert rejected.error_message is not None
+                        assert "defect" in rejected.error_message
+                        assert "enl_test-secret" not in rejected.error_message
+                        assert len(requests) == 3
                 finally:
                     await worker.stop()
                     await worker_task
