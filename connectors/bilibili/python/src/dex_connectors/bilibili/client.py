@@ -54,6 +54,10 @@ _SIGNED_HEADER_NAMES = (
 )
 
 
+def _reject_invalid_constant(token: str) -> None:
+    raise ValueError("invalid JSON constant")
+
+
 class Client:
     """Bounded provider client that signs each lookup with current credentials."""
 
@@ -170,7 +174,8 @@ class GetAuthorizedUserOperation:
             try:
                 document = json.loads(
                     body.decode("utf-8"),
-                    parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid constant")),
+                    object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
+                    parse_constant=_reject_invalid_constant,
                 )
             except (ValueError, UnicodeDecodeError):
                 return _branch(
@@ -179,20 +184,28 @@ class GetAuthorizedUserOperation:
             if not isinstance(document, dict) or type(document.get("code")) is not int:
                 return _branch(INVALID_RESPONSE, FailureKind.PROTOCOL, "Bilibili returned no status code")
             code = document["code"]
+            if not -(1 << 63) <= code < (1 << 63):
+                return _branch(
+                    INVALID_RESPONSE, FailureKind.PROTOCOL, "Bilibili returned an invalid status code"
+                )
+            profile = document.get("data")
+            if profile is not None and (
+                not isinstance(profile, dict)
+                or any(
+                    profile.get(key) is not None and not isinstance(profile[key], str)
+                    for key in ("openid", "name")
+                )
+            ):
+                return _branch(
+                    INVALID_RESPONSE, FailureKind.PROTOCOL, "Bilibili returned invalid profile fields"
+                )
             if code == 0:
-                user = document.get("data")
-                if (
-                    not isinstance(user, dict)
-                    or not isinstance(user.get("openid"), str)
-                    or not user["openid"]
-                    or not isinstance(user.get("name"), str)
-                    or not user["name"]
-                ):
+                if not profile or not profile.get("openid") or not profile.get("name"):
                     return _branch(
                         INVALID_RESPONSE, FailureKind.PROTOCOL, "Bilibili returned incomplete identity"
                     )
                 return QueryAttempt.branch_result(
-                    FOUND, AuthorizedUser(user["openid"], user["name"]), Receipt()
+                    FOUND, AuthorizedUser(profile["openid"], profile["name"]), Receipt()
                 )
             if code in (127009, 127306):
                 return _retry(FailureKind.RATE_LIMIT, "Bilibili rate limited the query", retry_after)

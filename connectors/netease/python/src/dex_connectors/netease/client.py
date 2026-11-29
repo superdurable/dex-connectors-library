@@ -54,6 +54,10 @@ def _valid_credential(value: str) -> bool:
     )
 
 
+def _reject_invalid_constant(token: str) -> None:
+    raise ValueError("invalid JSON constant")
+
+
 class Client:
     """Own Yunxin settings and resolve signed credentials on every attempt."""
 
@@ -105,8 +109,8 @@ class GetUserProfileOperation:
         account_id = input.account_id if isinstance(input, GetUserProfileInput) else ""
         if (
             not account_id
-            or len(account_id) > 128
-            or account_id.strip() != account_id
+            or len(account_id.encode("utf-8")) > 128
+            or any(ch.isspace() and ch not in "\x1c\x1d\x1e\x1f" for ch in (account_id[0], account_id[-1]))
             or any(character in account_id for character in "/?#")
         ):
             return _branch("defect", FailureKind.VALIDATION, "account ID is invalid")
@@ -131,7 +135,7 @@ class GetUserProfileOperation:
         try:
             request = self.client.http_client.build_request(
                 "GET",
-                f"{self.client.base_url}/im/v2/users/{quote(account_id, safe='')}",
+                f"{self.client.base_url}/im/v2/users/{quote(account_id, safe='$&+:=@')}",
                 headers={
                     "AppKey": app_key,
                     "Nonce": nonce,
@@ -167,25 +171,34 @@ class GetUserProfileOperation:
         finally:
             await response.aclose()
         try:
-            wire: Any = json.loads(body)
+            wire: Any = json.loads(
+                body.decode("utf-8", errors="replace"),
+                object_pairs_hook=lambda pairs: {key.lower(): value for key, value in pairs},
+                parse_constant=_reject_invalid_constant,
+            )
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Yunxin returned an invalid response")
         if not isinstance(wire, dict) or type(wire.get("code")) is not int or wire["code"] == 0:
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Yunxin returned an invalid response")
         code = wire["code"]
+        data = wire.get("data")
+        if data is None:
+            data = {}
+        if (
+            not -(1 << 63) <= code < (1 << 63)
+            or not isinstance(data, dict)
+            or any(
+                data.get(key) is not None and not isinstance(data[key], str) for key in ("account_id", "name")
+            )
+        ):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Yunxin returned an invalid response")
         if code == 200:
-            data = wire.get("data")
-            if (
-                status != 200
-                or not isinstance(data, dict)
-                or (data.get("account_id", "") not in ("", account_id))
-                or not isinstance(data.get("name", ""), str)
-            ):
+            if status != 200 or (data.get("account_id") or account_id) != account_id:
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "Yunxin returned an inconsistent profile"
                 )
             return QueryAttempt.branch_result(
-                "fetched", GetUserProfileOutput(account_id=account_id, name=data.get("name", "")), Receipt()
+                "fetched", GetUserProfileOutput(account_id=account_id, name=data.get("name") or ""), Receipt()
             )
         if code in (102404, 103404):
             return _branch(

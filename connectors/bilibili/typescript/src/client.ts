@@ -104,15 +104,21 @@ export class GetAuthorizedUserOperation implements Query<GetAuthorizedUserInput,
     if (result.tooLarge) return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Bilibili response exceeded the configured limit');
     if (response.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Bilibili rejected HTTP ${response.status}`);
     let value: unknown;
-    try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)); }
+    try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(response.body), decodeProviderField); }
     catch { return terminal('invalidResponse', 'PROTOCOL', 'Bilibili returned invalid account JSON'); }
     if (!value || typeof value !== 'object' || Array.isArray(value)) return terminal('invalidResponse', 'PROTOCOL', 'Bilibili returned invalid account JSON');
     const fields = value as Record<string, unknown>;
-    if (!Number.isSafeInteger(fields.code)) return terminal('invalidResponse', 'PROTOCOL', 'Bilibili returned no status code');
-    const code = fields.code as number;
-    if ([127009, 127306].includes(code)) return newQueryRetry(failure('RATE_LIMIT', 'Bilibili rate limited the query'), retryAfter);
-    if ([4010, 4011, 122009, 122010, 123002, 127039].includes(code)) return newQueryRetry(failure('AVAILABILITY', 'Bilibili is temporarily unavailable'), retryAfter);
-    if (code !== 0) return terminal('providerRejected', 'PROVIDER_REJECTION', `Bilibili rejected code ${code}`);
+    if (typeof fields.code !== 'bigint') return terminal('invalidResponse', 'PROTOCOL', 'Bilibili returned no status code');
+    const code = fields.code;
+    const profile = fields.data;
+    if (profile != null && (typeof profile !== 'object' || Array.isArray(profile) ||
+      ['openid', 'name'].some(key => {
+        const field = (profile as Record<string, unknown>)[key];
+        return field != null && typeof field !== 'string';
+      }))) return terminal('invalidResponse', 'PROTOCOL', 'Bilibili returned invalid profile fields');
+    if ([127009n, 127306n].includes(code)) return newQueryRetry(failure('RATE_LIMIT', 'Bilibili rate limited the query'), retryAfter);
+    if ([4010n, 4011n, 122009n, 122010n, 123002n, 127039n].includes(code)) return newQueryRetry(failure('AVAILABILITY', 'Bilibili is temporarily unavailable'), retryAfter);
+    if (code !== 0n) return terminal('providerRejected', 'PROVIDER_REJECTION', `Bilibili rejected code ${code}`);
     if (!fields.data || typeof fields.data !== 'object' || Array.isArray(fields.data)) return terminal('invalidResponse', 'PROTOCOL', 'Bilibili returned incomplete identity');
     const identity = fields.data as Record<string, unknown>;
     if (typeof identity.openid !== 'string' || !identity.openid || typeof identity.name !== 'string' || !identity.name)
@@ -127,4 +133,17 @@ function terminal(branch: string, kind: Failure['kind'], message: string): Query
 function retryDelay(response: ProviderResponse): number {
   const value = Object.entries(response.headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
   return parseRetryAfter(Array.isArray(value) ? value[0] ?? '' : value ?? '') || 0;
+}
+
+function decodeProviderField(name: string, value: unknown, context?: { source?: string }): unknown {
+  if (name.toLowerCase() === 'code' && typeof value === 'number') {
+    const token = context?.source ?? '';
+    if (!/^-?\d+$/u.test(token) || token.length > 20) return null;
+    const code = BigInt(token);
+    return code >= -(1n << 63n) && code < (1n << 63n) ? code : null;
+  }
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key.toLowerCase(), field]));
+  }
+  return value;
 }
