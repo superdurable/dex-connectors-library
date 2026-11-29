@@ -69,6 +69,8 @@ class SelectHarvestUpdate implements Step<AccountUpdate> {
         return goTo(new StepRef('UpdateClient'), input);
       case 'updateProject':
         return goTo(new StepRef('UpdateProject'), input);
+      case 'stopTimeEntry':
+        return goTo(new StepRef('StopTimeEntry'), input);
       case 'updateTimeEntry':
         return goTo(new StepRef('UpdateTimeEntry'), input);
       case 'updateCompany':
@@ -152,6 +154,19 @@ export class HarvestAccountUpdateFlow implements Flow<AccountUpdate> {
           ...(input.notes === undefined ? {} : { notes: input.notes }),
         }),
         updated: new StepRef('ReturnHarvestUpdate'),
+      }),
+      harvest.newStopTimeEntryStep<AccountUpdate>({
+        stepType: 'StopTimeEntry',
+        inputCodec: harvest.exactIntegerJSONCodec<AccountUpdate>(),
+        annotations: {
+          groupId: 'harvest-update',
+          groupLabel: 'Harvest account',
+          explanation: 'Stop the selected Harvest timer.',
+        },
+        connection: this.connection,
+        connectionName: ConnectionName,
+        mapToOperationInput: (input) => ({ id: identifier(input.id) }),
+        stopped: new StepRef('ReturnHarvestUpdate'),
       }),
       harvest.newUpdateTimeEntryStep<AccountUpdate>({
         stepType: 'UpdateTimeEntry',

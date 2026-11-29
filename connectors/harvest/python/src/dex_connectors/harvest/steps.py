@@ -51,6 +51,7 @@ from ._generated.steps import (
     new_list_time_entries_step as new_list_time_entries_step,
 )
 from ._generated.steps import new_list_users_step as new_list_users_step
+from ._generated.steps import new_stop_time_entry_step as new_stop_time_entry_step
 from ._generated.steps import new_update_client_step as new_update_client_step
 from ._generated.steps import new_update_company_step as new_update_company_step
 from ._generated.steps import new_update_contact_step as new_update_contact_step

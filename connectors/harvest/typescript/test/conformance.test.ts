@@ -29,13 +29,13 @@ import * as harvest from '../src/index.js';
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/harvest/scenarios.json', import.meta.url),
   { exactIntegerInputs: true },
-).filter((scenario) => /^(list|get|delete|update)/.test(scenario.operation));
+).filter((scenario) => /^(list|get|delete|update|stop)/.test(scenario.operation));
 const connection = { provider: 'harvest', name: 'harvest' };
 
 it.each(scenarios)('matches Go conformance: $name', (scenario) => replay(scenario, invokeHarvest));
 
 async function invokeHarvest(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
-  if (/^(delete|update)/.test(scenario.operation)) {
+  if (/^(delete|update|stop)/.test(scenario.operation)) {
     const sender = (request: ProviderRequest) =>
       answerRecordedRequest(recorder, request, (before) => new ProviderTransportError(before));
     return invoke('http://127.0.0.1:12345', sender);
@@ -63,6 +63,13 @@ async function invokeHarvest(scenario: Scenario, recorder: ExchangeRecorder, con
       hasTextStream: () => false,
     }) as Call;
     switch (scenario.operation) {
+      case 'stopTimeEntry':
+        return verifyMutation(
+          client.stopTimeEntry(),
+          call,
+          harvest.TimeEntryActionInputSchema.parse(scenario.input),
+          scenario.idempotencyKey!,
+        );
       case 'updateClient':
         return verifyMutation(
           client.updateClient(),

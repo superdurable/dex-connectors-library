@@ -33,39 +33,58 @@ async def test_account_operations(tmp_path: Path, method: str) -> None:
             Path(__file__).resolve().parents[5] / "conformance/connectors/harvest/scenarios.json",
         )
     )
-    cases = [
-        case
-        for case in json.loads(fixture.read_bytes())["scenarios"]
-        if (
-            case["name"].endswith("-wide-id")
-            if method == "DELETE"
-            or case["operation"] == "getClient"
-            or (method == "PATCH" and "id" in case["input"])
-            else case["name"] == case["operation"] + "-success"
-        )
-        and case["exchanges"][0]["method"] == method
-    ]
-    assert len({case["operation"] for case in cases}) == (20 if method == "GET" else 10)
-    exchanges = {case["exchanges"][0]["path"]: case["exchanges"][0] for case in cases}
+    cases = []
+    for case in json.loads(fixture.read_bytes())["scenarios"]:
+        if case["operation"] == "stopTimeEntry":
+            matches = method == "PATCH" and case["name"] in (
+                "stopTimeEntry-reconcile-after-unknown",
+                "stopTimeEntry-readback-running",
+            )
+        else:
+            use_wide_id = (
+                method == "DELETE"
+                or case["operation"] == "getClient"
+                or (method == "PATCH" and "id" in case["input"])
+            )
+            matches = (
+                case["name"] == case["operation"] + ("-wide-id" if use_wide_id else "-success")
+                and case["exchanges"][0]["method"] == method
+            )
+        if matches:
+            cases.append(case)
+    assert len(cases) == {"GET": 20, "DELETE": 10, "PATCH": 12}[method]
+    scripts = {}
+    routes = {}
     counts: Counter[str] = Counter()
+    for case in cases:
+        exchanges = case["exchanges"]
+        if case["operation"] != "stopTimeEntry":
+            reply = exchanges[0]
+            if method == "DELETE":
+                exchanges = [dict(reply, status=500), dict(reply, status=404, body='{"error":"absent"}')]
+            else:
+                exchanges = [dict(reply, status=503), reply]
+        scripts[case["name"]] = exchanges
+        for exchange in exchanges:
+            routes[(exchange["method"], exchange["path"])] = case["name"]
 
     def answer(request: httpx.Request) -> httpx.Response:
         path = request.url.path.removeprefix("/v2")
-        exchange = exchanges[path]
-        assert request.method == exchange["method"]
+        name = routes[(request.method, path)]
+        exchange = scripts[name][counts[name]]
+        assert (request.method, path) == (exchange["method"], exchange["path"])
         assert dict(request.url.params.multi_items()) == {
-            name: values[0] for name, values in exchange.get("query", {}).items()
+            key: values[0] for key, values in exchange.get("query", {}).items()
         }
-        for name, values in exchange["requestHeaders"].items():
-            assert request.headers[name] == values[0]
-        counts[path] += 1
-        if method == "PATCH":
+        for key, values in exchange["requestHeaders"].items():
+            assert request.headers[key] == values[0]
+        if "requestBody" in exchange:
             assert json.loads(request.content) == exchange["requestBody"]
-        if method == "DELETE":
-            return httpx.Response(500 if counts[path] == 1 else 404, json={"error": "absent"})
-        if counts[path] == 1:
-            return httpx.Response(503)
-        return httpx.Response(200, text=exchange["body"])
+        else:
+            assert not request.content
+            assert "Content-Type" not in request.headers
+        counts[name] += 1
+        return httpx.Response(exchange["status"], text=exchange["body"])
 
     address = os.environ["DEX_FLOW_SERVICE_ADDRESS"]
     reference = ConnectionRef("harvest", "harvest")
@@ -111,7 +130,7 @@ async def test_account_operations(tmp_path: Path, method: str) -> None:
                     assert result.single_output(dict[str, Any]) == case["expected"]["output"]
 
                 await asyncio.gather(*(verify(case) for case in cases))
-            assert counts == {path: 2 for path in exchanges}
+            assert counts == {name: len(exchanges) for name, exchanges in scripts.items()}
         finally:
             await worker.stop()
             await serving

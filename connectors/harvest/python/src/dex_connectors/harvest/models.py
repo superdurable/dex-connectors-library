@@ -65,6 +65,7 @@ from ._generated.models import TaskRecord as TaskRecord
 from ._generated.models import (
     TimeEntry as TimeEntry,
 )
+from ._generated.models import TimeEntryActionInput as TimeEntryActionInput
 from ._generated.models import TimeEntryPage as TimeEntryPage
 from ._generated.models import (
     TimeEntryProject as TimeEntryProject,

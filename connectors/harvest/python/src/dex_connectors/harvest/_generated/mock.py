@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import ClientPage, ClientRecord, CompanyRecord, ContactPage, ContactRecord, DeleteClientInput, DeleteContactInput, DeleteEstimateInput, DeleteExpenseInput, DeleteInvoiceInput, DeleteProjectInput, DeleteTaskInput, DeleteTimeEntryInput, DeleteUserInput, DeletedClient, DeletedContact, DeletedEstimate, DeletedExpense, DeletedInvoice, DeletedProject, DeletedTask, DeletedTimeEntry, DeletedTimeEntryExternalReference, DeletedUser, EstimatePage, EstimateRecord, ExpensePage, ExpenseRecord, GetClientInput, GetCompanyInput, GetContactInput, GetCurrentUserInput, GetEstimateInput, GetExpenseInput, GetInvoiceInput, GetProjectInput, GetTaskInput, GetTimeEntryInput, GetUserInput, InvoicePage, InvoiceRecord, ListClientsInput, ListContactsInput, ListEstimatesInput, ListExpensesInput, ListInvoicesInput, ListProjectsInput, ListTasksInput, ListTimeEntriesInput, ListUsersInput, Project, ProjectPage, TaskPage, TaskRecord, TimeEntry, TimeEntryPage, TimeEntryProject, UpdateClientInput, UpdateCompanyInput, UpdateContactInput, UpdateEstimateInput, UpdateExpenseInput, UpdateInvoiceInput, UpdateProjectInput, UpdateTaskInput, UpdateTimeEntryInput, UpdateUserInput, UserPage, UserRecord
-from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_CLIENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_ESTIMATE_DEFINITION, DELETE_EXPENSE_DEFINITION, DELETE_INVOICE_DEFINITION, DELETE_PROJECT_DEFINITION, DELETE_TASK_DEFINITION, DELETE_TIME_ENTRY_DEFINITION, DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION, DELETE_USER_DEFINITION, FOUND, GET_CLIENT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CURRENT_USER_DEFINITION, GET_ESTIMATE_DEFINITION, GET_EXPENSE_DEFINITION, GET_INVOICE_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, GET_TIME_ENTRY_DEFINITION, GET_USER_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CLIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_ESTIMATES_DEFINITION, LIST_EXPENSES_DEFINITION, LIST_INVOICES_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TIME_ENTRIES_DEFINITION, LIST_USERS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, UPDATED, UPDATE_CLIENT_DEFINITION, UPDATE_COMPANY_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_ESTIMATE_DEFINITION, UPDATE_EXPENSE_DEFINITION, UPDATE_INVOICE_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_TASK_DEFINITION, UPDATE_TIME_ENTRY_DEFINITION, UPDATE_USER_DEFINITION
+from ..models import ClientPage, ClientRecord, CompanyRecord, ContactPage, ContactRecord, DeleteClientInput, DeleteContactInput, DeleteEstimateInput, DeleteExpenseInput, DeleteInvoiceInput, DeleteProjectInput, DeleteTaskInput, DeleteTimeEntryInput, DeleteUserInput, DeletedClient, DeletedContact, DeletedEstimate, DeletedExpense, DeletedInvoice, DeletedProject, DeletedTask, DeletedTimeEntry, DeletedTimeEntryExternalReference, DeletedUser, EstimatePage, EstimateRecord, ExpensePage, ExpenseRecord, GetClientInput, GetCompanyInput, GetContactInput, GetCurrentUserInput, GetEstimateInput, GetExpenseInput, GetInvoiceInput, GetProjectInput, GetTaskInput, GetTimeEntryInput, GetUserInput, InvoicePage, InvoiceRecord, ListClientsInput, ListContactsInput, ListEstimatesInput, ListExpensesInput, ListInvoicesInput, ListProjectsInput, ListTasksInput, ListTimeEntriesInput, ListUsersInput, Project, ProjectPage, TaskPage, TaskRecord, TimeEntry, TimeEntryActionInput, TimeEntryPage, TimeEntryProject, UpdateClientInput, UpdateCompanyInput, UpdateContactInput, UpdateEstimateInput, UpdateExpenseInput, UpdateInvoiceInput, UpdateProjectInput, UpdateTaskInput, UpdateTimeEntryInput, UpdateUserInput, UserPage, UserRecord
+from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_CLIENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_ESTIMATE_DEFINITION, DELETE_EXPENSE_DEFINITION, DELETE_INVOICE_DEFINITION, DELETE_PROJECT_DEFINITION, DELETE_TASK_DEFINITION, DELETE_TIME_ENTRY_DEFINITION, DELETE_TIME_ENTRY_EXTERNAL_REFERENCE_DEFINITION, DELETE_USER_DEFINITION, FOUND, GET_CLIENT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CURRENT_USER_DEFINITION, GET_ESTIMATE_DEFINITION, GET_EXPENSE_DEFINITION, GET_INVOICE_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, GET_TIME_ENTRY_DEFINITION, GET_USER_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CLIENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_ESTIMATES_DEFINITION, LIST_EXPENSES_DEFINITION, LIST_INVOICES_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TIME_ENTRIES_DEFINITION, LIST_USERS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, STOPPED, STOP_TIME_ENTRY_DEFINITION, UPDATED, UPDATE_CLIENT_DEFINITION, UPDATE_COMPANY_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_ESTIMATE_DEFINITION, UPDATE_EXPENSE_DEFINITION, UPDATE_INVOICE_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_TASK_DEFINITION, UPDATE_TIME_ENTRY_DEFINITION, UPDATE_USER_DEFINITION
 
 def get_company_found(value: CompanyRecord, failure: Failure | None = None) -> Case[CompanyRecord]:
     return Case.branch_result(FOUND, value, failure)
@@ -1261,6 +1261,36 @@ def update_estimate_default_answer() -> Case[EstimateRecord]:
 
 setattr(update_estimate_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
 
+def stop_time_entry_stopped(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(STOPPED, value, failure)
+
+setattr(stop_time_entry_stopped, '__module__', "dex_connectors.harvest.harvestmock")
+
+def stop_time_entry_not_found(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(stop_time_entry_not_found, '__module__', "dex_connectors.harvest.harvestmock")
+
+def stop_time_entry_provider_rejected(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(stop_time_entry_provider_rejected, '__module__', "dex_connectors.harvest.harvestmock")
+
+def stop_time_entry_defect(value: TimeEntry, failure: Failure | None = None) -> Case[TimeEntry]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(stop_time_entry_defect, '__module__', "dex_connectors.harvest.harvestmock")
+
+def stop_time_entry_retry(failure: Failure, after_seconds: float = 0) -> Case[TimeEntry]:
+    return Case.retry(failure, after_seconds)
+
+setattr(stop_time_entry_retry, '__module__', "dex_connectors.harvest.harvestmock")
+
+def stop_time_entry_default_answer() -> Case[TimeEntry]:
+    return Case.branch_result(STOPPED, TimeEntry(id=4001, project=TimeEntryProject(id=3001), hours=2.5, spent_date='2026-10-28'))
+
+setattr(stop_time_entry_default_answer, '__module__', "dex_connectors.harvest.harvestmock")
+
 
 class Mock:
 
@@ -1345,6 +1375,8 @@ class Mock:
         self.update_expense_script.default(update_expense_default_answer())
         self.update_estimate_script: Mutation[UpdateEstimateInput, EstimateRecord] = Mutation(UPDATE_ESTIMATE_DEFINITION)
         self.update_estimate_script.default(update_estimate_default_answer())
+        self.stop_time_entry_script: Mutation[TimeEntryActionInput, TimeEntry] = Mutation(STOP_TIME_ENTRY_DEFINITION)
+        self.stop_time_entry_script.default(stop_time_entry_default_answer())
         self._connection = new_connection_with_operations(
             get_company=self.get_company_script,
             list_clients=self.list_clients_script,
@@ -1386,6 +1418,7 @@ class Mock:
             update_invoice=self.update_invoice_script,
             update_expense=self.update_expense_script,
             update_estimate=self.update_estimate_script,
+            stop_time_entry=self.stop_time_entry_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -1646,4 +1679,10 @@ __all__ = [
     "update_estimate_defect",
     "update_estimate_retry",
     "update_estimate_default_answer",
+    "stop_time_entry_stopped",
+    "stop_time_entry_not_found",
+    "stop_time_entry_provider_rejected",
+    "stop_time_entry_defect",
+    "stop_time_entry_retry",
+    "stop_time_entry_default_answer",
 ]

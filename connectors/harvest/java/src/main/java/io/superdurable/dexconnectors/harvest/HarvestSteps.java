@@ -735,6 +735,39 @@ public final class HarvestSteps {
                 UpdateProjectResult::new);
     }
 
+    /** Concrete Dex Step input for a StopTimeEntry result. */
+    public static final class StopTimeEntryResult extends MutationResult<TimeEntry> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public StopTimeEntryResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TimeEntry value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the StopTimeEntry mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, TimeEntryActionInput, TimeEntry, StopTimeEntryResult>
+                    newStopTimeEntryStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<TimeEntryActionInput, TimeEntry> operation,
+                            ConnectionRef connection,
+                            Function<I, TimeEntryActionInput> mapInput) {
+        return bindMutation(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                StopTimeEntryResult::new);
+    }
+
     /** Concrete Dex Step input for a UpdateTimeEntry result. */
     public static final class UpdateTimeEntryResult extends MutationResult<TimeEntry> {
         /** Restore the selected branch and its receipt from Dex. */

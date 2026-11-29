@@ -14,8 +14,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
 
-final class HarvestUpdate<I, O> implements Mutation<I, O> {
-    private final HarvestClient client;
+class HarvestUpdate<I, O> implements Mutation<I, O> {
+    final HarvestClient client;
     private final String operation, collection;
     private final HarvestQuery.Decoder<O> decode;
     private final O empty;
@@ -79,21 +79,29 @@ final class HarvestUpdate<I, O> implements Mutation<I, O> {
                         && !term.equals("custom")))
             return failed("defect", FailureKind.VALIDATION, "Invalid Harvest update fields");
         try {
+            return dispatchPatch(
+                    call, path, HarvestClient.JSON.writeValueAsBytes(payload), "updated");
+        } catch (com.fasterxml.jackson.core.JsonProcessingException invalid) {
+            return failed("defect", FailureKind.VALIDATION, "Invalid Harvest update fields");
+        }
+    }
+
+    final MutationAttempt<O> dispatchPatch(Call call, String path, byte[] body, String success)
+            throws InterruptedException {
+        try {
             SecretString key = client.resolveCredentials(call);
-            try (ProviderHttpResponse response =
-                    client.send(
-                            "PATCH", key, path, HarvestClient.JSON.writeValueAsBytes(payload))) {
+            try (ProviderHttpResponse response = client.send("PATCH", key, path, body)) {
                 int status = response.getStatusCode();
                 if (status == 200 || status == 204) {
-                    byte[] body = response.readBoundedBody(client.byteLimit());
+                    byte[] confirmation = response.readBoundedBody(client.byteLimit());
                     try {
                         JsonNode root =
                                 HarvestClient.JSON.readTree(
-                                        new String(body, StandardCharsets.UTF_8));
+                                        new String(confirmation, StandardCharsets.UTF_8));
                         if (root == null || !root.isObject())
                             throw new IOException("Missing Harvest record");
                         return MutationAttempt.branch(
-                                "updated", decode.read(root), Receipt.empty(), null);
+                                success, decode.read(root), Receipt.empty(), null);
                     } catch (IOException invalid) {
                         return retry(FailureKind.PROTOCOL, "Invalid Harvest record", Duration.ZERO);
                     }
@@ -133,12 +141,12 @@ final class HarvestUpdate<I, O> implements Mutation<I, O> {
         }
     }
 
-    private MutationAttempt<O> failed(String branch, FailureKind kind, String message) {
+    final MutationAttempt<O> failed(String branch, FailureKind kind, String message) {
         return MutationAttempt.branch(
                 branch, empty, Receipt.empty(), new Failure(kind, "harvest", operation, message));
     }
 
-    private MutationAttempt<O> retry(FailureKind kind, String message, Duration delay) {
+    final MutationAttempt<O> retry(FailureKind kind, String message, Duration delay) {
         return MutationAttempt.retry(new Failure(kind, "harvest", operation, message), delay);
     }
 

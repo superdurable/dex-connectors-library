@@ -33,6 +33,7 @@ interface ReadScenario {
   exchanges: {
     path: string;
     method: string;
+    status: number;
     body: string;
     requestBody?: unknown;
     query?: Record<string, string[]>;
@@ -51,42 +52,66 @@ export async function verifyAccountReads(
   const { scenarios } = parseExactIntegerJSON(await readFile(fixture, 'utf8')) as {
     scenarios: ReadScenario[];
   };
-  const cases = scenarios.filter(
-    (s) =>
-      (method === 'DELETE' || s.operation === 'getClient' || (method === 'PATCH' && s.input.id !== undefined)
-        ? s.name.endsWith('-wide-id')
-        : s.name === s.operation + '-success') && s.exchanges[0]?.method === method,
-  );
-  assert.equal(new Set(cases.map((scenario) => scenario.operation)).size, method === 'GET' ? 20 : 10);
-  const exchanges = new Map(cases.map((s) => [s.exchanges[0]!.path, s.exchanges[0]!]));
+  const cases = scenarios.filter((s) => {
+    if (s.operation === 'stopTimeEntry')
+      return (
+        method === 'PATCH' &&
+        ['stopTimeEntry-reconcile-after-unknown', 'stopTimeEntry-readback-running'].includes(s.name)
+      );
+    const wide =
+      method === 'DELETE' || s.operation === 'getClient' || (method === 'PATCH' && s.input.id !== undefined);
+    return s.name === s.operation + (wide ? '-wide-id' : '-success') && s.exchanges[0]?.method === method;
+  });
+  assert.equal(cases.length, { GET: 20, DELETE: 10, PATCH: 12 }[method]);
+  const scripts = new Map<string, ReadScenario['exchanges']>();
+  const routes = new Map<string, string>();
   const counts = new Map<string, number>();
+  for (const scenario of cases) {
+    const reply = scenario.exchanges[0]!;
+    const script =
+      scenario.operation === 'stopTimeEntry'
+        ? scenario.exchanges
+        : method === 'DELETE'
+          ? [
+              { ...reply, status: 500 },
+              { ...reply, status: 404, body: '{"error":"absent"}' },
+            ]
+          : [{ ...reply, status: 503 }, reply];
+    scripts.set(scenario.name, script);
+    for (const exchange of script) routes.set(exchange.method + ' ' + exchange.path, scenario.name);
+  }
   const server = createServer(async (request, response) => {
-    const url = new URL(request.url ?? '/', 'http://localhost');
-    const path = url.pathname.replace(/^\/v2/, '');
-    const exchange = exchanges.get(path);
-    const query = Object.fromEntries(
-      [...new Set(url.searchParams.keys())].map((name) => [name, url.searchParams.getAll(name)]),
-    );
     try {
+      const url = new URL(request.url ?? '/', 'http://localhost');
+      const path = url.pathname.replace(/^\/v2/, '');
+      const name = routes.get(request.method + ' ' + path);
+      assert.ok(name);
+      const count = counts.get(name) ?? 0;
+      const exchange = scripts.get(name)?.[count];
       assert.ok(exchange);
+      assert.equal(path, exchange.path);
       assert.equal(request.method, exchange.method);
-      if (method === 'PATCH') {
-        const chunks: Buffer[] = [];
-        for await (const chunk of request) chunks.push(Buffer.from(chunk));
-        assert.deepEqual(parseExactIntegerJSON(Buffer.concat(chunks).toString()), exchange.requestBody);
-      }
-      assert.deepEqual(query, exchange.query ?? {});
-      for (const [name, values] of Object.entries(exchange.requestHeaders))
-        assert.equal(request.headers[name.toLowerCase()], values[0]);
-    } catch {
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(Buffer.from(chunk));
+      const body = Buffer.concat(chunks);
+      if (exchange.requestBody === undefined) {
+        assert.equal(body.length, 0);
+        assert.equal(request.headers['content-type'], undefined);
+      } else assert.deepEqual(parseExactIntegerJSON(body.toString()), exchange.requestBody);
+      assert.deepEqual(
+        Object.fromEntries(
+          [...new Set(url.searchParams.keys())].map((key) => [key, url.searchParams.getAll(key)]),
+        ),
+        exchange.query ?? {},
+      );
+      for (const [key, values] of Object.entries(exchange.requestHeaders))
+        assert.equal(request.headers[key.toLowerCase()], values[0]);
+      counts.set(name, count + 1);
+      response.writeHead(exchange.status).end(exchange.body);
+    } catch (error) {
       response.writeHead(400).end();
-      return;
+      throw error;
     }
-    const count = (counts.get(path) ?? 0) + 1;
-    counts.set(path, count);
-    if (method === 'DELETE')
-      response.writeHead(count === 1 ? 500 : 404).end(JSON.stringify({ error: 'absent' }));
-    else response.writeHead(count === 1 ? 503 : 200).end(exchange.body);
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -144,7 +169,7 @@ export async function verifyAccountReads(
       }),
     );
     assert.equal(counts.size, cases.length);
-    for (const count of counts.values()) assert.equal(count, 2);
+    for (const [name, script] of scripts) assert.equal(counts.get(name), script.length);
   } finally {
     await client.close();
     await worker.close();

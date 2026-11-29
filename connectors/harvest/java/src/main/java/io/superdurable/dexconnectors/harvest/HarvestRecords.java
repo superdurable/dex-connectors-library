@@ -76,7 +76,7 @@ final class HarvestRecords {
         throw new IOException("Missing Harvest cursor");
     }
 
-    private static JsonNode field(JsonNode row, String name) throws IOException {
+    static JsonNode field(JsonNode row, String name) throws IOException {
         if (row == null || row.isNull()) return null;
         require(row.isObject());
         JsonNode value = null;

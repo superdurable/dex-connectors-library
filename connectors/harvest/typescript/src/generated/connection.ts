@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetCompanyInput, CompanyRecord, UpdateCompanyInput, ListClientsInput, ClientPage, GetClientInput, ClientRecord, UpdateClientInput, DeleteClientInput, DeletedClient, ListContactsInput, ContactPage, GetContactInput, ContactRecord, UpdateContactInput, DeleteContactInput, DeletedContact, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, UpdateTaskInput, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, UpdateInvoiceInput, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, UpdateExpenseInput, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, UpdateEstimateInput, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, UpdateUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, UpdateTimeEntryInput, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, GetProjectInput, Project, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
+import type { GetCompanyInput, CompanyRecord, UpdateCompanyInput, ListClientsInput, ClientPage, GetClientInput, ClientRecord, UpdateClientInput, DeleteClientInput, DeletedClient, ListContactsInput, ContactPage, GetContactInput, ContactRecord, UpdateContactInput, DeleteContactInput, DeletedContact, ListTasksInput, TaskPage, GetTaskInput, TaskRecord, UpdateTaskInput, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceRecord, UpdateInvoiceInput, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpensePage, GetExpenseInput, ExpenseRecord, UpdateExpenseInput, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimatePage, GetEstimateInput, EstimateRecord, UpdateEstimateInput, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserPage, GetUserInput, UserRecord, GetCurrentUserInput, UpdateUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, ProjectPage, GetTimeEntryInput, TimeEntry, UpdateTimeEntryInput, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, TimeEntryActionInput, GetProjectInput, Project, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -81,6 +81,8 @@ export interface Operations {
   deleteTimeEntry(): Mutation<DeleteTimeEntryInput, DeletedTimeEntry>;
   /** Invoke deleteTimeEntryExternalReference through this connection. */
   deleteTimeEntryExternalReference(): Mutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>;
+  /** Invoke stopTimeEntry through this connection. */
+  stopTimeEntry(): Mutation<TimeEntryActionInput, TimeEntry>;
   /** Invoke getProject through this connection. */
   getProject(): Query<GetProjectInput, Project>;
   /** Invoke updateProject through this connection. */

@@ -210,6 +210,12 @@ from .._generated.mock import list_users_invalid_response as list_users_invalid_
 from .._generated.mock import list_users_listed as list_users_listed
 from .._generated.mock import list_users_provider_rejected as list_users_provider_rejected
 from .._generated.mock import list_users_retry as list_users_retry
+from .._generated.mock import stop_time_entry_default_answer as stop_time_entry_default_answer
+from .._generated.mock import stop_time_entry_defect as stop_time_entry_defect
+from .._generated.mock import stop_time_entry_not_found as stop_time_entry_not_found
+from .._generated.mock import stop_time_entry_provider_rejected as stop_time_entry_provider_rejected
+from .._generated.mock import stop_time_entry_retry as stop_time_entry_retry
+from .._generated.mock import stop_time_entry_stopped as stop_time_entry_stopped
 from .._generated.mock import update_client_default_answer as update_client_default_answer
 from .._generated.mock import update_client_defect as update_client_defect
 from .._generated.mock import update_client_not_found as update_client_not_found
@@ -285,6 +291,12 @@ from ..models import TimeEntryPage as TimeEntryPage
 from ..models import TimeEntryProject as TimeEntryProject
 
 __all__ = [
+    "stop_time_entry_stopped",
+    "stop_time_entry_not_found",
+    "stop_time_entry_provider_rejected",
+    "stop_time_entry_defect",
+    "stop_time_entry_retry",
+    "stop_time_entry_default_answer",
     "update_client_updated",
     "update_client_not_found",
     "update_client_provider_rejected",

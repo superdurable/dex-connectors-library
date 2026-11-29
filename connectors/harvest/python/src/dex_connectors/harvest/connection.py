@@ -45,6 +45,7 @@ Output = TypeVar("Output")
 class _AdditionalOperations(TypedDict, total=False):
     update_client: Mutation[models.UpdateClientInput, models.ClientRecord]
     update_project: Mutation[models.UpdateProjectInput, models.Project]
+    stop_time_entry: Mutation[models.TimeEntryActionInput, models.TimeEntry]
     update_time_entry: Mutation[models.UpdateTimeEntryInput, models.TimeEntry]
     update_user: Mutation[models.UpdateUserInput, models.UserRecord]
     update_contact: Mutation[models.UpdateContactInput, models.ContactRecord]
@@ -164,6 +165,12 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.update_project,
                 definitions.UPDATE_PROJECT_DEFINITION,
+            ),
+            stop_time_entry=_mutation(
+                queries.get("stop_time_entry"),
+                client,
+                Client.stop_time_entry,
+                definitions.STOP_TIME_ENTRY_DEFINITION,
             ),
             update_time_entry=_mutation(
                 queries.get("update_time_entry"),

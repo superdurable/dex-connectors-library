@@ -63,7 +63,7 @@ from .models import (
     ProjectPage,
     TimeEntryPage,
 )
-from .updates import HarvestUpdate
+from .updates import HarvestTimerStop, HarvestUpdate
 from .updates import is_harvest_date as _is_harvest_date
 
 _DEFAULT_BASE_URL = "https://api.harvestapp.com/v2"
@@ -376,6 +376,17 @@ class Client:
             models.UpdateProjectInput,
             models.Project,
             _decode_project,
+        )
+
+    def stop_time_entry(self) -> HarvestTimerStop:
+        """Stop the selected timer and confirm its state on subsequent attempts."""
+        return HarvestTimerStop(
+            self,
+            definitions.STOP_TIME_ENTRY_DEFINITION,
+            "/time_entries",
+            models.TimeEntryActionInput,
+            models.TimeEntry,
+            _decode_time_entry,
         )
 
     def update_time_entry(self) -> HarvestUpdate[models.UpdateTimeEntryInput, models.TimeEntry]:

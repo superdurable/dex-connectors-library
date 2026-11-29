@@ -77,6 +77,7 @@ fn replay_harvest_operations() {
             "getEstimate" => scenario.check(client.get_estimate()),
             "updateClient" => check_mutation(&scenario, client.update_client()),
             "updateProject" => check_mutation(&scenario, client.update_project()),
+            "stopTimeEntry" => check_mutation(&scenario, client.stop_time_entry()),
             "updateTimeEntry" => check_mutation(&scenario, client.update_time_entry()),
             "updateUser" => check_mutation(&scenario, client.update_user()),
             "updateContact" => check_mutation(&scenario, client.update_contact()),

@@ -838,6 +838,30 @@ impl DeleteTimeEntryExternalReference {
     }
 }
 
+pub struct StopTimeEntry;
+
+impl StopTimeEntry {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"harvest", r"stopTimeEntry"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"stopped", r"Harvest confirmed the time-entry result.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The time entry does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Harvest rejected the operation.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(45000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct GetProject;
 
 impl GetProject {

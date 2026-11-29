@@ -42,6 +42,7 @@ class ConnectorConformanceTest extends QueryScenarios {
                                 "getEstimate",
                                 "updateClient",
                                 "updateProject",
+                                "stopTimeEntry",
                                 "updateTimeEntry",
                                 "updateUser",
                                 "updateContact",
@@ -78,7 +79,6 @@ class ConnectorConformanceTest extends QueryScenarios {
             case "createTimeEntryByDuration":
             case "createTimeEntryByStartEnd":
             case "createUser":
-            case "stopTimeEntry":
                 return true;
             default:
                 return false;
@@ -111,6 +111,15 @@ class ConnectorConformanceTest extends QueryScenarios {
                         client.updateProject(),
                         call,
                         HarvestClient.JSON.treeToValue(input, UpdateProjectInput.class),
+                        scenario,
+                        attempted,
+                        sent);
+                return true;
+            case "stopTimeEntry":
+                MutationScenarios.replay(
+                        client.stopTimeEntry(),
+                        call,
+                        HarvestClient.JSON.treeToValue(input, TimeEntryActionInput.class),
                         scenario,
                         attempted,
                         sent);

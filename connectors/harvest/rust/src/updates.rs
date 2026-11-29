@@ -36,7 +36,35 @@ impl<I: Serialize, O: sdk::dex_sdk::Value + Clone + Default> Mutation for Harves
     }
     fn invoke(&self, call: &Call<'_>, input: &I) -> MutationAttempt<O> {
         let operation = self.definition().operation.operation_id;
-        let failure = |kind, message| Failure::new(kind, "harvest", &operation, message);
+        let Some((path, body)) = patch_request(self.collection, input) else {
+            return MutationAttempt::branch(
+                "defect",
+                O::default(),
+                Receipt::default(),
+                Some(Failure::new(
+                    FailureKind::Validation,
+                    "harvest",
+                    &operation,
+                    "Invalid Harvest update fields",
+                )),
+            );
+        };
+        self.client
+            .dispatch_patch(call, &operation, &path, Some(body), "updated", self.decode)
+    }
+}
+
+impl Client {
+    pub(super) fn dispatch_patch<O: sdk::dex_sdk::Value + Clone + Default>(
+        &self,
+        call: &Call<'_>,
+        operation: &str,
+        path: &str,
+        body: Option<Vec<u8>>,
+        success: &str,
+        decode: fn(BalanceFields) -> Option<O>,
+    ) -> MutationAttempt<O> {
+        let failure = |kind, message| Failure::new(kind, "harvest", operation, message);
         let fail = |branch, kind, message| {
             MutationAttempt::branch(
                 branch,
@@ -46,14 +74,7 @@ impl<I: Serialize, O: sdk::dex_sdk::Value + Clone + Default> Mutation for Harves
             )
         };
         let retry = |kind, message, delay| MutationAttempt::retry(failure(kind, message), delay);
-        let Some((path, body)) = patch_request(self.collection, input) else {
-            return fail(
-                "defect",
-                FailureKind::Validation,
-                "Invalid Harvest update fields",
-            );
-        };
-        let key = match self.client.credentials.resolve(call) {
+        let key = match self.credentials.resolve(call) {
             Ok(key) if providerhttp::is_header_safe_credential(key.reveal()) => key,
             _ => {
                 return fail(
@@ -63,22 +84,22 @@ impl<I: Serialize, O: sdk::dex_sdk::Value + Clone + Default> Mutation for Harves
                 );
             }
         };
-        let request = self
-            .client
-            .account_request("PATCH", &path, &key)
-            .header("Content-Type", "application/json")
-            .body(body);
-        let mut response = match self.client.http.send_traced(&request) {
+        let mut request = self.account_request("PATCH", path, &key);
+        if let Some(payload) = body {
+            request = request
+                .header("Content-Type", "application/json")
+                .body(payload);
+        }
+        let mut response = match self.http.send_traced(&request) {
             Ok(response) => response,
             Err(_) => return retry(FailureKind::Transport, "Harvest request failed", 0.0),
         };
         let status = response.status();
         match status {
             200 | 204 => {
-                let Ok(body) = providerhttp::read_bounded_body(
-                    &mut response,
-                    self.client.config.max_response_bytes,
-                ) else {
+                let Ok(body) =
+                    providerhttp::read_bounded_body(&mut response, self.config.max_response_bytes)
+                else {
                     return retry(
                         FailureKind::Transport,
                         "Harvest update response was interrupted",
@@ -87,7 +108,7 @@ impl<I: Serialize, O: sdk::dex_sdk::Value + Clone + Default> Mutation for Harves
                 };
                 let Some(record) = serde_json::from_str(&String::from_utf8_lossy(&body))
                     .ok()
-                    .and_then(self.decode)
+                    .and_then(decode)
                 else {
                     return retry(
                         FailureKind::Protocol,
@@ -95,7 +116,7 @@ impl<I: Serialize, O: sdk::dex_sdk::Value + Clone + Default> Mutation for Harves
                         0.0,
                     );
                 };
-                MutationAttempt::branch("updated", record, Receipt::default(), None)
+                MutationAttempt::branch(success, record, Receipt::default(), None)
             }
             429 | 503 => retry(
                 if status == 429 {
@@ -110,7 +131,7 @@ impl<I: Serialize, O: sdk::dex_sdk::Value + Clone + Default> Mutation for Harves
                 ),
             ),
             400 | 401 | 403 | 404 | 411 | 413 | 414 | 415 | 422 => {
-                let limit = self.client.config.max_response_bytes.min(65536);
+                let limit = self.config.max_response_bytes.min(65536);
                 if !providerhttp::read_bounded_body(&mut response, limit)
                     .ok()
                     .is_some_and(|body| definite_refusal(&body, status))
@@ -123,7 +144,7 @@ impl<I: Serialize, O: sdk::dex_sdk::Value + Clone + Default> Mutation for Harves
                 }
                 if status == 404 {
                     return fail(
-                        if self.collection == "/company" {
+                        if path == "/company" {
                             "providerRejected"
                         } else {
                             "notFound"

@@ -1950,6 +1950,55 @@
       }
     },
     {
+      "name": "newStopTimeEntryStep",
+      "kind": "mutation",
+      "operationId": "stopTimeEntry",
+      "inputType": "TimeEntryActionInput",
+      "description": "Stop time entry through the documented Harvest Time Entries API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "stopped",
+          "field": "stopped",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TimeEntryActionInput identifies a running time entry for a state change.",
+        "properties": {
+          "id": {
+            "description": "ID is the positive time-entry ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetProjectStep",
       "kind": "query",
       "operationId": "getProject",

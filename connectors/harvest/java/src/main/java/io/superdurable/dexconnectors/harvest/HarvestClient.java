@@ -465,6 +465,11 @@ public final class HarvestClient {
                 new Project(0, "", false));
     }
 
+    /** Stop a Harvest timer and confirm its state before repeating the stop request. */
+    public Mutation<TimeEntryActionInput, TimeEntry> stopTimeEntry() {
+        return new HarvestTimerStop(this);
+    }
+
     /** Apply supplied fields to the selected Harvest time entry. */
     public Mutation<UpdateTimeEntryInput, TimeEntry> updateTimeEntry() {
         return new HarvestUpdate<>(

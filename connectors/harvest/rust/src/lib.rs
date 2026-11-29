@@ -7,8 +7,10 @@
 mod generated_definitions;
 mod client;
 mod deletes;
+mod timer;
 mod updates;
 pub use deletes::*;
+pub use timer::*;
 pub use updates::*;
 mod models;
 mod operations;

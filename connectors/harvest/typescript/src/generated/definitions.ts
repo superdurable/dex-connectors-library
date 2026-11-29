@@ -1081,6 +1081,35 @@ export const DeleteTimeEntryExternalReferenceDefinition: MutationDefinition = {
 /** Manifest metadata for deleteTimeEntryExternalReference. */
 export const DeleteTimeEntryExternalReferenceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for stopTimeEntry. */
+export const StopTimeEntryBranch = {
+  Stopped: "stopped",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Harvest confirmed the time-entry result. */
+export const StopTimeEntryBranchStopped = StopTimeEntryBranch.Stopped;
+/** The time entry does not exist. */
+export const StopTimeEntryBranchNotFound = StopTimeEntryBranch.NotFound;
+/** Harvest rejected the operation. */
+export const StopTimeEntryBranchProviderRejected = StopTimeEntryBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const StopTimeEntryBranchDefect = StopTimeEntryBranch.Defect;
+/** Manifest definition for stopTimeEntry. */
+export const StopTimeEntryDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "stopTimeEntry" },
+  branches: [
+    { id: "stopped", description: "Harvest confirmed the time-entry result." },
+    { id: "notFound", description: "The time entry does not exist.", optional: true },
+    { id: "providerRejected", description: "Harvest rejected the operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for stopTimeEntry. */
+export const StopTimeEntryMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getProject. */
 export const GetProjectBranch = {
   Found: "found",

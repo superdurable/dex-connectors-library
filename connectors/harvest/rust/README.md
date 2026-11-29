@@ -26,7 +26,7 @@ dexcli visualize examples/list_invoices.rs --language rust --schema-version 2.0 
 | Projects | [listProjects](examples/list_projects.rs), [getProject](examples/get_project.rs) |
 | Time entries | [listTimeEntries](examples/list_time_entries.rs), [getTimeEntry](examples/get_time_entry.rs) |
 
-Run the Go-recorded conformance scenarios and all 40 example Flows against local Dex with `cargo --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' test --locked --all-targets`. The example tests supply a temporary HTTP service, retry the initial 503 for reads or 500 for deletions, and compare the completed Flow result with the corresponding Go recording.
+Run the Go-recorded conformance scenarios and all 41 example Flows against local Dex with `cargo --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' test --locked --all-targets`. The example tests supply a temporary HTTP service, retry the initial 503 for reads or 500 for deletions, and compare the completed Flow result with the corresponding Go recording.
 
 ## Resource deletions
 
@@ -41,3 +41,5 @@ The deletion Steps take a positive signed 64-bit Harvest ID. A confirmed HTTP 40
 Each update Step submits only the supplied fields. A confirmed update returns the resulting record through `updated`. A structured 404 selects `notFound` for a resource or `providerRejected` for company settings. An interrupted response retries the same update.
 
 [updateClient](examples/update_client.rs), [updateProject](examples/update_project.rs), [updateTimeEntry](examples/update_time_entry.rs), [updateUser](examples/update_user.rs), [updateContact](examples/update_contact.rs), [updateCompany](examples/update_company.rs), [updateTask](examples/update_task.rs), [updateInvoice](examples/update_invoice.rs), [updateExpense](examples/update_expense.rs), [updateEstimate](examples/update_estimate.rs).
+
+The `stopTimeEntry` Step accepts a positive time entry ID and returns the confirmed entry on `stopped`. After an unconfirmed request, the next attempt reads the timer first. A stopped timer completes immediately. A running timer receives another stop request. A missing timer selects `notFound`. [Run the timer stop example](examples/stop_time_entry.rs).

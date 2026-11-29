@@ -1264,6 +1264,48 @@
       "heartbeatTimeout": 0
     }
   },
+  "stopTimeEntry": {
+    "branches": [
+      {
+        "description": "Harvest confirmed the time-entry result.",
+        "id": "stopped",
+        "optional": false
+      },
+      {
+        "description": "The time entry does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "Harvest rejected the operation.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 0,
+    "operation": {
+      "connectorId": "harvest",
+      "operationId": "stopTimeEntry"
+    },
+    "repeatOnUnknown": "safe",
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 45000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
   "updateClient": {
     "branches": [
       {

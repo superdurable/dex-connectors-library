@@ -32,6 +32,7 @@ from ._generated.definitions import LIST_EXPENSES_DEFINITION as LIST_EXPENSES_DE
 from ._generated.definitions import LIST_INVOICES_DEFINITION as LIST_INVOICES_DEFINITION
 from ._generated.definitions import LIST_TASKS_DEFINITION as LIST_TASKS_DEFINITION
 from ._generated.definitions import LIST_USERS_DEFINITION as LIST_USERS_DEFINITION
+from ._generated.definitions import STOP_TIME_ENTRY_DEFINITION as STOP_TIME_ENTRY_DEFINITION
 from ._generated.definitions import UPDATE_CLIENT_DEFINITION as UPDATE_CLIENT_DEFINITION
 from ._generated.definitions import UPDATE_COMPANY_DEFINITION as UPDATE_COMPANY_DEFINITION
 from ._generated.definitions import UPDATE_CONTACT_DEFINITION as UPDATE_CONTACT_DEFINITION
@@ -116,6 +117,7 @@ from .models import ListTasksInput as ListTasksInput
 from .models import ListUsersInput as ListUsersInput
 from .models import TaskPage as TaskPage
 from .models import TaskRecord as TaskRecord
+from .models import TimeEntryActionInput as TimeEntryActionInput
 from .models import UpdateClientInput as UpdateClientInput
 from .models import UpdateCompanyInput as UpdateCompanyInput
 from .models import UpdateContactInput as UpdateContactInput
@@ -159,6 +161,7 @@ from .steps import new_list_invoices_step as new_list_invoices_step
 from .steps import new_list_projects_step, new_list_time_entries_step
 from .steps import new_list_tasks_step as new_list_tasks_step
 from .steps import new_list_users_step as new_list_users_step
+from .steps import new_stop_time_entry_step as new_stop_time_entry_step
 from .steps import new_update_client_step as new_update_client_step
 from .steps import new_update_company_step as new_update_company_step
 from .steps import new_update_contact_step as new_update_contact_step
@@ -171,6 +174,9 @@ from .steps import new_update_time_entry_step as new_update_time_entry_step
 from .steps import new_update_user_step as new_update_user_step
 
 __all__ = [
+    "STOP_TIME_ENTRY_DEFINITION",
+    "new_stop_time_entry_step",
+    "TimeEntryActionInput",
     "UpdateClientInput",
     "UpdateProjectInput",
     "UpdateTimeEntryInput",

@@ -11,32 +11,54 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
     operation: &str,
     make_flow: impl Fn(&Arc<Client>) -> Result<F, ValidationError>,
 ) -> Result<(), Box<dyn Error>> {
-    let doc: Value = serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
     let name = if operation == "getClient"
         || operation.starts_with("delete")
         || (operation.starts_with("update") && operation != "updateCompany")
     {
         format!("{operation}-wide-id")
+    } else if operation == "stopTimeEntry" {
+        "stopTimeEntry-reconcile-after-unknown".to_owned()
     } else {
         format!("{operation}-success")
     };
+    verify_case::<F, O>(&name, make_flow)
+}
+
+pub fn verify_case<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
+    name: &str,
+    make_flow: impl Fn(&Arc<Client>) -> Result<F, ValidationError>,
+) -> Result<(), Box<dyn Error>> {
+    let doc: Value = serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
     let case = doc["scenarios"]
         .as_array()
         .unwrap()
         .iter()
         .find(|c| c["name"] == name)
         .unwrap();
-    let exchange = case["exchanges"][0].clone();
+    let exchanges = case["exchanges"].as_array().unwrap().clone();
+    let timer = case["operation"] == "stopTimeEntry";
     let server = tiny_http::Server::http("127.0.0.1:0").map_err(|e| e.to_string())?;
     let base_url = format!("http://{}/v2", server.server_addr());
     let provider = std::thread::spawn(move || {
-        let is_deletion = exchange["method"] == "DELETE";
-        let replies = if is_deletion {
-            [(500, "{}"), (404, r#"{"error":"missing"}"#)]
-        } else {
-            [(503, ""), (200, exchange["body"].as_str().unwrap())]
-        };
-        for (status, body) in replies {
+        let count = if timer { exchanges.len() } else { 2 };
+        for index in 0..count {
+            let exchange = &exchanges[if timer { index } else { 0 }];
+            let (status, body) = if timer {
+                (
+                    exchange["status"].as_u64().unwrap() as u16,
+                    exchange["body"].as_str().unwrap(),
+                )
+            } else if exchange["method"] == "DELETE" {
+                if index == 0 {
+                    (500, "{}")
+                } else {
+                    (404, r#"{"error":"missing"}"#)
+                }
+            } else if index == 0 {
+                (503, "")
+            } else {
+                (200, exchange["body"].as_str().unwrap())
+            };
             let mut request = server
                 .recv_timeout(Duration::from_secs(30))
                 .unwrap()
@@ -67,7 +89,7 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
                         && h.value.as_str() == vals[0].as_str().unwrap())
                 );
             }
-            if exchange["method"] == "PATCH" {
+            if exchange.get("requestBody").is_some() {
                 let actual: Value = serde_json::from_reader(request.as_reader()).unwrap();
                 let expected = &exchange["requestBody"];
                 assert_eq!(
@@ -81,6 +103,17 @@ pub fn verify<F: Flow + 'static, O: dex_connectors_sdk::dex_sdk::Value>(
                         assert_eq!(actual.get(key), Some(value));
                     }
                 }
+            }
+            if exchange.get("requestBody").is_none() {
+                assert!(
+                    request
+                        .headers()
+                        .iter()
+                        .all(|header| !header.field.equiv("Content-Type"))
+                );
+                let mut bytes = Vec::new();
+                request.as_reader().read_to_end(&mut bytes).unwrap();
+                assert!(bytes.is_empty());
             }
             request
                 .respond(tiny_http::Response::from_string(body).with_status_code(status))

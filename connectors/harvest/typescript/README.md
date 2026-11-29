@@ -46,3 +46,5 @@ The deletion Steps take a positive signed 64-bit Harvest ID. A confirmed HTTP 40
 The ten update Steps send a PATCH containing only the supplied fields. They preserve explicit zero, false and empty values where Harvest accepts them. A successful Step returns the updated record. A missing company selects `providerRejected`. A confirmed missing resource on the other updates selects `notFound`.
 
 [Run the account update Worker](examples/account-updates/README.md).
+
+The `stopTimeEntry` Step accepts a positive time entry ID and returns the confirmed entry on `stopped`. After an unconfirmed request, the next attempt reads the timer first. A stopped timer completes immediately. A running timer receives another stop request. A missing timer selects `notFound`.

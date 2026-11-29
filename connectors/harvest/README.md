@@ -23,6 +23,8 @@ Python, TypeScript, Java and Rust also support all ten resource deletion operati
 
 The same four packages support all ten absolute record updates. Omit a field to preserve its value. Successful PATCH operations return the updated Harvest record.
 
+The `stopTimeEntry` Step accepts a positive time entry ID and returns the confirmed entry on `stopped`. After an unconfirmed request, the next attempt reads the timer first. A stopped timer completes immediately. A running timer receives another stop request. A missing timer selects `notFound`.
+
 ## Operations
 
 | Operation | Official API reference |

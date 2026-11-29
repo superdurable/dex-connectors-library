@@ -46,18 +46,25 @@ class HarvestAccountFlowTest {
                                                     && !op.equals("updateCompany"))
                                     ? "-wide-id"
                                     : "-success");
-            if (!name.equals(scenario.path("name").asText())
-                    || !("GET".equals(scenario.at("/exchanges/0/method").asText())
-                            || op.startsWith("delete")
-                            || op.startsWith("update"))) continue;
-            tests.add(DynamicTest.dynamicTest(op, () -> verify(op, scenario)));
+            String scenarioName = scenario.required("name").asText();
+            boolean timerRecovery =
+                    Arrays.asList(
+                                    "stopTimeEntry-reconcile-after-unknown",
+                                    "stopTimeEntry-readback-running")
+                            .contains(scenarioName);
+            if (!timerRecovery
+                    && (!name.equals(scenarioName)
+                            || !("GET".equals(scenario.at("/exchanges/0/method").asText())
+                                    || op.startsWith("delete")
+                                    || op.startsWith("update")))) continue;
+            tests.add(DynamicTest.dynamicTest(scenarioName, () -> verify(op, scenario)));
         }
-        assertEquals(40, tests.size());
+        assertEquals(42, tests.size());
         return tests;
     }
 
     private void verify(String operation, JsonNode scenario) throws Exception {
-        JsonNode exchange = scenario.at("/exchanges/0");
+        boolean timer = operation.equals("stopTimeEntry");
         java.util.concurrent.atomic.AtomicInteger calls =
                 new java.util.concurrent.atomic.AtomicInteger();
         HarvestClient provider =
@@ -65,6 +72,9 @@ class HarvestAccountFlowTest {
                         exampleProject(),
                         "harvest",
                         request -> {
+                            int index = calls.getAndIncrement();
+                            JsonNode exchange =
+                                    scenario.required("exchanges").required(timer ? index : 0);
                             assertEquals(exchange.required("method").asText(), request.getMethod());
                             java.net.URI url = java.net.URI.create(request.getUrl());
                             assertEquals("https", url.getScheme());
@@ -88,7 +98,7 @@ class HarvestAccountFlowTest {
                                             assertEquals(
                                                     entry.getValue().get(0).asText(),
                                                     request.getHeaders().get(entry.getKey())));
-                            if ("PATCH".equals(request.getMethod()))
+                            if (exchange.has("requestBody"))
                                 assertTrue(
                                         exchange.required("requestBody")
                                                 .equals(
@@ -103,15 +113,22 @@ class HarvestAccountFlowTest {
                                                                                 : 1,
                                                         HarvestClient.JSON.readTree(
                                                                 request.getBody())));
+                            if (!exchange.has("requestBody")) {
+                                assertTrue(
+                                        request.getBody() == null || request.getBody().length == 0);
+                                assertNull(request.getHeaders().get("Content-Type"));
+                            }
                             boolean isDelete = "DELETE".equals(request.getMethod());
-                            boolean first = calls.incrementAndGet() == 1;
+                            boolean first = index == 0;
                             String reply =
                                     isDelete
                                             ? (first ? "{}" : "{\"error\":\"missing\"}")
                                             : exchange.required("body").asText();
                             return io.superdurable.dexconnectors.sdk.providerhttp
                                     .ProviderHttpResponse.buffered(
-                                    isDelete ? (first ? 500 : 404) : (first ? 503 : 200),
+                                    timer
+                                            ? exchange.required("status").asInt()
+                                            : isDelete ? (first ? 500 : 404) : (first ? 503 : 200),
                                     null,
                                     reply.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                         });
@@ -132,6 +149,14 @@ class HarvestAccountFlowTest {
                         input,
                         UpdateProjectInput.class,
                         Project.class,
+                        expected);
+                break;
+            case "stopTimeEntry":
+                check(
+                        new StopTimeEntryFlow(provider.stopTimeEntry()),
+                        input,
+                        TimeEntryActionInput.class,
+                        TimeEntry.class,
                         expected);
                 break;
             case "updateTimeEntry":
@@ -443,7 +468,7 @@ class HarvestAccountFlowTest {
             default:
                 throw new AssertionError(operation);
         }
-        assertEquals(2, calls.get());
+        assertEquals(timer ? scenario.required("exchanges").size() : 2, calls.get());
     }
 
     private <I, O> void check(

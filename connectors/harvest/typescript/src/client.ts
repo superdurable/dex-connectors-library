@@ -169,6 +169,91 @@ export class Client {
     };
   }
 
+  /** Stop a time entry, checking the running state before resending on a later attempt. */
+  stopTimeEntry(): Mutation<models.TimeEntryActionInput, models.TimeEntry> {
+    const empty = (): models.TimeEntry => ({ id: 0, project: { id: 0 }, hours: 0, spentDate: '' });
+    const operation = definitions.StopTimeEntryDefinition.operation.operationId;
+    return {
+      definition: () => definitions.StopTimeEntryDefinition,
+      idempotencyKey: (callId) => callId,
+      invoke: async (call, input) => {
+        let path: string;
+        try {
+          path = recordPath('/time_entries', input.id);
+        } catch {
+          return newMutationBranch(
+            'defect',
+            empty(),
+            {},
+            { kind: 'VALIDATION', provider: 'harvest', operation, message: 'Invalid Harvest time entry ID' },
+          );
+        }
+        if (call.context.attempt > 1) {
+          const confirmation = await this.readTimerState(call, path, empty);
+          if (confirmation) return confirmation;
+        }
+        return this.dispatchPatch(
+          call,
+          operation,
+          path + '/stop',
+          undefined,
+          'stopped',
+          empty,
+          decodeTimeEntry,
+        );
+      },
+    };
+  }
+
+  private async readTimerState(
+    call: Call,
+    path: string,
+    empty: () => models.TimeEntry,
+  ): Promise<MutationAttempt<models.TimeEntry> | undefined> {
+    const failure = (kind: Failure['kind'], message: string): Failure => ({
+      kind,
+      message,
+      provider: 'harvest',
+      operation: 'stopTimeEntry',
+    });
+    let key: string;
+    try {
+      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      key = credentials.apiKey.reveal();
+      if (!isHeaderSafeCredential(key)) throw new TypeError('Invalid Harvest credentials');
+    } catch {
+      return newMutationRetry(failure('AUTHENTICATION', 'Cannot confirm the earlier stop'));
+    }
+    let response: ProviderResponse;
+    try {
+      response = await this.request('GET', path, key, call);
+    } catch (error) {
+      if (!(error instanceof BodyTooLargeError) || error.status === undefined || error.status === 200)
+        return newMutationRetry(failure('TRANSPORT', 'Cannot read the timer state'));
+      response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+    }
+    if (response.status === 404)
+      return newMutationBranch(
+        'notFound',
+        empty(),
+        {},
+        failure('NOT_FOUND', 'Harvest time entry was not found'),
+      );
+    if (response.status !== 200)
+      return newMutationRetry(failure('AVAILABILITY', 'Timer read-back is unavailable'));
+    if (response.body.length > this.maxResponseBytes)
+      return newMutationRetry(failure('TRANSPORT', 'Timer read-back exceeded the limit'));
+    try {
+      const document = parseResponse(response.body);
+      const fields = objectFields(document);
+      if (typeof fields.is_running !== 'boolean') throw new TypeError('Missing Harvest timer state');
+      if (fields.is_running) return undefined;
+      return newMutationBranch('stopped', decodeTimeEntry(document));
+    } catch {
+      return newMutationRetry(failure('PROTOCOL', 'Invalid Harvest timer state'));
+    }
+  }
+
   /** Apply the supplied absolute fields to the selected Harvest client. */
   updateClient(): Mutation<models.UpdateClientInput, models.ClientRecord> {
     return this.update<models.UpdateClientInput, models.ClientRecord>(
@@ -386,14 +471,6 @@ export class Client {
       definition: () => definition,
       idempotencyKey: (callId) => callId,
       invoke: async (call, input) => {
-        const failure = (kind: Failure['kind'], message: string): Failure => ({
-          kind,
-          provider: 'harvest',
-          operation: definition.operation.operationId,
-          message,
-        });
-        const terminal = (branch: string, kind: Failure['kind'], message: string): MutationAttempt<Output> =>
-          newMutationBranch(branch, empty(), {}, failure(kind, message));
         let path = collection;
         let body: Uint8Array;
         try {
@@ -402,64 +479,99 @@ export class Client {
             path = recordPath(collection, decodeSignedInteger('id' in parsed ? parsed.id : undefined));
           body = patchBody(parsed);
         } catch {
-          return terminal('defect', 'VALIDATION', 'Invalid Harvest update fields');
-        }
-        let credentials: Credentials;
-        try {
-          credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
-        } catch {
-          return terminal('defect', 'AUTHENTICATION', 'Harvest credentials are unavailable');
-        }
-        if (
-          !(credentials.apiKey instanceof SecretString) ||
-          !isHeaderSafeCredential(credentials.apiKey.reveal())
-        )
-          return terminal('defect', 'AUTHENTICATION', 'Invalid Harvest credentials');
-        let response: ProviderResponse;
-        try {
-          response = await this.request('PATCH', path, credentials.apiKey.reveal(), call, body);
-        } catch (error) {
-          if (
-            !(error instanceof BodyTooLargeError) ||
-            error.status === undefined ||
-            [200, 204].includes(error.status)
-          )
-            return newMutationRetry(failure('TRANSPORT', 'Harvest request failed'));
-          response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        }
-        const { status } = response;
-        if (status === 200 || status === 204) {
-          if (response.body.length > this.maxResponseBytes)
-            return newMutationRetry(failure('TRANSPORT', 'Harvest response exceeded the limit'));
-          try {
-            return newMutationBranch('updated', decode(parseResponse(response.body)));
-          } catch {
-            return newMutationRetry(failure('PROTOCOL', 'Invalid Harvest update confirmation'));
-          }
-        }
-        if (status === 429 || status === 503) {
-          const header = retryHeader(response.headers);
-          return newMutationRetry(
-            failure(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'Harvest deferred the update'),
-            parseRetryAfter(Array.isArray(header) ? (header[0] ?? '') : (header ?? '')),
+          return newMutationBranch(
+            'defect',
+            empty(),
+            {},
+            {
+              kind: 'VALIDATION',
+              provider: 'harvest',
+              operation: definition.operation.operationId,
+              message: 'Invalid Harvest update fields',
+            },
           );
         }
-        if (status < 400) return newMutationRetry(failure('PROTOCOL', 'Unexpected Harvest update status'));
-        if (
-          [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status) &&
-          isDefiniteRefusal(response, this.maxResponseBytes)
-        ) {
-          if (status === 404)
-            return terminal(
-              collection === '/company' ? 'providerRejected' : 'notFound',
-              'NOT_FOUND',
-              'Harvest record was not found',
-            );
-          return terminal('providerRejected', 'PROVIDER_REJECTION', 'Harvest rejected the update');
-        }
-        return newMutationRetry(failure('AVAILABILITY', 'Harvest update outcome is unknown'));
+        return this.dispatchPatch(
+          call,
+          definition.operation.operationId,
+          path,
+          body,
+          'updated',
+          empty,
+          decode,
+        );
       },
     };
+  }
+
+  private async dispatchPatch<Output>(
+    call: Call,
+    operation: string,
+    path: string,
+    body: Uint8Array | undefined,
+    success: string,
+    empty: () => Output,
+    decode: (document: unknown) => Output,
+  ): Promise<MutationAttempt<Output>> {
+    const failure = (kind: Failure['kind'], message: string): Failure => ({
+      kind,
+      provider: 'harvest',
+      operation: operation,
+      message,
+    });
+    const terminal = (branch: string, kind: Failure['kind'], message: string): MutationAttempt<Output> =>
+      newMutationBranch(branch, empty(), {}, failure(kind, message));
+    let credentials: Credentials;
+    try {
+      credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+    } catch {
+      return terminal('defect', 'AUTHENTICATION', 'Harvest credentials are unavailable');
+    }
+    if (!(credentials.apiKey instanceof SecretString) || !isHeaderSafeCredential(credentials.apiKey.reveal()))
+      return terminal('defect', 'AUTHENTICATION', 'Invalid Harvest credentials');
+    let response: ProviderResponse;
+    try {
+      response = await this.request('PATCH', path, credentials.apiKey.reveal(), call, body);
+    } catch (error) {
+      if (
+        !(error instanceof BodyTooLargeError) ||
+        error.status === undefined ||
+        [200, 204].includes(error.status)
+      )
+        return newMutationRetry(failure('TRANSPORT', 'Harvest request failed'));
+      response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
+    }
+    const { status } = response;
+    if (status === 200 || status === 204) {
+      if (response.body.length > this.maxResponseBytes)
+        return newMutationRetry(failure('TRANSPORT', 'Harvest response exceeded the limit'));
+      try {
+        return newMutationBranch(success, decode(parseResponse(response.body)));
+      } catch {
+        return newMutationRetry(failure('PROTOCOL', 'Invalid Harvest update confirmation'));
+      }
+    }
+    if (status === 429 || status === 503) {
+      const header = retryHeader(response.headers);
+      return newMutationRetry(
+        failure(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', 'Harvest deferred the update'),
+        parseRetryAfter(Array.isArray(header) ? (header[0] ?? '') : (header ?? '')),
+      );
+    }
+    if (status < 400) return newMutationRetry(failure('PROTOCOL', 'Unexpected Harvest update status'));
+    if (
+      [400, 401, 403, 404, 411, 413, 414, 415, 422].includes(status) &&
+      isDefiniteRefusal(response, this.maxResponseBytes)
+    ) {
+      if (status === 404)
+        return terminal(
+          path === '/company' ? 'providerRejected' : 'notFound',
+          'NOT_FOUND',
+          'Harvest record was not found',
+        );
+      return terminal('providerRejected', 'PROVIDER_REJECTION', 'Harvest rejected the update');
+    }
+    return newMutationRetry(failure('AVAILABILITY', 'Harvest update outcome is unknown'));
   }
 
   private deletion(

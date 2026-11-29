@@ -439,6 +439,14 @@ pub struct ProjectPage {
     pub next_cursor: String,
 }
 
+/// TimeEntryActionInput identifies the Harvest timer to stop.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TimeEntryActionInput {
+    /// ID is the positive time-entry ID.
+    pub id: i64,
+}
+
 /// GetTimeEntryInput identifies one Harvest time entry.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default, rename_all = "camelCase")]

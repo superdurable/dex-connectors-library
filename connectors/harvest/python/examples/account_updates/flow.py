@@ -54,6 +54,8 @@ class SelectHarvestUpdate(dex.Step[AccountUpdate]):
             return dex.go_to(dex.StepRef("UpdateClient"), input)
         if input.operation == "updateProject":
             return dex.go_to(dex.StepRef("UpdateProject"), input)
+        if input.operation == "stopTimeEntry":
+            return dex.go_to(dex.StepRef("StopTimeEntry"), input)
         if input.operation == "updateTimeEntry":
             return dex.go_to(dex.StepRef("UpdateTimeEntry"), input)
         if input.operation == "updateCompany":
@@ -131,6 +133,19 @@ class HarvestAccountUpdateFlow(dex.Flow[AccountUpdate]):
                     notes=input.notes,
                 ),
                 updated=complete,
+            ),
+            harvest.new_stop_time_entry_step(
+                step_type="StopTimeEntry",
+                step_input_type=AccountUpdate,
+                annotations={
+                    "groupId": "harvest-update",
+                    "groupLabel": "Harvest account",
+                    "explanation": "Stop the selected Harvest timer.",
+                },
+                connection=self.connection,
+                connection_name=CONNECTION_NAME,
+                map_to_operation_input=lambda input: harvest.TimeEntryActionInput(id=input.id),
+                stopped=complete,
             ),
             harvest.new_update_time_entry_step(
                 step_type="UpdateTimeEntry",

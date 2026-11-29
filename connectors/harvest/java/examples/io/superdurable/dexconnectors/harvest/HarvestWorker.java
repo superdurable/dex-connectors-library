@@ -38,6 +38,7 @@ public final class HarvestWorker {
                                 new UpdateClientFlow(client.updateClient()),
                                 new UpdateProjectFlow(client.updateProject()),
                                 new UpdateTimeEntryFlow(client.updateTimeEntry()),
+                                new StopTimeEntryFlow(client.stopTimeEntry()),
                                 new UpdateUserFlow(client.updateUser()),
                                 new UpdateContactFlow(client.updateContact()),
                                 new UpdateCompanyFlow(client.updateCompany()),

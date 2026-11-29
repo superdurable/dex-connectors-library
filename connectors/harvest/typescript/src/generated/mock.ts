@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetCompanyInput, CompanyRecord, UpdateCompanyInput, ListClientsInput, ClientRecord, ClientPage, GetClientInput, UpdateClientInput, DeleteClientInput, DeletedClient, ListContactsInput, ContactRecord, ContactPage, GetContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, ListTasksInput, TaskRecord, TaskPage, GetTaskInput, UpdateTaskInput, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoiceRecord, InvoicePage, GetInvoiceInput, UpdateInvoiceInput, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpenseRecord, ExpensePage, GetExpenseInput, UpdateExpenseInput, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimateRecord, EstimatePage, GetEstimateInput, UpdateEstimateInput, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserRecord, UserPage, GetUserInput, GetCurrentUserInput, UpdateUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, Project, ProjectPage, GetTimeEntryInput, TimeEntryProject, TimeEntry, UpdateTimeEntryInput, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, GetProjectInput, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
-import { parseExactIntegerJSON, GetCompanyInputSchema, CompanyRecordSchema, UpdateCompanyInputSchema, ListClientsInputSchema, ClientRecordSchema, ClientPageSchema, GetClientInputSchema, UpdateClientInputSchema, DeleteClientInputSchema, DeletedClientSchema, ListContactsInputSchema, ContactRecordSchema, ContactPageSchema, GetContactInputSchema, UpdateContactInputSchema, DeleteContactInputSchema, DeletedContactSchema, ListTasksInputSchema, TaskRecordSchema, TaskPageSchema, GetTaskInputSchema, UpdateTaskInputSchema, DeleteTaskInputSchema, DeletedTaskSchema, ListInvoicesInputSchema, InvoiceRecordSchema, InvoicePageSchema, GetInvoiceInputSchema, UpdateInvoiceInputSchema, DeleteInvoiceInputSchema, DeletedInvoiceSchema, ListExpensesInputSchema, ExpenseRecordSchema, ExpensePageSchema, GetExpenseInputSchema, UpdateExpenseInputSchema, DeleteExpenseInputSchema, DeletedExpenseSchema, ListEstimatesInputSchema, EstimateRecordSchema, EstimatePageSchema, GetEstimateInputSchema, UpdateEstimateInputSchema, DeleteEstimateInputSchema, DeletedEstimateSchema, ListUsersInputSchema, UserRecordSchema, UserPageSchema, GetUserInputSchema, GetCurrentUserInputSchema, UpdateUserInputSchema, DeleteUserInputSchema, DeletedUserSchema, ListProjectsInputSchema, ProjectSchema, ProjectPageSchema, GetTimeEntryInputSchema, TimeEntryProjectSchema, TimeEntrySchema, UpdateTimeEntryInputSchema, DeleteTimeEntryInputSchema, DeletedTimeEntrySchema, DeletedTimeEntryExternalReferenceSchema, GetProjectInputSchema, UpdateProjectInputSchema, DeleteProjectInputSchema, DeletedProjectSchema, ListTimeEntriesInputSchema, TimeEntryPageSchema } from './models.js';
-import { ProviderID, ConnectorID, GetCompanyDefinition, UpdateCompanyDefinition, ListClientsDefinition, GetClientDefinition, UpdateClientDefinition, DeleteClientDefinition, ListContactsDefinition, GetContactDefinition, UpdateContactDefinition, DeleteContactDefinition, ListTasksDefinition, GetTaskDefinition, UpdateTaskDefinition, DeleteTaskDefinition, ListInvoicesDefinition, GetInvoiceDefinition, UpdateInvoiceDefinition, DeleteInvoiceDefinition, ListExpensesDefinition, GetExpenseDefinition, UpdateExpenseDefinition, DeleteExpenseDefinition, ListEstimatesDefinition, GetEstimateDefinition, UpdateEstimateDefinition, DeleteEstimateDefinition, ListUsersDefinition, GetUserDefinition, GetCurrentUserDefinition, UpdateUserDefinition, DeleteUserDefinition, ListProjectsDefinition, GetTimeEntryDefinition, UpdateTimeEntryDefinition, DeleteTimeEntryDefinition, DeleteTimeEntryExternalReferenceDefinition, GetProjectDefinition, UpdateProjectDefinition, DeleteProjectDefinition, ListTimeEntriesDefinition } from './definitions.js';
+import type { GetCompanyInput, CompanyRecord, UpdateCompanyInput, ListClientsInput, ClientRecord, ClientPage, GetClientInput, UpdateClientInput, DeleteClientInput, DeletedClient, ListContactsInput, ContactRecord, ContactPage, GetContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, ListTasksInput, TaskRecord, TaskPage, GetTaskInput, UpdateTaskInput, DeleteTaskInput, DeletedTask, ListInvoicesInput, InvoiceRecord, InvoicePage, GetInvoiceInput, UpdateInvoiceInput, DeleteInvoiceInput, DeletedInvoice, ListExpensesInput, ExpenseRecord, ExpensePage, GetExpenseInput, UpdateExpenseInput, DeleteExpenseInput, DeletedExpense, ListEstimatesInput, EstimateRecord, EstimatePage, GetEstimateInput, UpdateEstimateInput, DeleteEstimateInput, DeletedEstimate, ListUsersInput, UserRecord, UserPage, GetUserInput, GetCurrentUserInput, UpdateUserInput, DeleteUserInput, DeletedUser, ListProjectsInput, Project, ProjectPage, GetTimeEntryInput, TimeEntryProject, TimeEntry, UpdateTimeEntryInput, DeleteTimeEntryInput, DeletedTimeEntry, DeletedTimeEntryExternalReference, TimeEntryActionInput, GetProjectInput, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListTimeEntriesInput, TimeEntryPage } from './models.js';
+import { parseExactIntegerJSON, GetCompanyInputSchema, CompanyRecordSchema, UpdateCompanyInputSchema, ListClientsInputSchema, ClientRecordSchema, ClientPageSchema, GetClientInputSchema, UpdateClientInputSchema, DeleteClientInputSchema, DeletedClientSchema, ListContactsInputSchema, ContactRecordSchema, ContactPageSchema, GetContactInputSchema, UpdateContactInputSchema, DeleteContactInputSchema, DeletedContactSchema, ListTasksInputSchema, TaskRecordSchema, TaskPageSchema, GetTaskInputSchema, UpdateTaskInputSchema, DeleteTaskInputSchema, DeletedTaskSchema, ListInvoicesInputSchema, InvoiceRecordSchema, InvoicePageSchema, GetInvoiceInputSchema, UpdateInvoiceInputSchema, DeleteInvoiceInputSchema, DeletedInvoiceSchema, ListExpensesInputSchema, ExpenseRecordSchema, ExpensePageSchema, GetExpenseInputSchema, UpdateExpenseInputSchema, DeleteExpenseInputSchema, DeletedExpenseSchema, ListEstimatesInputSchema, EstimateRecordSchema, EstimatePageSchema, GetEstimateInputSchema, UpdateEstimateInputSchema, DeleteEstimateInputSchema, DeletedEstimateSchema, ListUsersInputSchema, UserRecordSchema, UserPageSchema, GetUserInputSchema, GetCurrentUserInputSchema, UpdateUserInputSchema, DeleteUserInputSchema, DeletedUserSchema, ListProjectsInputSchema, ProjectSchema, ProjectPageSchema, GetTimeEntryInputSchema, TimeEntryProjectSchema, TimeEntrySchema, UpdateTimeEntryInputSchema, DeleteTimeEntryInputSchema, DeletedTimeEntrySchema, DeletedTimeEntryExternalReferenceSchema, TimeEntryActionInputSchema, GetProjectInputSchema, UpdateProjectInputSchema, DeleteProjectInputSchema, DeletedProjectSchema, ListTimeEntriesInputSchema, TimeEntryPageSchema } from './models.js';
+import { ProviderID, ConnectorID, GetCompanyDefinition, UpdateCompanyDefinition, ListClientsDefinition, GetClientDefinition, UpdateClientDefinition, DeleteClientDefinition, ListContactsDefinition, GetContactDefinition, UpdateContactDefinition, DeleteContactDefinition, ListTasksDefinition, GetTaskDefinition, UpdateTaskDefinition, DeleteTaskDefinition, ListInvoicesDefinition, GetInvoiceDefinition, UpdateInvoiceDefinition, DeleteInvoiceDefinition, ListExpensesDefinition, GetExpenseDefinition, UpdateExpenseDefinition, DeleteExpenseDefinition, ListEstimatesDefinition, GetEstimateDefinition, UpdateEstimateDefinition, DeleteEstimateDefinition, ListUsersDefinition, GetUserDefinition, GetCurrentUserDefinition, UpdateUserDefinition, DeleteUserDefinition, ListProjectsDefinition, GetTimeEntryDefinition, UpdateTimeEntryDefinition, DeleteTimeEntryDefinition, DeleteTimeEntryExternalReferenceDefinition, StopTimeEntryDefinition, GetProjectDefinition, UpdateProjectDefinition, DeleteProjectDefinition, ListTimeEntriesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetCompanyInput in scripted cases. */
@@ -291,6 +291,10 @@ export const emptyDeletedTimeEntry: DeletedTimeEntry = DeletedTimeEntrySchema.pa
 });
 /** Go zero value for DeletedTimeEntryExternalReference in scripted cases. */
 export const emptyDeletedTimeEntryExternalReference: DeletedTimeEntryExternalReference = DeletedTimeEntryExternalReferenceSchema.parse({
+  "id": 0,
+});
+/** Go zero value for TimeEntryActionInput in scripted cases. */
+export const emptyTimeEntryActionInput: TimeEntryActionInput = TimeEntryActionInputSchema.parse({
   "id": 0,
 });
 /** Go zero value for GetProjectInput in scripted cases. */
@@ -984,6 +988,24 @@ export function deleteTimeEntryExternalReferenceDefaultAnswer(): Case<DeletedTim
 /** Default deleteTimeEntryExternalReference scenario. */
 export function deleteTimeEntryExternalReferenceDefault(): Case<DeletedTimeEntryExternalReference> { return deleteTimeEntryExternalReferenceDefaultAnswer(); }
 
+/** Script the stopped branch. */
+export function stopTimeEntryStopped(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("stopped", value, failure); }
+/** Script the notFound branch. */
+export function stopTimeEntryNotFound(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function stopTimeEntryProviderRejected(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function stopTimeEntryDefect(value: TimeEntry, failure?: Failure): Case<TimeEntry> { return branchCase("defect", value, failure); }
+/** Script a safe retry of stopTimeEntry. */
+export function stopTimeEntryRetry(failure: Failure, retryAfterMs = 0): Case<TimeEntry> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for stopTimeEntry. */
+export function stopTimeEntryDefaultAnswer(): Case<TimeEntry> {
+  const value = TimeEntrySchema.parse(parseExactIntegerJSON("{\"hours\":2.5,\"id\":4001,\"project\":{\"id\":3001},\"spentDate\":\"2026-10-28\"}"));
+  return branchCase("stopped", value);
+}
+/** Default stopTimeEntry scenario. */
+export function stopTimeEntryDefault(): Case<TimeEntry> { return stopTimeEntryDefaultAnswer(); }
+
 /** Script the found branch. */
 export function getProjectFound(value: Project, failure?: Failure): Case<Project> { return branchCase("found", value, failure); }
 /** Script the notFound branch. */
@@ -1101,6 +1123,7 @@ export class GeneratedMock implements Operations {
   readonly #updateTimeEntry: MockMutation<UpdateTimeEntryInput, TimeEntry>;
   readonly #deleteTimeEntry: MockMutation<DeleteTimeEntryInput, DeletedTimeEntry>;
   readonly #deleteTimeEntryExternalReference: MockMutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>;
+  readonly #stopTimeEntry: MockMutation<TimeEntryActionInput, TimeEntry>;
   readonly #getProject: MockQuery<GetProjectInput, Project>;
   readonly #updateProject: MockMutation<UpdateProjectInput, Project>;
   readonly #deleteProject: MockMutation<DeleteProjectInput, DeletedProject>;
@@ -1144,6 +1167,7 @@ export class GeneratedMock implements Operations {
     this.#updateTimeEntry = newMutation<UpdateTimeEntryInput, TimeEntry>(UpdateTimeEntryDefinition).default(updateTimeEntryDefault());
     this.#deleteTimeEntry = newMutation<DeleteTimeEntryInput, DeletedTimeEntry>(DeleteTimeEntryDefinition).default(deleteTimeEntryDefault());
     this.#deleteTimeEntryExternalReference = newMutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference>(DeleteTimeEntryExternalReferenceDefinition).default(deleteTimeEntryExternalReferenceDefault());
+    this.#stopTimeEntry = newMutation<TimeEntryActionInput, TimeEntry>(StopTimeEntryDefinition).default(stopTimeEntryDefault());
     this.#getProject = newQuery<GetProjectInput, Project>(GetProjectDefinition).default(getProjectDefault());
     this.#updateProject = newMutation<UpdateProjectInput, Project>(UpdateProjectDefinition).default(updateProjectDefault());
     this.#deleteProject = newMutation<DeleteProjectInput, DeletedProject>(DeleteProjectDefinition).default(deleteProjectDefault());
@@ -1188,6 +1212,7 @@ export class GeneratedMock implements Operations {
   updateTimeEntry(): MockMutation<UpdateTimeEntryInput, TimeEntry> { return this.#updateTimeEntry; }
   deleteTimeEntry(): MockMutation<DeleteTimeEntryInput, DeletedTimeEntry> { return this.#deleteTimeEntry; }
   deleteTimeEntryExternalReference(): MockMutation<DeleteTimeEntryInput, DeletedTimeEntryExternalReference> { return this.#deleteTimeEntryExternalReference; }
+  stopTimeEntry(): MockMutation<TimeEntryActionInput, TimeEntry> { return this.#stopTimeEntry; }
   getProject(): MockQuery<GetProjectInput, Project> { return this.#getProject; }
   updateProject(): MockMutation<UpdateProjectInput, Project> { return this.#updateProject; }
   deleteProject(): MockMutation<DeleteProjectInput, DeletedProject> { return this.#deleteProject; }
@@ -1229,6 +1254,7 @@ export class GeneratedMock implements Operations {
     this.#updateTimeEntry.assertNoFailures();
     this.#deleteTimeEntry.assertNoFailures();
     this.#deleteTimeEntryExternalReference.assertNoFailures();
+    this.#stopTimeEntry.assertNoFailures();
     this.#getProject.assertNoFailures();
     this.#updateProject.assertNoFailures();
     this.#deleteProject.assertNoFailures();

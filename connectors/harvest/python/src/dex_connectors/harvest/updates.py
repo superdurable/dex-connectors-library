@@ -32,6 +32,7 @@ from dex_connectors.sdk.providerhttp import (
     send_traced,
 )
 
+from . import models
 from ._provider_json import is_definite_refusal, provider_fields, reject_nonfinite_json_number
 
 if TYPE_CHECKING:
@@ -91,6 +92,11 @@ class HarvestUpdate(Generic[Input, Output]):
             or (payload.get("due_date") and payload.get("payment_term") not in (None, "", "custom"))
         ):
             return self._failed("defect", FailureKind.VALIDATION, "Invalid Harvest update fields")
+        return await self._send_patch(call, path, payload, "updated")
+
+    async def _send_patch(
+        self, call: Call, path: str, payload: dict[str, Any] | None, success: str
+    ) -> MutationAttempt[Output]:
         try:
             key = (await self._client.credentials.resolve(call)).api_key.reveal()
         except Exception:
@@ -140,7 +146,7 @@ class HarvestUpdate(Generic[Input, Output]):
                     return MutationAttempt.retry(
                         self._failure(FailureKind.PROTOCOL, "Invalid Harvest update confirmation")
                     )
-                return MutationAttempt.branch_result("updated", record, Receipt())
+                return MutationAttempt.branch_result(success, record, Receipt())
             if status < 400:
                 return MutationAttempt.retry(
                     self._failure(FailureKind.PROTOCOL, "Unexpected Harvest update status")
@@ -157,6 +163,74 @@ class HarvestUpdate(Generic[Input, Output]):
             return MutationAttempt.retry(
                 self._failure(FailureKind.AVAILABILITY, "Harvest update outcome is unknown")
             )
+        finally:
+            await response.aclose()
+
+
+class HarvestTimerStop(HarvestUpdate[models.TimeEntryActionInput, models.TimeEntry]):
+    """Stop a timer, reading its running state before repeating a previous attempt."""
+
+    async def invoke(
+        self, call: Call, input: models.TimeEntryActionInput
+    ) -> MutationAttempt[models.TimeEntry]:
+        """Send one stop request when the timer still needs confirmation."""
+        if not isinstance(input, models.TimeEntryActionInput) or not _positive_id(input.id):
+            return self._failed("defect", FailureKind.VALIDATION, "Invalid Harvest time entry ID")
+        path = f"/time_entries/{input.id}"
+        if call.context is not None and call.context.attempt > 1:
+            confirmation = await self._read_timer(call, path)
+            if confirmation is not None:
+                return confirmation
+        return await self._send_patch(call, path + "/stop", None, "stopped")
+
+    async def _read_timer(self, call: Call, path: str) -> MutationAttempt[models.TimeEntry] | None:
+        try:
+            key = (await self._client.credentials.resolve(call)).api_key.reveal()
+            if not key or not is_header_safe_credential(key):
+                raise ValueError("Invalid Harvest token")
+        except Exception:
+            return MutationAttempt.retry(
+                self._failure(FailureKind.AUTHENTICATION, "Cannot confirm the earlier stop")
+            )
+        try:
+            request = self._client.http_client.build_request(
+                "GET", self._client.base_url + path, headers=self._client._account_headers(key)
+            )
+        except (httpx.HTTPError, ValueError):
+            return self._failed("defect", FailureKind.LOCAL_DEFECT, "Cannot build the timer read-back")
+        try:
+            response, _ = await send_traced(self._client.http_client, request)
+        except ProviderTransportError:
+            return MutationAttempt.retry(self._failure(FailureKind.TRANSPORT, "Cannot read the timer state"))
+        try:
+            if response.status_code == 404:
+                return self._failed("notFound", FailureKind.NOT_FOUND, "Harvest time entry was not found")
+            if response.status_code != 200:
+                return MutationAttempt.retry(
+                    self._failure(FailureKind.AVAILABILITY, "Timer read-back is unavailable")
+                )
+            try:
+                body = await read_bounded_body(response, self._client.max_response_bytes)
+            except (BodyTooLargeError, ProviderTransportError):
+                return MutationAttempt.retry(
+                    self._failure(FailureKind.TRANSPORT, "Timer read-back was interrupted")
+                )
+            try:
+                document = json.loads(
+                    body.decode("utf-8", errors="replace"),
+                    object_hook=provider_fields,
+                    parse_constant=reject_nonfinite_json_number,
+                )
+                if not isinstance(document, dict) or type(document.get("is_running")) is not bool:
+                    raise ValueError("Missing Harvest timer state")
+                if document["is_running"]:
+                    return None
+                record = self._decode(document)
+            except (ValueError, TypeError, OverflowError, RecursionError):
+                return MutationAttempt.retry(
+                    self._failure(FailureKind.PROTOCOL, "Invalid Harvest timer state")
+                )
+            return MutationAttempt.branch_result("stopped", record, Receipt())
         finally:
             await response.aclose()
 

@@ -56,6 +56,7 @@ UPDATE_TASK_OPERATION_ID = "updateTask"
 UPDATE_INVOICE_OPERATION_ID = "updateInvoice"
 UPDATE_EXPENSE_OPERATION_ID = "updateExpense"
 UPDATE_ESTIMATE_OPERATION_ID = "updateEstimate"
+STOP_TIME_ENTRY_OPERATION_ID = "stopTimeEntry"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -63,6 +64,7 @@ INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+STOPPED = "stopped"
 UPDATED = "updated"
 
 GET_COMPANY_DEFINITION = QueryDefinition(
@@ -664,6 +666,21 @@ UPDATE_ESTIMATE_DEFINITION = MutationDefinition(
         BranchDefinition(UPDATED, "Harvest confirmed the estimate result.", False),
         BranchDefinition(NOT_FOUND, "The estimate ID does not exist.", True),
         BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the estimate operation.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=45),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+STOP_TIME_ENTRY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, STOP_TIME_ENTRY_OPERATION_ID),
+    (
+        BranchDefinition(STOPPED, "Harvest confirmed the time-entry result.", False),
+        BranchDefinition(NOT_FOUND, "The time entry does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Harvest rejected the operation.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(

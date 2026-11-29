@@ -946,3 +946,13 @@ class UpdateEstimateInput:
 
 
 setattr(UpdateEstimateInput, '__module__', 'dex_connectors.harvest.models')
+
+
+# TimeEntryActionInput identifies a running time entry for a state change.
+@dataclass(frozen=True, slots=True)
+class TimeEntryActionInput:
+    # ID is the positive time-entry ID.
+    id: int = 0
+
+
+setattr(TimeEntryActionInput, '__module__', 'dex_connectors.harvest.models')

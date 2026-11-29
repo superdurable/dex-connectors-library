@@ -635,6 +635,11 @@ export interface DeletedTimeEntryExternalReference {
   /** ID is the Harvest time-entry ID. */
   "id": SignedInteger;
 }
+/** TimeEntryActionInput identifies a running time entry for a state change. */
+export interface TimeEntryActionInput {
+  /** ID is the positive time-entry ID. */
+  "id": SignedInteger;
+}
 /** GetProjectInput identifies one Harvest project. */
 export interface GetProjectInput {
   /** ID is the positive Harvest project ID. */
@@ -1093,6 +1098,11 @@ export const DeletedTimeEntrySchema = z.strictObject({
 export const DeletedTimeEntryExternalReferenceSchema = z.strictObject({
   "id": signedIntegerSchema,
 }) satisfies z.ZodType<DeletedTimeEntryExternalReference>;
+
+/** Runtime validator for TimeEntryActionInput. */
+export const TimeEntryActionInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<TimeEntryActionInput>;
 
 /** Runtime validator for GetProjectInput. */
 export const GetProjectInputSchema = z.strictObject({
