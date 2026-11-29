@@ -1,6 +1,6 @@
 # Agora connector for Python
 
-Install `dex-connector-agora==0.1.0`. The package implements `listRunningAgents`
+Install `dex-connector-agora==0.1.1`. The package implements `listRunningAgents`
 with the same four branches and retry classification as the Go connector.
 
 The Query reads one page of running agents from Agora's

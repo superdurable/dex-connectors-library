@@ -17,7 +17,7 @@ func TestLanguageCapabilitiesCommandUsesValidatedManifest(t *testing.T) {
 	var output bytes.Buffer
 	manifestPath := filepath.Join("..", "..", "connectors", "newsapi", "connector.yaml")
 	require.NoError(t, languageCapabilitiesCommand(manifestPath, "python", &output))
-	require.JSONEq(t, `{"operations":["searchArticles"],"triggers":[]}`, output.String())
+	require.JSONEq(t, `{"operations":["searchArticles","getTopHeadlines","listSources"],"triggers":[]}`, output.String())
 	output.Reset()
 	require.ErrorContains(t, languageCapabilitiesCommand(manifestPath, "ruby", &output), "unsupported language")
 }
