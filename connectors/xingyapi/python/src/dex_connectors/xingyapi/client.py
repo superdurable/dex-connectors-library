@@ -3,6 +3,7 @@
 """Xingyapi provider transport and Go-compatible Query decisions."""
 
 import json
+import re
 from datetime import UTC, datetime
 
 import httpx
@@ -34,6 +35,59 @@ def _opaque(value: str, limit: int = 1024) -> bool:
     return (
         isinstance(value, str) and 0 < len(value) <= limit and all(0x20 < ord(char) < 0x7F for char in value)
     )
+
+
+class _NumberToken(str):
+    """Retain the provider's decimal spelling for account IDs."""
+
+
+class _ObjectFields(list):
+    """Preserve field order when the provider repeats part of its status record."""
+
+
+def _status_fields(body: bytes) -> tuple[bool, int, str, str]:
+    fields = json.loads(
+        body.decode("utf-8", errors="replace"),
+        object_pairs_hook=_ObjectFields,
+        parse_int=_NumberToken,
+        parse_float=_NumberToken,
+        parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid number")),
+    )
+    if not isinstance(fields, _ObjectFields):
+        raise ValueError("invalid status")
+    ok = code = None
+    message = account_id = ""
+    for name, value in fields:
+        name = name.lower().replace("ſ", "s")
+        if name == "ok":
+            if value is not None and type(value) is not bool:
+                raise ValueError("invalid status flag")
+            ok = value
+        elif name == "code":
+            if value is None:
+                code = None
+            elif isinstance(value, _NumberToken) and re.fullmatch(r"-?[0-9]{1,19}", value):
+                code = int(value)
+                if not -(1 << 63) <= code < 1 << 63:
+                    raise ValueError("invalid status code")
+            else:
+                raise ValueError("invalid status code")
+        elif name == "message" and value is not None:
+            if type(value) is not str:
+                raise ValueError("invalid status message")
+            message = value
+        elif name == "data":
+            if value is None:
+                account_id = ""
+            elif isinstance(value, _ObjectFields):
+                for field, raw_id in value:
+                    if field.lower() == "uin":
+                        account_id = str(raw_id) if isinstance(raw_id, str) else ""
+            else:
+                raise ValueError("invalid status data")
+    if ok is None or code is None:
+        raise ValueError("missing status")
+    return ok, code, message, account_id
 
 
 class Client:
@@ -93,10 +147,6 @@ class GetInstanceOnlineStatusOperation:
     def _request(
         self, input: GetInstanceOnlineStatusInput, credentials: Credentials
     ) -> httpx.Request | QueryAttempt[GetInstanceOnlineStatusOutput]:
-        import re
-
-        if re.fullmatch(r"inst_[A-Za-z0-9_-]{1,128}", input.instance_guid) is None:
-            return self._branch("defect", FailureKind.VALIDATION)
         token = credentials.api_key.reveal()
         if not _opaque(token):
             return self._branch("defect", FailureKind.AUTHENTICATION)
@@ -108,25 +158,13 @@ class GetInstanceOnlineStatusOperation:
         )
 
     def _decode(
-        self, wire: object, input: GetInstanceOnlineStatusInput
+        self, body: bytes, delay: float
     ) -> GetInstanceOnlineStatusOutput | QueryAttempt[GetInstanceOnlineStatusOutput] | None:
-        import re
-
-        if (
-            not isinstance(wire, dict)
-            or type(wire.get("ok")) is not bool
-            or type(wire.get("code")) is not int
-        ):
-            return None
-        code = wire["code"]
-        if (
-            code == 50001
-            and wire["ok"] is False
-            and wire.get("message") == "no account is currently logged in on this device"
-        ):
+        ok, code, message, account_id = _status_fields(body)
+        if code == 50001 and not ok and message == "no account is currently logged in on this device":
             return GetInstanceOnlineStatusOutput(is_online=False)
         if code == 50000:
-            return self._retry(FailureKind.AVAILABILITY)
+            return self._retry(FailureKind.AVAILABILITY, delay)
         if code != 0:
             kind = (
                 FailureKind.AUTHENTICATION
@@ -136,13 +174,7 @@ class GetInstanceOnlineStatusOperation:
                 else FailureKind.PROVIDER_REJECTION
             )
             return self._branch("providerRejected", kind)
-        data = wire.get("data")
-        if wire["ok"] is not True or not isinstance(data, dict):
-            return None
-        account_id = data.get("uin")
-        if type(account_id) is int:
-            account_id = str(account_id)
-        if not isinstance(account_id, str) or re.fullmatch(r"[0-9]{1,20}", account_id) is None:
+        if not ok or re.fullmatch(r"[0-9]{1,20}", account_id) is None:
             return None
         return GetInstanceOnlineStatusOutput(
             is_online=account_id != "0", account_id="" if account_id == "0" else account_id
@@ -152,7 +184,8 @@ class GetInstanceOnlineStatusOperation:
         self, call: Call, input: GetInstanceOnlineStatusInput
     ) -> QueryAttempt[GetInstanceOnlineStatusOutput]:
         """Read one bounded provider response without persisting credentials."""
-        if not isinstance(input, GetInstanceOnlineStatusInput):
+        if (not isinstance(input, GetInstanceOnlineStatusInput) or not isinstance(input.instance_guid, str)
+                or re.fullmatch(r"inst_[A-Za-z0-9_-]{1,128}", input.instance_guid) is None):
             return self._branch("defect", FailureKind.VALIDATION)
         try:
             credentials = await self.client.credentials.resolve(call)
@@ -190,10 +223,9 @@ class GetInstanceOnlineStatusOperation:
         finally:
             await response.aclose()
         try:
-            wire = json.loads(body)
+            result = self._decode(body, delay)
         except (ValueError, UnicodeDecodeError):
             return self._branch("invalidResponse", FailureKind.PROTOCOL)
-        result = self._decode(wire, input)
         if isinstance(result, QueryAttempt):
             return result
         if result is None:

@@ -10,6 +10,8 @@ metadata:
 spec:
   provider: esign
   languages:
+    java: {version: v0.1.0, operations: [getSignFlowStatus], triggers: []}
+    rust: {version: v0.1.0, operations: [getSignFlowStatus], triggers: []}
     python:
       version: v0.1.0
       package: dex-connector-esign
