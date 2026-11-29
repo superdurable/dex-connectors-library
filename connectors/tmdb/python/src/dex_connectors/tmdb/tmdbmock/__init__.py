@@ -11,9 +11,87 @@ from .._generated.mock import Mock as Mock
 from .._generated.mock import get_movie_default as get_movie_default
 from .._generated.mock import get_movie_found as get_movie_found
 from .._generated.mock import get_movie_not_found as get_movie_not_found
+from .._generated.mock import (
+    get_person_default as get_person_default,
+)
+from .._generated.mock import (
+    get_person_defect as get_person_defect,
+)
+from .._generated.mock import (
+    get_person_found as get_person_found,
+)
+from .._generated.mock import (
+    get_person_invalid_response as get_person_invalid_response,
+)
+from .._generated.mock import (
+    get_person_not_found as get_person_not_found,
+)
+from .._generated.mock import (
+    get_person_provider_rejected as get_person_provider_rejected,
+)
+from .._generated.mock import (
+    get_person_retry as get_person_retry,
+)
+from .._generated.mock import (
+    get_tv_default as get_tv_default,
+)
+from .._generated.mock import (
+    get_tv_defect as get_tv_defect,
+)
+from .._generated.mock import (
+    get_tv_found as get_tv_found,
+)
+from .._generated.mock import (
+    get_tv_invalid_response as get_tv_invalid_response,
+)
+from .._generated.mock import (
+    get_tv_not_found as get_tv_not_found,
+)
+from .._generated.mock import (
+    get_tv_provider_rejected as get_tv_provider_rejected,
+)
+from .._generated.mock import (
+    get_tv_retry as get_tv_retry,
+)
 from .._generated.mock import search_movies_default as search_movies_default
 from .._generated.mock import search_movies_provider_rejected as search_movies_provider_rejected
 from .._generated.mock import search_movies_searched as search_movies_searched
+from .._generated.mock import (
+    search_people_default as search_people_default,
+)
+from .._generated.mock import (
+    search_people_defect as search_people_defect,
+)
+from .._generated.mock import (
+    search_people_invalid_response as search_people_invalid_response,
+)
+from .._generated.mock import (
+    search_people_provider_rejected as search_people_provider_rejected,
+)
+from .._generated.mock import (
+    search_people_retry as search_people_retry,
+)
+from .._generated.mock import (
+    search_people_searched as search_people_searched,
+)
+from .._generated.mock import (
+    search_tv_default as search_tv_default,
+)
+from .._generated.mock import (
+    search_tv_defect as search_tv_defect,
+)
+from .._generated.mock import (
+    search_tv_invalid_response as search_tv_invalid_response,
+)
+from .._generated.mock import (
+    search_tv_provider_rejected as search_tv_provider_rejected,
+)
+from .._generated.mock import (
+    search_tv_retry as search_tv_retry,
+)
+from .._generated.mock import (
+    search_tv_searched as search_tv_searched,
+)
 from ..client import CONNECTOR_ID as CONNECTOR_ID
 from ..client import FOUND as FOUND
 from ..client import GET_MOVIE_DEFINITION as GET_MOVIE_DEFINITION
@@ -29,6 +107,32 @@ from ..models import MoviePage as MoviePage
 from ..models import SearchMoviesInput as SearchMoviesInput
 
 __all__ = [
+    "search_tv_searched",
+    "search_tv_provider_rejected",
+    "search_tv_invalid_response",
+    "search_tv_defect",
+    "search_tv_retry",
+    "search_tv_default",
+    "get_tv_found",
+    "get_tv_not_found",
+    "get_tv_provider_rejected",
+    "get_tv_invalid_response",
+    "get_tv_defect",
+    "get_tv_retry",
+    "get_tv_default",
+    "search_people_searched",
+    "search_people_provider_rejected",
+    "search_people_invalid_response",
+    "search_people_defect",
+    "search_people_retry",
+    "search_people_default",
+    "get_person_found",
+    "get_person_not_found",
+    "get_person_provider_rejected",
+    "get_person_invalid_response",
+    "get_person_defect",
+    "get_person_retry",
+    "get_person_default",
     "Mock",
     "search_movies_searched",
     "search_movies_provider_rejected",

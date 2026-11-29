@@ -9,29 +9,45 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_MOVIE_DEFINITION, SEARCH_MOVIES_DEFINITION
-from ..models import GetMovieInput, Movie, MoviePage, SearchMoviesInput
+from .definitions import CONNECTOR_ID, GET_MOVIE_DEFINITION, GET_PERSON_DEFINITION, GET_TV_DEFINITION, SEARCH_MOVIES_DEFINITION, SEARCH_PEOPLE_DEFINITION, SEARCH_TV_DEFINITION
+from ..models import GetMovieInput, GetPersonInput, GetTVInput, Movie, MoviePage, PeoplePage, Person, SearchMoviesInput, SearchPeopleInput, SearchTVInput, TVPage, TVSeries
 
 class Connection:
 
-    __slots__ = ('_search_movies', '_get_movie', '_client', 'reference')
+    __slots__ = ('_search_movies', '_get_movie', '_search_tv', '_get_tv', '_search_people', '_get_person', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         search_movies: Query[SearchMoviesInput, MoviePage],
         get_movie: Query[GetMovieInput, Movie],
+        search_tv: Query[SearchTVInput, TVPage],
+        get_tv: Query[GetTVInput, TVSeries],
+        search_people: Query[SearchPeopleInput, PeoplePage],
+        get_person: Query[GetPersonInput, Person],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or search_movies is None or get_movie is None:
+        if reference.provider != CONNECTOR_ID or search_movies is None or get_movie is None or search_tv is None or get_tv is None or search_people is None or get_person is None:
             raise ValueError("TMDB connection provider and operations are required")
         if search_movies.definition().operation != SEARCH_MOVIES_DEFINITION.operation:
             raise ValueError("TMDB connection operation identity differs")
         if get_movie.definition().operation != GET_MOVIE_DEFINITION.operation:
             raise ValueError("TMDB connection operation identity differs")
+        if search_tv.definition().operation != SEARCH_TV_DEFINITION.operation:
+            raise ValueError("TMDB connection operation identity differs")
+        if get_tv.definition().operation != GET_TV_DEFINITION.operation:
+            raise ValueError("TMDB connection operation identity differs")
+        if search_people.definition().operation != SEARCH_PEOPLE_DEFINITION.operation:
+            raise ValueError("TMDB connection operation identity differs")
+        if get_person.definition().operation != GET_PERSON_DEFINITION.operation:
+            raise ValueError("TMDB connection operation identity differs")
         self.reference = reference
         self._search_movies = search_movies
         self._get_movie = get_movie
+        self._search_tv = search_tv
+        self._get_tv = get_tv
+        self._search_people = search_people
+        self._get_person = get_person
         self._client = client
 
     def search_movies(self) -> Query[SearchMoviesInput, MoviePage]:
@@ -39,6 +55,18 @@ class Connection:
 
     def get_movie(self) -> Query[GetMovieInput, Movie]:
         return self._get_movie
+
+    def search_tv(self) -> Query[SearchTVInput, TVPage]:
+        return self._search_tv
+
+    def get_tv(self) -> Query[GetTVInput, TVSeries]:
+        return self._get_tv
+
+    def search_people(self) -> Query[SearchPeopleInput, PeoplePage]:
+        return self._search_people
+
+    def get_person(self) -> Query[GetPersonInput, Person]:
+        return self._get_person
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +84,7 @@ setattr(Connection, '__module__', 'dex_connectors.tmdb.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("TMDB client is required")
-    return Connection(reference, client.search_movies(), client.get_movie(), client)
+    return Connection(reference, client.search_movies(), client.get_movie(), client.search_tv(), client.get_tv(), client.search_people(), client.get_person(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.tmdb.connection')
 
@@ -64,9 +92,13 @@ setattr(new_connection, '__module__', 'dex_connectors.tmdb.connection')
 def new_connection_with_operations(
     search_movies: Query[SearchMoviesInput, MoviePage],
     get_movie: Query[GetMovieInput, Movie],
+    search_tv: Query[SearchTVInput, TVPage],
+    get_tv: Query[GetTVInput, TVSeries],
+    search_people: Query[SearchPeopleInput, PeoplePage],
+    get_person: Query[GetPersonInput, Person],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, search_movies, get_movie)
+    return Connection(reference, search_movies, get_movie, search_tv, get_tv, search_people, get_person)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.tmdb.connection')
 

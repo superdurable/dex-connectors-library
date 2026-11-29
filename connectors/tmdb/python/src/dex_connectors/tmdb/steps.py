@@ -19,7 +19,19 @@ from ._generated.steps import (
     new_get_movie_step as new_get_movie_step,
 )
 from ._generated.steps import (
+    new_get_person_step as new_get_person_step,
+)
+from ._generated.steps import (
+    new_get_tv_step as new_get_tv_step,
+)
+from ._generated.steps import (
     new_search_movies_step as new_search_movies_step,
+)
+from ._generated.steps import (
+    new_search_people_step as new_search_people_step,
+)
+from ._generated.steps import (
+    new_search_tv_step as new_search_tv_step,
 )
 from .connection import Connection as Connection
 from .models import GetMovieInput as GetMovieInput

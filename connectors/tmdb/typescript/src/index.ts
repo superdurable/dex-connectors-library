@@ -1,22 +1,30 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { SecretString, type CredentialProvider } from '@superdurable/connectors-sdk';
+import { SecretString, type ConnectionRef, type CredentialProvider } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { z } from 'zod';
 import { TMDBClient } from './client.js';
-import { newConnection, type Connection } from './generated/connection.js';
+import { Connection, type Operations } from './generated/connection.js';
 import { ConnectorID } from './generated/definitions.js';
 import type { Config, Credentials } from './generated/models.js';
 
 export { TMDBClient } from './client.js';
 export type { TMDBClientOptions, TMDBRequestSender } from './client.js';
-export { SearchMoviesOperation, GetMovieOperation } from './operations.js';
-export { newSearchMoviesStep, newGetMovieStep } from './generated/steps.js';
-export { newConnection, Connection } from './generated/connection.js';
+export { SearchTVOperation, GetTVOperation, SearchPeopleOperation, GetPersonOperation, SearchMoviesOperation, GetMovieOperation } from './operations.js';
+export { newSearchTVStep, newGetTVStep, newSearchPeopleStep, newGetPersonStep, newSearchMoviesStep, newGetMovieStep } from './generated/steps.js';
+export { Connection } from './generated/connection.js';
 export * from './generated/definitions.js';
-export type { Config, Credentials, SearchMoviesInput, GetMovieInput, Movie, MoviePage } from './generated/models.js';
-export { SearchMoviesInputSchema, GetMovieInputSchema } from './generated/models.js';
+export type { SearchTVInput, GetTVInput, SearchPeopleInput, GetPersonInput, TVPage, TVSeries, PeoplePage, Person, SignedInteger, Config, Credentials, SearchMoviesInput, GetMovieInput, Movie, MoviePage } from './generated/models.js';
+export { SearchTVInputSchema, GetTVInputSchema, SearchPeopleInputSchema, GetPersonInputSchema, exactIntegerJSONCodec, parseExactIntegerJSON, SearchMoviesInputSchema, GetMovieInputSchema } from './generated/models.js';
+
+/** Bind a TMDB client or a custom implementation of the original movie queries. */
+export function newConnection<T extends Pick<Operations, 'searchMovies' | 'getMovie'>>(
+  client: T, reference: ConnectionRef,
+): Connection<T> {
+  if (!client) throw new TypeError('connector client is required');
+  return new Connection(reference, client);
+}
 
 /** Bind one configured Dex Web connection and resolve its secret for each call. */
 export function newProjectConnection(project: LoadedProject, connectionName: string): Connection {

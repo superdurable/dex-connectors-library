@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchMoviesInput, MoviePage, GetMovieInput, Movie } from './models.js';
+import type { SearchMoviesInput, MoviePage, GetMovieInput, Movie, SearchTVInput, TVPage, GetTVInput, TVSeries, SearchPeopleInput, PeoplePage, GetPersonInput, Person } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,14 @@ export interface Operations {
   searchMovies(): Query<SearchMoviesInput, MoviePage>;
   /** Invoke getMovie through this connection. */
   getMovie(): Query<GetMovieInput, Movie>;
+  /** Invoke searchTV through this connection. */
+  searchTV(): Query<SearchTVInput, TVPage>;
+  /** Invoke getTV through this connection. */
+  getTV(): Query<GetTVInput, TVSeries>;
+  /** Invoke searchPeople through this connection. */
+  searchPeople(): Query<SearchPeopleInput, PeoplePage>;
+  /** Invoke getPerson through this connection. */
+  getPerson(): Query<GetPersonInput, Person>;
 }
 
 /** Named connector connection kept outside Flow state. */

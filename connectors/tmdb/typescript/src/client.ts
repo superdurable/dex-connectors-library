@@ -4,7 +4,7 @@
 import { SecretString, type Call, type CredentialProvider, type Failure } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import type { Config, Credentials } from './generated/models.js';
-import { GetMovieOperation, SearchMoviesOperation } from './operations.js';
+import { SearchTVOperation, GetTVOperation, SearchPeopleOperation, GetPersonOperation, GetMovieOperation, SearchMoviesOperation } from './operations.js';
 
 /** HTTP transport dependency for provider tests. */
 export type TMDBRequestSender = (request: ProviderRequest) => Promise<ProviderResponse>;
@@ -44,6 +44,18 @@ export class TMDBClient {
 
   /** Bind the movie search Query. */ searchMovies(): SearchMoviesOperation { return new SearchMoviesOperation(this); }
   /** Bind the movie lookup Query. */ getMovie(): GetMovieOperation { return new GetMovieOperation(this); }
+
+  /** Bind the TMDB TV series search. */
+  searchTV(): SearchTVOperation { return new SearchTVOperation(this); }
+
+  /** Bind the TMDB TV series lookup. */
+  getTV(): GetTVOperation { return new GetTVOperation(this); }
+
+  /** Bind the TMDB people search. */
+  searchPeople(): SearchPeopleOperation { return new SearchPeopleOperation(this); }
+
+  /** Bind the TMDB person lookup. */
+  getPerson(): GetPersonOperation { return new GetPersonOperation(this); }
 
   /** Resolve credentials and classify one GET attempt. */
   async exchange(call: Call, operation: string, path: string, hasNotFoundBranch: boolean): Promise<ExchangeResult> {

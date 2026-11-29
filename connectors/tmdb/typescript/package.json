@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-tmdb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "TMDB connector for Dex TypeScript applications",
   "repository": {
@@ -38,8 +38,8 @@
     "lint": "eslint src test examples",
     "test": "vitest run --exclude 'test/integration.test.ts'",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "example:movie-search": "tsx examples/movie-search/main.ts",
-    "integration:movie-search": "vitest run test/integration.test.ts"
+    "example:movie-search": "npm run build && tsx examples/movie-search/main.ts",
+    "integration:movie-search": "npm run build && vitest run test/integration.test.ts"
   },
   "dependencies": {
     "@superdurable/connectors-sdk": "0.1.0",

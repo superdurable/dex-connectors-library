@@ -6,10 +6,9 @@ import { SecretString, type Call } from '@superdurable/connectors-sdk';
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { answerRecordedRequest, ExchangeRecorder, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { TMDBClient } from '../src/client.js';
-import { GetMovieInputSchema, SearchMoviesInputSchema } from '../src/generated/models.js';
+import { SearchTVInputSchema, GetTVInputSchema, SearchPeopleInputSchema, GetPersonInputSchema, GetMovieInputSchema, SearchMoviesInputSchema } from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/tmdb/scenarios.json', import.meta.url))
-  .filter(scenario => scenario.operation === 'searchMovies' || scenario.operation === 'getMovie');
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/tmdb/scenarios.json', import.meta.url));
 const connection = { provider: 'tmdb', name: 'tmdb' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeTMDB));
@@ -23,5 +22,9 @@ async function invokeTMDB(scenario: Scenario, recorder: ExchangeRecorder) {
     { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
   if (scenario.operation === 'searchMovies') return client.searchMovies().invoke(call, SearchMoviesInputSchema.parse(scenario.input));
   if (scenario.operation === 'getMovie') return client.getMovie().invoke(call, GetMovieInputSchema.parse(scenario.input));
+  if (scenario.operation === 'searchTV') return client.searchTV().invoke(call, SearchTVInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getTV') return client.getTV().invoke(call, GetTVInputSchema.parse(scenario.input));
+  if (scenario.operation === 'searchPeople') return client.searchPeople().invoke(call, SearchPeopleInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getPerson') return client.getPerson().invoke(call, GetPersonInputSchema.parse(scenario.input));
   throw new Error(`unknown TMDB operation ${scenario.operation}`);
 }

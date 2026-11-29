@@ -70,3 +70,127 @@ export const GetMovieDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getMovie. */
 export const GetMovieMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchTV. */
+export const SearchTVBranch = {
+  Searched: "searched",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TMDB returned a TV search page. */
+export const SearchTVBranchSearched = SearchTVBranch.Searched;
+/** TMDB definitively rejected the search. */
+export const SearchTVBranchProviderRejected = SearchTVBranch.ProviderRejected;
+/** TMDB returned incomplete or oversized JSON. */
+export const SearchTVBranchInvalidResponse = SearchTVBranch.InvalidResponse;
+/** The search input or connection is invalid. */
+export const SearchTVBranchDefect = SearchTVBranch.Defect;
+/** Manifest definition for searchTV. */
+export const SearchTVDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchTV" },
+  branches: [
+    { id: "searched", description: "TMDB returned a TV search page." },
+    { id: "providerRejected", description: "TMDB definitively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "TMDB returned incomplete or oversized JSON.", optional: true },
+    { id: "defect", description: "The search input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchTV. */
+export const SearchTVMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTV. */
+export const GetTVBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TMDB returned the series. */
+export const GetTVBranchFound = GetTVBranch.Found;
+/** The series does not exist. */
+export const GetTVBranchNotFound = GetTVBranch.NotFound;
+/** TMDB definitively rejected the request. */
+export const GetTVBranchProviderRejected = GetTVBranch.ProviderRejected;
+/** TMDB returned incomplete or oversized JSON. */
+export const GetTVBranchInvalidResponse = GetTVBranch.InvalidResponse;
+/** The series ID or connection is invalid. */
+export const GetTVBranchDefect = GetTVBranch.Defect;
+/** Manifest definition for getTV. */
+export const GetTVDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTV" },
+  branches: [
+    { id: "found", description: "TMDB returned the series." },
+    { id: "notFound", description: "The series does not exist.", optional: true },
+    { id: "providerRejected", description: "TMDB definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "TMDB returned incomplete or oversized JSON.", optional: true },
+    { id: "defect", description: "The series ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTV. */
+export const GetTVMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchPeople. */
+export const SearchPeopleBranch = {
+  Searched: "searched",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TMDB returned a person search page. */
+export const SearchPeopleBranchSearched = SearchPeopleBranch.Searched;
+/** TMDB definitively rejected the search. */
+export const SearchPeopleBranchProviderRejected = SearchPeopleBranch.ProviderRejected;
+/** TMDB returned incomplete or oversized JSON. */
+export const SearchPeopleBranchInvalidResponse = SearchPeopleBranch.InvalidResponse;
+/** The search input or connection is invalid. */
+export const SearchPeopleBranchDefect = SearchPeopleBranch.Defect;
+/** Manifest definition for searchPeople. */
+export const SearchPeopleDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchPeople" },
+  branches: [
+    { id: "searched", description: "TMDB returned a person search page." },
+    { id: "providerRejected", description: "TMDB definitively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "TMDB returned incomplete or oversized JSON.", optional: true },
+    { id: "defect", description: "The search input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchPeople. */
+export const SearchPeopleMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPerson. */
+export const GetPersonBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TMDB returned the person. */
+export const GetPersonBranchFound = GetPersonBranch.Found;
+/** The person does not exist. */
+export const GetPersonBranchNotFound = GetPersonBranch.NotFound;
+/** TMDB definitively rejected the request. */
+export const GetPersonBranchProviderRejected = GetPersonBranch.ProviderRejected;
+/** TMDB returned incomplete or oversized JSON. */
+export const GetPersonBranchInvalidResponse = GetPersonBranch.InvalidResponse;
+/** The person ID or connection is invalid. */
+export const GetPersonBranchDefect = GetPersonBranch.Defect;
+/** Manifest definition for getPerson. */
+export const GetPersonDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPerson" },
+  branches: [
+    { id: "found", description: "TMDB returned the person." },
+    { id: "notFound", description: "The person does not exist.", optional: true },
+    { id: "providerRejected", description: "TMDB definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "TMDB returned incomplete or oversized JSON.", optional: true },
+    { id: "defect", description: "The person ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPerson. */
+export const GetPersonMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

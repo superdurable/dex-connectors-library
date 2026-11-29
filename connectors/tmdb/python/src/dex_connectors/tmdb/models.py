@@ -6,11 +6,35 @@ from ._generated.models import (
     GetMovieInput as GetMovieInput,
 )
 from ._generated.models import (
+    GetPersonInput as GetPersonInput,
+)
+from ._generated.models import (
+    GetTVInput as GetTVInput,
+)
+from ._generated.models import (
     Movie as Movie,
 )
 from ._generated.models import MoviePage as MoviePage
 from ._generated.models import (
+    PeoplePage as PeoplePage,
+)
+from ._generated.models import (
+    Person as Person,
+)
+from ._generated.models import (
     SearchMoviesInput as SearchMoviesInput,
+)
+from ._generated.models import (
+    SearchPeopleInput as SearchPeopleInput,
+)
+from ._generated.models import (
+    SearchTVInput as SearchTVInput,
+)
+from ._generated.models import (
+    TVPage as TVPage,
+)
+from ._generated.models import (
+    TVSeries as TVSeries,
 )
 
 MoviePage.__doc__ = "One page of movie matches and TMDB's page and result totals."

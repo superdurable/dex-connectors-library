@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-tmdb",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -106,6 +106,222 @@
         "properties": {
           "id": {
             "description": "ID is the provider's stable resource identifier.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchTVStep",
+      "kind": "query",
+      "operationId": "searchTV",
+      "inputType": "SearchTVInput",
+      "description": "Search TV series by title in the TMDB public catalog.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchTVInput searches TV series by title.",
+        "properties": {
+          "page": {
+            "description": "Page is the one-based results page; zero uses the provider default.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is the title search expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTVStep",
+      "kind": "query",
+      "operationId": "getTV",
+      "inputType": "GetTVInput",
+      "description": "Get public details for one TMDB TV series.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTVInput identifies a TV series by TMDB ID.",
+        "properties": {
+          "id": {
+            "description": "ID is the provider's stable series identifier.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchPeopleStep",
+      "kind": "query",
+      "operationId": "searchPeople",
+      "inputType": "SearchPeopleInput",
+      "description": "Search people by name in the TMDB public catalog.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchPeopleInput searches people by name.",
+        "properties": {
+          "page": {
+            "description": "Page is the one-based results page; zero uses the provider default.",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Query is the name search expression.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPersonStep",
+      "kind": "query",
+      "operationId": "getPerson",
+      "inputType": "GetPersonInput",
+      "description": "Get public details for one TMDB person.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPersonInput identifies a person by TMDB ID.",
+        "properties": {
+          "id": {
+            "description": "ID is the provider's stable person identifier.",
             "type": "integer"
           }
         },
