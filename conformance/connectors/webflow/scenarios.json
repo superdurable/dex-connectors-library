@@ -2326,6 +2326,421 @@
       },
       "name": "getLiveCollectionItem-truncated-json",
       "operation": "getLiveCollectionItem"
+    },
+    {
+      "callId": "a2a8c1cd-91bd-5ffb-8a9c-02555bf8193b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "62b720ef280c7a7a3be8cabf"
+      },
+      "name": "getCollection-missing-token",
+      "operation": "getCollection"
+    },
+    {
+      "callId": "018a54ae-29d3-5320-af85-4fb30dd3a495",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":\"62b720ef280c7a7a3be8cabe\",\"fieldData\":{\"name\":\"Meridian\"}}],\"pagination\":{\"total\":3,\"limit\":10,\"offset\":2}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/collections/62b720ef280c7a7a3be8cabf/items",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "62b720ef280c7a7a3be8cabf",
+        "limit": 10,
+        "offset": 2
+      },
+      "name": "listCollectionItems-oversized",
+      "operation": "listCollectionItems"
+    },
+    {
+      "callId": "208c5de7-2451-57ed-85a0-eeb120872ff1",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "13"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/collections/62b720ef280c7a7a3be8cabf/items/62b720ef280c7a7a3be8cabe/live",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 409
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 13000,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "62b720ef280c7a7a3be8cabf",
+        "itemId": "62b720ef280c7a7a3be8cabe"
+      },
+      "name": "getLiveCollectionItem-conflict",
+      "operation": "getLiveCollectionItem"
+    },
+    {
+      "callId": "624b646c-6afa-5ae8-badf-35a8c2c35ca3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/collections/62b720ef280c7a7a3be8cabf/items/live",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "62b720ef280c7a7a3be8cabf",
+        "limit": 10,
+        "offset": 2
+      },
+      "name": "listLiveCollectionItems-unprocessable",
+      "operation": "listLiveCollectionItems"
+    },
+    {
+      "callId": "1a71b004-2a92-5b53-8ac0-8e2f37df2cbd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/sites/62b720ef280c7a7a3be8cabc/collections",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "siteId": "62b720ef280c7a7a3be8cabc"
+      },
+      "name": "listCollections-unauthorized",
+      "operation": "listCollections"
+    },
+    {
+      "callId": "9d64b25d-962a-5cf8-bb77-4fcf409a3922",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/collections/62b720ef280c7a7a3be8cabf",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "62b720ef280c7a7a3be8cabf"
+      },
+      "name": "getCollection-forbidden",
+      "operation": "getCollection"
+    },
+    {
+      "callId": "2944d3a9-75c4-5520-aa18-801d17c5f9e9",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"schema\",\"fieldData\":{\"wide\":1234567890123456789012345678901234567890}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/collections/62b720ef280c7a7a3be8cabf",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": {
+            "fieldData": {
+              "wide": 1234567890123456789012345678901234567890
+            },
+            "id": "schema"
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "62b720ef280c7a7a3be8cabf"
+      },
+      "name": "getCollection-wide-integer",
+      "operation": "getCollection"
+    },
+    {
+      "callId": "2b3752df-0e7a-541e-b9d7-2fd1eea6f3b3",
+      "exchanges": [
+        {
+          "body": "{\"collections\":[]}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/sites/62b720ef280c7a7a3be8cabc/collections",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "siteId": "62b720ef280c7a7a3be8cabc"
+      },
+      "name": "listCollections-trailing-document",
+      "operation": "listCollections"
+    },
+    {
+      "callId": "2559b4f4-2cc0-521e-ac6d-766537c6df21",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/collections/62b720ef280c7a7a3be8cabf/items/62b720ef280c7a7a3be8cabe/live",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": null
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "62b720ef280c7a7a3be8cabf",
+        "itemId": "62b720ef280c7a7a3be8cabe"
+      },
+      "name": "getLiveCollectionItem-empty-body",
+      "operation": "getLiveCollectionItem"
+    },
+    {
+      "callId": "20f05812-ad21-52e0-8d4b-50f1181cf6ef",
+      "exchanges": [
+        {
+          "body": "{\"items\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v2/collections/62b720ef280c7a7a3be8cabf/items/live",
+          "query": {
+            "offset": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "User-Agent": [
+              "superdurable-webflow/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "data": {
+            "items": []
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "collectionId": "62b720ef280c7a7a3be8cabf",
+        "limit": 0,
+        "offset": 2
+      },
+      "name": "listLiveCollectionItems-empty-limit-positive-offset",
+      "operation": "listLiveCollectionItems"
     }
   ],
   "schemaVersion": 1

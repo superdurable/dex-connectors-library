@@ -15,7 +15,15 @@ const conformanceFixturePathPrefix = ""
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	reference := sdkgo.ConnectionRef{Provider: "webflow", Name: "webflow"}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{reference: {SiteToken: sdkgo.NewSecretString("test-token")}}, WithHTTPClient(transport))
+	config := Config{BaseURL: endpoint}
+	if scenario.Name == "listCollectionItems-oversized" {
+		config.MaxResponseBytes = 16
+	}
+	token := "test-token"
+	if scenario.Name == "getCollection-missing-token" {
+		token = ""
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{reference: {SiteToken: sdkgo.NewSecretString(token)}}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"listCollections":         newConformanceQueryInvocation(t, scenario.Input, testContext{}, client.ListCollections(), reference),

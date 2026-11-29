@@ -12,7 +12,10 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeWebflow(scenario: Scenario, recorder: ExchangeRecorder) {
   return withScenarioHTTPServer(recorder, async baseUrl => {
-    const client = new WebflowClient({ baseUrl: `${baseUrl}/v2` }, new StaticCredentialProvider([[connection, { siteToken: new SecretString('test-token') }]]));
+    const maxResponseBytes = scenario.name === 'listCollectionItems-oversized' ? 16 : 0;
+    const token = scenario.name === 'getCollection-missing-token' ? '' : 'test-token';
+    const credentials = new StaticCredentialProvider([[connection, { siteToken: new SecretString(token) }]]);
+    const client = new WebflowClient({ baseUrl: `${baseUrl}/v2`, maxResponseBytes }, credentials);
     const call: Call = {
       context: { flowId: 'webflow-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
       id: scenario.callId, connection, operation: { connectorId: 'webflow', operationId: scenario.operation },
