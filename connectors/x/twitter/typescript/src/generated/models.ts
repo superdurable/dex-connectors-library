@@ -64,10 +64,14 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetPostInput selects one public X Post by its numeric URL ID. */
-export interface GetPostInput {
-  /** PostID is the decimal value after /status/ in an x.com Post URL. */
-  "postId": string;
+/** SearchRecentPostsInput selects one recent-search page. */
+export interface SearchRecentPostsInput {
+  /** Query is an X search expression of 1–4096 characters. */
+  "query": string;
+  /** MaxResults is 10–100; zero uses X's default of 10. */
+  "maxResults"?: number | undefined;
+  /** NextToken continues the previous page; blank starts at the first page. */
+  "nextToken"?: string | undefined;
 }
 /** PostMetadata contains the public Post identity and text. */
 export interface PostMetadata {
@@ -76,14 +80,65 @@ export interface PostMetadata {
   /** Text is the Post's public text. */
   "text": string;
 }
+/** PostPage contains one page of recent public Posts. */
+export interface PostPage {
+  /** Data contains the matching Posts. */
+  "data": Array<PostMetadata> | null;
+  /** NextToken continues pagination when nonempty. */
+  "nextToken"?: string | undefined;
+}
+/** GetUserInput identifies a public X user by username. */
+export interface GetUserInput {
+  /** Username is the handle without the leading @. */
+  "username": string;
+}
+/** UserMetadata contains public user identity and display name. */
+export interface UserMetadata {
+  /** ID is the user's numeric X ID. */
+  "id": string;
+  /** Name is the user's public display name. */
+  "name": string;
+  /** Username is the user's public handle without @. */
+  "username": string;
+}
+/** GetPostInput selects one public X Post by its numeric URL ID. */
+export interface GetPostInput {
+  /** PostID is the decimal value after /status/ in an x.com Post URL. */
+  "postId": string;
+}
 
-/** Runtime validator for GetPostInput. */
-export const GetPostInputSchema = z.strictObject({
-  "postId": z.string(),
-}) satisfies z.ZodType<GetPostInput>;
+/** Runtime validator for SearchRecentPostsInput. */
+export const SearchRecentPostsInputSchema = z.strictObject({
+  "query": z.string(),
+  "maxResults": z.number().int().optional(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<SearchRecentPostsInput>;
 
 /** Runtime validator for PostMetadata. */
 export const PostMetadataSchema = z.strictObject({
   "id": z.string(),
   "text": z.string(),
 }) satisfies z.ZodType<PostMetadata>;
+
+/** Runtime validator for PostPage. */
+export const PostPageSchema = z.strictObject({
+  "data": z.array(PostMetadataSchema).nullable(),
+  "nextToken": z.string().optional(),
+}) satisfies z.ZodType<PostPage>;
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "username": z.string(),
+}) satisfies z.ZodType<GetUserInput>;
+
+/** Runtime validator for UserMetadata. */
+export const UserMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "username": z.string(),
+}) satisfies z.ZodType<UserMetadata>;
+
+/** Runtime validator for GetPostInput. */
+export const GetPostInputSchema = z.strictObject({
+  "postId": z.string(),
+}) satisfies z.ZodType<GetPostInput>;

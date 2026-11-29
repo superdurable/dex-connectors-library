@@ -5,6 +5,7 @@ package x
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -17,8 +18,16 @@ const conformanceFixturePathPrefix = "/2"
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	reference := sdkgo.ConnectionRef{Provider: "x-twitter", Name: "x"}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		reference: {AccessToken: sdkgo.NewSecretString("sample-x-access-token")},
+	config := Config{BaseURL: endpoint}
+	token := "sample-x-access-token"
+	if strings.HasSuffix(scenario.Name, "-oversized") {
+		config.MaxResponseBytes = 4
+	}
+	if strings.HasSuffix(scenario.Name, "-bad-token") {
+		token = "invalid token"
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{
+		reference: {AccessToken: sdkgo.NewSecretString(token)},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{

@@ -4,9 +4,120 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-x-twitter",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newSearchRecentPostsStep",
+      "kind": "query",
+      "operationId": "searchRecentPosts",
+      "inputType": "SearchRecentPostsInput",
+      "description": "Search public Posts from the last seven days.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchRecentPostsInput selects one recent-search page.",
+        "properties": {
+          "maxResults": {
+            "description": "MaxResults is 10–100; zero uses X's default of 10.",
+            "type": "integer"
+          },
+          "nextToken": {
+            "description": "NextToken continues the previous page; blank starts at the first page.",
+            "type": "string"
+          },
+          "query": {
+            "description": "Query is an X search expression of 1–4096 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetUserStep",
+      "kind": "query",
+      "operationId": "getUser",
+      "inputType": "GetUserInput",
+      "description": "Read a public user profile by username.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserInput identifies a public X user by username.",
+        "properties": {
+          "username": {
+            "description": "Username is the handle without the leading @.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetPostStep",
       "kind": "query",

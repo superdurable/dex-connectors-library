@@ -9,6 +9,68 @@ export const ConnectorID = "x-twitter";
 /** Provider identity for named connections. */
 export const ProviderID = "x-twitter";
 
+/** Branch IDs for searchRecentPosts. */
+export const SearchRecentPostsBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** X returned a search page. */
+export const SearchRecentPostsBranchFound = SearchRecentPostsBranch.Found;
+/** X conclusively rejected the search. */
+export const SearchRecentPostsBranchProviderRejected = SearchRecentPostsBranch.ProviderRejected;
+/** X returned malformed or oversized JSON. */
+export const SearchRecentPostsBranchInvalidResponse = SearchRecentPostsBranch.InvalidResponse;
+/** Search input or credentials are invalid. */
+export const SearchRecentPostsBranchDefect = SearchRecentPostsBranch.Defect;
+/** Manifest definition for searchRecentPosts. */
+export const SearchRecentPostsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchRecentPosts" },
+  branches: [
+    { id: "found", description: "X returned a search page." },
+    { id: "providerRejected", description: "X conclusively rejected the search.", optional: true },
+    { id: "invalidResponse", description: "X returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Search input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchRecentPosts. */
+export const SearchRecentPostsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** X returned the user profile. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** X did not expose the user. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** X conclusively rejected the lookup. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** X returned malformed or oversized JSON. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** Username or credentials are invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "X returned the user profile." },
+    { id: "notFound", description: "X did not expose the user.", optional: true },
+    { id: "providerRejected", description: "X conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "X returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Username or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getPost. */
 export const GetPostBranch = {
   Found: "found",

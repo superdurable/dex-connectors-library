@@ -4,11 +4,15 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetPostInput, PostMetadata } from './models.js';
+import type { SearchRecentPostsInput, PostPage, GetUserInput, UserMetadata, GetPostInput, PostMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke searchRecentPosts through this connection. */
+  searchRecentPosts(): Query<SearchRecentPostsInput, PostPage>;
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, UserMetadata>;
   /** Invoke getPost through this connection. */
   getPost(): Query<GetPostInput, PostMetadata>;
 }

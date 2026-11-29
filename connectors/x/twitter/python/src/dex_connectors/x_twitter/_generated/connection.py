@@ -9,29 +9,43 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_POST_DEFINITION
-from ..models import GetPostInput, PostMetadata
+from .definitions import CONNECTOR_ID, GET_POST_DEFINITION, GET_USER_DEFINITION, SEARCH_RECENT_POSTS_DEFINITION
+from ..models import GetPostInput, GetUserInput, PostMetadata, PostPage, SearchRecentPostsInput, UserMetadata
 
 class Connection:
 
-    __slots__ = ('_get_post', '_client', 'reference')
+    __slots__ = ('_get_post', '_get_user', '_search_recent_posts', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_post: Query[GetPostInput, PostMetadata],
+        get_user: Query[GetUserInput, UserMetadata],
+        search_recent_posts: Query[SearchRecentPostsInput, PostPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_post is None:
+        if reference.provider != CONNECTOR_ID or get_post is None or get_user is None or search_recent_posts is None:
             raise ValueError("X connection provider and operations are required")
         if get_post.definition().operation != GET_POST_DEFINITION.operation:
             raise ValueError("X connection operation identity differs")
+        if get_user.definition().operation != GET_USER_DEFINITION.operation:
+            raise ValueError("X connection operation identity differs")
+        if search_recent_posts.definition().operation != SEARCH_RECENT_POSTS_DEFINITION.operation:
+            raise ValueError("X connection operation identity differs")
         self.reference = reference
         self._get_post = get_post
+        self._get_user = get_user
+        self._search_recent_posts = search_recent_posts
         self._client = client
 
     def get_post(self) -> Query[GetPostInput, PostMetadata]:
         return self._get_post
+
+    def get_user(self) -> Query[GetUserInput, UserMetadata]:
+        return self._get_user
+
+    def search_recent_posts(self) -> Query[SearchRecentPostsInput, PostPage]:
+        return self._search_recent_posts
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +63,18 @@ setattr(Connection, '__module__', 'dex_connectors.x_twitter.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("X client is required")
-    return Connection(reference, client.get_post(), client)
+    return Connection(reference, client.get_post(), client.get_user(), client.search_recent_posts(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.x_twitter.connection')
 
 
 def new_connection_with_operations(
     get_post: Query[GetPostInput, PostMetadata],
+    get_user: Query[GetUserInput, UserMetadata],
+    search_recent_posts: Query[SearchRecentPostsInput, PostPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_post)
+    return Connection(reference, get_post, get_user, search_recent_posts)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.x_twitter.connection')
 

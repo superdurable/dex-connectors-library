@@ -10,14 +10,16 @@ metadata:
 spec:
   provider: x-twitter
   languages:
+    java: {version: v0.1.0, operations: [getPost, getUser, searchRecentPosts], triggers: []}
+    rust: {version: v0.1.0, operations: [getPost, getUser, searchRecentPosts], triggers: []}
     python:
-      version: v0.1.0
-      operations: [getPost]
+      version: v0.2.0
+      operations: [getPost, getUser, searchRecentPosts]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-x-twitter'
-      operations: [getPost]
+      operations: [getPost, getUser, searchRecentPosts]
       triggers: []
   codegen:
     go:

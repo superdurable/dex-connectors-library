@@ -948,6 +948,1586 @@
       },
       "name": "getUser-defect",
       "operation": "getUser"
+    },
+    {
+      "callId": "45b408da-002b-5be1-8aad-0d767fa0be65",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"1845123456789012345\",\"text\":\"Example public Post\"},\"includes\":{\"users\":[{\"name\":\"discard\"}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/1845123456789012345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "postId": "1845123456789012345"
+      },
+      "name": "getPost-oversized",
+      "operation": "getPost"
+    },
+    {
+      "callId": "291c6a7e-511c-5710-a6f6-16df2cf3adec",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "postId": "1845123456789012345"
+      },
+      "name": "getPost-bad-token",
+      "operation": "getPost"
+    },
+    {
+      "callId": "bb2db1ca-50db-5224-85ad-5b9a66050e60",
+      "exchanges": [
+        {
+          "body": "sample-x-access-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/1845123456789012345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "postId": "1845123456789012345"
+      },
+      "name": "getPost-credential-echo",
+      "operation": "getPost"
+    },
+    {
+      "callId": "012905f7-d6a0-57b3-a19d-be9057ba0ec5",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"1845123456789012345\",\"text\":\"Example public Post\"},\"includes\":{\"users\":[{\"name\":\"discard\"}]}}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/1845123456789012345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "postId": "1845123456789012345"
+      },
+      "name": "getPost-request-timeout",
+      "operation": "getPost"
+    },
+    {
+      "callId": "777b4670-1886-5928-89e5-00fbade1ff22",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"type\":\"https://api.twitter.com/2/problems/client-forbidden\"},{\"type\":\"https://api.x.com/2/problems/resource-not-found\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/1845123456789012345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "postId": "1845123456789012345"
+      },
+      "name": "getPost-forbidden-then-missing",
+      "operation": "getPost"
+    },
+    {
+      "callId": "aade3ea9-157e-527c-a7d1-2599c883549e",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"123\",\"name\":\"Ada\",\"username\":\"ada\",\"text\":\"Hello\"},\"errors\":[{\"type\":99}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/1845123456789012345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "postId": "1845123456789012345"
+      },
+      "name": "getPost-typed-error-with-data",
+      "operation": "getPost"
+    },
+    {
+      "callId": "968632d0-8188-58cc-bdff-89e729e8e002",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"type\":\"https://example.com/2/problems/resource-not-found\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/1845123456789012345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "postId": "1845123456789012345"
+      },
+      "name": "getPost-foreign-problem-url",
+      "operation": "getPost"
+    },
+    {
+      "callId": "78751afa-c965-5364-a297-1a2782680ab9",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"type\":\"https://api.x.com/2/problems/resource-not-found\"},true]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/1845123456789012345",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "text": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "postId": "1845123456789012345"
+      },
+      "name": "getPost-malformed-after-problem",
+      "operation": "getPost"
+    },
+    {
+      "callId": "7004ec92-c603-5cd4-a4fe-d0b0f3b82059",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"123456789\",\"name\":\"Ada Lovelace\",\"username\":\"ada\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/ada",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "ada"
+      },
+      "name": "getUser-oversized",
+      "operation": "getUser"
+    },
+    {
+      "callId": "0dc6cbd6-6ee4-5057-827c-fd761c63aa58",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "ada"
+      },
+      "name": "getUser-bad-token",
+      "operation": "getUser"
+    },
+    {
+      "callId": "d8f8e3d5-511c-59b6-8a61-58e597c5f8ab",
+      "exchanges": [
+        {
+          "body": "sample-x-access-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/ada",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "ada"
+      },
+      "name": "getUser-credential-echo",
+      "operation": "getUser"
+    },
+    {
+      "callId": "98950e6c-5274-5fb9-940f-f4b91532b720",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"123456789\",\"name\":\"Ada Lovelace\",\"username\":\"ada\"}}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/ada",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "username": "ada"
+      },
+      "name": "getUser-request-timeout",
+      "operation": "getUser"
+    },
+    {
+      "callId": "b1ba3bc3-5189-501a-9e1e-2879b6088114",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"type\":\"https://api.twitter.com/2/problems/client-forbidden\"},{\"type\":\"https://api.x.com/2/problems/resource-not-found\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/ada",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "ada"
+      },
+      "name": "getUser-forbidden-then-missing",
+      "operation": "getUser"
+    },
+    {
+      "callId": "60795019-88d8-56e3-b195-eafef3dddc1a",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"123\",\"name\":\"Ada\",\"username\":\"ada\",\"text\":\"Hello\"},\"errors\":[{\"type\":99}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/ada",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "ada"
+      },
+      "name": "getUser-typed-error-with-data",
+      "operation": "getUser"
+    },
+    {
+      "callId": "b54991b4-b6b0-5ca1-bc7a-eea35fffe817",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"type\":\"https://example.com/2/problems/resource-not-found\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/ada",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "ada"
+      },
+      "name": "getUser-foreign-problem-url",
+      "operation": "getUser"
+    },
+    {
+      "callId": "45a40c12-8c82-5f02-a23d-44bf07250f67",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[{\"type\":\"https://api.x.com/2/problems/resource-not-found\"},true]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/ada",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "ada"
+      },
+      "name": "getUser-malformed-after-problem",
+      "operation": "getUser"
+    },
+    {
+      "callId": "f9167ecc-3ab1-5ff0-bb17-fe144d3268c7",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"1845123456789012345\",\"text\":\"Example public Post\"}],\"meta\":{\"result_count\":1,\"next_token\":\"NEXT123\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-oversized",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "37e7548f-67dc-5d39-8f03-0cb534cae67e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-bad-token",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "2de1ce33-bd76-55b2-97a4-04257567b886",
+      "exchanges": [
+        {
+          "body": "sample-x-access-token",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-credential-echo",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "67238281-503f-5b14-9bf9-bb045291cca9",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"1845123456789012345\",\"text\":\"Example public Post\"}],\"meta\":{\"result_count\":1,\"next_token\":\"NEXT123\"}}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-request-timeout",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "84d00ff9-dec0-517c-82a0-60e4a4d719f3",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":{\"ID\":\"123\",\"NAME\":\"X Example\",\"USERNAME\":\"eXample\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/Example",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "123",
+          "name": "X Example",
+          "username": "eXample"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "Example"
+      },
+      "name": "getUser-case-insensitive",
+      "operation": "getUser"
+    },
+    {
+      "callId": "afc10b53-29e3-5191-b848-9302ac6b7ad9",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"123\",\"name\":\"X Example\",\"username\":\"example_other\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/users/by/username/Example",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "Example"
+      },
+      "name": "getUser-mismatched-handle",
+      "operation": "getUser"
+    },
+    {
+      "callId": "7d4f69a8-6299-5999-9cef-7cefdf1a3588",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "@ada"
+      },
+      "name": "getUser-invalid-handle",
+      "operation": "getUser"
+    },
+    {
+      "callId": "c09e5df8-4887-5277-a0ee-cbef679f085c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "username": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "username": "aaaaaaaaaaaaaaaa"
+      },
+      "name": "getUser-long-handle",
+      "operation": "getUser"
+    },
+    {
+      "callId": "06d59e7f-a369-5dab-9536-48175af365d3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-undisclosed-search",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "50210e1b-2de9-536d-acc9-466c4a4f1677",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"1845123456789012345\",\"text\":\"Example public Post\"}],\"meta\":{\"result_count\":1,\"next_token\":\"NEXT123\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "100"
+            ],
+            "next_token": [
+              "a\u0026b= /?"
+            ],
+            "query": [
+              "  雪 +/*?~"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "id": "1845123456789012345",
+              "text": "Example public Post"
+            }
+          ],
+          "nextToken": "NEXT123"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 100,
+        "nextToken": "a\u0026b= /?",
+        "query": "  雪 +/*?~"
+      },
+      "name": "searchRecentPosts-escaped-query",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "611054b8-4eea-5c78-84ab-0850195126da",
+      "exchanges": [
+        {
+          "body": "{\"META\":{},\"DATA\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "query": [
+              "lang:en"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "lang:en"
+      },
+      "name": "searchRecentPosts-empty-page",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "8fe39a6d-8334-59f0-920b-862b4f911850",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 9,
+        "query": "lang:en"
+      },
+      "name": "searchRecentPosts-too-few",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "a56aa50b-8ed2-59fc-99b0-1784d8534dd0",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 101,
+        "query": "lang:en"
+      },
+      "name": "searchRecentPosts-too-many",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "4aba559f-8b91-5c3e-9c82-089fe7df0a28",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "nextToken": "雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪",
+        "query": "lang:en"
+      },
+      "name": "searchRecentPosts-large-cursor",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "7c8f6838-f118-5628-80b8-32e0c145b8fd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": "雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪雪"
+      },
+      "name": "searchRecentPosts-large-query",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "0da3d317-f30d-561a-9f45-771c7aa0bf78",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "query": ""
+      },
+      "name": "searchRecentPosts-blank-query",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "894aec2d-8fa0-5cd8-b175-8a2a1e40143d",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"123\",\"text\":\"Hi\"}],\"meta\":{\"result_count\":1.0}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-typed-count",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "10f0b55f-1bc2-598b-9f5a-dc61597fae46",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"123\",\"text\":\"Hi\"}],\"meta\":{\"result_count\":2}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-count-mismatch",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "4b316125-0f6a-5d77-baa9-2e5be35bd594",
+      "exchanges": [
+        {
+          "body": "{\"meta\":{\"result_count\":-1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-negative-count",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "e1d3a3c0-5746-5b1e-8fc2-3b98fe5f77db",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"01\",\"text\":\"one\"}],\"meta\":{\"result_count\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-empty-id",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "89840d9c-de89-54ed-9420-c7cc652c8d37",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"123\",\"text\":\"\"}],\"meta\":{\"result_count\":1}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-blank-text",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "f1948675-82b2-56e9-9b38-5751aeec38d5",
+      "exchanges": [
+        {
+          "body": "{\"meta\":{\"result_count\":0,\"next_token\":true}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-invalid-next-token",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "cad2fe21-09b8-5a7b-b2db-61a2e8e4c486",
+      "exchanges": [
+        {
+          "body": "{\"meta\":{\"result_count\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-null-count",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "d4cb79c5-d325-5b42-af5a-cd2d9a274431",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-missing-meta",
+      "operation": "searchRecentPosts"
+    },
+    {
+      "callId": "2a0df6e9-40a9-51ce-8f92-5feb2198b21c",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"19\",\"text\":\"second\"},{\"id\":\"123\",\"text\":\"Hi\"}],\"meta\":{\"result_count\":2}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tweets/search/recent",
+          "query": {
+            "max_results": [
+              "10"
+            ],
+            "next_token": [
+              "ABC123"
+            ],
+            "query": [
+              "from:ada"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-x-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "id": "19",
+              "text": "second"
+            },
+            {
+              "id": "123",
+              "text": "Hi"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "maxResults": 10,
+        "nextToken": "ABC123",
+        "query": "from:ada"
+      },
+      "name": "searchRecentPosts-two-ordered-posts",
+      "operation": "searchRecentPosts"
     }
   ],
   "schemaVersion": 1

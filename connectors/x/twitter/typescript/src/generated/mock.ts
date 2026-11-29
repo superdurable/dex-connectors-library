@@ -4,20 +4,76 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetPostInput, PostMetadata } from './models.js';
-import { GetPostInputSchema, PostMetadataSchema } from './models.js';
-import { ProviderID, GetPostDefinition } from './definitions.js';
+import type { SearchRecentPostsInput, PostMetadata, PostPage, GetUserInput, UserMetadata, GetPostInput } from './models.js';
+import { SearchRecentPostsInputSchema, PostMetadataSchema, PostPageSchema, GetUserInputSchema, UserMetadataSchema, GetPostInputSchema } from './models.js';
+import { ProviderID, SearchRecentPostsDefinition, GetUserDefinition, GetPostDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetPostInput in scripted cases. */
-export const emptyGetPostInput: GetPostInput = GetPostInputSchema.parse({
-  "postId": '',
+/** Go zero value for SearchRecentPostsInput in scripted cases. */
+export const emptySearchRecentPostsInput: SearchRecentPostsInput = SearchRecentPostsInputSchema.parse({
+  "query": '',
 });
 /** Go zero value for PostMetadata in scripted cases. */
 export const emptyPostMetadata: PostMetadata = PostMetadataSchema.parse({
   "id": '',
   "text": '',
 });
+/** Go zero value for PostPage in scripted cases. */
+export const emptyPostPage: PostPage = PostPageSchema.parse({
+  "data": [],
+});
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "username": '',
+});
+/** Go zero value for UserMetadata in scripted cases. */
+export const emptyUserMetadata: UserMetadata = UserMetadataSchema.parse({
+  "id": '',
+  "name": '',
+  "username": '',
+});
+/** Go zero value for GetPostInput in scripted cases. */
+export const emptyGetPostInput: GetPostInput = GetPostInputSchema.parse({
+  "postId": '',
+});
+
+/** Script the found branch. */
+export function searchRecentPostsFound(value: PostPage, failure?: Failure): Case<PostPage> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchRecentPostsProviderRejected(value: PostPage, failure?: Failure): Case<PostPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchRecentPostsInvalidResponse(value: PostPage, failure?: Failure): Case<PostPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchRecentPostsDefect(value: PostPage, failure?: Failure): Case<PostPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchRecentPosts. */
+export function searchRecentPostsRetry(failure: Failure, retryAfterMs = 0): Case<PostPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for searchRecentPosts. */
+export function searchRecentPostsFoundDefault(): Case<PostPage> {
+  const value = PostPageSchema.parse({"data":[{"id":"1845123456789012345","text":"Example public Post"}],"nextToken":""});
+  return branchCase("found", value);
+}
+/** Default searchRecentPosts scenario. */
+export function searchRecentPostsDefault(): Case<PostPage> { return searchRecentPostsFoundDefault(); }
+
+/** Script the found branch. */
+export function getUserFound(value: UserMetadata, failure?: Failure): Case<UserMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: UserMetadata, failure?: Failure): Case<UserMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: UserMetadata, failure?: Failure): Case<UserMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: UserMetadata, failure?: Failure): Case<UserMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: UserMetadata, failure?: Failure): Case<UserMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<UserMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getUser. */
+export function getUserFoundDefault(): Case<UserMetadata> {
+  const value = UserMetadataSchema.parse({"id":"123456789","name":"Ada Lovelace","username":"ada"});
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<UserMetadata> { return getUserFoundDefault(); }
 
 /** Script the found branch. */
 export function getPostFound(value: PostMetadata, failure?: Failure): Case<PostMetadata> { return branchCase("found", value, failure); }
@@ -41,17 +97,25 @@ export function getPostDefault(): Case<PostMetadata> { return getPostFoundDefaul
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #searchRecentPosts: MockQuery<SearchRecentPostsInput, PostPage>;
+  readonly #getUser: MockQuery<GetUserInput, UserMetadata>;
   readonly #getPost: MockQuery<GetPostInput, PostMetadata>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#searchRecentPosts = newQuery<SearchRecentPostsInput, PostPage>(SearchRecentPostsDefinition).default(searchRecentPostsDefault());
+    this.#getUser = newQuery<GetUserInput, UserMetadata>(GetUserDefinition).default(getUserDefault());
     this.#getPost = newQuery<GetPostInput, PostMetadata>(GetPostDefinition).default(getPostDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  searchRecentPosts(): MockQuery<SearchRecentPostsInput, PostPage> { return this.#searchRecentPosts; }
+  getUser(): MockQuery<GetUserInput, UserMetadata> { return this.#getUser; }
   getPost(): MockQuery<GetPostInput, PostMetadata> { return this.#getPost; }
   assertNoFailures(): void {
+    this.#searchRecentPosts.assertNoFailures();
+    this.#getUser.assertNoFailures();
     this.#getPost.assertNoFailures();
   }
 }
