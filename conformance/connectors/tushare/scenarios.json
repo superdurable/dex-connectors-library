@@ -416,6 +416,1296 @@
       },
       "name": "getTradingDay-oversized",
       "operation": "getTradingDay"
+    },
+    {
+      "callId": "ea8450d3-0e72-5485-952f-44831151330e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "19000229",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-badLeap",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "bd557fc0-1243-51a9-b7bc-2f5f5a55faff",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "2026011",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-shortDate",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "e5192a85-447c-5c43-82a1-a1698ab30130",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "XNAS"
+      },
+      "name": "getTradingDay-unknownExchange",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "3c7eadda-475d-5bb1-8bd9-6f132fbe5b18",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"BSE\",\"00000229\",0,null]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "00000229",
+              "exchange": "BSE",
+              "start_date": "00000229"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "date": "00000229",
+          "exchange": "BSE",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "00000229",
+        "exchange": "BSE"
+      },
+      "name": "getTradingDay-yearZero",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "f7645378-fc59-5a23-9bff-3728b436c392",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":0,\"Data\":{\"Fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"ITEMS\":[[\"SZSE\",\"20261113\",1,\"\"]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SZSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "date": "20261113",
+          "exchange": "SZSE",
+          "isOpen": true,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SZSE"
+      },
+      "name": "getTradingDay-mixedCase",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "aedef4b1-db88-55dc-b95c-46530124b082",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-missingItems",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "e8117a5b-f741-5da8-b259-7290dceef4aa",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":null}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "noData",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-nullItems",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "9360193c-40f6-5aba-a2c4-039853c18f97",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[null]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-nullRow",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "86467126-988c-53dd-8d49-a1151f20e271",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"SSE\",\"20261113\",null,null]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "date": "20261113",
+          "exchange": "SSE",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-nullOpenPrevious",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "a205a986-b8a1-5136-a4f9-577bdb9d5f17",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"SSE\",\"20261113\",1,\"\"],[\"SSE\",\"20261113\",1,\"\"]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-multipleDates",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "e53fe8f5-2906-550d-9112-4b501356b0af",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"BSE\",\"20261113\",1,\"\"]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-wrongExchange",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "ae144516-3b03-5879-b23f-7952e0036846",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"SSE\",\"20261112\",1,\"\"]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-wrongDate",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "d8bc281e-a536-58e8-bba4-acdad028349a",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"SSE\",\"20261113\",2,\"\"]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-nonBinaryOpen",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "228fa006-debe-5d40-9a72-631a5712c29b",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"SSE\",\"20261113\",1.0,\"\"]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-decimalOpen",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "29d89065-bf52-5d0e-a773-5629e34fa4ee",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"SSE\",\"20261113\",1,\"交易日\"]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-multiBytePrevious",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "a802b48f-6225-5361-a9a2-d766680bff19",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"fields\":[\"exchange\",\"cal_date\",\"is_open\",\"pretrade_date\"],\"items\":[[\"SSE\",\"20261113\",1,\"日期00\"]]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "date": "20261113",
+          "exchange": "SSE",
+          "isOpen": true,
+          "previousTradingDate": "日期00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-eightBytePrevious",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "9cb40815-bb57-51c5-8fc6-049efb837ec7",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-overflowCode",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "52f3737e-989d-53b1-b5e4-4479a14473d0",
+      "exchanges": [
+        {
+          "body": "{\"code\":5.03e2}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-decimalCode",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "4e0caf57-33d0-55db-b54e-9be4387224d0",
+      "exchanges": [
+        {
+          "body": "{\"code\":2002,\"data\":{\"fields\":[1]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-invalidFieldsOnRejection",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "7062d728-ff15-50b0-a7f6-5e7641d7a71e",
+      "exchanges": [
+        {
+          "body": "{\"code\":503,\"data\":{\"items\":[{}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-invalidRowsOnRejection",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "bee3f54f-8f9f-516b-aa00-032e2106ae93",
+      "exchanges": [
+        {
+          "body": "{\"code\":400}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-genericRejection",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "ac3bc7ee-8526-5a15-88ae-066649a6eed3",
+      "exchanges": [
+        {
+          "body": "{\"code\":429}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-providerLimit",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "1e15c041-e390-54e3-966c-fedd4bce8d1a",
+      "exchanges": [
+        {
+          "body": "{\"code\":503}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-providerDown",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "b8b33fb5-0452-5817-a4c4-801cfd51f166",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-unauthorized",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "b8d63656-0a63-595c-9c76-e01a9fe153bb",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-forbidden",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "ceec2847-1d14-5543-b287-1511cec70aab",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 5000,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-requestTimeout",
+      "operation": "getTradingDay"
+    },
+    {
+      "callId": "6a05e37f-eb9c-5063-8bc2-081959199ab4",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "5"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "api_name": "trade_cal",
+            "fields": "exchange,cal_date,is_open,pretrade_date",
+            "params": {
+              "end_date": "20261113",
+              "exchange": "SSE",
+              "start_date": "20261113"
+            },
+            "token": "test-secret"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "date": "",
+          "exchange": "",
+          "isOpen": false,
+          "previousTradingDate": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "date": "20261113",
+        "exchange": "SSE"
+      },
+      "name": "getTradingDay-unexpectedSuccess",
+      "operation": "getTradingDay"
     }
   ],
   "schemaVersion": 1
