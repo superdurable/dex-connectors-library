@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Linear Queries and Mutations for Dex Flows."""
 
+from ._generated.definitions import ISSUE_EVENT_RECEIVED_TRIGGER_DEFINITION
 from .client import Client, Config, Credentials
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
@@ -13,6 +14,10 @@ from .models import (
     FindUserByEmailInput,
     GetIssueInput,
     Issue,
+    IssueEvent,
+    IssueEventActor,
+    IssueEventIssue,
+    IssueEventReceivedTriggerConfiguration,
     IssueLabel,
     IssueReference,
     IssueSearchFilter,
@@ -48,6 +53,18 @@ from .steps import (
     new_search_issues_step,
     new_update_issue_step,
 )
+from .triggers import (
+    ISSUE_EVENT_ACTION_CREATE,
+    ISSUE_EVENT_ACTION_REMOVE,
+    ISSUE_EVENT_ACTION_UPDATE,
+    IssueEventReceivedEndpointRunner,
+    ProjectIssueEventReceivedTriggerRoute,
+    define_issue_event_received_trigger_binding,
+    issue_event_received_webhook_endpoint,
+    new_issue_event_received_trigger,
+    new_project_issue_event_received_endpoint_runner,
+    validate_issue_event_received_trigger_configuration,
+)
 
 __all__ = [
     "AddCommentInput",
@@ -66,6 +83,21 @@ __all__ = [
     "GetIssueInput",
     "GetIssueOperation",
     "Issue",
+    "IssueEvent",
+    "IssueEventActor",
+    "IssueEventIssue",
+    "IssueEventReceivedTriggerConfiguration",
+    "IssueEventReceivedEndpointRunner",
+    "ProjectIssueEventReceivedTriggerRoute",
+    "ISSUE_EVENT_ACTION_CREATE",
+    "ISSUE_EVENT_ACTION_UPDATE",
+    "ISSUE_EVENT_ACTION_REMOVE",
+    "ISSUE_EVENT_RECEIVED_TRIGGER_DEFINITION",
+    "define_issue_event_received_trigger_binding",
+    "issue_event_received_webhook_endpoint",
+    "new_issue_event_received_trigger",
+    "new_project_issue_event_received_endpoint_runner",
+    "validate_issue_event_received_trigger_configuration",
     "IssueLabel",
     "IssueReference",
     "IssueSearchFilter",

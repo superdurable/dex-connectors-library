@@ -20,13 +20,11 @@ It covers senders that have no dedicated connector, such as form services
 (Typeform, Tally, Jotform), GitHub repository webhooks, Shopify admin
 webhooks, and any Standard Webhooks sender.
 
-## Python package
+## Python and TypeScript packages
 
-The [Python package](python/README.md) implements `sendEvent` v0.1.1. It has
-no Trigger. Its [runnable Flow](python/examples/send_event/README.md) uses the
+The [Python package](python/README.md) implements `sendEvent` and `requestReceived` in v0.2.0. Its [runnable Flow](python/examples/send_event/README.md) uses the
 static `webhook-forwarding` connection, signs one JSON event, and verifies a
-retry through a real Dex Worker and Client. The existing Go package continues
-to provide `requestReceived`.
+retry through a real Dex Worker and Client. The [Python request receiver](python/examples/request_received/README.md) and [TypeScript request receiver](typescript/examples/request-intake/README.md) demonstrate verified delivery and durable replay.
 
 ## Architecture
 

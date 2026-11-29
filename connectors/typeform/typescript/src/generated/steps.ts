@@ -113,11 +113,14 @@ export interface UpsertWebhookStepConfig<StepInput, OperationInput = UpsertWebho
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration such as a blank webhook_secret, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the upsertWebhook Step from a named connection. */
 export function newUpsertWebhookStep<StepInput, OperationInput = UpsertWebhookInput, OperationOutput = Webhook>(configuration: UpsertWebhookStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, upserted, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, upserted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertWebhook(), connection: connection.reference, branches: [
     goToBranch("upserted", upserted),

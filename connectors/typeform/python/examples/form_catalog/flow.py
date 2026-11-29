@@ -62,7 +62,7 @@ class FormCatalogFlow(dex.Flow[FormCatalogRequest]):
 
     def get_flow_type(self) -> str:
         """Return the stable Flow identity."""
-        return FLOW_TYPE
+        return "TypeformFormCatalogPython"
 
     def get_steps(self) -> dex.StepList[FormCatalogRequest]:
         """Register the provider query and completion Step."""

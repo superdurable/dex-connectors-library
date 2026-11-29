@@ -11,14 +11,14 @@ spec:
   provider: webhook
   languages:
     python:
-      version: v0.1.1
+      version: v0.2.0
       operations: [sendEvent]
-      triggers: []
+      triggers: [requestReceived]
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-superdurable-webhook'
       operations: [sendEvent]
-      triggers: []
+      triggers: [requestReceived]
   codegen:
     go:
       package: webhook

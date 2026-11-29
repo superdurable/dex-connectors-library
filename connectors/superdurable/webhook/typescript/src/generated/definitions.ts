@@ -30,6 +30,7 @@ export const SendEventDefinition: MutationDefinition = {
     { id: "defect", description: "On the Step's first attempt the connection has no valid deliveryUrl or signing secret, or the payload is not one JSON value within maxBodyBytes. A later attempt retries instead.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async", executeRetry: { initialIntervalMs: 1000, backoffCoefficient: 2, maximumIntervalMs: 30000, maximumAttempts: 5, totalDurationMs: 120000 } },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for sendEvent. */
 export const SendEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
