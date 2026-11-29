@@ -29,7 +29,8 @@ fn replay_go_recordings() {
         match scenario.operation_id {
             "getTask" => scenario.check(client.get_task()),
             "listTasks" => scenario.check(client.list_tasks()),
-            "createTask" | "updateTask" | "addComment" => (),
+            "updateTask" => scenario.check_repeatable_write(client.update_task()),
+            "createTask" | "addComment" => (),
             operation => panic!("Unexpected operation {operation} in {}", scenario.name),
         }
     });

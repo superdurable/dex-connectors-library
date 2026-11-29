@@ -23,6 +23,7 @@ impl RecordedProviderServer {
         let recorded: serde_json::Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
         let name = match operation {
+            "updateTask" => "updateTask_updated",
             "getTask" => "getTask_found",
             "listTasks" => "listTasks_listed_page",
             _ => panic!("unexpected operation {operation}"),
@@ -34,51 +35,58 @@ impl RecordedProviderServer {
             .find(|s| s["name"] == name)
             .unwrap();
         let input = scenario["input"].clone();
-        let exchange = &scenario["exchanges"][0];
-        let mut path = exchange["path"].as_str().unwrap().to_owned();
-        if let Some(query) = exchange["query"].as_object() {
-            let mut params = form_urlencoded::Serializer::new(String::new());
-            for (key, values) in query {
-                for value in values.as_array().unwrap() {
-                    params.append_pair(key, value.as_str().unwrap());
-                }
-            }
-            let encoded = params.finish().replace('*', "%2A").replace("%7E", "~");
-            if !encoded.is_empty() {
-                path.push('?');
-                path.push_str(&encoded);
-            }
-        }
+        let exchanges = scenario["exchanges"].as_array().unwrap().clone();
         let expected = scenario["expected"]["output"].clone();
-        let body = scenario["exchanges"][0]["body"]
-            .as_str()
-            .unwrap()
-            .to_owned();
         let server = thread::spawn(move || {
-            for attempt in 1..=2 {
-                let req = listener
-                    .recv_timeout(Duration::from_secs(40))
-                    .unwrap()
-                    .expect("provider request");
-                assert_eq!(req.method(), &tiny_http::Method::Get);
-                assert_eq!(req.url(), format!("/api/1.0{path}"));
-                assert!(
-                    req.headers()
-                        .iter()
-                        .any(|h| h.field.equiv("Accept") && h.value.as_str() == "application/json")
-                );
-                assert!(req.headers().iter().any(|h| h.field.equiv("Authorization")
-                    && h.value.as_str() == "Bearer asana-access-token"));
-                assert!(
-                    !req.headers()
-                        .iter()
-                        .any(|h| h.field.equiv("Idempotency-Key"))
-                );
-                let status = if attempt == 1 { 503 } else { 200 };
-                req.respond(
-                    Response::from_string(body.clone()).with_status_code(StatusCode(status)),
-                )
-                .unwrap();
+            for pass in 0..2 {
+                for (index, exchange) in exchanges.iter().enumerate() {
+                    let mut request = listener
+                        .recv_timeout(Duration::from_secs(40))
+                        .unwrap()
+                        .expect("provider request");
+                    assert_eq!(
+                        request.method().as_str(),
+                        exchange["method"].as_str().unwrap()
+                    );
+                    assert_eq!(request.url(), expected_path(exchange));
+                    for (key, values) in exchange["requestHeaders"].as_object().unwrap() {
+                        assert!(
+                            request.headers().iter().any(|h| h
+                                .field
+                                .as_str()
+                                .as_str()
+                                .eq_ignore_ascii_case(key)
+                                && h.value.as_str() == values[0].as_str().unwrap())
+                        );
+                    }
+                    assert!(
+                        !request
+                            .headers()
+                            .iter()
+                            .any(|h| h.field.equiv("Idempotency-Key"))
+                    );
+                    let mut bytes = Vec::new();
+                    request.as_reader().read_to_end(&mut bytes).unwrap();
+                    if let Some(body) = exchange.get("requestBody") {
+                        assert_eq!(
+                            &serde_json::from_slice::<serde_json::Value>(&bytes).unwrap(),
+                            body
+                        );
+                    } else {
+                        assert!(bytes.is_empty());
+                    }
+                    let status = if pass == 0 && index + 1 == exchanges.len() {
+                        503
+                    } else {
+                        exchange["status"].as_u64().unwrap() as u16
+                    };
+                    request
+                        .respond(
+                            Response::from_string(exchange["body"].as_str().unwrap_or(""))
+                                .with_status_code(StatusCode(status)),
+                        )
+                        .unwrap();
+                }
             }
         });
         Ok(Self {
@@ -121,4 +129,22 @@ impl RecordedProviderServer {
     pub fn verify(self) {
         self.server.join().expect("Asana provider assertions");
     }
+}
+
+fn expected_path(exchange: &serde_json::Value) -> String {
+    let mut path = exchange["path"].as_str().unwrap().to_owned();
+    if let Some(query) = exchange["query"].as_object() {
+        let mut params = form_urlencoded::Serializer::new(String::new());
+        for (key, values) in query {
+            for value in values.as_array().unwrap() {
+                params.append_pair(key, value.as_str().unwrap());
+            }
+        }
+        let encoded = params.finish().replace('*', "%2A").replace("%7E", "~");
+        if !encoded.is_empty() {
+            path.push('?');
+            path.push_str(&encoded);
+        }
+    }
+    format!("/api/1.0{path}")
 }

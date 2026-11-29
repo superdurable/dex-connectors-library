@@ -233,4 +233,7 @@ func TestAbsentInputDefaultPreservesGoWirePresence(t *testing.T) {
 	if _, err := Load(directory, []string{"InvalidAbsentInputDefault"}); err == nil {
 		t.Fatal("accepted an absent default on a required map")
 	}
+	if _, err := Load(directory, []string{"InvalidArrayInputDefault"}); err == nil {
+		t.Fatal("accepted an absent default on a fixed-length array")
+	}
 }

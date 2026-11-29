@@ -1,6 +1,6 @@
 # Asana Python connector
 
-`dex-connector-asana` v0.2.1 provides typed Dex Steps for `listTasks`,
+`dex-connector-asana` v0.3.0 provides typed Dex Steps for `listTasks`,
 `getTask`, `createTask`, `updateTask`, and `addComment`, and the `taskChanged`
 poll Trigger. Install it with `uv add dex-connector-asana==0.2.1`; it requires
 `dex-connectors-sdk` 0.12.0 or newer.
@@ -97,3 +97,9 @@ Events API stand-in, including Go-computed event IDs and cursor tokens, and
 Dex: a baseline that starts no Flow, one Flow per task event, no Flow for a
 comment story, delivery across a restart whose first poll answers 429, and an
 expired sync token that records a new baseline without delivering the gap.
+
+## Multi-enum custom fields in v0.3.0
+
+`CustomFieldValueInput.multi_enum_option_ids` now defaults to `None`. Pass an
+empty tuple to clear the selected options. Pass a tuple of option GIDs to
+replace them. Code that iterates the field should check for `None` first.

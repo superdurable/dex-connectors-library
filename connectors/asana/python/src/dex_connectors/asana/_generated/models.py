@@ -263,9 +263,15 @@ class CustomFieldValueInput:
     # EnumOptionID selects an enum field's option by its gid, not its name.
     enum_option_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'enumOptionId', 'dex_json_omit_default': True})
     # MultiEnumOptionIDs selects a multi-enum field's options by gid, replacing the current selection.
-    multi_enum_option_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'multiEnumOptionIds', 'dex_json_omit_default': True})
+    multi_enum_option_ids: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'multiEnumOptionIds', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        if self.multi_enum_option_ids is not None:
+            object.__setattr__(self, 'multi_enum_option_ids', _replace_nil_slices(self.multi_enum_option_ids, 1))
 
 
+CustomFieldValueInput.__annotations__['multi_enum_option_ids'] = tuple[str, ...] | None
+CustomFieldValueInput.__dataclass_fields__['multi_enum_option_ids'].type = tuple[str, ...] | None
 setattr(CustomFieldValueInput, '__module__', 'dex_connectors.asana.models')
 
 

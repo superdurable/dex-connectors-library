@@ -174,7 +174,7 @@ type CustomFieldValueInput struct {
 	// EnumOptionID selects an enum field's option by its gid, not its name.
 	EnumOptionID string `json:"enumOptionId,omitempty"`
 	// MultiEnumOptionIDs selects a multi-enum field's options by gid, replacing the current selection.
-	MultiEnumOptionIDs []string `json:"multiEnumOptionIds,omitempty"`
+	MultiEnumOptionIDs []string `json:"multiEnumOptionIds,omitempty" connectorInputDefault:"absent"`
 }
 
 type taskResource struct {

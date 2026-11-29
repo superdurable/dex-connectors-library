@@ -389,19 +389,21 @@ example: the `taskChanged` binding starts one `AsanaTaskChange` Flow per task
 event, which reads the task back with `asana.NewGetTaskStep` and records it. A
 deleted task completes without a read.
 
-## Java and Rust task queries
+## Java and Rust task Steps
 
-Java and Rust provide typed Dex Steps for `getTask` and `listTasks`. Use the
+Java and Rust provide typed Dex Steps for `getTask`, `listTasks`, and `updateTask`. Use the
 detail query for notes, workspace and custom fields. To read another page,
 pass `nextOffset` back to the list query with the same project or section and
-filters. The example Workers use the static connection name `asana`.
+filters. To change fields and move a task together, pass both to `updateTask`.
+It moves the task first and reapplies the absolute changes if a response is lost.
+The example Workers use the static connection name `asana`.
 
 - [Java package, Workers and verification](java/README.md)
 - [Rust crate, Workers and verification](rust/README.md)
 
 ## Python package
 
-The `python/` package releases independently as `dex-connector-asana` v0.2.1.
+The `python/` package releases independently as `dex-connector-asana` v0.3.0.
 It implements `listTasks`, `getTask`, `createTask`, `updateTask`, and
 `addComment`, and, from 0.2.0, the `taskChanged` Trigger at parity with Go on
 the Python Connector SDK's poll Trigger kit (`dex-connectors-sdk` 0.12.0 or

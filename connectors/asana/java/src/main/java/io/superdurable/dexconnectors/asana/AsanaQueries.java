@@ -23,6 +23,14 @@ final class AsanaQueries {
             SUMMARY
                     + ",workspace.name,notes,custom_fields.name,custom_fields.resource_subtype,custom_fields.display_value,custom_fields.text_value,custom_fields.number_value,custom_fields.enum_value.name,custom_fields.multi_enum_values.name";
 
+    static String detailPath(String id) {
+        return "/tasks/" + id + "?opt_fields=" + escape(DETAIL);
+    }
+
+    static Task taskDetail(JsonNode root) {
+        return task(field(root, "data"), true);
+    }
+
     static Query<GetTaskInput, Task> getTask(AsanaClient client) {
         return new TaskQuery<>(
                 client,
@@ -33,10 +41,10 @@ final class AsanaQueries {
                         null, false, null, null, null, null),
                 input -> {
                     String id = trim(input.taskId);
-                    return gid(id) ? "/tasks/" + id + "?opt_fields=" + escape(DETAIL) : null;
+                    return gid(id) ? detailPath(id) : null;
                 },
                 input -> trim(input.taskId),
-                root -> task(field(root, "data"), true));
+                AsanaQueries::taskDetail);
     }
 
     static Query<ListTasksInput, ListTasksOutput> listTasks(AsanaClient client) {
@@ -76,7 +84,7 @@ final class AsanaQueries {
         return "/tasks?" + query;
     }
 
-    private static String trim(String value) {
+    static String trim(String value) {
         return value.replaceAll("(?U)^\\s+|\\s+$", "");
     }
 
@@ -92,7 +100,7 @@ final class AsanaQueries {
         return time.toOffsetDateTime().toInstant().truncatedTo(ChronoUnit.SECONDS).toString();
     }
 
-    private static boolean gid(String id) {
+    static boolean gid(String id) {
         return id.matches("[0-9]{1,64}");
     }
 

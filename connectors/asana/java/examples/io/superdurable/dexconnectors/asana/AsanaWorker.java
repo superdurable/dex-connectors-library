@@ -9,7 +9,7 @@ import io.superdurable.dexconnectors.examples.HostedProjectStorage;
 import java.nio.file.Files;
 import java.util.Arrays;
 
-/** Serve the read-only Asana queries on the named asana connection. */
+/** Serve the Asana task operations on the named asana connection. */
 public final class AsanaWorker {
     private AsanaWorker() {}
 
@@ -26,7 +26,8 @@ public final class AsanaWorker {
                 new Registry(
                         Arrays.<Flow<?>>asList(
                                 new GetTaskFlow(client.getTask()),
-                                new ListTasksFlow(client.listTasks())));
+                                new ListTasksFlow(client.listTasks()),
+                                new UpdateTaskFlow(client.updateTask())));
         try (BlobCache cache =
                         BlobCache.open(
                                 new BlobCacheConfig(

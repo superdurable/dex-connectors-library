@@ -84,7 +84,7 @@ public abstract class QueryScenarios {
             assertTrue(retry.isRetry());
             assertEquals(decision.get("failureKind").asText(), retry.getFailure().getKind().name());
             assertEquals(decision.get("retryAfterMs").asLong(), retry.getRetryAfter().toMillis());
-            assertEquals(decision.get("exchangeCount").asInt(), provider.sent);
+            assertEquals(decision.get("exchangeCount").asInt(), provider.attempted);
         }
         QueryAttempt<?> attempt = invokeScenario(call, scenario, credentials, provider, limit);
         JsonNode expected = scenario.get("expected");
@@ -149,7 +149,10 @@ public abstract class QueryScenarios {
             } else if (exchange.has("form")) {
                 assertEquals(exchange.get("form"), JSON.valueToTree(decodedParameters(new String(request.getBody(), StandardCharsets.UTF_8))));
             } else if (exchange.has("requestBody")) {
-                assertEquals(exchange.get("requestBody"), JSON.readTree(request.getBody()));
+                JsonNode expected = exchange.get("requestBody");
+                JsonNode actual = JSON.readTree(request.getBody());
+                assertTrue(expected.equals(QueryScenarios::compareJsonValues, actual),
+                        () -> "Expected request " + expected + " but received " + actual);
             } else {
                 assertTrue(request.getBody() == null || request.getBody().length == 0);
             }

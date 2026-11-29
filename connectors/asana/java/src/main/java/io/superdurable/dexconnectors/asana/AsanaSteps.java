@@ -82,4 +82,40 @@ public final class AsanaSteps {
                 mapInput,
                 ListTasksResult::new);
     }
+
+    /** Concrete Dex Step input for an updateTask result. */
+    public static final class UpdateTaskResult extends MutationResult<UpdateTaskOutput> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public UpdateTaskResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") UpdateTaskOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the updateTask Mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateTaskInput, UpdateTaskOutput, UpdateTaskResult>
+                    newUpdateTaskStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateTaskInput, UpdateTaskOutput> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateTaskInput> mapInput) {
+        if (!"asana".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Asana connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                UpdateTaskResult::new);
+    }
 }

@@ -38,6 +38,15 @@ class AsanaFlowTest {
     }
 
     @Test
+    void retriesUpdateTask() throws Exception {
+        verifyExample(
+                "updateTask",
+                client -> new UpdateTaskFlow(client.updateTask()),
+                UpdateTaskInput.class,
+                UpdateTaskOutput.class);
+    }
+
+    @Test
     void retriesListTasks() throws Exception {
         verifyExample(
                 "listTasks",
@@ -60,7 +69,7 @@ class AsanaFlowTest {
             assertTrue(
                     expected.equals(AsanaFlowTest::compareJsonValues, actual),
                     () -> "Expected " + expected + " but received " + actual);
-            assertEquals(2, api.sent.get());
+            assertEquals(2 * api.scenario.path("exchanges").size(), api.sent.get());
         }
     }
 
@@ -124,6 +133,9 @@ class AsanaFlowTest {
                 case "getTask":
                     scenarioName = "getTask_found";
                     break;
+                case "updateTask":
+                    scenarioName = "updateTask_updated";
+                    break;
                 case "listTasks":
                     scenarioName = "listTasks_listed_page";
                     break;
@@ -146,8 +158,10 @@ class AsanaFlowTest {
 
         void answer(com.sun.net.httpserver.HttpExchange exchange) throws IOException {
             try {
-                JsonNode recorded = scenario.path("exchanges").get(0);
-                assertEquals("GET", exchange.getRequestMethod());
+                JsonNode requests = scenario.required("exchanges");
+                int index = sent.getAndIncrement();
+                JsonNode recorded = requests.get(index % requests.size());
+                assertEquals(recorded.required("method").asText(), exchange.getRequestMethod());
                 assertEquals("application/json", exchange.getRequestHeaders().getFirst("Accept"));
                 assertEquals(
                         "/api/1.0" + recorded.path("path").asText(),
@@ -156,7 +170,14 @@ class AsanaFlowTest {
                         recorded.path("requestHeaders").path("Authorization").get(0).asText(),
                         exchange.getRequestHeaders().getFirst("Authorization"));
                 assertNull(exchange.getRequestHeaders().getFirst("Idempotency-Key"));
-                assertEquals(-1, exchange.getRequestBody().read());
+                if (recorded.has("requestBody")) {
+                    assertEquals(
+                            "application/json",
+                            exchange.getRequestHeaders().getFirst("Content-Type"));
+                    assertEquals(
+                            recorded.get("requestBody"),
+                            AsanaClient.JSON.readTree(exchange.getRequestBody()));
+                } else assertEquals(-1, exchange.getRequestBody().read());
                 StringJoiner query = new StringJoiner("&");
                 recorded.path("query")
                         .fields()
@@ -177,8 +198,9 @@ class AsanaFlowTest {
                 assertEquals(
                         query.length() == 0 ? null : query.toString(),
                         exchange.getRequestURI().getRawQuery());
-                int status = sent.incrementAndGet() == 1 ? 503 : 200;
-                String body = scenario.path("exchanges").get(0).path("body").asText();
+                int status =
+                        index == requests.size() - 1 ? 503 : recorded.required("status").asInt();
+                String body = recorded.path("body").asText();
                 byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 exchange.sendResponseHeaders(status, bytes.length);
                 exchange.getResponseBody().write(bytes);

@@ -48,3 +48,28 @@ impl GetTask {
         }
     }
 }
+
+pub struct UpdateTask;
+
+impl UpdateTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"asana", r"updateTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Asana applied every requested change, including when the task already had those values, and the Value holds the task read back.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The task or section does not exist or the connection cannot see it.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Asana conclusively rejected a change, such as an unknown assignee, a section of a project the task is not in, or missing permission.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Kept for compatibility and no longer selected: the update is safe to repeat, so an invalid or oversized task after the update retries.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}

@@ -267,4 +267,4 @@ def data_object(exchange: Exchange) -> dict[str, Any]:
     data = response_envelope(exchange).get("data")
     if not isinstance(data, dict):
         raise ValueError("response has no data object")
-    return data
+    return {name.lower(): value for name, value in data.items()}

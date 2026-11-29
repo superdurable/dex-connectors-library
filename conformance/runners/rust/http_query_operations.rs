@@ -127,11 +127,10 @@ fn check_request_content(request: &ProviderHttpRequest, exchange: &Value, scenar
             scenario
         );
     } else if let Some(body) = exchange.get("requestBody") {
-        assert_eq!(
-            &serde_json::from_slice::<Value>(&request.body).unwrap(),
-            body,
-            "{}",
-            scenario
+        let actual = serde_json::from_slice::<Value>(&request.body).unwrap();
+        assert!(
+            same_json_value(body, &actual),
+            "{scenario}: expected {body}, got {actual}"
         );
     } else {
         assert!(request.body.is_empty(), "{}", scenario);
@@ -199,6 +198,58 @@ impl Scenario<'_> {
     where
         Q::Input: serde::de::DeserializeOwned,
     {
+        self.check_decisions(|call, input| operation.invoke(call, input));
+    }
+
+    /// Replay a safe Mutation with its Go-recorded provider key and disposition.
+    #[allow(dead_code)]
+    pub fn check_repeatable_write<M: dex_connectors_sdk::Mutation>(&self, operation: M)
+    where
+        M::Input: serde::de::DeserializeOwned,
+    {
+        use dex_connectors_sdk::MutationAttempt;
+        self.check_decisions(|call, input| {
+            let key = operation.idempotency_key(&call.id, input);
+            assert_eq!(
+                self.document["idempotencyKey"],
+                key.as_str(),
+                "{}",
+                self.name
+            );
+            let mut keyed = Call::new(
+                call.id.clone(),
+                call.connection.clone(),
+                call.operation.clone(),
+            )
+            .unwrap();
+            keyed.idempotency_key = key.clone();
+            match operation.invoke(&keyed, input) {
+                MutationAttempt::Branch {
+                    branch,
+                    value,
+                    receipt,
+                    failure,
+                } => {
+                    if !receipt.call_id.is_empty() {
+                        assert_eq!(receipt.idempotency_key, key, "{}", self.name);
+                    }
+                    QueryAttempt::branch(branch, value, receipt, failure)
+                }
+                MutationAttempt::Retry {
+                    failure,
+                    retry_after_seconds,
+                } => QueryAttempt::retry(failure, retry_after_seconds),
+                MutationAttempt::Uncertain { .. } => {
+                    panic!("safe mutation returned uncertain: {}", self.name)
+                }
+            }
+        });
+    }
+
+    fn check_decisions<I: serde::de::DeserializeOwned, O: serde::Serialize>(
+        &self,
+        invoke: impl Fn(&Call<'_>, &I) -> QueryAttempt<O>,
+    ) {
         let scenario = self.document;
         let recorded = &self.recorded;
         let call = &self.call;
@@ -217,7 +268,7 @@ impl Scenario<'_> {
             let QueryAttempt::Retry {
                 failure,
                 retry_after_seconds,
-            } = operation.invoke(call, &input)
+            } = invoke(call, &input)
             else {
                 panic!("{name} did not retry")
             };
@@ -233,12 +284,13 @@ impl Scenario<'_> {
             );
             assert_eq!(
                 decision["exchangeCount"],
-                *recorded.requests.lock().unwrap(),
+                scenario["exchanges"].as_array().unwrap().len()
+                    - recorded.exchanges.lock().unwrap().len(),
                 "{name}"
             );
         }
         let expected = &scenario["expected"];
-        match operation.invoke(call, &input) {
+        match invoke(call, &input) {
             QueryAttempt::Branch {
                 branch,
                 value,
@@ -288,9 +340,9 @@ impl Scenario<'_> {
         );
         assert!(recorded.exchanges.lock().unwrap().is_empty(), "{name}");
     }
-
-    // JSON has one number type. Go may emit an integral float without a decimal point.
 }
+
+// Go can encode an integral float without a decimal point.
 fn same_json_value(left: &Value, right: &Value) -> bool {
     match (left, right) {
         (Value::Number(a), Value::Number(b)) => {

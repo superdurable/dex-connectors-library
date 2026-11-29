@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: MIT
 """Exercise Asana input and secret-safety boundaries outside provider replay."""
 
+import json
+
+import dex
 import httpx
 import pytest
 from dex_connectors.sdk import (
@@ -26,6 +29,20 @@ def test_custom_field_values_keep_zero_and_empty_text() -> None:
         )
     )
     assert values == {"1300000000000001": "", "1300000000000002": 0.0}
+
+
+def test_multi_enum_clear_survives_dex_serialization() -> None:
+    codec = dex.CodecRegistry().resolve(CustomFieldValueInput)
+    for supplied in (None, (), ("123",)):
+        field = CustomFieldValueInput(custom_field_id="45", multi_enum_option_ids=supplied)
+        encoded = codec.encode(field)
+        assert isinstance(encoded.data, str)
+        fields = json.loads(encoded.data)
+        if supplied is None:
+            assert "multiEnumOptionIds" not in fields
+        else:
+            assert fields["multiEnumOptionIds"] == list(supplied)
+        assert codec.decode(encoded).multi_enum_option_ids == supplied
 
 
 @pytest.mark.parametrize("value", ["2026-02-30", "10/15/2026", "2026-13-01"])

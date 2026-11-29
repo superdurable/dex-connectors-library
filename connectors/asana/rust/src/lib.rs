@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Asana task queries for Dex Flows.
+//! Asana task reads and updates for Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
@@ -9,6 +9,8 @@ mod models;
 mod operations;
 mod provider_fields;
 mod task;
+mod update_task;
+pub use update_task::{UpdateTaskOperation, new_update_task_step};
 
 pub use models::*;
 pub use operations::*;
@@ -18,7 +20,7 @@ use sdk::providerhttp::{self, AddressPolicy, ProviderHttpClient};
 use sdk::{CredentialProvider, SecretString, ValidationError};
 use std::{sync::Arc, time::Duration};
 
-/// REST endpoint and maximum response size used by Asana task queries.
+/// REST endpoint and maximum response size used by Asana task operations.
 pub struct Config {
     /// Asana REST endpoint including the API version path.
     pub endpoint: String,
@@ -144,6 +146,10 @@ impl Client {
         })
     }
 
+    /// Set task fields or move a task to a section through a repeatable Mutation.
+    pub fn update_task(self: &Arc<Self>) -> UpdateTaskOperation {
+        UpdateTaskOperation(self.clone())
+    }
     /// Read a task with its notes, workspace and custom fields.
     pub fn get_task(self: &Arc<Self>) -> GetTaskOperation {
         GetTaskOperation(self.clone())

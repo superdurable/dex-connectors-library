@@ -143,6 +143,118 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "new_update_task_step",
+      "kind": "mutation",
+      "operationId": "updateTask",
+      "inputType": "UpdateTaskInput",
+      "description": "Complete or reopen, assign or unassign, reschedule, or set custom field values on one task, and move it to a section; every change is an absolute value, so a repeated update leaves the same task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "CustomFieldValueInput": {
+            "additionalProperties": false,
+            "description": "CustomFieldValueInput sets one custom field. Set exactly one of Text, Number, EnumOptionID, and MultiEnumOptionIDs, matching the field's type; other custom field types are not supported.",
+            "properties": {
+              "customFieldId": {
+                "description": "CustomFieldID is the custom field's gid.",
+                "type": "string"
+              },
+              "enumOptionId": {
+                "description": "EnumOptionID selects an enum field's option by its gid, not its name.",
+                "type": "string"
+              },
+              "multiEnumOptionIds": {
+                "description": "MultiEnumOptionIDs selects a multi-enum field's options by gid, replacing the current selection.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "number": {
+                "description": "Number sets a number field.",
+                "type": "number"
+              },
+              "text": {
+                "description": "Text sets a text field.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "customFieldId"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateTaskInput changes one task. Every set field is an absolute value, so sending the same update twice leaves the same task. Set at least one change.",
+        "properties": {
+          "assigneeId": {
+            "description": "AssigneeID assigns the task to me, a user gid, or a workspace member's email address; a pointer to \"\" unassigns it, and nil leaves the assignee.",
+            "type": "string"
+          },
+          "customFields": {
+            "description": "CustomFields sets up to 20 text, number, enum, or multi-enum custom field values.",
+            "items": {
+              "$ref": "#/$defs/CustomFieldValueInput"
+            },
+            "type": "array"
+          },
+          "dueOn": {
+            "description": "DueOn sets the due date as YYYY-MM-DD; a pointer to \"\" clears it, and nil leaves it.",
+            "type": "string"
+          },
+          "isCompleted": {
+            "description": "IsCompleted completes the task when true and reopens it when false; nil leaves it.",
+            "type": "boolean"
+          },
+          "sectionId": {
+            "description": "SectionID moves the task to this section, removing it from the project's other sections; blank leaves its sections. Asana places a moved task at the top of the section.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID is the task's gid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
     }
   ]
 }

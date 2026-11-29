@@ -110,7 +110,7 @@ fn whole_seconds(value: &Rfc3339NanoTimestamp) -> String {
     }
 }
 
-fn encode_query(fields: BTreeMap<&str, String>) -> String {
+pub(super) fn encode_query(fields: BTreeMap<&str, String>) -> String {
     form_urlencoded::Serializer::new(String::new())
         .extend_pairs(fields)
         .finish()
@@ -251,7 +251,7 @@ impl Client {
     }
 }
 
-fn terminal_credential(error: &CredentialError) -> bool {
+pub(super) fn terminal_credential(error: &CredentialError) -> bool {
     if sdk::is_reauthorization_required(error.as_ref()) {
         return true;
     }

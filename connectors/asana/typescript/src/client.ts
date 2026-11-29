@@ -162,5 +162,5 @@ export function responseEnvelope(exchange: Exchange): Record<string, unknown> {
 export function dataObject(exchange: Exchange): Record<string, unknown> {
   const data = responseEnvelope(exchange).data;
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new TypeError('response has no data object');
-  return data as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(data).map(([key, value]) => [key.toLowerCase(), value]));
 }

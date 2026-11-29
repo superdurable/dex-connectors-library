@@ -13,10 +13,11 @@ import java.io.*;
 import java.time.*;
 import java.util.*;
 
-/** Shared binding for Asana read-only queries. */
+/** Shared binding for Asana task operations. */
 public final class AsanaClient {
     static final ObjectMapper JSON =
             new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(20);
     private static final String DEFAULT_BASE_URL = "https://app.asana.com/api/1.0";
     private static final JsonNode DEFINITIONS = readResource("operation-definitions.json");
     private final CredentialProvider<SecretString> credentials;
@@ -24,7 +25,7 @@ public final class AsanaClient {
     private final String baseUrl;
     private final long byteLimit;
 
-    /** Bind the default provider endpoint and resolve credentials for each read. */
+    /** Bind the default provider endpoint and resolve credentials for each invocation. */
     public AsanaClient(CredentialProvider<SecretString> credentials) {
         this(DEFAULT_BASE_URL, credentials);
     }
@@ -33,7 +34,7 @@ public final class AsanaClient {
         this(
                 credentials,
                 baseUrl,
-                new ProviderHttpClient(Duration.ofSeconds(20), policy(baseUrl)),
+                new ProviderHttpClient(REQUEST_TIMEOUT, policy(baseUrl)),
                 4194304);
     }
 
@@ -117,7 +118,7 @@ public final class AsanaClient {
                 provider,
                 baseUrl,
                 new ProviderHttpClient(
-                        Duration.ofSeconds(20),
+                        REQUEST_TIMEOUT,
                         baseUrl.startsWith("http://")
                                 ? AddressPolicy.PRIVATE_NETWORK_HTTP
                                 : AddressPolicy.PUBLIC_HTTPS),
@@ -134,6 +135,11 @@ public final class AsanaClient {
         return AsanaQueries.listTasks(this);
     }
 
+    /** Set task fields or move a task to a section through a repeatable Mutation. */
+    public Mutation<UpdateTaskInput, UpdateTaskOutput> updateTask() {
+        return new UpdateTaskOperation(this);
+    }
+
     static <T> T definition(String name, Class<T> type) {
         try {
             return JSON.treeToValue(DEFINITIONS.required(name), type);
@@ -148,11 +154,20 @@ public final class AsanaClient {
 
     ProviderHttpResponse get(String path, SecretString token)
             throws IOException, InterruptedException {
-        return transport.send(
-                ProviderHttpRequest.newBuilder("GET", baseUrl + path)
+        return send("GET", path, token, null, REQUEST_TIMEOUT);
+    }
+
+    ProviderHttpResponse send(
+            String method, String path, SecretString token, JsonNode body, Duration remaining)
+            throws IOException, InterruptedException {
+        ProviderHttpRequest.Builder request =
+                ProviderHttpRequest.newBuilder(method, baseUrl + path)
+                        .timeout(remaining.compareTo(REQUEST_TIMEOUT) < 0 ? remaining : REQUEST_TIMEOUT)
                         .header("Accept", "application/json")
-                        .header("Authorization", "Bearer " + token.reveal())
-                        .build());
+                        .header("Authorization", "Bearer " + token.reveal());
+        if (body != null)
+            request.header("Content-Type", "application/json").body(JSON.writeValueAsBytes(body));
+        return transport.send(request.build());
     }
 
     long byteLimit() {

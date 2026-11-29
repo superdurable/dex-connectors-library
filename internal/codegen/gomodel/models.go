@@ -73,7 +73,7 @@ type Field struct {
 	HasPresence bool
 	// DefaultsToNullOnInput allows clients to omit a nullable field that Go still emits.
 	DefaultsToNullOnInput bool
-	// DefaultsToAbsentOnInput preserves an omitted map or raw JSON value before provider encoding.
+	// DefaultsToAbsentOnInput preserves an omitted list, map, or raw JSON value before provider encoding.
 	DefaultsToAbsentOnInput bool
 	Comment                 string
 }
@@ -309,9 +309,10 @@ func (modelLoader *loader) addModel(name string, modelType types.Type) error {
 					return fmt.Errorf("Go model %s.%s: connectorInputDefault requires null on a nullable field without an omission option", name, candidate.field.Name())
 				}
 			case "absent":
-				isOptionalMap := optional && fieldType.Kind == Map
-				if !isOptionalMap && !isRawJSONMessage(candidate.field.Type()) {
-					return fmt.Errorf("Go model %s.%s: absent input default requires an optional map or json.RawMessage", name, candidate.field.Name())
+				_, isSlice := types.Unalias(candidate.field.Type()).Underlying().(*types.Slice)
+				isOptionalCollection := optional && (fieldType.Kind == Map || isSlice && fieldType.Kind == List)
+				if !isOptionalCollection && !isRawJSONMessage(candidate.field.Type()) {
+					return fmt.Errorf("Go model %s.%s: absent input default requires an optional slice, an optional map, or json.RawMessage", name, candidate.field.Name())
 				}
 			default:
 				return fmt.Errorf("Go model %s.%s: unsupported connectorInputDefault %q", name, candidate.field.Name(), inputDefault)

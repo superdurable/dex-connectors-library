@@ -76,7 +76,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 fn retries_in_dex() -> Result<(), Box<dyn Error>> {
     let fixture = support::fixture::RecordedProviderServer::start("listTasks")?;
     let client = fixture.client()?;
-    let result: ListTasksOutput = support::read_once(
+    let result: ListTasksOutput = support::run_flow(
         || ListTasksFlow::new(client.list_tasks()),
         serde_json::from_value(fixture.input.clone())?,
     )?;

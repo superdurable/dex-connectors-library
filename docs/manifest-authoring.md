@@ -215,6 +215,10 @@ and offsets with minute `60` or hour `24`. For values Go can marshal, generated
 string models emit the exact `time.Time.MarshalJSON` spelling. Go itself cannot
 marshal offsets of 24 hours or more; string models retain those accepted inputs.
 
+For optional Go slice inputs where an empty array clears provider state, tag the
+field `connectorInputDefault:"absent"`. The generated Python field then defaults
+to `None` and preserves an explicitly empty tuple through Dex serialization.
+
 Python packages that need all nine fractional timestamp digits set
 `spec.languages.python.timestampFormat: rfc3339Nano`. Generated `time.Time`
 fields then use RFC 3339 strings. The generated constructor accepts aware

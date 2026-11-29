@@ -204,8 +204,13 @@ type InvalidInputDefault struct {
 }
 
 type AbsentInputDefault struct {
-	Fields map[string]any  `json:"fields,omitempty" connectorInputDefault:"absent"`
-	Body   json.RawMessage `json:"body" connectorInputDefault:"absent"`
+	Options []string        `json:"options,omitempty" connectorInputDefault:"absent"`
+	Fields  map[string]any  `json:"fields,omitempty" connectorInputDefault:"absent"`
+	Body    json.RawMessage `json:"body" connectorInputDefault:"absent"`
+}
+
+type InvalidArrayInputDefault struct {
+	Choices [2]string `json:"choices,omitempty" connectorInputDefault:"absent"`
 }
 
 type InvalidAbsentInputDefault struct {

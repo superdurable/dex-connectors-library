@@ -135,7 +135,7 @@ final class TaskQuery<I, O> implements Query<I, O> {
         }
     }
 
-    private static FailureKind rejection(int status) {
+    static FailureKind rejection(int status) {
         switch (status) {
             case 400:
                 return FailureKind.VALIDATION;
@@ -170,7 +170,7 @@ final class TaskQuery<I, O> implements Query<I, O> {
                 new Failure(kind, "asana", operation, "Asana task read must be retried"), delay);
     }
 
-    private static boolean terminalCredential(Throwable error) {
+    static boolean terminalCredential(Throwable error) {
         Set<Throwable> visited =
                 Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
         for (Throwable cause = error;

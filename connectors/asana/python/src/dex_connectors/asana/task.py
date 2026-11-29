@@ -69,6 +69,13 @@ def gid(value: str, field: str) -> str:
     return trimmed
 
 
+def provider_gid(value: object) -> str:
+    """Require the exact decimal identifier returned by Asana or saved in a dispatch checkpoint."""
+    if not isinstance(value, str) or not _GID.fullmatch(value):
+        raise ValueError("invalid Asana resource gid")
+    return value
+
+
 def optional_gid(value: str, field: str) -> str:
     """Validate a present identifier while preserving an absent selector."""
     return gid(value, field) if value.strip() else ""
@@ -134,7 +141,7 @@ def custom_field_values(inputs: tuple[CustomFieldValueInput, ...]) -> dict[str, 
             item.text is not None,
             item.number is not None,
             bool(item.enum_option_id.strip()),
-            bool(item.multi_enum_option_ids),
+            item.multi_enum_option_ids is not None,
         )
         if sum(selectors) != 1:
             raise ValueError(
@@ -147,7 +154,7 @@ def custom_field_values(inputs: tuple[CustomFieldValueInput, ...]) -> dict[str, 
             if not math.isfinite(item.number):
                 raise ValueError(f"custom field {field_id}: number must be finite")
             values[field_id] = item.number
-        elif item.multi_enum_option_ids:
+        elif item.multi_enum_option_ids is not None:
             if len(item.multi_enum_option_ids) > 50:
                 raise ValueError(f"custom field {field_id}: multiEnumOptionIds accepts at most 50 options")
             values[field_id] = [gid(option, "multiEnumOptionIds") for option in item.multi_enum_option_ids]

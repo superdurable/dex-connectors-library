@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
 license = "MIT"
-description = "Read Asana tasks in Dex Flows"
+description = "Read, list, and update Asana tasks in Dex Flows"
 repository = "https://github.com/superdurable/dex-connectors-library"
 
 [dependencies]

@@ -217,3 +217,60 @@ fn is_false(value: &bool) -> bool {
 fn is_zero(value: &i64) -> bool {
     *value == 0
 }
+
+/// One field replacement on a task. Supply exactly one typed value.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CustomFieldValueInput {
+    /// Decimal custom field GID.
+    pub custom_field_id: String,
+    /// Replace a text value, including the empty string.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// Replace a numeric field with a finite value.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub number: Option<f64>,
+    /// Select one enum option by its GID.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub enum_option_id: String,
+    /// Replace up to fifty enum selections. An empty list clears all selections.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub multi_enum_option_ids: Option<Vec<String>>,
+}
+
+/// Absolute changes to one task. Supply at least one change or a target section.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateTaskInput {
+    /// Decimal task GID.
+    pub task_id: String,
+    /// Complete or reopen the task. Omission preserves its state.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_completed: Option<bool>,
+    /// Assign to a GID, email, or `me`. A blank value removes the assignment.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub assignee_id: Option<String>,
+    /// Calendar due date in YYYY-MM-DD form. A blank value clears the date.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub due_on: Option<String>,
+    /// Replace up to twenty custom field values.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub custom_fields: Vec<CustomFieldValueInput>,
+    /// Move the task to the top of this section before changing fields.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub section_id: String,
+}
+
+/// Result of updating one Asana task.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateTaskOutput {
+    /// GID of the requested task.
+    pub task_id: String,
+    /// Task returned after the changes, present on the updated branch.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub task: Option<Task>,
+    /// Whether Asana confirmed a section move during the attempt.
+    #[serde(skip_serializing_if = "is_false")]
+    pub is_moved_to_section: bool,
+}

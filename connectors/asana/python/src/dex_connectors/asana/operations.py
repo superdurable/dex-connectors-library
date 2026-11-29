@@ -62,6 +62,7 @@ from .task import (
     optional_gid,
     optional_time,
     plain_text,
+    provider_gid,
     task_name,
 )
 
@@ -221,7 +222,8 @@ def _has_typed_story_fields(resource: dict[str, Any]) -> bool:
     """Whether a story decodes as the Go connector's story: string fields and an object author."""
     author = resource.get("created_by")
     is_author_typed = author is None or (
-        isinstance(author, dict) and _has_typed_fields(author, _USER_STRING_FIELDS)
+        isinstance(author, dict)
+        and _has_typed_fields({key.lower(): value for key, value in author.items()}, _USER_STRING_FIELDS)
     )
     return is_author_typed and _has_typed_fields(resource, _STORY_STRING_FIELDS)
 
@@ -722,7 +724,7 @@ class CreateTaskOperation:
         task_id = decision.marker.provider_id if decision.marker else ""
         if task_id:
             try:
-                gid(task_id, "taskId")
+                provider_gid(task_id)
             except ValueError:
                 return MutationAttempt.uncertain(
                     requested,
@@ -800,7 +802,7 @@ class CreateTaskOperation:
             return attempt
         try:
             resource = data_object(exchange)
-            task_id = gid(resource.get("gid", ""), "task gid")
+            task_id = provider_gid(resource.get("gid"))
         except (ValueError, TypeError):
             return _accepted_without_identity(
                 "createTask",
@@ -1014,7 +1016,7 @@ class AddCommentOperation:
         story_id = decision.marker.provider_id if decision.marker else ""
         if story_id:
             try:
-                gid(story_id, "storyId")
+                provider_gid(story_id)
             except ValueError:
                 return MutationAttempt.uncertain(
                     requested,
@@ -1092,7 +1094,7 @@ class AddCommentOperation:
             return attempt
         try:
             resource = data_object(exchange)
-            story_id = gid(resource.get("gid", ""), "story gid")
+            story_id = provider_gid(resource.get("gid"))
         except (ValueError, TypeError):
             return _accepted_without_identity(
                 "addComment",
@@ -1163,9 +1165,10 @@ class AddCommentOperation:
         author_resource = resource.get("created_by")
         author = None
         if isinstance(author_resource, dict):
+            author_resource = {key.lower(): value for key, value in author_resource.items()}
             try:
                 author = UserReference(
-                    gid(author_resource.get("gid", ""), "author gid"), author_resource.get("name", "")
+                    provider_gid(author_resource.get("gid")), author_resource.get("name") or ""
                 )
             except (ValueError, TypeError):
                 pass

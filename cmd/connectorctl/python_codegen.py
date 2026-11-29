@@ -197,6 +197,12 @@ def python_type(
     return annotation, default
 
 
+def requires_tuple_conversion(field):
+    return (field["irType"]["Kind"] == "list"
+            and (field["irType"]["Nullable"] or field["defaultsToAbsent"])
+            and not field["hasPresence"])
+
+
 def codec_list_type(type_info, defined_models, required_models):
     if type_info["Kind"] != "list":
         return python_type(type_info, defined_models, required_models)[0]
@@ -258,9 +264,7 @@ def render_models():
     ):
         lines.extend(["_ABSENT_JSON = object()", "", ""])
     if any(
-        field_info["irType"]["Kind"] == "list"
-        and field_info["irType"]["Nullable"]
-        and not field_info["hasPresence"]
+        requires_tuple_conversion(field_info)
         for model in models
         for field_info in model["fields"]
     ):
@@ -300,7 +304,7 @@ def render_models():
                 field_type += " | None"
                 default = "None"
             if field_info["defaultsToAbsent"]:
-                if field_info["irType"]["Kind"] == "map":
+                if field_info["irType"]["Kind"] in ("list", "map"):
                     if not field_type.endswith(" | None"):
                         field_type += " | None"
                     default = "None"
@@ -344,12 +348,9 @@ def render_models():
                 lines.append(f"    {python_name}: {field_type} = {default}")
             if default is not None:
                 has_default_field = True
-            if (
-                field_info["irType"]["Kind"] == "list"
-                and field_info["irType"]["Nullable"]
-                and not field_info["hasPresence"]
-            ):
-                nullable_list_fields.append((python_name, field_info["irType"], field_info["defaultsToNull"]))
+            if requires_tuple_conversion(field_info):
+                preserve_null = field_info["defaultsToNull"] or field_info["defaultsToAbsent"]
+                nullable_list_fields.append((python_name, field_info["irType"], preserve_null))
         if nullable_list_fields or timestamp_fields:
             lines.extend(["", "    def __post_init__(self) -> None:"])
             for python_name in timestamp_fields:
@@ -376,10 +377,12 @@ def render_models():
                     f"_replace_nil_slices(self.{python_name}, {list_depth(type_info)}))"
                 )
         lines += ["", ""]
-        for python_name, type_info, _ in nullable_list_fields:
+        for python_name, type_info, preserve_null in nullable_list_fields:
             codec_annotation = codec_list_type(
                 type_info, defined_models, required_models
             )
+            if preserve_null and not type_info["Nullable"]:
+                codec_annotation += " | None"
             lines.append(
                 f"{model['name']}.__annotations__[{python_name!r}] = {codec_annotation}"
             )
