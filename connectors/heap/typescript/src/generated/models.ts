@@ -61,6 +61,34 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** TrackEventInput records one event for a stable Heap identity. */
+export interface TrackEventInput {
+  /** Identity is a permanent, case-sensitive identity already used by Heap. */
+  "identity": string;
+  /** Event is the custom event name, up to 1024 bytes. */
+  "event": string;
+  /** Timestamp optionally specifies an RFC3339 event time; blank uses ingestion time. */
+  "timestamp"?: string | undefined;
+  /** Properties are non-secret event properties; reserved Heap keys are forbidden. */
+  "properties"?: { [key: string]: string } | undefined;
+}
+/** EventTracked confirms Heap accepted an event for ingestion. */
+export interface EventTracked {
+  /** Accepted is true after Heap returns HTTP 200. */
+  "accepted": boolean;
+}
+/** SetAccountPropertiesInput overwrites selected properties for an account. */
+export interface SetAccountPropertiesInput {
+  /** AccountID is the stable account identity configured in Heap. */
+  "accountId": string;
+  /** Properties are non-secret absolute replacement values. */
+  "properties": { [key: string]: string } | null;
+}
+/** AccountPropertiesResult confirms Heap accepted account properties. */
+export interface AccountPropertiesResult {
+  /** Accepted is true after Heap returns HTTP 200. */
+  "accepted": boolean;
+}
 /** SetUserPropertiesInput identifies one user and a bounded set of non-secret string properties. */
 export interface SetUserPropertiesInput {
   /** Identity is a stable, unique identity already used by Heap; it is case-sensitive. */
@@ -73,6 +101,30 @@ export interface UserPropertiesResult {
   /** Accepted is true only after Heap returns HTTP 200. */
   "accepted": boolean;
 }
+
+/** Runtime validator for TrackEventInput. */
+export const TrackEventInputSchema = z.strictObject({
+  "identity": z.string(),
+  "event": z.string(),
+  "timestamp": z.string().optional(),
+  "properties": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<TrackEventInput>;
+
+/** Runtime validator for EventTracked. */
+export const EventTrackedSchema = z.strictObject({
+  "accepted": z.boolean(),
+}) satisfies z.ZodType<EventTracked>;
+
+/** Runtime validator for SetAccountPropertiesInput. */
+export const SetAccountPropertiesInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "properties": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<SetAccountPropertiesInput>;
+
+/** Runtime validator for AccountPropertiesResult. */
+export const AccountPropertiesResultSchema = z.strictObject({
+  "accepted": z.boolean(),
+}) satisfies z.ZodType<AccountPropertiesResult>;
 
 /** Runtime validator for SetUserPropertiesInput. */
 export const SetUserPropertiesInputSchema = z.strictObject({

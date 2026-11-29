@@ -4,11 +4,29 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SetUserPropertiesInput, UserPropertiesResult } from './models.js';
-import { SetUserPropertiesInputSchema, UserPropertiesResultSchema } from './models.js';
-import { ProviderID, SetUserPropertiesDefinition } from './definitions.js';
+import type { TrackEventInput, EventTracked, SetAccountPropertiesInput, AccountPropertiesResult, SetUserPropertiesInput, UserPropertiesResult } from './models.js';
+import { TrackEventInputSchema, EventTrackedSchema, SetAccountPropertiesInputSchema, AccountPropertiesResultSchema, SetUserPropertiesInputSchema, UserPropertiesResultSchema } from './models.js';
+import { ProviderID, TrackEventDefinition, SetAccountPropertiesDefinition, SetUserPropertiesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for TrackEventInput in scripted cases. */
+export const emptyTrackEventInput: TrackEventInput = TrackEventInputSchema.parse({
+  "identity": '',
+  "event": '',
+});
+/** Go zero value for EventTracked in scripted cases. */
+export const emptyEventTracked: EventTracked = EventTrackedSchema.parse({
+  "accepted": false,
+});
+/** Go zero value for SetAccountPropertiesInput in scripted cases. */
+export const emptySetAccountPropertiesInput: SetAccountPropertiesInput = SetAccountPropertiesInputSchema.parse({
+  "accountId": '',
+  "properties": {},
+});
+/** Go zero value for AccountPropertiesResult in scripted cases. */
+export const emptyAccountPropertiesResult: AccountPropertiesResult = AccountPropertiesResultSchema.parse({
+  "accepted": false,
+});
 /** Go zero value for SetUserPropertiesInput in scripted cases. */
 export const emptySetUserPropertiesInput: SetUserPropertiesInput = SetUserPropertiesInputSchema.parse({
   "identity": '',
@@ -18,6 +36,42 @@ export const emptySetUserPropertiesInput: SetUserPropertiesInput = SetUserProper
 export const emptyUserPropertiesResult: UserPropertiesResult = UserPropertiesResultSchema.parse({
   "accepted": false,
 });
+
+/** Script the tracked branch. */
+export function trackEventTracked(value: EventTracked, failure?: Failure): Case<EventTracked> { return branchCase("tracked", value, failure); }
+/** Script the providerRejected branch. */
+export function trackEventProviderRejected(value: EventTracked, failure?: Failure): Case<EventTracked> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function trackEventInvalidResponse(value: EventTracked, failure?: Failure): Case<EventTracked> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function trackEventDefect(value: EventTracked, failure?: Failure): Case<EventTracked> { return branchCase("defect", value, failure); }
+/** Script a safe retry of trackEvent. */
+export function trackEventRetry(failure: Failure, retryAfterMs = 0): Case<EventTracked> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario trackedDefault for trackEvent. */
+export function trackEventTrackedDefault(): Case<EventTracked> {
+  const value = EventTrackedSchema.parse({"accepted":true});
+  return branchCase("tracked", value);
+}
+/** Default trackEvent scenario. */
+export function trackEventDefault(): Case<EventTracked> { return trackEventTrackedDefault(); }
+
+/** Script the accepted branch. */
+export function setAccountPropertiesAccepted(value: AccountPropertiesResult, failure?: Failure): Case<AccountPropertiesResult> { return branchCase("accepted", value, failure); }
+/** Script the providerRejected branch. */
+export function setAccountPropertiesProviderRejected(value: AccountPropertiesResult, failure?: Failure): Case<AccountPropertiesResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function setAccountPropertiesInvalidResponse(value: AccountPropertiesResult, failure?: Failure): Case<AccountPropertiesResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function setAccountPropertiesDefect(value: AccountPropertiesResult, failure?: Failure): Case<AccountPropertiesResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setAccountProperties. */
+export function setAccountPropertiesRetry(failure: Failure, retryAfterMs = 0): Case<AccountPropertiesResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario acceptedDefault for setAccountProperties. */
+export function setAccountPropertiesAcceptedDefault(): Case<AccountPropertiesResult> {
+  const value = AccountPropertiesResultSchema.parse({"accepted":true});
+  return branchCase("accepted", value);
+}
+/** Default setAccountProperties scenario. */
+export function setAccountPropertiesDefault(): Case<AccountPropertiesResult> { return setAccountPropertiesAcceptedDefault(); }
 
 /** Script the accepted branch. */
 export function setUserPropertiesAccepted(value: UserPropertiesResult, failure?: Failure): Case<UserPropertiesResult> { return branchCase("accepted", value, failure); }
@@ -39,17 +93,25 @@ export function setUserPropertiesDefault(): Case<UserPropertiesResult> { return 
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #trackEvent: MockMutation<TrackEventInput, EventTracked>;
+  readonly #setAccountProperties: MockMutation<SetAccountPropertiesInput, AccountPropertiesResult>;
   readonly #setUserProperties: MockMutation<SetUserPropertiesInput, UserPropertiesResult>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#trackEvent = newMutation<TrackEventInput, EventTracked>(TrackEventDefinition).default(trackEventDefault());
+    this.#setAccountProperties = newMutation<SetAccountPropertiesInput, AccountPropertiesResult>(SetAccountPropertiesDefinition).default(setAccountPropertiesDefault());
     this.#setUserProperties = newMutation<SetUserPropertiesInput, UserPropertiesResult>(SetUserPropertiesDefinition).default(setUserPropertiesDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  trackEvent(): MockMutation<TrackEventInput, EventTracked> { return this.#trackEvent; }
+  setAccountProperties(): MockMutation<SetAccountPropertiesInput, AccountPropertiesResult> { return this.#setAccountProperties; }
   setUserProperties(): MockMutation<SetUserPropertiesInput, UserPropertiesResult> { return this.#setUserProperties; }
   assertNoFailures(): void {
+    this.#trackEvent.assertNoFailures();
+    this.#setAccountProperties.assertNoFailures();
     this.#setUserProperties.assertNoFailures();
   }
 }

@@ -4,11 +4,15 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SetUserPropertiesInput, UserPropertiesResult } from './models.js';
+import type { TrackEventInput, EventTracked, SetAccountPropertiesInput, AccountPropertiesResult, SetUserPropertiesInput, UserPropertiesResult } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke trackEvent through this connection. */
+  trackEvent(): Mutation<TrackEventInput, EventTracked>;
+  /** Invoke setAccountProperties through this connection. */
+  setAccountProperties(): Mutation<SetAccountPropertiesInput, AccountPropertiesResult>;
   /** Invoke setUserProperties through this connection. */
   setUserProperties(): Mutation<SetUserPropertiesInput, UserPropertiesResult>;
 }

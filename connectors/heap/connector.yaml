@@ -10,15 +10,17 @@ metadata:
 spec:
   provider: heap
   languages:
+    rust: {version: v0.1.0, operations: [setAccountProperties, setUserProperties, trackEvent], triggers: []}
+    java: {version: v0.1.0, operations: [setAccountProperties, setUserProperties, trackEvent], triggers: []}
     python:
-      version: v0.1.1
+      version: v0.2.0
       package: dex-connector-heap
-      operations: [setUserProperties]
+      operations: [setUserProperties, setAccountProperties, trackEvent]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: '@superdurable/connector-heap'
-      operations: [setUserProperties]
+      operations: [setUserProperties, setAccountProperties, trackEvent]
       triggers: []
   codegen:
     go:

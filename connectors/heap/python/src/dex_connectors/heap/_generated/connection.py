@@ -9,29 +9,43 @@ from dex_connectors.sdk import ConnectionRef, Mutation
 from dex_connectors.sdk.projectconfig import LoadedProject
 
 from ..client import Client, Config
-from .definitions import CONNECTOR_ID, SET_USER_PROPERTIES_DEFINITION
-from ..models import SetUserPropertiesInput, UserPropertiesResult
+from .definitions import CONNECTOR_ID, SET_ACCOUNT_PROPERTIES_DEFINITION, SET_USER_PROPERTIES_DEFINITION, TRACK_EVENT_DEFINITION
+from ..models import AccountPropertiesResult, EventTracked, SetAccountPropertiesInput, SetUserPropertiesInput, TrackEventInput, UserPropertiesResult
 
 class Connection:
 
-    __slots__ = ('_set_user_properties', '_client', 'reference')
+    __slots__ = ('_set_user_properties', '_set_account_properties', '_track_event', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         set_user_properties: Mutation[SetUserPropertiesInput, UserPropertiesResult],
+        set_account_properties: Mutation[SetAccountPropertiesInput, AccountPropertiesResult],
+        track_event: Mutation[TrackEventInput, EventTracked],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or set_user_properties is None:
+        if reference.provider != CONNECTOR_ID or set_user_properties is None or set_account_properties is None or track_event is None:
             raise ValueError("Heap connection provider and operations are required")
         if set_user_properties.definition().operation != SET_USER_PROPERTIES_DEFINITION.operation:
             raise ValueError("Heap connection operation identity differs")
+        if set_account_properties.definition().operation != SET_ACCOUNT_PROPERTIES_DEFINITION.operation:
+            raise ValueError("Heap connection operation identity differs")
+        if track_event.definition().operation != TRACK_EVENT_DEFINITION.operation:
+            raise ValueError("Heap connection operation identity differs")
         self.reference = reference
         self._set_user_properties = set_user_properties
+        self._set_account_properties = set_account_properties
+        self._track_event = track_event
         self._client = client
 
     def set_user_properties(self) -> Mutation[SetUserPropertiesInput, UserPropertiesResult]:
         return self._set_user_properties
+
+    def set_account_properties(self) -> Mutation[SetAccountPropertiesInput, AccountPropertiesResult]:
+        return self._set_account_properties
+
+    def track_event(self) -> Mutation[TrackEventInput, EventTracked]:
+        return self._track_event
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +63,18 @@ setattr(Connection, '__module__', 'dex_connectors.heap.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Heap client is required")
-    return Connection(reference, client.set_user_properties(), client)
+    return Connection(reference, client.set_user_properties(), client.set_account_properties(), client.track_event(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.heap.connection')
 
 
 def new_connection_with_operations(
     set_user_properties: Mutation[SetUserPropertiesInput, UserPropertiesResult],
+    set_account_properties: Mutation[SetAccountPropertiesInput, AccountPropertiesResult],
+    track_event: Mutation[TrackEventInput, EventTracked],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, set_user_properties)
+    return Connection(reference, set_user_properties, set_account_properties, track_event)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.heap.connection')
 
