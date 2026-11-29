@@ -3,6 +3,7 @@
 """Real Dex Worker and Client verification for the Polyv Python Flow."""
 
 import asyncio
+import hashlib
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -33,18 +34,26 @@ async def test_channel_catalog_retries_503(tmp_path: Path) -> None:
 
     def answer(request: httpx.Request) -> httpx.Response:
         requests.append(request)
+        params = request.url.params
+        assert request.method == "GET"
+        assert request.url.host == "api.polyv.net"
+        assert request.url.path == "/live/v3/user/channels"
+        expected = f"987654321appIdtestappidtimestamp{params['timestamp']}987654321".encode()
+        assert params["sign"] == hashlib.md5(expected).hexdigest().upper()
+        if len(requests) == 3:
+            return httpx.Response(200, json={"code": 200, "data": {"channels": ["11987654321"]}})
         if len(requests) == 1:
             return httpx.Response(503)
         return httpx.Response(
             200,
             json={
                 "code": 200,
-                "data": {"channels": [2139283, "2139268"]},
+                "data": {"channels": [9007199254740993, "00017"]},
             },
         )
 
     reference = ConnectionRef("polyv", CONNECTION_NAME)
-    credentials = Credentials("testappid", SecretString("test-polyv-secret"))
+    credentials = Credentials("testappid", SecretString("987654321"))
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as http_client:
         provider = Client(Config(), StaticCredentialProvider({reference: credentials}), http_client)
         connection = new_connection(provider, reference)
@@ -60,8 +69,17 @@ async def test_channel_catalog_retries_503(tmp_path: Path) -> None:
                 await client.start_flow(flow, flow_id, ListChannelsInput())
                 result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=25)), 30)
                 assert result.status == dex.FlowStatus.COMPLETED, result.error_message
-                assert result.single_output(ListChannelsOutput).channel_ids == ("2139283", "2139268")
+                assert result.single_output(ListChannelsOutput).channel_ids == ("9007199254740993", "00017")
                 assert len(requests) == 2
+
+                rejected_id = f"polyv-reflected-{uuid4().hex}"
+                await client.start_flow(flow, rejected_id, ListChannelsInput())
+                rejected = await client.wait_for_flow(rejected_id, timedelta(seconds=25))
+                assert rejected.status == dex.FlowStatus.FAILED
+                assert rejected.error_message is not None
+                assert "defect" in rejected.error_message
+                assert "987654321" not in rejected.error_message
+                assert len(requests) == 3
         finally:
             await worker.stop()
             await worker_task

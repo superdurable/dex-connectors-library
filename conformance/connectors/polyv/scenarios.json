@@ -448,6 +448,722 @@
       "input": {},
       "name": "listChannels-unauthorized",
       "operation": "listChannels"
+    },
+    {
+      "callId": "a8287596-552d-507b-8d86-09d385b7b321",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"channels\":[\"00017\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "app*~+\u0026=/id"
+            ],
+            "sign": [
+              "39808D5D5F445D6250243B367D42A2C3"
+            ],
+            "timestamp": [
+              "1798884733345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "channelIds": [
+            "00017"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2027-01-02T10:12:13.345Z",
+      "input": {},
+      "name": "listChannels-encoded-account",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "a5bf17d4-a501-58ff-a315-1bc509235847",
+      "exchanges": [
+        {
+          "body": "{\"CODE\":200,\"DATA\":{\"CHANNELS\":[9007199254740993,9999999999999999999999999999999999999999999999999999999999999999,\"001234\",\"0\",0]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "channelIds": [
+            "9007199254740993",
+            "9999999999999999999999999999999999999999999999999999999999999999",
+            "001234",
+            "0",
+            "0"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-exact-identifiers",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "e9c5313f-f093-5af0-85c7-e594bd876354",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"channels\":[-0]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-negative-zero",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "738a5083-27dd-588f-b556-7b615bce92d8",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"channels\":[200.0]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-decimal",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "16bbe4df-78c0-50ff-9dbb-35bd20c5c7a3",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"channels\":[\"99999999999999999999999999999999999999999999999999999999999999999\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-overlong-id",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "9c7b61da-5a1f-5b16-8e6e-1939c55119cf",
+      "exchanges": [
+        {
+          "body": "{\"code\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-out-of-range-code",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "6c605436-2d92-5d05-ac1b-0eb290c30074",
+      "exchanges": [
+        {
+          "body": "{\"code\":200e0,\"data\":{\"channels\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-invalid-code",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "a1436100-5c00-59fc-bb78-23c945dfb73c",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"message\":3,\"data\":{\"channels\":[]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-invalid-message",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "c4f38738-a260-5fd7-8608-99bd3055abcb",
+      "exchanges": [
+        {
+          "body": "{\"code\":404,\"message\":\"access forbidden\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-business-forbidden",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "ee0d5c2f-5930-56c4-b3e5-b37418c77b31",
+      "exchanges": [
+        {
+          "body": "{\"code\":401,\"message\":\"need to login\",\"data\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-business-login",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "c33e3bff-465f-5a6e-9444-786ca68fe71f",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"channels\":[null]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-null-channel",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "ed306dd1-42ed-522d-b75d-3d459a1a6113",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"channels\":[\"11987654321\",{}]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "DA58D3AF9A498EE8FE15118757CC3C44"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-reflection",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "6069fd0a-0e37-544b-b31d-c31d054f45f0",
+      "exchanges": [
+        {
+          "body": "{\"code\":405,\"message\":\"qps exceeds number of calls\"}",
+          "headers": {
+            "Retry-After": "7"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 7000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-rate-header",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "5780f35d-4f3b-5dcb-97f2-a25980ee41e9",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"message\":\"test-polyv-secret\",\"data\":{\"channels\":[\"75\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "channelIds": [
+            "75"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-ignored-info",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "d93534c8-d1cf-5c5b-a47c-1e62f87508fb",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"channels\":[]}}{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "BCABA143A2659B620C45B35D4F1E2A29"
+            ],
+            "timestamp": [
+              "1767225600000"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "channelIds": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-01-01T00:00:00Z",
+      "input": {},
+      "name": "listChannels-trailing-json",
+      "operation": "listChannels"
+    },
+    {
+      "callId": "314b000a-8901-5473-ac37-3930f86fb9a6",
+      "exchanges": [
+        {
+          "body": "{\"code\":200,\"data\":{\"channels\":[2139283,\"2139268\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/live/v3/user/channels",
+          "query": {
+            "appId": [
+              "testappid"
+            ],
+            "sign": [
+              "6C74039D48B5414DFAFBCB6E95C46DE3"
+            ],
+            "timestamp": [
+              "-1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "channelIds": [
+            "2139283",
+            "2139268"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "1969-12-31T23:59:59.999Z",
+      "input": {},
+      "name": "listChannels-before-epoch",
+      "operation": "listChannels"
     }
   ],
   "schemaVersion": 1

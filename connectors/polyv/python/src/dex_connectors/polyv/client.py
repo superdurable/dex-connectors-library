@@ -7,8 +7,9 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
 from dex_connectors.sdk import (
@@ -45,6 +46,14 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Li
     return QueryAttempt.retry(Failure(kind, "polyv", "listChannels", message), delay)
 
 
+class _NumberToken(str):
+    """Keep the provider's exact number spelling for channel identifiers."""
+
+
+def _reject_constant(value: str) -> Any:
+    raise ValueError("invalid JSON constant")
+
+
 def _valid(value: str) -> bool:
     return (
         bool(value) and len(value) <= 512 and value.strip() == value and all(32 < ord(c) < 127 for c in value)
@@ -65,13 +74,13 @@ class Client:
         if (
             config is None
             or credentials is None
-            or config.timeout_seconds <= 0
-            or config.max_response_bytes <= 0
+            or config.timeout_seconds < 0
+            or config.max_response_bytes < 0
         ):
             raise ValueError("valid Polyv configuration and credentials are required")
         self.credentials = credentials
-        self.max_response_bytes = config.max_response_bytes
-        self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
+        self.max_response_bytes = config.max_response_bytes or 2_097_152
+        self.http_client = http_client or new_provider_http_client(config.timeout_seconds or 10)
         self._owns_client = http_client is None
         self.clock = clock or (lambda: datetime.now(UTC))
 
@@ -106,15 +115,18 @@ class ListChannelsOperation:
                 raise ValueError("invalid credentials")
         except (ValueError, LookupError, OSError, AttributeError):
             return _branch("defect", FailureKind.AUTHENTICATION, "Polyv credentials are invalid")
-        timestamp = str(int(self.client.clock().timestamp() * 1000))
+        timestamp = str(
+            (self.client.clock().astimezone(UTC) - datetime(1970, 1, 1, tzinfo=UTC))
+            // timedelta(milliseconds=1)
+        )
         signature = (
             hashlib.md5(f"{secret}appId{app_id}timestamp{timestamp}{secret}".encode()).hexdigest().upper()
         )
         try:
+            query = urlencode({"appId": app_id, "sign": signature, "timestamp": timestamp})
             request = self.client.http_client.build_request(
                 "GET",
-                "https://api.polyv.net/live/v3/user/channels",
-                params={"appId": app_id, "timestamp": timestamp, "sign": signature},
+                "https://api.polyv.net/live/v3/user/channels?" + query,
                 headers={"Accept": "application/json"},
             )
         except (httpx.HTTPError, ValueError):
@@ -150,13 +162,22 @@ class ListChannelsOperation:
             )
             return _branch("providerRejected", kind, f"Polyv rejected HTTP {status}")
         try:
-            wire: Any = json.loads(body)
+            wire: Any = json.loads(
+                body.decode("utf-8", errors="replace"),
+                parse_int=_NumberToken,
+                parse_float=_NumberToken,
+                parse_constant=_reject_constant,
+                object_pairs_hook=lambda items: {key.lower(): val for key, val in items},
+            )
         except (ValueError, UnicodeDecodeError):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Polyv returned invalid JSON")
-        if not isinstance(wire, dict) or type(wire.get("code")) is not int:
+        code = wire.get("code") if isinstance(wire, dict) else None
+        if not isinstance(code, _NumberToken) or len(code) > 20 or not code.lstrip("-").isdigit():
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Polyv omitted a valid code")
-        if wire["code"] != 200:
-            message = wire.get("message")
+        message = wire.get("message")
+        if not -(1 << 63) <= int(code) < (1 << 63) or (message is not None and type(message) is not str):
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Polyv returned an invalid envelope")
+        if int(code) != 200:
             if message == "qps exceeds number of calls":
                 return _retry(FailureKind.RATE_LIMIT, "Polyv rate limited the request", delay)
             kind = (
@@ -173,7 +194,7 @@ class ListChannelsOperation:
             return _branch("invalidResponse", FailureKind.PROTOCOL, "Polyv omitted channels")
         identifiers: list[str] = []
         for channel in channels:
-            identifier = str(channel) if type(channel) in (int, str) else ""
+            identifier = str(channel) if isinstance(channel, str) else ""
             if (
                 not identifier
                 or len(identifier) > 64
@@ -181,6 +202,8 @@ class ListChannelsOperation:
                 or not identifier.isdecimal()
             ):
                 return _branch("invalidResponse", FailureKind.PROTOCOL, "Polyv returned invalid channel ID")
+            if secret in identifier:
+                return _branch("defect", FailureKind.AUTHENTICATION, "Polyv returned the signing credential")
             identifiers.append(identifier)
         return QueryAttempt.branch_result(
             "listed", ListChannelsOutput(channel_ids=tuple(identifiers)), Receipt()

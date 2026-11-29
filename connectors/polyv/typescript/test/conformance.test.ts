@@ -13,7 +13,7 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokePolyv(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation !== 'listChannels') throw new Error(`unknown operation ${scenario.operation}`);
-  const credentials = new StaticCredentialProvider([[connection, scenario.name.endsWith("-defect") ? { appId: "", appSecret: new SecretString("") } : { appId: "testappid", appSecret: new SecretString("test-polyv-secret") }]]);
+  const credentials = new StaticCredentialProvider([[connection, scenario.name.endsWith("-defect") ? { appId: "", appSecret: new SecretString("") } : { appId: scenario.name.endsWith("-encoded-account") ? "app*~+&=/id" : "testappid", appSecret: new SecretString(scenario.name.endsWith("-reflection") ? "987654321" : "test-polyv-secret") }]]);
   const client = new PolyvClient(scenario.name.endsWith('-oversized') ? { maxResponseBytes: 8 } : {}, credentials, { now: () => new Date(scenario.fixedClock ?? "2026-01-01T00:00:00Z"), send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)) });
   const call: Call = {
     context: { flowId: 'polyv-conformance', cancellationSignal: new AbortController().signal } as Call['context'],

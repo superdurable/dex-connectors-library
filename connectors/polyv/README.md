@@ -12,6 +12,8 @@ Sign in to the [Polyv live console](https://console.polyv.net/live/index.html#/d
 
 The [channel catalog Flow](go/examples/channel-catalog/) is a runnable Worker with static Dex connection name `polyv`. Its mock uses synthetic channel IDs and is verified against a real Dex Worker and Client. Live Polyv authorization and channel-list behavior require a user-controlled connection and remain unverified here.
 
-## Python
+## Language packages
 
 The `dex-connector-polyv` Python package implements `listChannels` with the same signed request and provider decisions as Go. See [its runnable Flow](python/examples/channel_catalog/). Live Polyv authorization has not been verified.
+
+Implementations are available for [TypeScript](typescript/README.md), [Java](java/README.md), and [Rust](rust/README.md). Each package includes a runnable Worker and replays the [Go-recorded requests and results](../../conformance/connectors/polyv/scenarios.json). All five languages preserve decimal channel IDs up to 64 digits, including leading zeroes in strings. If an ID contains the connection’s signing secret, the Query selects `defect` before returning any channel IDs.

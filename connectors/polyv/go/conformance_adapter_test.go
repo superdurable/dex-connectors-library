@@ -19,6 +19,12 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	if scenario.Name == "listChannels-defect" {
 		credentials = Credentials{}
 	}
+	if scenario.Name == "listChannels-reflection" {
+		credentials.AppSecret = sdkgo.NewSecretString("987654321")
+	}
+	if scenario.Name == "listChannels-encoded-account" {
+		credentials.AppID = "app*~+&=/id"
+	}
 	config := Config{}
 	if scenario.Name == "listChannels-oversized" {
 		config.MaxResponseBytes = 8

@@ -6,12 +6,14 @@ metadata:
   description: List Polyv live channel IDs available to an account.
   company: Polyv
   categories: [social-media]
-  version: v0.1.0
+  version: v0.1.1
 spec:
   provider: polyv
   languages:
-    python: {version: v0.1.0, operations: [listChannels], triggers: []}
-    typescript: {version: v0.1.0, operations: [listChannels], triggers: []}
+    java: {version: v0.1.0, operations: [listChannels], triggers: []}
+    rust: {version: v0.1.0, operations: [listChannels], triggers: []}
+    python: {version: v0.1.1, operations: [listChannels], triggers: []}
+    typescript: {version: v0.1.1, operations: [listChannels], triggers: []}
   codegen:
     go:
       package: polyv
