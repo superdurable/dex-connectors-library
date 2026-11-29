@@ -3,6 +3,7 @@
 
 import { newQueryBranch, type Call, type Failure, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import { GetCurrentWeatherDefinition, GetForecastDefinition } from './generated/definitions.js';
+import { decodeSignedInteger, parseJSONNumberTokens } from './generated/models.js';
 import type { CurrentWeatherOutput, ForecastOutput, WeatherInput } from './generated/models.js';
 import type { OpenWeatherMapClient } from './client.js';
 
@@ -57,34 +58,48 @@ function defect<Output>(operation: string, empty: Output, message: string): Quer
   const failure: Failure = { kind: 'VALIDATION', provider: 'openweathermap', operation, message };
   return newQueryBranch('defect', empty, {}, failure);
 }
+const nativeJSON = JSON as typeof JSON & {
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+
 function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('invalid provider object');
-  return value as Record<string, unknown>;
+  if (value == null) return {};
+  if (typeof value !== 'object' || Array.isArray(value) || nativeJSON.isRawJSON(value)) {
+    throw new TypeError('invalid provider object');
+  }
+  return Object.fromEntries(Object.entries(value).map(([name, field]) => [name.toLowerCase().replace(/ſ/g, 's'), field]));
 }
-function number(value: unknown): number {
-  if (typeof value !== 'number') throw new TypeError('invalid provider number');
-  return value;
+
+function temperature(main: unknown): number {
+  const value = object(main).temp;
+  const number = nativeJSON.isRawJSON(value) ? Number(value.rawJSON) : value;
+  if (typeof number !== 'number' || !Number.isFinite(number)) throw new TypeError('invalid temperature');
+  return number;
 }
+
 function stringOrZero(value: unknown): string {
-  if (value === undefined || value === null) return '';
+  if (value == null) return '';
   if (typeof value !== 'string') throw new TypeError('invalid provider string');
   return value;
 }
+
 function decodeCurrent(body: Uint8Array): CurrentWeatherOutput {
-  const wire = object(JSON.parse(Buffer.from(body).toString('utf8')));
-  const main = object(wire.main ?? {});
+  const wire = object(parseJSONNumberTokens(Buffer.from(body).toString('utf8')));
   if (!Array.isArray(wire.weather) || wire.weather.length === 0) throw new TypeError('weather fields missing');
-  const firstWeather = wire.weather[0] === null ? {} : object(wire.weather[0]);
-  return { city: stringOrZero(wire.name), temperature: number(main.temp), description: stringOrZero(firstWeather.description) };
+  const descriptions = wire.weather.map(condition => stringOrZero(object(condition).description));
+  return { city: stringOrZero(wire.name), temperature: temperature(wire.main), description: descriptions[0]! };
 }
+
 function decodeForecast(body: Uint8Array): ForecastOutput {
-  const wire = object(JSON.parse(Buffer.from(body).toString('utf8')));
+  const wire = object(parseJSONNumberTokens(Buffer.from(body).toString('utf8')));
   if (!Array.isArray(wire.list)) throw new TypeError('forecast list missing');
   const entries = wire.list.map(item => {
     const point = object(item);
-    const timestamp = typeof point.dt === 'number' ? point.dt : 0;
-    if (!Number.isSafeInteger(timestamp) || timestamp <= 0) throw new TypeError('forecast point incomplete');
-    return { timestamp, temperature: number(object(point.main ?? {}).temp) };
+    const timestamp = decodeSignedInteger(point.dt);
+    if ((typeof timestamp === 'number' ? timestamp : BigInt(timestamp.rawJSON)) <= 0) {
+      throw new TypeError('forecast timestamp must be positive');
+    }
+    return { timestamp, temperature: temperature(point.main) };
   });
-  return { city: stringOrZero(object(wire.city ?? {}).name), entries };
+  return { city: stringOrZero(object(wire.city).name), entries };
 }

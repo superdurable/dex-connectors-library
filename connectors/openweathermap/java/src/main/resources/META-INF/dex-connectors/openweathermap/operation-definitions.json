@@ -1,0 +1,92 @@
+{
+  "getCurrentWeather": {
+    "branches": [
+      {
+        "description": "OpenWeatherMap returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The requested coordinates have no weather data.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "openweathermap",
+      "operationId": "getCurrentWeather"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getForecast": {
+    "branches": [
+      {
+        "description": "OpenWeatherMap returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The requested coordinates have no weather data.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "openweathermap",
+      "operationId": "getForecast"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

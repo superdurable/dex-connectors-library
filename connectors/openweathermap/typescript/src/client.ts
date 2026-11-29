@@ -76,7 +76,7 @@ export class OpenWeatherMapClient {
     if (response.status === 408 || response.status >= 500) return newQueryRetry(failure(operation, 'AVAILABILITY', 'provider is temporarily unavailable'), retryAfterMs);
     if (response.status === 404) return failed(operation, 'notFound', empty, 'NOT_FOUND', 'provider did not find the resource');
     if (response.status !== 200) return failed(operation, 'providerRejected', empty, 'PROVIDER_REJECTION', `provider rejected the request with HTTP ${response.status}`);
-    if (isTooLarge) return failed(operation, 'invalidResponse', empty, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit');
+    if (isTooLarge || response.body.byteLength > this.maxResponseBytes) return failed(operation, 'invalidResponse', empty, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit');
     try { return newQueryBranch('found', decode(response.body)); }
     catch { return failed(operation, 'invalidResponse', empty, 'PROTOCOL', 'provider returned an invalid response'); }
   }

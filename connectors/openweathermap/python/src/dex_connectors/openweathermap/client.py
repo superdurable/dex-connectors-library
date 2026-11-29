@@ -183,8 +183,14 @@ class Client:
             except ProviderTransportError:
                 return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
             try:
-                value = decode(json.loads(body))
-            except (ValueError, TypeError, UnicodeDecodeError):
+                value = decode(
+                    json.loads(
+                        body.decode("utf-8", errors="replace"),
+                        object_pairs_hook=_provider_fields,
+                        parse_constant=_invalid_constant,
+                    )
+                )
+            except (ValueError, TypeError, OverflowError):
                 return _failed(
                     operation,
                     INVALID_RESPONSE,
@@ -266,7 +272,7 @@ def _format_degrees(value: float) -> str:
     text = format(Decimal(repr(float(value))), "f")
     if "." in text:
         text = text.rstrip("0").rstrip(".")
-    return "0" if text == "-0" else text
+    return text
 
 
 def _failed(
@@ -283,13 +289,12 @@ def _retry(operation: str, kind: FailureKind, message: str, after_seconds: float
 
 def _decode_current_weather(document: Any) -> CurrentWeatherOutput:
     document = _object(document)
-    temperature = _number(_object(document.get("main") or {}), "temp")
+    temperature = _number(_object(document.get("main")), "temp")
     weather = document.get("weather")
     if temperature is None or not isinstance(weather, list) or not weather:
         raise ValueError
-    return CurrentWeatherOutput(
-        _string(document, "name"), temperature, _string(_object(weather[0]), "description")
-    )
+    descriptions = [_string(_object(condition), "description") for condition in weather]
+    return CurrentWeatherOutput(_string(document, "name"), temperature, descriptions[0])
 
 
 def _decode_forecast(document: Any) -> ForecastOutput:
@@ -300,14 +305,24 @@ def _decode_forecast(document: Any) -> ForecastOutput:
     entries = []
     for point in map(_object, points):
         timestamp = point.get("dt")
-        temperature = _number(_object(point.get("main") or {}), "temp")
-        if type(timestamp) is not int or timestamp <= 0 or temperature is None:
+        temperature = _number(_object(point.get("main")), "temp")
+        if type(timestamp) is not int or not 0 < timestamp < 2**63 or temperature is None:
             raise ValueError
         entries.append(ForecastEntry(timestamp, temperature))
-    return ForecastOutput(_string(_object(document.get("city") or {}), "name"), tuple(entries))
+    return ForecastOutput(_string(_object(document.get("city")), "name"), tuple(entries))
+
+
+def _provider_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    return {name.casefold(): value for name, value in pairs}
+
+
+def _invalid_constant(token: str) -> None:
+    raise ValueError(f"invalid JSON constant {token}")
 
 
 def _object(value: Any) -> dict[str, Any]:
+    if value is None:
+        return {}
     if not isinstance(value, dict):
         raise ValueError
     return value
@@ -319,7 +334,10 @@ def _number(document: dict[str, Any], name: str) -> float | None:
         return None
     if type(value) not in (int, float):
         raise ValueError
-    return float(value)
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("non-finite weather reading")
+    return number
 
 
 def _string(document: dict[str, Any], name: str) -> str:

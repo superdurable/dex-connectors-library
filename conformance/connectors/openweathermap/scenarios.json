@@ -746,6 +746,804 @@
       },
       "name": "getForecast-defect",
       "operation": "getForecast"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "city": "",
+          "description": "",
+          "temperature": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getCurrentWeather-missing-key",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Meridian\",\"main\":{\"temp\":21.5},\"weather\":[{\"description\":\"clear sky\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/weather",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005"
+            ],
+            "lon": [
+              "-0.000000000001"
+            ],
+            "units": [
+              "standard"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "city": "Meridian",
+          "description": "clear sky",
+          "temperature": 21.5
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 5e-324,
+        "longitude": -1e-12,
+        "units": ""
+      },
+      "name": "getCurrentWeather-subnormal-and-default",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Meridian\",\"main\":{\"temp\":21.5},\"weather\":[{\"description\":\"clear sky\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/weather",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "0"
+            ],
+            "lon": [
+              "0"
+            ],
+            "units": [
+              "imperial"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "city": "Meridian",
+          "description": "clear sky",
+          "temperature": 21.5
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 0,
+        "longitude": 0,
+        "units": "imperial"
+      },
+      "name": "getCurrentWeather-zero-coordinates",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [
+        {
+          "body": "{\"main\":{\"temp\":0},\"weather\":[{\"description\":\"sun\"},{\"description\":5}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/weather",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "city": "",
+          "description": "",
+          "temperature": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getCurrentWeather-tail-type-error",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [
+        {
+          "body": "{\"MAIN\":{\"TEMP\":-2.5},\"WEATHER\":[null],\"NAME\":null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/weather",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "city": "",
+          "description": "",
+          "temperature": -2.5
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getCurrentWeather-null-condition",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [
+        {
+          "body": "{\"main\":{\"temp\":1e309},\"weather\":[{}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/weather",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "city": "",
+          "description": "",
+          "temperature": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getCurrentWeather-temperature-overflow",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [
+        {
+          "body": "{\"main\":{\"temp\":2},\"weather\":[{}],\"unknown\":{\"private\":\"unused\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/weather",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "city": "",
+          "description": "",
+          "temperature": 2
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getCurrentWeather-private-extra",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Meridian\",\"main\":{\"temp\":21.5},\"weather\":[{\"description\":\"clear sky\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/weather",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "-90"
+            ],
+            "lon": [
+              "180"
+            ],
+            "units": [
+              "standard"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "city": "Meridian",
+          "description": "clear sky",
+          "temperature": 21.5
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": -90,
+        "longitude": 180,
+        "units": "standard"
+      },
+      "name": "getCurrentWeather-boundary-coordinates",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "city": "",
+          "description": "",
+          "temperature": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 1,
+        "longitude": 2,
+        "units": "kilograms"
+      },
+      "name": "getCurrentWeather-invalid-units",
+      "operation": "getCurrentWeather"
+    },
+    {
+      "callId": "1e9338dd-3504-48ab-b03c-c8618bfd4d12",
+      "exchanges": [
+        {
+          "body": "{\"city\":{\"name\":\"Meridian\"},\"list\":[{\"dt\":1793210400,\"main\":{\"temp\":20.1}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/forecast",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "city": "",
+          "entries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getForecast-oversized",
+      "operation": "getForecast"
+    },
+    {
+      "callId": "1e9338dd-3504-48ab-b03c-c8618bfd4d12",
+      "exchanges": [
+        {
+          "body": "{\"CITY\":{\"NAME\":\"Region\"},\"LIST\":[{\"DT\":9223372036854775807,\"MAIN\":{\"TEMP\":0.125}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/forecast",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "city": "Region",
+          "entries": [
+            {
+              "temperature": 0.125,
+              "timestamp": 9223372036854775807
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getForecast-wide-timestamp",
+      "operation": "getForecast"
+    },
+    {
+      "callId": "1e9338dd-3504-48ab-b03c-c8618bfd4d12",
+      "exchanges": [
+        {
+          "body": "{\"city\":null,\"list\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/forecast",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "city": "",
+          "entries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getForecast-empty-page",
+      "operation": "getForecast"
+    },
+    {
+      "callId": "1e9338dd-3504-48ab-b03c-c8618bfd4d12",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"dt\":123.0,\"main\":{\"temp\":1}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/forecast",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "city": "",
+          "entries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getForecast-fractional-timestamp",
+      "operation": "getForecast"
+    },
+    {
+      "callId": "1e9338dd-3504-48ab-b03c-c8618bfd4d12",
+      "exchanges": [
+        {
+          "body": "{\"list\":[{\"dt\":9223372036854775808,\"main\":{\"temp\":1}}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/forecast",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "city": "",
+          "entries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getForecast-timestamp-overflow",
+      "operation": "getForecast"
+    },
+    {
+      "callId": "1e9338dd-3504-48ab-b03c-c8618bfd4d12",
+      "exchanges": [
+        {
+          "body": "{\"city\":[],\"list\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/forecast",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "37.7"
+            ],
+            "lon": [
+              "-122.4"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "city": "",
+          "entries": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 37.7,
+        "longitude": -122.4,
+        "units": "metric"
+      },
+      "name": "getForecast-mistyped-city",
+      "operation": "getForecast"
+    },
+    {
+      "callId": "1e9338dd-3504-48ab-b03c-c8618bfd4d12",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "city": "",
+          "entries": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 0,
+        "longitude": -181,
+        "units": "metric"
+      },
+      "name": "getForecast-invalid-longitude",
+      "operation": "getForecast"
+    },
+    {
+      "callId": "fe89cd49-87a8-4619-bf1d-7dc9a1a996e9",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"Meridian\",\"main\":{\"temp\":21.5},\"weather\":[{\"description\":\"clear sky\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/data/2.5/weather",
+          "query": {
+            "appid": [
+              "test-key-123"
+            ],
+            "lat": [
+              "0.0004892349243164062"
+            ],
+            "lon": [
+              "-0.0004892349243164062"
+            ],
+            "units": [
+              "metric"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "city": "Meridian",
+          "description": "clear sky",
+          "temperature": 21.5
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "latitude": 0.0004892349243164062,
+        "longitude": -0.0004892349243164062,
+        "units": "metric"
+      },
+      "name": "getCurrentWeather-halfway-decimal",
+      "operation": "getCurrentWeather"
     }
   ],
   "schemaVersion": 1

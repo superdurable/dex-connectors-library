@@ -8,13 +8,13 @@ import { Registry, Worker, openBlobCache, type BlobCache, type Flow } from '@sup
 import type { WeatherInput } from '@superdurable/connector-openweathermap';
 
 /** Run the OpenWeatherMap Flow Worker until the host aborts. */
-export async function runWeatherWorker(flow: Flow<WeatherInput>, signal: AbortSignal): Promise<void> {
+export async function runWeatherWorker(flow: Flow<WeatherInput>, signal: AbortSignal, ...additionalFlows: Flow<WeatherInput>[]): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'dex-openweathermap-weather-worker-'));
   let cache: BlobCache | undefined;
   let worker: Worker | undefined;
   try {
     cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-    worker = new Worker(new Registry([flow]), cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
+    worker = new Worker(new Registry([flow, ...additionalFlows]), cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000, signal });
     await new Promise<void>(resolve => {

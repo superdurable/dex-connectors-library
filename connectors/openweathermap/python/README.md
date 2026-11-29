@@ -1,6 +1,6 @@
 # OpenWeatherMap connector for Python
 
-Install with `pip install dex-connector-openweathermap==0.1.0`. The package
+Install with `pip install dex-connector-openweathermap==0.1.1`. The package
 requires `dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and
 implements the manifest Queries `getCurrentWeather` and `getForecast` with the
 same branches, defaults, and failure classification as the Go module.
@@ -36,3 +36,9 @@ containing the `openweathermap` connection.
 `openweathermapmock.Mock` scripts both Queries and defaults to the manifest
 answers. Run `uv run pytest tests` for provider parity and manifest contract
 checks.
+
+The same Worker registers [ForecastFlow](examples/demo/forecast.py). It returns the ordered
+three-hour entries and their UTC Unix timestamps. With `DEX_FLOW_SERVICE_ADDRESS` set, run
+`uv run pytest examples/demo/integration_test.py` to verify the forecast across a real retry.
+Generate the example graph with
+`uv run dexcli visualize examples/demo/forecast.py --language python --schema-version 2.0 --lint app --open=false --json --out /tmp/openweathermap-python-forecast`.
