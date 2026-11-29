@@ -193,3 +193,12 @@ func (*JSONByte) UnmarshalJSON([]byte) error  { return nil }
 type JSONBytes struct {
 	Value []JSONByte `json:"value"`
 }
+
+type NullableInputDefault struct {
+	Values   []string `json:"values" connectorInputDefault:"null"`
+	Required []string `json:"required"`
+}
+
+type InvalidInputDefault struct {
+	Name string `json:"name" connectorInputDefault:"null"`
+}

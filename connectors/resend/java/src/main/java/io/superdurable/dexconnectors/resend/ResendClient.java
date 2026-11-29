@@ -406,6 +406,10 @@ public final class ResendClient {
         return value == null || value.isNull() ? null : text(value);
     }
 
+    static JsonNode encodeFields(Object value) {
+        return JSON.valueToTree(value);
+    }
+
     static JsonNode object(JsonNode value) {
         if (value == null || value.isNull())
             return com.fasterxml.jackson.databind.node.NullNode.getInstance();
@@ -1264,6 +1268,61 @@ public final class ResendClient {
                                                     text(field(row, "subscription")));
                                         })),
                 ResourceUpdateFields::contactTopics);
+    }
+
+    /** Bind updateTemplate to this client. */
+    public Mutation<UpdateTemplateInput, TemplateReference> updateTemplate() {
+        return new ResourceMutation<>(
+                "updateTemplate",
+                new TemplateReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/templates/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new TemplateReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::updateTemplate);
+    }
+
+    /** Bind updateAutomation to this client. */
+    public Mutation<UpdateAutomationInput, AutomationReference> updateAutomation() {
+        return new ResourceMutation<>(
+                "updateAutomation",
+                new AutomationReference(""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/automations/" + escape(input.id, false),
+                "PATCH",
+                "updated",
+                fields -> new AutomationReference(requiredResourceId(fields, "id")),
+                ResourceUpdateFields::updateAutomation);
+    }
+
+    /** Bind batchRemoveSuppressions to this client. */
+    public Mutation<BatchRemoveSuppressionsInput, RemovedSuppressionBatch>
+            batchRemoveSuppressions() {
+        return new ResourceMutation<>(
+                "batchRemoveSuppressions",
+                new RemovedSuppressionBatch(Collections.emptyList()),
+                input -> input == null ? null : "/suppressions/batch/remove",
+                "POST",
+                "removed",
+                fields -> {
+                    JsonNode rows = field(fields, "data");
+                    if (rows == null || !rows.isArray() || rows.isEmpty())
+                        throw new IllegalArgumentException("missing removal acknowledgements");
+                    List<DeletedSuppression> confirmed = new ArrayList<>();
+                    for (JsonNode row : rows) {
+                        String id = requiredResourceId(object(row), "id");
+                        if (!flag(row, "deleted"))
+                            throw new IllegalArgumentException("unconfirmed suppression removal");
+                        confirmed.add(new DeletedSuppression(id, true));
+                    }
+                    return new RemovedSuppressionBatch(confirmed);
+                },
+                ResourceUpdateFields::batchRemoveSuppressions);
     }
 
     /** Bind the getLog query using this client's settings. */

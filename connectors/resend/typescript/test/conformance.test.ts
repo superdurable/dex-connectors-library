@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs';
 import { UpdateEventInputSchema } from '../src/event-schema.js';
-import { UpdateContactTopicsInputSchema } from '../src/index.js';
+import { UpdateAutomationInputSchema, UpdateContactTopicsInputSchema } from '../src/index.js';
 import * as models from '../src/generated/models.js';
 import { expect, it } from 'vitest';
 import {
@@ -32,6 +32,7 @@ const manifest = JSON.parse(readFileSync(new URL('../dex-connector.json', import
 const declared = new Set(manifest.factories.map((factory) => factory.operationId));
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/resend/scenarios.json', import.meta.url),
+  { exactIntegerInputs: (operation) => operation === 'updateAutomation' || operation === 'updateTemplate' },
 ).filter((scenario) => declared.has(scenario.operation));
 it('replays every declared factory', () =>
   expect(new Set(scenarios.map((scenario) => scenario.operation))).toEqual(declared));
@@ -311,11 +312,11 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'addInboxThreadLabels')
     return client
       .addInboxThreadLabels()
-      .invoke(call, models.ChangeInboxThreadLabelsInputSchema.parse({ labels: null, ...scenario.input }));
+      .invoke(call, models.ChangeInboxThreadLabelsInputSchema.parse(scenario.input));
   if (scenario.operation === 'setInboxThreadLabels')
     return client
       .setInboxThreadLabels()
-      .invoke(call, models.ChangeInboxThreadLabelsInputSchema.parse({ labels: null, ...scenario.input }));
+      .invoke(call, models.ChangeInboxThreadLabelsInputSchema.parse(scenario.input));
   if (scenario.operation === 'removeInboxThreadLabel')
     return client
       .removeInboxThreadLabel()
@@ -340,6 +341,14 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder) {
       .invoke(call, models.UpdateContactPropertyInputSchema.parse(scenario.input));
   if (scenario.operation === 'updateContactTopics')
     return client.updateContactTopics().invoke(call, UpdateContactTopicsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateTemplate')
+    return client.updateTemplate().invoke(call, models.UpdateTemplateInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateAutomation')
+    return client.updateAutomation().invoke(call, UpdateAutomationInputSchema.parse(scenario.input));
+  if (scenario.operation === 'batchRemoveSuppressions')
+    return client
+      .batchRemoveSuppressions()
+      .invoke(call, models.BatchRemoveSuppressionsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLog')
     return client.getLog().invoke(call, models.GetLogInputSchema.parse(scenario.input));
   if (scenario.operation === 'listWebhookEventAttempts')

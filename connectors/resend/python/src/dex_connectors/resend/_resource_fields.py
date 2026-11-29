@@ -1001,3 +1001,14 @@ def _decode_topic_subscription(value: object) -> models.ContactTopicSubscription
     return models.ContactTopicSubscription(
         id=_text(row.get("id")), subscription=_text(row.get("subscription"))
     )
+
+
+def decode_automation_reference(value: object) -> models.AutomationReference:
+    return models.AutomationReference(id=_acknowledged_resource_id(value))
+
+
+def decode_removed_suppression_batch(value: object) -> models.RemovedSuppressionBatch:
+    rows = _items(_object(value).get("data"), decode_deleted_suppression, required=True)
+    if not rows:
+        raise ValueError("missing removal acknowledgements")
+    return models.RemovedSuppressionBatch(data=rows)

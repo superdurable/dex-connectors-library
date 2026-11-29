@@ -294,3 +294,89 @@ export function updateContactTopics(value: Models.UpdateContactTopicsInput): Rec
   });
   return { topics };
 }
+
+function jsonField(value: unknown): unknown {
+  if (
+    value === null ||
+    ['string', 'boolean'].includes(typeof value) ||
+    (typeof value === 'number' && Number.isFinite(value))
+  )
+    return value;
+  if (typeof value !== 'object') throw new TypeError('expected a JSON value');
+  if ((JSON as JSON & { isRawJSON(value: unknown): boolean }).isRawJSON(value)) return value;
+  if (Array.isArray(value)) return value.map(jsonField);
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) throw new TypeError('expected a JSON object');
+  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, jsonField(field)]));
+}
+
+export function updateTemplate(input: Models.UpdateTemplateInput): Record<string, unknown> {
+  const fields: Record<string, unknown> = {};
+  for (const key of ['name', 'alias', 'from', 'subject', 'html', 'text'] as const)
+    if (input[key] != null) fields[key] = input[key];
+  if (input.replyTo != null) fields.reply_to = input.replyTo;
+  if (input.variables != null)
+    fields.variables = input.variables.map((variable) => ({
+      key: variable.key,
+      type: variable.type,
+      ...(variable.fallback_value === undefined
+        ? {}
+        : { fallback_value: jsonField(variable.fallback_value) }),
+    }));
+  return selected(fields);
+}
+
+const nodeTypes = new Set([
+  'trigger',
+  'send_email',
+  'delay',
+  'wait_for_event',
+  'condition',
+  'contact_update',
+  'contact_delete',
+  'add_to_segment',
+]);
+const edgeTypes = new Set(['', 'default', 'condition_met', 'condition_not_met', 'timeout', 'event_received']);
+export function updateAutomation(input: Models.UpdateAutomationInput): Record<string, unknown> {
+  const fields: Record<string, unknown> = {};
+  if (input.name != null) {
+    if (isBlank(input.name)) throw new TypeError('blank automation name');
+    fields.name = input.name;
+  }
+  if (input.status != null) {
+    if (!['enabled', 'disabled'].includes(input.status)) throw new TypeError('invalid automation status');
+    fields.status = input.status;
+  }
+  if ((input.steps == null) !== (input.connections == null))
+    throw new TypeError('replace steps and connections together');
+  if (input.steps != null && input.connections != null) {
+    if (
+      !input.steps.length ||
+      input.steps.length > 150 ||
+      !input.steps.some((step) => step.type === 'trigger')
+    )
+      throw new TypeError('invalid automation graph');
+    const keys = new Set<string>();
+    fields.steps = input.steps.map((step) => {
+      if (isBlank(step.key) || keys.has(step.key) || !nodeTypes.has(step.type))
+        throw new TypeError('invalid automation step');
+      keys.add(step.key);
+      return { key: step.key, type: step.type, config: jsonField(step.config) };
+    });
+    fields.connections = input.connections.map((edge) => {
+      if (!keys.has(edge.from) || !keys.has(edge.to) || !edgeTypes.has(edge.type ?? ''))
+        throw new TypeError('invalid automation connection');
+      return { from: edge.from, to: edge.to, ...(edge.type ? { type: edge.type } : {}) };
+    });
+  }
+  return selected(fields);
+}
+
+export function batchRemoveSuppressions(input: Models.BatchRemoveSuppressionsInput): Record<string, unknown> {
+  if (Boolean(input.emails?.length) === Boolean(input.ids?.length))
+    throw new TypeError('select exactly one of emails and ids');
+  const values = input.emails?.length ? input.emails : input.ids;
+  if (!values || values.length > 100 || values.some(isBlank))
+    throw new TypeError('expected one to 100 nonblank values');
+  return input.emails?.length ? { emails: values } : { ids: values };
+}

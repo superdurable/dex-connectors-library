@@ -1266,6 +1266,31 @@ impl ListTemplates {
     }
 }
 
+pub struct UpdateTemplate;
+
+impl UpdateTemplate {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateTemplate"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend completed the template request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The template does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
 pub struct DeleteTemplate;
 
 impl DeleteTemplate {
@@ -1370,6 +1395,30 @@ impl DeleteSuppression {
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"deleted", r"Resend completed the suppression request.", false),
                 sdk::BranchDefinition::new(r"notFound", r"The suppression does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
+        }
+    }
+}
+
+pub struct BatchRemoveSuppressions;
+
+impl BatchRemoveSuppressions {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"batchRemoveSuppressions"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"removed", r"Resend completed the suppression request.", false),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
                 sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
@@ -1684,6 +1733,31 @@ impl ListAutomations {
                 execute_durability: sdk::ExecuteDurability::Async,
                 execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
             },
+        }
+    }
+}
+
+pub struct UpdateAutomation;
+
+impl UpdateAutomation {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"updateAutomation"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"updated", r"Resend completed the automation request.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The automation resource does not exist.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"invalidResponse", r"Resend returned an invalid response.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Async,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
+            max_sends: 0,
         }
     }
 }

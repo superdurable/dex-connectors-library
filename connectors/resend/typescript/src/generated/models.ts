@@ -1017,6 +1017,41 @@ export interface TemplatePage {
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
 }
+/** TemplateVariable declares one reusable template value. */
+export interface TemplateVariable {
+  /** Key is the placeholder name. */
+  "key": string;
+  /** Type is string, number, boolean, object, or list. */
+  "type": string;
+  /** FallbackValue is optional JSON used when a send omits this variable. */
+  "fallback_value"?: unknown | undefined;
+}
+/** UpdateTemplateInput replaces selected absolute template fields. */
+export interface UpdateTemplateInput {
+  /** ID is the template ID or alias. */
+  "id": string;
+  /** Name replaces the template name when non-nil. */
+  "name"?: string | undefined;
+  /** Alias replaces the lookup alias when non-nil. */
+  "alias"?: string | undefined;
+  /** From replaces the verified sender when non-nil. */
+  "from"?: string | undefined;
+  /** Subject replaces the subject when non-nil. */
+  "subject"?: string | undefined;
+  /** ReplyTo replaces reply addresses when non-nil. */
+  "replyTo"?: Array<string> | null | undefined;
+  /** HTML replaces the HTML body when non-nil. */
+  "html"?: string | undefined;
+  /** Text replaces the plain-text body when non-nil. */
+  "text"?: string | undefined;
+  /** Variables replaces all placeholders when non-nil. */
+  "variables"?: Array<TemplateVariable> | null | undefined;
+}
+/** TemplateReference identifies a created or changed template. */
+export interface TemplateReference {
+  /** ID is the stable provider template ID. */
+  "id": string;
+}
 /** DeleteTemplateInput selects a template for deletion. */
 export interface DeleteTemplateInput {
   /** ID is the template ID or alias. */
@@ -1032,11 +1067,6 @@ export interface DeletedTemplate {
 /** PublishTemplateInput selects a draft for publication. */
 export interface PublishTemplateInput {
   /** ID is the template ID or alias. */
-  "id": string;
-}
-/** TemplateReference identifies a created or changed template. */
-export interface TemplateReference {
-  /** ID is the stable provider template ID. */
   "id": string;
 }
 /** ListSuppressionsInput selects one page, optionally filtered by origin. */
@@ -1084,6 +1114,18 @@ export interface DeletedSuppression {
   "id": string;
   /** Deleted confirms removal. */
   "deleted": boolean;
+}
+/** BatchRemoveSuppressionsInput removes suppressions by email or ID. */
+export interface BatchRemoveSuppressionsInput {
+  /** Emails contains 1 through 100 addresses when IDs is empty. */
+  "emails"?: Array<string> | undefined;
+  /** IDs contains 1 through 100 suppression IDs when Emails is empty. */
+  "ids"?: Array<string> | undefined;
+}
+/** RemovedSuppressionBatch contains removed suppression IDs. */
+export interface RemovedSuppressionBatch {
+  /** Data contains removal acknowledgements. */
+  "data": Array<DeletedSuppression> | null;
 }
 /** GetWebhookInput selects one webhook. */
 export interface GetWebhookInput {
@@ -1299,6 +1341,42 @@ export interface AutomationPage {
   "data": Array<Automation> | null;
   /** HasMore reports whether another page exists. */
   "has_more": boolean;
+}
+/** AutomationStep defines a provider automation graph node. */
+export interface AutomationStep {
+  /** Key uniquely identifies the node within its graph. */
+  "key": string;
+  /** Type is trigger, send_email, delay, wait_for_event, condition, contact_update, contact_delete, or add_to_segment. */
+  "type": string;
+  /** Config is the provider-defined JSON for the selected type; do not include secrets. */
+  "config": unknown | null;
+}
+/** AutomationConnection links two graph nodes. */
+export interface AutomationConnection {
+  /** From is the source step key. */
+  "from": string;
+  /** To is the destination step key. */
+  "to": string;
+  /** Type is default, condition_met, condition_not_met, timeout, or event_received. */
+  "type"?: string | undefined;
+}
+/** UpdateAutomationInput replaces selected absolute automation fields. */
+export interface UpdateAutomationInput {
+  /** ID is the automation ID. */
+  "id": string;
+  /** Name replaces the name when non-nil. */
+  "name"?: string | undefined;
+  /** Status replaces enabled or disabled state when non-nil. */
+  "status"?: string | undefined;
+  /** Steps replaces the graph nodes together with Connections. */
+  "steps"?: Array<AutomationStep> | null | undefined;
+  /** Connections replaces graph edges together with Steps. */
+  "connections"?: Array<AutomationConnection> | null | undefined;
+}
+/** AutomationReference identifies a created or changed automation. */
+export interface AutomationReference {
+  /** ID is the provider automation ID. */
+  "id": string;
 }
 /** DeleteAutomationInput selects an automation for removal. */
 export interface DeleteAutomationInput {
@@ -2210,7 +2288,7 @@ export const ContactTopicSubscriptionSchema = z.strictObject({
 /** Runtime validator for UpdateContactTopicsInput. */
 export const UpdateContactTopicsInputSchema = z.strictObject({
   "contactId": z.string(),
-  "topics": z.array(ContactTopicSubscriptionSchema).nullable(),
+  "topics": z.array(ContactTopicSubscriptionSchema).nullable().default(null),
 }) satisfies z.ZodType<UpdateContactTopicsInput>;
 
 /** Runtime validator for UpdatedContactTopics. */
@@ -2533,6 +2611,31 @@ export const TemplatePageSchema = z.strictObject({
   "has_more": z.boolean(),
 }) satisfies z.ZodType<TemplatePage>;
 
+/** Runtime validator for TemplateVariable. */
+export const TemplateVariableSchema = z.strictObject({
+  "key": z.string(),
+  "type": z.string(),
+  "fallback_value": z.unknown().optional(),
+}) satisfies z.ZodType<TemplateVariable>;
+
+/** Runtime validator for UpdateTemplateInput. */
+export const UpdateTemplateInputSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string().optional(),
+  "alias": z.string().optional(),
+  "from": z.string().optional(),
+  "subject": z.string().optional(),
+  "replyTo": z.array(z.string()).nullable().optional(),
+  "html": z.string().optional(),
+  "text": z.string().optional(),
+  "variables": z.array(TemplateVariableSchema).nullable().optional(),
+}) satisfies z.ZodType<UpdateTemplateInput>;
+
+/** Runtime validator for TemplateReference. */
+export const TemplateReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<TemplateReference>;
+
 /** Runtime validator for DeleteTemplateInput. */
 export const DeleteTemplateInputSchema = z.strictObject({
   "id": z.string(),
@@ -2548,11 +2651,6 @@ export const DeletedTemplateSchema = z.strictObject({
 export const PublishTemplateInputSchema = z.strictObject({
   "id": z.string(),
 }) satisfies z.ZodType<PublishTemplateInput>;
-
-/** Runtime validator for TemplateReference. */
-export const TemplateReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<TemplateReference>;
 
 /** Runtime validator for ListSuppressionsInput. */
 export const ListSuppressionsInputSchema = z.strictObject({
@@ -2591,6 +2689,17 @@ export const DeletedSuppressionSchema = z.strictObject({
   "id": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<DeletedSuppression>;
+
+/** Runtime validator for BatchRemoveSuppressionsInput. */
+export const BatchRemoveSuppressionsInputSchema = z.strictObject({
+  "emails": z.array(z.string()).optional(),
+  "ids": z.array(z.string()).optional(),
+}) satisfies z.ZodType<BatchRemoveSuppressionsInput>;
+
+/** Runtime validator for RemovedSuppressionBatch. */
+export const RemovedSuppressionBatchSchema = z.strictObject({
+  "data": z.array(DeletedSuppressionSchema).nullable(),
+}) satisfies z.ZodType<RemovedSuppressionBatch>;
 
 /** Runtime validator for GetWebhookInput. */
 export const GetWebhookInputSchema = z.strictObject({
@@ -2720,7 +2829,7 @@ export const EventPageSchema = z.strictObject({
 /** Runtime validator for UpdateEventInput. */
 export const UpdateEventInputSchema = z.strictObject({
   "identifier": z.string(),
-  "schema": z.record(z.string(), z.string()).nullable(),
+  "schema": z.record(z.string(), z.string()).nullable().default(null),
   "clearSchema": z.boolean().optional(),
 }) satisfies z.ZodType<UpdateEventInput>;
 
@@ -2766,6 +2875,34 @@ export const AutomationPageSchema = z.strictObject({
   "data": z.array(AutomationSchema).nullable(),
   "has_more": z.boolean(),
 }) satisfies z.ZodType<AutomationPage>;
+
+/** Runtime validator for AutomationStep. */
+export const AutomationStepSchema = z.strictObject({
+  "key": z.string(),
+  "type": z.string(),
+  "config": z.unknown().nullable(),
+}) satisfies z.ZodType<AutomationStep>;
+
+/** Runtime validator for AutomationConnection. */
+export const AutomationConnectionSchema = z.strictObject({
+  "from": z.string(),
+  "to": z.string(),
+  "type": z.string().optional(),
+}) satisfies z.ZodType<AutomationConnection>;
+
+/** Runtime validator for UpdateAutomationInput. */
+export const UpdateAutomationInputSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string().optional(),
+  "status": z.string().optional(),
+  "steps": z.array(AutomationStepSchema).nullable().optional(),
+  "connections": z.array(AutomationConnectionSchema).nullable().optional(),
+}) satisfies z.ZodType<UpdateAutomationInput>;
+
+/** Runtime validator for AutomationReference. */
+export const AutomationReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<AutomationReference>;
 
 /** Runtime validator for DeleteAutomationInput. */
 export const DeleteAutomationInputSchema = z.strictObject({
@@ -3028,7 +3165,7 @@ export const DeletedInboxThreadSchema = z.strictObject({
 export const ChangeInboxThreadLabelsInputSchema = z.strictObject({
   "inboxId": z.string(),
   "threadId": z.string(),
-  "labels": z.array(z.string()).nullable(),
+  "labels": z.array(z.string()).nullable().default(null),
 }) satisfies z.ZodType<ChangeInboxThreadLabelsInput>;
 
 /** Runtime validator for InboxThreadLabelList. */

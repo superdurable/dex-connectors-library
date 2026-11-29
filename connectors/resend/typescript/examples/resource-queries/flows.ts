@@ -99,6 +99,9 @@ import { UpdateEventFlow } from './update-event.js';
 import { UpdateScheduledEmailFlow } from './update-scheduled-email.js';
 import { UpdateContactPropertyFlow } from './update-contact-property.js';
 import { UpdateContactTopicsFlow } from './update-contact-topics.js';
+import { UpdateTemplateFlow } from './update-template.js';
+import { UpdateAutomationFlow } from './update-automation.js';
+import { BatchRemoveSuppressionsFlow } from './batch-remove-suppressions.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -172,6 +175,9 @@ export function resourceFlows(connection: Connection) {
     updateScheduledEmail: new UpdateScheduledEmailFlow(connection),
     updateContactProperty: new UpdateContactPropertyFlow(connection),
     updateContactTopics: new UpdateContactTopicsFlow(connection),
+    updateTemplate: new UpdateTemplateFlow(connection),
+    updateAutomation: new UpdateAutomationFlow(connection),
+    batchRemoveSuppressions: new BatchRemoveSuppressionsFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

@@ -595,6 +595,18 @@ impl Client {
     pub fn send_batch_emails(self: &Arc<Self>) -> SendBatchEmailsOperation {
         SendBatchEmailsOperation(self.clone())
     }
+    /// Bind updateTemplate to this client.
+    pub fn update_template(self: &Arc<Self>) -> UpdateTemplateOperation {
+        UpdateTemplateOperation(self.clone())
+    }
+    /// Bind updateAutomation to this client.
+    pub fn update_automation(self: &Arc<Self>) -> UpdateAutomationOperation {
+        UpdateAutomationOperation(self.clone())
+    }
+    /// Bind batchRemoveSuppressions to this client.
+    pub fn batch_remove_suppressions(self: &Arc<Self>) -> BatchRemoveSuppressionsOperation {
+        BatchRemoveSuppressionsOperation(self.clone())
+    }
     /// Bind the getLog query to this client.
     pub fn get_log(self: &Arc<Self>) -> GetLogOperation {
         GetLogOperation(self.clone())

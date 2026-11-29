@@ -294,6 +294,11 @@ fn replay_go_worker_queries() {
             }
             "sendEmail" => replay_mutation(client.send_email(), &call, scenario),
             "sendBatchEmails" => replay_mutation(client.send_batch_emails(), &call, scenario),
+            "updateTemplate" => replay_mutation(client.update_template(), &call, scenario),
+            "updateAutomation" => replay_mutation(client.update_automation(), &call, scenario),
+            "batchRemoveSuppressions" => {
+                replay_mutation(client.batch_remove_suppressions(), &call, scenario)
+            }
             "getLog" => replay(client.get_log(), &call, scenario),
             "listLogs" => replay(client.list_logs(), &call, scenario),
             "listBroadcastClickedLinks" => {

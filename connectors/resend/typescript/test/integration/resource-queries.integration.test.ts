@@ -272,6 +272,13 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       models.UpdateContactPropertyInputSchema,
     );
     await verify('updateContactTopics', flows.updateContactTopics, models.UpdateContactTopicsInputSchema);
+    await verify('updateTemplate', flows.updateTemplate, models.UpdateTemplateInputSchema);
+    await verify('updateAutomation', flows.updateAutomation, models.UpdateAutomationInputSchema);
+    await verify(
+      'batchRemoveSuppressions',
+      flows.batchRemoveSuppressions,
+      models.BatchRemoveSuppressionsInputSchema,
+    );
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',

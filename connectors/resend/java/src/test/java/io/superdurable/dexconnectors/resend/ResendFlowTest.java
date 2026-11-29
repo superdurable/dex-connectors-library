@@ -789,6 +789,25 @@ class ResendFlowTest {
                             SentEmailPage.class);
                     verify(
                             dex,
+                            UpdateTemplateFlow.class.cast(byType.get(UpdateTemplateFlow.class)),
+                            cases.get("updateTemplate"),
+                            UpdateTemplateInput.class,
+                            TemplateReference.class);
+                    verify(
+                            dex,
+                            UpdateAutomationFlow.class.cast(byType.get(UpdateAutomationFlow.class)),
+                            cases.get("updateAutomation"),
+                            UpdateAutomationInput.class,
+                            AutomationReference.class);
+                    verify(
+                            dex,
+                            BatchRemoveSuppressionsFlow.class.cast(
+                                    byType.get(BatchRemoveSuppressionsFlow.class)),
+                            cases.get("batchRemoveSuppressions"),
+                            BatchRemoveSuppressionsInput.class,
+                            RemovedSuppressionBatch.class);
+                    verify(
+                            dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
                             cases.get("getLog"),
                             GetLogInput.class,

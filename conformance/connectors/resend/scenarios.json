@@ -82816,6 +82816,4668 @@
       },
       "name": "sendBatchEmails-max-recipients",
       "operation": "sendBatchEmails"
+    },
+    {
+      "callId": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "input": {
+        "id": "i"
+      },
+      "name": "updateTemplate-no-changes",
+      "operation": "updateTemplate"
+    },
+    {
+      "callId": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"template-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/templates/template-update",
+          "requestBody": {
+            "reply_to": [],
+            "subject": "",
+            "text": "",
+            "variables": [
+              {
+                "key": "tag",
+                "type": "object"
+              },
+              {
+                "fallback_value": null,
+                "key": "clear",
+                "type": "object"
+              },
+              {
+                "fallback_value": {
+                  "__proto__": "plain key",
+                  "nested": [
+                    false,
+                    0,
+                    9007199254740993
+                  ]
+                },
+                "key": "payload",
+                "type": "object"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "template-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "input": {
+        "id": "template-update",
+        "replyTo": [],
+        "subject": "",
+        "text": "",
+        "variables": [
+          {
+            "key": "tag",
+            "type": "object"
+          },
+          {
+            "fallback_value": null,
+            "key": "clear",
+            "type": "object"
+          },
+          {
+            "fallback_value": {
+              "__proto__": "plain key",
+              "nested": [
+                false,
+                0,
+                9007199254740993
+              ]
+            },
+            "key": "payload",
+            "type": "object"
+          }
+        ]
+      },
+      "name": "updateTemplate-workerUpdate",
+      "operation": "updateTemplate"
+    },
+    {
+      "callId": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"template-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/templates/template-alias/+ ü",
+          "requestBody": {
+            "variables": []
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "template-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "input": {
+        "id": "template-alias/+ ü",
+        "variables": []
+      },
+      "name": "updateTemplate-clear-variables",
+      "operation": "updateTemplate"
+    },
+    {
+      "callId": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "exchanges": [
+        {
+          "body": "{\"ID\":\"reference\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/templates/t",
+          "requestBody": {
+            "from": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "reference"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "input": {
+        "from": "",
+        "id": "t"
+      },
+      "name": "updateTemplate-clear-sender",
+      "operation": "updateTemplate"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/automations/automation-update",
+          "requestBody": {
+            "connections": [
+              {
+                "from": "order",
+                "to": "wait"
+              }
+            ],
+            "steps": [
+              {
+                "config": {
+                  "__proto__": false,
+                  "nested": {
+                    "threshold": 9007199254740993
+                  }
+                },
+                "key": "order",
+                "type": "trigger"
+              },
+              {
+                "config": null,
+                "key": "wait",
+                "type": "delay"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "automation-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [
+          {
+            "from": "order",
+            "to": "wait"
+          }
+        ],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "__proto__": false,
+              "nested": {
+                "threshold": 9007199254740993
+              }
+            },
+            "key": "order",
+            "type": "trigger"
+          },
+          {
+            "config": null,
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "updateAutomation-workerUpdate",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/automations/automation-update",
+          "requestBody": {
+            "connections": [],
+            "steps": [
+              {
+                "config": {
+                  "event": "paid"
+                },
+                "key": "order",
+                "type": "trigger"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "automation-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          }
+        ]
+      },
+      "name": "updateAutomation-empty-edges",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/automations/a",
+          "requestBody": {
+            "status": "enabled"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "automation-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "id": "a",
+        "status": "enabled"
+      },
+      "name": "updateAutomation-metadata-only",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "id": "a"
+      },
+      "name": "updateAutomation-no-change",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "id": "a",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          }
+        ]
+      },
+      "name": "updateAutomation-missing-edges",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "a"
+      },
+      "name": "updateAutomation-missing-nodes",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": null,
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "updateAutomation-no-trigger",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "automation-update",
+        "steps": []
+      },
+      "name": "updateAutomation-empty-graph",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          }
+        ]
+      },
+      "name": "updateAutomation-duplicate-key",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          },
+          {
+            "config": null,
+            "key": "wait",
+            "type": "http"
+          }
+        ]
+      },
+      "name": "updateAutomation-unknown-node",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "automation-update",
+        "steps": [
+          {
+            "key": "start",
+            "type": "trigger"
+          }
+        ]
+      },
+      "name": "updateAutomation-missing-config",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [
+          {
+            "from": "order",
+            "to": "lost"
+          }
+        ],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          }
+        ]
+      },
+      "name": "updateAutomation-unknown-edge",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [
+          {
+            "from": "order",
+            "to": "order",
+            "type": "unused"
+          }
+        ],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          }
+        ]
+      },
+      "name": "updateAutomation-edge-condition",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "id": "a",
+        "name": ""
+      },
+      "name": "updateAutomation-blank-name",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "id": "a",
+        "status": "Enabled"
+      },
+      "name": "updateAutomation-invalid-status",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/automations/automation-update",
+          "requestBody": {
+            "connections": [
+              {
+                "from": "order",
+                "to": "delay",
+                "type": "default"
+              },
+              {
+                "from": "order",
+                "to": "delay",
+                "type": "condition_met"
+              },
+              {
+                "from": "order",
+                "to": "delay",
+                "type": "condition_not_met"
+              },
+              {
+                "from": "order",
+                "to": "delay",
+                "type": "timeout"
+              },
+              {
+                "from": "order",
+                "to": "delay",
+                "type": "event_received"
+              }
+            ],
+            "steps": [
+              {
+                "config": {
+                  "event": "paid"
+                },
+                "key": "order",
+                "type": "trigger"
+              },
+              {
+                "config": {},
+                "key": "send_email",
+                "type": "send_email"
+              },
+              {
+                "config": {},
+                "key": "delay",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "wait_for_event",
+                "type": "wait_for_event"
+              },
+              {
+                "config": {},
+                "key": "condition",
+                "type": "condition"
+              },
+              {
+                "config": {},
+                "key": "contact_update",
+                "type": "contact_update"
+              },
+              {
+                "config": {},
+                "key": "contact_delete",
+                "type": "contact_delete"
+              },
+              {
+                "config": {},
+                "key": "add_to_segment",
+                "type": "add_to_segment"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "automation-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [
+          {
+            "from": "order",
+            "to": "delay",
+            "type": "default"
+          },
+          {
+            "from": "order",
+            "to": "delay",
+            "type": "condition_met"
+          },
+          {
+            "from": "order",
+            "to": "delay",
+            "type": "condition_not_met"
+          },
+          {
+            "from": "order",
+            "to": "delay",
+            "type": "timeout"
+          },
+          {
+            "from": "order",
+            "to": "delay",
+            "type": "event_received"
+          }
+        ],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          },
+          {
+            "config": {},
+            "key": "send_email",
+            "type": "send_email"
+          },
+          {
+            "config": {},
+            "key": "delay",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "wait_for_event",
+            "type": "wait_for_event"
+          },
+          {
+            "config": {},
+            "key": "condition",
+            "type": "condition"
+          },
+          {
+            "config": {},
+            "key": "contact_update",
+            "type": "contact_update"
+          },
+          {
+            "config": {},
+            "key": "contact_delete",
+            "type": "contact_delete"
+          },
+          {
+            "config": {},
+            "key": "add_to_segment",
+            "type": "add_to_segment"
+          }
+        ]
+      },
+      "name": "updateAutomation-all-node-types",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"DATA\":[{\"ID\":\"id-two\",\"DELETED\":true},{\"id\":\"id-one\",\"deleted\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "ids": [
+              "id-two",
+              "id-one"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "removed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "deleted": true,
+              "id": "id-two"
+            },
+            {
+              "deleted": true,
+              "id": "id-one"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "ids": [
+          "id-two",
+          "id-one"
+        ]
+      },
+      "name": "batchRemoveSuppressions-workerUpdate",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "emails": [
+          "hello@example.test"
+        ],
+        "ids": [
+          "s1"
+        ]
+      },
+      "name": "batchRemoveSuppressions-both-selectors",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {},
+      "name": "batchRemoveSuppressions-empty-selection",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "ids": [
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s",
+          "s"
+        ]
+      },
+      "name": "batchRemoveSuppressions-over-limit",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "ids": [
+          "s",
+          ""
+        ]
+      },
+      "name": "batchRemoveSuppressions-blank-member",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"s\",\"deleted\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "ids": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45",
+              "46",
+              "47",
+              "48",
+              "49",
+              "50",
+              "51",
+              "52",
+              "53",
+              "54",
+              "55",
+              "56",
+              "57",
+              "58",
+              "59",
+              "60",
+              "61",
+              "62",
+              "63",
+              "64",
+              "65",
+              "66",
+              "67",
+              "68",
+              "69",
+              "70",
+              "71",
+              "72",
+              "73",
+              "74",
+              "75",
+              "76",
+              "77",
+              "78",
+              "79",
+              "80",
+              "81",
+              "82",
+              "83",
+              "84",
+              "85",
+              "86",
+              "87",
+              "88",
+              "89",
+              "90",
+              "91",
+              "92",
+              "93",
+              "94",
+              "95",
+              "96",
+              "97",
+              "98",
+              "99"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "removed",
+        "failureKind": "",
+        "output": {
+          "data": [
+            {
+              "deleted": true,
+              "id": "s"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "ids": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "47",
+          "48",
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60",
+          "61",
+          "62",
+          "63",
+          "64",
+          "65",
+          "66",
+          "67",
+          "68",
+          "69",
+          "70",
+          "71",
+          "72",
+          "73",
+          "74",
+          "75",
+          "76",
+          "77",
+          "78",
+          "79",
+          "80",
+          "81",
+          "82",
+          "83",
+          "84",
+          "85",
+          "86",
+          "87",
+          "88",
+          "89",
+          "90",
+          "91",
+          "92",
+          "93",
+          "94",
+          "95",
+          "96",
+          "97",
+          "98",
+          "99"
+        ]
+      },
+      "name": "batchRemoveSuppressions-hundred-ids",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "emails": [
+              "one@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "emails": [
+          "one@example.test"
+        ]
+      },
+      "name": "batchRemoveSuppressions-empty-ack",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"deleted\":true}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "emails": [
+              "one@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "emails": [
+          "one@example.test"
+        ]
+      },
+      "name": "batchRemoveSuppressions-missing-id",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"x\",\"deleted\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "emails": [
+              "one@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "emails": [
+          "one@example.test"
+        ]
+      },
+      "name": "batchRemoveSuppressions-negative-ack",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"x\",\"deleted\":true},{\"id\":\"y\",\"deleted\":false}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "emails": [
+              "one@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "emails": [
+          "one@example.test"
+        ]
+      },
+      "name": "batchRemoveSuppressions-mixed-acks",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/templates/template-1",
+          "requestBody": {
+            "alias": "welcome",
+            "from": "news@example.test",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "name": "Welcome",
+            "reply_to": [
+              "reply@example.test"
+            ],
+            "subject": "Hello",
+            "text": "Hello",
+            "variables": [
+              {
+                "fallback_value": "Friend",
+                "key": "name",
+                "type": "string"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "id": "template-1",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": "Friend",
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "updateTemplate-named-404",
+      "operation": "updateTemplate"
+    },
+    {
+      "callId": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"invalid\",\"id\":\"possible\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/templates/template-1",
+          "requestBody": {
+            "alias": "welcome",
+            "from": "news@example.test",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "name": "Welcome",
+            "reply_to": [
+              "reply@example.test"
+            ],
+            "subject": "Hello",
+            "text": "Hello",
+            "variables": [
+              {
+                "fallback_value": "Friend",
+                "key": "name",
+                "type": "string"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "id": "template-1",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": "Friend",
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "updateTemplate-ambiguous-422",
+      "operation": "updateTemplate"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/automations/automation-1",
+          "requestBody": {
+            "connections": [
+              {
+                "from": "start",
+                "to": "wait",
+                "type": "default"
+              }
+            ],
+            "name": "Welcome",
+            "status": "disabled",
+            "steps": [
+              {
+                "config": {
+                  "event_name": "order.paid"
+                },
+                "key": "start",
+                "type": "trigger"
+              },
+              {
+                "config": {
+                  "duration": "30 minutes"
+                },
+                "key": "wait",
+                "type": "delay"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "id": "automation-1",
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": {
+              "event_name": "order.paid"
+            },
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "updateAutomation-named-404",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"invalid\",\"id\":\"possible\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/automations/automation-1",
+          "requestBody": {
+            "connections": [
+              {
+                "from": "start",
+                "to": "wait",
+                "type": "default"
+              }
+            ],
+            "name": "Welcome",
+            "status": "disabled",
+            "steps": [
+              {
+                "config": {
+                  "event_name": "order.paid"
+                },
+                "key": "start",
+                "type": "trigger"
+              },
+              {
+                "config": {
+                  "duration": "30 minutes"
+                },
+                "key": "wait",
+                "type": "delay"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "id": "automation-1",
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": {
+              "event_name": "order.paid"
+            },
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "updateAutomation-ambiguous-422",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"not_found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchRemoveSuppressions-named-404",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"invalid\",\"id\":\"possible\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchRemoveSuppressions-ambiguous-422",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"validation_error\",\"message\":\"Invalid resource selection\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/templates/template-1",
+          "requestBody": {
+            "alias": "welcome",
+            "from": "news@example.test",
+            "html": "\u003cp\u003eHello\u003c/p\u003e",
+            "name": "Welcome",
+            "reply_to": [
+              "reply@example.test"
+            ],
+            "subject": "Hello",
+            "text": "Hello",
+            "variables": [
+              {
+                "fallback_value": "Friend",
+                "key": "name",
+                "type": "string"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "60075360-c3dd-51fd-8cb1-03fa71063f2e",
+      "input": {
+        "alias": "welcome",
+        "from": "news@example.test",
+        "html": "\u003cp\u003eHello\u003c/p\u003e",
+        "id": "template-1",
+        "name": "Welcome",
+        "replyTo": [
+          "reply@example.test"
+        ],
+        "subject": "Hello",
+        "text": "Hello",
+        "variables": [
+          {
+            "fallback_value": "Friend",
+            "key": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "name": "updateTemplate-definite-422",
+      "operation": "updateTemplate"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"validation_error\",\"message\":\"Invalid resource selection\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/automations/automation-1",
+          "requestBody": {
+            "connections": [
+              {
+                "from": "start",
+                "to": "wait",
+                "type": "default"
+              }
+            ],
+            "name": "Welcome",
+            "status": "disabled",
+            "steps": [
+              {
+                "config": {
+                  "event_name": "order.paid"
+                },
+                "key": "start",
+                "type": "trigger"
+              },
+              {
+                "config": {
+                  "duration": "30 minutes"
+                },
+                "key": "wait",
+                "type": "delay"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [
+          {
+            "from": "start",
+            "to": "wait",
+            "type": "default"
+          }
+        ],
+        "id": "automation-1",
+        "name": "Welcome",
+        "status": "disabled",
+        "steps": [
+          {
+            "config": {
+              "event_name": "order.paid"
+            },
+            "key": "start",
+            "type": "trigger"
+          },
+          {
+            "config": {
+              "duration": "30 minutes"
+            },
+            "key": "wait",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "updateAutomation-definite-422",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "exchanges": [
+        {
+          "body": "{\"name\":\"validation_error\",\"message\":\"Invalid resource selection\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/suppressions/batch/remove",
+          "requestBody": {
+            "emails": [
+              "blocked@example.test",
+              "blocked2@example.test"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "data": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "5bc0e4ab-debe-5a3a-b957-02f96805406e",
+      "input": {
+        "emails": [
+          "blocked@example.test",
+          "blocked2@example.test"
+        ]
+      },
+      "name": "batchRemoveSuppressions-definite-422",
+      "operation": "batchRemoveSuppressions"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [
+        {
+          "body": "{\"object\":\"automation\",\"id\":\"automation-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/automations/automation-update",
+          "requestBody": {
+            "connections": [],
+            "steps": [
+              {
+                "config": {
+                  "event": "paid"
+                },
+                "key": "order",
+                "type": "trigger"
+              },
+              {
+                "config": {},
+                "key": "delay-1",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-2",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-3",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-4",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-5",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-6",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-7",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-8",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-9",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-10",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-11",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-12",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-13",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-14",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-15",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-16",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-17",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-18",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-19",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-20",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-21",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-22",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-23",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-24",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-25",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-26",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-27",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-28",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-29",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-30",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-31",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-32",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-33",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-34",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-35",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-36",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-37",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-38",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-39",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-40",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-41",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-42",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-43",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-44",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-45",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-46",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-47",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-48",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-49",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-50",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-51",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-52",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-53",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-54",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-55",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-56",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-57",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-58",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-59",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-60",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-61",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-62",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-63",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-64",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-65",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-66",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-67",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-68",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-69",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-70",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-71",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-72",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-73",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-74",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-75",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-76",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-77",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-78",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-79",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-80",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-81",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-82",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-83",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-84",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-85",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-86",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-87",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-88",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-89",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-90",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-91",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-92",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-93",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-94",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-95",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-96",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-97",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-98",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-99",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-100",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-101",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-102",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-103",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-104",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-105",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-106",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-107",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-108",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-109",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-110",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-111",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-112",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-113",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-114",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-115",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-116",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-117",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-118",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-119",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-120",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-121",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-122",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-123",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-124",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-125",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-126",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-127",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-128",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-129",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-130",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-131",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-132",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-133",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-134",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-135",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-136",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-137",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-138",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-139",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-140",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-141",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-142",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-143",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-144",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-145",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-146",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-147",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-148",
+                "type": "delay"
+              },
+              {
+                "config": {},
+                "key": "delay-149",
+                "type": "delay"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "automation-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          },
+          {
+            "config": {},
+            "key": "delay-1",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-2",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-3",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-4",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-5",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-6",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-7",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-8",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-9",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-10",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-11",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-12",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-13",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-14",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-15",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-16",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-17",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-18",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-19",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-20",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-21",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-22",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-23",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-24",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-25",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-26",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-27",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-28",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-29",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-30",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-31",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-32",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-33",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-34",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-35",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-36",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-37",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-38",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-39",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-40",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-41",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-42",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-43",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-44",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-45",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-46",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-47",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-48",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-49",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-50",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-51",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-52",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-53",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-54",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-55",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-56",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-57",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-58",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-59",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-60",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-61",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-62",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-63",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-64",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-65",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-66",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-67",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-68",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-69",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-70",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-71",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-72",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-73",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-74",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-75",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-76",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-77",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-78",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-79",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-80",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-81",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-82",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-83",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-84",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-85",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-86",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-87",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-88",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-89",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-90",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-91",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-92",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-93",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-94",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-95",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-96",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-97",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-98",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-99",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-100",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-101",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-102",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-103",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-104",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-105",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-106",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-107",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-108",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-109",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-110",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-111",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-112",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-113",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-114",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-115",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-116",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-117",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-118",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-119",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-120",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-121",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-122",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-123",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-124",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-125",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-126",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-127",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-128",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-129",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-130",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-131",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-132",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-133",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-134",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-135",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-136",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-137",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-138",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-139",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-140",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-141",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-142",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-143",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-144",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-145",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-146",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-147",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-148",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-149",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "updateAutomation-150-steps",
+      "operation": "updateAutomation"
+    },
+    {
+      "callId": "136e1e97-e785-5559-87eb-368689660102",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "136e1e97-e785-5559-87eb-368689660102",
+      "input": {
+        "connections": [],
+        "id": "automation-update",
+        "steps": [
+          {
+            "config": {
+              "event": "paid"
+            },
+            "key": "order",
+            "type": "trigger"
+          },
+          {
+            "config": {},
+            "key": "delay-1",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-2",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-3",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-4",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-5",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-6",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-7",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-8",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-9",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-10",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-11",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-12",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-13",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-14",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-15",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-16",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-17",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-18",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-19",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-20",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-21",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-22",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-23",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-24",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-25",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-26",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-27",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-28",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-29",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-30",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-31",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-32",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-33",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-34",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-35",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-36",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-37",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-38",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-39",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-40",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-41",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-42",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-43",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-44",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-45",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-46",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-47",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-48",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-49",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-50",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-51",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-52",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-53",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-54",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-55",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-56",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-57",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-58",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-59",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-60",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-61",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-62",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-63",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-64",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-65",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-66",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-67",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-68",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-69",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-70",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-71",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-72",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-73",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-74",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-75",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-76",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-77",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-78",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-79",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-80",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-81",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-82",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-83",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-84",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-85",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-86",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-87",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-88",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-89",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-90",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-91",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-92",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-93",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-94",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-95",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-96",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-97",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-98",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-99",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-100",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-101",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-102",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-103",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-104",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-105",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-106",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-107",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-108",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-109",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-110",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-111",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-112",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-113",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-114",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-115",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-116",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-117",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-118",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-119",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-120",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-121",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-122",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-123",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-124",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-125",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-126",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-127",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-128",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-129",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-130",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-131",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-132",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-133",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-134",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-135",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-136",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-137",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-138",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-139",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-140",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-141",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-142",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-143",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-144",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-145",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-146",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-147",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-148",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-149",
+            "type": "delay"
+          },
+          {
+            "config": {},
+            "key": "delay-150",
+            "type": "delay"
+          }
+        ]
+      },
+      "name": "updateAutomation-151-steps",
+      "operation": "updateAutomation"
     }
   ],
   "schemaVersion": 1

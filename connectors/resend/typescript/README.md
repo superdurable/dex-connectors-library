@@ -18,7 +18,7 @@ forwards only `from`, `to`, `subject`, and `html` to Resend.
 
 ## Resource queries
 
-Run `npm run example:queries` to register the [100 resource Flows](examples/resource-queries/flows.ts) on the Dex Web connection named `resend`. For example, `TypeScriptResendGetContact` takes `idOrEmail` and `TypeScriptResendListWebhookEvents` takes `webhookId` and optional pagination. The terminal Step returns the projected provider record or page.
+Run `npm run example:queries` to register the [103 resource Flows](examples/resource-queries/flows.ts) on the Dex Web connection named `resend`. For example, `TypeScriptResendGetContact` takes `idOrEmail` and `TypeScriptResendListWebhookEvents` takes `webhookId` and optional pagination. The terminal Step returns the projected provider record or page.
 
 `npm run integration:queries` verifies every query through a real Dex Worker and a retrying local HTTP provider. Set `DEX_FLOW_SERVICE_ADDRESS` to your Dex service. To inspect a graph in an application with the package installed, run `dexcli visualize examples/resource-queries/get-contact.ts --language typescript --schema-version 2.0 --lint app --open=false`.
 

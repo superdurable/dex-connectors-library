@@ -22,10 +22,14 @@ from .connection import Connection, new_connection, new_connection_with_operatio
 from .models import AccountUsage as AccountUsage
 from .models import AccountUsageEmails as AccountUsageEmails
 from .models import Automation as Automation
+from .models import AutomationConnection as AutomationConnection
 from .models import AutomationPage as AutomationPage
+from .models import AutomationReference as AutomationReference
 from .models import AutomationRun as AutomationRun
 from .models import AutomationRunPage as AutomationRunPage
 from .models import AutomationStatus as AutomationStatus
+from .models import AutomationStep as AutomationStep
+from .models import BatchRemoveSuppressionsInput as BatchRemoveSuppressionsInput
 from .models import Broadcast as Broadcast
 from .models import BroadcastClickedLink as BroadcastClickedLink
 from .models import BroadcastClickedLinkPage as BroadcastClickedLinkPage
@@ -171,6 +175,7 @@ from .models import PublishTemplateInput as PublishTemplateInput
 from .models import ReceivedEmail as ReceivedEmail
 from .models import ReceivedEmailPage as ReceivedEmailPage
 from .models import RemovedContactSegment as RemovedContactSegment
+from .models import RemovedSuppressionBatch as RemovedSuppressionBatch
 from .models import RemoveInboxThreadLabelInput as RemoveInboxThreadLabelInput
 from .models import RequestLog as RequestLog
 from .models import RequestLogPage as RequestLogPage
@@ -186,9 +191,11 @@ from .models import SuppressionPage as SuppressionPage
 from .models import Template as Template
 from .models import TemplatePage as TemplatePage
 from .models import TemplateReference as TemplateReference
+from .models import TemplateVariable as TemplateVariable
 from .models import Topic as Topic
 from .models import TopicPage as TopicPage
 from .models import TopicReference as TopicReference
+from .models import UpdateAutomationInput as UpdateAutomationInput
 from .models import UpdateBroadcastInput as UpdateBroadcastInput
 from .models import UpdateContactInput as UpdateContactInput
 from .models import UpdateContactPropertyInput as UpdateContactPropertyInput
@@ -203,6 +210,7 @@ from .models import UpdateInboxLabelInput as UpdateInboxLabelInput
 from .models import UpdateInboxThreadInput as UpdateInboxThreadInput
 from .models import UpdateScheduledEmailInput as UpdateScheduledEmailInput
 from .models import UpdateSegmentInput as UpdateSegmentInput
+from .models import UpdateTemplateInput as UpdateTemplateInput
 from .models import UpdateTopicInput as UpdateTopicInput
 from .models import UpdateWebhookInput as UpdateWebhookInput
 from .models import UsageCounters as UsageCounters
@@ -217,6 +225,7 @@ from .models import WebhookPage as WebhookPage
 from .models import WebhookReference as WebhookReference
 from .steps import new_add_contact_to_segment_step as new_add_contact_to_segment_step
 from .steps import new_add_inbox_thread_labels_step as new_add_inbox_thread_labels_step
+from .steps import new_batch_remove_suppressions_step as new_batch_remove_suppressions_step
 from .steps import new_cancel_broadcast_step as new_cancel_broadcast_step
 from .steps import new_cancel_scheduled_email_step as new_cancel_scheduled_email_step
 from .steps import new_delete_automation_step as new_delete_automation_step
@@ -298,6 +307,7 @@ from .steps import new_search_inbox_threads_step as new_search_inbox_threads_ste
 from .steps import new_send_batch_emails_step as new_send_batch_emails_step
 from .steps import new_set_inbox_thread_labels_step as new_set_inbox_thread_labels_step
 from .steps import new_stop_automation_step as new_stop_automation_step
+from .steps import new_update_automation_step as new_update_automation_step
 from .steps import new_update_broadcast_step as new_update_broadcast_step
 from .steps import new_update_contact_property_step as new_update_contact_property_step
 from .steps import new_update_contact_step as new_update_contact_step
@@ -311,6 +321,7 @@ from .steps import new_update_inbox_step as new_update_inbox_step
 from .steps import new_update_inbox_thread_step as new_update_inbox_thread_step
 from .steps import new_update_scheduled_email_step as new_update_scheduled_email_step
 from .steps import new_update_segment_step as new_update_segment_step
+from .steps import new_update_template_step as new_update_template_step
 from .steps import new_update_topic_step as new_update_topic_step
 from .steps import new_update_webhook_step as new_update_webhook_step
 from .steps import new_verify_domain_claim_step as new_verify_domain_claim_step
@@ -508,6 +519,17 @@ __all__ = [
     "UpdateContactTopicsInput",
     "UpdatedContactTopics",
     "new_update_contact_topics_step",
+    "UpdateTemplateInput",
+    "UpdateAutomationInput",
+    "BatchRemoveSuppressionsInput",
+    "AutomationReference",
+    "RemovedSuppressionBatch",
+    "TemplateVariable",
+    "AutomationStep",
+    "AutomationConnection",
+    "new_update_template_step",
+    "new_update_automation_step",
+    "new_batch_remove_suppressions_step",
     "GetLogInput",
     "GetReceivedEmailAttachmentInput",
     "GetReceivedEmailInput",

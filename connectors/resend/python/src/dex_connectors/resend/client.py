@@ -1145,6 +1145,50 @@ class Client:
             request_fields=_update_fields.update_contact_topics,
         )
 
+    def update_template(self) -> Mutation[models.UpdateTemplateInput, models.TemplateReference]:
+        """Bind the updateTemplate mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_TEMPLATE_DEFINITION,
+            models.UpdateTemplateInput,
+            models.TemplateReference,
+            _resource_paths.update_template,
+            _resource_fields.decode_template_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_template,
+        )
+
+    def update_automation(self) -> Mutation[models.UpdateAutomationInput, models.AutomationReference]:
+        """Bind the updateAutomation mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.UPDATE_AUTOMATION_DEFINITION,
+            models.UpdateAutomationInput,
+            models.AutomationReference,
+            _resource_paths.update_automation,
+            _resource_fields.decode_automation_reference,
+            method="PATCH",
+            success_branch="updated",
+            request_fields=_update_fields.update_automation,
+        )
+
+    def batch_remove_suppressions(
+        self,
+    ) -> Mutation[models.BatchRemoveSuppressionsInput, models.RemovedSuppressionBatch]:
+        """Bind the batchRemoveSuppressions mutation to this client."""
+        return _ResourceMutation(
+            self,
+            definitions.BATCH_REMOVE_SUPPRESSIONS_DEFINITION,
+            models.BatchRemoveSuppressionsInput,
+            models.RemovedSuppressionBatch,
+            lambda value: "/suppressions/batch/remove",
+            _resource_fields.decode_removed_suppression_batch,
+            method="POST",
+            success_branch="removed",
+            request_fields=_update_fields.batch_remove_suppressions,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -1482,7 +1526,9 @@ class _ResourceMutation(Generic[Input, Output]):
                 headers["Idempotency-Key"] = key
             path = self._path(input)
             body = (
-                json.dumps(self._request_fields(input), ensure_ascii=False, separators=(",", ":")).encode()
+                json.dumps(
+                    self._request_fields(input), allow_nan=False, ensure_ascii=False, separators=(",", ":")
+                ).encode()
                 if self._request_fields
                 else None
             )

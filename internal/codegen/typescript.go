@@ -331,7 +331,9 @@ timestampValidatorWritten:
 		}
 		for _, field := range model.Fields {
 			schemaExpression := typeScriptSchema(field.Type, slices.Contains(exactModels, model.Name))
-			if field.Optional {
+			if field.DefaultsToNullOnInput {
+				schemaExpression += ".default(null)"
+			} else if field.Optional {
 				schemaExpression += ".optional()"
 			}
 			fmt.Fprintf(&output, "  %s: %s,\n", strconv.Quote(field.Name), schemaExpression)

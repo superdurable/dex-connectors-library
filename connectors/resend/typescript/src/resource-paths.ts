@@ -696,3 +696,11 @@ export function updateContactProperty(value: Models.UpdateContactPropertyInput):
 export function updateContactTopics(value: Models.UpdateContactTopicsInput): string {
   return `/contacts/${segment(value.contactId)}/topics`;
 }
+
+export function updateTemplate(value: Models.UpdateTemplateInput): string {
+  return `/templates/${segment(value.id)}`;
+}
+
+export function updateAutomation(value: Models.UpdateAutomationInput): string {
+  return `/automations/${segment(value.id)}`;
+}

@@ -126,6 +126,9 @@ class _OperationBindings(TypedDict, total=False):
     update_scheduled_email: Mutation[models.UpdateScheduledEmailInput, models.EmailReference]
     update_contact_property: Mutation[models.UpdateContactPropertyInput, models.ContactPropertyReference]
     update_contact_topics: Mutation[models.UpdateContactTopicsInput, models.UpdatedContactTopics]
+    update_template: Mutation[models.UpdateTemplateInput, models.TemplateReference]
+    update_automation: Mutation[models.UpdateAutomationInput, models.AutomationReference]
+    batch_remove_suppressions: Mutation[models.BatchRemoveSuppressionsInput, models.RemovedSuppressionBatch]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -639,6 +642,24 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.update_contact_topics,
                 definitions.UPDATE_CONTACT_TOPICS_DEFINITION,
+            ),
+            update_template=_mutation(
+                queries.get("update_template"),
+                client,
+                Client.update_template,
+                definitions.UPDATE_TEMPLATE_DEFINITION,
+            ),
+            update_automation=_mutation(
+                queries.get("update_automation"),
+                client,
+                Client.update_automation,
+                definitions.UPDATE_AUTOMATION_DEFINITION,
+            ),
+            batch_remove_suppressions=_mutation(
+                queries.get("batch_remove_suppressions"),
+                client,
+                Client.batch_remove_suppressions,
+                definitions.BATCH_REMOVE_SUPPRESSIONS_DEFINITION,
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

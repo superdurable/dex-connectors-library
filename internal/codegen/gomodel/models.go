@@ -71,7 +71,9 @@ type Field struct {
 	Optional bool
 	// HasPresence distinguishes an omitted pointer or promoted field from a present zero value.
 	HasPresence bool
-	Comment     string
+	// DefaultsToNullOnInput allows clients to omit a nullable field that Go still emits.
+	DefaultsToNullOnInput bool
+	Comment               string
 }
 
 // Model describes a named or synthesized JSON object.
@@ -297,7 +299,14 @@ func (modelLoader *loader) addModel(name string, modelType types.Type) error {
 		if hasOmitOption && isNilable(candidate.field.Type()) && !canEncodeNullWhenPresent(candidate.field.Type()) {
 			fieldType.Nullable = false
 		}
-		model.Fields = append(model.Fields, Field{Name: candidate.name, Type: fieldType, Optional: optional, HasPresence: hasPresence, Comment: modelLoader.comments[candidate.field]})
+		inputDefault, hasInputDefault := fieldTag.Lookup("connectorInputDefault")
+		if hasInputDefault && (inputDefault != "null" || !fieldType.Nullable || optional) {
+			return fmt.Errorf("Go model %s.%s: connectorInputDefault requires null on a nullable field without an omission option", name, candidate.field.Name())
+		}
+		model.Fields = append(model.Fields, Field{
+			Name: candidate.name, Type: fieldType, Optional: optional, HasPresence: hasPresence,
+			DefaultsToNullOnInput: hasInputDefault, Comment: modelLoader.comments[candidate.field],
+		})
 	}
 	delete(modelLoader.active, name)
 	modelLoader.seen[name] = true

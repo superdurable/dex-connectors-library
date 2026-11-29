@@ -10,6 +10,7 @@ from dex_connectors.resend import Connection
 
 from .add_contact_to_segment import AddContactToSegmentFlow
 from .add_inbox_thread_labels import AddInboxThreadLabelsFlow
+from .batch_remove_suppressions import BatchRemoveSuppressionsFlow
 from .cancel_broadcast import CancelBroadcastFlow
 from .cancel_scheduled_email import CancelScheduledEmailFlow
 from .delete_automation import DeleteAutomationFlow
@@ -91,6 +92,7 @@ from .search_inbox_threads import SearchInboxThreadsFlow
 from .send_batch_emails import SendBatchEmailsFlow
 from .set_inbox_thread_labels import SetInboxThreadLabelsFlow
 from .stop_automation import StopAutomationFlow
+from .update_automation import UpdateAutomationFlow
 from .update_broadcast import UpdateBroadcastFlow
 from .update_contact import UpdateContactFlow
 from .update_contact_property import UpdateContactPropertyFlow
@@ -104,6 +106,7 @@ from .update_inbox_label import UpdateInboxLabelFlow
 from .update_inbox_thread import UpdateInboxThreadFlow
 from .update_scheduled_email import UpdateScheduledEmailFlow
 from .update_segment import UpdateSegmentFlow
+from .update_template import UpdateTemplateFlow
 from .update_topic import UpdateTopicFlow
 from .update_webhook import UpdateWebhookFlow
 from .verify_domain import VerifyDomainFlow
@@ -193,6 +196,9 @@ def resource_flows(connection: Connection) -> dict[str, dex.Flow[Any]]:
         "updateScheduledEmail": UpdateScheduledEmailFlow(connection),
         "updateContactProperty": UpdateContactPropertyFlow(connection),
         "updateContactTopics": UpdateContactTopicsFlow(connection),
+        "updateTemplate": UpdateTemplateFlow(connection),
+        "updateAutomation": UpdateAutomationFlow(connection),
+        "batchRemoveSuppressions": BatchRemoveSuppressionsFlow(connection),
         "getLog": GetLogFlow(connection),
         "getTemplate": GetTemplateFlow(connection),
         "listTemplates": ListTemplatesFlow(connection),

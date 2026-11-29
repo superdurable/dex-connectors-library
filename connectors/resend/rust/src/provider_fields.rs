@@ -68,3 +68,28 @@ impl ProviderFields {
         }
     }
 }
+
+pub(super) fn present_json<'de, D: serde::Deserializer<'de>>(
+    decoder: D,
+) -> Result<Option<Box<RawValue>>, D::Error> {
+    Box::<RawValue>::deserialize(decoder).map(Some)
+}
+
+// Raw fields preserve opaque provider JSON while projecting a Dex input onto a PATCH body.
+pub(super) fn resource_patch_body(
+    input: &impl serde::Serialize,
+    renamed_field: Option<(&str, &str)>,
+) -> Option<Vec<u8>> {
+    let encoded = serde_json::to_vec(input).ok()?;
+    let mut fields: BTreeMap<String, Box<RawValue>> = serde_json::from_slice(&encoded).ok()?;
+    fields.remove("id");
+    if let Some((input_name, provider_name)) = renamed_field
+        && let Some(value) = fields.remove(input_name)
+    {
+        fields.insert(provider_name.into(), value);
+    }
+    if fields.is_empty() {
+        return None;
+    }
+    serde_json::to_vec(&fields).ok()
+}

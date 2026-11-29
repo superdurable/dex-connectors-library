@@ -95,7 +95,7 @@ type ChangeInboxThreadLabelsInput struct {
 	// ThreadID is the thread ID.
 	ThreadID string `json:"threadId"`
 	// Labels are provider label IDs; an empty set is allowed only for replacement.
-	Labels []string `json:"labels"`
+	Labels []string `json:"labels" connectorInputDefault:"null"`
 }
 
 // RemoveInboxThreadLabelInput identifies one label to remove.

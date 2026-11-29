@@ -1,11 +1,27 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { UpdateContactTopicsInputSchema as contactTopicsInput } from './generated/models.js';
+import { z } from 'zod';
+import {
+  AutomationStepSchema,
+  UpdateAutomationInputSchema as automationInput,
+  UpdateContactTopicsInputSchema as contactTopicsInput,
+} from './generated/models.js';
 
 /** Accepts omitted or null subscriptions as an empty replacement, matching the Go input. */
 export const UpdateContactTopicsInputSchema = contactTopicsInput.extend({
   topics: contactTopicsInput.shape.topics.default([]),
+});
+
+// Omitted configuration reaches the operation's validation branch. Explicit JSON null is a valid configuration.
+const automationStep = AutomationStepSchema.extend({ config: z.unknown().optional() }).transform((step) => ({
+  ...step,
+  config: step.config,
+}));
+
+/** Validates automation updates while preserving omitted and explicitly null step configurations. */
+export const UpdateAutomationInputSchema = automationInput.extend({
+  steps: z.array(automationStep).nullable().optional(),
 });
 
 export * from './generated/models.js';

@@ -1051,5 +1051,67 @@
       "requestHeaders": {"Orgid": "wrong"}
     },
     "expectedMismatches": ["header Orgid"]
+  },
+  {
+    "name": "exact-request-integer",
+    "requestPath": "/matcher",
+    "requestHeaders": {},
+    "requestBody": "{\"items\":[9007199254740993]}",
+    "exchange": {
+      "method": "POST",
+      "path": "/matcher",
+      "keyMode": "absent",
+      "status": 200,
+      "headers": {},
+      "body": "",
+      "requestBody": {
+        "items": [
+          9007199254740993
+        ]
+      }
+    },
+    "expectedMismatches": []
+  },
+  {
+    "name": "adjacent-request-integer",
+    "requestPath": "/matcher",
+    "requestHeaders": {},
+    "requestBody": "{\"items\":[9007199254740992]}",
+    "exchange": {
+      "method": "POST",
+      "path": "/matcher",
+      "keyMode": "absent",
+      "status": 200,
+      "headers": {},
+      "body": "",
+      "requestBody": {
+        "items": [
+          9007199254740993
+        ]
+      }
+    },
+    "expectedMismatches": [
+      "body"
+    ]
+  },
+  {
+    "name": "equivalent-request-number",
+    "requestPath": "/matcher",
+    "requestHeaders": {},
+    "requestBody": "{\"items\":[1.0]}",
+    "exchange": {
+      "method": "POST",
+      "path": "/matcher",
+      "keyMode": "absent",
+      "status": 200,
+      "headers": {},
+      "body": "",
+      "requestBody": {
+        "items": [
+          1
+        ]
+      }
+    },
+    "expectedMismatches": []
   }
 ]

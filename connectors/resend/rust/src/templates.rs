@@ -3,12 +3,23 @@
 
 //! Resend templates query inputs, results, and Step factories.
 
+use crate::TemplateReference;
 use crate::{Client, failed, generated_definitions, provider_fields::ProviderFields};
+use crate::{
+    provider_fields::{present_json, resource_patch_body},
+    resource_actions::acknowledged_id,
+    resource_query_parameters::segment,
+};
 use dex_connectors_sdk::{
     Call, FailureKind, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig,
     ValidationError,
 };
+use dex_connectors_sdk::{
+    CallId, IdempotencyKey, Mutation, MutationAttempt, MutationDefinition, MutationStep,
+    MutationStepConfig,
+};
 use serde::{Deserialize, Serialize};
+use serde_json::value::RawValue;
 use std::sync::Arc;
 /// Selects a template by ID or alias.
 #[derive(Clone, Default, Deserialize, Serialize)]
@@ -154,4 +165,108 @@ pub fn new_list_templates_step<I>(
         ));
     }
     QueryStep::new(config)
+}
+
+/// Resend wire fields for UpdateTemplateInput.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateTemplateInput {
+    /// Template ID or alias.
+    pub id: String,
+    /// Selected replacement name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Selected lookup alias.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alias: Option<String>,
+    /// Selected sender address.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// Selected subject.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject: Option<String>,
+    /// Reply addresses, including an empty list to clear them.
+    #[serde(rename = "replyTo")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<Vec<String>>,
+    /// Selected HTML body.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub html: Option<String>,
+    /// Selected plain text body.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// Replaces all placeholders when present.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub variables: Option<Vec<TemplateVariable>>,
+}
+
+/// Resend wire fields for TemplateVariable.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TemplateVariable {
+    /// Placeholder name.
+    pub key: String,
+    /// Provider placeholder type.
+    pub r#type: String,
+    /// Optional provider JSON fallback, including an explicit JSON null.
+    #[serde(
+        deserialize_with = "present_json",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fallback_value: Option<Box<RawValue>>,
+}
+
+impl UpdateTemplateInput {
+    fn patch_body(&self) -> Option<Vec<u8>> {
+        resource_patch_body(self, Some(("replyTo", "reply_to")))
+    }
+}
+/// The updateTemplate mutation bound to a Resend client.
+pub struct UpdateTemplateOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateTemplateOperation {
+    type Input = UpdateTemplateInput;
+    type Output = TemplateReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateTemplate::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let invalid = || {
+            crate::mutation_failure(
+                "updateTemplate",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend fields or identifier",
+            )
+        };
+        let Some(id) = segment(&input.id) else {
+            return invalid();
+        };
+        let path = format!("/templates/{id}");
+        let Some(body) = input.patch_body() else {
+            return invalid();
+        };
+        let response = self
+            .0
+            .resource_response(call, "PATCH", &path, Some(body), None);
+        self.0
+            .finish_mutation("updateTemplate", response, "updated", true, |fields| {
+                Some(TemplateReference {
+                    id: acknowledged_id(fields)?,
+                })
+            })
+    }
+}
+/// Bind updateTemplate to a Resend connection and its branch targets.
+pub fn new_update_template_step<I>(
+    config: MutationStepConfig<I, UpdateTemplateOperation>,
+) -> Result<MutationStep<I, UpdateTemplateOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
 }

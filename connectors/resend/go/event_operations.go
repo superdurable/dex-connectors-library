@@ -41,7 +41,7 @@ type UpdateEventInput struct {
 	// Identifier is the event ID or name.
 	Identifier string `json:"identifier"`
 	// Schema replaces the flat field map when non-nil.
-	Schema *map[string]string `json:"schema"`
+	Schema *map[string]string `json:"schema" connectorInputDefault:"null"`
 	// ClearSchema removes the provider schema instead of replacing it.
 	ClearSchema bool `json:"clearSchema,omitempty"`
 }

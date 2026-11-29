@@ -51,7 +51,13 @@ export class SyntheticRandomSource {
   }
 }
 
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(token: string): unknown;
+  isRawJSON(value: unknown): boolean;
+};
+
 function redactSyntheticRandom(actual: unknown, expected: unknown): unknown {
+  if (nativeJSON.isRawJSON(actual)) return actual;
   if (typeof expected === 'object' && expected !== null && !Array.isArray(expected) &&
       isDeepStrictEqual(Object.keys(expected), ['$syntheticSha256'])) {
     return { $syntheticSha256: typeof actual === 'string'
@@ -201,15 +207,15 @@ function record(value: unknown, required: string[], optional: string[], location
   return fields;
 }
 
-function parseExactJSONIntegers(source: string): unknown {
-  const nativeJSON = JSON as typeof JSON & { rawJSON(token: string): unknown };
+/** Parse a recording without rounding integer tokens outside the safe number range. */
+export function parseExactJSONIntegers(source: string): unknown {
   return JSON.parse(source, (_key, value: unknown, context?: { source?: string }) =>
     typeof value === 'number' && !Number.isSafeInteger(value) && context?.source && /^-?(?:0|[1-9][0-9]*)$/.test(context.source)
       ? nativeJSON.rawJSON(context.source) : value);
 }
 
-/** Load Go recordings. Opt in to exact integer inputs for connectors with signed 64-bit input models. */
-export function loadScenarios(url: URL, options: { exactIntegerInputs?: boolean } = {}): Scenario[] {
+/** Load Go recordings. Enable exact integer inputs for all operations or select them by operation name. */
+export function loadScenarios(url: URL, options: { exactIntegerInputs?: boolean | ((operation: string) => boolean) } = {}): Scenario[] {
   const fixture = process.env.CONNECTOR_CONFORMANCE_FIXTURE ?? url;
   const source = readFileSync(fixture, 'utf8');
   const document = record(JSON.parse(source), ['schemaVersion', 'connector', 'scenarios'], [], url.pathname);
@@ -292,12 +298,16 @@ export function loadScenarios(url: URL, options: { exactIntegerInputs?: boolean 
           return canonical.slice(0, 19) + (precision ? canonical.slice(19, 20 + precision) : '') + 'Z' !== scenario.fixedClock; })())) throw new Error('invalid fixed clock');
   }
   const scenarios = document.scenarios as Scenario[];
-  // Keep application inputs in their existing SDK types while comparing complete integer tokens on the output wire.
+  // Some operations accept binary64 inputs while others preserve opaque JSON integers.
   const recordings = (parseExactJSONIntegers(source) as { scenarios: Scenario[] }).scenarios;
+  const { exactIntegerInputs } = options;
+  const usesExactInputs = typeof exactIntegerInputs === 'function' ? exactIntegerInputs : () => exactIntegerInputs;
   for (const [index, scenario] of scenarios.entries()) {
-    if (options.exactIntegerInputs) scenario.input = recordings[index]!.input;
+    const recording = recordings[index]!;
+    if (usesExactInputs(scenario.operation)) scenario.input = recording.input;
+    scenario.exchanges = recording.exchanges;
     if (!('output' in scenario.expected)) continue;
-    const exact = JSON.stringify(recordings[index]!.expected.output);
+    const exact = JSON.stringify(recording.expected.output);
     if (exact !== JSON.stringify(scenario.expected.output)) scenario.recordedOutputJSON = exact;
   }
   return scenarios;
@@ -484,12 +494,12 @@ export class ExchangeRecorder {
       } else {
         let body: unknown = bodyText;
         if (typeof expected === 'object' && expected !== null) {
-          try { body = JSON.parse(bodyText); } catch { if (containsSyntheticDigest(expected)) body = 'invalid JSON'; }
+          try { body = parseExactJSONIntegers(bodyText); } catch { if (containsSyntheticDigest(expected)) body = 'invalid JSON'; }
         }
-        const redactedBody = redactSyntheticRandom(body, expected);
         if (containsSyntheticDigest(expected)) {
+          const redactedBody = redactSyntheticRandom(body, expected);
           if (!isDeepStrictEqual(redactedBody, expected)) this.mismatches.push(`request ${index}: body mismatch`);
-        } else this.equal(index, 'body', redactedBody, expected);
+        } else this.equal(index, 'body', body, expected);
       }
     } else if (!exchange.form && bodyText) {
       this.mismatches.push(`request ${index}: unasserted body`);

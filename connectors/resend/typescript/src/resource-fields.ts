@@ -961,3 +961,12 @@ export function decodeUpdatedContactTopics(value: unknown): Models.UpdatedContac
     ),
   };
 }
+
+export function decodeAutomationReference(value: unknown): Models.AutomationReference {
+  return { id: acknowledgedResourceId(value) };
+}
+export function decodeRemovedSuppressionBatch(value: unknown): Models.RemovedSuppressionBatch {
+  const rows = fields(value).data;
+  if (!Array.isArray(rows) || !rows.length) throw new TypeError('missing removal acknowledgements');
+  return { data: rows.map(decodeDeletedSuppression) };
+}

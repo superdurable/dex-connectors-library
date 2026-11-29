@@ -1928,6 +1928,7 @@
             "type": "string"
           },
           "topics": {
+            "default": null,
             "description": "Topics contains topic IDs and opt_in or opt_out subscription choices.",
             "items": {
               "$ref": "#/$defs/ContactTopicSubscription"
@@ -1939,8 +1940,7 @@
           }
         },
         "required": [
-          "contactId",
-          "topics"
+          "contactId"
         ],
         "type": "object"
       }
@@ -3167,6 +3167,128 @@
       }
     },
     {
+      "name": "newUpdateTemplateStep",
+      "kind": "mutation",
+      "operationId": "updateTemplate",
+      "inputType": "UpdateTemplateInput",
+      "description": "Replace selected absolute fields of an email template.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "TemplateVariable": {
+            "additionalProperties": false,
+            "description": "TemplateVariable declares one reusable template value.",
+            "properties": {
+              "fallback_value": {
+                "description": "FallbackValue is optional JSON used when a send omits this variable."
+              },
+              "key": {
+                "description": "Key is the placeholder name.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is string, number, boolean, object, or list.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "type"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateTemplateInput replaces selected absolute template fields.",
+        "properties": {
+          "alias": {
+            "description": "Alias replaces the lookup alias when non-nil.",
+            "type": "string"
+          },
+          "from": {
+            "description": "From replaces the verified sender when non-nil.",
+            "type": "string"
+          },
+          "html": {
+            "description": "HTML replaces the HTML body when non-nil.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the template ID or alias.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the template name when non-nil.",
+            "type": "string"
+          },
+          "replyTo": {
+            "description": "ReplyTo replaces reply addresses when non-nil.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "subject": {
+            "description": "Subject replaces the subject when non-nil.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text replaces the plain-text body when non-nil.",
+            "type": "string"
+          },
+          "variables": {
+            "description": "Variables replaces all placeholders when non-nil.",
+            "items": {
+              "$ref": "#/$defs/TemplateVariable"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newDeleteTemplateStep",
       "kind": "mutation",
       "operationId": "deleteTemplate",
@@ -3433,6 +3555,62 @@
         "required": [
           "suppression"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newBatchRemoveSuppressionsStep",
+      "kind": "mutation",
+      "operationId": "batchRemoveSuppressions",
+      "inputType": "BatchRemoveSuppressionsInput",
+      "description": "Remove 1 through 100 suppressions by email or ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "BatchRemoveSuppressionsInput removes suppressions by email or ID.",
+        "properties": {
+          "emails": {
+            "description": "Emails contains 1 through 100 addresses when IDs is empty.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ids": {
+            "description": "IDs contains 1 through 100 suppression IDs when Emails is empty.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
         "type": "object"
       }
     },
@@ -4003,6 +4181,7 @@
             "additionalProperties": {
               "type": "string"
             },
+            "default": null,
             "description": "Schema replaces the flat field map when non-nil.",
             "type": [
               "object",
@@ -4011,8 +4190,7 @@
           }
         },
         "required": [
-          "identifier",
-          "schema"
+          "identifier"
         ],
         "type": "object"
       }
@@ -4176,6 +4354,136 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateAutomationStep",
+      "kind": "mutation",
+      "operationId": "updateAutomation",
+      "inputType": "UpdateAutomationInput",
+      "description": "Replace selected absolute automation graph or status fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "AutomationConnection": {
+            "additionalProperties": false,
+            "description": "AutomationConnection links two graph nodes.",
+            "properties": {
+              "from": {
+                "description": "From is the source step key.",
+                "type": "string"
+              },
+              "to": {
+                "description": "To is the destination step key.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is default, condition_met, condition_not_met, timeout, or event_received.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "AutomationStep": {
+            "additionalProperties": false,
+            "description": "AutomationStep defines a provider automation graph node.",
+            "properties": {
+              "config": {
+                "description": "Config is the provider-defined JSON for the selected type; do not include secrets."
+              },
+              "key": {
+                "description": "Key uniquely identifies the node within its graph.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type is trigger, send_email, delay, wait_for_event, condition, contact_update, contact_delete, or add_to_segment.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "config",
+              "key",
+              "type"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateAutomationInput replaces selected absolute automation fields.",
+        "properties": {
+          "connections": {
+            "description": "Connections replaces graph edges together with Steps.",
+            "items": {
+              "$ref": "#/$defs/AutomationConnection"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "ID is the automation ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the name when non-nil.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status replaces enabled or disabled state when non-nil.",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Steps replaces the graph nodes together with Connections.",
+            "items": {
+              "$ref": "#/$defs/AutomationStep"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },
@@ -5386,6 +5694,7 @@
             "type": "string"
           },
           "labels": {
+            "default": null,
             "description": "Labels are provider label IDs; an empty set is allowed only for replacement.",
             "items": {
               "type": "string"
@@ -5402,7 +5711,6 @@
         },
         "required": [
           "inboxId",
-          "labels",
           "threadId"
         ],
         "type": "object"
@@ -5456,6 +5764,7 @@
             "type": "string"
           },
           "labels": {
+            "default": null,
             "description": "Labels are provider label IDs; an empty set is allowed only for replacement.",
             "items": {
               "type": "string"
@@ -5472,7 +5781,6 @@
         },
         "required": [
           "inboxId",
-          "labels",
           "threadId"
         ],
         "type": "object"

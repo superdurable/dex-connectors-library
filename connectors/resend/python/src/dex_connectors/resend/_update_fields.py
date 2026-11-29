@@ -300,3 +300,95 @@ def update_contact_topics(value: models.UpdateContactTopicsInput) -> dict[str, o
             raise ValueError("invalid contact topic subscription")
         topics.append({"id": topic.id, "subscription": topic.subscription})
     return {"topics": topics}
+
+
+def update_template(value: models.UpdateTemplateInput) -> dict[str, object]:
+    fields: dict[str, object] = {
+        key: item
+        for key, item in {
+            "name": value.name,
+            "alias": value.alias,
+            "from": value.from_,
+            "subject": value.subject,
+            "reply_to": value.reply_to,
+            "html": value.html,
+            "text": value.text,
+        }.items()
+        if item is not None
+    }
+    if value.variables is not None:
+        variables = []
+        for variable in value.variables:
+            row: dict[str, object] = {"key": variable.key, "type": variable.type}
+            if variable.fallback_value is not models._ABSENT_JSON:
+                row["fallback_value"] = variable.fallback_value
+            variables.append(row)
+        fields["variables"] = variables
+    if not fields:
+        raise ValueError("no template fields selected")
+    return fields
+
+
+def update_automation(value: models.UpdateAutomationInput) -> dict[str, object]:
+    fields: dict[str, object] = {}
+    if value.name is not None:
+        if not value.name.strip(_GO_SPACE):
+            raise ValueError("blank automation name")
+        fields["name"] = value.name
+    if value.status is not None:
+        if value.status not in ("enabled", "disabled"):
+            raise ValueError("invalid automation status")
+        fields["status"] = value.status
+    if (value.steps is None) != (value.connections is None):
+        raise ValueError("steps and connections must be replaced together")
+    if value.steps is not None and value.connections is not None:
+        if not 1 <= len(value.steps) <= 150:
+            raise ValueError("automation requires one to 150 steps")
+        keys = set()
+        nodes = []
+        for node in value.steps:
+            if (
+                not node.key.strip(_GO_SPACE)
+                or node.key in keys
+                or node.type not in _NODE_TYPES
+                or node.config is models._ABSENT_JSON
+            ):
+                raise ValueError("invalid automation step")
+            keys.add(node.key)
+            nodes.append({"key": node.key, "type": node.type, "config": node.config})
+        if not any(node.type == "trigger" for node in value.steps):
+            raise ValueError("automation requires a trigger")
+        edges = []
+        for edge in value.connections:
+            if edge.from_ not in keys or edge.to not in keys or edge.type not in _EDGE_TYPES:
+                raise ValueError("invalid automation connection")
+            row = {"from": edge.from_, "to": edge.to}
+            if edge.type:
+                row["type"] = edge.type
+            edges.append(row)
+        fields.update(steps=nodes, connections=edges)
+    if not fields:
+        raise ValueError("no automation fields selected")
+    return fields
+
+
+_NODE_TYPES = {
+    "trigger",
+    "send_email",
+    "delay",
+    "wait_for_event",
+    "condition",
+    "contact_update",
+    "contact_delete",
+    "add_to_segment",
+}
+_EDGE_TYPES = {"", "default", "condition_met", "condition_not_met", "timeout", "event_received"}
+
+
+def batch_remove_suppressions(value: models.BatchRemoveSuppressionsInput) -> dict[str, object]:
+    if bool(value.emails) == bool(value.ids):
+        raise ValueError("select exactly one of emails and ids")
+    selected = value.emails or value.ids
+    if not selected or len(selected) > 100 or any(not entry.strip(_GO_SPACE) for entry in selected):
+        raise ValueError("expected one to 100 nonblank values")
+    return {"emails" if value.emails else "ids": selected}

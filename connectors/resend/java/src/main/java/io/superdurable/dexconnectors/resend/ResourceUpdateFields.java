@@ -305,4 +305,95 @@ final class ResourceUpdateFields {
         }
         return fields;
     }
+
+    static ObjectNode updateTemplate(UpdateTemplateInput input) {
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        if (input.name != null) fields.put("name", input.name);
+        if (input.alias != null) fields.put("alias", input.alias);
+        if (input.from != null) fields.put("from", input.from);
+        if (input.subject != null) fields.put("subject", input.subject);
+        if (input.html != null) fields.put("html", input.html);
+        if (input.text != null) fields.put("text", input.text);
+
+        if (input.replyTo != null) fields.set("reply_to", ResendClient.encodeFields(input.replyTo));
+        if (input.variables != null)
+            fields.set("variables", ResendClient.encodeFields(input.variables));
+        return selected(fields);
+    }
+
+    private static final java.util.Set<String> NODE_TYPES =
+            new java.util.HashSet<>(
+                    java.util.Arrays.asList(
+                            "trigger",
+                            "send_email",
+                            "delay",
+                            "wait_for_event",
+                            "condition",
+                            "contact_update",
+                            "contact_delete",
+                            "add_to_segment"));
+    private static final java.util.Set<String> EDGE_TYPES =
+            new java.util.HashSet<>(
+                    java.util.Arrays.asList(
+                            "",
+                            "default",
+                            "condition_met",
+                            "condition_not_met",
+                            "timeout",
+                            "event_received"));
+
+    static ObjectNode updateAutomation(UpdateAutomationInput input) {
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        if (input.name != null) {
+            if (isBlank(input.name)) throw new IllegalArgumentException("blank automation name");
+            fields.put("name", input.name);
+        }
+        if (input.status != null) {
+            if (!("enabled".equals(input.status) || "disabled".equals(input.status)))
+                throw new IllegalArgumentException("invalid status");
+            fields.put("status", input.status);
+        }
+        if ((input.steps == null) != (input.connections == null))
+            throw new IllegalArgumentException("replace both graph lists");
+        if (input.steps != null) {
+            if (input.steps.isEmpty() || input.steps.size() > 150)
+                throw new IllegalArgumentException("invalid step count");
+            java.util.Set<String> keys = new java.util.HashSet<>();
+            boolean hasTrigger = false;
+            for (AutomationStep node : input.steps) {
+                if (node == null
+                        || isBlank(node.key)
+                        || !keys.add(node.key)
+                        || !NODE_TYPES.contains(node.type)
+                        || node.config == null
+                        || node.config.isMissingNode())
+                    throw new IllegalArgumentException("invalid automation step");
+                hasTrigger |= "trigger".equals(node.type);
+            }
+            if (!hasTrigger) throw new IllegalArgumentException("automation requires a trigger");
+            for (AutomationConnection edge : input.connections) {
+                if (edge == null
+                        || !keys.contains(edge.from)
+                        || !keys.contains(edge.to)
+                        || !EDGE_TYPES.contains(edge.type == null ? "" : edge.type))
+                    throw new IllegalArgumentException("invalid graph connection");
+            }
+            fields.set("steps", ResendClient.encodeFields(input.steps));
+            fields.set("connections", ResendClient.encodeFields(input.connections));
+        }
+        return selected(fields);
+    }
+
+    static ObjectNode batchRemoveSuppressions(BatchRemoveSuppressionsInput input) {
+        boolean hasEmails = input.emails != null && !input.emails.isEmpty();
+        boolean hasIds = input.ids != null && !input.ids.isEmpty();
+        if (hasEmails == hasIds)
+            throw new IllegalArgumentException("select exactly one of emails and ids");
+        java.util.List<String> values = hasEmails ? input.emails : input.ids;
+        if (values.size() > 100 || values.stream().anyMatch(ResendClient::isBlank))
+            throw new IllegalArgumentException("invalid suppression selection");
+        ObjectNode fields = JsonNodeFactory.instance.objectNode();
+        fields.set(hasEmails ? "emails" : "ids", ResendClient.encodeFields(values));
+        return fields;
+    }
 }

@@ -1122,6 +1122,48 @@ export class ResendClient {
       updates.updateContactTopics,
     );
   }
+  /** Bind the updateTemplate mutation to this client. */
+  updateTemplate(): Mutation<Models.UpdateTemplateInput, Models.TemplateReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateTemplateDefinition,
+      routes.updateTemplate,
+      records.decodeTemplateReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateTemplate,
+    );
+  }
+
+  /** Bind the updateAutomation mutation to this client. */
+  updateAutomation(): Mutation<Models.UpdateAutomationInput, Models.AutomationReference> {
+    return new ResendResourceMutation(
+      this,
+      definitions.UpdateAutomationDefinition,
+      routes.updateAutomation,
+      records.decodeAutomationReference,
+      () => ({ id: '' }),
+      'PATCH',
+      'updated',
+      updates.updateAutomation,
+    );
+  }
+
+  /** Bind the batchRemoveSuppressions mutation to this client. */
+  batchRemoveSuppressions(): Mutation<Models.BatchRemoveSuppressionsInput, Models.RemovedSuppressionBatch> {
+    return new ResendResourceMutation(
+      this,
+      definitions.BatchRemoveSuppressionsDefinition,
+      () => '/suppressions/batch/remove',
+      records.decodeRemovedSuppressionBatch,
+      () => ({ data: [] }),
+      'POST',
+      'removed',
+      updates.batchRemoveSuppressions,
+    );
+  }
+
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

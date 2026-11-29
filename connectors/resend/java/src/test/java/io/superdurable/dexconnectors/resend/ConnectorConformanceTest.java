@@ -721,6 +721,30 @@ class ConnectorConformanceTest {
                                 JSON.treeToValue(input, SendBatchEmailsInput.class),
                                 scenario);
                 break;
+            case "updateTemplate":
+                attempt =
+                        mutationAttempt(
+                                client.updateTemplate(),
+                                call,
+                                JSON.treeToValue(input, UpdateTemplateInput.class),
+                                scenario);
+                break;
+            case "updateAutomation":
+                attempt =
+                        mutationAttempt(
+                                client.updateAutomation(),
+                                call,
+                                JSON.treeToValue(input, UpdateAutomationInput.class),
+                                scenario);
+                break;
+            case "batchRemoveSuppressions":
+                attempt =
+                        mutationAttempt(
+                                client.batchRemoveSuppressions(),
+                                call,
+                                JSON.treeToValue(input, BatchRemoveSuppressionsInput.class),
+                                scenario);
+                break;
             case "getLog":
                 attempt = client.getLog().invoke(call, JSON.treeToValue(input, GetLogInput.class));
                 break;

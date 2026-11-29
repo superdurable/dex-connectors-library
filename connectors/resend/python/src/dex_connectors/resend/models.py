@@ -3,15 +3,19 @@
 """Typed Resend email inputs and provider records."""
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from ._compatibility_models import Email as Email
 from ._generated.models import AccountUsage as AccountUsage
 from ._generated.models import AccountUsageEmails as AccountUsageEmails
 from ._generated.models import Automation as Automation
+from ._generated.models import AutomationConnection as AutomationConnection
 from ._generated.models import AutomationPage as AutomationPage
+from ._generated.models import AutomationReference as AutomationReference
 from ._generated.models import AutomationRun as AutomationRun
 from ._generated.models import AutomationRunPage as AutomationRunPage
 from ._generated.models import AutomationStatus as AutomationStatus
+from ._generated.models import BatchRemoveSuppressionsInput as BatchRemoveSuppressionsInput
 from ._generated.models import Broadcast as Broadcast
 from ._generated.models import BroadcastClickedLink as BroadcastClickedLink
 from ._generated.models import BroadcastClickedLinkPage as BroadcastClickedLinkPage
@@ -156,6 +160,7 @@ from ._generated.models import PublishTemplateInput as PublishTemplateInput
 from ._generated.models import ReceivedEmail as ReceivedEmail
 from ._generated.models import ReceivedEmailPage as ReceivedEmailPage
 from ._generated.models import RemovedContactSegment as RemovedContactSegment
+from ._generated.models import RemovedSuppressionBatch as RemovedSuppressionBatch
 from ._generated.models import RemoveInboxThreadLabelInput as RemoveInboxThreadLabelInput
 from ._generated.models import RequestLog as RequestLog
 from ._generated.models import RequestLogPage as RequestLogPage
@@ -210,6 +215,83 @@ class SendEmailInput:
     to: tuple[str, ...] = ()
     subject: str = ""
     html: str = ""
+
+
+class _AbsentJSON:
+    """Default for an omitted provider JSON field."""
+
+
+_ABSENT_JSON = _AbsentJSON()
+
+
+@dataclass(frozen=True, slots=True)
+class TemplateVariable:
+    """Typed template placeholder. An explicit None sends a JSON null fallback."""
+
+    #: Placeholder name used by the template.
+    key: str = ""
+    #: Resend placeholder type.
+    type: str = ""
+    #: Default JSON value. Omit the argument to leave the fallback absent.
+    fallback_value: Any = field(default=_ABSENT_JSON, metadata={"dex_json_omit_default": True})
+
+
+@dataclass(frozen=True, slots=True)
+class AutomationStep:
+    """An automation node. Config must be present and may contain any JSON value."""
+
+    #: Unique key referenced by graph connections.
+    key: str = ""
+    #: Resend node type, such as trigger or delay.
+    type: str = ""
+    #: Provider configuration for this node. Use None for an explicit JSON null.
+    config: Any = field(default=_ABSENT_JSON, metadata={"dex_json_omit_default": True})
+
+
+@dataclass(frozen=True, slots=True)
+class UpdateAutomationInput:
+    """Replace metadata or a complete graph. Supply both steps and connections for a graph change."""
+
+    #: Automation ID to update.
+    id: str = ""
+    #: Replacement display name.
+    name: str | None = field(default=None, metadata={"dex_json_omit_default": True})
+    #: Replacement state, enabled or disabled.
+    status: str | None = field(default=None, metadata={"dex_json_omit_default": True})
+    #: Graph replacement containing 1–150 steps and at least one trigger.
+    steps: tuple[AutomationStep, ...] | None = field(default=None, metadata={"dex_json_omit_default": True})
+    #: Edges referencing step keys. An empty tuple clears the connections.
+    connections: tuple[AutomationConnection, ...] | None = field(
+        default=None, metadata={"dex_json_omit_default": True}
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class UpdateTemplateInput:
+    """Replace selected template fields. Empty arrays clear reply addresses or placeholders."""
+
+    #: Template ID or alias to update.
+    id: str = ""
+    #: Replacement template name.
+    name: str | None = field(default=None, metadata={"dex_json_omit_default": True})
+    #: Replacement lookup alias.
+    alias: str | None = field(default=None, metadata={"dex_json_omit_default": True})
+    #: Sender address sent in the provider’s from field.
+    from_: str | None = field(default=None, metadata={"dex_json_name": "from", "dex_json_omit_default": True})
+    #: Replacement subject line.
+    subject: str | None = field(default=None, metadata={"dex_json_omit_default": True})
+    #: Reply addresses. An empty tuple clears all addresses.
+    reply_to: tuple[str, ...] | None = field(
+        default=None, metadata={"dex_json_name": "replyTo", "dex_json_omit_default": True}
+    )
+    #: Replacement HTML body.
+    html: str | None = field(default=None, metadata={"dex_json_omit_default": True})
+    #: Replacement plain-text body.
+    text: str | None = field(default=None, metadata={"dex_json_omit_default": True})
+    #: Replacement placeholders. An empty tuple clears all placeholders.
+    variables: tuple[TemplateVariable, ...] | None = field(
+        default=None, metadata={"dex_json_omit_default": True}
+    )
 
 
 @dataclass(frozen=True, slots=True)

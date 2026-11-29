@@ -184,3 +184,30 @@ func TestJSONSchemaFailsOnMissingModels(t *testing.T) {
 		t.Error("a missing reference must fail")
 	}
 }
+
+func TestNullableInputDefaultPreservesGoWirePresence(t *testing.T) {
+	directory := filepath.Join("testdata", "models")
+	graph, err := Load(directory, []string{"NullableInputDefault"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	document, err := graph.JSONSchema("NullableInputDefault")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(document["required"], []string{"required"}) {
+		t.Fatalf("required fields: %v", document["required"])
+	}
+	values := document["properties"].(map[string]any)["values"].(map[string]any)
+	if value, present := values["default"]; !present || value != nil {
+		t.Fatalf("input default: %v", values)
+	}
+	for _, field := range graph.Models[0].Fields {
+		if field.Optional || !field.Type.Nullable {
+			t.Fatalf("Go wire field changed: %+v", field)
+		}
+	}
+	if _, err := Load(directory, []string{"InvalidInputDefault"}); err == nil {
+		t.Fatal("accepted a null default on a string")
+	}
+}

@@ -4,11 +4,22 @@
 //! Resend automations query inputs, results, and Step factories.
 
 use crate::{Client, failed, generated_definitions, provider_fields::ProviderFields};
+use crate::{
+    provider_fields::{present_json, resource_patch_body},
+    resource_actions::acknowledged_id,
+    resource_query_parameters::segment,
+};
 use dex_connectors_sdk::{
     Call, FailureKind, Query, QueryAttempt, QueryDefinition, QueryStep, QueryStepConfig,
     ValidationError,
 };
+use dex_connectors_sdk::{
+    CallId, IdempotencyKey, Mutation, MutationAttempt, MutationDefinition, MutationStep,
+    MutationStepConfig,
+};
 use serde::{Deserialize, Serialize};
+use serde_json::value::RawValue;
+use std::collections::HashSet;
 use std::sync::Arc;
 /// Selects an automation.
 #[derive(Clone, Default, Deserialize, Serialize)]
@@ -322,4 +333,166 @@ pub fn new_list_automation_runs_step<I>(
         ));
     }
     QueryStep::new(config)
+}
+
+/// Resend wire fields for UpdateAutomationInput.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateAutomationInput {
+    /// Automation ID.
+    pub id: String,
+    /// Selected replacement name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Selected enabled or disabled state.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    /// Replacement graph nodes, supplied with connections.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub steps: Option<Vec<AutomationStep>>,
+    /// Replacement graph edges, including an empty list.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub connections: Option<Vec<AutomationConnection>>,
+}
+
+/// Resend wire fields for AutomationStep.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AutomationStep {
+    /// Unique graph node identifier.
+    pub key: String,
+    /// Provider node type.
+    pub r#type: String,
+    /// Required JSON value configuring this node.
+    #[serde(
+        deserialize_with = "present_json",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub config: Option<Box<RawValue>>,
+}
+
+/// Resend wire fields for AutomationConnection.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AutomationConnection {
+    /// Source node key.
+    pub from: String,
+    /// Destination node key.
+    pub to: String,
+    /// Optional connection condition.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub r#type: String,
+}
+
+/// Resend wire fields for AutomationReference.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AutomationReference {
+    /// Stable Resend automation identifier.
+    pub id: String,
+}
+
+impl UpdateAutomationInput {
+    fn patch_body(&self) -> Option<Vec<u8>> {
+        if self.name.as_ref().is_some_and(|n| n.trim().is_empty())
+            || self
+                .status
+                .as_deref()
+                .is_some_and(|s| !matches!(s, "enabled" | "disabled"))
+        {
+            return None;
+        }
+        match (&self.steps, &self.connections) {
+            (None, None) => {}
+            (Some(steps), Some(edges)) if valid_graph(steps, edges) => {}
+            _ => return None,
+        }
+        resource_patch_body(self, None)
+    }
+}
+fn valid_graph(steps: &[AutomationStep], edges: &[AutomationConnection]) -> bool {
+    if steps.is_empty() || steps.len() > 150 || !steps.iter().any(|node| node.r#type == "trigger") {
+        return false;
+    }
+    let mut keys = HashSet::new();
+    for node in steps {
+        if node.key.trim().is_empty()
+            || !keys.insert(node.key.as_str())
+            || node.config.is_none()
+            || !matches!(
+                node.r#type.as_str(),
+                "trigger"
+                    | "send_email"
+                    | "delay"
+                    | "wait_for_event"
+                    | "condition"
+                    | "contact_update"
+                    | "contact_delete"
+                    | "add_to_segment"
+            )
+        {
+            return false;
+        }
+    }
+    edges.iter().all(|edge| {
+        keys.contains(edge.from.as_str())
+            && keys.contains(edge.to.as_str())
+            && matches!(
+                edge.r#type.as_str(),
+                "" | "default"
+                    | "condition_met"
+                    | "condition_not_met"
+                    | "timeout"
+                    | "event_received"
+            )
+    })
+}
+/// The updateAutomation mutation bound to a Resend client.
+pub struct UpdateAutomationOperation(pub(crate) Arc<Client>);
+impl Mutation for UpdateAutomationOperation {
+    type Input = UpdateAutomationInput;
+    type Output = AutomationReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::UpdateAutomation::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let invalid = || {
+            crate::mutation_failure(
+                "updateAutomation",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend fields or identifier",
+            )
+        };
+        let Some(id) = segment(&input.id) else {
+            return invalid();
+        };
+        let path = format!("/automations/{id}");
+        let Some(body) = input.patch_body() else {
+            return invalid();
+        };
+        let response = self
+            .0
+            .resource_response(call, "PATCH", &path, Some(body), None);
+        self.0
+            .finish_mutation("updateAutomation", response, "updated", true, |fields| {
+                Some(AutomationReference {
+                    id: acknowledged_id(fields)?,
+                })
+            })
+    }
+}
+/// Bind updateAutomation to a Resend connection and its branch targets.
+pub fn new_update_automation_step<I>(
+    config: MutationStepConfig<I, UpdateAutomationOperation>,
+) -> Result<MutationStep<I, UpdateAutomationOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
 }

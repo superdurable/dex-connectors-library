@@ -970,7 +970,8 @@ write them for a reader who has not seen the code.
 | --- | --- |
 | `json` tag name | Property name. This is the Python `dex_json_name` and the TypeScript property |
 | `omitempty` or `omitzero` | Not in `required`. This is the Python `dex_json_omit_default` |
-| No omission option | In `required`, as the TypeScript validator requires. The value may be `null` when the type allows it |
+| Nullable field with `connectorInputDefault:"null"` | The input may omit this property. The published schema declares a null default, and the TypeScript validator decodes omission as null. Go retains its existing JSON encoding. |
+| No omission option or input default | In `required`, as the TypeScript validator requires. The value may be `null` when the type allows it |
 | Struct | `additionalProperties: false`. The root is inline; other structs use `$defs` and `$ref`, which also carry recursion |
 | Pointer, slice, or map without an omission option | `null` is allowed |
 | `time.Time` | String with `format: date-time` |

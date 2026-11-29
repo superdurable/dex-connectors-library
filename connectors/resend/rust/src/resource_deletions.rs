@@ -10,6 +10,7 @@ use dex_connectors_sdk::{
     MutationStep, MutationStepConfig, ValidationError,
 };
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 fn deletion_fields(
@@ -940,6 +941,99 @@ impl DeleteInboxDraftInput {
 pub fn new_delete_inbox_draft_step<I>(
     config: MutationStepConfig<I, DeleteInboxDraftOperation>,
 ) -> Result<MutationStep<I, DeleteInboxDraftOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Resend wire fields for BatchRemoveSuppressionsInput.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BatchRemoveSuppressionsInput {
+    /// Select suppressions by email address.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub emails: Option<Vec<String>>,
+    /// Select suppressions by provider ID.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ids: Option<Vec<String>>,
+}
+
+/// Resend wire fields for RemovedSuppressionBatch.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RemovedSuppressionBatch {
+    /// Removal acknowledgements in provider order.
+    pub data: Vec<DeletedSuppression>,
+}
+
+impl BatchRemoveSuppressionsInput {
+    fn fields(&self) -> Option<Value> {
+        let (key, values) = match (
+            self.emails.as_deref().unwrap_or_default(),
+            self.ids.as_deref().unwrap_or_default(),
+        ) {
+            ([], ids) if !ids.is_empty() => ("ids", ids),
+            (emails, []) if !emails.is_empty() => ("emails", emails),
+            _ => return None,
+        };
+        (values.len() <= 100 && values.iter().all(|v| !v.trim().is_empty()))
+            .then(|| json!({key:values}))
+    }
+}
+
+/// The batchRemoveSuppressions mutation bound to a Resend client.
+pub struct BatchRemoveSuppressionsOperation(pub(crate) Arc<Client>);
+impl Mutation for BatchRemoveSuppressionsOperation {
+    type Input = BatchRemoveSuppressionsInput;
+    type Output = RemovedSuppressionBatch;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::BatchRemoveSuppressions::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let invalid = || {
+            crate::mutation_failure(
+                "batchRemoveSuppressions",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend fields or identifier",
+            )
+        };
+
+        let Some(body) = input.fields() else {
+            return invalid();
+        };
+        let response = self.0.resource_response(
+            call,
+            "POST",
+            "/suppressions/batch/remove",
+            Some(body.to_string().into_bytes()),
+            None,
+        );
+        self.0.finish_mutation(
+            "batchRemoveSuppressions",
+            response,
+            "removed",
+            false,
+            |fields| {
+                let data = fields.records("data", true, |row| {
+                    let (id, deleted) = deletion_fields(row, "id", true)?;
+                    Some(DeletedSuppression { id, deleted })
+                })?;
+                (!data.is_empty()).then_some(RemovedSuppressionBatch { data })
+            },
+        )
+    }
+}
+/// Bind batchRemoveSuppressions to a Resend connection and its branch targets.
+pub fn new_batch_remove_suppressions_step<I>(
+    config: MutationStepConfig<I, BatchRemoveSuppressionsOperation>,
+) -> Result<MutationStep<I, BatchRemoveSuppressionsOperation>, ValidationError> {
     if config.connection.provider != "resend" {
         return Err(ValidationError::new(
             "Resend connection provider is invalid",

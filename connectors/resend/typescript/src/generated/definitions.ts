@@ -1707,6 +1707,39 @@ export const ListTemplatesDefinition: QueryDefinition = {
 /** Manifest metadata for listTemplates. */
 export const ListTemplatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateTemplate. */
+export const UpdateTemplateBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the template request. */
+export const UpdateTemplateBranchUpdated = UpdateTemplateBranch.Updated;
+/** The template does not exist. */
+export const UpdateTemplateBranchNotFound = UpdateTemplateBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateTemplateBranchProviderRejected = UpdateTemplateBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateTemplateBranchInvalidResponse = UpdateTemplateBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateTemplateBranchDefect = UpdateTemplateBranch.Defect;
+/** Manifest definition for updateTemplate. */
+export const UpdateTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTemplate" },
+  branches: [
+    { id: "updated", description: "Resend completed the template request." },
+    { id: "notFound", description: "The template does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateTemplate. */
+export const UpdateTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteTemplate. */
 export const DeleteTemplateBranch = {
   Deleted: "deleted",
@@ -1867,6 +1900,35 @@ export const DeleteSuppressionDefinition: MutationDefinition = {
 };
 /** Manifest metadata for deleteSuppression. */
 export const DeleteSuppressionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for batchRemoveSuppressions. */
+export const BatchRemoveSuppressionsBranch = {
+  Removed: "removed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the suppression request. */
+export const BatchRemoveSuppressionsBranchRemoved = BatchRemoveSuppressionsBranch.Removed;
+/** Resend definitively rejected the request. */
+export const BatchRemoveSuppressionsBranchProviderRejected = BatchRemoveSuppressionsBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const BatchRemoveSuppressionsBranchInvalidResponse = BatchRemoveSuppressionsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const BatchRemoveSuppressionsBranchDefect = BatchRemoveSuppressionsBranch.Defect;
+/** Manifest definition for batchRemoveSuppressions. */
+export const BatchRemoveSuppressionsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "batchRemoveSuppressions" },
+  branches: [
+    { id: "removed", description: "Resend completed the suppression request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for batchRemoveSuppressions. */
+export const BatchRemoveSuppressionsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getWebhook. */
 export const GetWebhookBranch = {
@@ -2276,6 +2338,39 @@ export const ListAutomationsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listAutomations. */
 export const ListAutomationsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateAutomation. */
+export const UpdateAutomationBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Resend completed the automation request. */
+export const UpdateAutomationBranchUpdated = UpdateAutomationBranch.Updated;
+/** The automation resource does not exist. */
+export const UpdateAutomationBranchNotFound = UpdateAutomationBranch.NotFound;
+/** Resend definitively rejected the request. */
+export const UpdateAutomationBranchProviderRejected = UpdateAutomationBranch.ProviderRejected;
+/** Resend returned an invalid response. */
+export const UpdateAutomationBranchInvalidResponse = UpdateAutomationBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateAutomationBranchDefect = UpdateAutomationBranch.Defect;
+/** Manifest definition for updateAutomation. */
+export const UpdateAutomationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAutomation" },
+  branches: [
+    { id: "updated", description: "Resend completed the automation request." },
+    { id: "notFound", description: "The automation resource does not exist.", optional: true },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Resend returned an invalid response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateAutomation. */
+export const UpdateAutomationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteAutomation. */
 export const DeleteAutomationBranch = {

@@ -2909,3 +2909,126 @@ class SentEmailPage:
 SentEmailPage.__annotations__['data'] = tuple[SentEmail, ...] | None
 SentEmailPage.__dataclass_fields__['data'].type = tuple[SentEmail, ...] | None
 setattr(SentEmailPage, '__module__', 'dex_connectors.resend.models')
+
+
+# TemplateVariable declares one reusable template value.
+@dataclass(frozen=True, slots=True)
+class TemplateVariable:
+    # Key is the placeholder name.
+    key: str = ''
+    # Type is string, number, boolean, object, or list.
+    type: str = ''
+    # FallbackValue is optional JSON used when a send omits this variable.
+    fallback_value: Any = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(TemplateVariable, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateTemplateInput replaces selected absolute template fields.
+@dataclass(frozen=True, slots=True)
+class UpdateTemplateInput:
+    # ID is the template ID or alias.
+    id: str = ''
+    # Name replaces the template name when non-nil.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Alias replaces the lookup alias when non-nil.
+    alias: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # From replaces the verified sender when non-nil.
+    from_: str | None = _dataclass_field(default=None, metadata={'dex_json_name': 'from', 'dex_json_omit_default': True})
+    # Subject replaces the subject when non-nil.
+    subject: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # ReplyTo replaces reply addresses when non-nil.
+    reply_to: tuple[str, ...] | None = _dataclass_field(default=None, metadata={'dex_json_name': 'replyTo', 'dex_json_omit_default': True})
+    # HTML replaces the HTML body when non-nil.
+    html: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Text replaces the plain-text body when non-nil.
+    text: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Variables replaces all placeholders when non-nil.
+    variables: tuple[TemplateVariable, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateTemplateInput, '__module__', 'dex_connectors.resend.models')
+
+
+# AutomationStep defines a provider automation graph node.
+@dataclass(frozen=True, slots=True)
+class AutomationStep:
+    # Key uniquely identifies the node within its graph.
+    key: str = ''
+    # Type is trigger, send_email, delay, wait_for_event, condition, contact_update, contact_delete, or add_to_segment.
+    type: str = ''
+    # Config is the provider-defined JSON for the selected type; do not include secrets.
+    config: Any = None
+
+
+setattr(AutomationStep, '__module__', 'dex_connectors.resend.models')
+
+
+# AutomationConnection links two graph nodes.
+@dataclass(frozen=True, slots=True)
+class AutomationConnection:
+    # From is the source step key.
+    from_: str = _dataclass_field(default='', metadata={'dex_json_name': 'from'})
+    # To is the destination step key.
+    to: str = ''
+    # Type is default, condition_met, condition_not_met, timeout, or event_received.
+    type: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(AutomationConnection, '__module__', 'dex_connectors.resend.models')
+
+
+# UpdateAutomationInput replaces selected absolute automation fields.
+@dataclass(frozen=True, slots=True)
+class UpdateAutomationInput:
+    # ID is the automation ID.
+    id: str = ''
+    # Name replaces the name when non-nil.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Status replaces enabled or disabled state when non-nil.
+    status: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Steps replaces the graph nodes together with Connections.
+    steps: tuple[AutomationStep, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Connections replaces graph edges together with Steps.
+    connections: tuple[AutomationConnection, ...] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateAutomationInput, '__module__', 'dex_connectors.resend.models')
+
+
+# AutomationReference identifies a created or changed automation.
+@dataclass(frozen=True, slots=True)
+class AutomationReference:
+    # ID is the provider automation ID.
+    id: str = ''
+
+
+setattr(AutomationReference, '__module__', 'dex_connectors.resend.models')
+
+
+# BatchRemoveSuppressionsInput removes suppressions by email or ID.
+@dataclass(frozen=True, slots=True)
+class BatchRemoveSuppressionsInput:
+    # Emails contains 1 through 100 addresses when IDs is empty.
+    emails: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+    # IDs contains 1 through 100 suppression IDs when Emails is empty.
+    ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_omit_default': True})
+
+
+setattr(BatchRemoveSuppressionsInput, '__module__', 'dex_connectors.resend.models')
+
+
+# RemovedSuppressionBatch contains removed suppression IDs.
+@dataclass(frozen=True, slots=True)
+class RemovedSuppressionBatch:
+    # Data contains removal acknowledgements.
+    data: tuple[DeletedSuppression, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'data', _replace_nil_slices(self.data, 1))
+
+
+RemovedSuppressionBatch.__annotations__['data'] = tuple[DeletedSuppression, ...] | None
+RemovedSuppressionBatch.__dataclass_fields__['data'].type = tuple[DeletedSuppression, ...] | None
+setattr(RemovedSuppressionBatch, '__module__', 'dex_connectors.resend.models')

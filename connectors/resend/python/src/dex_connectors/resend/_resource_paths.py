@@ -678,3 +678,11 @@ def update_contact_property(value: models.UpdateContactPropertyInput) -> str:
 
 def update_contact_topics(value: models.UpdateContactTopicsInput) -> str:
     return f"/contacts/{_segment(value.contact_id)}/topics"
+
+
+def update_template(value: models.UpdateTemplateInput) -> str:
+    return f"/templates/{_segment(value.id)}"
+
+
+def update_automation(value: models.UpdateAutomationInput) -> str:
+    return f"/automations/{_segment(value.id)}"

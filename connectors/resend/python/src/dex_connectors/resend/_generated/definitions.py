@@ -117,6 +117,9 @@ UPDATE_SCHEDULED_EMAIL_OPERATION_ID = "updateScheduledEmail"
 UPDATE_CONTACT_PROPERTY_OPERATION_ID = "updateContactProperty"
 UPDATE_CONTACT_TOPICS_OPERATION_ID = "updateContactTopics"
 SEND_BATCH_EMAILS_OPERATION_ID = "sendBatchEmails"
+UPDATE_TEMPLATE_OPERATION_ID = "updateTemplate"
+UPDATE_AUTOMATION_OPERATION_ID = "updateAutomation"
+BATCH_REMOVE_SUPPRESSIONS_OPERATION_ID = "batchRemoveSuppressions"
 ADDED = "added"
 CANCELLED = "cancelled"
 DEFECT = "defect"
@@ -1711,6 +1714,53 @@ SEND_BATCH_EMAILS_DEFINITION = MutationDefinition(
         BranchDefinition(SENT, "Resend accepted the batch.", False),
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the batch.", True),
         BranchDefinition(INVALID_RESPONSE, "Resend returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_TEMPLATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_TEMPLATE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the template request.", False),
+        BranchDefinition(NOT_FOUND, "The template does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_AUTOMATION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_AUTOMATION_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Resend completed the automation request.", False),
+        BranchDefinition(NOT_FOUND, "The automation resource does not exist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+BATCH_REMOVE_SUPPRESSIONS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, BATCH_REMOVE_SUPPRESSIONS_OPERATION_ID),
+    (
+        BranchDefinition(REMOVED, "Resend completed the suppression request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Resend returned an invalid response.", True),
         BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
     ),
     StepDefaults(
