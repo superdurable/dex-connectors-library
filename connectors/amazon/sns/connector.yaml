@@ -11,15 +11,15 @@ spec:
   provider: amazon-sns
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-amazon-sns
       operations: [listTopics]
-      triggers: []
+      triggers: [notificationReceived]
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-amazon-sns'
       operations: [listTopics]
-      triggers: []
+      triggers: [notificationReceived]
   codegen:
     go:
       package: sns

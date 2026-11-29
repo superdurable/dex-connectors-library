@@ -14,7 +14,6 @@ from dex_connectors.amazon_sns import (
 
 FLOW_TYPE = "AmazonSNSTopicListingPython"
 CONNECTION_NAME = "amazon-sns"
-_CALL_STEP_TYPE = "CallListTopics"
 _RESULT = dex.Attribute("sns-topic-listing", TopicPage)
 
 
@@ -53,7 +52,7 @@ class TopicListingFlow(dex.Flow[ListTopicsInput]):
         self._start = _StartRequest()
         self._complete = _CompleteRequest()
         self._call = new_list_topics_step(
-            step_type=_CALL_STEP_TYPE,
+            step_type="CallListTopics",
             step_input_type=ListTopicsInput,
             annotations={
                 "groupId": "sns",

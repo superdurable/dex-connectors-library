@@ -3,7 +3,7 @@
 
 import { createHash, createHmac } from 'node:crypto';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
+import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type TriggerLogger, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { ListTopicsDefinition } from './generated/definitions.js';
 import type { Config, Credentials, TopicPage, ListTopicsInput } from './generated/models.js';
@@ -14,6 +14,9 @@ const regionPattern = /^[a-z]{2}(?:-gov)?-[a-z]+-[0-9]+$/;
 /** Injectable transport and clock for tests and local applications. */
 export interface AmazonSNSClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
+  /** HTTPS transport for regional certificate retrieval and signed subscription confirmation. */ webhookFetch?: typeof fetch;
+  /** Signing trust anchors as PEM certificates. Omitted uses Node's default trusted roots. */ certificateAuthorities?: readonly string[];
+  /** Optional Trigger delivery logger. */ logger?: TriggerLogger;
   /** Signing clock; omitted uses the current time. */ now?: () => Date;
 }
 interface Exchange { status: number; body: Uint8Array; retryAfterMs: number; error?: 'credential' | 'request' | 'tooLarge' }
@@ -21,14 +24,17 @@ interface Exchange { status: number; body: Uint8Array; retryAfterMs: number; err
 /** Authenticated AWS SNS client for signed ListTopics requests. */
 export class AmazonSNSClient {
   private readonly endpoint: string;
-  private readonly region: string;
-  private readonly timeoutMs: number;
+  /** Region selected by the connection. */ readonly region: string;
+  /** Provider request deadline in milliseconds. */ readonly timeoutMs: number;
   private readonly maxResponseBytes: number;
   private readonly send: (request: ProviderRequest) => Promise<ProviderResponse>;
-  private readonly now: () => Date;
+  /** HTTPS transport used for SNS webhook verification. */ readonly webhookFetch: typeof fetch;
+  /** Explicitly configured trusted certificate authorities. */ readonly certificateAuthorities: readonly string[] | undefined;
+  /** Logger for webhook delivery. */ readonly triggerLogger: TriggerLogger | undefined;
+  /** Shared signing and certificate validation clock. */ readonly now: () => Date;
 
   /** Validate the Region, endpoint, and limits without contacting AWS. */
-  constructor(config: Config, private readonly credentials: CredentialProvider<Credentials>, options: AmazonSNSClientOptions = {}) {
+  constructor(config: Config, readonly credentials: CredentialProvider<Credentials>, options: AmazonSNSClientOptions = {}) {
     if (!config || !credentials) throw new TypeError('SNS configuration and credentials are required');
     this.region = config.region || 'us-east-1';
     if (!regionPattern.test(this.region)) throw new TypeError('SNS Region is invalid');
@@ -38,6 +44,9 @@ export class AmazonSNSClient {
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0)
       throw new TypeError('SNS request limits must be positive integers');
     this.send = options.send ?? sendProviderRequest;
+    this.webhookFetch = options.webhookFetch ?? fetch;
+    this.certificateAuthorities = options.certificateAuthorities;
+    this.triggerLogger = options.logger;
     this.now = options.now ?? (() => new Date());
   }
 

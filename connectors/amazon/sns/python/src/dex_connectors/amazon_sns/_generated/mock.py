@@ -8,7 +8,7 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import ListTopicsInput, TopicPage
+from ..models import ListTopicsInput, NotificationReceivedTriggerConfiguration, SNSNotification, TopicPage
 from .definitions import CONNECTOR_ID, DEFECT, INVALID_RESPONSE, LIST_TOPICS_DEFINITION, PAGE, PROVIDER_REJECTED
 
 def list_topics_page(value: TopicPage, failure: Failure | None = None) -> Case[TopicPage]:

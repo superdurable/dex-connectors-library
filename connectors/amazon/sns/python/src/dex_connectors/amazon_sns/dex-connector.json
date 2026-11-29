@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-amazon-sns",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -53,6 +53,16 @@
           "nextToken"
         ],
         "type": "object"
+      }
+    },
+    {
+      "name": "define_notification_received_trigger_binding",
+      "kind": "trigger",
+      "triggerName": "notificationReceived",
+      "fields": {
+        "connectionName": "connection_name",
+        "bindingName": "binding_name",
+        "configurationUI": "configuration_ui"
       }
     }
   ]

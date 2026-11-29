@@ -8,12 +8,14 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 from urllib.parse import urlencode
 from xml.etree import ElementTree
 
 import httpx
 from dex_connectors.sdk import (
     Call,
+    ConnectionRef,
     CredentialProvider,
     Failure,
     FailureKind,
@@ -37,6 +39,9 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import LIST_TOPICS_DEFINITION
 from .models import ListTopicsInput, TopicPage
 from .sigv4 import sign_headers
+
+if TYPE_CHECKING:
+    from .triggers import _NotificationEndpoint
 
 _NEXT_TOKEN = re.compile(r"^[A-Za-z0-9+/=._-]*$")
 _REGION = re.compile(r"^[a-z]{2}(?:-gov)?-[a-z]+-[0-9]+$")
@@ -83,6 +88,7 @@ class Client:
         ):
             raise ValueError("SNS Region or request limits are invalid")
         endpoint = config.endpoint or f"https://sns.{config.region}.amazonaws.com"
+        self._notification_endpoints: dict[ConnectionRef, _NotificationEndpoint] = {}
         self.endpoint = validate_base_url(endpoint).rstrip("/")
         self.region = config.region
         self.max_response_bytes = config.max_response_bytes
@@ -192,10 +198,14 @@ class ListTopicsOperation:
         except ElementTree.ParseError:
             return _branch("invalidResponse", FailureKind.PROTOCOL, "SNS returned invalid topic XML")
         namespace = root.tag.removesuffix("ListTopicsResponse")
-        if namespace not in {
-            "{https://sns.amazonaws.com/doc/2010-03-31/}",
-            "{http://sns.amazonaws.com/doc/2010-03-31/}",
-        } or root.tag != namespace + "ListTopicsResponse":
+        if (
+            namespace
+            not in {
+                "{https://sns.amazonaws.com/doc/2010-03-31/}",
+                "{http://sns.amazonaws.com/doc/2010-03-31/}",
+            }
+            or root.tag != namespace + "ListTopicsResponse"
+        ):
             return _branch("invalidResponse", FailureKind.PROTOCOL, "SNS returned invalid topic XML")
         result = root.find(namespace + "ListTopicsResult")
         if result is None:

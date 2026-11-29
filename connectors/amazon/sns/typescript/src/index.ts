@@ -7,3 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { AmazonSNSClient, ListTopicsOperation, type AmazonSNSClientOptions } from './client.js';
+export * from './trigger.js';

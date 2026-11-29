@@ -11,6 +11,8 @@ from dex_connectors.sdk import (
     QueryDefinition,
     RetryPolicy,
     StepDefaults,
+    TriggerDefinition,
+    TriggerRef,
     default_connector_step_execute_retry_policy,
 )
 
@@ -35,4 +37,9 @@ LIST_TOPICS_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+NOTIFICATION_RECEIVED_TRIGGER_DEFINITION = TriggerDefinition(
+    trigger=TriggerRef(connector_id=CONNECTOR_ID, trigger_name="notificationReceived"),
+    description="Receive RSA signature-verified SNS notifications for one topic over HTTPS and deliver each provider message ID at least once.",
 )
