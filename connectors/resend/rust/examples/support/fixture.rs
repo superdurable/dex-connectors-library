@@ -1,0 +1,81 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+use dex_connector_resend::Client;
+use serde_json::{Value, json};
+use std::error::Error;
+use std::io::Write;
+use std::sync::Arc;
+use std::time::Duration;
+use tiny_http::{Response, Server};
+
+pub fn read_fixture<
+    F: dex_connectors_sdk::dex_sdk::Flow + 'static,
+    O: dex_connectors_sdk::dex_sdk::Value + serde::Serialize,
+>(
+    operation: &str,
+    build: impl Fn(&Arc<Client>) -> Result<F, dex_connectors_sdk::ValidationError>,
+) -> Result<(), Box<dyn Error>>
+where
+    F::StartInput: serde::de::DeserializeOwned,
+{
+    let fixture: Value = serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
+    let name = format!("{operation}-success");
+    let row = fixture["scenarios"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["name"] == name)
+        .unwrap();
+    let input = serde_json::from_value(row["input"].clone())?;
+    let exchange = row["exchanges"][0].clone();
+    let server = Server::http("127.0.0.1:0").map_err(|error| error.to_string())?;
+    let mut settings = tempfile::NamedTempFile::new()?;
+    let project = json!({"schemaVersion":"connectors.dex.dev/local-connections/v1alpha1","connections":[{
+        "connectorId":"resend","provider":"resend","connectionName":"resend","modulePath":"github.com/superdurable/dex-connectors-library/connectors/resend/go",
+        "configuration":{"baseUrl":format!("http://{}",server.server_addr())},"credentials":{"api_key":"test-secret-token"}
+    }]});
+    settings.write_all(&serde_json::to_vec(&project)?)?;
+    let project = dex_connectors_sdk::projectconfig::load_dex_web_project(settings.path())?;
+    let client = Arc::new(Client::from_project(&project, "resend")?);
+    let provider = std::thread::spawn(move || {
+        for status in [503, 200] {
+            let request = server
+                .recv_timeout(Duration::from_secs(30))
+                .unwrap()
+                .expect("Dex request");
+            assert_eq!(request.method().as_str(), "GET");
+            let (path, query) = request.url().split_once('?').unwrap_or((request.url(), ""));
+            assert_eq!(path, exchange["path"].as_str().unwrap());
+            let mut params = std::collections::BTreeMap::<String, Vec<String>>::new();
+            for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+                params
+                    .entry(key.into_owned())
+                    .or_default()
+                    .push(value.into_owned());
+            }
+            assert_eq!(
+                json!(params),
+                exchange.get("query").cloned().unwrap_or(json!({}))
+            );
+            for (key, expected) in exchange["requestHeaders"].as_object().unwrap() {
+                let sent = request
+                    .headers()
+                    .iter()
+                    .find(|header| header.field.as_str().as_str().eq_ignore_ascii_case(key))
+                    .unwrap();
+                assert_eq!(sent.value.as_str(), expected[0].as_str().unwrap());
+            }
+            request
+                .respond(
+                    Response::from_string(exchange["body"].as_str().unwrap())
+                        .with_status_code(status),
+                )
+                .unwrap();
+        }
+    });
+    let output = super::read_once::<F, O>(|| build(&client), input);
+    provider.join().expect("provider checks");
+    assert_eq!(json!(output?), row["expected"]["output"]);
+    Ok(())
+}

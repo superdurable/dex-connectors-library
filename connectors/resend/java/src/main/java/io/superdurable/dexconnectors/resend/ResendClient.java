@@ -1,0 +1,616 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.resend;
+
+import com.fasterxml.jackson.databind.*;
+
+import io.superdurable.dexconnectors.resend.ResendModels.*;
+import io.superdurable.dexconnectors.sdk.*;
+import io.superdurable.dexconnectors.sdk.projectconfig.*;
+import io.superdurable.dexconnectors.sdk.providerhttp.*;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.time.*;
+import java.util.*;
+import java.util.function.Function;
+
+/** Bind read-only Resend operations to per-attempt credentials and a bounded transport. */
+public final class ResendClient {
+    private static final String ORIGIN = "https://api.resend.com";
+    private static final ObjectMapper JSON =
+            new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final Map<String, QueryDefinition> DEFINITIONS = loadDefinitions();
+    private final String baseUrl;
+    private final CredentialProvider<SecretString> credentials;
+    private final ProviderHttpTransport transport;
+    private final int maxResponseBytes;
+
+    /** Use the public Resend endpoint with a 15-second timeout and 2 MiB response limit. */
+    public ResendClient(CredentialProvider<SecretString> credentials) {
+        this(
+                ORIGIN,
+                credentials,
+                new ProviderHttpClient(Duration.ofSeconds(15), AddressPolicy.PUBLIC_HTTPS),
+                2_097_152);
+    }
+
+    /** Bind a compatible API base URL, per-call key source, transport, and positive byte limit. */
+    public ResendClient(
+            String baseUrl,
+            CredentialProvider<SecretString> credentials,
+            ProviderHttpTransport transport,
+            int maxResponseBytes) {
+        this.baseUrl = ProviderHttp.validateBaseUrl(baseUrl);
+        this.credentials = Objects.requireNonNull(credentials);
+        this.transport = Objects.requireNonNull(transport);
+        if (maxResponseBytes <= 0)
+            throw new IllegalArgumentException("Resend response limit must be positive");
+        this.maxResponseBytes = maxResponseBytes;
+    }
+
+    /**
+     * Load settings and resolve each request's private API key from the selected project
+     * connection.
+     */
+    public static ResendClient fromProject(LoadedProject project, String connectionName) {
+        ConnectionConfiguration selected =
+                project.getConfiguration().getConnections().stream()
+                        .filter(entry ->
+                                "resend".equals(entry.getConnectorId())
+                                        && connectionName.equals(entry.getConnectionName()))
+                        .findFirst()
+                        .orElseThrow(
+                                () -> new IllegalArgumentException("Resend connection is missing"));
+        if (!"resend".equals(selected.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider differs");
+        String baseUrl = "https://api.resend.com";
+        long timeout = 15000000000L;
+        int limit = 2_097_152;
+        Iterator<Map.Entry<String, JsonNode>> fields = selected.getConfiguration().fields();
+        while (fields.hasNext()) {
+            Map.Entry<String, JsonNode> field = fields.next();
+            JsonNode value = field.getValue();
+            switch (field.getKey()) {
+                case "baseUrl":
+                    if (!value.isTextual())
+                        throw new IllegalArgumentException("Invalid Resend base URL");
+                    if (!value.textValue().isEmpty()) baseUrl = value.textValue();
+                    break;
+                case "timeout":
+                    if (value.isIntegralNumber()
+                            && value.canConvertToLong()
+                            && value.longValue() == 0) break;
+                    if (value.isTextual() && value.textValue().isEmpty()) break;
+                    if (!value.isIntegralNumber()
+                            || !value.canConvertToLong()
+                            || value.longValue() <= 0)
+                        throw new IllegalArgumentException("Invalid Resend timeout setting");
+                    timeout = value.longValue();
+                    break;
+                case "maxResponseBytes":
+                    if (value.isIntegralNumber()
+                            && value.canConvertToInt()
+                            && value.intValue() == 0) break;
+                    if (value.isTextual() && value.textValue().isEmpty()) break;
+                    if (!value.isIntegralNumber() || !value.canConvertToInt())
+                        throw new IllegalArgumentException("Invalid Resend response limit");
+                    limit = value.intValue();
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unknown Resend configuration field");
+            }
+        }
+        ProjectCredentialProvider<SecretString> provider =
+                new ProjectCredentialProvider<>(
+                        project.getConnections(),
+                        new ConnectionKey("resend", connectionName),
+                        material -> {
+                            if (material.size() != 1 || !material.path("api_key").isTextual())
+                                throw new IllegalArgumentException("Resend API key is missing");
+                            return new SecretString(material.get("api_key").textValue());
+                        },
+                        null);
+        return new ResendClient(
+                baseUrl,
+                provider,
+                new ProviderHttpClient(
+                        Duration.ofNanos(timeout),
+                        baseUrl.startsWith("http://")
+                                ? AddressPolicy.PRIVATE_NETWORK_HTTP
+                                : AddressPolicy.PUBLIC_HTTPS),
+                limit);
+    }
+
+    /** Bind the getEmail query using this client's settings. */
+    public Query<GetEmailInput, Email> getEmail() {
+        return new ResourceQuery<>(
+                "getEmail",
+                "found",
+                new Email("", "", Collections.emptyList(), "", ""),
+                input ->
+                        input == null || input.id.isEmpty()
+                                ? null
+                                : "/emails/" + encodedSegment(input.id),
+                fields -> {
+                    Email value = decodeEmail(fields);
+                    if (value.id.isEmpty())
+                        throw new IllegalArgumentException("incomplete Resend resource");
+                    return value;
+                });
+    }
+
+    /** Bind the listEmails query using this client's settings. */
+    public Query<ListEmailsInput, EmailPage> listEmails() {
+        return new ResourceQuery<>(
+                "listEmails",
+                "listed",
+                new EmailPage(Collections.emptyList(), false),
+                input -> {
+                    if (input == null) return null;
+                    String query = pageQuery(input.limit, input.after, false);
+                    return query == null ? null : "/emails" + query;
+                },
+                fields ->
+                        new EmailPage(
+                                page(fields, ResendClient::decodeEmail), flag(fields, "has_more")));
+    }
+
+    /** Bind the getContact query using this client's settings. */
+    public Query<GetContactInput, Contact> getContact() {
+        return new ResourceQuery<>(
+                "getContact",
+                "found",
+                new Contact("", "", "", "", false),
+                input ->
+                        input == null || isBlank(input.idOrEmail)
+                                ? null
+                                : "/contacts/" + encodedSegment(input.idOrEmail),
+                fields -> {
+                    Contact value = decodeContact(fields);
+                    if (value.id.isEmpty() || value.email.isEmpty())
+                        throw new IllegalArgumentException("incomplete Resend resource");
+                    return value;
+                });
+    }
+
+    /** Bind the listContacts query using this client's settings. */
+    public Query<ListContactsInput, ContactPage> listContacts() {
+        return new ResourceQuery<>(
+                "listContacts",
+                "listed",
+                new ContactPage(Collections.emptyList(), false),
+                input -> {
+                    if (input == null) return null;
+                    String query = pageQuery(input.limit, input.after, false);
+                    return query == null ? null : "/contacts" + query;
+                },
+                fields ->
+                        new ContactPage(
+                                page(fields, ResendClient::decodeContact),
+                                flag(fields, "has_more")));
+    }
+
+    /** Bind the getDomain query using this client's settings. */
+    public Query<GetDomainInput, Domain> getDomain() {
+        return new ResourceQuery<>(
+                "getDomain",
+                "found",
+                new Domain("", "", ""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/domains/" + encodedSegment(input.id),
+                fields -> {
+                    Domain value = decodeDomain(fields);
+                    if (value.id.isEmpty() || value.name.isEmpty())
+                        throw new IllegalArgumentException("incomplete Resend resource");
+                    return value;
+                });
+    }
+
+    /** Bind the listDomains query using this client's settings. */
+    public Query<ListDomainsInput, DomainPage> listDomains() {
+        return new ResourceQuery<>(
+                "listDomains",
+                "listed",
+                new DomainPage(Collections.emptyList(), false),
+                input -> {
+                    if (input == null) return null;
+                    String query = pageQuery(input.limit, input.after, true);
+                    return query == null ? null : "/domains" + query;
+                },
+                fields ->
+                        new DomainPage(
+                                page(fields, ResendClient::decodeDomain),
+                                flag(fields, "has_more")));
+    }
+
+    /** Bind the getSegment query using this client's settings. */
+    public Query<GetSegmentInput, Segment> getSegment() {
+        return new ResourceQuery<>(
+                "getSegment",
+                "found",
+                new Segment("", ""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/segments/" + encodedSegment(input.id),
+                fields -> {
+                    Segment value = decodeSegment(fields);
+                    if (value.id.isEmpty() || value.name.isEmpty())
+                        throw new IllegalArgumentException("incomplete Resend resource");
+                    return value;
+                });
+    }
+
+    /** Bind the listSegments query using this client's settings. */
+    public Query<ListSegmentsInput, SegmentPage> listSegments() {
+        return new ResourceQuery<>(
+                "listSegments",
+                "listed",
+                new SegmentPage(Collections.emptyList(), false),
+                input -> {
+                    if (input == null) return null;
+                    String query = pageQuery(input.limit, input.after, false);
+                    return query == null ? null : "/segments" + query;
+                },
+                fields ->
+                        new SegmentPage(
+                                page(fields, ResendClient::decodeSegment),
+                                flag(fields, "has_more")));
+    }
+
+    /** Bind the getTopic query using this client's settings. */
+    public Query<GetTopicInput, Topic> getTopic() {
+        return new ResourceQuery<>(
+                "getTopic",
+                "found",
+                new Topic("", "", "", "", ""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/topics/" + encodedSegment(input.id),
+                fields -> {
+                    Topic value = decodeTopic(fields);
+                    if (value.id.isEmpty() || value.name.isEmpty())
+                        throw new IllegalArgumentException("incomplete Resend resource");
+                    return value;
+                });
+    }
+
+    /** Bind the listTopics query using this client's settings. */
+    public Query<ListTopicsInput, TopicPage> listTopics() {
+        return new ResourceQuery<>(
+                "listTopics",
+                "listed",
+                new TopicPage(Collections.emptyList(), false),
+                input -> {
+                    if (input == null) return null;
+                    String query = pageQuery(input.limit, input.after, false);
+                    return query == null ? null : "/topics" + query;
+                },
+                fields ->
+                        new TopicPage(
+                                page(fields, ResendClient::decodeTopic), flag(fields, "has_more")));
+    }
+
+    /** Bind the getBroadcast query using this client's settings. */
+    public Query<GetBroadcastInput, Broadcast> getBroadcast() {
+        return new ResourceQuery<>(
+                "getBroadcast",
+                "found",
+                new Broadcast("", "", "", "", "", "", "", "", "", ""),
+                input ->
+                        input == null || isBlank(input.id)
+                                ? null
+                                : "/broadcasts/" + encodedSegment(input.id),
+                fields -> {
+                    Broadcast value = decodeBroadcast(fields);
+                    if (value.id.isEmpty())
+                        throw new IllegalArgumentException("incomplete Resend resource");
+                    return value;
+                });
+    }
+
+    /** Bind the listBroadcasts query using this client's settings. */
+    public Query<ListBroadcastsInput, BroadcastPage> listBroadcasts() {
+        return new ResourceQuery<>(
+                "listBroadcasts",
+                "listed",
+                new BroadcastPage(Collections.emptyList(), false),
+                input -> {
+                    if (input == null) return null;
+                    String query = pageQuery(input.limit, input.after, false);
+                    return query == null ? null : "/broadcasts" + query;
+                },
+                fields ->
+                        new BroadcastPage(
+                                page(fields, ResendClient::decodeBroadcast),
+                                flag(fields, "has_more")));
+    }
+
+    private final class ResourceQuery<I, O> implements Query<I, O> {
+        private final String operation;
+        private final String success;
+        private final O empty;
+        private final Function<I, String> path;
+        private final Function<JsonNode, O> decode;
+
+        ResourceQuery(
+                String operation,
+                String success,
+                O empty,
+                Function<I, String> path,
+                Function<JsonNode, O> decode) {
+            this.operation = operation;
+            this.success = success;
+            this.empty = empty;
+            this.path = path;
+            this.decode = decode;
+        }
+
+        @Override
+        public QueryDefinition definition() {
+            return DEFINITIONS.get(operation);
+        }
+
+        @Override
+        public QueryAttempt<O> invoke(Call call, I input) throws InterruptedException {
+            String route = path.apply(input);
+            if (route == null)
+                return failed("defect", FailureKind.VALIDATION, "invalid Resend query input");
+            SecretString key;
+            try {
+                key = credentials.resolve(call);
+            } catch (IOException | RuntimeException err) {
+                if (terminalCredential(err))
+                    return failed(
+                            "defect",
+                            FailureKind.AUTHENTICATION,
+                            "connection credentials are invalid");
+                return retry(
+                        FailureKind.AVAILABILITY,
+                        "connection credentials are temporarily unavailable",
+                        Duration.ZERO);
+            }
+            if (key == null
+                    || isBlank(key.reveal())
+                    || !ProviderHttp.isHeaderSafeCredential(key.reveal()))
+                return failed(
+                        "defect", FailureKind.AUTHENTICATION, "connection credentials are invalid");
+            ProviderHttpRequest request =
+                    ProviderHttpRequest.newBuilder("GET", baseUrl + route)
+                            .header("Authorization", "Bearer " + key.reveal())
+                            .header("Accept", "application/json")
+                            .header("User-Agent", "superdurable-resend/0.1")
+                            .build();
+            try (ProviderHttpResponse response = transport.send(request)) {
+                int status = response.getStatusCode();
+                if (status == 429 || status == 408 || status >= 500) {
+                    Duration delay =
+                            ProviderHttp.parseRetryAfter(
+                                    response.getHeaders().first("Retry-After"), Instant.now());
+                    return status == 429
+                            ? retry(
+                                    FailureKind.RATE_LIMIT,
+                                    "provider rate limited the request",
+                                    delay)
+                            : retry(
+                                    FailureKind.AVAILABILITY,
+                                    "provider is temporarily unavailable",
+                                    delay);
+                }
+                if (status == 404 && success.equals("found"))
+                    return failed(
+                            "notFound", FailureKind.NOT_FOUND, "provider resource was not found");
+                if (status != 200)
+                    return failed(
+                            "providerRejected",
+                            FailureKind.PROVIDER_REJECTION,
+                            "provider rejected the request with HTTP " + status);
+                byte[] body = response.readBoundedBody(maxResponseBytes);
+                try {
+                    JsonNode fields = JSON.readTree(new String(body, StandardCharsets.UTF_8));
+                    if (fields == null || !fields.isObject())
+                        throw new IllegalArgumentException("expected Resend object");
+                    return QueryAttempt.branch(success, decode.apply(fields), Receipt.empty());
+                } catch (IOException | IllegalArgumentException malformed) {
+                    return failed(
+                            "invalidResponse",
+                            FailureKind.PROTOCOL,
+                            "provider response is incomplete or malformed");
+                }
+            } catch (BodyTooLargeException oversized) {
+                return failed(
+                        "invalidResponse",
+                        FailureKind.RESPONSE_TOO_LARGE,
+                        "provider response exceeded the configured limit");
+            } catch (IOException transportError) {
+                return retry(FailureKind.AVAILABILITY, "provider request failed", Duration.ZERO);
+            }
+        }
+
+        private QueryAttempt<O> failed(String branch, FailureKind kind, String message) {
+            return QueryAttempt.branch(
+                    branch,
+                    empty,
+                    Receipt.empty(),
+                    new Failure(kind, "resend", operation, message));
+        }
+
+        private QueryAttempt<O> retry(FailureKind kind, String message, Duration delay) {
+            return QueryAttempt.retry(new Failure(kind, "resend", operation, message), delay);
+        }
+    }
+
+    private static boolean terminalCredential(Throwable error) {
+        Set<Throwable> visited =
+                Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+        for (Throwable cause = error;
+                cause != null && visited.add(cause);
+                cause = cause.getCause()) {
+            if (cause instanceof ReauthorizationRequiredException
+                    || cause instanceof ObjectNotFoundException
+                    || cause instanceof ConnectionNotSelectedException
+                    || cause instanceof CredentialBrokerRejectedException) return true;
+            if (cause instanceof IllegalArgumentException
+                    && ("project credential decoding failed".equals(cause.getMessage())
+                            || "shared project credential decoding failed"
+                                    .equals(cause.getMessage()))) return true;
+        }
+        return false;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null
+                || value.codePoints()
+                        .allMatch(c -> c >= 9 && c <= 13 || c == 0x85 || Character.isSpaceChar(c));
+    }
+
+    private static String encodedSegment(String value) {
+        return escape(value, false);
+    }
+
+    private static String pageQuery(long limit, String after, boolean needsLimit) {
+        if (limit < 0 || limit > 100 || needsLimit && limit == 0 && !after.isEmpty()) return null;
+        List<String> fields = new ArrayList<>();
+        if (!after.isEmpty()) fields.add("after=" + escape(after, true));
+        if (limit != 0) fields.add("limit=" + limit);
+        return fields.isEmpty() ? "" : "?" + String.join("&", fields);
+    }
+
+    private static String escape(String value, boolean query) {
+        StringBuilder text = new StringBuilder();
+        String digits = "0123456789ABCDEF";
+        for (byte b : value.getBytes(StandardCharsets.UTF_8)) {
+            int c = b & 255;
+            if (c >= 'A' && c <= 'Z'
+                    || c >= 'a' && c <= 'z'
+                    || c >= '0' && c <= '9'
+                    || "-_.~".indexOf(c) >= 0
+                    || !query && "$&+:=@".indexOf(c) >= 0) text.append((char) c);
+            else if (query && c == ' ') text.append('+');
+            else text.append('%').append(digits.charAt(c >>> 4)).append(digits.charAt(c & 15));
+        }
+        return text.toString();
+    }
+
+    private static Map<String, QueryDefinition> loadDefinitions() {
+        try (InputStream input =
+                ResendClient.class.getResourceAsStream(
+                        "/META-INF/dex-connectors/resend/operation-definitions.json")) {
+            Iterator<Map.Entry<String, JsonNode>> fields =
+                    JSON.readTree(Objects.requireNonNull(input)).fields();
+            Map<String, QueryDefinition> result = new HashMap<>();
+            while (fields.hasNext()) {
+                Map.Entry<String, JsonNode> field = fields.next();
+                QueryDefinition definition =
+                        JSON.treeToValue(field.getValue(), QueryDefinition.class);
+                definition.validate();
+                result.put(field.getKey(), definition);
+            }
+            return result;
+        } catch (IOException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    private static JsonNode field(JsonNode object, String name) {
+        JsonNode value = null;
+        Iterator<Map.Entry<String, JsonNode>> fields = object.fields();
+        while (fields.hasNext()) {
+            Map.Entry<String, JsonNode> field = fields.next();
+            if (field.getKey().equalsIgnoreCase(name)) value = field.getValue();
+        }
+        return value;
+    }
+
+    private static String text(JsonNode value) {
+        if (value == null || value.isNull()) return "";
+        if (!value.isTextual()) throw new IllegalArgumentException("invalid Resend text field");
+        return value.textValue();
+    }
+
+    private static boolean flag(JsonNode fields, String name) {
+        JsonNode value = field(fields, name);
+        if (value == null || value.isNull()) return false;
+        if (!value.isBoolean()) throw new IllegalArgumentException("invalid Resend boolean");
+        return value.booleanValue();
+    }
+
+    private static List<String> recipients(JsonNode fields) {
+        JsonNode value = field(fields, "to");
+        if (value == null || value.isNull()) return Collections.emptyList();
+        if (!value.isArray()) throw new IllegalArgumentException("invalid Resend recipients");
+        List<String> addresses = new ArrayList<>();
+        value.forEach(entry -> addresses.add(text(entry)));
+        return addresses;
+    }
+
+    private static <O> List<O> page(JsonNode fields, Function<JsonNode, O> decoder) {
+        JsonNode rows = field(fields, "data");
+        if (rows == null || !rows.isArray())
+            throw new IllegalArgumentException("invalid Resend page");
+        List<O> items = new ArrayList<>();
+        for (JsonNode row : rows) {
+            if (!row.isNull() && !row.isObject())
+                throw new IllegalArgumentException("invalid Resend row");
+            items.add(decoder.apply(row));
+        }
+        return items;
+    }
+
+    private static Email decodeEmail(JsonNode fields) {
+        return new Email(
+                text(field(fields, "id")),
+                text(field(fields, "from")),
+                recipients(fields),
+                text(field(fields, "subject")),
+                text(field(fields, "created_at")));
+    }
+
+    private static Contact decodeContact(JsonNode fields) {
+        return new Contact(
+                text(field(fields, "id")),
+                text(field(fields, "email")),
+                text(field(fields, "first_name")),
+                text(field(fields, "last_name")),
+                flag(fields, "unsubscribed"));
+    }
+
+    private static Domain decodeDomain(JsonNode fields) {
+        return new Domain(
+                text(field(fields, "id")),
+                text(field(fields, "name")),
+                text(field(fields, "status")));
+    }
+
+    private static Segment decodeSegment(JsonNode fields) {
+        return new Segment(text(field(fields, "id")), text(field(fields, "name")));
+    }
+
+    private static Topic decodeTopic(JsonNode fields) {
+        return new Topic(
+                text(field(fields, "id")),
+                text(field(fields, "name")),
+                text(field(fields, "description")),
+                text(field(fields, "default_subscription")),
+                text(field(fields, "visibility")));
+    }
+
+    private static Broadcast decodeBroadcast(JsonNode fields) {
+        return new Broadcast(
+                text(field(fields, "id")),
+                text(field(fields, "name")),
+                text(field(fields, "segment_id")),
+                text(field(fields, "from")),
+                text(field(fields, "subject")),
+                text(field(fields, "status")),
+                text(field(fields, "topic_id")),
+                text(field(fields, "created_at")),
+                text(field(fields, "scheduled_at")),
+                text(field(fields, "sent_at")));
+    }
+}

@@ -26,6 +26,38 @@ For limited Go creates without a provider idempotency key, read-back can detect
 absence or a conflict. Matching user-supplied fields cannot prove which call
 created a resource, so an ambiguous matching result selects `uncertain`.
 
+## Java and Rust queries
+
+The Java and Rust packages implement the following read-only operations on the static `resend` connection.
+
+| Resource | Read one | Read one page |
+| --- | --- | --- |
+| Sent emails | `getEmail` | `listEmails` |
+| Contacts | `getContact` | `listContacts` |
+| Sending domains | `getDomain` | `listDomains` |
+| Segments | `getSegment` | `listSegments` |
+| Subscription topics | `getTopic` | `listTopics` |
+| Broadcasts | `getBroadcast` | `listBroadcasts` |
+
+The get Flows take `{"id":"provider-id"}`, except `getContact`, which accepts an ID or email in `idOrEmail`. The list Flows take `{}` for the provider default or `{"limit":10,"after":"previous-id"}` for a later page. A domain cursor requires a positive limit. Read access for the selected resource is required.
+
+The [Java Worker](java/examples/io/superdurable/dexconnectors/resend/ResendWorker.java) reads `RESEND_API_KEY` from its environment. Run `./gradlew resendWorker` in `java/` to serve all twelve Flows. Start `JavaResendGetContact` to look up one contact. Applications that load Dex project settings can bind the connection with `ResendClient.fromProject(project, "resend")`.
+
+Each [Rust example](rust/examples) serves one Flow using the named Dex Web project connection. Run `cargo run --example get_contact` in `rust/` and start `RustResendGetContact`. Both languages read `DEX_FLOW_SERVICE_ADDRESS` for the Dex server address.
+
+With a local Dex service running, use `./gradlew test dexDevTest` in `java/` and `cargo test --all-targets` in `rust/`. Tests replay the Go-recorded HTTP exchanges and run every example through a provider retry and a completed Dex Flow. Generate all Flow Definition Graphs from the connector directory with these commands.
+
+```sh
+for flow in java/examples/io/superdurable/dexconnectors/resend/*Flow.java; do
+  dexcli visualize "$flow" --language java --schema-version 2.0 --lint app --json --open=false --out "/tmp/resend-$(basename "$flow" .java)"
+done
+for flow in rust/examples/*.rs; do
+  dexcli visualize "$flow" --language rust --schema-version 2.0 --lint app --json --open=false --out "/tmp/resend-$(basename "$flow" .rs)"
+done
+```
+
+Dex CLI v1.48.0 leaves the SDK Query Step unresolved in these graphs and omits its outgoing transition. Java also reports an unresolved start input and unreachable completion Step. The Worker tests verify the actual transitions. Live Resend account access still needs provider authorization.
+
 ## Operations
 
 | Operation | Kind | Output |
@@ -172,8 +204,8 @@ generated query factory through real Dex with a provider mock.
 The five new Go queries use the `safe` repeat tier and bounded HTTP responses.
 List inputs accept a 1–100 item `limit`; zero uses Resend's default for emails
 and contacts, or retrieves all domains. `after` is an exclusive ID cursor;
-domain pages require `limit` when using it. These operations are Go-only in
-this release; Python and TypeScript retain their declared email capabilities.
+domain pages require `limit` when using it. Java and Rust also implement
+these five queries. Python and TypeScript expose `getEmail` and `sendEmail`.
 
 The five new Go writes use `safe` repeat semantics: contact fields and delivery
 time are absolute replacements; deletion and cancellation converge on one
