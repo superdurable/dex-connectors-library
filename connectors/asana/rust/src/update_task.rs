@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 use crate::{
-    Client, CustomFieldValueInput, UpdateTaskInput, UpdateTaskOutput, generated_definitions,
+    Client, UpdateTaskInput, UpdateTaskOutput, generated_definitions,
     operations::{encode_query, terminal_credential},
     provider_fields::ProviderFields,
-    task::{detail_fields, task_detail, valid_gid},
+    task::{detail_fields, task_detail, valid_assignee, valid_gid},
 };
 use dex_connectors_sdk::{
     Call, CallId, Failure, FailureKind, IdempotencyKey, Mutation, MutationAttempt,
@@ -271,7 +271,7 @@ fn update_fields(input: &UpdateTaskInput) -> Option<Map<String, Value>> {
     }
     if let Some(value) = &input.assignee_id {
         let id = value.trim();
-        if !id.is_empty() && id != "me" && !valid_gid(id) && !valid_email(id) {
+        if !id.is_empty() && !valid_assignee(id) {
             return None;
         }
         fields.insert(
@@ -298,60 +298,12 @@ fn update_fields(input: &UpdateTaskInput) -> Option<Map<String, Value>> {
         );
     }
     if !input.custom_fields.is_empty() {
-        let mut values = Map::new();
-        for custom in &input.custom_fields {
-            let id = custom.custom_field_id.trim();
-            if !valid_gid(id) || values.contains_key(id) {
-                return None;
-            }
-            values.insert(id.into(), custom_value(custom)?);
-        }
-        fields.insert("custom_fields".into(), Value::Object(values));
+        fields.insert(
+            "custom_fields".into(),
+            Value::Object(crate::task::custom_fields(&input.custom_fields)?),
+        );
     }
     (!section.is_empty() || !fields.is_empty()).then_some(fields)
-}
-
-fn valid_email(email: &str) -> bool {
-    let Some((local, domain)) = email.split_once('@') else {
-        return false;
-    };
-    email.len() <= 254
-        && !local.is_empty()
-        && !domain.contains('@')
-        && !email
-            .bytes()
-            .any(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0c))
-        && domain
-            .match_indices('.')
-            .any(|(index, _)| index > 0 && index + 1 < domain.len())
-}
-
-fn custom_value(field: &CustomFieldValueInput) -> Option<Value> {
-    match (
-        &field.text,
-        field.number,
-        field.enum_option_id.trim(),
-        &field.multi_enum_option_ids,
-    ) {
-        (Some(text), None, "", None)
-            if text.chars().count() <= 65536
-                && !text
-                    .chars()
-                    .any(|c| (c < ' ' && !matches!(c, '\t' | '\r' | '\n')) || c == '\u{7f}') =>
-        {
-            Some(json!(text))
-        }
-        (None, Some(number), "", None) if number.is_finite() => Some(json!(number)),
-        (None, None, id, None) if valid_gid(id) => Some(json!(id)),
-        (None, None, "", Some(options)) if options.len() <= 50 => {
-            let options = options.iter().map(|s| s.trim()).collect::<Vec<_>>();
-            options
-                .iter()
-                .all(|id| valid_gid(id))
-                .then(|| json!(options))
-        }
-        _ => None,
-    }
 }
 
 fn failure(kind: FailureKind, message: &str) -> Failure {

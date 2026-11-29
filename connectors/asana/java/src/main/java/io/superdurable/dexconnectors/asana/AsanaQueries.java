@@ -182,7 +182,7 @@ final class AsanaQueries {
                 options);
     }
 
-    private static <T> T reference(JsonNode node, BiFunction<String, String, T> make) {
+    static <T> T reference(JsonNode node, BiFunction<String, String, T> make) {
         String id = text(node, "gid"), name = text(node, "name");
         return gid(id) ? make.apply(id, name) : null;
     }
@@ -216,7 +216,7 @@ final class AsanaQueries {
         return value;
     }
 
-    private static String text(JsonNode row, String key) {
+    static String text(JsonNode row, String key) {
         String value = optionalText(row, key);
         return value == null ? "" : value;
     }
@@ -228,7 +228,7 @@ final class AsanaQueries {
         return value.textValue();
     }
 
-    private static JsonNode field(JsonNode row, String key) {
+    static JsonNode field(JsonNode row, String key) {
         if (row == null || row.isNull()) return null;
         if (!row.isObject()) throw new IllegalArgumentException();
         JsonNode value = null;

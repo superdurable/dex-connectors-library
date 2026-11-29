@@ -23,7 +23,9 @@ impl RecordedProviderServer {
         let recorded: serde_json::Value =
             serde_json::from_str(include_str!("../../tests/support/scenarios.json"))?;
         let name = match operation {
-            "updateTask" => "updateTask_updated",
+            "updateTask" => "updateTask-fields-after-move-status-503-then-success",
+            "createTask" => "createTask-recover-accepted-id",
+            "addComment" => "addComment-recover-accepted-id",
             "getTask" => "getTask_found",
             "listTasks" => "listTasks_listed_page",
             _ => panic!("unexpected operation {operation}"),
@@ -37,8 +39,9 @@ impl RecordedProviderServer {
         let input = scenario["input"].clone();
         let exchanges = scenario["exchanges"].as_array().unwrap().clone();
         let expected = scenario["expected"]["output"].clone();
+        let has_recorded_retry = scenario.get("intermediate").is_some();
         let server = thread::spawn(move || {
-            for pass in 0..2 {
+            for pass in 0..(if has_recorded_retry { 1 } else { 2 }) {
                 for (index, exchange) in exchanges.iter().enumerate() {
                     let mut request = listener
                         .recv_timeout(Duration::from_secs(40))
@@ -75,17 +78,25 @@ impl RecordedProviderServer {
                     } else {
                         assert!(bytes.is_empty());
                     }
-                    let status = if pass == 0 && index + 1 == exchanges.len() {
+                    let status = if !has_recorded_retry && pass == 0 && index + 1 == exchanges.len()
+                    {
                         503
                     } else {
                         exchange["status"].as_u64().unwrap() as u16
                     };
-                    request
-                        .respond(
-                            Response::from_string(exchange["body"].as_str().unwrap_or(""))
-                                .with_status_code(StatusCode(status)),
-                        )
-                        .unwrap();
+                    let mut response =
+                        Response::from_string(exchange["body"].as_str().unwrap_or(""))
+                            .with_status_code(StatusCode(status));
+                    for (name, value) in exchange["headers"].as_object().unwrap() {
+                        response.add_header(
+                            tiny_http::Header::from_bytes(
+                                name.as_bytes(),
+                                value.as_str().unwrap().as_bytes(),
+                            )
+                            .unwrap(),
+                        );
+                    }
+                    request.respond(response).unwrap();
                 }
             }
         });

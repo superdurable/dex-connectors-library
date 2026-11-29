@@ -218,6 +218,12 @@ Connectors that previously decoded the entire heartbeat as an object can use
 `DecisionKind::FailClosed` before a send. JSON null and absent heartbeats use
 the existing rules for a missing checkpoint.
 
+Use `Fence::new_requiring_dispatch_checkpoint` for a Step that uses its
+heartbeat exclusively for dispatch markers. A malformed legacy marker or one
+from a different Call returns `FailClosed` before any provider request.
+Current checkpoint maps can hold other Calls' markers. A missing entry for
+the current Call retains the bounded resend decision.
+
 The checkpoint holds one entry per Call ID in the Step attempt, so several Fences in one Step
 keep each other's entries. These checkpoint values match `single-dispatch-markers.json` byte
 for byte.

@@ -47,6 +47,24 @@ class AsanaFlowTest {
     }
 
     @Test
+    void recoversCreateTask() throws Exception {
+        verifyExample(
+                "createTask",
+                client -> new CreateTaskFlow(client.createTask()),
+                CreateTaskInput.class,
+                CreateTaskOutput.class);
+    }
+
+    @Test
+    void recoversAddComment() throws Exception {
+        verifyExample(
+                "addComment",
+                client -> new AddCommentFlow(client.addComment()),
+                AddCommentInput.class,
+                AddCommentOutput.class);
+    }
+
+    @Test
     void retriesListTasks() throws Exception {
         verifyExample(
                 "listTasks",
@@ -60,7 +78,7 @@ class AsanaFlowTest {
             throws Exception {
         try (Fixture api = new Fixture(operation)) {
             O result =
-                    read(
+                    runFlow(
                             flow.apply(api.client),
                             AsanaClient.JSON.treeToValue(api.scenario.required("input"), input),
                             output);
@@ -69,7 +87,7 @@ class AsanaFlowTest {
             assertTrue(
                     expected.equals(AsanaFlowTest::compareJsonValues, actual),
                     () -> "Expected " + expected + " but received " + actual);
-            assertEquals(2 * api.scenario.path("exchanges").size(), api.sent.get());
+            assertEquals(api.exchangeCount(), api.sent.get());
         }
     }
 
@@ -79,7 +97,7 @@ class AsanaFlowTest {
         return left.equals(right) ? 0 : 1;
     }
 
-    private <I, O> O read(Flow<I> flow, I input, Class<O> output) throws Exception {
+    private <I, O> O runFlow(Flow<I> flow, I input, Class<O> output) throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         Registry registry = new Registry(Collections.<Flow<?>>singletonList(flow));
         try (BlobCache cache =
@@ -130,11 +148,15 @@ class AsanaFlowTest {
                     AsanaClient.JSON.readTree(Paths.get(path).toFile()).path("scenarios");
             String scenarioName;
             switch (operation) {
+                case "createTask":
+                case "addComment":
+                    scenarioName = operation + "-recover-accepted-id";
+                    break;
                 case "getTask":
                     scenarioName = "getTask_found";
                     break;
                 case "updateTask":
-                    scenarioName = "updateTask_updated";
+                    scenarioName = "updateTask-fields-after-move-status-503-then-success";
                     break;
                 case "listTasks":
                     scenarioName = "listTasks_listed_page";
@@ -160,6 +182,7 @@ class AsanaFlowTest {
             try {
                 JsonNode requests = scenario.required("exchanges");
                 int index = sent.getAndIncrement();
+                assertTrue(index < exchangeCount(), "unexpected extra provider request");
                 JsonNode recorded = requests.get(index % requests.size());
                 assertEquals(recorded.required("method").asText(), exchange.getRequestMethod());
                 assertEquals("application/json", exchange.getRequestHeaders().getFirst("Accept"));
@@ -199,14 +222,25 @@ class AsanaFlowTest {
                         query.length() == 0 ? null : query.toString(),
                         exchange.getRequestURI().getRawQuery());
                 int status =
-                        index == requests.size() - 1 ? 503 : recorded.required("status").asInt();
+                        !scenario.has("intermediate") && index == requests.size() - 1
+                                ? 503
+                                : recorded.required("status").asInt();
                 String body = recorded.path("body").asText();
                 byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                recorded.path("headers")
+                        .fields()
+                        .forEachRemaining(entry ->
+                                exchange.getResponseHeaders()
+                                        .set(entry.getKey(), entry.getValue().asText()));
                 exchange.sendResponseHeaders(status, bytes.length);
                 exchange.getResponseBody().write(bytes);
             } finally {
                 exchange.close();
             }
+        }
+
+        int exchangeCount() {
+            return scenario.required("exchanges").size() * (scenario.has("intermediate") ? 1 : 2);
         }
 
         public void close() {

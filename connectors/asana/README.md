@@ -15,11 +15,11 @@ through the Asana REST API, `https://app.asana.com/api/1.0`:
 
 | Operation | Kind | Asana endpoint | Durability | Happy branch | Other branches | Languages |
 | --- | --- | --- | --- | --- | --- | --- |
-| `listTasks` | Query | `GET /tasks?project=` or `?section=` | async | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript |
-| `getTask` | Query | `GET /tasks/{task_gid}` | async | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript |
-| `createTask` | Mutation | `POST /tasks`, recovery `GET /tasks/{task_gid}` | sync | `created` | `providerRejected`, `uncertain`, `defect` | Go, Python, TypeScript |
-| `updateTask` | Mutation | `POST /sections/{section_gid}/addTask`, then `PUT /tasks/{task_gid}` | async | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript |
-| `addComment` | Mutation | `POST /tasks/{task_gid}/stories`, recovery `GET /stories/{story_gid}` | sync | `added` | `notFound`, `providerRejected`, `uncertain`, `defect` | Go, Python, TypeScript |
+| `listTasks` | Query | `GET /tasks?project=` or `?section=` | async | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript, Java, Rust |
+| `getTask` | Query | `GET /tasks/{task_gid}` | async | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript, Java, Rust |
+| `createTask` | Mutation | `POST /tasks`, recovery `GET /tasks/{task_gid}` | sync | `created` | `providerRejected`, `uncertain`, `defect` | Go, Python, TypeScript, Java, Rust |
+| `updateTask` | Mutation | `POST /sections/{section_gid}/addTask`, then `PUT /tasks/{task_gid}` | async | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` | Go, Python, TypeScript, Java, Rust |
+| `addComment` | Mutation | `POST /tasks/{task_gid}/stories`, recovery `GET /stories/{story_gid}` | sync | `added` | `notFound`, `providerRejected`, `uncertain`, `defect` | Go, Python, TypeScript, Java, Rust |
 
 Asana's only task status is `completed`; section membership carries the
 workflow state, so moving a task between sections is its status change.
@@ -391,8 +391,9 @@ deleted task completes without a read.
 
 ## Java and Rust task Steps
 
-Java and Rust provide typed Dex Steps for `getTask`, `listTasks`, and `updateTask`. Use the
-detail query for notes, workspace and custom fields. To read another page,
+Java and Rust provide typed Dex Steps for all five task operations. Both
+`createTask` and `addComment` save the provider ID for read-back after an
+incomplete response. Use the detail query for notes, workspace and custom fields. To read another page,
 pass `nextOffset` back to the list query with the same project or section and
 filters. To change fields and move a task together, pass both to `updateTask`.
 It moves the task first and reapplies the absolute changes if a response is lost.

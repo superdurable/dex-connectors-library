@@ -211,6 +211,11 @@ Step with `StepOptionsOverride`, and the send cap of a `limited` Mutation with
 
 ## Single dispatch
 
+Use `Fence.requiringDispatchCheckpoint(call, executeTimeout, call.getMaxSends())`
+when a write must fail closed on an unreadable checkpoint or a legacy marker
+from another call. A marker map may contain other calls. If it has no entry
+for this call, the Fence applies the normal send budget.
+
 A Mutation whose `execution.repeatOnUnknown` is `limited` or `unsafe` fences its
 provider write so an unknown outcome is never resent beyond the cap:
 

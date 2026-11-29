@@ -8,6 +8,24 @@ use std::{collections::HashMap, sync::Arc};
 #[path = "support/http_query_operations.rs"]
 mod http_query_operations;
 
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
+fn check_mutation<M: dex_connectors_sdk::Mutation>(
+    scenario: &http_query_operations::Scenario<'_>,
+    operation: M,
+) where
+    M::Input: serde::de::DeserializeOwned,
+{
+    mutation_attempts::replay(
+        operation,
+        &scenario.call,
+        scenario.document,
+        || scenario.request_counts(),
+        http_query_operations::same_json_value,
+    );
+}
+
 #[test]
 fn replay_go_recordings() {
     http_query_operations::replay("asana", "https://app.asana.com/api/1.0", |scenario| {
@@ -29,8 +47,9 @@ fn replay_go_recordings() {
         match scenario.operation_id {
             "getTask" => scenario.check(client.get_task()),
             "listTasks" => scenario.check(client.list_tasks()),
-            "updateTask" => scenario.check_repeatable_write(client.update_task()),
-            "createTask" | "addComment" => (),
+            "updateTask" => check_mutation(&scenario, client.update_task()),
+            "createTask" => check_mutation(&scenario, client.create_task()),
+            "addComment" => check_mutation(&scenario, client.add_comment()),
             operation => panic!("Unexpected operation {operation} in {}", scenario.name),
         }
     });

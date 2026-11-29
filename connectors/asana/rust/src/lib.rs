@@ -1,11 +1,16 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Asana task reads and updates for Dex Flows.
+//! Asana task creation, queries, updates, and comments for Dex Flows.
 
 #[rustfmt::skip]
 mod generated_definitions;
+mod add_comment;
+mod create_task;
 mod models;
+mod task_write;
+pub use add_comment::{AddCommentOperation, new_add_comment_step};
+pub use create_task::{CreateTaskOperation, new_create_task_step};
 mod operations;
 mod provider_fields;
 mod task;
@@ -146,6 +151,14 @@ impl Client {
         })
     }
 
+    /// Create a task and recover its saved ID across Step attempts.
+    pub fn create_task(self: &Arc<Self>) -> CreateTaskOperation {
+        CreateTaskOperation(self.clone())
+    }
+    /// Add a plain-text task comment and recover the saved story across Step attempts.
+    pub fn add_comment(self: &Arc<Self>) -> AddCommentOperation {
+        AddCommentOperation(self.clone())
+    }
     /// Set task fields or move a task to a section through a repeatable Mutation.
     pub fn update_task(self: &Arc<Self>) -> UpdateTaskOperation {
         UpdateTaskOperation(self.clone())

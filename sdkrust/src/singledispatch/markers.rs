@@ -293,6 +293,22 @@ pub fn decide_dispatch(
     ))
 }
 
+pub(super) fn is_valid_dispatch_checkpoint(heartbeat: &JsonValue, call_id: &CallId) -> bool {
+    let entry = match heartbeat.get(CHECKPOINT_MARKERS_FIELD) {
+        Some(entries) => {
+            let Some(map) = entries.as_object() else {
+                return false;
+            };
+            let Some(entry) = map.get(call_id.as_str()) else {
+                return true;
+            };
+            entry
+        }
+        None => heartbeat,
+    };
+    Marker::from_json(entry).is_ok_and(|marker| marker.call_id == *call_id)
+}
+
 /// Decodes checkpoint entries, dropping unreadable or mis-keyed ones.
 pub(crate) fn markers_from_heartbeat(heartbeat: &JsonValue) -> BTreeMap<String, Marker> {
     let Some(object) = heartbeat.as_object() else {

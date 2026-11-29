@@ -66,6 +66,12 @@ public abstract class QueryScenarios {
         return false;
     }
 
+    /** Return true when this operation replayed its complete mutation checkpoint history. */
+    protected boolean replayMutation(Call call, JsonNode scenario, CredentialProvider<SecretString> credentials,
+            ProviderHttpTransport transport, java.util.function.IntSupplier attempted, java.util.function.IntSupplier sent) throws Exception {
+        return false;
+    }
+
     private void replay(JsonNode scenario) throws Exception {
         String name = scenario.get("name").asText();
         assertFalse(scenario.has("pending"), name + " is pending");
@@ -76,6 +82,7 @@ public abstract class QueryScenarios {
                 new OperationRef(connector, operation), null, 1);
         CredentialProvider<SecretString> credentials =
                 ignored -> new SecretString(name.equals(missingKeyCase) ? "" : key);
+        if (replayMutation(call, scenario, credentials, provider, () -> provider.attempted, () -> provider.sent)) return;
         int limit = smallBodyCase.equals(name) ? 16 : 1 << 20;
         JsonNode intermediate = scenario.path("intermediate");
         assertEquals(scenario.path("attempts").asInt(1), intermediate.size() + 1);
@@ -157,9 +164,9 @@ public abstract class QueryScenarios {
                 assertTrue(request.getBody() == null || request.getBody().length == 0);
             }
             assertEquals(exchange.get("requestHeaders"), JSON.valueToTree(headers));
-            if ("before-send".equals(exchange.path("transportFailure").asText())) throw new IOException("fixture");
+            if ("before-send".equals(exchange.path("transportFailure").asText())) throw new ProviderTransportException(true, null, null);
             sent++;
-            if ("after-send".equals(exchange.path("transportFailure").asText())) throw new IOException("fixture");
+            if ("after-send".equals(exchange.path("transportFailure").asText())) throw new ProviderTransportException(false, null, null);
             Map<String, List<String>> responseHeaders = new LinkedHashMap<>();
             exchange.path("headers").fields().forEachRemaining(entry ->
                     responseHeaders.put(entry.getKey(), Collections.singletonList(entry.getValue().asText())));

@@ -49,6 +49,30 @@ impl GetTask {
     }
 }
 
+pub struct CreateTask;
+
+impl CreateTask {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"asana", r"createTask"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Asana created the task and returned its ID.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Asana conclusively rejected the task, such as an unknown project, section, assignee, or custom field value, or missing permission; nothing was created.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap is reached and the outcome cannot be confirmed, or Asana accepted the create without a usable task ID; Asana has no idempotency key, so the task may exist and must not be created again automatically.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct UpdateTask;
 
 impl UpdateTask {
@@ -70,6 +94,31 @@ impl UpdateTask {
             },
             repeat_on_unknown: Some(sdk::RepeatOnUnknown::Safe),
             max_sends: 0,
+        }
+    }
+}
+
+pub struct AddComment;
+
+impl AddComment {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"asana", r"addComment"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"added", r"Asana added the comment and returned its story ID.", false),
+                sdk::BranchDefinition::new(r"notFound", r"The task does not exist or the connection cannot see it; nothing was added.", true),
+                sdk::BranchDefinition::new(r"providerRejected", r"Asana conclusively rejected the comment, such as missing permission or invalid text; nothing was added.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"The send cap is reached and the outcome cannot be confirmed, or Asana accepted the comment without a usable story ID; Asana has no idempotency key, so the comment may exist and must not be added again automatically.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input, connection configuration, or connector definition is invalid.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::RetryPolicy { initial_interval: Duration::from_nanos(1000000000), backoff_coefficient: 2_f64, maximum_interval: Duration::from_nanos(30000000000), maximum_attempts: 5, total_duration: Duration::from_nanos(120000000000) }),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
         }
     }
 }

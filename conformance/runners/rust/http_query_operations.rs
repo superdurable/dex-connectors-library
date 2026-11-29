@@ -142,9 +142,9 @@ pub struct Scenario<'a> {
     pub operation_id: &'a str,
     pub connection: ConnectionRef,
     pub http: ProviderHttpClient,
-    document: &'a Value,
+    pub(super) document: &'a Value,
     recorded: Arc<RecordedProvider>,
-    call: Call<'a>,
+    pub(super) call: Call<'a>,
 }
 
 pub fn replay(connector: &str, origin: &'static str, run: impl Fn(Scenario<'_>)) {
@@ -201,49 +201,14 @@ impl Scenario<'_> {
         self.check_decisions(|call, input| operation.invoke(call, input));
     }
 
-    /// Replay a safe Mutation with its Go-recorded provider key and disposition.
+    /// Counts all attempted exchanges and the subset observed by the provider.
     #[allow(dead_code)]
-    pub fn check_repeatable_write<M: dex_connectors_sdk::Mutation>(&self, operation: M)
-    where
-        M::Input: serde::de::DeserializeOwned,
-    {
-        use dex_connectors_sdk::MutationAttempt;
-        self.check_decisions(|call, input| {
-            let key = operation.idempotency_key(&call.id, input);
-            assert_eq!(
-                self.document["idempotencyKey"],
-                key.as_str(),
-                "{}",
-                self.name
-            );
-            let mut keyed = Call::new(
-                call.id.clone(),
-                call.connection.clone(),
-                call.operation.clone(),
-            )
-            .unwrap();
-            keyed.idempotency_key = key.clone();
-            match operation.invoke(&keyed, input) {
-                MutationAttempt::Branch {
-                    branch,
-                    value,
-                    receipt,
-                    failure,
-                } => {
-                    if !receipt.call_id.is_empty() {
-                        assert_eq!(receipt.idempotency_key, key, "{}", self.name);
-                    }
-                    QueryAttempt::branch(branch, value, receipt, failure)
-                }
-                MutationAttempt::Retry {
-                    failure,
-                    retry_after_seconds,
-                } => QueryAttempt::retry(failure, retry_after_seconds),
-                MutationAttempt::Uncertain { .. } => {
-                    panic!("safe mutation returned uncertain: {}", self.name)
-                }
-            }
-        });
+    pub(super) fn request_counts(&self) -> (usize, usize) {
+        (
+            self.document["exchanges"].as_array().unwrap().len()
+                - self.recorded.exchanges.lock().unwrap().len(),
+            *self.recorded.requests.lock().unwrap(),
+        )
     }
 
     fn check_decisions<I: serde::de::DeserializeOwned, O: serde::Serialize>(
@@ -343,7 +308,7 @@ impl Scenario<'_> {
 }
 
 // Go can encode an integral float without a decimal point.
-fn same_json_value(left: &Value, right: &Value) -> bool {
+pub(super) fn same_json_value(left: &Value, right: &Value) -> bool {
     match (left, right) {
         (Value::Number(a), Value::Number(b)) => {
             decimal_parts(&a.to_string()) == decimal_parts(&b.to_string())

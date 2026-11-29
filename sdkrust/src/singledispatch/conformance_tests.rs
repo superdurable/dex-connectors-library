@@ -268,6 +268,45 @@ fn object_checkpoint_compatibility_preserves_the_original_send_policy() {
 }
 
 #[test]
+fn strict_dispatch_checkpoint_validates_only_the_current_call_in_a_map() {
+    let call_id = "0b9d3c3e-6a51-5f0e-9a43-7d2f1f7c2b10";
+    let other_id = "5af8fafa-06ff-5b2d-bb13-04693809fabf";
+    let marker = serde_json::json!({"callId":call_id,"state":"claimed","attempt":1,"sendCount":1,"providerId":"123"});
+    let foreign =
+        serde_json::json!({"callId":other_id,"state":"claimed","attempt":1,"sendCount":1});
+    for (previous, expected) in [
+        (
+            serde_json::json!({"singleDispatchMarkers":{(call_id):marker}}),
+            DecisionKind::ReadBackThenResendAllowed,
+        ),
+        (
+            serde_json::json!({"singleDispatchMarkers":{(other_id):foreign}}),
+            DecisionKind::ReadBackThenResendAllowed,
+        ),
+        (
+            serde_json::json!({"singleDispatchMarkers":{(call_id):foreign}}),
+            DecisionKind::FailClosed,
+        ),
+        (
+            serde_json::json!({"singleDispatchMarkers":false}),
+            DecisionKind::FailClosed,
+        ),
+        (foreign, DecisionKind::FailClosed),
+    ] {
+        let has_provider_id = previous["singleDispatchMarkers"][call_id] == marker;
+        let attempt = FakeStepAttempt::new(2, Some(previous));
+        let call = call_for(&attempt, call_id);
+        let fence = Fence::new_requiring_dispatch_checkpoint(&call, Duration::from_secs(30), 3)
+            .expect("strict Fence");
+        let decision = fence.decide();
+        assert_eq!(decision.kind, expected);
+        if has_provider_id {
+            assert_eq!(decision.marker.unwrap().provider_id, "123");
+        }
+    }
+}
+
+#[test]
 fn two_fenced_calls_in_one_step_both_send_and_survive_retry() {
     let gmail_call_id = "0b9d3c3e-6a51-5f0e-9a43-7d2f1f7c2b10";
     let slack_call_id = "5af8fafa-06ff-5b2d-bb13-04693809fabf";

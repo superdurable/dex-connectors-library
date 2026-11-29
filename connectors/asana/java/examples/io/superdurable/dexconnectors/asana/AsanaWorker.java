@@ -27,7 +27,9 @@ public final class AsanaWorker {
                         Arrays.<Flow<?>>asList(
                                 new GetTaskFlow(client.getTask()),
                                 new ListTasksFlow(client.listTasks()),
-                                new UpdateTaskFlow(client.updateTask())));
+                                new UpdateTaskFlow(client.updateTask()),
+                                new CreateTaskFlow(client.createTask()),
+                                new AddCommentFlow(client.addComment())));
         try (BlobCache cache =
                         BlobCache.open(
                                 new BlobCacheConfig(

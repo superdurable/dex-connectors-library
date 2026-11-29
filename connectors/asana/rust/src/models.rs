@@ -274,3 +274,85 @@ pub struct UpdateTaskOutput {
     #[serde(skip_serializing_if = "is_false")]
     pub is_moved_to_section: bool,
 }
+
+/// CreateTaskInput describes one task. Set exactly one of ProjectID and WorkspaceID; SectionID requires ProjectID.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTaskInput {
+    /// Name is the one-line task name, at most 1024 characters.
+    pub name: String,
+    /// Notes is the plain-text description, at most 65536 characters; blank sends none.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+    /// ProjectID adds the task to this project gid; its workspace becomes the task's workspace.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub project_id: String,
+    /// SectionID places the task in this section of ProjectID; blank uses the project's default section.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub section_id: String,
+    /// WorkspaceID creates the task in this workspace gid without a project.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub workspace_id: String,
+    /// AssigneeID assigns the task to me, a user gid, or the email address of a workspace member; blank leaves it unassigned.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub assignee_id: String,
+    /// DueOn is the due date as YYYY-MM-DD; blank sends none.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub due_on: String,
+    /// CustomFields sets up to 20 text, number, enum, or multi-enum custom field values.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub custom_fields: Vec<CustomFieldValueInput>,
+}
+
+/// CreateTaskOutput identifies the created task. On providerRejected and uncertain, TaskID is empty and the requested name and container are echoed so the application can reconcile.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateTaskOutput {
+    /// TaskID is the new task's gid.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub task_id: String,
+    /// Name echoes the requested name.
+    pub name: String,
+    /// ProjectID echoes the requested project.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub project_id: String,
+    /// SectionID echoes the requested section.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub section_id: String,
+    /// WorkspaceID echoes the requested workspace.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub workspace_id: String,
+    /// PermalinkURL is the new task's Asana web URL.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub permalink_url: String,
+    /// CreatedAt is when Asana created the task.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<Rfc3339NanoTimestamp>,
+}
+
+/// AddCommentInput describes one comment on one task.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AddCommentInput {
+    /// TaskID is the task's gid.
+    pub task_id: String,
+    /// Text is the plain-text comment, at most 65536 characters; line breaks are kept and the text is never read as markup.
+    pub text: String,
+}
+
+/// AddCommentOutput identifies the added comment. On notFound, providerRejected, and uncertain, CommentID is empty and TaskID echoes the request.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AddCommentOutput {
+    /// TaskID echoes the requested task.
+    pub task_id: String,
+    /// CommentID is the new comment story's gid.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub comment_id: String,
+    /// Author is the user that wrote the comment, the connection's user.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author: Option<UserReference>,
+    /// CreatedAt is when Asana stored the comment.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<Rfc3339NanoTimestamp>,
+}

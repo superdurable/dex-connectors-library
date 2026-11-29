@@ -4,6 +4,7 @@
 use crate::{models::*, provider_fields::ProviderFields};
 use dex_connectors_sdk::Rfc3339NanoTimestamp;
 use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
 
 pub(super) const SUMMARY_FIELDS: &str = "name,resource_subtype,completed,completed_at,assignee.name,due_on,due_at,start_on,memberships.project.name,memberships.section.name,parent.name,permalink_url,created_at,modified_at";
 const DETAIL_FIELDS: &str = "workspace.name,notes,custom_fields.name,custom_fields.resource_subtype,custom_fields.display_value,custom_fields.text_value,custom_fields.number_value,custom_fields.enum_value.name,custom_fields.multi_enum_values.name";
@@ -16,19 +17,41 @@ pub(super) fn valid_gid(value: &str) -> bool {
     (1..=64).contains(&value.len()) && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
+pub(super) fn valid_assignee(value: &str) -> bool {
+    value == "me" || valid_gid(value) || valid_email(value)
+}
+
+fn valid_email(email: &str) -> bool {
+    let Some((local, domain)) = email.split_once('@') else {
+        return false;
+    };
+    email.len() <= 254
+        && !local.is_empty()
+        && !domain.contains('@')
+        && !email
+            .bytes()
+            .any(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0c))
+        && domain
+            .match_indices('.')
+            .any(|(index, _)| index > 0 && index + 1 < domain.len())
+}
+
 pub(super) fn valid_offset(value: &str) -> bool {
     value.len() <= 4096 && value.bytes().all(|byte| (0x21..=0x7e).contains(&byte))
 }
 
 impl ProviderFields {
-    fn read<T: Default + DeserializeOwned>(&self, key: &str) -> Option<T> {
+    pub(super) fn read<T: Default + DeserializeOwned>(&self, key: &str) -> Option<T> {
         match self.0.get(key).map(|value| value.get()) {
             None | Some("null") => Some(T::default()),
             Some(raw) => serde_json::from_str(raw).ok(),
         }
     }
 
-    fn reference<T>(&self, build: impl FnOnce(String, String) -> T) -> Option<Option<T>> {
+    pub(super) fn reference<T>(
+        &self,
+        build: impl FnOnce(String, String) -> T,
+    ) -> Option<Option<T>> {
         let id = self.read::<String>("gid")?;
         let name = self.read("name")?;
         Some(valid_gid(&id).then(|| build(id, name)))
@@ -166,4 +189,47 @@ fn date(row: &ProviderFields, key: &str) -> Option<String> {
         Rfc3339NanoTimestamp::from_wire(&format!("{value}T00:00:00Z")).ok()?;
     }
     Some(value)
+}
+
+pub(super) fn valid_text(text: &str) -> bool {
+    text.chars().count() <= 65536
+        && !text
+            .chars()
+            .any(|c| (c < ' ' && !matches!(c, '\n' | '\t' | '\r')) || c == '\x7f')
+}
+pub(super) fn custom_fields(
+    fields: &[CustomFieldValueInput],
+) -> Option<serde_json::Map<String, serde_json::Value>> {
+    if fields.len() > 20 {
+        return None;
+    }
+    let mut values = serde_json::Map::new();
+    for field in fields {
+        let id = field.custom_field_id.trim();
+        if !valid_gid(id) || values.contains_key(id) {
+            return None;
+        }
+        values.insert(id.to_owned(), custom_value(field)?);
+    }
+    Some(values)
+}
+fn custom_value(field: &CustomFieldValueInput) -> Option<Value> {
+    match (
+        &field.text,
+        field.number,
+        field.enum_option_id.trim(),
+        &field.multi_enum_option_ids,
+    ) {
+        (Some(text), None, "", None) if valid_text(text) => Some(json!(text)),
+        (None, Some(number), "", None) if number.is_finite() => Some(json!(number)),
+        (None, None, id, None) if valid_gid(id) => Some(json!(id)),
+        (None, None, "", Some(options)) if options.len() <= 50 => {
+            let options = options.iter().map(|s| s.trim()).collect::<Vec<_>>();
+            options
+                .iter()
+                .all(|id| valid_gid(id))
+                .then(|| json!(options))
+        }
+        _ => None,
+    }
 }

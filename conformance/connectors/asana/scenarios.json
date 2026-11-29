@@ -37185,6 +37185,897 @@
       ],
       "name": "addComment-before-send-preserves-cap",
       "operation": "addComment"
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-scalar",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": "invalid"
+      }
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-array",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": [
+          "invalid"
+        ]
+      }
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-foreign-call",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "foreign",
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-unknown-state",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+          "state": "foreign"
+        }
+      }
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-excess-send-count",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+          "sendCount": 5,
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "name": "[REQ-1042] Replace badge reader",
+          "projectId": "1201000000000001",
+          "sectionId": "1201000000000101"
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-future-attempt",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 9,
+          "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "name": "[REQ-1042] Replace badge reader",
+          "projectId": "1201000000000001",
+          "sectionId": "1201000000000101"
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-stale-cap",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 4,
+        "value": {
+          "attempt": 1,
+          "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"gid\":\"1204567890123456\",\"name\":\"[REQ-1042] Replace badge reader\",\"permalink_url\":\"https://app.asana.com/0/1201000000000001/1204567890123456\",\"created_at\":\"2026-09-30T16:15:00.000Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/tasks",
+          "query": {
+            "opt_fields": [
+              "gid,name,permalink_url,created_at"
+            ]
+          },
+          "requestBody": {
+            "data": {
+              "assignee": "ada@example.com",
+              "custom_fields": {
+                "1300000000000001": "REQ-1042",
+                "1300000000000002": "1300000000000021",
+                "1300000000000003": 1250.5,
+                "1300000000000004": [
+                  "1300000000000041",
+                  "1300000000000042"
+                ]
+              },
+              "due_on": "2026-10-15",
+              "memberships": [
+                {
+                  "project": "1201000000000001",
+                  "section": "1201000000000101"
+                }
+              ],
+              "name": "[REQ-1042] Replace badge reader",
+              "notes": "Badge reader at door 4 is offline.\nApproved by Grace."
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer asana-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+          "providerId": "1204567890123456",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "createdAt": "2026-09-30T16:15:00Z",
+          "name": "[REQ-1042] Replace badge reader",
+          "permalinkUrl": "https://app.asana.com/0/1201000000000001/1204567890123456",
+          "projectId": "1201000000000001",
+          "sectionId": "1201000000000101",
+          "taskId": "1204567890123456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-stale-retry",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "value": {
+          "attempt": 1,
+          "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"gid\":\"1204567890123456\",\"name\":\"[REQ-1042] Replace badge reader\",\"permalink_url\":\"https://app.asana.com/0/1201000000000001/1204567890123456\",\"created_at\":\"2026-09-30T16:15:00.000Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tasks/1204567890123456",
+          "query": {
+            "opt_fields": [
+              "gid,name,permalink_url,created_at"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer asana-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "createdAt": "2026-09-30T16:15:00Z",
+          "name": "[REQ-1042] Replace badge reader",
+          "permalinkUrl": "https://app.asana.com/0/1201000000000001/1204567890123456",
+          "projectId": "1201000000000001",
+          "sectionId": "1201000000000101",
+          "taskId": "1204567890123456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+      "input": {
+        "assigneeId": "ada@example.com",
+        "customFields": [
+          {
+            "customFieldId": "1300000000000001",
+            "text": "REQ-1042"
+          },
+          {
+            "customFieldId": "1300000000000002",
+            "enumOptionId": "1300000000000021"
+          },
+          {
+            "customFieldId": "1300000000000003",
+            "number": 1250.5
+          },
+          {
+            "customFieldId": "1300000000000004",
+            "multiEnumOptionIds": [
+              "1300000000000041",
+              "1300000000000042"
+            ]
+          }
+        ],
+        "dueOn": "2026-10-15",
+        "name": "[REQ-1042] Replace badge reader",
+        "notes": "Badge reader at door 4 is offline.\nApproved by Grace.",
+        "projectId": "1201000000000001",
+        "sectionId": "1201000000000101"
+      },
+      "name": "createTask-checkpoint-saved-object",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "6072a0ce-9ddb-5937-8998-675e48cfa406",
+          "providerId": "1204567890123456",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-scalar",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": "invalid"
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-array",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": [
+          "invalid"
+        ]
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-foreign-call",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "foreign",
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-unknown-state",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+          "state": "foreign"
+        }
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-excess-send-count",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+          "sendCount": 5,
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "taskId": "1204567890123456"
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-future-attempt",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 9,
+          "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "output": {
+          "taskId": "1204567890123456"
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-stale-cap",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 4,
+        "value": {
+          "attempt": 1,
+          "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"gid\":\"1205000000000001\",\"resource_subtype\":\"comment_added\",\"created_at\":\"2026-09-30T16:20:00.000Z\",\"created_by\":{\"gid\":\"1200000000000042\",\"name\":\"Ada Lovelace\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/tasks/1204567890123456/stories",
+          "query": {
+            "opt_fields": [
+              "gid,created_at,created_by.gid,created_by.name,resource_subtype"
+            ]
+          },
+          "requestBody": {
+            "data": {
+              "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer asana-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+          "providerId": "1205000000000001",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "author": {
+            "id": "1200000000000042",
+            "name": "Ada Lovelace"
+          },
+          "commentId": "1205000000000001",
+          "createdAt": "2026-09-30T16:20:00Z",
+          "taskId": "1204567890123456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-stale-retry",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 2,
+        "value": {
+          "attempt": 1,
+          "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+          "state": "canResend"
+        }
+      }
+    },
+    {
+      "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"gid\":\"1205000000000001\",\"resource_subtype\":\"comment_added\",\"created_at\":\"2026-09-30T16:20:00.000Z\",\"created_by\":{\"gid\":\"1200000000000042\",\"name\":\"Ada Lovelace\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/stories/1205000000000001",
+          "query": {
+            "opt_fields": [
+              "gid,created_at,created_by.gid,created_by.name,resource_subtype"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer asana-access-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "output": {
+          "author": {
+            "id": "1200000000000042",
+            "name": "Ada Lovelace"
+          },
+          "commentId": "1205000000000001",
+          "createdAt": "2026-09-30T16:20:00Z",
+          "taskId": "1204567890123456"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+      "input": {
+        "taskId": "1204567890123456",
+        "text": "Approved by Grace.\n\u003cb\u003enot markup\u003c/b\u003e"
+      },
+      "name": "addComment-checkpoint-saved-object",
+      "operation": "addComment",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "148c4499-4299-5d5c-ba50-80c52f8508b9",
+          "providerId": "1205000000000001",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
     }
   ],
   "schemaVersion": 1

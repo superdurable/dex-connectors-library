@@ -9,8 +9,8 @@ metadata:
   version: v0.24.1
 spec:
   languages:
-    java: {version: v0.1.0, operations: [getTask, listTasks, updateTask], triggers: []}
-    rust: {version: v0.1.0, operations: [getTask, listTasks, updateTask], triggers: []}
+    java: {version: v0.1.0, operations: [getTask, listTasks, createTask, updateTask, addComment], triggers: []}
+    rust: {version: v0.1.0, operations: [getTask, listTasks, createTask, updateTask, addComment], triggers: []}
     python:
       version: v0.3.0
       operations: [listTasks, getTask, createTask, updateTask, addComment]

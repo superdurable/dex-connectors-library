@@ -118,4 +118,76 @@ public final class AsanaSteps {
                 mapInput,
                 UpdateTaskResult::new);
     }
+
+    /** Concrete Dex Step input for a createTask result. */
+    public static final class CreateTaskResult extends MutationResult<CreateTaskOutput> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public CreateTaskResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") CreateTaskOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createTask Mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateTaskInput, CreateTaskOutput, CreateTaskResult>
+                    newCreateTaskStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateTaskInput, CreateTaskOutput> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateTaskInput> mapInput) {
+        if (!"asana".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Asana connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateTaskResult::new);
+    }
+
+    /** Concrete Dex Step input for a addComment result. */
+    public static final class AddCommentResult extends MutationResult<AddCommentOutput> {
+        /** Restore the selected branch and its receipt from Dex. */
+        @JsonCreator
+        public AddCommentResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") AddCommentOutput value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the addComment Mutation to a named connection and configure its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, AddCommentInput, AddCommentOutput, AddCommentResult>
+                    newAddCommentStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<AddCommentInput, AddCommentOutput> operation,
+                            ConnectionRef connection,
+                            Function<I, AddCommentInput> mapInput) {
+        if (!"asana".equals(connection.getProvider())) {
+            throw new IllegalArgumentException("Asana connection provider is invalid");
+        }
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                AddCommentResult::new);
+    }
 }

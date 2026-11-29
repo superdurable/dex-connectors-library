@@ -1,0 +1,165 @@
+// Copyright (c) 2026 Super Durable
+// SPDX-License-Identifier: MIT
+
+package io.superdurable.dexconnectors.conformance;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import io.superdurable.dex.Context;
+import io.superdurable.dexconnectors.sdk.*;
+
+import java.util.List;
+import java.util.function.IntSupplier;
+
+/** Replay Go-recorded mutation attempts through the SDK with a durable checkpoint. */
+public final class MutationScenarios {
+    private MutationScenarios() {}
+
+    private static final ObjectMapper JSON =
+            new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+
+    private static int compareValues(JsonNode left, JsonNode right) {
+        if (left.isNumber() && right.isNumber())
+            return left.decimalValue().compareTo(right.decimalValue());
+        return left.equals(right) ? 0 : 1;
+    }
+
+    public static <I, O> void replay(
+            Mutation<I, O> operation,
+            Call original,
+            I input,
+            JsonNode scenario,
+            IntSupplier attempted,
+            IntSupplier sent)
+            throws Exception {
+        assertEquals(
+                scenario.required("idempotencyKey").asText(),
+                operation.idempotencyKey(original.getId(), input));
+        JsonNode restored = scenario.get("priorHeartbeat");
+        int first = restored == null ? 1 : restored.path("attempt").asInt() + 1;
+        JsonNode prior =
+                restored != null && restored.has("value") ? restored.get("value") : restored;
+        List<JsonNode> expectedAttempts = new java.util.ArrayList<>();
+        scenario.path("intermediate").forEach(expectedAttempts::add);
+        expectedAttempts.add(scenario.required("expected"));
+        assertEquals(scenario.path("attempts").asInt(1), expectedAttempts.size());
+        for (int index = 0; index < expectedAttempts.size(); index++) {
+            JsonNode expected = expectedAttempts.get(index);
+            boolean isIntermediate = index + 1 < expectedAttempts.size();
+            RecordedStepAttempt attempt = new RecordedStepAttempt(first + index, prior);
+            Call call =
+                    Call.create(
+                            original.getId(),
+                            original.getConnection(),
+                            original.getOperation(),
+                            attempt.context(),
+                            operation.definition().getMaxSends());
+            try {
+                MutationResult<O> result = ConnectorOperations.runMutation(operation, call, input);
+                assertFalse(isIntermediate);
+                assertFalse(expected.required("retry").asBoolean());
+                assertEquals(expected.required("branch").asText(), result.getBranch());
+                JsonNode output = JSON.readTree(JSON.writeValueAsBytes(result.getValue()));
+                assertTrue(
+                        expected.required("output")
+                                .equals(MutationScenarios::compareValues, output),
+                        () ->
+                                "Expected "
+                                        + expected.required("output")
+                                        + " but received "
+                                        + output);
+                assertEquals(
+                        expected.required("uncertain").asBoolean(),
+                        "uncertain".equals(result.getBranch()));
+                assertEquals(
+                        expected.required("failureKind").asText(),
+                        result.getFailure() == null ? "" : result.getFailure().getKind().name());
+                assertEquals(0, expected.required("retryAfterMs").asLong());
+            } catch (RetryException retry) {
+                assertTrue(isIntermediate || expected.required("retry").asBoolean());
+                if (!isIntermediate) {
+                    assertFalse(expected.required("uncertain").asBoolean());
+                    assertEquals("", expected.required("branch").asText());
+                }
+                assertEquals(
+                        expected.required("failureKind").asText(),
+                        retry.getFailure().getKind().name());
+                assertEquals(
+                        expected.required("retryAfterMs").asLong(),
+                        retry.getRetryAfter().toMillis());
+            }
+            if (expected.has("exchangeCount"))
+                assertEquals(expected.get("exchangeCount").asInt(), attempted.getAsInt());
+            assertEquals(expected.has("heartbeat"), attempt.written != null);
+            if (attempt.written != null) {
+                JsonNode entries = attempt.written.required("singleDispatchMarkers");
+                assertEquals(1, entries.size());
+                com.fasterxml.jackson.databind.node.ObjectNode marker =
+                        entries.required(original.getId().value()).deepCopy();
+                JsonNode expectedMarker = expected.required("heartbeat");
+                if (!expectedMarker.has("sendCount") && marker.has("sendCount")) {
+                    int implicitCount =
+                            expectedMarker.required("attempt").asInt()
+                                    - ("claimed".equals(expectedMarker.required("state").asText())
+                                            ? 0
+                                            : 1);
+                    assertEquals(implicitCount, marker.remove("sendCount").intValue());
+                }
+                assertEquals(expectedMarker, marker);
+                prior = attempt.written;
+            }
+        }
+        assertEquals(
+                scenario.required("expected").required("requestCount").asInt(), sent.getAsInt());
+        assertEquals(scenario.required("exchanges").size(), attempted.getAsInt());
+    }
+
+    private static final class RecordedStepAttempt {
+        final int attempt;
+        final JsonNode prior;
+        JsonNode written;
+
+        RecordedStepAttempt(int attempt, JsonNode prior) {
+            this.attempt = attempt;
+            this.prior = prior;
+        }
+
+        Context context() {
+            return (Context)
+                    java.lang.reflect.Proxy.newProxyInstance(
+                            Context.class.getClassLoader(),
+                            new Class<?>[] {Context.class},
+                            (proxy, method, arguments) -> {
+                                switch (method.getName()) {
+                                    case "getAttempt":
+                                        return attempt;
+                                    case "getAttemptDeadline":
+                                        return java.time.Instant.now().plusSeconds(30);
+                                    case "getTimeStamp":
+                                        return java.time.Instant.now();
+                                    case "hasLastHeartbeatValue":
+                                        return prior != null;
+                                    case "getLastHeartbeatValue":
+                                        return JSON.convertValue(prior, (Class<?>) arguments[0]);
+                                    case "recordHeartbeat":
+                                        written = JSON.valueToTree(arguments[0]);
+                                        return null;
+                                    case "isCancellationRequested":
+                                        return false;
+                                    case "hashCode":
+                                        return System.identityHashCode(proxy);
+                                    case "equals":
+                                        return proxy == arguments[0];
+                                    case "toString":
+                                        return "RecordedStepAttempt";
+                                    default:
+                                        throw new UnsupportedOperationException(method.getName());
+                                }
+                            });
+        }
+    }
+}

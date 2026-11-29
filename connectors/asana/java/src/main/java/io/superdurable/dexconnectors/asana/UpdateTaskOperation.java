@@ -190,7 +190,7 @@ final class UpdateTaskOperation implements Mutation<UpdateTaskInput, UpdateTaskO
         }
     }
 
-    private static boolean definiteRefusal(int status) {
+    static boolean definiteRefusal(int status) {
         switch (status) {
             case 400:
             case 401:
@@ -213,8 +213,18 @@ final class UpdateTaskOperation implements Mutation<UpdateTaskInput, UpdateTaskO
         if (!section.isEmpty() && !AsanaQueries.gid(section)) throw new IllegalArgumentException();
         ObjectNode fields = AsanaClient.JSON.createObjectNode();
         if (input.isCompleted != null) fields.put("completed", input.isCompleted);
-        if (input.assigneeId != null) {
-            String assignee = AsanaQueries.trim(input.assigneeId);
+        addTaskFields(fields, input.assigneeId, input.dueOn, input.customFields);
+        if (fields.size() == 0 && section.isEmpty()) throw new IllegalArgumentException();
+        return fields;
+    }
+
+    static void addTaskFields(
+            ObjectNode fields,
+            String assigneeId,
+            String dueOn,
+            List<CustomFieldValueInput> customFields) {
+        if (assigneeId != null) {
+            String assignee = AsanaQueries.trim(assigneeId);
             if (assignee.isEmpty()) fields.putNull("assignee");
             else {
                 if (!"me".equals(assignee)
@@ -225,8 +235,8 @@ final class UpdateTaskOperation implements Mutation<UpdateTaskInput, UpdateTaskO
                 fields.put("assignee", assignee);
             }
         }
-        if (input.dueOn != null) {
-            String date = AsanaQueries.trim(input.dueOn);
+        if (dueOn != null) {
+            String date = AsanaQueries.trim(dueOn);
             if (date.isEmpty()) fields.putNull("due_on");
             else {
                 if (!date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}"))
@@ -235,17 +245,16 @@ final class UpdateTaskOperation implements Mutation<UpdateTaskInput, UpdateTaskO
                 fields.put("due_on", date);
             }
         }
-        if (!input.customFields.isEmpty()) {
+        if (customFields.size() > 20) throw new IllegalArgumentException();
+        if (!customFields.isEmpty()) {
             ObjectNode custom = fields.putObject("custom_fields");
-            for (CustomFieldValueInput field : input.customFields) {
+            for (CustomFieldValueInput field : customFields) {
                 if (field == null) throw new IllegalArgumentException();
                 String key = AsanaQueries.trim(field.customFieldId);
                 if (!AsanaQueries.gid(key) || custom.has(key)) throw new IllegalArgumentException();
                 setCustomField(custom, key, field);
             }
         }
-        if (fields.size() == 0 && section.isEmpty()) throw new IllegalArgumentException();
-        return fields;
     }
 
     private static void setCustomField(ObjectNode custom, String key, CustomFieldValueInput field) {

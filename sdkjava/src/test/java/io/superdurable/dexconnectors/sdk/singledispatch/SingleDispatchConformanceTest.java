@@ -56,6 +56,36 @@ class SingleDispatchConformanceTest {
     }
 
     @Test
+    void strictCheckpointValidatesOnlyTheCurrentCallInAMap() {
+        final String callId = "0b9d3c3e-6a51-5f0e-9a43-7d2f1f7c2b10";
+        final String otherId = "5af8fafa-06ff-5b2d-bb13-04693809fabf";
+        final JsonNode marker = MAPPER.createObjectNode().put("callId", callId).put("state", "claimed")
+                .put("attempt", 1).put("sendCount", 1).put("providerId", "123");
+        final JsonNode foreign = MAPPER.createObjectNode().put("callId", otherId).put("state", "claimed")
+                .put("attempt", 1).put("sendCount", 1);
+        final Map<JsonNode, DecisionKind> cases = new java.util.LinkedHashMap<>();
+        cases.put(checkpointWithEntry(callId, marker), DecisionKind.READ_BACK_THEN_RESEND_ALLOWED);
+        cases.put(checkpointWithEntry(otherId, foreign), DecisionKind.READ_BACK_THEN_RESEND_ALLOWED);
+        cases.put(checkpointWithEntry(callId, foreign), DecisionKind.FAIL_CLOSED);
+        cases.put(MAPPER.createObjectNode().put("singleDispatchMarkers", false), DecisionKind.FAIL_CLOSED);
+        cases.put(foreign, DecisionKind.FAIL_CLOSED);
+        for (Map.Entry<JsonNode, DecisionKind> scenario : cases.entrySet()) {
+            final FakeContext context = new FakeContext("flow", "execution", 2, scenario.getKey());
+            final Call call = Call.create(CallId.of(callId), new ConnectionRef("sample", "main"),
+                    new OperationRef("sample", "createItem"), context.context(), 3);
+            final DispatchDecision decision = Fence.requiringDispatchCheckpoint(call, Duration.ofSeconds(30), 3).decide();
+            assertEquals(scenario.getValue(), decision.getKind(), scenario.getKey().toString());
+            if (marker.equals(scenario.getKey().path("singleDispatchMarkers").path(callId))) {
+                assertEquals("123", decision.getMarker().getProviderId());
+            }
+        }
+    }
+
+    private static JsonNode checkpointWithEntry(final String key, final JsonNode value) {
+        return MAPPER.createObjectNode().set("singleDispatchMarkers", MAPPER.createObjectNode().set(key, value));
+    }
+
+    @Test
     void replaysCheckpointScenariosByteForByte() throws Exception {
         final JsonNode scenarios = load("single-dispatch-markers").get("checkpointScenarios");
         assertTrue(scenarios.size() >= 10);

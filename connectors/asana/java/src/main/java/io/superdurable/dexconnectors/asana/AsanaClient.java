@@ -135,6 +135,16 @@ public final class AsanaClient {
         return AsanaQueries.listTasks(this);
     }
 
+    /** Create a task and recover its accepted ID across Dex Step attempts. */
+    public Mutation<CreateTaskInput, CreateTaskOutput> createTask() {
+        return new CreateTaskOperation(this);
+    }
+
+    /** Add a task comment and recover the accepted story ID across Dex Step attempts. */
+    public Mutation<AddCommentInput, AddCommentOutput> addComment() {
+        return new AddCommentOperation(this);
+    }
+
     /** Set task fields or move a task to a section through a repeatable Mutation. */
     public Mutation<UpdateTaskInput, UpdateTaskOutput> updateTask() {
         return new UpdateTaskOperation(this);
@@ -162,7 +172,10 @@ public final class AsanaClient {
             throws IOException, InterruptedException {
         ProviderHttpRequest.Builder request =
                 ProviderHttpRequest.newBuilder(method, baseUrl + path)
-                        .timeout(remaining.compareTo(REQUEST_TIMEOUT) < 0 ? remaining : REQUEST_TIMEOUT)
+                        .timeout(
+                                remaining.compareTo(REQUEST_TIMEOUT) < 0
+                                        ? remaining
+                                        : REQUEST_TIMEOUT)
                         .header("Accept", "application/json")
                         .header("Authorization", "Bearer " + token.reveal());
         if (body != null)
