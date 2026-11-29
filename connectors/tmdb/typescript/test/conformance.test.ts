@@ -15,8 +15,8 @@ it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario,
 
 async function invokeTMDB(scenario: Scenario, recorder: ExchangeRecorder) {
   const send = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
-  const client = new TMDBClient({ baseUrl: 'http://127.0.0.1:12345/3' }, {
-    resolve: async () => ({ apiKey: new SecretString('test-secret-token') }),
+  const client = new TMDBClient({ baseUrl: 'http://127.0.0.1:12345/3', maxResponseBytes: scenario.name === 'getMovie-oversized' ? 16 : 0 }, {
+    resolve: async () => ({ apiKey: new SecretString(scenario.name === 'searchTV-missing-key' ? '' : 'test-secret-token') }),
   }, { send });
   const call = scenarioCall(scenario, connection, 'tmdb', { flowId: 'tmdb-conformance', cancellationSignal: new AbortController().signal },
     { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;

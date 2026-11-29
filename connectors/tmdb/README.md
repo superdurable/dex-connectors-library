@@ -19,6 +19,10 @@ at `v0.2.0`. Both packages support all six queries below. The
 [TypeScript Worker](typescript/examples/movie-search/main.ts) register movie search,
 TV series lookup and person lookup Flows on the static `tmdb` connection.
 
+The [Java package](java/README.md) and [Rust crate](rust/README.md) also implement all six
+queries. Both use the same `tmdb` connection, retain 64-bit IDs, and include a runnable Flow
+for each operation.
+
 ## Operations
 
 | Operation | Kind | Output |

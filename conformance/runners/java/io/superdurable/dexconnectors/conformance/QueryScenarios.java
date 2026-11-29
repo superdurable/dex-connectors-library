@@ -23,17 +23,22 @@ public abstract class QueryScenarios {
     private final String fixture;
     private final String origin;
     private final String connector;
-    private final String operation;
+    private final java.util.Set<String> operations;
     private final String key;
     private final String missingKeyCase;
     private final String smallBodyCase;
 
     protected QueryScenarios(String fixture, String origin, String connector, String operation, String key, String missingKeyCase, String smallBodyCase) {
+        this(fixture, origin, connector, Collections.singleton(operation), key, missingKeyCase, smallBodyCase);
+    }
+
+    /** Replay each recorded operation using its own call identity. */
+    protected QueryScenarios(String fixture, String origin, String connector, java.util.Set<String> operations, String key, String missingKeyCase, String smallBodyCase) {
         this.fixture = fixture;
         this.origin = origin;
         this.connector = connector;
         this.key = key;
-        this.operation = operation;
+        this.operations = new java.util.HashSet<>(operations);
         this.missingKeyCase = missingKeyCase;
         this.smallBodyCase = smallBodyCase;
     }
@@ -57,7 +62,8 @@ public abstract class QueryScenarios {
     private void replay(JsonNode scenario) throws Exception {
         String name = scenario.get("name").asText();
         assertFalse(scenario.has("pending"), name + " is pending");
-        assertEquals(operation, scenario.get("operation").asText());
+        String operation = scenario.get("operation").asText();
+        assertTrue(operations.contains(operation), "Unexpected operation: " + operation);
         RecordedProvider provider = new RecordedProvider(scenario.get("exchanges"));
         Call call = Call.create(CallId.of(scenario.get("callId").asText()), new ConnectionRef(connector, connector),
                 new OperationRef(connector, operation), null, 1);

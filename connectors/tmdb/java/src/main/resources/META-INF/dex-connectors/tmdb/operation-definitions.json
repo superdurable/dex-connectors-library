@@ -1,0 +1,257 @@
+{
+  "getMovie": {
+    "branches": [
+      {
+        "description": "TMDB returned the requested result.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The requested resource does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "The provider definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tmdb",
+      "operationId": "getMovie"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getPerson": {
+    "branches": [
+      {
+        "description": "TMDB returned the person.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The person does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "TMDB definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "TMDB returned incomplete or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The person ID or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tmdb",
+      "operationId": "getPerson"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "getTV": {
+    "branches": [
+      {
+        "description": "TMDB returned the series.",
+        "id": "found",
+        "optional": false
+      },
+      {
+        "description": "The series does not exist.",
+        "id": "notFound",
+        "optional": true
+      },
+      {
+        "description": "TMDB definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "TMDB returned incomplete or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The series ID or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tmdb",
+      "operationId": "getTV"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchMovies": {
+    "branches": [
+      {
+        "description": "TMDB returned the requested result.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "The provider definitively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or connection credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tmdb",
+      "operationId": "searchMovies"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchPeople": {
+    "branches": [
+      {
+        "description": "TMDB returned a person search page.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "TMDB definitively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "TMDB returned incomplete or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The search input or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tmdb",
+      "operationId": "searchPeople"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "searchTV": {
+    "branches": [
+      {
+        "description": "TMDB returned a TV search page.",
+        "id": "searched",
+        "optional": false
+      },
+      {
+        "description": "TMDB definitively rejected the search.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "TMDB returned incomplete or oversized JSON.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "The search input or connection is invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "tmdb",
+      "operationId": "searchTV"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}
