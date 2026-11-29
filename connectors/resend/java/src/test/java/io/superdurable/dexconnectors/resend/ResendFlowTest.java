@@ -63,8 +63,8 @@ class ResendFlowTest {
         Map<String, JsonNode> replies = new HashMap<>();
         for (JsonNode row : JSON.readTree(Paths.get(fixture).toFile()).get("scenarios")) {
             String op = row.get("operation").asText();
-            if (row.get("name").asText().equals("createSegment-restart-paginated-lookup"))
-                cases.put("paginated-segment", row);
+            if (row.get("name").asText().equals(op + "-restart-paginated-lookup"))
+                cases.put(op + "-paginated", row);
             if (row.get("name").asText().equals(op + "-success")) {
                 cases.putIfAbsent(op, row);
             } else if (row.get("name").asText().equals(op + "-workerUpdate")) {
@@ -1008,6 +1008,18 @@ class ResendFlowTest {
                             ContactPropertyReference.class);
                     verify(
                             dex,
+                            CreateWebhookFlow.class.cast(byType.get(CreateWebhookFlow.class)),
+                            cases.get("createWebhook"),
+                            CreateWebhookInput.class,
+                            WebhookReference.class);
+                    verify(
+                            dex,
+                            CreateEventFlow.class.cast(byType.get(CreateEventFlow.class)),
+                            cases.get("createEvent"),
+                            CreateEventInput.class,
+                            EventReference.class);
+                    verify(
+                            dex,
                             GetLogFlow.class.cast(byType.get(GetLogFlow.class)),
                             cases.get("getLog"),
                             GetLogInput.class,
@@ -1025,7 +1037,7 @@ class ResendFlowTest {
                             cases.get("listBroadcastClickedLinks"),
                             ListBroadcastClickedLinksInput.class,
                             BroadcastClickedLinkPage.class);
-                    JsonNode paginated = cases.get("paginated-segment");
+                    JsonNode paginated = cases.get("createSegment-paginated");
                     paginated.get("exchanges").forEach(paginatedExchanges::add);
                     verify(
                             dex,
@@ -1034,6 +1046,25 @@ class ResendFlowTest {
                             CreateSegmentInput.class,
                             SegmentReference.class);
                     assertTrue(paginatedExchanges.isEmpty());
+                    paginated = cases.get("createEvent-paginated");
+                    paginated.get("exchanges").forEach(paginatedExchanges::add);
+                    verify(
+                            dex,
+                            CreateEventFlow.class.cast(byType.get(CreateEventFlow.class)),
+                            paginated,
+                            CreateEventInput.class,
+                            EventReference.class);
+                    assertTrue(paginatedExchanges.isEmpty());
+                    paginated = cases.get("createWebhook-paginated");
+                    paginated.get("exchanges").forEach(paginatedExchanges::add);
+                    verify(
+                            dex,
+                            CreateWebhookFlow.class.cast(byType.get(CreateWebhookFlow.class)),
+                            paginated,
+                            CreateWebhookInput.class,
+                            WebhookReference.class);
+                    assertTrue(paginatedExchanges.isEmpty());
+
                     String recoveryId = "resend-read-back-" + UUID.randomUUID();
                     dex.startFlow(
                             SendBroadcastFlow.class.cast(byType.get(SendBroadcastFlow.class)),

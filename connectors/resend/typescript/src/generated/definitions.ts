@@ -2274,6 +2274,37 @@ export const BatchRemoveSuppressionsDefinition: MutationDefinition = {
 /** Manifest metadata for batchRemoveSuppressions. */
 export const BatchRemoveSuppressionsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for createWebhook. */
+export const CreateWebhookBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the webhook request. */
+export const CreateWebhookBranchCreated = CreateWebhookBranch.Created;
+/** Resend definitively rejected the request. */
+export const CreateWebhookBranchProviderRejected = CreateWebhookBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateWebhookBranchDefect = CreateWebhookBranch.Defect;
+/** Bounded sends ended without confirming the request. */
+export const CreateWebhookBranchUncertain = CreateWebhookBranch.Uncertain;
+/** Manifest definition for createWebhook. */
+export const CreateWebhookDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createWebhook" },
+  branches: [
+    { id: "created", description: "Resend completed the webhook request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createWebhook. */
+export const CreateWebhookMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getWebhook. */
 export const GetWebhookBranch = {
   Found: "found",
@@ -2525,6 +2556,37 @@ export const ReplayWebhookEventDefinition: MutationDefinition = {
 };
 /** Manifest metadata for replayWebhookEvent. */
 export const ReplayWebhookEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createEvent. */
+export const CreateEventBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Resend completed the event request. */
+export const CreateEventBranchCreated = CreateEventBranch.Created;
+/** Resend definitively rejected the request. */
+export const CreateEventBranchProviderRejected = CreateEventBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CreateEventBranchDefect = CreateEventBranch.Defect;
+/** Bounded sends ended without confirming the request. */
+export const CreateEventBranchUncertain = CreateEventBranch.Uncertain;
+/** Manifest definition for createEvent. */
+export const CreateEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createEvent" },
+  branches: [
+    { id: "created", description: "Resend completed the event request." },
+    { id: "providerRejected", description: "Resend definitively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "Bounded sends ended without confirming the request.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createEvent. */
+export const CreateEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getEvent. */
 export const GetEventBranch = {

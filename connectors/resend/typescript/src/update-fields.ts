@@ -496,3 +496,17 @@ export function createContactProperty(
   }
   return fields;
 }
+
+export function createWebhook(input: Models.CreateWebhookInput): Record<string, unknown> {
+  if (!input.endpoint.startsWith('https://') || !input.events?.length || input.events.some(isBlank))
+    throw new TypeError('an HTTPS endpoint and nonblank event types are required');
+  return { endpoint: input.endpoint, events: input.events };
+}
+
+export function createEvent(input: Models.CreateEventInput): Record<string, unknown> {
+  if (isBlank(input.name) || input.name.startsWith('resend:'))
+    throw new TypeError('invalid event name');
+  return input.schema == null
+    ? { name: input.name }
+    : { name: input.name, ...updateEvent({ identifier: '', schema: input.schema }) };
+}

@@ -677,6 +677,14 @@ impl Client {
     pub fn create_contact_property(self: &Arc<Self>) -> CreateContactPropertyOperation {
         CreateContactPropertyOperation(self.clone())
     }
+    /// Bind createWebhook to this Resend client.
+    pub fn create_webhook(self: &Arc<Self>) -> CreateWebhookOperation {
+        CreateWebhookOperation(self.clone())
+    }
+    /// Bind createEvent to this Resend client.
+    pub fn create_event(self: &Arc<Self>) -> CreateEventOperation {
+        CreateEventOperation(self.clone())
+    }
     /// Bind replyInboxThreadEmail to this client.
     pub fn reply_inbox_thread_email(self: &Arc<Self>) -> ReplyInboxThreadEmailOperation {
         ReplyInboxThreadEmailOperation(self.clone())

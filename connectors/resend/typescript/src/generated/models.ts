@@ -1205,6 +1205,18 @@ export interface RemovedSuppressionBatch {
   /** Data contains removal acknowledgements. */
   "data": Array<DeletedSuppression> | null;
 }
+/** CreateWebhookInput subscribes an HTTPS endpoint to provider events. */
+export interface CreateWebhookInput {
+  /** Endpoint is the publicly reachable HTTPS receiver URL. */
+  "endpoint": string;
+  /** Events contains the event types to deliver. */
+  "events": Array<string> | null;
+}
+/** WebhookReference identifies a created or changed webhook. */
+export interface WebhookReference {
+  /** ID is the provider webhook ID. */
+  "id": string;
+}
 /** GetWebhookInput selects one webhook. */
 export interface GetWebhookInput {
   /** ID is the webhook ID. */
@@ -1247,11 +1259,6 @@ export interface UpdateWebhookInput {
   "events"?: Array<string> | null | undefined;
   /** Status is enabled or disabled when non-nil. */
   "status"?: string | undefined;
-}
-/** WebhookReference identifies a created or changed webhook. */
-export interface WebhookReference {
-  /** ID is the provider webhook ID. */
-  "id": string;
 }
 /** DeleteWebhookInput selects a webhook for removal. */
 export interface DeleteWebhookInput {
@@ -1335,6 +1342,18 @@ export interface ReplayWebhookEventInput {
   /** EventID is the event to replay. */
   "eventId": string;
 }
+/** CreateEventInput declares a reusable automation event type. */
+export interface CreateEventInput {
+  /** Name is the event name and cannot use Resend's reserved prefix. */
+  "name": string;
+  /** Schema maps payload keys to string, number, boolean, or date. */
+  "schema"?: { [key: string]: string } | undefined;
+}
+/** EventReference identifies a created or changed event type. */
+export interface EventReference {
+  /** ID is the provider event ID. */
+  "id": string;
+}
 /** GetEventInput selects an event type by ID or name. */
 export interface GetEventInput {
   /** Identifier is the event ID or name. */
@@ -1375,11 +1394,6 @@ export interface UpdateEventInput {
   "schema": { [key: string]: string } | null;
   /** ClearSchema removes the provider schema instead of replacing it. */
   "clearSchema"?: boolean | undefined;
-}
-/** EventReference identifies a created or changed event type. */
-export interface EventReference {
-  /** ID is the provider event ID. */
-  "id": string;
 }
 /** DeleteEventInput selects an event type for removal. */
 export interface DeleteEventInput {
@@ -2991,6 +3005,17 @@ export const RemovedSuppressionBatchSchema = z.strictObject({
   "data": z.array(DeletedSuppressionSchema).nullable(),
 }) satisfies z.ZodType<RemovedSuppressionBatch>;
 
+/** Runtime validator for CreateWebhookInput. */
+export const CreateWebhookInputSchema = z.strictObject({
+  "endpoint": z.string(),
+  "events": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<CreateWebhookInput>;
+
+/** Runtime validator for WebhookReference. */
+export const WebhookReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<WebhookReference>;
+
 /** Runtime validator for GetWebhookInput. */
 export const GetWebhookInputSchema = z.strictObject({
   "id": z.string(),
@@ -3024,11 +3049,6 @@ export const UpdateWebhookInputSchema = z.strictObject({
   "events": z.array(z.string()).nullable().optional(),
   "status": z.string().optional(),
 }) satisfies z.ZodType<UpdateWebhookInput>;
-
-/** Runtime validator for WebhookReference. */
-export const WebhookReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<WebhookReference>;
 
 /** Runtime validator for DeleteWebhookInput. */
 export const DeleteWebhookInputSchema = z.strictObject({
@@ -3096,6 +3116,17 @@ export const ReplayWebhookEventInputSchema = z.strictObject({
   "eventId": z.string(),
 }) satisfies z.ZodType<ReplayWebhookEventInput>;
 
+/** Runtime validator for CreateEventInput. */
+export const CreateEventInputSchema = z.strictObject({
+  "name": z.string(),
+  "schema": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<CreateEventInput>;
+
+/** Runtime validator for EventReference. */
+export const EventReferenceSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<EventReference>;
+
 /** Runtime validator for GetEventInput. */
 export const GetEventInputSchema = z.strictObject({
   "identifier": z.string(),
@@ -3128,11 +3159,6 @@ export const UpdateEventInputSchema = z.strictObject({
   "schema": z.record(z.string(), z.string()).nullable().default(null),
   "clearSchema": z.boolean().optional(),
 }) satisfies z.ZodType<UpdateEventInput>;
-
-/** Runtime validator for EventReference. */
-export const EventReferenceSchema = z.strictObject({
-  "id": z.string(),
-}) satisfies z.ZodType<EventReference>;
 
 /** Runtime validator for DeleteEventInput. */
 export const DeleteEventInputSchema = z.strictObject({

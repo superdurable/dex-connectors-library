@@ -75,4 +75,25 @@ final class ResourceCreationFields {
         }
         return fields;
     }
+
+    static ObjectNode event(CreateEventInput input) {
+        if (ResendClient.isBlank(input.name) || input.name.startsWith("resend:"))
+            throw new IllegalArgumentException("invalid event name");
+        ObjectNode fields = ResendClient.JSON.createObjectNode().put("name", input.name);
+        if (input.schema != null)
+            fields.setAll(
+                    ResourceUpdateFields.event(new UpdateEventInput("", input.schema, false)));
+        return fields;
+    }
+
+    static ObjectNode webhook(CreateWebhookInput input) {
+        if (!input.endpoint.startsWith("https://")
+                || input.events.isEmpty()
+                || input.events.stream().anyMatch(ResendClient::isBlank))
+            throw new IllegalArgumentException(
+                    "an HTTPS endpoint and nonblank event types are required");
+        ObjectNode fields = ResendClient.JSON.createObjectNode().put("endpoint", input.endpoint);
+        fields.set("events", ResendClient.JSON.valueToTree(input.events));
+        return fields;
+    }
 }

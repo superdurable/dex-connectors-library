@@ -212,6 +212,8 @@ fn replay_go_worker_queries() {
             "createContactProperty" => {
                 replay_limited(client.create_contact_property(), &call, scenario, &recorded)
             }
+            "createWebhook" => replay_limited(client.create_webhook(), &call, scenario, &recorded),
+            "createEvent" => replay_limited(client.create_event(), &call, scenario, &recorded),
             "getEmail" => replay(client.get_email(), &call, scenario),
             "listEmails" => replay(client.list_emails(), &call, scenario),
             "getTemplate" => replay(client.get_template(), &call, scenario),

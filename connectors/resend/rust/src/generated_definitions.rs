@@ -1677,6 +1677,30 @@ impl BatchRemoveSuppressions {
     }
 }
 
+pub struct CreateWebhook;
+
+impl CreateWebhook {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createWebhook"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend completed the webhook request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
 pub struct GetWebhook;
 
 impl GetWebhook {
@@ -1847,6 +1871,30 @@ impl ReplayWebhookEvent {
             operation: sdk::OperationRef::new(r"resend", r"replayWebhookEvent"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"replayed", r"Resend completed the webhook request.", false),
+                sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
+                sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
+                sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),
+            ]),
+            step_defaults: sdk::StepDefaults {
+                execute_method_timeout: Duration::from_nanos(30000000000),
+                heartbeat_timeout: Duration::from_nanos(0),
+                execute_durability: sdk::ExecuteDurability::Sync,
+                execute_retry: Some(sdk::default_connector_step_execute_retry_policy()),
+            },
+            repeat_on_unknown: Some(sdk::RepeatOnUnknown::Limited),
+            max_sends: 3,
+        }
+    }
+}
+
+pub struct CreateEvent;
+
+impl CreateEvent {
+    pub fn definition() -> sdk::MutationDefinition {
+        sdk::MutationDefinition {
+            operation: sdk::OperationRef::new(r"resend", r"createEvent"),
+            branches: Some(vec![
+                sdk::BranchDefinition::new(r"created", r"Resend completed the event request.", false),
                 sdk::BranchDefinition::new(r"providerRejected", r"Resend definitively rejected the request.", true),
                 sdk::BranchDefinition::new(r"defect", r"Local input or credentials are invalid.", true),
                 sdk::BranchDefinition::new(r"uncertain", r"Bounded sends ended without confirming the request.", true),

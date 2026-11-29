@@ -118037,6 +118037,848 @@
       },
       "name": "createEvent-invalid-schema-blank-key",
       "operation": "createEvent"
+    },
+    {
+      "attempts": 3,
+      "callId": "42138037-3438-588a-b075-01b3a68e726c",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events",
+          "requestBody": {
+            "name": "order.paid",
+            "schema": {
+              "__proto__": "string",
+              "Ä": "date"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"data\": [{\"name\": \"order.paid\", \"schema\": {\"__proto__\": \"string\", \"Ä\": \"date\"}, \"id\": \"cursor +/1\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "cursor +/1"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"data\": [{\"name\": \"order.paid\", \"schema\": {\"__proto__\": \"string\", \"Ä\": \"date\"}, \"id\": \"cursor +/1\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"name\": \"order.paid\", \"schema\": {\"__proto__\": \"string\", \"Ä\": \"date\"}, \"id\": \"second\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "cursor +/1"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"event\",\"id\":\"event-1\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events",
+          "requestBody": {
+            "name": "order.paid",
+            "schema": {
+              "__proto__": "string",
+              "Ä": "date"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "42138037-3438-588a-b075-01b3a68e726c",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "event-1"
+        },
+        "requestCount": 6,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "42138037-3438-588a-b075-01b3a68e726c",
+      "input": {
+        "name": "order.paid",
+        "schema": {
+          "__proto__": "string",
+          "Ä": "date"
+        }
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "42138037-3438-588a-b075-01b3a68e726c",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createEvent-restart-paginated-lookup",
+      "operation": "createEvent"
+    },
+    {
+      "callId": "42138037-3438-588a-b075-01b3a68e726c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"name\": \"match\", \"id\": \"first\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"id\": \"wrong\", \"name\": \"match\", \"schema\": {}}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "first"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "wrong"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "42138037-3438-588a-b075-01b3a68e726c",
+      "input": {
+        "name": "match"
+      },
+      "name": "createEvent-omitted-is-not-empty",
+      "operation": "createEvent",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "42138037-3438-588a-b075-01b3a68e726c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "42138037-3438-588a-b075-01b3a68e726c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"name\": \"match\", \"schema\": {}, \"id\": \"first\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"id\": \"wrong\", \"name\": \"match\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "first"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "wrong"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "42138037-3438-588a-b075-01b3a68e726c",
+      "input": {
+        "name": "match",
+        "schema": {}
+      },
+      "name": "createEvent-empty-is-not-omitted",
+      "operation": "createEvent",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "42138037-3438-588a-b075-01b3a68e726c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "42138037-3438-588a-b075-01b3a68e726c",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"name\": \"match\", \"schema\": {\"KeY\": \"number\"}, \"id\": \"first\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"id\": \"wrong\", \"name\": \"match\", \"schema\": {\"key\": \"number\"}}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "first"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/events",
+          "query": {
+            "after": [
+              "wrong"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "42138037-3438-588a-b075-01b3a68e726c",
+      "input": {
+        "name": "match",
+        "schema": {
+          "KeY": "number"
+        }
+      },
+      "name": "createEvent-field-case-is-significant",
+      "operation": "createEvent",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "42138037-3438-588a-b075-01b3a68e726c",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 3,
+      "callId": "6566ec99-ab78-569a-8b9c-b596078a3efb",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks",
+          "requestBody": {
+            "endpoint": "https://hooks.example.test/resend",
+            "events": [
+              "email.sent",
+              "email.delivered"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"data\": [{\"endpoint\": \"https://hooks.example.test/resend\", \"events\": [\"email.sent\", \"email.delivered\"], \"id\": \"cursor +/1\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/webhooks",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/webhooks",
+          "query": {
+            "after": [
+              "cursor +/1"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"data\": [{\"endpoint\": \"https://hooks.example.test/resend\", \"events\": [\"email.sent\", \"email.delivered\"], \"id\": \"cursor +/1\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/webhooks",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"endpoint\": \"https://hooks.example.test/resend\", \"events\": [\"email.sent\", \"email.delivered\"], \"id\": \"second\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/webhooks",
+          "query": {
+            "after": [
+              "cursor +/1"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"object\":\"webhook\",\"id\":\"webhook-1\",\"signing_secret\":\"whsec_test_only\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/webhooks",
+          "requestBody": {
+            "endpoint": "https://hooks.example.test/resend",
+            "events": [
+              "email.sent",
+              "email.delivered"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "6566ec99-ab78-569a-8b9c-b596078a3efb",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "webhook-1"
+        },
+        "requestCount": 6,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6566ec99-ab78-569a-8b9c-b596078a3efb",
+      "input": {
+        "endpoint": "https://hooks.example.test/resend",
+        "events": [
+          "email.sent",
+          "email.delivered"
+        ]
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "6566ec99-ab78-569a-8b9c-b596078a3efb",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createWebhook-restart-paginated-lookup",
+      "operation": "createWebhook"
+    },
+    {
+      "callId": "6566ec99-ab78-569a-8b9c-b596078a3efb",
+      "exchanges": [
+        {
+          "body": "{\"data\": [{\"endpoint\": \"https://hooks.example.test/resend\", \"events\": [\"a\", \"b\"], \"id\": \"first\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/webhooks",
+          "query": {
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": [{\"endpoint\": \"https://hooks.example.test/resend\", \"events\": [\"b\", \"a\"], \"id\": \"second\"}], \"has_more\": true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/webhooks",
+          "query": {
+            "after": [
+              "first"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/webhooks",
+          "query": {
+            "after": [
+              "second"
+            ],
+            "limit": [
+              "100"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-token"
+            ],
+            "User-Agent": [
+              "superdurable-resend/0.1"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 3,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6566ec99-ab78-569a-8b9c-b596078a3efb",
+      "input": {
+        "endpoint": "https://hooks.example.test/resend",
+        "events": [
+          "a",
+          "b"
+        ]
+      },
+      "name": "createWebhook-event-order-is-significant",
+      "operation": "createWebhook",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "6566ec99-ab78-569a-8b9c-b596078a3efb",
+        "sendCount": 3,
+        "state": "claimed"
+      }
     }
   ],
   "schemaVersion": 1

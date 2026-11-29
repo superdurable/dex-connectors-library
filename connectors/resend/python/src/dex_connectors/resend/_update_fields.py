@@ -490,3 +490,22 @@ def create_contact_property(value: models.CreateContactPropertyInput) -> dict[st
             update_contact_property(models.UpdateContactPropertyInput(fallback_value=value.fallback_value))
         )
     return fields
+
+
+def create_webhook(value: models.CreateWebhookInput) -> dict[str, object]:
+    if (
+        not value.endpoint.startswith("https://")
+        or not value.events
+        or any(not event.strip(_GO_SPACE) for event in value.events)
+    ):
+        raise ValueError("an HTTPS endpoint and nonblank event types are required")
+    return {"endpoint": value.endpoint, "events": list(value.events)}
+
+
+def create_event(value: models.CreateEventInput) -> dict[str, object]:
+    if not value.name.strip(_GO_SPACE) or value.name.startswith("resend:"):
+        raise ValueError("invalid event name")
+    fields: dict[str, object] = {"name": value.name}
+    if value.schema is not None:
+        fields.update(update_event(models.UpdateEventInput(schema=value.schema)))
+    return fields

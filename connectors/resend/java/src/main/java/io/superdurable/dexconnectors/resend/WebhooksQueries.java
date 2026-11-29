@@ -15,7 +15,7 @@ import java.util.*;
 final class WebhooksQueries {
     private WebhooksQueries() {}
 
-    private static Webhook decodeWebhook(JsonNode fields) {
+    static Webhook decodeWebhook(JsonNode fields) {
         return new Webhook(
                 text(field(fields, "id")),
                 text(field(fields, "endpoint")),

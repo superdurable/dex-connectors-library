@@ -141,6 +141,8 @@ CREATE_INBOX_LABEL_OPERATION_ID = "createInboxLabel"
 CREATE_SEGMENT_OPERATION_ID = "createSegment"
 CREATE_TOPIC_OPERATION_ID = "createTopic"
 CREATE_CONTACT_PROPERTY_OPERATION_ID = "createContactProperty"
+CREATE_WEBHOOK_OPERATION_ID = "createWebhook"
+CREATE_EVENT_OPERATION_ID = "createEvent"
 ADDED = "added"
 CANCELLED = "cancelled"
 CREATED = "created"
@@ -2173,6 +2175,40 @@ CREATE_CONTACT_PROPERTY_DEFINITION = MutationDefinition(
         BranchDefinition(UNCERTAIN, "Resend may have created the property but read-back could not confirm it after the send cap.", True),
         BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
         BranchDefinition(DEFECT, "Local input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_WEBHOOK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_WEBHOOK_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend completed the webhook request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+CREATE_EVENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_EVENT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Resend completed the event request.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Resend definitively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+        BranchDefinition(UNCERTAIN, "Bounded sends ended without confirming the request.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

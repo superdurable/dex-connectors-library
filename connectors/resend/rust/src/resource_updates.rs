@@ -1059,14 +1059,7 @@ impl UpdateEventInput {
     fn update_fields(&self) -> Option<Value> {
         match (&self.schema, self.clear_schema) {
             (None, true) => Some(json!({"schema":null})),
-            (Some(schema), false)
-                if schema.iter().all(|(key, kind)| {
-                    !key.trim().is_empty()
-                        && matches!(kind.as_str(), "string" | "number" | "boolean" | "date")
-                }) =>
-            {
-                Some(json!({"schema":schema}))
-            }
+            (Some(schema), false) if valid_event_schema(schema) => Some(json!({"schema":schema})),
             _ => None,
         }
     }
@@ -1346,4 +1339,10 @@ impl UpdateContactTopicsInput {
         }
         Some(json!({"topics":topics}))
     }
+}
+
+pub(super) fn valid_event_schema(schema: &std::collections::BTreeMap<String, String>) -> bool {
+    schema.iter().all(|(key, kind)| {
+        !key.trim().is_empty() && matches!(kind.as_str(), "string" | "number" | "boolean" | "date")
+    })
 }

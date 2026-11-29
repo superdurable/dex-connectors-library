@@ -196,15 +196,18 @@ async def test_resource_flows_retry_and_return_go_outputs(tmp_path: Path) -> Non
                 assert result.status == dex.FlowStatus.COMPLETED, (operation, result.error_message)
                 assert result.single_output(dict[str, Any]) == row["expected"]["output"], operation
             assert provider.attempts == dict.fromkeys(provider.replies, 2)
-            recovery = next(row for row in rows if row["name"] == "createSegment-restart-paginated-lookup")
-            provider.recorded_exchanges = recovery["exchanges"].copy()
-            flow_id = f"resend-paginated-{uuid4().hex}"
-            await client.start_flow(
-                flows["createSegment"], flow_id, resend.CreateSegmentInput(**recovery["input"])
-            )
-            result = await client.wait_for_flow(flow_id, timedelta(seconds=30))
-            assert result.single_output(dict[str, Any]) == recovery["expected"]["output"]
-            assert provider.recorded_exchanges == []
+            for operation, input_type in (
+                ("createSegment", resend.CreateSegmentInput),
+                ("createWebhook", resend.CreateWebhookInput),
+                ("createEvent", resend.CreateEventInput),
+            ):
+                recovery = next(row for row in rows if row["name"] == operation + "-restart-paginated-lookup")
+                provider.recorded_exchanges = recovery["exchanges"].copy()
+                flow_id = f"resend-paginated-{uuid4().hex}"
+                await client.start_flow(flows[operation], flow_id, input_type(**recovery["input"]))
+                result = await client.wait_for_flow(flow_id, timedelta(seconds=30))
+                assert result.single_output(dict[str, Any]) == recovery["expected"]["output"]
+                assert provider.recorded_exchanges == []
             provider.recorded_exchanges = None
             provider.replies[("POST", "/broadcasts/recovery-broadcast/send", ())] = (
                 b'{"id":"recovery-broadcast"}'

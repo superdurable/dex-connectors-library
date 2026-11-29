@@ -39,7 +39,7 @@ pub struct Event {
     /// UpdatedAt is the optional update timestamp.
     pub updated_at: String,
 }
-fn decode_event(fields: &ProviderFields) -> Option<Event> {
+pub(super) fn decode_event(fields: &ProviderFields) -> Option<Event> {
     Some(Event {
         id: fields.value_or_default("id")?,
         name: fields.value_or_default("name")?,

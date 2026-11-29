@@ -11,10 +11,12 @@ import io.superdurable.dexconnectors.resend.ResourceActionModels.DomainReference
 import io.superdurable.dexconnectors.resend.ResourceCreationModels.*;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.ContactPropertyReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.ContactReference;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.EventReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.InboxLabelReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.InboxReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.SegmentReference;
 import io.superdurable.dexconnectors.resend.ResourceUpdateModels.TopicReference;
+import io.superdurable.dexconnectors.resend.ResourceUpdateModels.WebhookReference;
 import io.superdurable.dexconnectors.sdk.*;
 
 import java.util.function.Function;
@@ -425,5 +427,75 @@ public final class ResourceCreationSteps {
                 connection,
                 mapInput,
                 CreateContactPropertyResult::new);
+    }
+
+    /** Concrete Dex Step input for the createWebhook result. */
+    public static final class CreateWebhookResult extends MutationResult<WebhookReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public CreateWebhookResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") WebhookReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createWebhook action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateWebhookInput, WebhookReference, CreateWebhookResult>
+                    newCreateWebhookStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateWebhookInput, WebhookReference> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateWebhookInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateWebhookResult::new);
+    }
+
+    /** Concrete Dex Step input for the createEvent result. */
+    public static final class CreateEventResult extends MutationResult<EventReference> {
+        /** Restore the selected branch, value, receipt and failure from Dex. */
+        @JsonCreator
+        public CreateEventResult(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") EventReference value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Bind the createEvent action to a named Resend connection and its branch targets. */
+    public static <I>
+            MutationStep.ConfigBuilder<I, CreateEventInput, EventReference, CreateEventResult>
+                    newCreateEventStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<CreateEventInput, EventReference> operation,
+                            ConnectionRef connection,
+                            Function<I, CreateEventInput> mapInput) {
+        if (!"resend".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Resend connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                CreateEventResult::new);
     }
 }

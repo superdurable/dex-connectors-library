@@ -122,6 +122,8 @@ import { CreateInboxLabelFlow } from './create-inbox-label.js';
 import { CreateSegmentFlow } from './create-segment.js';
 import { CreateTopicFlow } from './create-topic.js';
 import { CreateContactPropertyFlow } from './create-contact-property.js';
+import { CreateWebhookFlow } from './create-webhook.js';
+import { CreateEventFlow } from './create-event.js';
 import { GetLogFlow } from './get-log.js';
 import { ListWebhookEventAttemptsFlow } from './list-webhook-event-attempts.js';
 import { GetInboxFlow } from './get-inbox.js';
@@ -218,6 +220,8 @@ export function resourceFlows(connection: Connection) {
     createSegment: new CreateSegmentFlow(connection),
     createTopic: new CreateTopicFlow(connection),
     createContactProperty: new CreateContactPropertyFlow(connection),
+    createWebhook: new CreateWebhookFlow(connection),
+    createEvent: new CreateEventFlow(connection),
     getLog: new GetLogFlow(connection),
     listWebhookEventAttempts: new ListWebhookEventAttemptsFlow(connection),
     getInbox: new GetInboxFlow(connection),

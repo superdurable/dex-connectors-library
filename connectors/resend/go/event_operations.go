@@ -19,7 +19,7 @@ type CreateEventInput struct {
 	// Name is the event name and cannot use Resend's reserved prefix.
 	Name string `json:"name"`
 	// Schema maps payload keys to string, number, boolean, or date.
-	Schema map[string]string `json:"schema,omitempty"`
+	Schema map[string]string `json:"schema,omitempty" connectorInputDefault:"absent"`
 }
 
 // GetEventInput selects an event type by ID or name.

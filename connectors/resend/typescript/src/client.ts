@@ -1446,6 +1446,34 @@ export class ResendClient {
     );
   }
 
+  /** Bind createWebhook with provider read-back and a bounded resend policy. */
+  createWebhook(): Mutation<Models.CreateWebhookInput, Models.WebhookReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateWebhookDefinition,
+      () => '/webhooks',
+      records.decodeWebhookReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createWebhook,
+      lookups.createWebhook,
+    );
+  }
+
+  /** Bind createEvent with provider read-back and a bounded resend policy. */
+  createEvent(): Mutation<Models.CreateEventInput, Models.EventReference> {
+    return new ResendLimitedWrite(
+      this,
+      definitions.CreateEventDefinition,
+      () => '/events',
+      records.decodeEventReference,
+      () => ({ id: '' }),
+      'created',
+      updates.createEvent,
+      lookups.createEvent,
+    );
+  }
+
   /** Bind the getLog query to this client. */
   getLog(): Query<Models.GetLogInput, Models.RequestLog> {
     return new ResendResourceQuery(

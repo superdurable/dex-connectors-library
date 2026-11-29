@@ -358,6 +358,8 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
       flows.createContactProperty,
       models.CreateContactPropertyInputSchema,
     );
+    await verify('createWebhook', flows.createWebhook, models.CreateWebhookInputSchema);
+    await verify('createEvent', flows.createEvent, models.CreateEventInputSchema);
     await verify('getLog', flows.getLog, models.GetLogInputSchema);
     await verify(
       'listWebhookEventAttempts',
@@ -398,11 +400,28 @@ it('retries every resource operation over HTTP and returns its recorded Go outpu
     await verify('getInboxThread', flows.getInboxThread, models.GetInboxThreadInputSchema);
     await verify('getDomainClaim', flows.getDomainClaim, models.GetDomainClaimInputSchema);
     expect(attempts).toEqual(new Map([...replies.keys()].map((k) => [k, 2])));
-    const recovery = rows.find((row) => row.name === 'createSegment-restart-paginated-lookup')!;
-    recordedExchanges = [...recovery.exchanges];
-    cases.set('createSegment', recovery);
-    await verify('createSegment', flows.createSegment, models.CreateSegmentInputSchema);
-    expect(recordedExchanges).toEqual([]);
+    async function verifyPaginatedRecovery<I>(
+      op: string,
+      flow: Flow<I>,
+      schema: { parse(value: unknown): I },
+    ): Promise<void> {
+      const recovery = rows.find((row) => row.name === op + '-restart-paginated-lookup')!;
+      recordedExchanges = [...recovery.exchanges];
+      cases.set(op, recovery);
+      await verify(op, flow, schema);
+      expect(recordedExchanges).toEqual([]);
+    }
+    await verifyPaginatedRecovery(
+      'createSegment',
+      flows.createSegment,
+      models.CreateSegmentInputSchema,
+    );
+    await verifyPaginatedRecovery('createEvent', flows.createEvent, models.CreateEventInputSchema);
+    await verifyPaginatedRecovery(
+      'createWebhook',
+      flows.createWebhook,
+      models.CreateWebhookInputSchema,
+    );
     recordedExchanges = undefined;
     replies.set(
       key('POST', '/broadcasts/recovery-broadcast/send', []),

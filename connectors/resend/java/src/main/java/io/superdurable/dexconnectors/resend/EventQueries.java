@@ -15,7 +15,7 @@ import java.util.*;
 final class EventQueries {
     private EventQueries() {}
 
-    private static Event decodeEvent(JsonNode fields) {
+    static Event decodeEvent(JsonNode fields) {
         return new Event(
                 text(field(fields, "id")),
                 text(field(fields, "name")),

@@ -149,6 +149,8 @@ class _OperationBindings(TypedDict, total=False):
     create_segment: Mutation[models.CreateSegmentInput, models.SegmentReference]
     create_topic: Mutation[models.CreateTopicInput, models.TopicReference]
     create_contact_property: Mutation[models.CreateContactPropertyInput, models.ContactPropertyReference]
+    create_webhook: Mutation[models.CreateWebhookInput, models.WebhookReference]
+    create_event: Mutation[models.CreateEventInput, models.EventReference]
     get_log: Query[models.GetLogInput, models.RequestLog]
     get_template: Query[models.GetTemplateInput, models.Template]
     list_templates: Query[models.ListTemplatesInput, models.TemplatePage]
@@ -791,6 +793,15 @@ class Connection(_GeneratedConnection):
                 client,
                 Client.create_contact_property,
                 definitions.CREATE_CONTACT_PROPERTY_DEFINITION,
+            ),
+            create_webhook=_mutation(
+                queries.get("create_webhook"),
+                client,
+                Client.create_webhook,
+                definitions.CREATE_WEBHOOK_DEFINITION,
+            ),
+            create_event=_mutation(
+                queries.get("create_event"), client, Client.create_event, definitions.CREATE_EVENT_DEFINITION
             ),
             get_log=_query(queries.get("get_log"), client, Client.get_log, definitions.GET_LOG_DEFINITION),
             get_template=_query(

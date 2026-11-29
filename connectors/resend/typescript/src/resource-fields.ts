@@ -647,22 +647,22 @@ export function decodeContactPropertyPage(value: unknown): Models.ContactPropert
 }
 
 /** Read the public Event fields from a Resend response. */
-export function decodeEvent(value: unknown): Models.Event {
+export function decodeEvent(value: unknown, preserveNilSchema = false): Models.Event {
   const row = fields(value);
   return {
     id: text(row.id),
     name: text(row.name),
-    schema: eventSchema(row.schema),
+    schema: preserveNilSchema && row.schema == null ? null : eventSchema(row.schema),
     created_at: text(row.created_at),
     updated_at: text(row.updated_at),
   };
 }
 
 /** Read the public EventPage fields from a Resend response. */
-export function decodeEventPage(value: unknown): Models.EventPage {
+export function decodeEventPage(value: unknown, preserveNilSchema = false): Models.EventPage {
   const row = fields(value);
   return {
-    data: items(row.data, decodeEvent, true),
+    data: items(row.data, (item) => decodeEvent(item, preserveNilSchema), true),
     has_more: flag(row.has_more),
   };
 }

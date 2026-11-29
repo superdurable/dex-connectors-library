@@ -1503,6 +1503,34 @@ public final class ResendClient {
                 this::lookupCreateContactProperty);
     }
 
+    /** Bind createWebhook with collection read-back and a bounded resend policy. */
+    public Mutation<CreateWebhookInput, WebhookReference> createWebhook() {
+        return new ResourceMutation<>(
+                "createWebhook",
+                new WebhookReference(""),
+                input -> input == null ? null : "/webhooks",
+                "POST",
+                "created",
+                (input, fields) -> new WebhookReference(requiredResourceId(fields, "id")),
+                ResourceCreationFields::webhook,
+                false,
+                this::lookupCreateWebhook);
+    }
+
+    /** Bind createEvent with paginated schema verification and bounded resends. */
+    public Mutation<CreateEventInput, EventReference> createEvent() {
+        return new ResourceMutation<>(
+                "createEvent",
+                new EventReference(""),
+                input -> input == null ? null : "/events",
+                "POST",
+                "created",
+                (input, fields) -> new EventReference(requiredResourceId(fields, "id")),
+                ResourceCreationFields::event,
+                false,
+                this::lookupCreateEvent);
+    }
+
     /** Bind createContact with provider read-back and bounded retries. */
     public Mutation<CreateContactInput, ContactReference> createContact() {
         return new ResourceMutation<>(
@@ -1802,19 +1830,78 @@ public final class ResendClient {
             Function<T, String> identifier,
             java.util.function.Predicate<T> matches)
             throws IOException, InterruptedException, ResourceCredentialFailure {
+        scanCollection(call, path, decoder, identifier, matches, false);
+    }
+
+    private <T> void scanCollection(
+            Call call,
+            String path,
+            Function<JsonNode, T> decoder,
+            Function<T, String> identifier,
+            java.util.function.Predicate<T> matches,
+            boolean requireUnique)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        boolean hasIdentifiedMatch = false;
         String after = "";
         for (int pageNumber = 0; pageNumber < 100; pageNumber++) {
             JsonNode fields = lookupResource(call, path + pageQuery(100, after, false));
             if (fields == null) throw new IOException("resource collection unavailable");
             List<T> rows = page(fields, decoder);
             boolean more = flag(fields, "has_more");
-            if (rows.stream().anyMatch(matches) || !more) return;
+            for (T row : rows) {
+                if (matches.test(row)) {
+                    if (!requireUnique || hasIdentifiedMatch) return;
+                    hasIdentifiedMatch = !identifier.apply(row).isEmpty();
+                }
+            }
+            if (!more) return;
             if (rows.isEmpty()) throw new IOException("empty page with continuation");
             String next = identifier.apply(rows.get(rows.size() - 1));
             if (next.equals(after)) throw new IOException("collection cursor did not advance");
             after = next;
         }
         throw new IOException("collection exceeded read-back page limit");
+    }
+
+    private void lookupCreateEvent(Call call, CreateEventInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        scanCollection(
+                call,
+                "/events",
+                row -> {
+                    Event event = EventQueries.decodeEvent(row);
+                    JsonNode schema = field(row, "schema");
+                    boolean matchesSchema =
+                            (schema == null || schema.isNull())
+                                    ? input.schema == null
+                                    : event.schema.equals(input.schema);
+                    return new EventCandidate(
+                            event.id, event.name.equals(input.name) && matchesSchema);
+                },
+                candidate -> candidate.id,
+                candidate -> candidate.matches,
+                true);
+    }
+
+    private static final class EventCandidate {
+        final String id;
+        final boolean matches;
+
+        EventCandidate(String id, boolean matches) {
+            this.id = id;
+            this.matches = matches;
+        }
+    }
+
+    private void lookupCreateWebhook(Call call, CreateWebhookInput input)
+            throws IOException, InterruptedException, ResourceCredentialFailure {
+        scanCollection(
+                call,
+                "/webhooks",
+                WebhooksQueries::decodeWebhook,
+                row -> row.id,
+                row -> input.endpoint.equals(row.endpoint) && input.events.equals(row.events),
+                true);
     }
 
     private void lookupCreateSegment(Call call, CreateSegmentInput input)

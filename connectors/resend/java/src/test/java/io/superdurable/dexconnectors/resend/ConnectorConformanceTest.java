@@ -246,6 +246,22 @@ class ConnectorConformanceTest {
                         scenario,
                         provider);
                 return;
+            case "createWebhook":
+                replayLimited(
+                        client.createWebhook(),
+                        call,
+                        JSON.treeToValue(input, CreateWebhookInput.class),
+                        scenario,
+                        provider);
+                return;
+            case "createEvent":
+                replayLimited(
+                        client.createEvent(),
+                        call,
+                        JSON.treeToValue(input, CreateEventInput.class),
+                        scenario,
+                        provider);
+                return;
             case "getEmail":
                 attempt =
                         client.getEmail()

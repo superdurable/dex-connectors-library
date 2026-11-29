@@ -3,9 +3,9 @@
 
 use crate::{
     BroadcastReference, Client, ContactPropertyReference, ContactReference, DomainClaim,
-    DomainReference, InboxLabelReference, InboxReference, SegmentReference, TopicReference,
-    generated_definitions, provider_fields::ProviderFields, resource_actions::acknowledged_id,
-    resource_query_parameters::segment,
+    DomainReference, EventReference, InboxLabelReference, InboxReference, SegmentReference,
+    TopicReference, WebhookReference, generated_definitions, provider_fields::ProviderFields,
+    resource_actions::acknowledged_id, resource_query_parameters::segment,
 };
 use dex_connectors_sdk::{
     Call, CallId, FailureKind, IdempotencyKey, Mutation, MutationAttempt, MutationDefinition,
@@ -1008,7 +1008,7 @@ fn scan_collection<Row>(
     path: &str,
     decode: impl Fn(&ProviderFields) -> Option<Row>,
     identifier: impl Fn(&Row) -> &str,
-    matches: impl Fn(&Row) -> bool,
+    mut matches: impl FnMut(&Row) -> bool,
 ) -> Result<(), ()> {
     let mut page = crate::PageInput {
         limit: 100,
@@ -1021,7 +1021,7 @@ fn scan_collection<Row>(
                 crate::queries::decode_page(fields, &decode)
             })?
             .ok_or(())?;
-        if rows.iter().any(&matches) || !more {
+        if rows.iter().any(&mut matches) || !more {
             return Ok(());
         }
         let next = identifier(rows.last().ok_or(())?);
@@ -1031,4 +1031,191 @@ fn scan_collection<Row>(
         page.after = next.to_owned();
     }
     Err(())
+}
+
+/// Input for createWebhook.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateWebhookInput {
+    /// Endpoint is the publicly reachable HTTPS receiver URL.
+    #[serde(deserialize_with = "null_as_default")]
+    pub endpoint: String,
+    /// Events contains the event types to deliver.
+    #[serde(deserialize_with = "null_as_default")]
+    pub events: Vec<String>,
+}
+impl CreateWebhookInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        (self.endpoint.starts_with("https://")
+            && !self.events.is_empty()
+            && self.events.iter().all(|event| !event.trim().is_empty()))
+        .then(|| {
+            creation_request(
+                "/webhooks",
+                json!({"endpoint":self.endpoint,"events":self.events}),
+            )
+        })
+    }
+
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        let mut has_identified_match = false;
+        scan_collection(
+            client,
+            call,
+            "/webhooks",
+            crate::webhooks::decode_webhook,
+            |row| &row.id,
+            |row| {
+                if row.endpoint != self.endpoint || row.events != self.events {
+                    return false;
+                }
+                if has_identified_match {
+                    return true;
+                }
+                has_identified_match = !row.id.is_empty();
+                false
+            },
+        )
+    }
+}
+
+/// The createWebhook mutation bound to a Resend client.
+pub struct CreateWebhookOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateWebhookOperation {
+    type Input = CreateWebhookInput;
+    type Output = WebhookReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateWebhook::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createWebhook",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| WebhookReference { id }),
+        )
+    }
+}
+/// Bind createWebhook to a named Resend connection and its branch targets.
+pub fn new_create_webhook_step<I>(
+    config: MutationStepConfig<I, CreateWebhookOperation>,
+) -> Result<MutationStep<I, CreateWebhookOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
+}
+
+/// Input for createEvent.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CreateEventInput {
+    /// Name is the event name and cannot use Resend's reserved prefix.
+    #[serde(deserialize_with = "null_as_default")]
+    pub name: String,
+    /// Schema maps payload keys to string, number, boolean, or date.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub schema: Option<std::collections::BTreeMap<String, String>>,
+}
+impl CreateEventInput {
+    fn request(&self) -> Option<(String, Option<Vec<u8>>)> {
+        if self.name.trim().is_empty() || self.name.starts_with("resend:") {
+            return None;
+        }
+        let mut fields = json!({"name":self.name});
+        if let Some(schema) = &self.schema {
+            if !crate::resource_updates::valid_event_schema(schema) {
+                return None;
+            }
+            fields["schema"] = json!(schema);
+        }
+        Some(creation_request("/events", fields))
+    }
+
+    fn read_back(&self, client: &Client, call: &Call<'_>) -> Result<(), ()> {
+        let mut has_identified_match = false;
+        scan_collection(
+            client,
+            call,
+            "/events",
+            |fields| {
+                let event = crate::event_queries::decode_event(fields)?;
+                let has_schema = fields
+                    .optional::<serde::de::IgnoredAny>("schema")
+                    .ok()?
+                    .is_some();
+                let matches = self.name == event.name
+                    && self.schema.as_ref() == has_schema.then_some(&event.schema);
+                Some((event.id, matches))
+            },
+            |candidate| &candidate.0,
+            |candidate| {
+                if !candidate.1 {
+                    return false;
+                }
+                if has_identified_match {
+                    return true;
+                }
+                has_identified_match = !candidate.0.is_empty();
+                false
+            },
+        )
+    }
+}
+
+/// The createEvent mutation bound to a Resend client.
+pub struct CreateEventOperation(pub(crate) Arc<Client>);
+impl Mutation for CreateEventOperation {
+    type Input = CreateEventInput;
+    type Output = EventReference;
+    fn definition(&self) -> MutationDefinition {
+        generated_definitions::CreateEvent::definition()
+    }
+    fn idempotency_key(&self, id: &CallId, _: &Self::Input) -> IdempotencyKey {
+        IdempotencyKey::new(id.as_str())
+    }
+    fn invoke(&self, call: &Call<'_>, input: &Self::Input) -> MutationAttempt<Self::Output> {
+        let Some(request) = input.request() else {
+            return crate::mutation_failure(
+                "createEvent",
+                "defect",
+                FailureKind::Validation,
+                "invalid Resend write input",
+            );
+        };
+        self.0.limited_write(
+            call,
+            &self.definition(),
+            request,
+            "created",
+            || input.read_back(&self.0, call),
+            |fields| acknowledged_id(fields).map(|id| EventReference { id }),
+        )
+    }
+}
+/// Bind createEvent to a named Resend connection and its branch targets.
+pub fn new_create_event_step<I>(
+    config: MutationStepConfig<I, CreateEventOperation>,
+) -> Result<MutationStep<I, CreateEventOperation>, ValidationError> {
+    if config.connection.provider != "resend" {
+        return Err(ValidationError::new(
+            "Resend connection provider is invalid",
+        ));
+    }
+    MutationStep::new(config)
 }

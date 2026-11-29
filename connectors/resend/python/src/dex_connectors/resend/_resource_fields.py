@@ -673,23 +673,29 @@ def decode_contact_property_page(value: object) -> models.ContactPropertyPage:
     )
 
 
-def decode_event(value: object) -> models.Event:
+def decode_event(value: object, *, preserve_nil_schema: bool = False) -> models.Event:
     """Project the provider record onto the public Event fields."""
     fields = _object(value)
     return models.Event(
         id=_text(fields.get("id")),
         name=_text(fields.get("name")),
-        schema=_event_schema(fields.get("schema")),
+        schema=None
+        if preserve_nil_schema and fields.get("schema") is None
+        else _event_schema(fields.get("schema")),
         created_at=_text(fields.get("created_at")),
         updated_at=_text(fields.get("updated_at")),
     )
 
 
-def decode_event_page(value: object) -> models.EventPage:
+def decode_event_page(value: object, *, preserve_nil_schema: bool = False) -> models.EventPage:
     """Project the provider record onto the public EventPage fields."""
     fields = _object(value)
     return models.EventPage(
-        data=_items(fields.get("data"), decode_event, required=True),
+        data=_items(
+            fields.get("data"),
+            lambda row: decode_event(row, preserve_nil_schema=preserve_nil_schema),
+            required=True,
+        ),
         has_more=_flag(fields.get("has_more")),
     )
 

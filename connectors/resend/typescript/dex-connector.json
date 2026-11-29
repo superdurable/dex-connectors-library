@@ -4161,6 +4161,66 @@
       }
     },
     {
+      "name": "newCreateWebhookStep",
+      "kind": "mutation",
+      "operationId": "createWebhook",
+      "inputType": "CreateWebhookInput",
+      "description": "Create an HTTPS webhook subscription; discard its signing secret.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateWebhookInput subscribes an HTTPS endpoint to provider events.",
+        "properties": {
+          "endpoint": {
+            "description": "Endpoint is the publicly reachable HTTPS receiver URL.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Events contains the event types to deliver.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "endpoint",
+          "events"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetWebhookStep",
       "kind": "query",
       "operationId": "getWebhook",
@@ -4618,6 +4678,62 @@
         "required": [
           "eventId",
           "webhookId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateEventStep",
+      "kind": "mutation",
+      "operationId": "createEvent",
+      "inputType": "CreateEventInput",
+      "description": "Create a named automation event type with a flat payload schema.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateEventInput declares a reusable automation event type.",
+        "properties": {
+          "name": {
+            "description": "Name is the event name and cannot use Resend's reserved prefix.",
+            "type": "string"
+          },
+          "schema": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Schema maps payload keys to string, number, boolean, or date.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       }

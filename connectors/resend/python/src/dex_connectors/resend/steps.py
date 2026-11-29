@@ -28,12 +28,14 @@ from ._generated.steps import new_create_contact_property_step as new_create_con
 from ._generated.steps import new_create_contact_step as new_create_contact_step
 from ._generated.steps import new_create_domain_claim_step as new_create_domain_claim_step
 from ._generated.steps import new_create_domain_step as new_create_domain_step
+from ._generated.steps import new_create_event_step as new_create_event_step
 from ._generated.steps import new_create_inbox_draft_step as new_create_inbox_draft_step
 from ._generated.steps import new_create_inbox_label_step as new_create_inbox_label_step
 from ._generated.steps import new_create_inbox_step as new_create_inbox_step
 from ._generated.steps import new_create_segment_step as new_create_segment_step
 from ._generated.steps import new_create_suppression_step as new_create_suppression_step
 from ._generated.steps import new_create_topic_step as new_create_topic_step
+from ._generated.steps import new_create_webhook_step as new_create_webhook_step
 from ._generated.steps import new_delete_automation_step as new_delete_automation_step
 from ._generated.steps import new_delete_broadcast_step as new_delete_broadcast_step
 from ._generated.steps import new_delete_contact_property_step as new_delete_contact_property_step

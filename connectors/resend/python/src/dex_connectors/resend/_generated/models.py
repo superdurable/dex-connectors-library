@@ -3399,3 +3399,32 @@ class CreateContactPropertyInput:
 
 
 setattr(CreateContactPropertyInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateWebhookInput subscribes an HTTPS endpoint to provider events.
+@dataclass(frozen=True, slots=True)
+class CreateWebhookInput:
+    # Endpoint is the publicly reachable HTTPS receiver URL.
+    endpoint: str = ''
+    # Events contains the event types to deliver.
+    events: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'events', _replace_nil_slices(self.events, 1))
+
+
+CreateWebhookInput.__annotations__['events'] = tuple[str, ...] | None
+CreateWebhookInput.__dataclass_fields__['events'].type = tuple[str, ...] | None
+setattr(CreateWebhookInput, '__module__', 'dex_connectors.resend.models')
+
+
+# CreateEventInput declares a reusable automation event type.
+@dataclass(frozen=True, slots=True)
+class CreateEventInput:
+    # Name is the event name and cannot use Resend's reserved prefix.
+    name: str = ''
+    # Schema maps payload keys to string, number, boolean, or date.
+    schema: dict[str, str] | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateEventInput, '__module__', 'dex_connectors.resend.models')

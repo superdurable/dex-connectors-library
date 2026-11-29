@@ -125,7 +125,7 @@ pub struct WebhookEventAttemptPage {
     /// Reports whether another page exists.
     pub has_more: bool,
 }
-fn decode_webhook(fields: &ProviderFields) -> Option<Webhook> {
+pub(super) fn decode_webhook(fields: &ProviderFields) -> Option<Webhook> {
     Some(Webhook {
         id: fields.value_or_default("id")?,
         endpoint: fields.value_or_default("endpoint")?,

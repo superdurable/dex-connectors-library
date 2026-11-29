@@ -56,6 +56,8 @@ def test_manifest_operations_branches_and_mocks() -> None:
             "duplicateAutomation",
             "duplicateBroadcast",
             "duplicateTemplate",
+            "createEvent",
+            "createWebhook",
             "createDomain",
             "createDomainClaim",
             "createInboxLabel",

@@ -151,6 +151,8 @@ public final class ResendWorker {
                 new CreateSegmentFlow(client.createSegment()),
                 new CreateTopicFlow(client.createTopic()),
                 new CreateContactPropertyFlow(client.createContactProperty()),
+                new CreateWebhookFlow(client.createWebhook()),
+                new CreateEventFlow(client.createEvent()),
                 new CreateContactFlow(client.createContact()),
                 new CreateInboxFlow(client.createInbox()),
                 new CreateSuppressionFlow(client.createSuppression()),

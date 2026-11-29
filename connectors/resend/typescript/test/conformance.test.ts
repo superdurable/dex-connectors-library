@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from 'node:fs';
-import { UpdateEventInputSchema } from '../src/event-schema.js';
-import { createContactInputWithDefaults, UpdateAutomationInputSchema, UpdateContactTopicsInputSchema } from '../src/index.js';
+import { CreateEventInputSchema, UpdateEventInputSchema } from '../src/event-schema.js';
+import {
+  createContactInputWithDefaults,
+  UpdateAutomationInputSchema,
+  UpdateContactTopicsInputSchema,
+} from '../src/index.js';
 import * as models from '../src/generated/models.js';
 import { expect, it } from 'vitest';
 import {
@@ -488,6 +492,20 @@ async function invokeResend(scenario: Scenario, recorder: ExchangeRecorder, cont
       client.createContactProperty(),
       call,
       models.CreateContactPropertyInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createWebhook')
+    return replayMutation(
+      client.createWebhook(),
+      call,
+      models.CreateWebhookInputSchema.parse(scenario.input),
+      scenario.idempotencyKey!,
+    );
+  if (scenario.operation === 'createEvent')
+    return replayMutation(
+      client.createEvent(),
+      call,
+      CreateEventInputSchema.parse(scenario.input),
       scenario.idempotencyKey!,
     );
   if (scenario.operation === 'getLog')

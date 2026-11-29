@@ -153,3 +153,48 @@ export async function createInboxLabel(
   const value = await lookup(routes.listInboxLabels(input));
   if (value !== undefined) records.decodeInboxLabelList(value);
 }
+
+export async function createWebhook(
+  lookup: Lookup,
+  input: Models.CreateWebhookInput,
+): Promise<void> {
+  let confirmedId = '';
+  for await (const webhook of collectionRecords(
+    lookup,
+    routes.listWebhooks,
+    records.decodeWebhookPage,
+  )) {
+    if (
+      webhook.endpoint === input.endpoint &&
+      webhook.events?.length === input.events?.length &&
+      webhook.events?.every((event, i) => event === input.events?.[i])
+    ) {
+      if (confirmedId) return;
+      confirmedId = webhook.id;
+    }
+  }
+}
+
+export async function createEvent(lookup: Lookup, input: Models.CreateEventInput): Promise<void> {
+  let confirmedId = '';
+  for await (const event of collectionRecords(lookup, routes.listEvents, (page) =>
+    records.decodeEventPage(page, true),
+  )) {
+    if (event.name !== input.name || !sameSchema(event.schema, input.schema)) continue;
+    if (confirmedId) return;
+    confirmedId = event.id;
+  }
+}
+
+function sameSchema(
+  stored: Models.Event['schema'],
+  requested: Models.CreateEventInput['schema'],
+): boolean {
+  if (stored == null || requested == null) return stored == null && requested == null;
+  return (
+    Object.keys(stored).length === Object.keys(requested).length &&
+    Object.entries(requested).every(
+      ([key, value]) => Object.hasOwn(stored, key) && stored[key] === value,
+    )
+  );
+}

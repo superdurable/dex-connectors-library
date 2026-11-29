@@ -297,4 +297,45 @@ public final class ResourceCreationModels {
                     fallbackValue == null || fallbackValue.isNull() ? null : fallbackValue;
         }
     }
+
+    /** Input for createWebhook. */
+    public static final class CreateWebhookInput {
+        /** Endpoint is the publicly reachable HTTPS receiver URL. */
+        @JsonProperty("endpoint")
+        public final String endpoint;
+
+        /** Events contains the event types to deliver. */
+        @JsonProperty("events")
+        public final List<String> events;
+
+        /** Restore the declared fields from Dex. */
+        @JsonCreator
+        public CreateWebhookInput(
+                @JsonProperty("endpoint") String endpoint,
+                @JsonProperty("events") List<String> events) {
+            this.endpoint = endpoint == null ? "" : endpoint;
+            this.events = events == null ? Collections.emptyList() : events;
+        }
+    }
+
+    /** Input for createEvent. */
+    public static final class CreateEventInput {
+        /** Name is the event name and cannot use Resend's reserved prefix. */
+        @JsonProperty("name")
+        public final String name;
+
+        /** Schema maps payload keys to string, number, boolean, or date. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonProperty("schema")
+        public final java.util.Map<String, String> schema;
+
+        /** Restore the declared fields from Dex. */
+        @JsonCreator
+        public CreateEventInput(
+                @JsonProperty("name") String name,
+                @JsonProperty("schema") java.util.Map<String, String> schema) {
+            this.name = name == null ? "" : name;
+            this.schema = schema;
+        }
+    }
 }

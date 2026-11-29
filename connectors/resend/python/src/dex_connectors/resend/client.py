@@ -1479,6 +1479,34 @@ class Client:
             read_back=_lookup_create_contact_property,
         )
 
+    def create_webhook(self) -> Mutation[models.CreateWebhookInput, models.WebhookReference]:
+        """Bind createWebhook with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_WEBHOOK_DEFINITION,
+            models.CreateWebhookInput,
+            models.WebhookReference,
+            lambda _: "/webhooks",
+            _resource_fields.decode_webhook_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_webhook,
+            read_back=_lookup_create_webhook,
+        )
+
+    def create_event(self) -> Mutation[models.CreateEventInput, models.EventReference]:
+        """Bind createEvent with provider read-back and a bounded resend policy."""
+        return _LimitedWrite(
+            self,
+            definitions.CREATE_EVENT_DEFINITION,
+            models.CreateEventInput,
+            models.EventReference,
+            lambda _: "/events",
+            _resource_fields.decode_event_reference,
+            success_branch="created",
+            request_fields=_update_fields.create_event,
+            read_back=_lookup_create_event,
+        )
+
     def get_log(self) -> Query[models.GetLogInput, models.RequestLog]:
         """Bind the getLog query to this client."""
         return _ResourceQuery(
@@ -2538,3 +2566,26 @@ async def _lookup_create_inbox_label(client: Client, call: Call, data: models.Cr
     value = await _lookup_resource(client, call, path)
     if value is not None:
         _resource_fields.decode_inbox_label_list(value)
+
+
+async def _lookup_create_webhook(client: Client, call: Call, data: models.CreateWebhookInput) -> None:
+    confirmed_id = ""
+    async for webhook in _collection_records(client, call, "/webhooks", _resource_fields.decode_webhook_page):
+        if webhook.endpoint == data.endpoint and webhook.events == data.events:
+            if confirmed_id:
+                return
+            confirmed_id = webhook.id
+
+
+async def _lookup_create_event(client: Client, call: Call, data: models.CreateEventInput) -> None:
+    confirmed_id = ""
+    async for event in _collection_records(
+        client,
+        call,
+        "/events",
+        functools.partial(_resource_fields.decode_event_page, preserve_nil_schema=True),
+    ):
+        if event.name == data.name and event.schema == data.schema:
+            if confirmed_id:
+                return
+            confirmed_id = event.id
