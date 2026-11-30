@@ -64,6 +64,26 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CloseTaskInput identifies a task to close, including a recurring task. */
+export interface CloseTaskInput {
+  /** TaskID is Todoist's opaque task ID, not a task URL or title. */
+  "taskId": string;
+}
+/** ClosedTask identifies the task whose close command Todoist confirmed. */
+export interface ClosedTask {
+  /** TaskID is the task ID supplied to the close command. */
+  "taskId": string;
+}
+/** ReopenTaskInput identifies a completed task to restore. */
+export interface ReopenTaskInput {
+  /** TaskID is Todoist's opaque task ID, not a URL or title. */
+  "taskId": string;
+}
+/** ReopenedTask identifies the task requested for restoration. */
+export interface ReopenedTask {
+  /** TaskID is the restored task's ID. */
+  "taskId": string;
+}
 /** GetTaskInput identifies an active, non-completed task. */
 export interface GetTaskInput {
   /** TaskID is Todoist's opaque string task ID, not a task URL. */
@@ -126,6 +146,26 @@ export interface DeleteTaskOutcome {
   /** TaskID is the task requested for deletion. */
   "taskId": string;
 }
+
+/** Runtime validator for CloseTaskInput. */
+export const CloseTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<CloseTaskInput>;
+
+/** Runtime validator for ClosedTask. */
+export const ClosedTaskSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<ClosedTask>;
+
+/** Runtime validator for ReopenTaskInput. */
+export const ReopenTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<ReopenTaskInput>;
+
+/** Runtime validator for ReopenedTask. */
+export const ReopenedTaskSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<ReopenedTask>;
 
 /** Runtime validator for GetTaskInput. */
 export const GetTaskInputSchema = z.strictObject({

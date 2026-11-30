@@ -4493,6 +4493,473 @@
       },
       "name": "createTask-go-nonblank-bom",
       "operation": "createTask"
+    },
+    {
+      "callId": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "exchanges": [
+        {
+          "body": "{\"sync_status\":{\"unrelated\":\"ok\"}}",
+          "form": {
+            "commands": [
+              "[{\"type\":\"item_close\",\"uuid\":\"d242779c-60c6-5f7a-9da4-f4920f8fb626\",\"args\":{\"id\":\"task-123\"}}]"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/sync",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "closeTask-ackForDifferentCommand",
+      "operation": "closeTask"
+    },
+    {
+      "callId": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "exchanges": [
+        {
+          "body": "{\"sync_status\":{\"d242779c-60c6-5f7a-9da4-f4920f8fb626\":\"\\u006fk\"}}",
+          "form": {
+            "commands": [
+              "[{\"type\":\"item_close\",\"uuid\":\"d242779c-60c6-5f7a-9da4-f4920f8fb626\",\"args\":{\"id\":\"task-123\"}}]"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/sync",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "closeTask-escapedAcknowledgment",
+      "operation": "closeTask"
+    },
+    {
+      "callId": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "exchanges": [
+        {
+          "body": "{\"SYNC_STATUS\":{\"d242779c-60c6-5f7a-9da4-f4920f8fb626\":{\"HTTP_CODE\":403,\"ERROR_CODE\":\"SCOPE_DENIED\"}}}",
+          "form": {
+            "commands": [
+              "[{\"type\":\"item_close\",\"uuid\":\"d242779c-60c6-5f7a-9da4-f4920f8fb626\",\"args\":{\"id\":\"task-123\"}}]"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/sync",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "taskId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "closeTask-typedRefusal",
+      "operation": "closeTask"
+    },
+    {
+      "callId": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "exchanges": [
+        {
+          "body": "{\"sync_status\":{\"d242779c-60c6-5f7a-9da4-f4920f8fb626\":{\"http_code\":403.0,\"error\":\"ITEM_NOT_FOUND\"}}}",
+          "form": {
+            "commands": [
+              "[{\"type\":\"item_close\",\"uuid\":\"d242779c-60c6-5f7a-9da4-f4920f8fb626\",\"args\":{\"id\":\"task-123\"}}]"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/sync",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "closeTask-nonIntegralStatus",
+      "operation": "closeTask"
+    },
+    {
+      "callId": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"DENIED\",\"id\":\"possibly-written\"}",
+          "form": {
+            "commands": [
+              "[{\"type\":\"item_close\",\"uuid\":\"d242779c-60c6-5f7a-9da4-f4920f8fb626\",\"args\":{\"id\":\"task-123\"}}]"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/sync",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AUTHORIZATION",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "closeTask-ambiguousHttpRefusal",
+      "operation": "closeTask"
+    },
+    {
+      "callId": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "exchanges": [
+        {
+          "body": "\u003chtml\u003egateway\u003c/html\u003e",
+          "form": {
+            "commands": [
+              "[{\"type\":\"item_close\",\"uuid\":\"d242779c-60c6-5f7a-9da4-f4920f8fb626\",\"args\":{\"id\":\"task-123\"}}]"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/sync",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "NOT_FOUND",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "closeTask-gatewayNotFound",
+      "operation": "closeTask"
+    },
+    {
+      "callId": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "exchanges": [
+        {
+          "body": "{\"ERROR_CODE\":\"ITEM_NOT_FOUND\"}",
+          "form": {
+            "commands": [
+              "[{\"type\":\"item_close\",\"uuid\":\"d242779c-60c6-5f7a-9da4-f4920f8fb626\",\"args\":{\"id\":\"task-123\"}}]"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/sync",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "taskId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d242779c-60c6-5f7a-9da4-f4920f8fb626",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "closeTask-confirmedHttpNotFound",
+      "operation": "closeTask"
+    },
+    {
+      "callId": "3b935a72-d554-59a9-b5db-7c2b89a5ab2f",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"ITEM_NOT_FOUND\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/tasks/task-123/reopen",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "taskId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3b935a72-d554-59a9-b5db-7c2b89a5ab2f",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "reopenTask-confirmedNotFound",
+      "operation": "reopenTask"
+    },
+    {
+      "callId": "3b935a72-d554-59a9-b5db-7c2b89a5ab2f",
+      "exchanges": [
+        {
+          "body": "{\"error_code\":\"INVALID_TASK\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/tasks/task-123/reopen",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 422
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "taskId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3b935a72-d554-59a9-b5db-7c2b89a5ab2f",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "reopenTask-confirmedRejection",
+      "operation": "reopenTask"
+    },
+    {
+      "callId": "3b935a72-d554-59a9-b5db-7c2b89a5ab2f",
+      "exchanges": [
+        {
+          "body": "{\"error\":7}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/tasks/task-123/reopen",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "VALIDATION",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3b935a72-d554-59a9-b5db-7c2b89a5ab2f",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "reopenTask-ambiguousRejection",
+      "operation": "reopenTask"
+    },
+    {
+      "callId": "3b935a72-d554-59a9-b5db-7c2b89a5ab2f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/v1/tasks/task-123/reopen",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer todoist-test-token-never-persist"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "idempotencyKey": "3b935a72-d554-59a9-b5db-7c2b89a5ab2f",
+      "input": {
+        "taskId": "task-123"
+      },
+      "name": "reopenTask-retryAfter",
+      "operation": "reopenTask"
     }
   ],
   "schemaVersion": 1

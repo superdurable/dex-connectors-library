@@ -5,20 +5,26 @@
 from .client import Client, Config, Credentials
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
+    ClosedTask,
+    CloseTaskInput,
     CreateTaskInput,
     DeleteTaskInput,
     DeleteTaskOutcome,
     GetTaskInput,
     ListTasksInput,
+    ReopenedTask,
+    ReopenTaskInput,
     Task,
     TaskPage,
     UpdateTaskInput,
 )
 from .steps import (
+    new_close_task_step,
     new_create_task_step,
     new_delete_task_step,
     new_get_task_step,
     new_list_tasks_step,
+    new_reopen_task_step,
     new_update_task_content_step,
 )
 
@@ -45,4 +51,10 @@ __all__ = [
     "new_get_task_step",
     "new_list_tasks_step",
     "new_update_task_content_step",
+    "CloseTaskInput",
+    "ClosedTask",
+    "ReopenTaskInput",
+    "ReopenedTask",
+    "new_close_task_step",
+    "new_reopen_task_step",
 ]

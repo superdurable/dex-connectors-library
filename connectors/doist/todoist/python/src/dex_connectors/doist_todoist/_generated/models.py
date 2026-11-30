@@ -118,3 +118,43 @@ class DeleteTaskOutcome:
 
 
 setattr(DeleteTaskOutcome, '__module__', 'dex_connectors.doist_todoist.models')
+
+
+# CloseTaskInput identifies a task to close, including a recurring task.
+@dataclass(frozen=True, slots=True)
+class CloseTaskInput:
+    # TaskID is Todoist's opaque task ID, not a task URL or title.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(CloseTaskInput, '__module__', 'dex_connectors.doist_todoist.models')
+
+
+# ClosedTask identifies the task whose close command Todoist confirmed.
+@dataclass(frozen=True, slots=True)
+class ClosedTask:
+    # TaskID is the task ID supplied to the close command.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(ClosedTask, '__module__', 'dex_connectors.doist_todoist.models')
+
+
+# ReopenTaskInput identifies a completed task to restore.
+@dataclass(frozen=True, slots=True)
+class ReopenTaskInput:
+    # TaskID is Todoist's opaque task ID, not a URL or title.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(ReopenTaskInput, '__module__', 'dex_connectors.doist_todoist.models')
+
+
+# ReopenedTask identifies the task requested for restoration.
+@dataclass(frozen=True, slots=True)
+class ReopenedTask:
+    # TaskID is the restored task's ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(ReopenedTask, '__module__', 'dex_connectors.doist_todoist.models')

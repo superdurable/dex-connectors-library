@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome, GetTaskInput, ListTasksInput, Task, TaskPage, UpdateTaskInput
-from .definitions import CONNECTOR_ID, ALREADY_ABSENT, CREATED, CREATE_TASK_DEFINITION, DEFECT, DELETED, DELETE_TASK_DEFINITION, FOUND, GET_TASK_DEFINITION, INVALID_RESPONSE, LISTED, LIST_TASKS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, UNCERTAIN, UPDATED, UPDATE_TASK_CONTENT_DEFINITION
+from ..models import CloseTaskInput, ClosedTask, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome, GetTaskInput, ListTasksInput, ReopenTaskInput, ReopenedTask, Task, TaskPage, UpdateTaskInput
+from .definitions import CONNECTOR_ID, ALREADY_ABSENT, CLOSED, CLOSE_TASK_DEFINITION, CREATED, CREATE_TASK_DEFINITION, DEFECT, DELETED, DELETE_TASK_DEFINITION, FOUND, GET_TASK_DEFINITION, INVALID_RESPONSE, LISTED, LIST_TASKS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REOPENED, REOPEN_TASK_DEFINITION, UNCERTAIN, UPDATED, UPDATE_TASK_CONTENT_DEFINITION
 
 def get_task_found(value: Task, failure: Failure | None = None) -> Case[Task]:
     return Case.branch_result(FOUND, value, failure)
@@ -206,6 +206,71 @@ def delete_task_task_deletion_denied() -> Case[DeleteTaskOutcome]:
 
 setattr(delete_task_task_deletion_denied, '__module__', "dex_connectors.doist_todoist.todoistmock")
 
+def close_task_closed(value: ClosedTask, failure: Failure | None = None) -> Case[ClosedTask]:
+    return Case.branch_result(CLOSED, value, failure)
+
+setattr(close_task_closed, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def close_task_not_found(value: ClosedTask, failure: Failure | None = None) -> Case[ClosedTask]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(close_task_not_found, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def close_task_provider_rejected(value: ClosedTask, failure: Failure | None = None) -> Case[ClosedTask]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(close_task_provider_rejected, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def close_task_defect(value: ClosedTask, failure: Failure | None = None) -> Case[ClosedTask]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(close_task_defect, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def close_task_retry(failure: Failure, after_seconds: float = 0) -> Case[ClosedTask]:
+    return Case.retry(failure, after_seconds)
+
+setattr(close_task_retry, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def close_task_active_task_closed() -> Case[ClosedTask]:
+    return Case.branch_result(CLOSED, ClosedTask(task_id='created-task'))
+
+setattr(close_task_active_task_closed, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def reopen_task_reopened(value: ReopenedTask, failure: Failure | None = None) -> Case[ReopenedTask]:
+    return Case.branch_result(REOPENED, value, failure)
+
+setattr(reopen_task_reopened, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def reopen_task_not_found(value: ReopenedTask, failure: Failure | None = None) -> Case[ReopenedTask]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(reopen_task_not_found, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def reopen_task_provider_rejected(value: ReopenedTask, failure: Failure | None = None) -> Case[ReopenedTask]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(reopen_task_provider_rejected, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def reopen_task_defect(value: ReopenedTask, failure: Failure | None = None) -> Case[ReopenedTask]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(reopen_task_defect, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def reopen_task_retry(failure: Failure, after_seconds: float = 0) -> Case[ReopenedTask]:
+    return Case.retry(failure, after_seconds)
+
+setattr(reopen_task_retry, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def reopen_task_completed_task_reopened() -> Case[ReopenedTask]:
+    return Case.branch_result(REOPENED, ReopenedTask(task_id='completed-task'))
+
+setattr(reopen_task_completed_task_reopened, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
+def reopen_task_missing_task() -> Case[ReopenedTask]:
+    return Case.branch_result(NOT_FOUND, ReopenedTask(), Failure(FailureKind.NOT_FOUND, CONNECTOR_ID, "reopenTask", "Todoist found no task with that ID."))
+
+setattr(reopen_task_missing_task, '__module__', "dex_connectors.doist_todoist.todoistmock")
+
 
 class Mock:
 
@@ -220,12 +285,18 @@ class Mock:
         self.create_task_script.default(create_task_disposable_task_created())
         self.delete_task_script: Mutation[DeleteTaskInput, DeleteTaskOutcome] = Mutation(DELETE_TASK_DEFINITION)
         self.delete_task_script.default(delete_task_disposable_task_deleted())
+        self.close_task_script: Mutation[CloseTaskInput, ClosedTask] = Mutation(CLOSE_TASK_DEFINITION)
+        self.close_task_script.default(close_task_active_task_closed())
+        self.reopen_task_script: Mutation[ReopenTaskInput, ReopenedTask] = Mutation(REOPEN_TASK_DEFINITION)
+        self.reopen_task_script.default(reopen_task_completed_task_reopened())
         self._connection = new_connection_with_operations(
             get_task=self.get_task_script,
             update_task_content=self.update_task_content_script,
             list_tasks=self.list_tasks_script,
             create_task=self.create_task_script,
             delete_task=self.delete_task_script,
+            close_task=self.close_task_script,
+            reopen_task=self.reopen_task_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -275,4 +346,17 @@ __all__ = [
     "delete_task_disposable_task_deleted",
     "delete_task_task_already_absent",
     "delete_task_task_deletion_denied",
+    "close_task_closed",
+    "close_task_not_found",
+    "close_task_provider_rejected",
+    "close_task_defect",
+    "close_task_retry",
+    "close_task_active_task_closed",
+    "reopen_task_reopened",
+    "reopen_task_not_found",
+    "reopen_task_provider_rejected",
+    "reopen_task_defect",
+    "reopen_task_retry",
+    "reopen_task_completed_task_reopened",
+    "reopen_task_missing_task",
 ]

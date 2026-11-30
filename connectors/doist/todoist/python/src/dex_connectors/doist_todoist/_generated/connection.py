@@ -9,12 +9,12 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, CREATE_TASK_DEFINITION, DELETE_TASK_DEFINITION, GET_TASK_DEFINITION, LIST_TASKS_DEFINITION, UPDATE_TASK_CONTENT_DEFINITION
-from ..models import CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome, GetTaskInput, ListTasksInput, Task, TaskPage, UpdateTaskInput
+from .definitions import CONNECTOR_ID, CLOSE_TASK_DEFINITION, CREATE_TASK_DEFINITION, DELETE_TASK_DEFINITION, GET_TASK_DEFINITION, LIST_TASKS_DEFINITION, REOPEN_TASK_DEFINITION, UPDATE_TASK_CONTENT_DEFINITION
+from ..models import CloseTaskInput, ClosedTask, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome, GetTaskInput, ListTasksInput, ReopenTaskInput, ReopenedTask, Task, TaskPage, UpdateTaskInput
 
 class Connection:
 
-    __slots__ = ('_get_task', '_update_task_content', '_list_tasks', '_create_task', '_delete_task', '_client', 'reference')
+    __slots__ = ('_get_task', '_update_task_content', '_list_tasks', '_create_task', '_delete_task', '_close_task', '_reopen_task', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -23,10 +23,12 @@ class Connection:
         list_tasks: Query[ListTasksInput, TaskPage],
         create_task: Mutation[CreateTaskInput, Task],
         delete_task: Mutation[DeleteTaskInput, DeleteTaskOutcome],
+        close_task: Mutation[CloseTaskInput, ClosedTask],
+        reopen_task: Mutation[ReopenTaskInput, ReopenedTask],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_task is None or update_task_content is None or list_tasks is None or create_task is None or delete_task is None:
+        if reference.provider != CONNECTOR_ID or get_task is None or update_task_content is None or list_tasks is None or create_task is None or delete_task is None or close_task is None or reopen_task is None:
             raise ValueError("Todoist connection provider and operations are required")
         if get_task.definition().operation != GET_TASK_DEFINITION.operation:
             raise ValueError("Todoist connection operation identity differs")
@@ -38,12 +40,18 @@ class Connection:
             raise ValueError("Todoist connection operation identity differs")
         if delete_task.definition().operation != DELETE_TASK_DEFINITION.operation:
             raise ValueError("Todoist connection operation identity differs")
+        if close_task.definition().operation != CLOSE_TASK_DEFINITION.operation:
+            raise ValueError("Todoist connection operation identity differs")
+        if reopen_task.definition().operation != REOPEN_TASK_DEFINITION.operation:
+            raise ValueError("Todoist connection operation identity differs")
         self.reference = reference
         self._get_task = get_task
         self._update_task_content = update_task_content
         self._list_tasks = list_tasks
         self._create_task = create_task
         self._delete_task = delete_task
+        self._close_task = close_task
+        self._reopen_task = reopen_task
         self._client = client
 
     def get_task(self) -> Query[GetTaskInput, Task]:
@@ -61,6 +69,12 @@ class Connection:
     def delete_task(self) -> Mutation[DeleteTaskInput, DeleteTaskOutcome]:
         return self._delete_task
 
+    def close_task(self) -> Mutation[CloseTaskInput, ClosedTask]:
+        return self._close_task
+
+    def reopen_task(self) -> Mutation[ReopenTaskInput, ReopenedTask]:
+        return self._reopen_task
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -77,7 +91,7 @@ setattr(Connection, '__module__', 'dex_connectors.doist_todoist.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Todoist client is required")
-    return Connection(reference, client.get_task(), client.update_task_content(), client.list_tasks(), client.create_task(), client.delete_task(), client)
+    return Connection(reference, client.get_task(), client.update_task_content(), client.list_tasks(), client.create_task(), client.delete_task(), client.close_task(), client.reopen_task(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.doist_todoist.connection')
 
@@ -88,9 +102,11 @@ def new_connection_with_operations(
     list_tasks: Query[ListTasksInput, TaskPage],
     create_task: Mutation[CreateTaskInput, Task],
     delete_task: Mutation[DeleteTaskInput, DeleteTaskOutcome],
+    close_task: Mutation[CloseTaskInput, ClosedTask],
+    reopen_task: Mutation[ReopenTaskInput, ReopenedTask],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_task, update_task_content, list_tasks, create_task, delete_task)
+    return Connection(reference, get_task, update_task_content, list_tasks, create_task, delete_task, close_task, reopen_task)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.doist_todoist.connection')
 

@@ -20,6 +20,7 @@ from dex_connectors.sdk.projectconfig.storage import ObjectNotFoundError
 
 from dex_connectors.doist_todoist import (
     Client,
+    CloseTaskInput,
     Config,
     CreateTaskInput,
     Credentials,
@@ -294,3 +295,20 @@ async def test_go_trim_space_accepts_ascii_information_separators(content: str) 
         )
         assert created.kind == "branch" and created.branch == "created"
         assert updated.kind == "branch" and updated.branch == "updated"
+
+@pytest.mark.asyncio
+async def test_close_receipt_correlates_the_confirmed_command() -> None:
+    call = _call("closeTask")
+    call = replace(call, idempotency_key=sdk.IdempotencyKey(call.id))
+    token = Credentials(sdk.SecretString("test-todoist-token"))
+    provider = sdk.StaticCredentialProvider({CONNECTION: token})
+    transport = httpx.MockTransport(lambda _: httpx.Response(200, json={"sync_status": {call.id: "ok"}}))
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        client = Client(Config(), provider, http_client)
+        answer = await client.close_task().invoke(call, CloseTaskInput("task-123"))
+    assert answer.branch == "closed" and answer.receipt is not None
+    assert answer.receipt.call_id == call.id
+    assert answer.receipt.idempotency_key == call.idempotency_key
+    assert answer.receipt.provider == "todoist"
+    assert answer.receipt.provider_object_id == "task-123"
+    assert answer.receipt.observed_at != sdk.Receipt().observed_at

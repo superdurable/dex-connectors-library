@@ -1,15 +1,15 @@
 # Todoist Python connector
 
-Install `dex-connector-doist-todoist==0.1.1` with a compatible Dex Python SDK.
+Install `dex-connector-doist-todoist==0.2.0` with a compatible Dex Python SDK.
 This package implements `getTask`, `updateTaskContent`, `listTasks`,
-`createTask`, and `deleteTask` from the Todoist connector manifest. It uses the
+`createTask`, `closeTask`, `reopenTask`, and `deleteTask` from the Todoist connector manifest. It uses the
 same operation and branch identities as the Go connector. The generated models,
 Step factories, mock cases, and project connection bind to the static Todoist
 connection declared in Dex Web.
 
 ## Runnable example
 
-The [task CRUD example](examples/task_crud/README.md) runs all five operations
+The [task CRUD example](examples/task_crud/README.md) runs all seven operations
 through a Dex Flow. It creates and deletes a disposable task. Its Worker reads
 the `todoist` connection from Dex project configuration, so set the personal
 API token through Dex Web Connections before using a real Todoist account.
@@ -54,3 +54,5 @@ The integration test requires a running `dexcli dev` address in
 `DEX_FLOW_SERVICE_ADDRESS` and uses a fake provider with the real Dex Worker
 and Client. Authorization and API calls against a real Todoist account remain
 unverified.
+
+Closing a task submits an `item_close` Sync command with the same UUID across retries. Reopening sends a POST to the task’s reopen endpoint. An ambiguous provider reply retries. When binding custom operations, provide all seven operations or use the generated connector mock.

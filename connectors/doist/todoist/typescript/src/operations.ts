@@ -3,9 +3,11 @@
 
 import { definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUncertain, newQueryBranch, newQueryRetry, zeroReceipt, type Call, type Failure, type Mutation, type MutationAttempt, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import { CheckpointError, InsufficientTimeError, newFence, type Decision, type Fence } from '@superdurable/connectors-sdk/singledispatch';
-import { CreateTaskDefinition, DeleteTaskDefinition, GetTaskDefinition, ListTasksDefinition, UpdateTaskDefinition } from './generated/definitions.js';
-import type { CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome, GetTaskInput, ListTasksInput, Task, TaskPage, UpdateTaskInput } from './generated/models.js';
+import { CloseTaskDefinition, ReopenTaskDefinition, CreateTaskDefinition, DeleteTaskDefinition, GetTaskDefinition, ListTasksDefinition, UpdateTaskDefinition } from './generated/definitions.js';
+import type { ClosedTask, CloseTaskInput, ReopenedTask, ReopenTaskInput, CreateTaskInput, DeleteTaskInput, DeleteTaskOutcome, GetTaskInput, ListTasksInput, Task, TaskPage, UpdateTaskInput } from './generated/models.js';
 import { createRequestID, decodeTask, decodeTaskPage, definiteWriteRefusalStatuses, emptyPage, emptyTask, isTaskID, isValidCursor, isValidUTF8, todoistFailure, type TodoistAttempt, type TodoistClient, type TodoistExchange } from './client.js';
+
+import { closeCommandStatus } from './provider-status.js';
 
 const zeroDeletion: DeleteTaskOutcome = { taskId: '' };
 const requestIDPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
@@ -244,3 +246,58 @@ export class DeleteTaskOperation implements Mutation<DeleteTaskInput, DeleteTask
 function isSuccess(status: number): boolean { return status >= 200 && status < 300; }
 function matchesUpdate(task: Task, input: UpdateTaskInput): boolean { return (input.content === undefined || task.content === input.content) && (input.description === undefined || task.description === input.description); }
 function trimGoSpace(value: string): string { return value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, ''); }
+
+function taskWriteFailure<T>(answer: TodoistExchange, empty: T): MutationAttempt<T> | undefined {
+  if (!answer.failure) return;
+  if (answer.isLocalDefect) return newMutationBranch('defect', empty, zeroReceipt(), answer.failure);
+  if (answer.hasConfirmedWriteRefusal) return newMutationBranch(answer.status === 404 ? 'notFound' : 'providerRejected', empty, zeroReceipt(), answer.failure);
+  return newMutationRetry(answer.failure, answer.retryAfterMs);
+}
+
+/** Close a task with a Sync command deduplicated by the stable Dex Call ID. */
+export class CloseTaskOperation implements Mutation<CloseTaskInput, ClosedTask> {
+  /** Bind the Todoist connection. */ constructor(private readonly client: TodoistClient) {}
+  /** Return the closeTask manifest definition. */ definition() { return CloseTaskDefinition; }
+  /** Use the same command UUID on every attempt. */ idempotencyKey(callID: string): string { return callID; }
+  /** Submit item_close and classify the status for this call only. */
+  async invoke(call: Call, input: CloseTaskInput): Promise<MutationAttempt<ClosedTask>> {
+    const operation = 'closeTask';
+    const empty = { taskId: '' };
+    if (!isTaskID(input.taskId)) return newMutationBranch('defect', empty, zeroReceipt(), todoistFailure(operation, 'VALIDATION', 'Invalid Todoist task ID'));
+    const commands = [{ type: 'item_close', uuid: call.id, args: { id: input.taskId } }];
+    const body = Buffer.from(new URLSearchParams({ commands: JSON.stringify(commands) }).toString());
+    const attempt = await this.client.attempt(call, operation);
+    const answer = attempt.failure ?? await this.client.request(call, attempt, operation, 'POST', '/sync', body);
+    const failure = taskWriteFailure(answer, empty);
+    if (failure) return failure;
+    switch (closeCommandStatus(answer.body, call.id)) {
+      case 'closed':
+        return newMutationBranch('closed', { taskId: input.taskId }, {
+          callId: call.id, provider: 'todoist', observedAt: new Date().toISOString(),
+          idempotencyKey: call.idempotencyKey, providerObjectId: input.taskId,
+        });
+      case 'notFound':
+        return newMutationBranch('notFound', empty, zeroReceipt(), todoistFailure(operation, 'NOT_FOUND', 'Todoist found no task with that ID'));
+      case 'providerRejected':
+        return newMutationBranch('providerRejected', empty, zeroReceipt(), todoistFailure(operation, 'PROVIDER_REJECTION', 'Todoist rejected the close command'));
+      default:
+        return newMutationRetry(todoistFailure(operation, 'PROTOCOL', 'Todoist did not confirm the close command'));
+    }
+  }
+}
+
+/** Restore a completed task by immutable ID. */
+export class ReopenTaskOperation implements Mutation<ReopenTaskInput, ReopenedTask> {
+  /** Bind the Todoist connection. */ constructor(private readonly client: TodoistClient) {}
+  /** Return the reopenTask manifest definition. */ definition() { return ReopenTaskDefinition; }
+  /** Identify the Dex call. The REST endpoint accepts no provider key. */ idempotencyKey(callID: string): string { return callID; }
+  /** Retry unknown outcomes because reopening sets an absolute active state. */
+  async invoke(call: Call, input: ReopenTaskInput): Promise<MutationAttempt<ReopenedTask>> {
+    const operation = 'reopenTask';
+    const empty = { taskId: '' };
+    if (!isTaskID(input.taskId)) return newMutationBranch('defect', empty, zeroReceipt(), todoistFailure(operation, 'VALIDATION', 'Invalid Todoist task ID'));
+    const attempt = await this.client.attempt(call, operation);
+    const answer = attempt.failure ?? await this.client.request(call, attempt, operation, 'POST', `/tasks/${input.taskId}/reopen`);
+    return taskWriteFailure(answer, empty) ?? newMutationBranch('reopened', { taskId: input.taskId }, zeroReceipt());
+  }
+}

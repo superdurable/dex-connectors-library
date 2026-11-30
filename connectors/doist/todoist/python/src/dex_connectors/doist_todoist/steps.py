@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Typed Todoist Step factories generated from connector.yaml."""
 
+from ._generated.steps import new_close_task_step as new_close_task_step
 from ._generated.steps import (
     new_create_task_step as new_create_task_step,
 )
@@ -14,6 +15,7 @@ from ._generated.steps import (
 from ._generated.steps import (
     new_list_tasks_step as new_list_tasks_step,
 )
+from ._generated.steps import new_reopen_task_step as new_reopen_task_step
 from ._generated.steps import (
     new_update_task_content_step as new_update_task_content_step,
 )
