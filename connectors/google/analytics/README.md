@@ -1,6 +1,6 @@
 # Google Analytics 4 connector
 
-The Go, Java, Python, and TypeScript connectors run a bounded GA4 report, read property metadata, and list pages of audiences, properties, and data streams. All four languages also run a bounded realtime report. The [Go Flows](go/examples/property/README.md), [Java Flows](java/README.md), [Python property Flow](python/examples/property/README.md), and [TypeScript property Flow](typescript/examples/property/README.md) use the static `google-analytics-4` Dex Web connection.
+The Go, Java, Python, Rust, and TypeScript connectors run a bounded GA4 report, read property metadata, and list pages of audiences, properties, and data streams. All five languages also run a bounded realtime report. The [Go Flows](go/examples/property/README.md), [Java Flows](java/README.md), [Rust Flows](rust/README.md), [Python property Flow](python/examples/property/README.md), and [TypeScript property Flow](typescript/examples/property/README.md) use the static `google-analytics-4` Dex Web connection.
 
 ## Connection setup
 

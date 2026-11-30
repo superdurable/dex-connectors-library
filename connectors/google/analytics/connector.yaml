@@ -10,6 +10,10 @@ metadata:
 spec:
   provider: google-analytics-4
   languages:
+    rust:
+      version: v0.1.0
+      operations: [runReport, getProperty, listAudiences, listProperties, listDataStreams, runRealtimeReport]
+      triggers: []
     java:
       version: v0.1.0
       operations: [runReport, getProperty, listAudiences, listProperties, listDataStreams, runRealtimeReport]
