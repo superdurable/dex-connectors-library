@@ -11,13 +11,14 @@ spec:
   provider: mixpanel
   languages:
     python:
-      version: v0.1.1
-      operations: [trackEvent, exportEvents]
+      version: v0.2.0
+      operations: [trackEvent, exportEvents, queryProfiles, listSavedCohorts]
       triggers: []
     typescript:
-      version: v0.1.1
+      version: v0.2.0
+      exactIntegerModels: [SavedCohort]
       package: '@superdurable/connector-mixpanel'
-      operations: [trackEvent, exportEvents]
+      operations: [trackEvent, exportEvents, queryProfiles, listSavedCohorts]
       triggers: []
   codegen:
     go:

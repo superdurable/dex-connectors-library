@@ -6,9 +6,11 @@ import { ReauthorizationRequiredError, SecretString, type Call, type CredentialP
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
 import { TrackEventOperation, ExportEventsOperation } from './operations.js';
+import { QueryProfilesOperation, ListSavedCohortsOperation } from './queries.js';
 
 const defaultBaseUrl = 'https://api.mixpanel.com';
 const defaultExportBaseUrl = 'https://data.mixpanel.com/api/2.0';
+const defaultQueryBaseUrl = 'https://mixpanel.com/api/query';
 const defaultTimeoutMs = 15_000;
 const defaultMaxResponseBytes = 2_097_152;
 
@@ -26,10 +28,12 @@ export type MixpanelExchange =
   | { status: number; body: Uint8Array }
   | { failure: Failure; disposition: 'defect' | 'retry' | 'invalidResponse'; retryAfterMs: number };
 
-/** Authenticated client for Mixpanel event import and raw export. */
+/** Authenticated client for Mixpanel event import, raw export, and Query API reads. */
 export class MixpanelClient {
   readonly baseUrl: string;
   readonly exportBaseUrl: string;
+  /** Regional base URL for profile and cohort queries. */
+  readonly queryBaseUrl: string;
   readonly projectId: number;
   private readonly timeoutMs: number;
   private readonly maxResponseBytes: number;
@@ -42,6 +46,7 @@ export class MixpanelClient {
     if (!credentials) throw new TypeError('Mixpanel credential source is required');
     this.baseUrl = validateBaseURL(config.baseUrl || defaultBaseUrl);
     this.exportBaseUrl = validateBaseURL(config.exportBaseUrl || defaultExportBaseUrl);
+    this.queryBaseUrl = validateBaseURL(config.queryBaseUrl || defaultQueryBaseUrl);
     if (!Number.isSafeInteger(config.projectId) || (config.projectId ?? 0) <= 0) throw new TypeError('Mixpanel project ID must be positive');
     this.projectId = config.projectId!;
     this.timeoutMs = config.timeoutMs || defaultTimeoutMs;
@@ -56,6 +61,12 @@ export class MixpanelClient {
   trackEvent(): TrackEventOperation { return new TrackEventOperation(this); }
   /** Bind the bounded raw export query. */
   exportEvents(): ExportEventsOperation { return new ExportEventsOperation(this); }
+
+  /** Bind the single-profile identity query. */
+  queryProfiles(): QueryProfilesOperation { return new QueryProfilesOperation(this); }
+
+  /** Bind the saved cohort metadata query. */
+  listSavedCohorts(): ListSavedCohortsOperation { return new ListSavedCohortsOperation(this); }
 
   /** Resolve current credentials and send one bounded provider request. */
   async exchange(call: Call, operation: string, method: 'GET' | 'POST', address: string, payload?: Uint8Array): Promise<MixpanelExchange> {
@@ -76,11 +87,12 @@ export class MixpanelClient {
     const headers: Record<string, string> = {
       Authorization: `Basic ${Buffer.from(`${username}:${secret}`, 'utf8').toString('base64')}`,
       Accept: method === 'GET' ? 'text/plain' : 'application/json',
-      ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
     };
+    if (operation === 'queryProfiles') headers['Content-Type'] = 'application/x-www-form-urlencoded';
+    else if (method === 'POST' && payload?.length) headers['Content-Type'] = 'application/json';
     const request: ProviderRequest = {
       url: address, method, headers, maxResponseBytes: this.maxResponseBytes,
-      addressPolicy: address.startsWith(defaultBaseUrl) || address.startsWith(defaultExportBaseUrl) ? 'publicHTTPS' : 'privateNetworkHTTP',
+      addressPolicy: address.startsWith(defaultBaseUrl) || address.startsWith(defaultExportBaseUrl) || address.startsWith(defaultQueryBaseUrl) ? 'publicHTTPS' : 'privateNetworkHTTP',
       timeoutMs: this.timeoutMs, signal: call.context.cancellationSignal,
       ...(payload ? { body: payload } : {}),
     };

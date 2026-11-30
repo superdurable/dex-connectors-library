@@ -21,6 +21,8 @@ from ._generated.steps import (
 from ._generated.steps import (
     new_export_events_step as new_export_events_step,
 )
+from ._generated.steps import new_list_saved_cohorts_step as new_list_saved_cohorts_step
+from ._generated.steps import new_query_profiles_step as new_query_profiles_step
 from ._generated.steps import (
     new_track_event_step as new_track_event_step,
 )

@@ -16,13 +16,13 @@ Mixpanel event import and bounded raw export for Dex. The connector uses the pub
 `trackEvent` fixes event name, `distinct_id`, and Unix-second `time` in the operation input. It derives a UUID-shaped, 36-byte `$insert_id` from Dex's stable call ID. All four deduplication fields therefore remain identical on retries. Mixpanel applies query-time deduplication to that tuple. Raw exports can still contain duplicate ingested rows; the export operation intentionally returns raw events and does not claim deduplication. It strips arbitrary event properties from Flow output, retaining only event name, distinct ID, time, and insert ID.
 
 The Python package is [`dex-connector-mixpanel`](python/README.md), imported as
-`dex_connectors.mixpanel`.
+`dex_connectors.mixpanel`. Its Worker serves event import, [profile query](python/examples/profile_query/flow.py), and [saved cohort list](python/examples/saved_cohorts/flow.py) Flows.
 
-The TypeScript package is [`@superdurable/connector-mixpanel`](typescript/README.md). Its [event-track example](typescript/examples/event-track/) runs against a real Dex stack with a local provider stand-in.
+The TypeScript package is [`@superdurable/connector-mixpanel`](typescript/README.md). Its [example Worker](typescript/examples/event-track/) also serves [profile queries](typescript/examples/profile-query/flow.ts) and [saved cohort lists](typescript/examples/saved-cohorts/flow.ts).
 
 ## Authorization
 
-Sign in at [Mixpanel Organization Settings](https://mixpanel.com/settings/org/), open **Service Accounts**, and choose **Create Service Account** with Owner or Admin access to the project. Copy the generated username into the secret `service_account_username` field and the secret shown once into `service_account_secret`. Open [Project Settings > Overview](https://mixpanel.com/settings/project/) and enter its positive numeric Project ID in `projectId`; blank cannot authenticate. Both service-account fields are sent only in the Basic authorization header; the non-secret project ID is a query parameter. Leave `baseUrl`, `exportBaseUrl`, `timeout`, and `maxResponseBytes` blank for their displayed US defaults. For EU or India residency, set both host fields to the provider's matching regional endpoints.
+Sign in at [Mixpanel Organization Settings](https://mixpanel.com/settings/org/), open **Service Accounts**, and choose **Create Service Account** with Owner or Admin access to the project. Copy the generated username into the secret `service_account_username` field and the secret shown once into `service_account_secret`. Open [Project Settings > Overview](https://mixpanel.com/settings/project/) and enter its positive numeric Project ID in `projectId`; blank cannot authenticate. Both service-account fields are sent only in the Basic authorization header; the non-secret project ID is a query parameter. Leave `baseUrl`, `exportBaseUrl`, `queryBaseUrl`, `timeout`, and `maxResponseBytes` blank for their displayed US defaults. For EU or India residency, set the ingestion, export and query host fields to the provider's matching regional endpoints.
 
 ## Failure behavior
 

@@ -9,29 +9,37 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, EXPORT_EVENTS_DEFINITION, TRACK_EVENT_DEFINITION
-from ..models import EventImportResult, ExportEventsInput, ExportedEvents, TrackEventInput
+from .definitions import CONNECTOR_ID, EXPORT_EVENTS_DEFINITION, LIST_SAVED_COHORTS_DEFINITION, QUERY_PROFILES_DEFINITION, TRACK_EVENT_DEFINITION
+from ..models import EventImportResult, ExportEventsInput, ExportedEvents, ListSavedCohortsInput, QueriedProfiles, QueryProfilesInput, SavedCohorts, TrackEventInput
 
 class Connection:
 
-    __slots__ = ('_track_event', '_export_events', '_client', 'reference')
+    __slots__ = ('_track_event', '_export_events', '_query_profiles', '_list_saved_cohorts', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         track_event: Mutation[TrackEventInput, EventImportResult],
         export_events: Query[ExportEventsInput, ExportedEvents],
+        query_profiles: Query[QueryProfilesInput, QueriedProfiles],
+        list_saved_cohorts: Query[ListSavedCohortsInput, SavedCohorts],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or track_event is None or export_events is None:
+        if reference.provider != CONNECTOR_ID or track_event is None or export_events is None or query_profiles is None or list_saved_cohorts is None:
             raise ValueError("Mixpanel connection provider and operations are required")
         if track_event.definition().operation != TRACK_EVENT_DEFINITION.operation:
             raise ValueError("Mixpanel connection operation identity differs")
         if export_events.definition().operation != EXPORT_EVENTS_DEFINITION.operation:
             raise ValueError("Mixpanel connection operation identity differs")
+        if query_profiles.definition().operation != QUERY_PROFILES_DEFINITION.operation:
+            raise ValueError("Mixpanel connection operation identity differs")
+        if list_saved_cohorts.definition().operation != LIST_SAVED_COHORTS_DEFINITION.operation:
+            raise ValueError("Mixpanel connection operation identity differs")
         self.reference = reference
         self._track_event = track_event
         self._export_events = export_events
+        self._query_profiles = query_profiles
+        self._list_saved_cohorts = list_saved_cohorts
         self._client = client
 
     def track_event(self) -> Mutation[TrackEventInput, EventImportResult]:
@@ -39,6 +47,12 @@ class Connection:
 
     def export_events(self) -> Query[ExportEventsInput, ExportedEvents]:
         return self._export_events
+
+    def query_profiles(self) -> Query[QueryProfilesInput, QueriedProfiles]:
+        return self._query_profiles
+
+    def list_saved_cohorts(self) -> Query[ListSavedCohortsInput, SavedCohorts]:
+        return self._list_saved_cohorts
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +70,7 @@ setattr(Connection, '__module__', 'dex_connectors.mixpanel.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Mixpanel client is required")
-    return Connection(reference, client.track_event(), client.export_events(), client)
+    return Connection(reference, client.track_event(), client.export_events(), client.query_profiles(), client.list_saved_cohorts(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.mixpanel.connection')
 
@@ -64,9 +78,11 @@ setattr(new_connection, '__module__', 'dex_connectors.mixpanel.connection')
 def new_connection_with_operations(
     track_event: Mutation[TrackEventInput, EventImportResult],
     export_events: Query[ExportEventsInput, ExportedEvents],
+    query_profiles: Query[QueryProfilesInput, QueriedProfiles],
+    list_saved_cohorts: Query[ListSavedCohortsInput, SavedCohorts],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, track_event, export_events)
+    return Connection(reference, track_event, export_events, query_profiles, list_saved_cohorts)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.mixpanel.connection')
 

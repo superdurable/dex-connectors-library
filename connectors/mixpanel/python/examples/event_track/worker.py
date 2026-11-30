@@ -11,18 +11,23 @@ import dex
 from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.mixpanel import new_project_connection
+from examples.profile_query.flow import ProfileQueryFlow
+from examples.saved_cohorts.flow import SavedCohortsFlow
 
 from .flow import CONNECTION_NAME, EventTrackFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and import events."""
+    """Load the named Dex Web connection and serve event imports, profile queries, and cohort lists."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([EventTrackFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [EventTrackFlow(connection), ProfileQueryFlow(connection), SavedCohortsFlow(connection)],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-mixpanel-event-track-blobs")
         )

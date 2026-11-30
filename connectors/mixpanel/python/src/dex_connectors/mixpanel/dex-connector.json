@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-mixpanel",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -128,6 +128,104 @@
           "fromDate",
           "limit",
           "toDate"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_query_profiles_step",
+      "kind": "query",
+      "operationId": "queryProfiles",
+      "inputType": "QueryProfilesInput",
+      "description": "Query one user profile by distinct ID, returning identity only.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "queried",
+          "field": "queried",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueryProfilesInput selects a user profile by its distinct ID.",
+        "properties": {
+          "distinctID": {
+            "description": "DistinctID is the user identity in Mixpanel.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "distinctID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_saved_cohorts_step",
+      "kind": "query",
+      "operationId": "listSavedCohorts",
+      "inputType": "ListSavedCohortsInput",
+      "description": "List saved cohorts with bounded, non-secret metadata.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSavedCohortsInput bounds the number of saved cohorts returned to a Flow.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the maximum number of cohorts, from 1 through 1000.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit"
         ],
         "type": "object"
       }

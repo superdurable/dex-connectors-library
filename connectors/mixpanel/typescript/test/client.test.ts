@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { ReauthorizationRequiredError, SecretString, type Call } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, CredentialBrokerUnavailableError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
+import { newConnectionWithOperations, type Connection } from '../src/index.js';
+import { GeneratedMock } from '../src/mock.js';
 import { MixpanelClient } from '../src/client.js';
 import { CredentialMaterialError } from '../src/generated/models.js';
 
@@ -57,4 +59,12 @@ describe('Mixpanel client construction and credentials', () => {
     const result = await client.exchange(call, 'exportEvents', 'GET', 'https://data.mixpanel.com/api/2.0/export');
     expect(result).toMatchObject({ disposition: 'retry', failure: { kind: 'TRANSPORT' } });
   });
+});
+
+it('preserves event-only custom bindings from version 0.1', () => {
+  const mock = new GeneratedMock('mixpanel');
+  const operations = mock.connection().operations;
+  const events = { trackEvent: () => operations.trackEvent(), exportEvents: () => operations.exportEvents() };
+  const legacy: Connection = newConnectionWithOperations(events, mock.connection().reference);
+  expect(legacy.operations).toBe(events);
 });

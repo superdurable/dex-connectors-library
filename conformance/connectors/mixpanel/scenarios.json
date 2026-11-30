@@ -1871,6 +1871,1090 @@
       },
       "name": "listSavedCohorts-defect",
       "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "queryProfiles-empty",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "queried",
+        "failureKind": "",
+        "output": {
+          "distinctIDs": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-empty",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-numeric-id",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[{\"$distinct_id\":1.2300e+20}]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "queried",
+        "failureKind": "",
+        "output": {
+          "distinctIDs": [
+            "1.2300e+20"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-numeric-id",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-int64-id",
+      "exchanges": [
+        {
+          "body": "{\"STATUS\":\"ok\",\"RESULTS\":[{\"$DISTINCT_ID\":9223372036854775807}]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "queried",
+        "failureKind": "",
+        "output": {
+          "distinctIDs": [
+            "9223372036854775807"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-int64-id",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-missing-id",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[{}]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "distinctIDs": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-missing-id",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-boolean-id",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[{\"$distinct_id\":false}]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "distinctIDs": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-boolean-id",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-null-row",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[null]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "distinctIDs": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-null-row",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-wrong-row",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[4]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "distinctIDs": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-wrong-row",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-multiple",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[{},{}]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "distinctIDs": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-multiple",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-failed-status",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"error\",\"results\":[]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "distinctIDs": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-failed-status",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-numeric-string",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[{\"$distinct_id\":\"0010\"}]}",
+          "form": {
+            "distinct_id": [
+              "member-1"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "queried",
+        "failureKind": "",
+        "output": {
+          "distinctIDs": [
+            "0010"
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member-1"
+      },
+      "name": "queryProfiles-numeric-string",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "queryProfiles-encoded-identity",
+      "exchanges": [
+        {
+          "body": "{\"status\":\"ok\",\"results\":[]}",
+          "form": {
+            "distinct_id": [
+              "member +\u0026"
+            ]
+          },
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/engage",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ],
+            "Content-Type": [
+              "application/x-www-form-urlencoded"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "queried",
+        "failureKind": "",
+        "output": {
+          "distinctIDs": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "distinctID": "member +\u0026"
+      },
+      "name": "queryProfiles-encoded-identity",
+      "operation": "queryProfiles"
+    },
+    {
+      "callId": "listSavedCohorts-empty",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "cohorts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-empty",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-null-array",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "cohorts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-null-array",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-null-count",
+      "exchanges": [
+        {
+          "body": "[{\"id\":1,\"name\":\"a\",\"count\":null}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "cohorts": [
+            {
+              "count": 0,
+              "id": 1,
+              "name": "a"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-null-count",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-int64-id",
+      "exchanges": [
+        {
+          "body": "[{\"ID\":9223372036854775807,\"NAME\":\"top\",\"COUNT\":9223372036854775807}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "cohorts": [
+            {
+              "count": 9223372036854775807,
+              "id": 9223372036854775807,
+              "name": "top"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-int64-id",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-overflow",
+      "exchanges": [
+        {
+          "body": "[{\"id\":9223372036854775808,\"name\":\"top\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "cohorts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-overflow",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-fractional",
+      "exchanges": [
+        {
+          "body": "[{\"id\":1.0,\"name\":\"top\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "cohorts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-fractional",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-negative-count",
+      "exchanges": [
+        {
+          "body": "[{\"id\":1,\"name\":\"top\",\"count\":-1}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "cohorts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-negative-count",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-wrong-name",
+      "exchanges": [
+        {
+          "body": "[{\"id\":1,\"name\":42}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "cohorts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-wrong-name",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-null-row",
+      "exchanges": [
+        {
+          "body": "[null]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "cohorts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-null-row",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-projection",
+      "exchanges": [
+        {
+          "body": "[{\"id\":1,\"name\":\"top\",\"description\":\"private\",\"account\":{}}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "cohorts": [
+            {
+              "count": 0,
+              "id": 1,
+              "name": "top"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-projection",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-truncate",
+      "exchanges": [
+        {
+          "body": "[{\"id\":5,\"name\":\"first\"},{\"id\":2,\"name\":\"next\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "cohorts": [
+            {
+              "count": 0,
+              "id": 5,
+              "name": "first"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-truncate",
+      "operation": "listSavedCohorts"
+    },
+    {
+      "callId": "listSavedCohorts-invalid-past-limit",
+      "exchanges": [
+        {
+          "body": "[{\"id\":1,\"name\":\"valid\"},{\"id\":0,\"name\":\"invalid\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/api/query/cohorts/list",
+          "query": {
+            "project_id": [
+              "12345"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2VydmljZS11c2VyOnNlcnZpY2Utc2VjcmV0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "cohorts": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1
+      },
+      "name": "listSavedCohorts-invalid-past-limit",
+      "operation": "listSavedCohorts"
     }
   ],
   "schemaVersion": 1

@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { TrackEventInput, EventImportResult, ExportEventsInput, ExportedEvents } from './models.js';
+import type { TrackEventInput, EventImportResult, ExportEventsInput, ExportedEvents, QueryProfilesInput, QueriedProfiles, ListSavedCohortsInput, SavedCohorts } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,10 @@ export interface Operations {
   trackEvent(): Mutation<TrackEventInput, EventImportResult>;
   /** Invoke exportEvents through this connection. */
   exportEvents(): Query<ExportEventsInput, ExportedEvents>;
+  /** Invoke queryProfiles through this connection. */
+  queryProfiles(): Query<QueryProfilesInput, QueriedProfiles>;
+  /** Invoke listSavedCohorts through this connection. */
+  listSavedCohorts(): Query<ListSavedCohortsInput, SavedCohorts>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { TrackEventInput, EventImportResult, ExportEventsInput, ExportedEvent, ExportedEvents } from './models.js';
-import { TrackEventInputSchema, EventImportResultSchema, ExportEventsInputSchema, ExportedEventSchema, ExportedEventsSchema } from './models.js';
-import { ProviderID, TrackEventDefinition, ExportEventsDefinition } from './definitions.js';
+import type { TrackEventInput, EventImportResult, ExportEventsInput, ExportedEvent, ExportedEvents, QueryProfilesInput, QueriedProfiles, ListSavedCohortsInput, SavedCohort, SavedCohorts } from './models.js';
+import { parseExactIntegerJSON, TrackEventInputSchema, EventImportResultSchema, ExportEventsInputSchema, ExportedEventSchema, ExportedEventsSchema, QueryProfilesInputSchema, QueriedProfilesSchema, ListSavedCohortsInputSchema, SavedCohortSchema, SavedCohortsSchema } from './models.js';
+import { ProviderID, TrackEventDefinition, ExportEventsDefinition, QueryProfilesDefinition, ListSavedCohortsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for TrackEventInput in scripted cases. */
@@ -36,6 +36,28 @@ export const emptyExportedEvent: ExportedEvent = ExportedEventSchema.parse({
 export const emptyExportedEvents: ExportedEvents = ExportedEventsSchema.parse({
   "events": [],
 });
+/** Go zero value for QueryProfilesInput in scripted cases. */
+export const emptyQueryProfilesInput: QueryProfilesInput = QueryProfilesInputSchema.parse({
+  "distinctID": '',
+});
+/** Go zero value for QueriedProfiles in scripted cases. */
+export const emptyQueriedProfiles: QueriedProfiles = QueriedProfilesSchema.parse({
+  "distinctIDs": [],
+});
+/** Go zero value for ListSavedCohortsInput in scripted cases. */
+export const emptyListSavedCohortsInput: ListSavedCohortsInput = ListSavedCohortsInputSchema.parse({
+  "limit": 0,
+});
+/** Go zero value for SavedCohort in scripted cases. */
+export const emptySavedCohort: SavedCohort = SavedCohortSchema.parse({
+  "id": 0,
+  "name": '',
+  "count": 0,
+});
+/** Go zero value for SavedCohorts in scripted cases. */
+export const emptySavedCohorts: SavedCohorts = SavedCohortsSchema.parse({
+  "cohorts": [],
+});
 
 /** Script the imported branch. */
 export function trackEventImported(value: EventImportResult, failure?: Failure): Case<EventImportResult> { return branchCase("imported", value, failure); }
@@ -49,7 +71,7 @@ export function trackEventDefect(value: EventImportResult, failure?: Failure): C
 export function trackEventRetry(failure: Failure, retryAfterMs = 0): Case<EventImportResult> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario importedDefaultEvent for trackEvent. */
 export function trackEventImportedDefaultEvent(): Case<EventImportResult> {
-  const value = EventImportResultSchema.parse({"imported":true});
+  const value = EventImportResultSchema.parse(parseExactIntegerJSON("{\"imported\":true}"));
   return branchCase("imported", value);
 }
 /** Default trackEvent scenario. */
@@ -67,29 +89,73 @@ export function exportEventsDefect(value: ExportedEvents, failure?: Failure): Ca
 export function exportEventsRetry(failure: Failure, retryAfterMs = 0): Case<ExportedEvents> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario exportedDefaultEvents for exportEvents. */
 export function exportEventsExportedDefaultEvents(): Case<ExportedEvents> {
-  const value = ExportedEventsSchema.parse({"events":[{"distinctID":"member-1","event":"Signed Up","insertID":"4b5d3f33-2e21-4c1c-b392-2dae2a74a2ed","time":1793232000}]});
+  const value = ExportedEventsSchema.parse(parseExactIntegerJSON("{\"events\":[{\"distinctID\":\"member-1\",\"event\":\"Signed Up\",\"insertID\":\"4b5d3f33-2e21-4c1c-b392-2dae2a74a2ed\",\"time\":1793232000}]}"));
   return branchCase("exported", value);
 }
 /** Default exportEvents scenario. */
 export function exportEventsDefault(): Case<ExportedEvents> { return exportEventsExportedDefaultEvents(); }
 
+/** Script the queried branch. */
+export function queryProfilesQueried(value: QueriedProfiles, failure?: Failure): Case<QueriedProfiles> { return branchCase("queried", value, failure); }
+/** Script the providerRejected branch. */
+export function queryProfilesProviderRejected(value: QueriedProfiles, failure?: Failure): Case<QueriedProfiles> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function queryProfilesInvalidResponse(value: QueriedProfiles, failure?: Failure): Case<QueriedProfiles> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function queryProfilesDefect(value: QueriedProfiles, failure?: Failure): Case<QueriedProfiles> { return branchCase("defect", value, failure); }
+/** Script a safe retry of queryProfiles. */
+export function queryProfilesRetry(failure: Failure, retryAfterMs = 0): Case<QueriedProfiles> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario queriedDefaultProfile for queryProfiles. */
+export function queryProfilesQueriedDefaultProfile(): Case<QueriedProfiles> {
+  const value = QueriedProfilesSchema.parse(parseExactIntegerJSON("{\"distinctIDs\":[\"member-1\"]}"));
+  return branchCase("queried", value);
+}
+/** Default queryProfiles scenario. */
+export function queryProfilesDefault(): Case<QueriedProfiles> { return queryProfilesQueriedDefaultProfile(); }
+
+/** Script the listed branch. */
+export function listSavedCohortsListed(value: SavedCohorts, failure?: Failure): Case<SavedCohorts> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSavedCohortsProviderRejected(value: SavedCohorts, failure?: Failure): Case<SavedCohorts> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSavedCohortsInvalidResponse(value: SavedCohorts, failure?: Failure): Case<SavedCohorts> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSavedCohortsDefect(value: SavedCohorts, failure?: Failure): Case<SavedCohorts> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSavedCohorts. */
+export function listSavedCohortsRetry(failure: Failure, retryAfterMs = 0): Case<SavedCohorts> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefaultCohorts for listSavedCohorts. */
+export function listSavedCohortsListedDefaultCohorts(): Case<SavedCohorts> {
+  const value = SavedCohortsSchema.parse(parseExactIntegerJSON("{\"cohorts\":[{\"count\":150,\"id\":1000,\"name\":\"Signup\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSavedCohorts scenario. */
+export function listSavedCohortsDefault(): Case<SavedCohorts> { return listSavedCohortsListedDefaultCohorts(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #trackEvent: MockMutation<TrackEventInput, EventImportResult>;
   readonly #exportEvents: MockQuery<ExportEventsInput, ExportedEvents>;
+  readonly #queryProfiles: MockQuery<QueryProfilesInput, QueriedProfiles>;
+  readonly #listSavedCohorts: MockQuery<ListSavedCohortsInput, SavedCohorts>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#trackEvent = newMutation<TrackEventInput, EventImportResult>(TrackEventDefinition).default(trackEventDefault());
     this.#exportEvents = newQuery<ExportEventsInput, ExportedEvents>(ExportEventsDefinition).default(exportEventsDefault());
+    this.#queryProfiles = newQuery<QueryProfilesInput, QueriedProfiles>(QueryProfilesDefinition).default(queryProfilesDefault());
+    this.#listSavedCohorts = newQuery<ListSavedCohortsInput, SavedCohorts>(ListSavedCohortsDefinition).default(listSavedCohortsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   trackEvent(): MockMutation<TrackEventInput, EventImportResult> { return this.#trackEvent; }
   exportEvents(): MockQuery<ExportEventsInput, ExportedEvents> { return this.#exportEvents; }
+  queryProfiles(): MockQuery<QueryProfilesInput, QueriedProfiles> { return this.#queryProfiles; }
+  listSavedCohorts(): MockQuery<ListSavedCohortsInput, SavedCohorts> { return this.#listSavedCohorts; }
   assertNoFailures(): void {
     this.#trackEvent.assertNoFailures();
     this.#exportEvents.assertNoFailures();
+    this.#queryProfiles.assertNoFailures();
+    this.#listSavedCohorts.assertNoFailures();
   }
 }
