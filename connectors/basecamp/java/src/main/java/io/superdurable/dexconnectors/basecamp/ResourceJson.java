@@ -171,7 +171,7 @@ final class ResourceJson {
                 row.path("status").asText());
     }
 
-    private static Instant instant(String value, boolean allDay) throws IOException {
+    static Instant instant(String value, boolean allDay) throws IOException {
         try {
             if (allDay) {
                 if (!value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw invalid();

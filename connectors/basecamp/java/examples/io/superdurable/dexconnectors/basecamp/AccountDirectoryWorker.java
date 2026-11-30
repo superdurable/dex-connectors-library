@@ -25,6 +25,7 @@ public final class AccountDirectoryWorker {
                             AccountDirectory.fromProject(storage.load(), "basecamp"));
             List<Flow<?>> flows =
                     resourceFlows(ResourceQueries.fromProject(storage.load(), "basecamp"));
+            flows.addAll(actionFlows(ResourceActions.fromProject(storage.load(), "basecamp")));
             flows.add(flow);
             Registry registry = new Registry(flows);
             try (BlobCache cache =
@@ -40,6 +41,32 @@ public final class AccountDirectoryWorker {
                 worker.start();
             }
         }
+    }
+
+    static List<Flow<?>> actionFlows(ResourceActions actions) {
+        List<Flow<?>> flows = new ArrayList<>();
+        flows.add(new ArchiveProjectFlow(actions.archiveProject()));
+        flows.add(new UnarchiveProjectFlow(actions.unarchiveProject()));
+        flows.add(new TrashProjectFlow(actions.trashProject()));
+        flows.add(new PinMessageFlow(actions.pinMessage()));
+        flows.add(new UnpinMessageFlow(actions.unpinMessage()));
+        flows.add(new TrashMessageFlow(actions.trashMessage()));
+        flows.add(new CompleteTodoFlow(actions.completeTodo()));
+        flows.add(new UncompleteTodoFlow(actions.uncompleteTodo()));
+        flows.add(new TrashTodoFlow(actions.trashTodo()));
+        flows.add(new TrashTodoListFlow(actions.trashTodoList()));
+        flows.add(new TrashScheduleEntryFlow(actions.trashScheduleEntry()));
+        flows.add(new RepositionTodoFlow(actions.repositionTodo()));
+        flows.add(new RepositionTodoListFlow(actions.repositionTodoList()));
+        flows.add(new UpdateProjectFlow(actions.updateProject()));
+        flows.add(new UpdateTodoListFlow(actions.updateTodoList()));
+        flows.add(new UpdateMessageFlow(actions.updateMessage()));
+        flows.add(new PublishMessageFlow(actions.publishMessage()));
+        flows.add(new GrantProjectAccessFlow(actions.grantProjectAccess()));
+        flows.add(new RevokeProjectAccessFlow(actions.revokeProjectAccess()));
+        flows.add(new UpdateTodoFlow(actions.updateTodo()));
+        flows.add(new UpdateScheduleEntryFlow(actions.updateScheduleEntry()));
+        return flows;
     }
 
     static List<Flow<?>> resourceFlows(ResourceQueries queries) {

@@ -1,14 +1,16 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-//! Read the Basecamp account catalog from a Dex Query Step.
+//! Read and manage Basecamp resources from Dex Steps.
 
 #[rustfmt::skip]
 mod generated_definitions;
 mod credentials;
+mod resource_actions;
 mod resource_json;
 mod resource_models;
 mod resource_queries;
+pub use resource_actions::*;
 pub use resource_models::*;
 pub use resource_queries::*;
 mod provider_fields;
@@ -90,7 +92,22 @@ impl Default for Config {
 }
 
 /// Bound account query. Construct once and share the HTTP client across calls.
-struct QueryClient {
+struct ExchangeFailure {
+    kind: FailureKind,
+    message: &'static str,
+    delay: f64,
+}
+impl ExchangeFailure {
+    fn new(kind: FailureKind, message: &'static str) -> Self {
+        Self {
+            kind,
+            message,
+            delay: 0.0,
+        }
+    }
+}
+
+struct BasecampHttpClient {
     refresh: ManifestCredentialRefreshDriver<Credentials>,
     credentials: Arc<dyn CredentialProvider<Credentials>>,
     http: ProviderHttpClient,
@@ -98,7 +115,7 @@ struct QueryClient {
     max_response_bytes: usize,
 }
 
-impl QueryClient {
+impl BasecampHttpClient {
     /// Bind a Dex Web project connection, including its API settings and per-call credential resolution.
     pub fn from_project(
         project: &sdk::projectconfig::LoadedProject,
@@ -223,57 +240,52 @@ impl QueryClient {
             max_response_bytes,
         })
     }
-    fn read<O: Default>(
+    fn exchange(
         &self,
         call: &Call<'_>,
-        operation: &str,
+        method: &str,
         path: &str,
-        singular: bool,
-        decode: impl FnOnce(&[u8]) -> Option<O>,
-    ) -> QueryAttempt<O> {
-        let credentials = match sdk::resolve_credential(&*self.credentials, call, &self.refresh) {
-            Ok(credentials) => credentials,
-            Err(error) if sdk::is_reauthorization_required(&*error) => {
-                return rejected(
-                    operation,
-                    "defect",
-                    FailureKind::Authentication,
-                    "Basecamp connection needs authorization",
-                );
-            }
-            Err(_) => {
-                return retry(
-                    operation,
-                    FailureKind::Transport,
-                    "Basecamp credential resolution failed",
-                    0.0,
-                );
-            }
-        };
+        payload: Option<Vec<u8>>,
+    ) -> Result<(u16, Vec<u8>), ExchangeFailure> {
+        let credentials = sdk::resolve_credential(&*self.credentials, call, &self.refresh)
+            .map_err(|error| {
+                if sdk::is_reauthorization_required(&*error) {
+                    ExchangeFailure::new(
+                        FailureKind::Authentication,
+                        "Basecamp connection needs authorization",
+                    )
+                } else {
+                    ExchangeFailure::new(
+                        FailureKind::Transport,
+                        "Basecamp credential resolution failed",
+                    )
+                }
+            })?;
         let token = credentials.access_token.reveal();
-        if !sdk::providerhttp::is_header_safe_credential(token) {
-            return rejected(
-                operation,
-                "defect",
+        if !sdk::providerhttp::is_header_safe_credential(token)
+            || (method != "GET"
+                && (credentials.oauth_client_id.is_empty()
+                    || credentials.oauth_client_secret.reveal().is_empty()
+                    || credentials.refresh_token.reveal().is_empty()))
+        {
+            return Err(ExchangeFailure::new(
                 FailureKind::Authentication,
                 "Invalid Basecamp credentials",
-            );
+            ));
         }
-        let request = ProviderHttpRequest::new("GET", format!("{}{path}", self.endpoint))
+        let mut request = ProviderHttpRequest::new(method, format!("{}{path}", self.endpoint))
             .header("Accept", "application/json")
             .header("User-Agent", "Dex Connector (support@superdurable.io)")
             .header("Authorization", format!("Bearer {token}"));
-        let mut response = match self.http.send_traced(&request) {
-            Ok(response) => response,
-            Err(_) => {
-                return retry(
-                    operation,
-                    FailureKind::Transport,
-                    "Basecamp request failed",
-                    0.0,
-                );
-            }
-        };
+        if let Some(payload) = payload {
+            request = request
+                .header("Content-Type", "application/json")
+                .body(payload);
+        }
+        let mut response = self
+            .http
+            .send_traced(&request)
+            .map_err(|_| ExchangeFailure::new(FailureKind::Transport, "Basecamp request failed"))?;
         let status = response.status();
         let delay = parse_retry_after(
             response.headers().get("Retry-After").unwrap_or(""),
@@ -282,51 +294,56 @@ impl QueryClient {
         let body = read_bounded_body(&mut response, self.max_response_bytes);
         if body
             .as_ref()
-            .is_ok_and(|bytes| contains_access_token(bytes, token))
+            .is_ok_and(|value| contains_access_token(value, token))
         {
-            return rejected(
-                operation,
-                "defect",
+            return Err(ExchangeFailure::new(
                 FailureKind::Authentication,
                 "Basecamp response contained a credential",
-            );
+            ));
         }
-        match status {
-            429 => {
-                return retry(
-                    operation,
-                    FailureKind::RateLimit,
-                    "Basecamp rate limited the request",
-                    delay,
-                );
-            }
-            408 | 500.. => {
-                return retry(
-                    operation,
-                    FailureKind::Availability,
-                    "Basecamp is temporarily unavailable",
-                    delay,
-                );
-            }
-            _ => {}
+        if status == 429 {
+            return Err(ExchangeFailure {
+                kind: FailureKind::RateLimit,
+                message: "Basecamp rate limited the request",
+                delay,
+            });
         }
-        let body = match body {
-            Ok(body) => body,
-            Err(ProviderHttpError::BodyTooLarge(_)) => {
-                return rejected(
-                    operation,
-                    "invalidResponse",
-                    FailureKind::ResponseTooLarge,
-                    "Basecamp response exceeded the configured limit",
-                );
-            }
-            Err(_) => {
-                return retry(
-                    operation,
-                    FailureKind::Transport,
-                    "Basecamp response interrupted",
-                    0.0,
-                );
+        if status == 408 || status >= 500 {
+            return Err(ExchangeFailure {
+                kind: FailureKind::Availability,
+                message: "Basecamp is temporarily unavailable",
+                delay,
+            });
+        }
+        let body = body.map_err(|error| match error {
+            ProviderHttpError::BodyTooLarge(_) => ExchangeFailure::new(
+                FailureKind::ResponseTooLarge,
+                "Basecamp response exceeded the configured limit",
+            ),
+            _ => ExchangeFailure::new(FailureKind::Transport, "Basecamp response was interrupted"),
+        })?;
+        Ok((status, body))
+    }
+    fn read<O: Default>(
+        &self,
+        call: &Call<'_>,
+        operation: &str,
+        path: &str,
+        singular: bool,
+        decode: impl FnOnce(&[u8]) -> Option<O>,
+    ) -> QueryAttempt<O> {
+        let (status, body) = match self.exchange(call, "GET", path, None) {
+            Ok(response) => response,
+            Err(error) => {
+                return match error.kind {
+                    FailureKind::Authentication => {
+                        rejected(operation, "defect", error.kind, error.message)
+                    }
+                    FailureKind::ResponseTooLarge => {
+                        rejected(operation, "invalidResponse", error.kind, error.message)
+                    }
+                    _ => retry(operation, error.kind, error.message, error.delay),
+                };
             }
         };
         if singular && status == 404 {
@@ -363,7 +380,7 @@ impl QueryClient {
 }
 /// Bound account query. Construct once and share the HTTP client across calls.
 pub struct ListAccountsOperation {
-    client: QueryClient,
+    client: BasecampHttpClient,
 }
 impl ListAccountsOperation {
     /// Bind the Launchpad API settings and project credential storage for the named connection.
@@ -372,7 +389,7 @@ impl ListAccountsOperation {
         connection_name: &str,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         Ok(Self {
-            client: QueryClient::from_project(project, connection_name, false)?,
+            client: BasecampHttpClient::from_project(project, connection_name, false)?,
         })
     }
     /// Construct the bounded OAuth account reader from the deployment configuration.
@@ -381,7 +398,7 @@ impl ListAccountsOperation {
         credentials: Arc<dyn CredentialProvider<Credentials>>,
     ) -> Result<Self, ValidationError> {
         Ok(Self {
-            client: QueryClient::new(config, credentials, false)?,
+            client: BasecampHttpClient::new(config, credentials, false)?,
         })
     }
     /// Bind a Launchpad origin, caller-provided HTTP transport and positive response byte limit.
@@ -392,7 +409,12 @@ impl ListAccountsOperation {
         base_url: &str,
     ) -> Result<Self, ValidationError> {
         Ok(Self {
-            client: QueryClient::with_base_url(credentials, http, max_response_bytes, base_url)?,
+            client: BasecampHttpClient::with_base_url(
+                credentials,
+                http,
+                max_response_bytes,
+                base_url,
+            )?,
         })
     }
 }

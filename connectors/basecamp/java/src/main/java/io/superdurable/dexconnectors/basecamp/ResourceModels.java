@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.*;
 import java.util.Collections;
 import java.util.List;
 
-/** Inputs and projected results for Basecamp resource Queries. */
+/** Inputs and results for Basecamp resource Queries and Mutations. */
 public final class ResourceModels {
     private ResourceModels() {}
 
@@ -518,6 +518,380 @@ public final class ResourceModels {
         @JsonCreator
         public ScheduleEntriesPage(@JsonProperty("entries") List<ScheduleEntry> entries) {
             this.entries = entries == null ? Collections.emptyList() : entries;
+        }
+    }
+
+    /** RepositionTodoInput sets one to-do's absolute position and optional new parent. */
+    public static final class RepositionTodoInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** TodoID comes from getTodo or listTodos. */
+        public final String todoId;
+
+        /** Position is one or greater. */
+        public final long position;
+
+        /**
+         * ParentID is a to-do list or to-do set ID in the same project; blank retains the parent.
+         */
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        public final String parentId;
+
+        /** Construct the RepositionTodoInput wire value. */
+        @JsonCreator
+        public RepositionTodoInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("todoId") String todoId,
+                @JsonProperty("position") long position,
+                @JsonProperty("parentId") String parentId) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.todoId = todoId == null ? "" : todoId;
+            this.position = position;
+            this.parentId = parentId == null ? "" : parentId;
+        }
+    }
+
+    /** RepositionTodoListInput sets a list's one-based position. */
+    public static final class RepositionTodoListInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** TodoListID comes from listTodoLists. */
+        public final String todoListId;
+
+        /** Position counts incomplete lists and starts at one. */
+        public final long position;
+
+        /** Construct the RepositionTodoListInput wire value. */
+        @JsonCreator
+        public RepositionTodoListInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("todoListId") String todoListId,
+                @JsonProperty("position") long position) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.todoListId = todoListId == null ? "" : todoListId;
+            this.position = position;
+        }
+    }
+
+    /** ProjectActionResult identifies the project and its requested status. */
+    public static final class ProjectActionResult {
+        /** ProjectID is the selected project. */
+        public final String projectId;
+
+        /** Status is archived, active, or trashed. */
+        public final String status;
+
+        /** Construct the ProjectActionResult wire value. */
+        @JsonCreator
+        public ProjectActionResult(
+                @JsonProperty("projectId") String projectId,
+                @JsonProperty("status") String status) {
+            this.projectId = projectId == null ? "" : projectId;
+            this.status = status == null ? "" : status;
+        }
+    }
+
+    /** MessageActionResult identifies a message and applied state change. */
+    public static final class MessageActionResult {
+        /** MessageID is the selected message. */
+        public final String messageId;
+
+        /** Status names the applied action. */
+        public final String status;
+
+        /** Construct the MessageActionResult wire value. */
+        @JsonCreator
+        public MessageActionResult(
+                @JsonProperty("messageId") String messageId,
+                @JsonProperty("status") String status) {
+            this.messageId = messageId == null ? "" : messageId;
+            this.status = status == null ? "" : status;
+        }
+    }
+
+    /** TodoActionResult identifies the to-do and requested state change. */
+    public static final class TodoActionResult {
+        /** TodoID is the selected to-do. */
+        public final String todoId;
+
+        /** Status names the applied action. */
+        public final String status;
+
+        /** Construct the TodoActionResult wire value. */
+        @JsonCreator
+        public TodoActionResult(
+                @JsonProperty("todoId") String todoId, @JsonProperty("status") String status) {
+            this.todoId = todoId == null ? "" : todoId;
+            this.status = status == null ? "" : status;
+        }
+    }
+
+    /** TodoListActionResult identifies the list and applied action. */
+    public static final class TodoListActionResult {
+        /** TodoListID is the selected to-do list. */
+        public final String todoListId;
+
+        /** Status names the applied action. */
+        public final String status;
+
+        /** Construct the TodoListActionResult wire value. */
+        @JsonCreator
+        public TodoListActionResult(
+                @JsonProperty("todoListId") String todoListId,
+                @JsonProperty("status") String status) {
+            this.todoListId = todoListId == null ? "" : todoListId;
+            this.status = status == null ? "" : status;
+        }
+    }
+
+    /** ScheduleEntryActionResult identifies the entry and applied action. */
+    public static final class ScheduleEntryActionResult {
+        /** EntryID is the selected entry. */
+        public final String entryId;
+
+        /** Status names the applied action. */
+        public final String status;
+
+        /** Construct the ScheduleEntryActionResult wire value. */
+        @JsonCreator
+        public ScheduleEntryActionResult(
+                @JsonProperty("entryId") String entryId, @JsonProperty("status") String status) {
+            this.entryId = entryId == null ? "" : entryId;
+            this.status = status == null ? "" : status;
+        }
+    }
+
+    /** UpdateProjectInput replaces the selected project's name and description. */
+    public static final class UpdateProjectInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** ProjectID comes from listProjects. */
+        public final String projectId;
+
+        /** Name is the non-blank replacement name. */
+        public final String name;
+
+        /** Description replaces the existing description; blank clears it. */
+        public final String description;
+
+        /** Construct the UpdateProjectInput wire value. */
+        @JsonCreator
+        public UpdateProjectInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("projectId") String projectId,
+                @JsonProperty("name") String name,
+                @JsonProperty("description") String description) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.projectId = projectId == null ? "" : projectId;
+            this.name = name == null ? "" : name;
+            this.description = description == null ? "" : description;
+        }
+    }
+
+    /** UpdateTodoListInput replaces the title and description. */
+    public static final class UpdateTodoListInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** TodoListID comes from listTodoLists. */
+        public final String todoListId;
+
+        /** Name is the non-blank replacement title. */
+        public final String name;
+
+        /** Description is replacement rich text; blank clears it. */
+        public final String description;
+
+        /** Construct the UpdateTodoListInput wire value. */
+        @JsonCreator
+        public UpdateTodoListInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("todoListId") String todoListId,
+                @JsonProperty("name") String name,
+                @JsonProperty("description") String description) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.todoListId = todoListId == null ? "" : todoListId;
+            this.name = name == null ? "" : name;
+            this.description = description == null ? "" : description;
+        }
+    }
+
+    /** UpdateMessageInput replaces a message's subject and content. */
+    public static final class UpdateMessageInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** MessageID comes from listMessages. */
+        public final String messageId;
+
+        /** Subject is the non-blank replacement title. */
+        public final String subject;
+
+        /** Content is replacement rich text; blank clears it. */
+        public final String content;
+
+        /** Construct the UpdateMessageInput wire value. */
+        @JsonCreator
+        public UpdateMessageInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("messageId") String messageId,
+                @JsonProperty("subject") String subject,
+                @JsonProperty("content") String content) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.messageId = messageId == null ? "" : messageId;
+            this.subject = subject == null ? "" : subject;
+            this.content = content == null ? "" : content;
+        }
+    }
+
+    /** ProjectPersonAccessInput identifies an existing person and project. */
+    public static final class ProjectPersonAccessInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** ProjectID comes from listProjects. */
+        public final String projectId;
+
+        /** PersonID comes from listPeople. */
+        public final String personId;
+
+        /** Construct the ProjectPersonAccessInput wire value. */
+        @JsonCreator
+        public ProjectPersonAccessInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("projectId") String projectId,
+                @JsonProperty("personId") String personId) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.projectId = projectId == null ? "" : projectId;
+            this.personId = personId == null ? "" : personId;
+        }
+    }
+
+    /** Passing empty lists clears assignments and subscribers. */
+    public static final class UpdateTodoInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** TodoID comes from getTodo or listTodos. */
+        public final String todoId;
+
+        /** Content is the replacement title. */
+        public final String content;
+
+        /** Description is replacement rich text; blank clears it. */
+        public final String description;
+
+        /** DueOn is an optional YYYY-MM-DD date; blank clears it. */
+        public final String dueOn;
+
+        /** StartsOn is an optional YYYY-MM-DD date; blank clears it. */
+        public final String startsOn;
+
+        /** AssigneeIDs is the complete person ID list; an empty list clears it. */
+        public final List<String> assigneeIds;
+
+        /** CompletionSubscriberIDs is the complete notification list; empty clears it. */
+        public final List<String> completionSubscriberIds;
+
+        /** Construct the UpdateTodoInput wire value. */
+        @JsonCreator
+        public UpdateTodoInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("todoId") String todoId,
+                @JsonProperty("content") String content,
+                @JsonProperty("description") String description,
+                @JsonProperty("dueOn") String dueOn,
+                @JsonProperty("startsOn") String startsOn,
+                @JsonProperty("assigneeIds") List<String> assigneeIds,
+                @JsonProperty("completionSubscriberIds") List<String> completionSubscriberIds) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.todoId = todoId == null ? "" : todoId;
+            this.content = content == null ? "" : content;
+            this.description = description == null ? "" : description;
+            this.dueOn = dueOn == null ? "" : dueOn;
+            this.startsOn = startsOn == null ? "" : startsOn;
+            this.assigneeIds = assigneeIds;
+            this.completionSubscriberIds = completionSubscriberIds;
+        }
+    }
+
+    /** UpdateScheduleEntryInput replaces the selected entry's core fields. */
+    public static final class UpdateScheduleEntryInput {
+        /** AccountID comes from listAccounts. */
+        public final String accountId;
+
+        /** EntryID comes from listScheduleEntries. */
+        public final String entryId;
+
+        /** Summary is the non-blank replacement title. */
+        public final String summary;
+
+        /** Description is replacement rich text; blank clears it. */
+        public final String description;
+
+        /** StartsAt is RFC3339, or YYYY-MM-DD when AllDay is true. */
+        public final String startsAt;
+
+        /** EndsAt is RFC3339, or YYYY-MM-DD when AllDay is true. */
+        public final String endsAt;
+
+        /** AllDay treats StartsAt and EndsAt as calendar dates. */
+        public final boolean allDay;
+
+        /** Status preserves active or drafted publication state. */
+        public final String status;
+
+        /** ParticipantIDs replaces the participant list when provided; nil preserves it. */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public final List<String> participantIds;
+
+        /** Construct the UpdateScheduleEntryInput wire value. */
+        @JsonCreator
+        public UpdateScheduleEntryInput(
+                @JsonProperty("accountId") String accountId,
+                @JsonProperty("entryId") String entryId,
+                @JsonProperty("summary") String summary,
+                @JsonProperty("description") String description,
+                @JsonProperty("startsAt") String startsAt,
+                @JsonProperty("endsAt") String endsAt,
+                @JsonProperty("allDay") boolean allDay,
+                @JsonProperty("status") String status,
+                @JsonProperty("participantIds") List<String> participantIds) {
+            this.accountId = accountId == null ? "" : accountId;
+            this.entryId = entryId == null ? "" : entryId;
+            this.summary = summary == null ? "" : summary;
+            this.description = description == null ? "" : description;
+            this.startsAt = startsAt == null ? "" : startsAt;
+            this.endsAt = endsAt == null ? "" : endsAt;
+            this.allDay = allDay;
+            this.status = status == null ? "" : status;
+            this.participantIds = participantIds;
+        }
+    }
+
+    /** ProjectPersonAccessResult identifies the requested membership state. */
+    public static final class ProjectPersonAccessResult {
+        /** ProjectID is the selected project. */
+        public final String projectId;
+
+        /** PersonID is the selected person. */
+        public final String personId;
+
+        /** Access is granted or revoked. */
+        public final String access;
+
+        /** Construct the ProjectPersonAccessResult wire value. */
+        @JsonCreator
+        public ProjectPersonAccessResult(
+                @JsonProperty("projectId") String projectId,
+                @JsonProperty("personId") String personId,
+                @JsonProperty("access") String access) {
+            this.projectId = projectId == null ? "" : projectId;
+            this.personId = personId == null ? "" : personId;
+            this.access = access == null ? "" : access;
         }
     }
 }

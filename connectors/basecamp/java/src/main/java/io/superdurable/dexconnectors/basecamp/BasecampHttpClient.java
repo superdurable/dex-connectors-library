@@ -17,7 +17,7 @@ import java.time.*;
 import java.util.*;
 import java.util.function.Supplier;
 
-final class BasecampQueryClient {
+final class BasecampHttpClient {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final JsonNode DEFINITIONS = readResource("operation-definitions.json");
     private static final JsonNode AUTHORIZATION = readResource("refresh-authorization.json");
@@ -27,7 +27,7 @@ final class BasecampQueryClient {
     private final CredentialProvider<BasecampCredentials> credentials;
     private final ManifestCredentialRefreshDriver<BasecampCredentials> refresh;
 
-    BasecampQueryClient(
+    BasecampHttpClient(
             CredentialProvider<BasecampCredentials> credentials,
             String baseUrl,
             ProviderHttpTransport transport,
@@ -49,7 +49,7 @@ final class BasecampQueryClient {
                         Instant::now);
     }
 
-    static BasecampQueryClient fromProject(
+    static BasecampHttpClient fromProject(
             LoadedProject project, String connectionName, boolean resources) {
         ConnectionConfiguration selected =
                 project.getConfiguration().getConnections().stream()
@@ -111,7 +111,7 @@ final class BasecampQueryClient {
                         : AddressPolicy.PUBLIC_HTTPS;
         CredentialProvider<BasecampCredentials> provider =
                 BasecampCredentials.fromProject(project, connectionName);
-        return new BasecampQueryClient(
+        return new BasecampHttpClient(
                 provider,
                 endpoint,
                 new ProviderHttpClient(Duration.ofNanos(timeout), policy),
@@ -125,67 +125,117 @@ final class BasecampQueryClient {
     <O> QueryAttempt<O> read(
             Call call, String path, boolean singular, Outcome<O> outcome, Decoder<O> decoder)
             throws InterruptedException {
-        BasecampCredentials keys;
         try {
-            keys = Credentials.resolveCredential(credentials, call, refresh);
-        } catch (ReauthorizationRequiredException expired) {
-            return outcome.failed(
-                    "defect",
-                    FailureKind.AUTHENTICATION,
-                    "Basecamp connection needs authorization");
-        } catch (IOException | RuntimeException unavailable) {
-            return outcome.retry(
-                    FailureKind.TRANSPORT, "Basecamp credential resolution failed", Duration.ZERO);
-        }
-        if (keys == null || !ProviderHttp.isHeaderSafeCredential(keys.accessToken.reveal()))
-            return outcome.failed(
-                    "defect", FailureKind.AUTHENTICATION, "Invalid Basecamp credentials");
-        String token = keys.accessToken.reveal();
-        ProviderHttpRequest request =
-                ProviderHttpRequest.newBuilder("GET", endpoint + path)
-                        .header("Accept", "application/json")
-                        .header("User-Agent", "Dex Connector (support@superdurable.io)")
-                        .header("Authorization", "Bearer " + token)
-                        .build();
-        try (ProviderHttpResponse response = transport.send(request)) {
-            int status = response.getStatusCode();
-            boolean retryable = status == 429 || status == 408 || status >= 500;
-            byte[] body;
-            try {
-                body = response.readBoundedBody(maxResponseBytes);
-            } catch (BodyTooLargeException tooLarge) {
-                if (retryable) return outcome.classifyStatus(response);
-                return outcome.failed(
-                        "invalidResponse",
-                        FailureKind.RESPONSE_TOO_LARGE,
-                        "Basecamp response exceeded the configured limit");
-            } catch (IOException interrupted) {
-                if (retryable) return outcome.classifyStatus(response);
-                throw interrupted;
-            }
-            if (containsAccessToken(body, token))
-                return outcome.failed(
-                        "defect",
-                        FailureKind.AUTHENTICATION,
-                        "Basecamp response contained a credential");
-            if (retryable) return outcome.classifyStatus(response);
-            if (singular && status == 404)
+            Response response = exchange(call, "GET", path, null);
+            if (singular && response.status == 404)
                 return outcome.failed(
                         "notFound", FailureKind.NOT_FOUND, "Basecamp resource does not exist");
-            if (status != 200)
+            if (response.status != 200)
                 return outcome.failed(
                         "providerRejected",
                         FailureKind.PROVIDER_REJECTION,
-                        "Basecamp rejected HTTP " + status);
+                        "Basecamp rejected HTTP " + response.status);
             try {
                 return QueryAttempt.branch(
-                        singular ? "found" : "listed", decoder.decode(body), Receipt.empty());
+                        singular ? "found" : "listed",
+                        decoder.decode(response.body),
+                        Receipt.empty());
             } catch (IOException malformed) {
                 return outcome.failed(
                         "invalidResponse", FailureKind.PROTOCOL, "Basecamp returned invalid JSON");
             }
-        } catch (IOException interrupted) {
-            return outcome.retry(FailureKind.TRANSPORT, "Basecamp request failed", Duration.ZERO);
+        } catch (ExchangeFailure failure) {
+            if (failure.kind == FailureKind.AUTHENTICATION)
+                return outcome.failed("defect", failure.kind, failure.getMessage());
+            if (failure.kind == FailureKind.RESPONSE_TOO_LARGE)
+                return outcome.failed("invalidResponse", failure.kind, failure.getMessage());
+            return outcome.retry(failure.kind, failure.getMessage(), failure.delay);
+        }
+    }
+
+    static final class Response {
+        final int status;
+        final byte[] body;
+
+        Response(int status, byte[] body) {
+            this.status = status;
+            this.body = body;
+        }
+    }
+
+    static final class ExchangeFailure extends Exception {
+        final FailureKind kind;
+        final Duration delay;
+
+        ExchangeFailure(FailureKind kind, String message) {
+            this(kind, message, Duration.ZERO);
+        }
+
+        ExchangeFailure(FailureKind kind, String message, Duration delay) {
+            super(message);
+            this.kind = kind;
+            this.delay = delay;
+        }
+    }
+
+    Response exchange(Call call, String method, String path, byte[] payload)
+            throws InterruptedException, ExchangeFailure {
+        BasecampCredentials keys;
+        try {
+            keys = Credentials.resolveCredential(credentials, call, refresh);
+        } catch (ReauthorizationRequiredException expired) {
+            throw new ExchangeFailure(
+                    FailureKind.AUTHENTICATION, "Basecamp connection needs authorization");
+        } catch (IOException | RuntimeException unavailable) {
+            throw new ExchangeFailure(
+                    FailureKind.TRANSPORT, "Basecamp credential resolution failed");
+        }
+        if (keys == null
+                || !ProviderHttp.isHeaderSafeCredential(keys.accessToken.reveal())
+                || (!"GET".equals(method) && !keys.hasWriteCredentials()))
+            throw new ExchangeFailure(FailureKind.AUTHENTICATION, "Invalid Basecamp credentials");
+        String token = keys.accessToken.reveal();
+        ProviderHttpRequest.Builder request =
+                ProviderHttpRequest.newBuilder(method, endpoint + path)
+                        .header("Accept", "application/json")
+                        .header("User-Agent", "Dex Connector (support@superdurable.io)")
+                        .header("Authorization", "Bearer " + token);
+        if (payload != null) request.header("Content-Type", "application/json").body(payload);
+        try (ProviderHttpResponse response = transport.send(request.build())) {
+            int status = response.getStatusCode();
+            byte[] body = null;
+            ExchangeFailure readFailure = null;
+            try {
+                body = response.readBoundedBody(maxResponseBytes);
+            } catch (BodyTooLargeException large) {
+                readFailure =
+                        new ExchangeFailure(
+                                FailureKind.RESPONSE_TOO_LARGE,
+                                "Basecamp response exceeded the configured limit");
+            } catch (IOException interrupted) {
+                readFailure =
+                        new ExchangeFailure(
+                                FailureKind.TRANSPORT, "Basecamp response was interrupted");
+            }
+            if (body != null && containsAccessToken(body, token))
+                throw new ExchangeFailure(
+                        FailureKind.AUTHENTICATION, "Basecamp response contained a credential");
+            if (status == 429 || status == 408 || status >= 500) {
+                Duration delay =
+                        ProviderHttp.parseRetryAfter(
+                                response.getHeaders().first("Retry-After"), Instant.now());
+                throw status == 429
+                        ? new ExchangeFailure(
+                                FailureKind.RATE_LIMIT, "Basecamp rate limited the request", delay)
+                        : new ExchangeFailure(
+                                FailureKind.AVAILABILITY,
+                                "Basecamp is temporarily unavailable",
+                                delay);
+            }
+            if (readFailure != null) throw readFailure;
+            return new Response(status, body);
+        } catch (IOException unavailable) {
+            throw new ExchangeFailure(FailureKind.TRANSPORT, "Basecamp request failed");
         }
     }
 
@@ -209,16 +259,6 @@ final class BasecampQueryClient {
         QueryAttempt<O> retry(FailureKind kind, String message, Duration delay) {
             return QueryAttempt.retry(new Failure(kind, "basecamp", operation, message), delay);
         }
-
-        QueryAttempt<O> classifyStatus(ProviderHttpResponse response) {
-            int status = response.getStatusCode();
-            Duration delay =
-                    ProviderHttp.parseRetryAfter(
-                            response.getHeaders().first("Retry-After"), Instant.now());
-            if (status == 429)
-                return retry(FailureKind.RATE_LIMIT, "Basecamp rate limited the request", delay);
-            return retry(FailureKind.AVAILABILITY, "Basecamp is temporarily unavailable", delay);
-        }
     }
 
     private static boolean containsAccessToken(byte[] body, String token) {
@@ -240,7 +280,7 @@ final class BasecampQueryClient {
 
     private static JsonNode readResource(String name) {
         try (InputStream in =
-                BasecampQueryClient.class.getResourceAsStream(
+                BasecampHttpClient.class.getResourceAsStream(
                         "/META-INF/dex-connectors/basecamp/" + name)) {
             return JSON.readTree(Objects.requireNonNull(in));
         } catch (IOException e) {
@@ -252,6 +292,17 @@ final class BasecampQueryClient {
         try {
             QueryDefinition definition =
                     JSON.treeToValue(DEFINITIONS.get(operation), QueryDefinition.class);
+            definition.validate();
+            return definition;
+        } catch (IOException error) {
+            throw new ExceptionInInitializerError(error);
+        }
+    }
+
+    static MutationDefinition loadMutationDefinition(String operation) {
+        try {
+            MutationDefinition definition =
+                    JSON.treeToValue(DEFINITIONS.get(operation), MutationDefinition.class);
             definition.validate();
             return definition;
         } catch (IOException error) {

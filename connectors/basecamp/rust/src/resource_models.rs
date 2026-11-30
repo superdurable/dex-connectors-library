@@ -286,3 +286,193 @@ pub struct ScheduleEntriesPage {
     /// Entries are visible calendar entries on this page.
     pub entries: Vec<ScheduleEntry>,
 }
+
+/// RepositionTodoInput sets one to-do's absolute position and optional new parent.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RepositionTodoInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// TodoID comes from getTodo or listTodos.
+    pub todo_id: String,
+    /// Position is one or greater.
+    pub position: i64,
+    /// ParentID is a to-do list or to-do set ID in the same project; blank retains the parent.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub parent_id: String,
+}
+
+/// RepositionTodoListInput sets a list's one-based position.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RepositionTodoListInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// TodoListID comes from listTodoLists.
+    pub todo_list_id: String,
+    /// Position counts incomplete lists and starts at one.
+    pub position: i64,
+}
+
+/// ProjectActionResult identifies the project and its requested status.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ProjectActionResult {
+    /// ProjectID is the selected project.
+    pub project_id: String,
+    /// Status is archived, active, or trashed.
+    pub status: String,
+}
+
+/// MessageActionResult identifies a message and applied state change.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MessageActionResult {
+    /// MessageID is the selected message.
+    pub message_id: String,
+    /// Status names the applied action.
+    pub status: String,
+}
+
+/// TodoActionResult identifies the to-do and requested state change.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TodoActionResult {
+    /// TodoID is the selected to-do.
+    pub todo_id: String,
+    /// Status names the applied action.
+    pub status: String,
+}
+
+/// TodoListActionResult identifies the list and applied action.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TodoListActionResult {
+    /// TodoListID is the selected to-do list.
+    pub todo_list_id: String,
+    /// Status names the applied action.
+    pub status: String,
+}
+
+/// ScheduleEntryActionResult identifies the entry and applied action.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ScheduleEntryActionResult {
+    /// EntryID is the selected entry.
+    pub entry_id: String,
+    /// Status names the applied action.
+    pub status: String,
+}
+
+/// UpdateProjectInput replaces the selected project's name and description.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateProjectInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// ProjectID comes from listProjects.
+    pub project_id: String,
+    /// Name is the non-blank replacement name.
+    pub name: String,
+    /// Description replaces the existing description; blank clears it.
+    pub description: String,
+}
+
+/// UpdateTodoListInput replaces the title and description.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateTodoListInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// TodoListID comes from listTodoLists.
+    pub todo_list_id: String,
+    /// Name is the non-blank replacement title.
+    pub name: String,
+    /// Description is replacement rich text; blank clears it.
+    pub description: String,
+}
+
+/// UpdateMessageInput replaces a message's subject and content.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateMessageInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// MessageID comes from listMessages.
+    pub message_id: String,
+    /// Subject is the non-blank replacement title.
+    pub subject: String,
+    /// Content is replacement rich text; blank clears it.
+    pub content: String,
+}
+
+/// ProjectPersonAccessInput identifies an existing person and project.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ProjectPersonAccessInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// ProjectID comes from listProjects.
+    pub project_id: String,
+    /// PersonID comes from listPeople.
+    pub person_id: String,
+}
+
+/// Passing empty lists clears assignments and subscribers.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateTodoInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// TodoID comes from getTodo or listTodos.
+    pub todo_id: String,
+    /// Content is the replacement title.
+    pub content: String,
+    /// Description is replacement rich text; blank clears it.
+    pub description: String,
+    /// DueOn is an optional YYYY-MM-DD date; blank clears it.
+    pub due_on: String,
+    /// StartsOn is an optional YYYY-MM-DD date; blank clears it.
+    pub starts_on: String,
+    /// AssigneeIDs is the complete person ID list; an empty list clears it.
+    pub assignee_ids: Option<Vec<String>>,
+    /// CompletionSubscriberIDs is the complete notification list; empty clears it.
+    pub completion_subscriber_ids: Option<Vec<String>>,
+}
+
+/// UpdateScheduleEntryInput replaces the selected entry's core fields.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpdateScheduleEntryInput {
+    /// AccountID comes from listAccounts.
+    pub account_id: String,
+    /// EntryID comes from listScheduleEntries.
+    pub entry_id: String,
+    /// Summary is the non-blank replacement title.
+    pub summary: String,
+    /// Description is replacement rich text; blank clears it.
+    pub description: String,
+    /// StartsAt is RFC3339, or YYYY-MM-DD when AllDay is true.
+    pub starts_at: String,
+    /// EndsAt is RFC3339, or YYYY-MM-DD when AllDay is true.
+    pub ends_at: String,
+    /// AllDay treats StartsAt and EndsAt as calendar dates.
+    pub all_day: bool,
+    /// Status preserves active or drafted publication state.
+    pub status: String,
+    /// ParticipantIDs replaces the participant list when provided; nil preserves it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub participant_ids: Option<Vec<String>>,
+}
+
+/// ProjectPersonAccessResult identifies the requested membership state.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ProjectPersonAccessResult {
+    /// ProjectID is the selected project.
+    pub project_id: String,
+    /// PersonID is the selected person.
+    pub person_id: String,
+    /// Access is granted or revoked.
+    pub access: String,
+}

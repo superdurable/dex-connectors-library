@@ -208,7 +208,7 @@ impl Record {
 fn ids(values: &[Record]) -> Option<Vec<String>> {
     values.iter().map(|record| record.id("")).collect()
 }
-fn instant(value: &str, all_day: bool) -> Option<i128> {
+pub(super) fn instant(value: &str, all_day: bool) -> Option<i128> {
     let wire = if all_day {
         if value.len() != 10 {
             return None;

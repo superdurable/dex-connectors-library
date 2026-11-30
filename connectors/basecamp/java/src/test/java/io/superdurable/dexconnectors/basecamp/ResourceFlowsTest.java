@@ -31,13 +31,17 @@ class ResourceFlowsTest {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     @Test
-    void registeredResourceFlowsReadTheConfiguredOrigin(@TempDir Path cacheDirectory)
+    void registeredResourceFlowsUseTheConfiguredOrigin(@TempDir Path cacheDirectory)
             throws Exception {
         String address = System.getenv().getOrDefault("DEX_FLOW_SERVICE_ADDRESS", "127.0.0.1:8801");
         try (ResourceApi api = new ResourceApi()) {
-            ResourceQueries queries =
-                    ResourceQueries.fromProject(project(api.origin()), "basecamp");
-            List<Flow<?>> registered = AccountDirectoryWorker.resourceFlows(queries);
+            LoadedProject project = project(api.origin());
+            List<Flow<?>> registered =
+                    AccountDirectoryWorker.resourceFlows(
+                            ResourceQueries.fromProject(project, "basecamp"));
+            registered.addAll(
+                    AccountDirectoryWorker.actionFlows(
+                            ResourceActions.fromProject(project, "basecamp")));
             Map<Class<?>, Flow<?>> flows = new HashMap<>();
             for (Flow<?> flow : registered) flows.put(flow.getClass(), flow);
             Registry registry = new Registry(registered);
@@ -64,83 +68,211 @@ class ResourceFlowsTest {
                         ListProjectsFlow.class.cast(flows.get(ListProjectsFlow.class)),
                         ListProjectsInput.class,
                         ProjectsPage.class,
-                        api.scenarios.get("listProjects"));
+                        api.select("listProjects"));
                 verify(
                         client,
                         GetProjectFlow.class.cast(flows.get(GetProjectFlow.class)),
                         GetProjectInput.class,
                         Project.class,
-                        api.scenarios.get("getProject"));
+                        api.select("getProject"));
                 verify(
                         client,
                         ListTodosFlow.class.cast(flows.get(ListTodosFlow.class)),
                         ListTodosInput.class,
                         TodosPage.class,
-                        api.scenarios.get("listTodos"));
+                        api.select("listTodos"));
                 verify(
                         client,
                         GetTodoFlow.class.cast(flows.get(GetTodoFlow.class)),
                         GetTodoInput.class,
                         Todo.class,
-                        api.scenarios.get("getTodo"));
+                        api.select("getTodo"));
                 verify(
                         client,
                         ListPeopleFlow.class.cast(flows.get(ListPeopleFlow.class)),
                         ListPeopleInput.class,
                         PeoplePage.class,
-                        api.scenarios.get("listPeople"));
+                        api.select("listPeople"));
                 verify(
                         client,
                         ListProjectPeopleFlow.class.cast(flows.get(ListProjectPeopleFlow.class)),
                         ListProjectPeopleInput.class,
                         PeoplePage.class,
-                        api.scenarios.get("listProjectPeople"));
+                        api.select("listProjectPeople"));
                 verify(
                         client,
                         GetPersonFlow.class.cast(flows.get(GetPersonFlow.class)),
                         GetPersonInput.class,
                         Person.class,
-                        api.scenarios.get("getPerson"));
+                        api.select("getPerson"));
                 verify(
                         client,
                         ListTodoListsFlow.class.cast(flows.get(ListTodoListsFlow.class)),
                         ListTodoListsInput.class,
                         TodoListsPage.class,
-                        api.scenarios.get("listTodoLists"));
+                        api.select("listTodoLists"));
                 verify(
                         client,
                         GetTodoListFlow.class.cast(flows.get(GetTodoListFlow.class)),
                         GetTodoListInput.class,
                         TodoList.class,
-                        api.scenarios.get("getTodoList"));
+                        api.select("getTodoList"));
                 verify(
                         client,
                         ListMessagesFlow.class.cast(flows.get(ListMessagesFlow.class)),
                         ListMessagesInput.class,
                         MessagesPage.class,
-                        api.scenarios.get("listMessages"));
+                        api.select("listMessages"));
                 verify(
                         client,
                         GetMessageFlow.class.cast(flows.get(GetMessageFlow.class)),
                         GetMessageInput.class,
                         Message.class,
-                        api.scenarios.get("getMessage"));
+                        api.select("getMessage"));
                 verify(
                         client,
                         ListScheduleEntriesFlow.class.cast(
                                 flows.get(ListScheduleEntriesFlow.class)),
                         ListScheduleEntriesInput.class,
                         ScheduleEntriesPage.class,
-                        api.scenarios.get("listScheduleEntries"));
+                        api.select("listScheduleEntries"));
                 verify(
                         client,
                         GetScheduleEntryFlow.class.cast(flows.get(GetScheduleEntryFlow.class)),
                         GetScheduleEntryInput.class,
                         ScheduleEntry.class,
-                        api.scenarios.get("getScheduleEntry"));
+                        api.select("getScheduleEntry"));
+                verify(
+                        client,
+                        ArchiveProjectFlow.class.cast(flows.get(ArchiveProjectFlow.class)),
+                        GetProjectInput.class,
+                        ProjectActionResult.class,
+                        api.select("archiveProject"));
+                verify(
+                        client,
+                        UnarchiveProjectFlow.class.cast(flows.get(UnarchiveProjectFlow.class)),
+                        GetProjectInput.class,
+                        ProjectActionResult.class,
+                        api.select("unarchiveProject"));
+                verify(
+                        client,
+                        TrashProjectFlow.class.cast(flows.get(TrashProjectFlow.class)),
+                        GetProjectInput.class,
+                        ProjectActionResult.class,
+                        api.select("trashProject"));
+                verify(
+                        client,
+                        PinMessageFlow.class.cast(flows.get(PinMessageFlow.class)),
+                        GetMessageInput.class,
+                        MessageActionResult.class,
+                        api.select("pinMessage"));
+                verify(
+                        client,
+                        UnpinMessageFlow.class.cast(flows.get(UnpinMessageFlow.class)),
+                        GetMessageInput.class,
+                        MessageActionResult.class,
+                        api.select("unpinMessage"));
+                verify(
+                        client,
+                        TrashMessageFlow.class.cast(flows.get(TrashMessageFlow.class)),
+                        GetMessageInput.class,
+                        MessageActionResult.class,
+                        api.select("trashMessage"));
+                verify(
+                        client,
+                        CompleteTodoFlow.class.cast(flows.get(CompleteTodoFlow.class)),
+                        GetTodoInput.class,
+                        TodoActionResult.class,
+                        api.select("completeTodo"));
+                verify(
+                        client,
+                        UncompleteTodoFlow.class.cast(flows.get(UncompleteTodoFlow.class)),
+                        GetTodoInput.class,
+                        TodoActionResult.class,
+                        api.select("uncompleteTodo"));
+                verify(
+                        client,
+                        TrashTodoFlow.class.cast(flows.get(TrashTodoFlow.class)),
+                        GetTodoInput.class,
+                        TodoActionResult.class,
+                        api.select("trashTodo"));
+                verify(
+                        client,
+                        TrashTodoListFlow.class.cast(flows.get(TrashTodoListFlow.class)),
+                        GetTodoListInput.class,
+                        TodoListActionResult.class,
+                        api.select("trashTodoList"));
+                verify(
+                        client,
+                        TrashScheduleEntryFlow.class.cast(flows.get(TrashScheduleEntryFlow.class)),
+                        GetScheduleEntryInput.class,
+                        ScheduleEntryActionResult.class,
+                        api.select("trashScheduleEntry"));
+                verify(
+                        client,
+                        RepositionTodoFlow.class.cast(flows.get(RepositionTodoFlow.class)),
+                        RepositionTodoInput.class,
+                        TodoActionResult.class,
+                        api.select("repositionTodo"));
+                verify(
+                        client,
+                        RepositionTodoListFlow.class.cast(flows.get(RepositionTodoListFlow.class)),
+                        RepositionTodoListInput.class,
+                        TodoListActionResult.class,
+                        api.select("repositionTodoList"));
+                verify(
+                        client,
+                        UpdateProjectFlow.class.cast(flows.get(UpdateProjectFlow.class)),
+                        UpdateProjectInput.class,
+                        Project.class,
+                        api.select("updateProject"));
+                verify(
+                        client,
+                        UpdateTodoListFlow.class.cast(flows.get(UpdateTodoListFlow.class)),
+                        UpdateTodoListInput.class,
+                        TodoList.class,
+                        api.select("updateTodoList"));
+                verify(
+                        client,
+                        UpdateMessageFlow.class.cast(flows.get(UpdateMessageFlow.class)),
+                        UpdateMessageInput.class,
+                        Message.class,
+                        api.select("updateMessage"));
+                verify(
+                        client,
+                        PublishMessageFlow.class.cast(flows.get(PublishMessageFlow.class)),
+                        GetMessageInput.class,
+                        Message.class,
+                        api.select("publishMessage"));
+                verify(
+                        client,
+                        GrantProjectAccessFlow.class.cast(flows.get(GrantProjectAccessFlow.class)),
+                        ProjectPersonAccessInput.class,
+                        ProjectPersonAccessResult.class,
+                        api.select("grantProjectAccess"));
+                verify(
+                        client,
+                        RevokeProjectAccessFlow.class.cast(
+                                flows.get(RevokeProjectAccessFlow.class)),
+                        ProjectPersonAccessInput.class,
+                        ProjectPersonAccessResult.class,
+                        api.select("revokeProjectAccess"));
+                verify(
+                        client,
+                        UpdateTodoFlow.class.cast(flows.get(UpdateTodoFlow.class)),
+                        UpdateTodoInput.class,
+                        Todo.class,
+                        api.select("updateTodo"));
+                verify(
+                        client,
+                        UpdateScheduleEntryFlow.class.cast(
+                                flows.get(UpdateScheduleEntryFlow.class)),
+                        UpdateScheduleEntryInput.class,
+                        ScheduleEntry.class,
+                        api.select("updateScheduleEntry"));
             }
             serving.get(30, TimeUnit.SECONDS);
-            assertEquals(14, api.requests.get());
+            assertEquals(36, api.requests.get());
             assertNull(api.unexpected.get());
         }
     }
@@ -189,7 +321,8 @@ class ResourceFlowsTest {
 
     private static final class ResourceApi implements AutoCloseable {
         final Map<String, JsonNode> scenarios = new HashMap<>();
-        final Map<String, JsonNode> responses = new HashMap<>();
+        volatile JsonNode expected;
+        final AtomicInteger attempt = new AtomicInteger();
         final AtomicInteger requests = new AtomicInteger();
         final AtomicReference<String> unexpected = new AtomicReference<>();
         final HttpServer server;
@@ -203,18 +336,25 @@ class ResourceFlowsTest {
                                             "../../../conformance/connectors/basecamp/scenarios.json"));
             for (JsonNode scenario : JSON.readTree(fixture.toFile()).required("scenarios")) {
                 String name = scenario.required("operation").asText();
-                if (!(name.startsWith("get") || name.startsWith("list"))
+                if (!(name.startsWith("get")
+                                || name.startsWith("list")
+                                || ActionConnectorConformanceTest.OPERATIONS.contains(name))
                         || name.equals("listAccounts")) continue;
                 if (!scenario.path("expected").path("failureKind").asText().isEmpty()
                         || scenario.path("exchanges").size() != 1) continue;
                 if (scenarios.putIfAbsent(name, scenario) != null) continue;
-                JsonNode response = scenario.path("exchanges").get(0);
-                responses.put(response.required("path").asText(), response);
             }
-            assertEquals(13, scenarios.size());
+            assertEquals(34, scenarios.size());
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", this::respond);
             server.start();
+        }
+
+        JsonNode select(String operation) {
+            JsonNode scenario = scenarios.get(operation);
+            expected = scenario.required("exchanges").get(0);
+            attempt.set(0);
+            return scenario;
         }
 
         String origin() {
@@ -223,24 +363,46 @@ class ResourceFlowsTest {
 
         void respond(HttpExchange request) throws IOException {
             String path = request.getRequestURI().toASCIIString();
-            JsonNode response = responses.get(path);
-            int index = requests.getAndIncrement();
+            JsonNode response = expected;
+            requests.incrementAndGet();
             boolean valid =
                     response != null
-                            && request.getRequestMethod().equals("GET")
-                            && "Bearer test-basecamp-token"
-                                    .equals(request.getRequestHeaders().getFirst("Authorization"))
-                            && "Dex Connector (support@superdurable.io)"
-                                    .equals(request.getRequestHeaders().getFirst("User-Agent"));
+                            && path.equals(response.required("path").asText())
+                            && request.getRequestMethod()
+                                    .equals(response.required("method").asText());
+            if (valid) {
+                java.util.Iterator<Map.Entry<String, JsonNode>> headers =
+                        response.required("requestHeaders").fields();
+                while (headers.hasNext()) {
+                    Map.Entry<String, JsonNode> header = headers.next();
+                    valid &=
+                            header.getValue()
+                                    .get(0)
+                                    .asText()
+                                    .equals(request.getRequestHeaders().getFirst(header.getKey()));
+                }
+                JsonNode actual = JSON.readTree(request.getRequestBody());
+                valid &=
+                        response.has("requestBody")
+                                ? response.required("requestBody").equals(actual)
+                                : actual == null || actual.isMissingNode();
+            }
             if (!valid) unexpected.set(path);
-            int status = valid ? (index == 0 ? 503 : 200) : 400;
+            boolean injectRetry =
+                    attempt.getAndIncrement() == 0
+                            && (request.getRequestMethod().equals("GET")
+                                    ? requests.get() == 1
+                                    : response.required("path")
+                                            .asText()
+                                            .endsWith("/status/archived.json"));
+            int status = valid ? (injectRetry ? 503 : response.required("status").asInt()) : 400;
             byte[] bytes =
                     status == 200
-                            ? response.required("body").asText().getBytes(StandardCharsets.UTF_8)
+                            ? response.path("body").asText("").getBytes(StandardCharsets.UTF_8)
                             : new byte[0];
             try {
-                request.sendResponseHeaders(status, bytes.length);
-                request.getResponseBody().write(bytes);
+                request.sendResponseHeaders(status, status == 204 ? -1 : bytes.length);
+                if (bytes.length > 0) request.getResponseBody().write(bytes);
             } finally {
                 request.close();
             }

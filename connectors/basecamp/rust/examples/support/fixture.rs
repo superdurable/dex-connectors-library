@@ -7,7 +7,7 @@ use axum::{
     http::{HeaderMap, Method, StatusCode, Uri},
     response::IntoResponse,
 };
-use dex_connector_basecamp::ResourceQueries;
+use dex_connector_basecamp::{ResourceActions, ResourceQueries};
 use dex_connectors_sdk::projectconfig::*;
 use serde_json::{Value, json};
 use std::{
@@ -55,16 +55,22 @@ impl RecordedProvider {
                             headers.get(key).and_then(|v| v.to_str().ok()) == values[0].as_str()
                         },
                     );
-                    if method != Method::GET
+                    if method.as_str() != exchange["method"].as_str().unwrap()
                         || uri.path() != exchange["path"].as_str().unwrap()
                         || !headers_match
                         || uri.query().is_some()
-                        || !body.is_empty()
+                        || match exchange.get("requestBody") {
+                            Some(expected) => {
+                                serde_json::from_slice::<Value>(&body).as_ref().ok()
+                                    != Some(expected)
+                            }
+                            None => !body.is_empty(),
+                        }
                     {
                         return (StatusCode::BAD_REQUEST, "unexpected request").into_response();
                     }
                     if index == 0 {
-                        return (StatusCode::SERVICE_UNAVAILABLE, "retry the complete query")
+                        return (StatusCode::SERVICE_UNAVAILABLE, "retry the request")
                             .into_response();
                     }
                     let mut reply = (
@@ -104,7 +110,15 @@ impl RecordedProvider {
             server: Some(server),
         })
     }
+    #[allow(dead_code)]
     pub fn client(&self) -> Result<ResourceQueries, Box<dyn Error>> {
+        ResourceQueries::from_project(&self.project()?, "basecamp")
+    }
+    #[allow(dead_code)]
+    pub fn actions(&self) -> Result<ResourceActions, Box<dyn Error>> {
+        ResourceActions::from_project(&self.project()?, "basecamp")
+    }
+    fn project(&self) -> Result<LoadedProject, Box<dyn Error>> {
         let objects: Arc<dyn ObjectStore> = Arc::new(InMemoryObjectStore::new());
         let scope = Scope::new("basecamp-resources", "preview");
         let connections = ConnectionStore::new(objects.clone(), scope.clone());
@@ -134,7 +148,7 @@ impl RecordedProvider {
             .write_configuration(0, &Configuration::new(scope.clone(), 1, vec![entry]))?;
         let snapshot = configurations.freeze_configuration(written.revision)?;
         let project = load_project_from_object_store(objects, scope, snapshot, None, None)?;
-        ResourceQueries::from_project(&project, "basecamp")
+        Ok(project)
     }
 }
 

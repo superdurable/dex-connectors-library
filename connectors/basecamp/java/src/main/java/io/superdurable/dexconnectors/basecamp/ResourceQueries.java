@@ -17,15 +17,15 @@ import java.util.function.*;
  * OAuth token.
  */
 public final class ResourceQueries {
-    private final BasecampQueryClient client;
+    private final BasecampHttpClient client;
 
-    private ResourceQueries(BasecampQueryClient client) {
+    private ResourceQueries(BasecampHttpClient client) {
         this.client = client;
     }
 
     /** Bind the resource API origin, timeout, byte limit and credential storage from Dex Web. */
     public static ResourceQueries fromProject(LoadedProject project, String connectionName) {
-        return new ResourceQueries(BasecampQueryClient.fromProject(project, connectionName, true));
+        return new ResourceQueries(BasecampHttpClient.fromProject(project, connectionName, true));
     }
 
     /**
@@ -37,7 +37,7 @@ public final class ResourceQueries {
             String apiBaseUrl,
             ProviderHttpTransport transport,
             int maxResponseBytes) {
-        this(new BasecampQueryClient(credentials, apiBaseUrl, transport, maxResponseBytes));
+        this(new BasecampHttpClient(credentials, apiBaseUrl, transport, maxResponseBytes));
     }
 
     /** Bind the listProjects Query to this connection. */
@@ -209,7 +209,7 @@ public final class ResourceQueries {
                 (body, input) -> ResourceJson.scheduleEntry(body, input.entryId));
     }
 
-    private static String id(String value) {
+    static String id(String value) {
         if (value == null || !value.matches("[1-9][0-9]{0,15}"))
             throw new IllegalArgumentException("Invalid Basecamp resource ID");
         return value;
@@ -221,7 +221,7 @@ public final class ResourceQueries {
 
     private final class ResourceQuery<I, O> implements Query<I, O> {
         private final QueryDefinition definition;
-        private final BasecampQueryClient.Outcome<O> outcome;
+        private final BasecampHttpClient.Outcome<O> outcome;
         private final Function<I, String> path;
         private final ResourceDecoder<I, O> decoder;
         private final boolean singular;
@@ -232,11 +232,11 @@ public final class ResourceQueries {
                 Function<I, String> path,
                 Supplier<O> empty,
                 ResourceDecoder<I, O> decoder) {
-            definition = BasecampQueryClient.loadDefinition(name);
+            definition = BasecampHttpClient.loadDefinition(name);
             this.singular = singular;
             this.path = path;
             this.decoder = decoder;
-            outcome = new BasecampQueryClient.Outcome<>(name, empty);
+            outcome = new BasecampHttpClient.Outcome<>(name, empty);
         }
 
         public QueryDefinition definition() {

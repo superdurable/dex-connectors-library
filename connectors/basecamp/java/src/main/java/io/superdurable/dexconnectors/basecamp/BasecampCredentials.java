@@ -46,6 +46,12 @@ public final class BasecampCredentials {
                 fields -> decode(fields, true));
     }
 
+    boolean hasWriteCredentials() {
+        return !clientId.isEmpty()
+                && !clientSecret.reveal().isEmpty()
+                && !refreshToken.reveal().isEmpty();
+    }
+
     private static ObjectNode encode(BasecampCredentials keys) {
         ObjectNode result =
                 com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();

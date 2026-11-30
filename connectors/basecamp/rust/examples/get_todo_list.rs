@@ -74,7 +74,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 fn read_resource_with_retry() -> Result<(), Box<dyn Error>> {
     let provider = support::fixture::RecordedProvider::new("getTodoList-success")?;
     let queries = provider.client()?;
-    let result: TodoList = support::read_once(
+    let result: TodoList = support::run_flow(
         || GetTodoListFlow::new(queries.get_todo_list()),
         serde_json::from_value(provider.scenario["input"].clone())?,
     )?;

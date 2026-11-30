@@ -74,7 +74,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 fn read_resource_with_retry() -> Result<(), Box<dyn Error>> {
     let provider = support::fixture::RecordedProvider::new("listMessages-success")?;
     let queries = provider.client()?;
-    let result: MessagesPage = support::read_once(
+    let result: MessagesPage = support::run_flow(
         || ListMessagesFlow::new(queries.list_messages()),
         serde_json::from_value(provider.scenario["input"].clone())?,
     )?;

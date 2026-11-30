@@ -10,7 +10,7 @@ import io.superdurable.dexconnectors.sdk.*;
 
 import java.util.function.Function;
 
-/** Operation-specific Dex Step factories for Basecamp resource Queries. */
+/** Operation-specific Dex Step factories for Basecamp resource Queries and Mutations. */
 public final class ResourceSteps {
     private ResourceSteps() {}
 
@@ -452,5 +452,696 @@ public final class ResourceSteps {
                 connection,
                 mapInput,
                 ScheduleEntryResult::new);
+    }
+
+    /** Typed Dex result for a ProjectActionResult acknowledgement. */
+    public static final class ProjectActionResultBranch
+            extends MutationResult<ProjectActionResult> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public ProjectActionResultBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ProjectActionResult value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a MessageActionResult acknowledgement. */
+    public static final class MessageActionResultBranch
+            extends MutationResult<MessageActionResult> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public MessageActionResultBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") MessageActionResult value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a TodoActionResult acknowledgement. */
+    public static final class TodoActionResultBranch extends MutationResult<TodoActionResult> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public TodoActionResultBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TodoActionResult value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a TodoListActionResult acknowledgement. */
+    public static final class TodoListActionResultBranch
+            extends MutationResult<TodoListActionResult> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public TodoListActionResultBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TodoListActionResult value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a ScheduleEntryActionResult acknowledgement. */
+    public static final class ScheduleEntryActionResultBranch
+            extends MutationResult<ScheduleEntryActionResult> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public ScheduleEntryActionResultBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ScheduleEntryActionResult value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Configure the archiveProject Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, GetProjectInput, ProjectActionResult, ProjectActionResultBranch>
+                    newArchiveProjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetProjectInput, ProjectActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetProjectInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ProjectActionResultBranch::new);
+    }
+
+    /**
+     * Configure the unarchiveProject Step with the application's connection, input mapping and
+     * branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, GetProjectInput, ProjectActionResult, ProjectActionResultBranch>
+                    newUnarchiveProjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetProjectInput, ProjectActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetProjectInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ProjectActionResultBranch::new);
+    }
+
+    /**
+     * Configure the trashProject Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, GetProjectInput, ProjectActionResult, ProjectActionResultBranch>
+                    newTrashProjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetProjectInput, ProjectActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetProjectInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ProjectActionResultBranch::new);
+    }
+
+    /**
+     * Configure the pinMessage Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, GetMessageInput, MessageActionResult, MessageActionResultBranch>
+                    newPinMessageStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetMessageInput, MessageActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetMessageInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                MessageActionResultBranch::new);
+    }
+
+    /**
+     * Configure the unpinMessage Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, GetMessageInput, MessageActionResult, MessageActionResultBranch>
+                    newUnpinMessageStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetMessageInput, MessageActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetMessageInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                MessageActionResultBranch::new);
+    }
+
+    /**
+     * Configure the trashMessage Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, GetMessageInput, MessageActionResult, MessageActionResultBranch>
+                    newTrashMessageStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetMessageInput, MessageActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetMessageInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                MessageActionResultBranch::new);
+    }
+
+    /**
+     * Configure the completeTodo Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<I, GetTodoInput, TodoActionResult, TodoActionResultBranch>
+                    newCompleteTodoStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetTodoInput, TodoActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetTodoInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                TodoActionResultBranch::new);
+    }
+
+    /**
+     * Configure the uncompleteTodo Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<I, GetTodoInput, TodoActionResult, TodoActionResultBranch>
+                    newUncompleteTodoStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetTodoInput, TodoActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetTodoInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                TodoActionResultBranch::new);
+    }
+
+    /**
+     * Configure the trashTodo Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<I, GetTodoInput, TodoActionResult, TodoActionResultBranch>
+                    newTrashTodoStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetTodoInput, TodoActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetTodoInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                TodoActionResultBranch::new);
+    }
+
+    /**
+     * Configure the trashTodoList Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, GetTodoListInput, TodoListActionResult, TodoListActionResultBranch>
+                    newTrashTodoListStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetTodoListInput, TodoListActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetTodoListInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                TodoListActionResultBranch::new);
+    }
+
+    /**
+     * Configure the trashScheduleEntry Step with the application's connection, input mapping and
+     * branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            GetScheduleEntryInput,
+                            ScheduleEntryActionResult,
+                            ScheduleEntryActionResultBranch>
+                    newTrashScheduleEntryStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetScheduleEntryInput, ScheduleEntryActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, GetScheduleEntryInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ScheduleEntryActionResultBranch::new);
+    }
+
+    /**
+     * Configure the repositionTodo Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, RepositionTodoInput, TodoActionResult, TodoActionResultBranch>
+                    newRepositionTodoStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<RepositionTodoInput, TodoActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, RepositionTodoInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                TodoActionResultBranch::new);
+    }
+
+    /**
+     * Configure the repositionTodoList Step with the application's connection, input mapping and
+     * branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            RepositionTodoListInput,
+                            TodoListActionResult,
+                            TodoListActionResultBranch>
+                    newRepositionTodoListStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<RepositionTodoListInput, TodoListActionResult> operation,
+                            ConnectionRef connection,
+                            Function<I, RepositionTodoListInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                TodoListActionResultBranch::new);
+    }
+
+    /** Typed Dex result for a Project acknowledgement. */
+    public static final class ProjectBranch extends MutationResult<Project> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public ProjectBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Project value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a TodoList acknowledgement. */
+    public static final class TodoListBranch extends MutationResult<TodoList> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public TodoListBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") TodoList value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a Message acknowledgement. */
+    public static final class MessageBranch extends MutationResult<Message> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public MessageBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Message value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a ProjectPersonAccessResult acknowledgement. */
+    public static final class ProjectPersonAccessResultBranch
+            extends MutationResult<ProjectPersonAccessResult> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public ProjectPersonAccessResultBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ProjectPersonAccessResult value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a Todo acknowledgement. */
+    public static final class TodoBranch extends MutationResult<Todo> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public TodoBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") Todo value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /** Typed Dex result for a ScheduleEntry acknowledgement. */
+    public static final class ScheduleEntryBranch extends MutationResult<ScheduleEntry> {
+        /** Restore the acknowledged branch and receipt. */
+        @JsonCreator
+        public ScheduleEntryBranch(
+                @JsonProperty("branch") String branch,
+                @JsonProperty("value") ScheduleEntry value,
+                @JsonProperty("receipt") Receipt receipt,
+                @JsonProperty("failure") Failure failure) {
+            super(branch, value, receipt, failure);
+        }
+    }
+
+    /**
+     * Configure the updateProject Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateProjectInput, Project, ProjectBranch>
+                    newUpdateProjectStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateProjectInput, Project> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateProjectInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ProjectBranch::new);
+    }
+
+    /**
+     * Configure the updateTodoList Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateTodoListInput, TodoList, TodoListBranch>
+                    newUpdateTodoListStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateTodoListInput, TodoList> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateTodoListInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                TodoListBranch::new);
+    }
+
+    /**
+     * Configure the updateMessage Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateMessageInput, Message, MessageBranch>
+                    newUpdateMessageStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateMessageInput, Message> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateMessageInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                MessageBranch::new);
+    }
+
+    /**
+     * Configure the publishMessage Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<I, GetMessageInput, Message, MessageBranch>
+                    newPublishMessageStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<GetMessageInput, Message> operation,
+                            ConnectionRef connection,
+                            Function<I, GetMessageInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                MessageBranch::new);
+    }
+
+    /**
+     * Configure the grantProjectAccess Step with the application's connection, input mapping and
+     * branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            ProjectPersonAccessInput,
+                            ProjectPersonAccessResult,
+                            ProjectPersonAccessResultBranch>
+                    newGrantProjectAccessStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<ProjectPersonAccessInput, ProjectPersonAccessResult> operation,
+                            ConnectionRef connection,
+                            Function<I, ProjectPersonAccessInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ProjectPersonAccessResultBranch::new);
+    }
+
+    /**
+     * Configure the revokeProjectAccess Step with the application's connection, input mapping and
+     * branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I,
+                            ProjectPersonAccessInput,
+                            ProjectPersonAccessResult,
+                            ProjectPersonAccessResultBranch>
+                    newRevokeProjectAccessStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<ProjectPersonAccessInput, ProjectPersonAccessResult> operation,
+                            ConnectionRef connection,
+                            Function<I, ProjectPersonAccessInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ProjectPersonAccessResultBranch::new);
+    }
+
+    /**
+     * Configure the updateTodo Step with the application's connection, input mapping and branch
+     * targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<I, UpdateTodoInput, Todo, TodoBranch> newUpdateTodoStep(
+                    String stepType,
+                    Class<I> inputType,
+                    StepAnnotations annotations,
+                    Mutation<UpdateTodoInput, Todo> operation,
+                    ConnectionRef connection,
+                    Function<I, UpdateTodoInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType, inputType, annotations, operation, connection, mapInput, TodoBranch::new);
+    }
+
+    /**
+     * Configure the updateScheduleEntry Step with the application's connection, input mapping and
+     * branch targets.
+     */
+    public static <I>
+            MutationStep.ConfigBuilder<
+                            I, UpdateScheduleEntryInput, ScheduleEntry, ScheduleEntryBranch>
+                    newUpdateScheduleEntryStep(
+                            String stepType,
+                            Class<I> inputType,
+                            StepAnnotations annotations,
+                            Mutation<UpdateScheduleEntryInput, ScheduleEntry> operation,
+                            ConnectionRef connection,
+                            Function<I, UpdateScheduleEntryInput> mapInput) {
+        if (!"basecamp".equals(connection.getProvider()))
+            throw new IllegalArgumentException("Basecamp connection provider is invalid");
+        return MutationStep.newConfig(
+                stepType,
+                inputType,
+                annotations,
+                operation,
+                connection,
+                mapInput,
+                ScheduleEntryBranch::new);
     }
 }

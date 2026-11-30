@@ -74,7 +74,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 fn read_resource_with_retry() -> Result<(), Box<dyn Error>> {
     let provider = support::fixture::RecordedProvider::new("getPerson-success")?;
     let queries = provider.client()?;
-    let result: Person = support::read_once(
+    let result: Person = support::run_flow(
         || GetPersonFlow::new(queries.get_person()),
         serde_json::from_value(provider.scenario["input"].clone())?,
     )?;

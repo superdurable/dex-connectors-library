@@ -6,7 +6,7 @@ use sdk::projectconfig::LoadedProject;
 
 /// Basecamp 3 resource queries sharing the resource origin, transport and credential provider.
 pub struct ResourceQueries {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl ResourceQueries {
     /// Resolve the resource API settings and credentials from the named Dex Web connection.
@@ -15,7 +15,11 @@ impl ResourceQueries {
         connection_name: &str,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         Ok(Self {
-            client: Arc::new(QueryClient::from_project(project, connection_name, true)?),
+            client: Arc::new(BasecampHttpClient::from_project(
+                project,
+                connection_name,
+                true,
+            )?),
         })
     }
     /// Use the configured API origin, bounded response size and network policy.
@@ -24,7 +28,7 @@ impl ResourceQueries {
         credentials: Arc<dyn CredentialProvider<Credentials>>,
     ) -> Result<Self, ValidationError> {
         Ok(Self {
-            client: Arc::new(QueryClient::new(config, credentials, true)?),
+            client: Arc::new(BasecampHttpClient::new(config, credentials, true)?),
         })
     }
     /// Bind a resource API origin, caller-provided transport and positive response byte limit.
@@ -35,7 +39,7 @@ impl ResourceQueries {
         api_base_url: &str,
     ) -> Result<Self, ValidationError> {
         Ok(Self {
-            client: Arc::new(QueryClient::with_base_url(
+            client: Arc::new(BasecampHttpClient::with_base_url(
                 credentials,
                 http,
                 max_response_bytes,
@@ -123,7 +127,7 @@ impl ResourceQueries {
     }
 }
 
-fn valid_id(value: &str) -> bool {
+pub(super) fn valid_id(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= 16
         && !value.starts_with('0')
@@ -132,7 +136,7 @@ fn valid_id(value: &str) -> bool {
 
 /// listProjects reads the Basecamp 3 resource API once per Execute attempt.
 pub struct ListProjectsOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for ListProjectsOperation {
     type Input = ListProjectsInput;
@@ -172,7 +176,7 @@ pub fn new_list_projects_step<I>(
 
 /// getProject reads the Basecamp 3 resource API once per Execute attempt.
 pub struct GetProjectOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for GetProjectOperation {
     type Input = GetProjectInput;
@@ -212,7 +216,7 @@ pub fn new_get_project_step<I>(
 
 /// listTodos reads the Basecamp 3 resource API once per Execute attempt.
 pub struct ListTodosOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for ListTodosOperation {
     type Input = ListTodosInput;
@@ -255,7 +259,7 @@ pub fn new_list_todos_step<I>(
 
 /// getTodo reads the Basecamp 3 resource API once per Execute attempt.
 pub struct GetTodoOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for GetTodoOperation {
     type Input = GetTodoInput;
@@ -295,7 +299,7 @@ pub fn new_get_todo_step<I>(
 
 /// listPeople reads the Basecamp 3 resource API once per Execute attempt.
 pub struct ListPeopleOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for ListPeopleOperation {
     type Input = ListPeopleInput;
@@ -335,7 +339,7 @@ pub fn new_list_people_step<I>(
 
 /// listProjectPeople reads the Basecamp 3 resource API once per Execute attempt.
 pub struct ListProjectPeopleOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for ListProjectPeopleOperation {
     type Input = ListProjectPeopleInput;
@@ -378,7 +382,7 @@ pub fn new_list_project_people_step<I>(
 
 /// getPerson reads the Basecamp 3 resource API once per Execute attempt.
 pub struct GetPersonOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for GetPersonOperation {
     type Input = GetPersonInput;
@@ -418,7 +422,7 @@ pub fn new_get_person_step<I>(
 
 /// listTodoLists reads the Basecamp 3 resource API once per Execute attempt.
 pub struct ListTodoListsOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for ListTodoListsOperation {
     type Input = ListTodoListsInput;
@@ -461,7 +465,7 @@ pub fn new_list_todo_lists_step<I>(
 
 /// getTodoList reads the Basecamp 3 resource API once per Execute attempt.
 pub struct GetTodoListOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for GetTodoListOperation {
     type Input = GetTodoListInput;
@@ -504,7 +508,7 @@ pub fn new_get_todo_list_step<I>(
 
 /// listMessages reads the Basecamp 3 resource API once per Execute attempt.
 pub struct ListMessagesOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for ListMessagesOperation {
     type Input = ListMessagesInput;
@@ -547,7 +551,7 @@ pub fn new_list_messages_step<I>(
 
 /// getMessage reads the Basecamp 3 resource API once per Execute attempt.
 pub struct GetMessageOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for GetMessageOperation {
     type Input = GetMessageInput;
@@ -587,7 +591,7 @@ pub fn new_get_message_step<I>(
 
 /// listScheduleEntries reads the Basecamp 3 resource API once per Execute attempt.
 pub struct ListScheduleEntriesOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for ListScheduleEntriesOperation {
     type Input = ListScheduleEntriesInput;
@@ -634,7 +638,7 @@ pub fn new_list_schedule_entries_step<I>(
 
 /// getScheduleEntry reads the Basecamp 3 resource API once per Execute attempt.
 pub struct GetScheduleEntryOperation {
-    client: Arc<QueryClient>,
+    client: Arc<BasecampHttpClient>,
 }
 impl Query for GetScheduleEntryOperation {
     type Input = GetScheduleEntryInput;

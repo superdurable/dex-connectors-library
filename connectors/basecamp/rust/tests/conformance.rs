@@ -168,3 +168,88 @@ fn replay_get_schedule_entry() {
         },
     );
 }
+
+#[path = "support/http_query_operations.rs"]
+#[allow(dead_code)]
+mod http_query_operations;
+#[path = "support/mutation_attempts.rs"]
+mod mutation_attempts;
+
+fn check_mutation<M: sdk::Mutation>(scenario: &http_query_operations::Scenario<'_>, operation: M)
+where
+    M::Input: serde::de::DeserializeOwned,
+{
+    mutation_attempts::replay(
+        operation,
+        &scenario.call,
+        scenario.document,
+        || scenario.request_counts(),
+        http_query_operations::same_json_value,
+    );
+}
+use dex_connectors_sdk as sdk;
+#[test]
+fn replay_go_writes() {
+    use std::{
+        collections::{HashMap, HashSet},
+        sync::Arc,
+    };
+    let declaration: serde_json::Value =
+        serde_json::from_str(include_str!("../dex-connector.json")).unwrap();
+    let operations: HashSet<_> = declaration["factories"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["kind"] == "mutation")
+        .map(|f| f["operationId"].as_str().unwrap())
+        .collect();
+    assert!(!operations.is_empty());
+    http_query_operations::replay(CONNECTOR_ID, "https://3.basecampapi.com", |scenario| {
+        if !operations.contains(scenario.operation_id) {
+            return;
+        }
+        let mut keys = scenario_credentials(scenario.name);
+        if scenario.name.ends_with("-credential-missing") {
+            keys.refresh_token = sdk::SecretString::new("");
+        }
+        let provider = Arc::new(sdk::StaticCredentialProvider::new(HashMap::from([(
+            scenario.connection.clone(),
+            keys,
+        )])));
+        let actions = connector::ResourceActions::with_base_url(
+            provider,
+            scenario.http.clone(),
+            if scenario.name.ends_with("-ack-too-large") {
+                16
+            } else {
+                1 << 20
+            },
+            "https://3.basecampapi.com",
+        )
+        .unwrap();
+        match scenario.operation_id {
+            "archiveProject" => check_mutation(&scenario, actions.archive_project()),
+            "unarchiveProject" => check_mutation(&scenario, actions.unarchive_project()),
+            "trashProject" => check_mutation(&scenario, actions.trash_project()),
+            "pinMessage" => check_mutation(&scenario, actions.pin_message()),
+            "unpinMessage" => check_mutation(&scenario, actions.unpin_message()),
+            "trashMessage" => check_mutation(&scenario, actions.trash_message()),
+            "completeTodo" => check_mutation(&scenario, actions.complete_todo()),
+            "uncompleteTodo" => check_mutation(&scenario, actions.uncomplete_todo()),
+            "trashTodo" => check_mutation(&scenario, actions.trash_todo()),
+            "trashTodoList" => check_mutation(&scenario, actions.trash_todo_list()),
+            "trashScheduleEntry" => check_mutation(&scenario, actions.trash_schedule_entry()),
+            "repositionTodo" => check_mutation(&scenario, actions.reposition_todo()),
+            "repositionTodoList" => check_mutation(&scenario, actions.reposition_todo_list()),
+            "updateProject" => check_mutation(&scenario, actions.update_project()),
+            "updateTodoList" => check_mutation(&scenario, actions.update_todo_list()),
+            "updateMessage" => check_mutation(&scenario, actions.update_message()),
+            "publishMessage" => check_mutation(&scenario, actions.publish_message()),
+            "grantProjectAccess" => check_mutation(&scenario, actions.grant_project_access()),
+            "revokeProjectAccess" => check_mutation(&scenario, actions.revoke_project_access()),
+            "updateTodo" => check_mutation(&scenario, actions.update_todo()),
+            "updateScheduleEntry" => check_mutation(&scenario, actions.update_schedule_entry()),
+            other => panic!("unhandled mutation {other}"),
+        }
+    });
+}

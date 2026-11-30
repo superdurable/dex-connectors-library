@@ -41,7 +41,7 @@ public final class AccountDirectory {
         }
     }
 
-    private static final QueryDefinition DEFINITION = BasecampQueryClient.loadDefinition(OPERATION);
+    private static final QueryDefinition DEFINITION = BasecampHttpClient.loadDefinition(OPERATION);
 
     private AccountDirectory() {}
 
@@ -107,19 +107,19 @@ public final class AccountDirectory {
     /** Load the connection's settings and bind its project credential provider. */
     public static ListAccountsOperation fromProject(LoadedProject project, String connectionName) {
         return new ListAccountsOperation(
-                BasecampQueryClient.fromProject(project, connectionName, false));
+                BasecampHttpClient.fromProject(project, connectionName, false));
     }
 
     /** Reads one account list using bounded responses and a redirect-safe transport. */
     public static final class ListAccountsOperation
             implements Query<ListAccountsInput, AccountsPage> {
-        private final BasecampQueryClient client;
-        private static final BasecampQueryClient.Outcome<AccountsPage> OUTCOME =
-                new BasecampQueryClient.Outcome<>(
+        private final BasecampHttpClient client;
+        private static final BasecampHttpClient.Outcome<AccountsPage> OUTCOME =
+                new BasecampHttpClient.Outcome<>(
                         OPERATION,
                         () -> new AccountsPage(java.util.Collections.emptyList(), 0, 0, 0));
 
-        private ListAccountsOperation(BasecampQueryClient client) {
+        private ListAccountsOperation(BasecampHttpClient client) {
             this.client = client;
         }
 
@@ -143,7 +143,7 @@ public final class AccountDirectory {
                 String baseUrl,
                 ProviderHttpTransport transport,
                 int maxResponseBytes) {
-            this(new BasecampQueryClient(credentials, baseUrl, transport, maxResponseBytes));
+            this(new BasecampHttpClient(credentials, baseUrl, transport, maxResponseBytes));
         }
 
         @Override
