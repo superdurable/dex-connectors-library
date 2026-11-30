@@ -4059,6 +4059,390 @@
       },
       "name": "sendMessage-multipart-bytes",
       "operation": "sendMessage"
+    },
+    {
+      "callId": "614a05e0-1776-5bad-a744-85a79d25c628",
+      "exchanges": [
+        {
+          "body": "{\"items\":[],\"total_count\":9223372036854775807}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v4/domains",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "skip": [
+              "9223372036854775807"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "domains": [],
+          "totalCount": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "skip": 9223372036854775807
+      },
+      "name": "listDomains-exact-count-and-offset",
+      "operation": "listDomains"
+    },
+    {
+      "callId": "614a05e0-1776-5bad-a744-85a79d25c628",
+      "exchanges": [
+        {
+          "body": "{\"items\":[],\"total_count\":9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v4/domains",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "skip": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "domains": [],
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listDomains-out-of-range-count",
+      "operation": "listDomains"
+    },
+    {
+      "callId": "614a05e0-1776-5bad-a744-85a79d25c628",
+      "exchanges": [
+        {
+          "body": "{\"items\":[],\"total_count\":10.0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v4/domains",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "skip": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "domains": [],
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listDomains-fractional-count-token",
+      "operation": "listDomains"
+    },
+    {
+      "callId": "614a05e0-1776-5bad-a744-85a79d25c628",
+      "exchanges": [
+        {
+          "body": "{\"ITEMſ\":[null,{\"NAME\":\"mail.example\",\"STATE\":\"active\",\"state\":null}],\"TOTAL_COUNT\":-1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v4/domains",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "skip": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "domains": [
+            {
+              "name": "",
+              "state": ""
+            },
+            {
+              "name": "mail.example",
+              "state": "active"
+            }
+          ],
+          "totalCount": -1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listDomains-folded-fields",
+      "operation": "listDomains"
+    },
+    {
+      "callId": "614a05e0-1776-5bad-a744-85a79d25c628",
+      "exchanges": [
+        {
+          "body": "{\"items\":\"invalid\",\"items\":[],\"total_count\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v4/domains",
+          "query": {
+            "limit": [
+              "10"
+            ],
+            "skip": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "domains": [],
+          "totalCount": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 10,
+        "skip": 2
+      },
+      "name": "listDomains-invalid-overwritten-items",
+      "operation": "listDomains"
+    },
+    {
+      "callId": "614a05e0-1776-5bad-a744-85a79d25c628",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"timestamp\":1e309}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/example.test/events",
+          "query": {
+            "limit": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.test",
+        "limit": 20
+      },
+      "name": "getEvents-timestamp-overflow",
+      "operation": "getEvents"
+    },
+    {
+      "callId": "614a05e0-1776-5bad-a744-85a79d25c628",
+      "exchanges": [
+        {
+          "body": "{\"ITEMS\":[null,{\"ID\":\"ident\",\"id\":null,\"EVENT\":\"ok\",\"TIMESTAMP\":1.25}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/example.test/events",
+          "query": {
+            "limit": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "events": [
+            {
+              "event": "",
+              "id": "",
+              "timestamp": 0
+            },
+            {
+              "event": "ok",
+              "id": "ident",
+              "timestamp": 1.25
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.test",
+        "limit": 20
+      },
+      "name": "getEvents-folded-fields",
+      "operation": "getEvents"
+    },
+    {
+      "callId": "614a05e0-1776-5bad-a744-85a79d25c628",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":1,\"id\":\"valid\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v3/example.test/events",
+          "query": {
+            "limit": [
+              "20"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic YXBpOnRlc3Qta2V5LTEyMw=="
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "events": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "domain": "example.test",
+        "limit": 20
+      },
+      "name": "getEvents-invalid-overwritten-id",
+      "operation": "getEvents"
     }
   ],
   "schemaVersion": 1

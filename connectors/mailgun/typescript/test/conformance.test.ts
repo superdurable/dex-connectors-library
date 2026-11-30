@@ -8,7 +8,7 @@ import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, type
 import { MailgunClient } from '../src/client.js';
 import { GetEventsInputSchema, ListDomainsInputSchema, SendMessageInputSchema } from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/mailgun/scenarios.json', import.meta.url));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/mailgun/scenarios.json', import.meta.url), { exactIntegerInputs: operation => operation === "listDomains" });
 const connection = { provider: 'mailgun', name: 'mailgun' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeMailgun));

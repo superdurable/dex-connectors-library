@@ -11,3 +11,5 @@ Run `npm run check` for TypeScript tests, types, and lint. Run `make test-connec
 The [send example](examples/send-message/README.md) queues one multipart email, retains a confirmed provider ID and bounds retries after an unknown outcome. A lost reply can lead to a duplicate email within the configured send cap.
 
 When upgrading from 0.1, custom operation bindings must also supply `sendMessage` to `newConnectionWithOperations`. The standard client and manifest mock supply all three operations.
+
+The [domain-list example](examples/list-domains/README.md) preserves signed 64-bit offsets and counts. The generated `ListDomainsInput` and `DomainsOutput` integer fields accept a safe number or an exact raw JSON integer. Existing code that uses arithmetic on these fields should narrow to a number or convert the exact decimal text to a bigint.

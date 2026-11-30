@@ -4,6 +4,7 @@
 
 import base64
 import json
+import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass as dataclass
@@ -187,8 +188,14 @@ class Client:
             except ProviderTransportError:
                 return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
             try:
-                value = decode(json.loads(body))
-            except (ValueError, TypeError, UnicodeDecodeError):
+                value = decode(
+                    json.loads(
+                        body.decode("utf-8", errors="replace"),
+                        object_pairs_hook=_Fields,
+                        parse_constant=_reject_constant,
+                    )
+                )
+            except (ValueError, TypeError, OverflowError, RecursionError):
                 return _failed(
                     operation,
                     INVALID_RESPONSE,
@@ -252,7 +259,7 @@ class ListDomainsOperation:
             or type(input.limit) is not int
             or type(input.skip) is not int
             or not 0 <= input.limit <= 1000
-            or input.skip < 0
+            or not 0 <= input.skip < (1 << 63)
         ):
             return _failed(
                 operation, DEFECT, DomainsOutput(), FailureKind.VALIDATION, "limit or skip is invalid"
@@ -282,52 +289,77 @@ def _retry(operation: str, kind: FailureKind, message: str, after_seconds: float
     return QueryAttempt.retry(Failure(kind, CONNECTOR_ID, operation, message), after_seconds)
 
 
+class _Fields(list[tuple[str, Any]]):
+    pass
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError("Invalid JSON number")
+
+
+def _fields(value: Any) -> list[tuple[str, Any]]:
+    if not isinstance(value, _Fields):
+        raise ValueError("Expected a Mailgun object")
+    return [(key.translate(_FOLDED_KEYS), member) for key, member in value]
+
+
+_FOLDED_KEYS = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZſK", "abcdefghijklmnopqrstuvwxyzsk")
+
+
+def _page(
+    document: Any, decode: Callable[[Any], Output], counted: bool
+) -> tuple[tuple[Output, ...], int | None]:
+    items = None
+    total = None
+    for key, member in _fields(document):
+        if key == "items":
+            if member is not None and type(member) is not list:
+                raise ValueError("Invalid page items")
+            items = None if member is None else tuple(decode(item) for item in member)
+        elif counted and key == "total_count":
+            if member is not None and (type(member) is not int or not -(1 << 63) <= member < (1 << 63)):
+                raise ValueError("Invalid domain count")
+            total = member
+    if items is None:
+        raise ValueError("Missing page items")
+    return items, total
+
+
+def _strings(value: Any, names: tuple[str, ...]) -> dict[str, str]:
+    fields = dict.fromkeys(names, "")
+    for key, member in _fields(value) if value is not None else ():
+        if key in fields and member is not None:
+            if not isinstance(member, str):
+                raise ValueError("Invalid provider string")
+            fields[key] = member
+    return fields
+
+
+def _event(value: Any) -> Event:
+    fields = _strings(value, ("id", "event"))
+    timestamp = 0.0
+    for key, member in _fields(value) if value is not None else ():
+        if key == "timestamp" and member is not None:
+            if type(member) not in (int, float) or not math.isfinite(member):
+                raise ValueError("Invalid event timestamp")
+            timestamp = float(member)
+    return Event(fields["id"], fields["event"], timestamp)
+
+
+def _domain(value: Any) -> Domain:
+    fields = _strings(value, ("name", "state"))
+    return Domain(fields["name"], fields["state"])
+
+
 def _decode_events(document: Any) -> EventsOutput:
-    items = _object(document).get("items")
-    if not isinstance(items, list):
-        raise ValueError
-    events = []
-    for item in map(_object, items):
-        timestamp = _number(item, "timestamp")
-        events.append(
-            Event(_string(item, "id"), _string(item, "event"), 0.0 if timestamp is None else timestamp)
-        )
-    return EventsOutput(tuple(events))
+    return EventsOutput(_page(document, _event, False)[0])
 
 
 def _decode_domains(document: Any) -> DomainsOutput:
-    document = _object(document)
-    items = document.get("items")
-    total = document.get("total_count")
-    if not isinstance(items, list) or type(total) is not int:
-        raise ValueError
-    return DomainsOutput(
-        tuple(Domain(_string(item, "name"), _string(item, "state")) for item in map(_object, items)), total
-    )
-
-
-def _object(value: Any) -> dict[str, Any]:
-    if not isinstance(value, dict):
-        raise ValueError
-    return value
-
-
-def _number(document: dict[str, Any], name: str) -> float | None:
-    value = document.get(name)
-    if value is None:
-        return None
-    if type(value) not in (int, float):
-        raise ValueError
-    return float(value)
-
-
-def _string(document: dict[str, Any], name: str) -> str:
-    value = document.get(name)
-    if value is None:
-        return ""
-    if not isinstance(value, str):
-        raise ValueError
-    return value
+    domains, total = _page(document, _domain, True)
+    if total is None:
+        raise ValueError("Missing domain count")
+    return DomainsOutput(domains, total)
 
 
 Config.__doc__ = "Mailgun HTTP settings; zero or blank values use manifest defaults."

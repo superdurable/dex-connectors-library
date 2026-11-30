@@ -49,6 +49,8 @@ The generated `mailgunmock` package uses one consistent default answer per opera
 
 The [Python send Flow](python/examples/demo/send_message.py) and [TypeScript send Flow](typescript/examples/send-message/README.md) use the same bounded multipart send. A confirmed failure to establish a connection preserves the remaining send budget. A durable provider ID completes the send after a restart.
 
+The [Java Worker](java/README.md) and [Rust Workers](rust/README.md) expose all three operations. Their examples retry a temporary refusal through Dex and check the returned provider data. The [TypeScript domain-list Flow](typescript/examples/list-domains/README.md) preserves signed 64-bit page offsets and counts across Step transitions.
+
 ## Unverified live behavior
 
 The Dex Web connection form was verified locally with a synthetic key. Real Mailgun authorization, region selection, permissions and delivery remain unverified. All operations use HTTP Basic username `api` with the key as the password.

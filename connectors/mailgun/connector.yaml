@@ -10,11 +10,14 @@ metadata:
 spec:
   provider: mailgun
   languages:
+    rust: {version: v0.1.0, operations: [getEvents, listDomains, sendMessage], triggers: []}
+    java: {version: v0.1.0, operations: [getEvents, listDomains, sendMessage], triggers: []}
     python:
       version: v0.2.0
       operations: [getEvents, listDomains, sendMessage]
       triggers: []
     typescript:
+      exactIntegerModels: [DomainsOutput, ListDomainsInput]
       version: v0.2.0
       package: '@superdurable/connector-mailgun'
       operations: [getEvents, listDomains, sendMessage]

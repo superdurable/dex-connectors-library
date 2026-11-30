@@ -1,0 +1,124 @@
+{
+  "getEvents": {
+    "branches": [
+      {
+        "description": "Mailgun returned the requested result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "mailgun",
+      "operationId": "getEvents"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "listDomains": {
+    "branches": [
+      {
+        "description": "Mailgun returned the requested result.",
+        "id": "listed",
+        "optional": false
+      },
+      {
+        "description": "The provider conclusively rejected the request.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "The provider returned malformed or oversized data.",
+        "id": "invalidResponse",
+        "optional": true
+      },
+      {
+        "description": "Local input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "operation": {
+      "connectorId": "mailgun",
+      "operationId": "listDomains"
+    },
+    "stepDefaults": {
+      "executeDurability": 2,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  },
+  "sendMessage": {
+    "branches": [
+      {
+        "description": "Mailgun confirmed the queued message.",
+        "id": "sent",
+        "optional": false
+      },
+      {
+        "description": "Mailgun conclusively rejected the message.",
+        "id": "providerRejected",
+        "optional": true
+      },
+      {
+        "description": "Mailgun may have queued the message but confirmation is unavailable at the send cap.",
+        "id": "uncertain",
+        "optional": true
+      },
+      {
+        "description": "Message input or credentials are invalid.",
+        "id": "defect",
+        "optional": true
+      }
+    ],
+    "maxSends": 3,
+    "operation": {
+      "connectorId": "mailgun",
+      "operationId": "sendMessage"
+    },
+    "repeatOnUnknown": "limited",
+    "stepDefaults": {
+      "executeDurability": 1,
+      "executeMethodTimeout": 30000000000,
+      "executeRetry": {
+        "BackoffCoefficient": 2,
+        "InitialInterval": 1000000000,
+        "MaximumAttempts": 0,
+        "MaximumInterval": 300000000000,
+        "TotalDuration": 3600000000000
+      },
+      "heartbeatTimeout": 0
+    }
+  }
+}

@@ -5,7 +5,7 @@
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
 import type { GetEventsInput, Event, EventsOutput, ListDomainsInput, Domain, DomainsOutput, MessageHeader, SendMessageInput, SentMessage } from './models.js';
-import { GetEventsInputSchema, EventSchema, EventsOutputSchema, ListDomainsInputSchema, DomainSchema, DomainsOutputSchema, MessageHeaderSchema, SendMessageInputSchema, SentMessageSchema } from './models.js';
+import { parseExactIntegerJSON, GetEventsInputSchema, EventSchema, EventsOutputSchema, ListDomainsInputSchema, DomainSchema, DomainsOutputSchema, MessageHeaderSchema, SendMessageInputSchema, SentMessageSchema } from './models.js';
 import { ProviderID, GetEventsDefinition, ListDomainsDefinition, SendMessageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
@@ -65,7 +65,7 @@ export function getEventsDefect(value: EventsOutput, failure?: Failure): Case<Ev
 export function getEventsRetry(failure: Failure, retryAfterMs = 0): Case<EventsOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for getEvents. */
 export function getEventsListedDefault(): Case<EventsOutput> {
-  const value = EventsOutputSchema.parse({"events":[{"event":"delivered","id":"event_meridian","timestamp":1793100000}]});
+  const value = EventsOutputSchema.parse(parseExactIntegerJSON("{\"events\":[{\"event\":\"delivered\",\"id\":\"event_meridian\",\"timestamp\":1793100000}]}"));
   return branchCase("listed", value);
 }
 /** Default getEvents scenario. */
@@ -83,7 +83,7 @@ export function listDomainsDefect(value: DomainsOutput, failure?: Failure): Case
 export function listDomainsRetry(failure: Failure, retryAfterMs = 0): Case<DomainsOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listDomains. */
 export function listDomainsListedDefault(): Case<DomainsOutput> {
-  const value = DomainsOutputSchema.parse({"domains":[{"name":"example.test","state":"active"}],"totalCount":1});
+  const value = DomainsOutputSchema.parse(parseExactIntegerJSON("{\"domains\":[{\"name\":\"example.test\",\"state\":\"active\"}],\"totalCount\":1}"));
   return branchCase("listed", value);
 }
 /** Default listDomains scenario. */
@@ -101,7 +101,7 @@ export function sendMessageRetry(failure: Failure, retryAfterMs = 0): Case<SentM
 export function sendMessageUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
 /** Manifest scenario sentDefault for sendMessage. */
 export function sendMessageSentDefault(): Case<SentMessage> {
-  const value = SentMessageSchema.parse({"id":"\u003c20261116.example@example.test\u003e"});
+  const value = SentMessageSchema.parse(parseExactIntegerJSON("{\"id\":\"\\u003c20261116.example@example.test\\u003e\"}"));
   return branchCase("sent", value);
 }
 /** Default sendMessage scenario. */
