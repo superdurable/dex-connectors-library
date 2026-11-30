@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SendEmailDraftInput, EmailActivity, SendSMSDraftInput, SMSActivity, ListMeetingsInput, MeetingPage, GetMeetingInput, MeetingActivity, UpdateMeetingInput, DeleteMeetingInput, DeletedMeeting, ListSMSInput, SMSPage, GetSMSInput, CreateSMSInput, UpdateSMSDraftInput, DeleteSMSInput, DeletedSMS, ListEmailsInput, EmailPage, GetEmailInput, CreateEmailInput, UpdateEmailDraftInput, DeleteEmailInput, DeletedEmail, DeleteCallInput, DeletedCall, ListNotesInput, NotePage, GetNoteInput, Note, CreateNoteInput, UpdateNoteInput, DeleteNoteInput, DeletedNote, ListTasksInput, TaskPage, GetTaskInput, Task, CreateTaskInput, UpdateTaskInput, DeleteTaskInput, DeletedTask, DeleteOpportunityInput, DeletedOpportunity, CreateLeadInput, Lead, CreateContactInput, Contact, ListLeadsInput, LeadPage, UpdateLeadInput, DeleteLeadInput, DeletedLead, ListContactsInput, ContactPage, GetContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, GetLeadInput } from './models.js';
+import type { SendEmailDraftInput, EmailActivity, SendSMSDraftInput, SMSActivity, ListMeetingsInput, MeetingPage, GetMeetingInput, MeetingActivity, UpdateMeetingInput, DeleteMeetingInput, DeletedMeeting, ListSMSInput, SMSPage, GetSMSInput, CreateSMSInput, UpdateSMSDraftInput, DeleteSMSInput, DeletedSMS, ListEmailsInput, EmailPage, GetEmailInput, CreateEmailInput, UpdateEmailDraftInput, DeleteEmailInput, DeletedEmail, ListCallsInput, CallPage, GetCallInput, CallActivity, LogCallInput, UpdateCallInput, DeleteCallInput, DeletedCall, ListNotesInput, NotePage, GetNoteInput, Note, CreateNoteInput, UpdateNoteInput, DeleteNoteInput, DeletedNote, ListTasksInput, TaskPage, GetTaskInput, Task, CreateTaskInput, UpdateTaskInput, DeleteTaskInput, DeletedTask, ListOpportunitiesInput, OpportunityPage, GetOpportunityInput, Opportunity, CreateOpportunityInput, UpdateOpportunityInput, DeleteOpportunityInput, DeletedOpportunity, CreateLeadInput, Lead, CreateContactInput, Contact, ListLeadsInput, LeadPage, UpdateLeadInput, DeleteLeadInput, DeletedLead, ListContactsInput, ContactPage, GetContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, GetLeadInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -41,6 +41,14 @@ export interface Operations {
   updateEmailDraft(): Mutation<UpdateEmailDraftInput, EmailActivity>;
   /** Invoke deleteEmail through this connection. */
   deleteEmail(): Mutation<DeleteEmailInput, DeletedEmail>;
+  /** Invoke listCalls through this connection. */
+  listCalls(): Query<ListCallsInput, CallPage>;
+  /** Invoke getCall through this connection. */
+  getCall(): Query<GetCallInput, CallActivity>;
+  /** Invoke logCall through this connection. */
+  logCall(): Mutation<LogCallInput, CallActivity>;
+  /** Invoke updateCall through this connection. */
+  updateCall(): Mutation<UpdateCallInput, CallActivity>;
   /** Invoke deleteCall through this connection. */
   deleteCall(): Mutation<DeleteCallInput, DeletedCall>;
   /** Invoke listNotes through this connection. */
@@ -63,6 +71,14 @@ export interface Operations {
   updateTask(): Mutation<UpdateTaskInput, Task>;
   /** Invoke deleteTask through this connection. */
   deleteTask(): Mutation<DeleteTaskInput, DeletedTask>;
+  /** Invoke listOpportunities through this connection. */
+  listOpportunities(): Query<ListOpportunitiesInput, OpportunityPage>;
+  /** Invoke getOpportunity through this connection. */
+  getOpportunity(): Query<GetOpportunityInput, Opportunity>;
+  /** Invoke createOpportunity through this connection. */
+  createOpportunity(): Mutation<CreateOpportunityInput, Opportunity>;
+  /** Invoke updateOpportunity through this connection. */
+  updateOpportunity(): Mutation<UpdateOpportunityInput, Opportunity>;
   /** Invoke deleteOpportunity through this connection. */
   deleteOpportunity(): Mutation<DeleteOpportunityInput, DeletedOpportunity>;
   /** Invoke createLead through this connection. */

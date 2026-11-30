@@ -13,6 +13,7 @@ import { EmailInspectionFlow } from './flow/email-inspection.js';
 import { SMSInspectionFlow } from './flow/sms-inspection.js';
 import { MeetingInspectionFlow } from './flow/meeting-inspection.js';
 
+import { SalesActivityFlow } from './flow/sales-activity.js';
 import { CreateRecordFlow } from './flow/create-record.js';
 import { SendDraftFlow } from './flow/send-draft.js';
 import { ResourceUpdateFlow } from './flow/resource-update.js';
@@ -37,6 +38,7 @@ try {
     new ResourceDeletionFlow(connection),
     new ResourceUpdateFlow(connection),
     new CreateRecordFlow(connection),
+    new SalesActivityFlow(connection),
     new SendDraftFlow(connection),
   ]);
 } catch {

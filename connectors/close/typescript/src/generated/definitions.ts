@@ -511,6 +511,133 @@ export const DeleteEmailDefinition: MutationDefinition = {
 /** Manifest metadata for deleteEmail. */
 export const DeleteEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for listCalls. */
+export const ListCallsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the call page. */
+export const ListCallsBranchListed = ListCallsBranch.Listed;
+/** Close conclusively rejected the read. */
+export const ListCallsBranchProviderRejected = ListCallsBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const ListCallsBranchInvalidResponse = ListCallsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCallsBranchDefect = ListCallsBranch.Defect;
+/** Manifest definition for listCalls. */
+export const ListCallsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCalls" },
+  branches: [
+    { id: "listed", description: "Close returned the call page." },
+    { id: "providerRejected", description: "Close conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for listCalls. */
+export const ListCallsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCall. */
+export const GetCallBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the call. */
+export const GetCallBranchFound = GetCallBranch.Found;
+/** The call activity does not exist. */
+export const GetCallBranchNotFound = GetCallBranch.NotFound;
+/** Close conclusively rejected the read. */
+export const GetCallBranchProviderRejected = GetCallBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const GetCallBranchInvalidResponse = GetCallBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetCallBranchDefect = GetCallBranch.Defect;
+/** Manifest definition for getCall. */
+export const GetCallDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCall" },
+  branches: [
+    { id: "found", description: "Close returned the call." },
+    { id: "notFound", description: "The call activity does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for getCall. */
+export const GetCallMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for logCall. */
+export const LogCallBranch = {
+  Logged: "logged",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close returned the logged call. */
+export const LogCallBranchLogged = LogCallBranch.Logged;
+/** Close conclusively rejected the call log. */
+export const LogCallBranchProviderRejected = LogCallBranch.ProviderRejected;
+/** The call may have been logged but its identity could not be confirmed. */
+export const LogCallBranchUncertain = LogCallBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const LogCallBranchDefect = LogCallBranch.Defect;
+/** Manifest definition for logCall. */
+export const LogCallDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "logCall" },
+  branches: [
+    { id: "logged", description: "Close returned the logged call." },
+    { id: "providerRejected", description: "Close conclusively rejected the call log.", optional: true },
+    { id: "uncertain", description: "The call may have been logged but its identity could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for logCall. */
+export const LogCallMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCall. */
+export const UpdateCallBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updated call. */
+export const UpdateCallBranchUpdated = UpdateCallBranch.Updated;
+/** The call activity does not exist. */
+export const UpdateCallBranchNotFound = UpdateCallBranch.NotFound;
+/** Close conclusively rejected the update. */
+export const UpdateCallBranchProviderRejected = UpdateCallBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateCallBranchInvalidResponse = UpdateCallBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateCallBranchDefect = UpdateCallBranch.Defect;
+/** Manifest definition for updateCall. */
+export const UpdateCallDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCall" },
+  branches: [
+    { id: "updated", description: "Close returned the updated call." },
+    { id: "notFound", description: "The call activity does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCall. */
+export const UpdateCallMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteCall. */
 export const DeleteCallBranch = {
   Deleted: "deleted",
@@ -854,6 +981,133 @@ export const DeleteTaskDefinition: MutationDefinition = {
 };
 /** Manifest metadata for deleteTask. */
 export const DeleteTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listOpportunities. */
+export const ListOpportunitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the opportunity page. */
+export const ListOpportunitiesBranchListed = ListOpportunitiesBranch.Listed;
+/** Close conclusively rejected the read. */
+export const ListOpportunitiesBranchProviderRejected = ListOpportunitiesBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const ListOpportunitiesBranchInvalidResponse = ListOpportunitiesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListOpportunitiesBranchDefect = ListOpportunitiesBranch.Defect;
+/** Manifest definition for listOpportunities. */
+export const ListOpportunitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOpportunities" },
+  branches: [
+    { id: "listed", description: "Close returned the opportunity page." },
+    { id: "providerRejected", description: "Close conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for listOpportunities. */
+export const ListOpportunitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOpportunity. */
+export const GetOpportunityBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the opportunity. */
+export const GetOpportunityBranchFound = GetOpportunityBranch.Found;
+/** The opportunity does not exist. */
+export const GetOpportunityBranchNotFound = GetOpportunityBranch.NotFound;
+/** Close conclusively rejected the read. */
+export const GetOpportunityBranchProviderRejected = GetOpportunityBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const GetOpportunityBranchInvalidResponse = GetOpportunityBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetOpportunityBranchDefect = GetOpportunityBranch.Defect;
+/** Manifest definition for getOpportunity. */
+export const GetOpportunityDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOpportunity" },
+  branches: [
+    { id: "found", description: "Close returned the opportunity." },
+    { id: "notFound", description: "The opportunity does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for getOpportunity. */
+export const GetOpportunityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOpportunity. */
+export const CreateOpportunityBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Close returned the created opportunity. */
+export const CreateOpportunityBranchCreated = CreateOpportunityBranch.Created;
+/** Close conclusively rejected the creation. */
+export const CreateOpportunityBranchProviderRejected = CreateOpportunityBranch.ProviderRejected;
+/** The opportunity may have been created but its identity could not be confirmed. */
+export const CreateOpportunityBranchUncertain = CreateOpportunityBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateOpportunityBranchDefect = CreateOpportunityBranch.Defect;
+/** Manifest definition for createOpportunity. */
+export const CreateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOpportunity" },
+  branches: [
+    { id: "created", description: "Close returned the created opportunity." },
+    { id: "providerRejected", description: "Close conclusively rejected the creation.", optional: true },
+    { id: "uncertain", description: "The opportunity may have been created but its identity could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOpportunity. */
+export const CreateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOpportunity. */
+export const UpdateOpportunityBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Close returned the updated opportunity. */
+export const UpdateOpportunityBranchUpdated = UpdateOpportunityBranch.Updated;
+/** The opportunity does not exist. */
+export const UpdateOpportunityBranchNotFound = UpdateOpportunityBranch.NotFound;
+/** Close conclusively rejected the update. */
+export const UpdateOpportunityBranchProviderRejected = UpdateOpportunityBranch.ProviderRejected;
+/** Close returned malformed or oversized JSON. */
+export const UpdateOpportunityBranchInvalidResponse = UpdateOpportunityBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateOpportunityBranchDefect = UpdateOpportunityBranch.Defect;
+/** Manifest definition for updateOpportunity. */
+export const UpdateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOpportunity" },
+  branches: [
+    { id: "updated", description: "Close returned the updated opportunity." },
+    { id: "notFound", description: "The opportunity does not exist.", optional: true },
+    { id: "providerRejected", description: "Close conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Close returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOpportunity. */
+export const UpdateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteOpportunity. */
 export const DeleteOpportunityBranch = {

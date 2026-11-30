@@ -917,6 +917,246 @@
       }
     },
     {
+      "name": "newListCallsStep",
+      "kind": "query",
+      "operationId": "listCalls",
+      "inputType": "ListCallsInput",
+      "description": "List a bounded page of call activities on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCallsInput selects a page of calls on one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps calls; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCallStep",
+      "kind": "query",
+      "operationId": "getCall",
+      "inputType": "GetCallInput",
+      "description": "Read one call activity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCallInput identifies a single Close call activity.",
+        "properties": {
+          "callId": {
+            "description": "CallID is the Close acti_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "callId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newLogCallStep",
+      "kind": "mutation",
+      "operationId": "logCall",
+      "inputType": "LogCallInput",
+      "description": "Log a completed external call on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "logged",
+          "field": "logged",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "LogCallInput supplies an external call to record on a lead.",
+        "properties": {
+          "direction": {
+            "description": "Direction is inbound or outbound.",
+            "type": "string"
+          },
+          "durationSeconds": {
+            "description": "DurationSeconds is the duration in seconds, from zero through 604800.",
+            "type": "integer"
+          },
+          "leadId": {
+            "description": "LeadID identifies the existing lead.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Note is optional plaintext context for the logged call.",
+            "type": "string"
+          },
+          "phone": {
+            "description": "Phone is an optional E.164 number, such as +16505551234.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "direction",
+          "durationSeconds",
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCallStep",
+      "kind": "mutation",
+      "operationId": "updateCall",
+      "inputType": "UpdateCallInput",
+      "description": "Replace a call note or outcome ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCallInput replaces selected call fields.",
+        "properties": {
+          "callId": {
+            "description": "CallID identifies the call activity to change.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Note replaces the plaintext note when present.",
+            "type": "string"
+          },
+          "outcomeId": {
+            "description": "OutcomeID replaces the Close call outcome when present.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "callId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newDeleteCallStep",
       "kind": "mutation",
       "operationId": "deleteCall",
@@ -1541,6 +1781,240 @@
         },
         "required": [
           "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListOpportunitiesStep",
+      "kind": "query",
+      "operationId": "listOpportunities",
+      "inputType": "ListOpportunitiesInput",
+      "description": "List a bounded page of opportunities on a lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOpportunitiesInput selects a page under one lead.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies the parent lead.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps records; zero uses 100.",
+            "type": "integer"
+          },
+          "skip": {
+            "description": "Skip is the zero-based offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetOpportunityStep",
+      "kind": "query",
+      "operationId": "getOpportunity",
+      "inputType": "GetOpportunityInput",
+      "description": "Read one opportunity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOpportunityInput identifies a single Close opportunity.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the Close oppo_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateOpportunityStep",
+      "kind": "mutation",
+      "operationId": "createOpportunity",
+      "inputType": "CreateOpportunityInput",
+      "description": "Create an opportunity on an existing lead.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOpportunityInput supplies fields for a new opportunity.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID identifies an existing lead.",
+            "type": "string"
+          },
+          "statusId": {
+            "description": "StatusID optionally selects an opportunity stage; blank uses Close's first status.",
+            "type": "string"
+          },
+          "valueCents": {
+            "description": "ValueCents is optional monetary value in cents; a present zero sets a zero-value deal.",
+            "type": "integer"
+          },
+          "valuePeriod": {
+            "description": "ValuePeriod is one_time, monthly, or annual; blank uses one_time.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateOpportunityStep",
+      "kind": "mutation",
+      "operationId": "updateOpportunity",
+      "inputType": "UpdateOpportunityInput",
+      "description": "Replace selected opportunity fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOpportunityInput replaces selected fields of one opportunity.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID identifies the opportunity to change.",
+            "type": "string"
+          },
+          "statusId": {
+            "description": "StatusID replaces the opportunity stage when present.",
+            "type": "string"
+          },
+          "valueCents": {
+            "description": "ValueCents replaces the monetary value when present, including zero.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "opportunityId"
         ],
         "type": "object"
       }

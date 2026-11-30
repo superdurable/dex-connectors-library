@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { hasRecordID } from './records.js';
+import { hasRecordID, opportunityCents } from './records.js';
 import type {
   UpdateLeadInput,
+  UpdateOpportunityInput,
+  UpdateCallInput,
   UpdateContactInput,
   UpdateTaskInput,
   UpdateNoteInput,
@@ -92,6 +94,19 @@ export function smsDraft(input: UpdateSMSDraftInput): Uint8Array {
 export function meeting(input: UpdateMeetingInput): Uint8Array {
   return encodeWriteFields({
     user_note_html: text(input.userNoteHTML, 100000, true),
+    outcome_id: identifier(input.outcomeId, 'outcome_'),
+  });
+}
+
+export function opportunity(input: UpdateOpportunityInput): Uint8Array {
+  return encodeWriteFields({
+    value: input.valueCents == null ? undefined : opportunityCents(input.valueCents),
+    status_id: identifier(input.statusId, 'stat_'),
+  });
+}
+export function call(input: UpdateCallInput): Uint8Array {
+  return encodeWriteFields({
+    note: text(input.note, 100000, true),
     outcome_id: identifier(input.outcomeId, 'outcome_'),
   });
 }

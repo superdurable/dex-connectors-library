@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -269,6 +335,64 @@ export interface DeletedEmail {
   /** EmailID identifies the absent email. */
   "emailId": string;
 }
+/** ListCallsInput selects a page of calls on one lead. */
+export interface ListCallsInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Skip is the zero-based offset. */
+  "skip"?: SignedInteger | undefined;
+  /** Limit caps calls; zero uses 100. */
+  "limit"?: SignedInteger | undefined;
+}
+/** CallActivity identifies a recorded Close call and its result. */
+export interface CallActivity {
+  /** ID is the provider-assigned activity identifier. */
+  "id": string;
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Direction is inbound or outbound. */
+  "direction": string;
+  /** Status is the provider's call state. */
+  "status": string;
+  /** DurationSeconds is the optional call duration in seconds. */
+  "durationSeconds": SignedInteger | null;
+  /** Note is the plaintext call note. */
+  "note": string;
+}
+/** CallPage contains a bounded page of call activities. */
+export interface CallPage {
+  /** Calls contains the returned call activities. */
+  "calls": Array<CallActivity> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetCallInput identifies a single Close call activity. */
+export interface GetCallInput {
+  /** CallID is the Close acti_ identifier. */
+  "callId": string;
+}
+/** LogCallInput supplies an external call to record on a lead. */
+export interface LogCallInput {
+  /** LeadID identifies the existing lead. */
+  "leadId": string;
+  /** Direction is inbound or outbound. */
+  "direction": string;
+  /** DurationSeconds is the duration in seconds, from zero through 604800. */
+  "durationSeconds": number;
+  /** Phone is an optional E.164 number, such as +16505551234. */
+  "phone"?: string | undefined;
+  /** Note is optional plaintext context for the logged call. */
+  "note"?: string | undefined;
+}
+/** UpdateCallInput replaces selected call fields. */
+export interface UpdateCallInput {
+  /** CallID identifies the call activity to change. */
+  "callId": string;
+  /** Note replaces the plaintext note when present. */
+  "note"?: string | undefined;
+  /** OutcomeID replaces the Close call outcome when present. */
+  "outcomeId"?: string | undefined;
+}
 /** DeleteCallInput identifies a call activity to remove. */
 export interface DeleteCallInput {
   /** CallID identifies the call activity to remove. */
@@ -410,6 +534,58 @@ export interface DeleteTaskInput {
 export interface DeletedTask {
   /** TaskID identifies the absent task. */
   "taskId": string;
+}
+/** ListOpportunitiesInput selects a page under one lead. */
+export interface ListOpportunitiesInput {
+  /** LeadID identifies the parent lead. */
+  "leadId": string;
+  /** Skip is the zero-based offset. */
+  "skip"?: SignedInteger | undefined;
+  /** Limit caps records; zero uses 100. */
+  "limit"?: SignedInteger | undefined;
+}
+/** Opportunity identifies a Close deal and its monetary value in cents. */
+export interface Opportunity {
+  /** ID is the provider-assigned opportunity identifier. */
+  "id": string;
+  /** LeadID identifies the lead that owns the opportunity. */
+  "leadId": string;
+  /** ValueCents is the optional monetary value in the organization's currency, in cents. */
+  "valueCents": SignedInteger | null;
+  /** StatusID identifies the current opportunity stage. */
+  "statusId": string;
+}
+/** OpportunityPage contains a bounded page of opportunities. */
+export interface OpportunityPage {
+  /** Opportunities contains the returned records. */
+  "opportunities": Array<Opportunity> | null;
+  /** HasMore reports whether another page exists. */
+  "hasMore": boolean;
+}
+/** GetOpportunityInput identifies a single Close opportunity. */
+export interface GetOpportunityInput {
+  /** OpportunityID is the Close oppo_ identifier. */
+  "opportunityId": string;
+}
+/** CreateOpportunityInput supplies fields for a new opportunity. */
+export interface CreateOpportunityInput {
+  /** LeadID identifies an existing lead. */
+  "leadId": string;
+  /** ValueCents is optional monetary value in cents; a present zero sets a zero-value deal. */
+  "valueCents"?: SignedInteger | undefined;
+  /** StatusID optionally selects an opportunity stage; blank uses Close's first status. */
+  "statusId"?: string | undefined;
+  /** ValuePeriod is one_time, monthly, or annual; blank uses one_time. */
+  "valuePeriod"?: string | undefined;
+}
+/** UpdateOpportunityInput replaces selected fields of one opportunity. */
+export interface UpdateOpportunityInput {
+  /** OpportunityID identifies the opportunity to change. */
+  "opportunityId": string;
+  /** ValueCents replaces the monetary value when present, including zero. */
+  "valueCents"?: SignedInteger | undefined;
+  /** StatusID replaces the opportunity stage when present. */
+  "statusId"?: string | undefined;
 }
 /** DeleteOpportunityInput identifies one opportunity to remove. */
 export interface DeleteOpportunityInput {
@@ -697,6 +873,50 @@ export const DeletedEmailSchema = z.strictObject({
   "emailId": z.string(),
 }) satisfies z.ZodType<DeletedEmail>;
 
+/** Runtime validator for ListCallsInput. */
+export const ListCallsInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "skip": signedIntegerSchema.optional(),
+  "limit": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListCallsInput>;
+
+/** Runtime validator for CallActivity. */
+export const CallActivitySchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "direction": z.string(),
+  "status": z.string(),
+  "durationSeconds": signedIntegerSchema.nullable(),
+  "note": z.string(),
+}) satisfies z.ZodType<CallActivity>;
+
+/** Runtime validator for CallPage. */
+export const CallPageSchema = z.strictObject({
+  "calls": z.array(CallActivitySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<CallPage>;
+
+/** Runtime validator for GetCallInput. */
+export const GetCallInputSchema = z.strictObject({
+  "callId": z.string(),
+}) satisfies z.ZodType<GetCallInput>;
+
+/** Runtime validator for LogCallInput. */
+export const LogCallInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "direction": z.string(),
+  "durationSeconds": z.number().int(),
+  "phone": z.string().optional(),
+  "note": z.string().optional(),
+}) satisfies z.ZodType<LogCallInput>;
+
+/** Runtime validator for UpdateCallInput. */
+export const UpdateCallInputSchema = z.strictObject({
+  "callId": z.string(),
+  "note": z.string().optional(),
+  "outcomeId": z.string().optional(),
+}) satisfies z.ZodType<UpdateCallInput>;
+
 /** Runtime validator for DeleteCallInput. */
 export const DeleteCallInputSchema = z.strictObject({
   "callId": z.string(),
@@ -812,6 +1032,47 @@ export const DeleteTaskInputSchema = z.strictObject({
 export const DeletedTaskSchema = z.strictObject({
   "taskId": z.string(),
 }) satisfies z.ZodType<DeletedTask>;
+
+/** Runtime validator for ListOpportunitiesInput. */
+export const ListOpportunitiesInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "skip": signedIntegerSchema.optional(),
+  "limit": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListOpportunitiesInput>;
+
+/** Runtime validator for Opportunity. */
+export const OpportunitySchema = z.strictObject({
+  "id": z.string(),
+  "leadId": z.string(),
+  "valueCents": signedIntegerSchema.nullable(),
+  "statusId": z.string(),
+}) satisfies z.ZodType<Opportunity>;
+
+/** Runtime validator for OpportunityPage. */
+export const OpportunityPageSchema = z.strictObject({
+  "opportunities": z.array(OpportunitySchema).nullable(),
+  "hasMore": z.boolean(),
+}) satisfies z.ZodType<OpportunityPage>;
+
+/** Runtime validator for GetOpportunityInput. */
+export const GetOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<GetOpportunityInput>;
+
+/** Runtime validator for CreateOpportunityInput. */
+export const CreateOpportunityInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "valueCents": signedIntegerSchema.optional(),
+  "statusId": z.string().optional(),
+  "valuePeriod": z.string().optional(),
+}) satisfies z.ZodType<CreateOpportunityInput>;
+
+/** Runtime validator for UpdateOpportunityInput. */
+export const UpdateOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "valueCents": signedIntegerSchema.optional(),
+  "statusId": z.string().optional(),
+}) satisfies z.ZodType<UpdateOpportunityInput>;
 
 /** Runtime validator for DeleteOpportunityInput. */
 export const DeleteOpportunityInputSchema = z.strictObject({

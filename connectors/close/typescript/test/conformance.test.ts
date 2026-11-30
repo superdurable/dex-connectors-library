@@ -40,6 +40,33 @@ async function replayRecordWrite<Input, Output>(
 }
 
 const operations = {
+  listCalls: (client: CloseClient, call: Call, input: unknown) =>
+    client.listCalls().invoke(call, models.ListCallsInputSchema.parse(input)),
+  getCall: (client: CloseClient, call: Call, input: unknown) =>
+    client.getCall().invoke(call, models.GetCallInputSchema.parse(input)),
+  logCall: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.logCall(), models.LogCallInputSchema.parse(input)),
+  updateCall: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(call, scenario, client.updateCall(), models.UpdateCallInputSchema.parse(input)),
+  listOpportunities: (client: CloseClient, call: Call, input: unknown) =>
+    client.listOpportunities().invoke(call, models.ListOpportunitiesInputSchema.parse(input)),
+  getOpportunity: (client: CloseClient, call: Call, input: unknown) =>
+    client.getOpportunity().invoke(call, models.GetOpportunityInputSchema.parse(input)),
+  createOpportunity: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(
+      call,
+      scenario,
+      client.createOpportunity(),
+      models.CreateOpportunityInputSchema.parse(input),
+    ),
+  updateOpportunity: (client: CloseClient, call: Call, input: unknown, scenario: Scenario) =>
+    replayRecordWrite(
+      call,
+      scenario,
+      client.updateOpportunity(),
+      models.UpdateOpportunityInputSchema.parse(input),
+    ),
+
   listLeads: (client: CloseClient, call: Call, input: unknown) =>
     client.listLeads().invoke(call, models.ListLeadsInputSchema.parse(input)),
   getLead: (client: CloseClient, call: Call, input: unknown) =>
@@ -134,7 +161,11 @@ function isSupported(operation: string): operation is keyof typeof operations {
 
 const scenarios = loadScenarios(
   new URL('../../../../conformance/connectors/close/scenarios.json', import.meta.url),
-).filter((scenario) => isSupported(scenario.operation));
+  {
+    exactIntegerInputs: (operation) =>
+      ['createOpportunity', 'updateOpportunity', 'listOpportunities', 'listCalls'].includes(operation),
+  },
+);
 const connection = { provider: 'close', name: 'close' };
 
 it('replays Go recordings for every published factory', () => {
@@ -175,9 +206,14 @@ async function invokeClose(
     return reply;
   };
   const client = new CloseClient(
-    { baseUrl: 'http://127.0.0.1:21201/api/v1', maxResponseBytes: scenario.name === 'getLead-oversize' ? 16 : 4194304 },
     {
-      resolve: async () => ({ apiKey: new SecretString(scenario.name === 'getLead-missing-key' ? '' : 'test-secret-key') }),
+      baseUrl: 'http://127.0.0.1:21201/api/v1',
+      maxResponseBytes: scenario.name === 'getLead-oversize' ? 16 : 4194304,
+    },
+    {
+      resolve: async () => ({
+        apiKey: new SecretString(scenario.name === 'getLead-missing-key' ? '' : 'test-secret-key'),
+      }),
     },
     { send: sender },
   );

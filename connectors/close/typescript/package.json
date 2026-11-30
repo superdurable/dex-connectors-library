@@ -1,7 +1,7 @@
 {
   "name": "@superdurable/connector-close",
   "version": "0.2.0",
-  "description": "Close lead read operations for Dex Flows",
+  "description": "Close CRM queries and mutations for Dex Flows",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/superdurable/dex-connectors-library.git",

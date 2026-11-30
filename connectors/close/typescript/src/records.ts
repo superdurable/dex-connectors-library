@@ -3,10 +3,20 @@
 
 import { newQueryBranch, type Query, type QueryDefinition } from '@superdurable/connectors-sdk';
 import type { CloseClient } from './client.js';
-import type { Contact, EmailActivity, MeetingActivity, Note, SMSActivity, Task } from './generated/models.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger } from './generated/models.js';
+import type {
+  CallActivity,
+  Opportunity,
+  Contact,
+  EmailActivity,
+  MeetingActivity,
+  Note,
+  SMSActivity,
+  Task,
+} from './generated/models.js';
 
 type Fields = Record<string, unknown>;
-type LeadWindow = { leadId: string; skip?: number | undefined; limit?: number | undefined };
+type LeadWindow = { leadId: string; skip?: SignedInteger | undefined; limit?: SignedInteger | undefined };
 
 /** Check a provider ID before interpolating it into an authenticated resource path. */
 export function hasRecordID(value: unknown, prefix: string): value is string {
@@ -31,16 +41,22 @@ export function pageQuery<Input extends LeadWindow, Row, Page>(
   return {
     definition: () => definition,
     async invoke(call, input) {
-      const skip = input.skip ?? 0;
-      const limit = input.limit ?? 0;
-      if (
-        !hasRecordID(input.leadId, 'lead_') ||
-        !Number.isSafeInteger(skip) ||
-        skip < 0 ||
-        !Number.isSafeInteger(limit) ||
-        limit < 0 ||
-        limit > maximumLimit
-      ) {
+      let skip: string;
+      let limit: number;
+      try {
+        const offset = decodeSignedInteger(input.skip ?? 0);
+        skip = typeof offset === 'number' ? String(offset) : offset.rawJSON;
+        const count = decodeSignedInteger(input.limit ?? 0);
+        if (
+          !hasRecordID(input.leadId, 'lead_') ||
+          skip.startsWith('-') ||
+          typeof count !== 'number' ||
+          count < 0 ||
+          count > maximumLimit
+        )
+          throw new TypeError('Invalid Close page window');
+        limit = count || 100;
+      } catch {
         return newQueryBranch(
           'defect',
           page([], false),
@@ -54,7 +70,7 @@ export function pageQuery<Input extends LeadWindow, Row, Page>(
         );
       }
       const taskFilter = collection === '/task/' ? '&_type=lead' : '';
-      const path = `${collection}?_limit=${limit || 100}&_skip=${skip}${taskFilter}&lead_id=${input.leadId}`;
+      const path = `${collection}?_limit=${limit}&_skip=${skip}${taskFilter}&lead_id=${input.leadId}`;
       return client.get(
         call,
         operation,
@@ -62,7 +78,7 @@ export function pageQuery<Input extends LeadWindow, Row, Page>(
         'listed',
         'providerRejected',
         (body) => {
-          const envelope = fields(JSON.parse(Buffer.from(body).toString('utf8')));
+          const envelope = fields(parseJSONNumberTokens(Buffer.from(body).toString('utf8')));
           if (!Array.isArray(envelope.data)) throw new TypeError('Close page has no data array');
           return page(envelope.data.map(decode), flag(envelope, 'has_more'));
         },
@@ -106,7 +122,7 @@ export function detailQuery<Input, Row>(
         collection + id + '/',
         'found',
         'notFound',
-        (body) => decode(JSON.parse(Buffer.from(body).toString('utf8'))),
+        (body) => decode(parseJSONNumberTokens(Buffer.from(body).toString('utf8'))),
         empty(),
       );
     },
@@ -205,5 +221,38 @@ export function decodeMeeting(value: unknown): MeetingActivity {
     startsAt: text(row, 'starts_at'),
     endsAt: text(row, 'ends_at'),
     userNoteHTML: text(row, 'user_note_html'),
+  };
+}
+
+/** Decode a call while preserving its nullable signed duration in seconds. */
+export function decodeCall(value: unknown): CallActivity {
+  const { row, id, leadId } = record(value, 'acti_');
+  return {
+    id,
+    leadId,
+    direction: text(row, 'direction'),
+    status: text(row, 'status'),
+    durationSeconds: row.duration == null ? null : decodeSignedInteger(row.duration),
+    note: text(row, 'note'),
+  };
+}
+
+/** Validate the nonnegative signed 64-bit amount used by the Close API. */
+export function opportunityCents(value: unknown): SignedInteger {
+  const cents = decodeSignedInteger(value);
+  if (typeof cents === 'number' ? cents < 0 : cents.rawJSON.startsWith('-'))
+    throw new TypeError('Invalid Close opportunity value');
+  return cents;
+}
+
+/** Decode an opportunity and retain its exact amount and pipeline status. */
+export function decodeOpportunity(value: unknown): Opportunity {
+  const { row, id, leadId } = record(value, 'oppo_');
+  if (!hasRecordID(row.status_id, 'stat_')) throw new TypeError('Invalid Close opportunity status');
+  return {
+    id,
+    leadId,
+    statusId: row.status_id,
+    valueCents: row.value == null ? null : opportunityCents(row.value),
   };
 }

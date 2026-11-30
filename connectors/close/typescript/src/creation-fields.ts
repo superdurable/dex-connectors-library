@@ -1,10 +1,13 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
+import { opportunityCents } from './records.js';
 import { isIP } from 'node:net';
 import { date, identifier, text, encodeWriteFields } from './replacements.js';
 import type {
   CreateLeadInput,
+  CreateOpportunityInput,
+  LogCallInput,
   CreateContactInput,
   CreateTaskInput,
   CreateNoteInput,
@@ -111,5 +114,32 @@ export function createEmail(input: CreateEmailInput): Uint8Array {
     to: input.to,
     subject: requiredText(input.subject, 1000),
     body_text: requiredText(input.bodyText, 1048576),
+  });
+}
+
+export function createOpportunity(input: CreateOpportunityInput): Uint8Array {
+  if (input.valuePeriod && !['one_time', 'monthly', 'annual'].includes(input.valuePeriod))
+    throw new TypeError('Invalid Close value period');
+  return encodeWriteFields({
+    lead_id: parentLead(input.leadId),
+    value: input.valueCents == null ? undefined : opportunityCents(input.valueCents),
+    status_id: identifier(input.statusId || undefined, 'stat_'),
+    value_period: input.valuePeriod || undefined,
+  });
+}
+export function logCall(input: LogCallInput): Uint8Array {
+  if (
+    !['inbound', 'outbound'].includes(input.direction) ||
+    !Number.isSafeInteger(input.durationSeconds) ||
+    input.durationSeconds < 0 ||
+    input.durationSeconds > 604800
+  )
+    throw new TypeError('Invalid Close call direction or duration');
+  return encodeWriteFields({
+    lead_id: parentLead(input.leadId),
+    direction: input.direction,
+    duration: input.durationSeconds,
+    phone: input.phone ? phone(input.phone) : undefined,
+    note: text(input.note || undefined, 100000, true),
   });
 }

@@ -32,7 +32,7 @@ In Dex Web, start `CloseContactInspectionTypeScript` with a `leadId` and an opti
 
 `CloseResourceDeletionTypeScript` deletes the record selected by `resource` and `resourceId`. The supported resources are `lead`, `contact`, `opportunity`, `task`, `note`, `call`, `email`, `sms`, and `meeting`. Deleting a lead removes its child records. The [integration test](../../test/integration/deletion.integration.test.ts) exercises each route against a local HTTP fixture.
 
-Generate all eight FDG 2.0 graphs from an installed package. From `connectors/close/typescript`, run:
+Generate the FDG 2.0 graphs from an installed package. From `connectors/close/typescript`, run:
 
 ```sh
 npm ci
@@ -63,3 +63,8 @@ The Worker registers three additional Flows against the same `close` connection.
 | [CloseSendDraftTypeScript](flow/send-draft.ts) | Supply `channel` as `email` or `sms` and the existing `draftId`. Starting this Flow requests delivery. |
 
 The integration suite runs every route against a local HTTP fixture and an actual Dex Worker. It checks the request bodies, read-back after a possible send, and recovery when a connection failure occurs at the send cap.
+
+
+## Calls and opportunities
+
+Start [CloseSalesActivityTypeScript](flow/sales-activity.ts) in Dex Web using the JSON input editor. The FDG resolver reports `start_input_unresolved` for its imported operation input types. Set `operation` to one of `listCalls`, `getCall`, `logCall`, `updateCall`, `listOpportunities`, `getOpportunity`, `createOpportunity`, or `updateOpportunity`. Supply that operation's fields in `input`. The [sample request](sales-activity.input.example.json) lists opportunities for a lead. Replace its example ID with the lead ID from Close. The Worker reads the API key from the named connection. Write operations modify your Close workspace.

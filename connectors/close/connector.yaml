@@ -19,7 +19,8 @@ spec:
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-close'
-      operations: [listLeads, getLead, listContacts, getContact, listTasks, getTask, listNotes, getNote, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting, deleteLead, deleteContact, deleteOpportunity, deleteTask, deleteNote, deleteCall, deleteEmail, deleteSMS, deleteMeeting, updateLead, updateContact, updateTask, updateNote, updateEmailDraft, updateSMSDraft, updateMeeting, createLead, createContact, createTask, createNote, createEmail, createSMS, sendEmailDraft, sendSMSDraft]
+      operations: [listLeads, getLead, listContacts, getContact, listTasks, getTask, listNotes, getNote, listEmails, getEmail, listSMS, getSMS, listMeetings, getMeeting, deleteLead, deleteContact, deleteOpportunity, deleteTask, deleteNote, deleteCall, deleteEmail, deleteSMS, deleteMeeting, updateLead, updateContact, updateTask, updateNote, updateEmailDraft, updateSMSDraft, updateMeeting, createLead, createContact, createTask, createNote, createEmail, createSMS, sendEmailDraft, sendSMSDraft, listCalls, getCall, logCall, updateCall, listOpportunities, getOpportunity, createOpportunity, updateOpportunity]
+      exactIntegerModels: [CallActivity, Opportunity, CreateOpportunityInput, UpdateOpportunityInput, ListCallsInput, ListOpportunitiesInput]
       triggers: []
   codegen:
     go:

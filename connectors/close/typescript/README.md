@@ -1,6 +1,6 @@
 # Close TypeScript connector
 
-`@superdurable/connector-close` provides 14 read Queries and 24 Mutations for Dex. It resolves the secret API key from the named connection
+`@superdurable/connector-close` provides 18 Queries and 28 Mutations for Dex. It resolves the secret API key from the named connection
 on each call. The key never enters a Flow input, receipt, or result.
 
 ## Install and connect
@@ -36,14 +36,20 @@ into failures.
 | Email | `newListEmailsStep`, `newGetEmailStep` | `newDeleteEmailStep` |
 | SMS | `newListSMSStep`, `newGetSMSStep` | `newDeleteSMSStep` |
 | Meeting | `newListMeetingsStep`, `newGetMeetingStep` | `newDeleteMeetingStep` |
-| Opportunity | — | `newDeleteOpportunityStep` |
-| Call | — | `newDeleteCallStep` |
+| Opportunity | `newListOpportunitiesStep`, `newGetOpportunityStep` | `newDeleteOpportunityStep` |
+| Call | `newListCallsStep`, `newGetCallStep` | `newDeleteCallStep` |
 
-Lists of related records require a `leadId` and accept optional `skip` and `limit`. A zero or omitted limit requests 100 records. Task lists accept up to 1000 records per page. A detail query takes the ID returned by the list. The [contact inspection Flow](examples/close-lookup/flow/contact-inspection.ts) runs both Steps and returns an empty result when the page has no records.
+Lists of related records require a `leadId` and accept optional `skip` and `limit`. A zero or omitted limit requests 100 records. Task lists accept up to 1000 records per page and opportunity lists accept up to 250. A detail query takes the ID returned by the list. The [contact inspection Flow](examples/close-lookup/flow/contact-inspection.ts) runs both Steps and returns an empty result when the page has no records.
 
 The [deletion Flow](examples/close-lookup/flow/resource-deletion.ts) requires an explicit resource and ID. Deleting a lead also removes its child records. A successful response or a first-attempt 404 with a definite Close refusal selects `deleted` and returns the resource ID. Conflicting responses, ambiguous bodies and refusals after an unconfirmed attempt retry under the Step policy. A definite first-attempt refusal selects `providerRejected` for other supported refusal statuses. The operation uses the Dex call ID to correlate attempts and sends no idempotency header to Close.
 
 The connection factories infer the operations provided by the client or mock. Existing code typed as `Connection` retains its two lead Queries. For explicit typing, the [deletion Flow](examples/close-lookup/flow/resource-deletion.ts) uses `Connection<Operations>`, and each inspection Flow names the two Queries it needs.
+
+## Calls and opportunities
+
+The [sales activity Flow](examples/close-lookup/flow/sales-activity.ts) lists, reads, logs, and updates calls, and lists, reads, creates, and updates opportunities. A logged call selects `logged`. A created opportunity selects `created`. Both use the connector's bounded send and read-back policy.
+
+Opportunity amounts are integer cents. The SDK models preserve a missing provider amount as `null` and preserve zero as a value. Use ordinary numbers through JavaScript's safe integer range. For larger integers, use `parseExactIntegerJSON` on the original JSON text. Pass `exactIntegerJSONCodec` to application Steps and to `singleOutput` when these values cross Dex boundaries. The [Worker integration test](test/integration/sales-activity.integration.test.ts) exercises exact values for amounts, call durations and pagination offsets.
 
 ## Verification
 

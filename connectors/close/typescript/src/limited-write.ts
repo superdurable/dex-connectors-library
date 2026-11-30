@@ -32,7 +32,7 @@ type RequestBuilder = (
 ) => Promise<ProviderRequest>;
 type WriteTarget<Input, Output> = RecordTarget<Output> &
   (
-    | { kind: 'create'; encode: (input: Input) => Uint8Array }
+    | { kind: 'create'; success?: 'logged'; encode: (input: Input) => Uint8Array }
     | { kind: 'sendDraft'; identify: (input: Input) => string; sent: (output: Output) => boolean }
   );
 
@@ -227,7 +227,11 @@ export class LimitedRecordWrite<Input, Output extends { id: string }> implements
   }
 
   private accepted(value: Output): MutationAttempt<Output> {
-    return newMutationBranch(this.target.kind === 'create' ? 'created' : 'sent', value, {});
+    return newMutationBranch(
+      this.target.kind === 'create' ? (this.target.success ?? 'created') : 'sent',
+      value,
+      {},
+    );
   }
   private unknown(canResend: boolean, kind: Failure['kind'], message: string): MutationAttempt<Output> {
     return canResend

@@ -30,6 +30,18 @@ import { writeRecord } from './record-write.js';
 import * as definitions from './generated/definitions.js';
 import type {
   Config,
+  CallActivity,
+  CallPage,
+  CreateOpportunityInput,
+  GetCallInput,
+  GetOpportunityInput,
+  ListCallsInput,
+  ListOpportunitiesInput,
+  LogCallInput,
+  Opportunity,
+  OpportunityPage,
+  UpdateCallInput,
+  UpdateOpportunityInput,
   Contact,
   ContactPage,
   CreateContactInput,
@@ -92,6 +104,8 @@ import type {
   UpdateTaskInput,
 } from './generated/models.js';
 import {
+  decodeCall,
+  decodeOpportunity,
   decodeContact,
   decodeEmail,
   decodeMeeting,
@@ -104,6 +118,8 @@ import {
 } from './records.js';
 import * as replacements from './replacements.js';
 import {
+  callTarget,
+  opportunityTarget,
   leadTarget,
   contactTarget,
   taskTarget,
@@ -189,12 +205,113 @@ export class CloseClient {
     );
   }
 
+  /** Bind the listCalls Query for the selected Close connection. */
+  listCalls(): Query<ListCallsInput, CallPage> {
+    return pageQuery(
+      this,
+      definitions.ListCallsDefinition,
+      callTarget.collection,
+      decodeCall,
+      (calls, hasMore) => ({ calls, hasMore }),
+      100,
+    );
+  }
+
+  /** Bind the getCall Query for the selected Close connection. */
+  getCall(): Query<GetCallInput, CallActivity> {
+    return detailQuery(
+      this,
+      definitions.GetCallDefinition,
+      callTarget.collection,
+      callTarget.prefix,
+      (input) => input.callId,
+      'callId is invalid',
+      decodeCall,
+      callTarget.empty,
+    );
+  }
+
+  /** Bind the logCall Mutation for the selected Close connection. */
+  logCall(): Mutation<LogCallInput, CallActivity> {
+    return new LimitedRecordWrite<LogCallInput, CallActivity>(
+      definitions.LogCallDefinition,
+      { ...callTarget, kind: 'create', success: 'logged', encode: creations.logCall },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Bind the updateCall Mutation for the selected Close connection. */
+  updateCall(): Mutation<UpdateCallInput, CallActivity> {
+    return this.updateOperation(
+      definitions.UpdateCallDefinition,
+      callTarget,
+      (input) => input.callId,
+      replacements.call,
+    );
+  }
+
+  /** Bind the listOpportunities Query for the selected Close connection. */
+  listOpportunities(): Query<ListOpportunitiesInput, OpportunityPage> {
+    return pageQuery(
+      this,
+      definitions.ListOpportunitiesDefinition,
+      opportunityTarget.collection,
+      decodeOpportunity,
+      (opportunities, hasMore) => ({ opportunities, hasMore }),
+      250,
+    );
+  }
+
+  /** Bind the getOpportunity Query for the selected Close connection. */
+  getOpportunity(): Query<GetOpportunityInput, Opportunity> {
+    return detailQuery(
+      this,
+      definitions.GetOpportunityDefinition,
+      opportunityTarget.collection,
+      opportunityTarget.prefix,
+      (input) => input.opportunityId,
+      'opportunityId is invalid',
+      decodeOpportunity,
+      opportunityTarget.empty,
+    );
+  }
+
+  /** Bind the createOpportunity Mutation for the selected Close connection. */
+  createOpportunity(): Mutation<CreateOpportunityInput, Opportunity> {
+    return new LimitedRecordWrite<CreateOpportunityInput, Opportunity>(
+      definitions.CreateOpportunityDefinition,
+      { ...opportunityTarget, kind: 'create', encode: creations.createOpportunity },
+      this.requestFor.bind(this),
+      this.send,
+      this.maxResponseBytes,
+    );
+  }
+
+  /** Bind the updateOpportunity Mutation for the selected Close connection. */
+  updateOpportunity(): Mutation<UpdateOpportunityInput, Opportunity> {
+    return this.updateOperation(
+      definitions.UpdateOpportunityDefinition,
+      opportunityTarget,
+      (input) => input.opportunityId,
+      replacements.opportunity,
+    );
+  }
+
   /** Bind the listTasks Query. */
   listTasks(): Query<ListTasksInput, TaskPage> {
-    return pageQuery(this, definitions.ListTasksDefinition, '/task/', decodeTask, (rows, hasMore) => ({
-      tasks: rows,
-      hasMore,
-    }), 1000);
+    return pageQuery(
+      this,
+      definitions.ListTasksDefinition,
+      '/task/',
+      decodeTask,
+      (rows, hasMore) => ({
+        tasks: rows,
+        hasMore,
+      }),
+      1000,
+    );
   }
 
   /** Bind the getTask Query. */

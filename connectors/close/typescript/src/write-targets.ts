@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import type {
+  CallActivity,
+  Opportunity,
   Lead,
   Contact,
   Task,
@@ -10,8 +12,18 @@ import type {
   SMSActivity,
   MeetingActivity,
 } from './generated/models.js';
+import { parseJSONNumberTokens } from './generated/models.js';
 import { decodeLead } from './operations.js';
-import { decodeContact, decodeTask, decodeNote, decodeEmail, decodeSMS, decodeMeeting } from './records.js';
+import {
+  decodeCall,
+  decodeOpportunity,
+  decodeContact,
+  decodeTask,
+  decodeNote,
+  decodeEmail,
+  decodeSMS,
+  decodeMeeting,
+} from './records.js';
 
 /** Close collection, ID prefix and typed result shared by writes to the same resource. */
 export interface RecordTarget<Output> {
@@ -22,7 +34,7 @@ export interface RecordTarget<Output> {
 }
 
 function jsonRecord<Output>(project: (value: unknown) => Output): (body: Uint8Array) => Output {
-  return (body) => project(JSON.parse(Buffer.from(body).toString('utf8')));
+  return (body) => project(parseJSONNumberTokens(Buffer.from(body).toString('utf8')));
 }
 
 export const leadTarget: RecordTarget<Lead> = {
@@ -72,4 +84,17 @@ export const meetingTarget: RecordTarget<MeetingActivity> = {
   prefix: 'acti_',
   decode: jsonRecord(decodeMeeting),
   empty: () => ({ id: '', leadId: '', title: '', status: '', startsAt: '', endsAt: '', userNoteHTML: '' }),
+};
+
+export const callTarget: RecordTarget<CallActivity> = {
+  collection: '/activity/call/',
+  prefix: 'acti_',
+  decode: jsonRecord(decodeCall),
+  empty: () => ({ id: '', leadId: '', direction: '', status: '', durationSeconds: null, note: '' }),
+};
+export const opportunityTarget: RecordTarget<Opportunity> = {
+  collection: '/opportunity/',
+  prefix: 'oppo_',
+  decode: jsonRecord(decodeOpportunity),
+  empty: () => ({ id: '', leadId: '', statusId: '', valueCents: null }),
 };
