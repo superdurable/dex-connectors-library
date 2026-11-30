@@ -11,30 +11,121 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_ACCOUNTS_DEFINITION
+from .definitions import CONNECTOR_ID, GET_MESSAGE_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_SCHEDULE_ENTRY_DEFINITION, GET_TODO_DEFINITION, GET_TODO_LIST_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_MESSAGES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_PEOPLE_DEFINITION, LIST_SCHEDULE_ENTRIES_DEFINITION, LIST_TODOS_DEFINITION, LIST_TODO_LISTS_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import AccountsPage, ListAccountsInput
+from ..models import AccountsPage, GetMessageInput, GetPersonInput, GetProjectInput, GetScheduleEntryInput, GetTodoInput, GetTodoListInput, ListAccountsInput, ListMessagesInput, ListPeopleInput, ListProjectPeopleInput, ListProjectsInput, ListScheduleEntriesInput, ListTodoListsInput, ListTodosInput, Message, MessagesPage, PeoplePage, Person, Project, ProjectsPage, ScheduleEntriesPage, ScheduleEntry, Todo, TodoList, TodoListsPage, TodosPage
 
 class Connection:
 
-    __slots__ = ('_list_accounts', '_client', 'reference')
+    __slots__ = ('_list_accounts', '_list_projects', '_get_project', '_list_schedule_entries', '_get_schedule_entry', '_list_messages', '_get_message', '_list_people', '_list_project_people', '_get_person', '_list_todo_lists', '_get_todo_list', '_list_todos', '_get_todo', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_accounts: Query[ListAccountsInput, AccountsPage],
+        list_projects: Query[ListProjectsInput, ProjectsPage],
+        get_project: Query[GetProjectInput, Project],
+        list_schedule_entries: Query[ListScheduleEntriesInput, ScheduleEntriesPage],
+        get_schedule_entry: Query[GetScheduleEntryInput, ScheduleEntry],
+        list_messages: Query[ListMessagesInput, MessagesPage],
+        get_message: Query[GetMessageInput, Message],
+        list_people: Query[ListPeopleInput, PeoplePage],
+        list_project_people: Query[ListProjectPeopleInput, PeoplePage],
+        get_person: Query[GetPersonInput, Person],
+        list_todo_lists: Query[ListTodoListsInput, TodoListsPage],
+        get_todo_list: Query[GetTodoListInput, TodoList],
+        list_todos: Query[ListTodosInput, TodosPage],
+        get_todo: Query[GetTodoInput, Todo],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_accounts is None:
+        if reference.provider != CONNECTOR_ID or list_accounts is None or list_projects is None or get_project is None or list_schedule_entries is None or get_schedule_entry is None or list_messages is None or get_message is None or list_people is None or list_project_people is None or get_person is None or list_todo_lists is None or get_todo_list is None or list_todos is None or get_todo is None:
             raise ValueError("Basecamp connection provider and operations are required")
         if list_accounts.definition().operation != LIST_ACCOUNTS_DEFINITION.operation:
             raise ValueError("Basecamp connection operation identity differs")
+        if list_projects.definition().operation != LIST_PROJECTS_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if get_project.definition().operation != GET_PROJECT_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if list_schedule_entries.definition().operation != LIST_SCHEDULE_ENTRIES_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if get_schedule_entry.definition().operation != GET_SCHEDULE_ENTRY_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if list_messages.definition().operation != LIST_MESSAGES_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if get_message.definition().operation != GET_MESSAGE_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if list_people.definition().operation != LIST_PEOPLE_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if list_project_people.definition().operation != LIST_PROJECT_PEOPLE_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if get_person.definition().operation != GET_PERSON_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if list_todo_lists.definition().operation != LIST_TODO_LISTS_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if get_todo_list.definition().operation != GET_TODO_LIST_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if list_todos.definition().operation != LIST_TODOS_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
+        if get_todo.definition().operation != GET_TODO_DEFINITION.operation:
+            raise ValueError("Basecamp connection operation identity differs")
         self.reference = reference
         self._list_accounts = list_accounts
+        self._list_projects = list_projects
+        self._get_project = get_project
+        self._list_schedule_entries = list_schedule_entries
+        self._get_schedule_entry = get_schedule_entry
+        self._list_messages = list_messages
+        self._get_message = get_message
+        self._list_people = list_people
+        self._list_project_people = list_project_people
+        self._get_person = get_person
+        self._list_todo_lists = list_todo_lists
+        self._get_todo_list = get_todo_list
+        self._list_todos = list_todos
+        self._get_todo = get_todo
         self._client = client
 
     def list_accounts(self) -> Query[ListAccountsInput, AccountsPage]:
         return self._list_accounts
+
+    def list_projects(self) -> Query[ListProjectsInput, ProjectsPage]:
+        return self._list_projects
+
+    def get_project(self) -> Query[GetProjectInput, Project]:
+        return self._get_project
+
+    def list_schedule_entries(self) -> Query[ListScheduleEntriesInput, ScheduleEntriesPage]:
+        return self._list_schedule_entries
+
+    def get_schedule_entry(self) -> Query[GetScheduleEntryInput, ScheduleEntry]:
+        return self._get_schedule_entry
+
+    def list_messages(self) -> Query[ListMessagesInput, MessagesPage]:
+        return self._list_messages
+
+    def get_message(self) -> Query[GetMessageInput, Message]:
+        return self._get_message
+
+    def list_people(self) -> Query[ListPeopleInput, PeoplePage]:
+        return self._list_people
+
+    def list_project_people(self) -> Query[ListProjectPeopleInput, PeoplePage]:
+        return self._list_project_people
+
+    def get_person(self) -> Query[GetPersonInput, Person]:
+        return self._get_person
+
+    def list_todo_lists(self) -> Query[ListTodoListsInput, TodoListsPage]:
+        return self._list_todo_lists
+
+    def get_todo_list(self) -> Query[GetTodoListInput, TodoList]:
+        return self._get_todo_list
+
+    def list_todos(self) -> Query[ListTodosInput, TodosPage]:
+        return self._list_todos
+
+    def get_todo(self) -> Query[GetTodoInput, Todo]:
+        return self._get_todo
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -52,16 +143,29 @@ setattr(Connection, '__module__', 'dex_connectors.basecamp.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Basecamp client is required")
-    return Connection(reference, client.list_accounts(), client)
+    return Connection(reference, client.list_accounts(), client.list_projects(), client.get_project(), client.list_schedule_entries(), client.get_schedule_entry(), client.list_messages(), client.get_message(), client.list_people(), client.list_project_people(), client.get_person(), client.list_todo_lists(), client.get_todo_list(), client.list_todos(), client.get_todo(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.basecamp.connection')
 
 
 def new_connection_with_operations(
     list_accounts: Query[ListAccountsInput, AccountsPage],
+    list_projects: Query[ListProjectsInput, ProjectsPage],
+    get_project: Query[GetProjectInput, Project],
+    list_schedule_entries: Query[ListScheduleEntriesInput, ScheduleEntriesPage],
+    get_schedule_entry: Query[GetScheduleEntryInput, ScheduleEntry],
+    list_messages: Query[ListMessagesInput, MessagesPage],
+    get_message: Query[GetMessageInput, Message],
+    list_people: Query[ListPeopleInput, PeoplePage],
+    list_project_people: Query[ListProjectPeopleInput, PeoplePage],
+    get_person: Query[GetPersonInput, Person],
+    list_todo_lists: Query[ListTodoListsInput, TodoListsPage],
+    get_todo_list: Query[GetTodoListInput, TodoList],
+    list_todos: Query[ListTodosInput, TodosPage],
+    get_todo: Query[GetTodoInput, Todo],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_accounts)
+    return Connection(reference, list_accounts, list_projects, get_project, list_schedule_entries, get_schedule_entry, list_messages, get_message, list_people, list_project_people, get_person, list_todo_lists, get_todo_list, list_todos, get_todo)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.basecamp.connection')
 

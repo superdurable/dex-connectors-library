@@ -1,8 +1,221 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Basecamp connection and project credential binding."""
+"""Named Basecamp connections with optional application-supplied resource queries."""
 
-from ._generated.connection import Connection as Connection
-from ._generated.connection import new_connection as new_connection
-from ._generated.connection import new_connection_with_operations as new_connection_with_operations
-from ._generated.connection import new_project_connection as new_project_connection
+from typing import TypeVar
+
+import httpx
+from dex_connectors.sdk import ConnectionRef, Query, QueryDefinition
+from dex_connectors.sdk.projectconfig import LoadedProject
+
+from . import models
+from ._generated import connection as generated
+from ._generated import definitions
+from .client import Client
+
+_Input = TypeVar("_Input")
+_Output = TypeVar("_Output")
+
+
+def _check_query(
+    query: Query[_Input, _Output] | None, definition: QueryDefinition
+) -> Query[_Input, _Output] | None:
+    if query is not None and query.definition().operation != definition.operation:
+        raise ValueError(f"Basecamp connection requires {definition.operation.operation_id}")
+    return query
+
+
+def _bound(query: Query[_Input, _Output] | None, operation: str) -> Query[_Input, _Output]:
+    if query is None:
+        raise ValueError(f"Basecamp {operation} is not bound to this connection")
+    return query
+
+
+class Connection:
+    """Bind account discovery and the resource reads supplied by the application."""
+
+    def __init__(
+        self,
+        reference: ConnectionRef,
+        list_accounts: Query[models.ListAccountsInput, models.AccountsPage],
+        client: Client | None = None,
+        *,
+        list_projects: Query[models.ListProjectsInput, models.ProjectsPage] | None = None,
+        get_project: Query[models.GetProjectInput, models.Project] | None = None,
+        list_todos: Query[models.ListTodosInput, models.TodosPage] | None = None,
+        get_todo: Query[models.GetTodoInput, models.Todo] | None = None,
+        list_people: Query[models.ListPeopleInput, models.PeoplePage] | None = None,
+        list_project_people: Query[models.ListProjectPeopleInput, models.PeoplePage] | None = None,
+        get_person: Query[models.GetPersonInput, models.Person] | None = None,
+        list_todo_lists: Query[models.ListTodoListsInput, models.TodoListsPage] | None = None,
+        get_todo_list: Query[models.GetTodoListInput, models.TodoList] | None = None,
+        list_messages: Query[models.ListMessagesInput, models.MessagesPage] | None = None,
+        get_message: Query[models.GetMessageInput, models.Message] | None = None,
+        list_schedule_entries: Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage]
+        | None = None,
+        get_schedule_entry: Query[models.GetScheduleEntryInput, models.ScheduleEntry] | None = None,
+    ) -> None:
+        reference.validate()
+        if reference.provider != "basecamp":
+            raise ValueError("Basecamp connection requires the basecamp provider")
+        self.reference = reference
+        self._client = client
+        self._list_accounts = _bound(
+            _check_query(list_accounts, definitions.LIST_ACCOUNTS_DEFINITION), "listAccounts"
+        )
+        self._list_projects = _check_query(list_projects, definitions.LIST_PROJECTS_DEFINITION)
+        self._get_project = _check_query(get_project, definitions.GET_PROJECT_DEFINITION)
+        self._list_todos = _check_query(list_todos, definitions.LIST_TODOS_DEFINITION)
+        self._get_todo = _check_query(get_todo, definitions.GET_TODO_DEFINITION)
+        self._list_people = _check_query(list_people, definitions.LIST_PEOPLE_DEFINITION)
+        self._list_project_people = _check_query(
+            list_project_people, definitions.LIST_PROJECT_PEOPLE_DEFINITION
+        )
+        self._get_person = _check_query(get_person, definitions.GET_PERSON_DEFINITION)
+        self._list_todo_lists = _check_query(list_todo_lists, definitions.LIST_TODO_LISTS_DEFINITION)
+        self._get_todo_list = _check_query(get_todo_list, definitions.GET_TODO_LIST_DEFINITION)
+        self._list_messages = _check_query(list_messages, definitions.LIST_MESSAGES_DEFINITION)
+        self._get_message = _check_query(get_message, definitions.GET_MESSAGE_DEFINITION)
+        self._list_schedule_entries = _check_query(
+            list_schedule_entries, definitions.LIST_SCHEDULE_ENTRIES_DEFINITION
+        )
+        self._get_schedule_entry = _check_query(get_schedule_entry, definitions.GET_SCHEDULE_ENTRY_DEFINITION)
+
+    def list_accounts(self) -> Query[models.ListAccountsInput, models.AccountsPage]:
+        """Return the account discovery Query."""
+        return self._list_accounts
+
+    def list_projects(self) -> Query[models.ListProjectsInput, models.ProjectsPage]:
+        """Return the bound listProjects Query, or raise ValueError when omitted."""
+        return _bound(self._list_projects, "listProjects")
+
+    def get_project(self) -> Query[models.GetProjectInput, models.Project]:
+        """Return the bound getProject Query, or raise ValueError when omitted."""
+        return _bound(self._get_project, "getProject")
+
+    def list_todos(self) -> Query[models.ListTodosInput, models.TodosPage]:
+        """Return the bound listTodos Query, or raise ValueError when omitted."""
+        return _bound(self._list_todos, "listTodos")
+
+    def get_todo(self) -> Query[models.GetTodoInput, models.Todo]:
+        """Return the bound getTodo Query, or raise ValueError when omitted."""
+        return _bound(self._get_todo, "getTodo")
+
+    def list_people(self) -> Query[models.ListPeopleInput, models.PeoplePage]:
+        """Return the bound listPeople Query, or raise ValueError when omitted."""
+        return _bound(self._list_people, "listPeople")
+
+    def list_project_people(self) -> Query[models.ListProjectPeopleInput, models.PeoplePage]:
+        """Return the bound listProjectPeople Query, or raise ValueError when omitted."""
+        return _bound(self._list_project_people, "listProjectPeople")
+
+    def get_person(self) -> Query[models.GetPersonInput, models.Person]:
+        """Return the bound getPerson Query, or raise ValueError when omitted."""
+        return _bound(self._get_person, "getPerson")
+
+    def list_todo_lists(self) -> Query[models.ListTodoListsInput, models.TodoListsPage]:
+        """Return the bound listTodoLists Query, or raise ValueError when omitted."""
+        return _bound(self._list_todo_lists, "listTodoLists")
+
+    def get_todo_list(self) -> Query[models.GetTodoListInput, models.TodoList]:
+        """Return the bound getTodoList Query, or raise ValueError when omitted."""
+        return _bound(self._get_todo_list, "getTodoList")
+
+    def list_messages(self) -> Query[models.ListMessagesInput, models.MessagesPage]:
+        """Return the bound listMessages Query, or raise ValueError when omitted."""
+        return _bound(self._list_messages, "listMessages")
+
+    def get_message(self) -> Query[models.GetMessageInput, models.Message]:
+        """Return the bound getMessage Query, or raise ValueError when omitted."""
+        return _bound(self._get_message, "getMessage")
+
+    def list_schedule_entries(self) -> Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage]:
+        """Return the bound listScheduleEntries Query, or raise ValueError when omitted."""
+        return _bound(self._list_schedule_entries, "listScheduleEntries")
+
+    def get_schedule_entry(self) -> Query[models.GetScheduleEntryInput, models.ScheduleEntry]:
+        """Return the bound getScheduleEntry Query, or raise ValueError when omitted."""
+        return _bound(self._get_schedule_entry, "getScheduleEntry")
+
+    async def aclose(self) -> None:
+        """Close the owned provider client after the Worker stops."""
+        if self._client is not None:
+            await self._client.aclose()
+
+    def __repr__(self) -> str:
+        return "basecamp.Connection([REDACTED])"
+
+    def __reduce__(self) -> tuple[object, ...]:
+        raise TypeError("Basecamp connections cannot be serialized")
+
+
+def new_connection(client: Client, reference: ConnectionRef) -> Connection:
+    """Bind every resource Query and account discovery to the same provider client."""
+    if client is None:
+        raise ValueError("Basecamp client is required")
+    return Connection(
+        reference,
+        client.list_accounts(),
+        client,
+        list_projects=client.list_projects(),
+        get_project=client.get_project(),
+        list_todos=client.list_todos(),
+        get_todo=client.get_todo(),
+        list_people=client.list_people(),
+        list_project_people=client.list_project_people(),
+        get_person=client.get_person(),
+        list_todo_lists=client.list_todo_lists(),
+        get_todo_list=client.get_todo_list(),
+        list_messages=client.list_messages(),
+        get_message=client.get_message(),
+        list_schedule_entries=client.list_schedule_entries(),
+        get_schedule_entry=client.get_schedule_entry(),
+    )
+
+
+def new_connection_with_operations(
+    list_accounts: Query[models.ListAccountsInput, models.AccountsPage],
+    reference: ConnectionRef,
+    *,
+    list_projects: Query[models.ListProjectsInput, models.ProjectsPage] | None = None,
+    get_project: Query[models.GetProjectInput, models.Project] | None = None,
+    list_todos: Query[models.ListTodosInput, models.TodosPage] | None = None,
+    get_todo: Query[models.GetTodoInput, models.Todo] | None = None,
+    list_people: Query[models.ListPeopleInput, models.PeoplePage] | None = None,
+    list_project_people: Query[models.ListProjectPeopleInput, models.PeoplePage] | None = None,
+    get_person: Query[models.GetPersonInput, models.Person] | None = None,
+    list_todo_lists: Query[models.ListTodoListsInput, models.TodoListsPage] | None = None,
+    get_todo_list: Query[models.GetTodoListInput, models.TodoList] | None = None,
+    list_messages: Query[models.ListMessagesInput, models.MessagesPage] | None = None,
+    get_message: Query[models.GetMessageInput, models.Message] | None = None,
+    list_schedule_entries: Query[models.ListScheduleEntriesInput, models.ScheduleEntriesPage] | None = None,
+    get_schedule_entry: Query[models.GetScheduleEntryInput, models.ScheduleEntry] | None = None,
+) -> Connection:
+    """Bind supplied queries, preserving the account-only positional signature."""
+    return Connection(
+        reference,
+        list_accounts,
+        list_projects=list_projects,
+        get_project=get_project,
+        list_todos=list_todos,
+        get_todo=get_todo,
+        list_people=list_people,
+        list_project_people=list_project_people,
+        get_person=get_person,
+        list_todo_lists=list_todo_lists,
+        get_todo_list=get_todo_list,
+        list_messages=list_messages,
+        get_message=get_message,
+        list_schedule_entries=list_schedule_entries,
+        get_schedule_entry=get_schedule_entry,
+    )
+
+
+def new_project_connection(
+    project: LoadedProject, connection_name: str, http_client: httpx.AsyncClient | None = None
+) -> Connection:
+    """Resolve the renewable project connection and bind its resource queries."""
+    bound = generated.new_project_connection(project, connection_name, http_client)
+    if bound._client is None:
+        raise ValueError("Basecamp project connection requires its provider client")
+    return new_connection(bound._client, bound.reference)

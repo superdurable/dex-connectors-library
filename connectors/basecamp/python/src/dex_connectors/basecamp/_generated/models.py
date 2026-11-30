@@ -56,3 +56,353 @@ class AccountsPage:
 AccountsPage.__annotations__['accounts'] = tuple[Account, ...] | None
 AccountsPage.__dataclass_fields__['accounts'].type = tuple[Account, ...] | None
 setattr(AccountsPage, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ListProjectsInput identifies the Basecamp account.
+@dataclass(frozen=True, slots=True)
+class ListProjectsInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+
+
+setattr(ListProjectsInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# Project contains a Basecamp project identity and name.
+@dataclass(frozen=True, slots=True)
+class Project:
+    # ID is the numeric project ID.
+    id: str = ''
+    # Name is the current project name.
+    name: str = ''
+    # TodoSetID identifies the project's to-do set from its dock, when present.
+    todo_set_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoSetId', 'dex_json_omit_default': True})
+    # MessageBoardID identifies the project's message board from its dock, when present.
+    message_board_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageBoardId', 'dex_json_omit_default': True})
+    # ScheduleID identifies the project's calendar from its dock, when present.
+    schedule_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'scheduleId', 'dex_json_omit_default': True})
+
+
+setattr(Project, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ProjectsPage contains one provider page of active projects.
+@dataclass(frozen=True, slots=True)
+class ProjectsPage:
+    # Projects are the visible projects on this page.
+    projects: tuple[Project, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'projects', _replace_nil_slices(self.projects, 1))
+
+
+ProjectsPage.__annotations__['projects'] = tuple[Project, ...] | None
+ProjectsPage.__dataclass_fields__['projects'].type = tuple[Project, ...] | None
+setattr(ProjectsPage, '__module__', 'dex_connectors.basecamp.models')
+
+
+# GetProjectInput identifies one project in an account.
+@dataclass(frozen=True, slots=True)
+class GetProjectInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # ProjectID comes from listProjects.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+
+
+setattr(GetProjectInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ListScheduleEntriesInput identifies one project calendar.
+@dataclass(frozen=True, slots=True)
+class ListScheduleEntriesInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # ScheduleID comes from getProject's dock.
+    schedule_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'scheduleId'})
+
+
+setattr(ListScheduleEntriesInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ScheduleEntry contains one Basecamp calendar entry.
+@dataclass(frozen=True, slots=True)
+class ScheduleEntry:
+    # ID is the numeric entry ID.
+    id: str = ''
+    # Summary is the entry title.
+    summary: str = ''
+    # Description is optional rich text.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # StartsAt is an ISO 8601 date-time or all-day date.
+    starts_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'startsAt'})
+    # EndsAt is an ISO 8601 date-time or all-day date.
+    ends_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'endsAt'})
+    # AllDay reports whether only dates carry meaning.
+    all_day: bool = _dataclass_field(default=False, metadata={'dex_json_name': 'allDay', 'dex_json_omit_default': True})
+    # Status is active or drafted.
+    status: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ScheduleEntry, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ScheduleEntriesPage contains one provider page of calendar entries.
+@dataclass(frozen=True, slots=True)
+class ScheduleEntriesPage:
+    # Entries are visible calendar entries on this page.
+    entries: tuple[ScheduleEntry, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'entries', _replace_nil_slices(self.entries, 1))
+
+
+ScheduleEntriesPage.__annotations__['entries'] = tuple[ScheduleEntry, ...] | None
+ScheduleEntriesPage.__dataclass_fields__['entries'].type = tuple[ScheduleEntry, ...] | None
+setattr(ScheduleEntriesPage, '__module__', 'dex_connectors.basecamp.models')
+
+
+# GetScheduleEntryInput identifies one calendar entry.
+@dataclass(frozen=True, slots=True)
+class GetScheduleEntryInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # EntryID comes from listScheduleEntries or a Basecamp URL.
+    entry_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'entryId'})
+
+
+setattr(GetScheduleEntryInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ListMessagesInput identifies one message board.
+@dataclass(frozen=True, slots=True)
+class ListMessagesInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # MessageBoardID comes from getProject's dock.
+    message_board_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageBoardId'})
+
+
+setattr(ListMessagesInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# Message contains one Basecamp message identity and display content.
+@dataclass(frozen=True, slots=True)
+class Message:
+    # ID is the numeric message ID.
+    id: str = ''
+    # Subject is the message title.
+    subject: str = ''
+    # Content is provider rich text.
+    content: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Status is drafted or active.
+    status: str = ''
+
+
+setattr(Message, '__module__', 'dex_connectors.basecamp.models')
+
+
+# MessagesPage contains one provider page of messages.
+@dataclass(frozen=True, slots=True)
+class MessagesPage:
+    # Messages are active posts on this page.
+    messages: tuple[Message, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'messages', _replace_nil_slices(self.messages, 1))
+
+
+MessagesPage.__annotations__['messages'] = tuple[Message, ...] | None
+MessagesPage.__dataclass_fields__['messages'].type = tuple[Message, ...] | None
+setattr(MessagesPage, '__module__', 'dex_connectors.basecamp.models')
+
+
+# GetMessageInput identifies one message.
+@dataclass(frozen=True, slots=True)
+class GetMessageInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # MessageID comes from listMessages or a Basecamp URL.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+
+
+setattr(GetMessageInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ListPeopleInput selects one account's people.
+@dataclass(frozen=True, slots=True)
+class ListPeopleInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+
+
+setattr(ListPeopleInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# Person contains a Basecamp person identity and visible profile fields.
+@dataclass(frozen=True, slots=True)
+class Person:
+    # ID is the numeric person ID.
+    id: str = ''
+    # Name is the person's display name.
+    name: str = ''
+    # EmailAddress may be redacted by Basecamp for non-admin callers.
+    email_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailAddress', 'dex_json_omit_default': True})
+
+
+setattr(Person, '__module__', 'dex_connectors.basecamp.models')
+
+
+# PeoplePage contains one provider page of people.
+@dataclass(frozen=True, slots=True)
+class PeoplePage:
+    # People are visible to the authorized identity.
+    people: tuple[Person, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'people', _replace_nil_slices(self.people, 1))
+
+
+PeoplePage.__annotations__['people'] = tuple[Person, ...] | None
+PeoplePage.__dataclass_fields__['people'].type = tuple[Person, ...] | None
+setattr(PeoplePage, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ListProjectPeopleInput selects one project's active people.
+@dataclass(frozen=True, slots=True)
+class ListProjectPeopleInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # ProjectID comes from listProjects.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+
+
+setattr(ListProjectPeopleInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# GetPersonInput identifies one person.
+@dataclass(frozen=True, slots=True)
+class GetPersonInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # PersonID comes from listPeople or project membership.
+    person_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'personId'})
+
+
+setattr(GetPersonInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ListTodoListsInput identifies a to-do set.
+@dataclass(frozen=True, slots=True)
+class ListTodoListsInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoSetID comes from getProject or the project dock.
+    todo_set_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoSetId'})
+
+
+setattr(ListTodoListsInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# TodoList contains one Basecamp to-do list identity and display fields.
+@dataclass(frozen=True, slots=True)
+class TodoList:
+    # ID is the numeric to-do list ID.
+    id: str = ''
+    # Name is the to-do list title.
+    name: str = ''
+    # Description is optional rich text.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(TodoList, '__module__', 'dex_connectors.basecamp.models')
+
+
+# TodoListsPage contains one provider page of to-do lists.
+@dataclass(frozen=True, slots=True)
+class TodoListsPage:
+    # TodoLists are the visible lists on this page.
+    todo_lists: tuple[TodoList, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'todoLists'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'todo_lists', _replace_nil_slices(self.todo_lists, 1))
+
+
+TodoListsPage.__annotations__['todo_lists'] = tuple[TodoList, ...] | None
+TodoListsPage.__dataclass_fields__['todo_lists'].type = tuple[TodoList, ...] | None
+setattr(TodoListsPage, '__module__', 'dex_connectors.basecamp.models')
+
+
+# GetTodoListInput identifies one to-do list.
+@dataclass(frozen=True, slots=True)
+class GetTodoListInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoListID comes from listTodoLists or a Basecamp URL.
+    todo_list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoListId'})
+
+
+setattr(GetTodoListInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# ListTodosInput identifies a to-do list in an account.
+@dataclass(frozen=True, slots=True)
+class ListTodosInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoListID comes from the project's to-do set.
+    todo_list_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoListId'})
+
+
+setattr(ListTodosInput, '__module__', 'dex_connectors.basecamp.models')
+
+
+# Todo contains a Basecamp to-do identity and completion state.
+@dataclass(frozen=True, slots=True)
+class Todo:
+    # ID is the numeric to-do ID.
+    id: str = ''
+    # Content is the to-do title.
+    content: str = ''
+    # Completed reports whether the to-do is complete.
+    completed: bool = False
+    # Description is provider rich text for the to-do.
+    description: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # DueOn is the optional ISO date due date.
+    due_on: str = _dataclass_field(default='', metadata={'dex_json_name': 'dueOn', 'dex_json_omit_default': True})
+    # StartsOn is the optional ISO start date.
+    starts_on: str = _dataclass_field(default='', metadata={'dex_json_name': 'startsOn', 'dex_json_omit_default': True})
+    # AssigneeIDs are the people assigned to this to-do.
+    assignee_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'assigneeIds', 'dex_json_omit_default': True})
+    # CompletionSubscriberIDs are people notified at completion.
+    completion_subscriber_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'completionSubscriberIds', 'dex_json_omit_default': True})
+
+
+setattr(Todo, '__module__', 'dex_connectors.basecamp.models')
+
+
+# TodosPage contains one provider page of pending to-dos.
+@dataclass(frozen=True, slots=True)
+class TodosPage:
+    # Todos are the visible to-dos on this page.
+    todos: tuple[Todo, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'todos', _replace_nil_slices(self.todos, 1))
+
+
+TodosPage.__annotations__['todos'] = tuple[Todo, ...] | None
+TodosPage.__dataclass_fields__['todos'].type = tuple[Todo, ...] | None
+setattr(TodosPage, '__module__', 'dex_connectors.basecamp.models')
+
+
+# GetTodoInput identifies one to-do in an account.
+@dataclass(frozen=True, slots=True)
+class GetTodoInput:
+    # AccountID comes from listAccounts.
+    account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'accountId'})
+    # TodoID comes from a to-do list or another Basecamp result.
+    todo_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'todoId'})
+
+
+setattr(GetTodoInput, '__module__', 'dex_connectors.basecamp.models')

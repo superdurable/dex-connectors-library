@@ -5,11 +5,37 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListAccountsInput, AccountsPage } from './models.js';
+import type { ListProjectsInput, ProjectsPage, GetProjectInput, Project, ListScheduleEntriesInput, ScheduleEntriesPage, GetScheduleEntryInput, ScheduleEntry, ListMessagesInput, MessagesPage, GetMessageInput, Message, ListPeopleInput, PeoplePage, ListProjectPeopleInput, GetPersonInput, Person, ListTodoListsInput, TodoListsPage, GetTodoListInput, TodoList, ListTodosInput, TodosPage, GetTodoInput, Todo, ListAccountsInput, AccountsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listProjects through this connection. */
+  listProjects(): Query<ListProjectsInput, ProjectsPage>;
+  /** Invoke getProject through this connection. */
+  getProject(): Query<GetProjectInput, Project>;
+  /** Invoke listScheduleEntries through this connection. */
+  listScheduleEntries(): Query<ListScheduleEntriesInput, ScheduleEntriesPage>;
+  /** Invoke getScheduleEntry through this connection. */
+  getScheduleEntry(): Query<GetScheduleEntryInput, ScheduleEntry>;
+  /** Invoke listMessages through this connection. */
+  listMessages(): Query<ListMessagesInput, MessagesPage>;
+  /** Invoke getMessage through this connection. */
+  getMessage(): Query<GetMessageInput, Message>;
+  /** Invoke listPeople through this connection. */
+  listPeople(): Query<ListPeopleInput, PeoplePage>;
+  /** Invoke listProjectPeople through this connection. */
+  listProjectPeople(): Query<ListProjectPeopleInput, PeoplePage>;
+  /** Invoke getPerson through this connection. */
+  getPerson(): Query<GetPersonInput, Person>;
+  /** Invoke listTodoLists through this connection. */
+  listTodoLists(): Query<ListTodoListsInput, TodoListsPage>;
+  /** Invoke getTodoList through this connection. */
+  getTodoList(): Query<GetTodoListInput, TodoList>;
+  /** Invoke listTodos through this connection. */
+  listTodos(): Query<ListTodosInput, TodosPage>;
+  /** Invoke getTodo through this connection. */
+  getTodo(): Query<GetTodoInput, Todo>;
   /** Invoke listAccounts through this connection. */
   listAccounts(): Query<ListAccountsInput, AccountsPage>;
 }

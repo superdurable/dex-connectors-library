@@ -1,9 +1,34 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Public Basecamp models generated from the Go contract."""
+"""Public Basecamp resource and account models."""
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.models import Account as Account
 from ._generated.models import AccountsPage as AccountsPage
+from ._generated.models import GetMessageInput as GetMessageInput
+from ._generated.models import GetPersonInput as GetPersonInput
+from ._generated.models import GetProjectInput as GetProjectInput
+from ._generated.models import GetScheduleEntryInput as GetScheduleEntryInput
+from ._generated.models import GetTodoInput as GetTodoInput
+from ._generated.models import GetTodoListInput as GetTodoListInput
 from ._generated.models import ListAccountsInput as ListAccountsInput
+from ._generated.models import ListMessagesInput as ListMessagesInput
+from ._generated.models import ListPeopleInput as ListPeopleInput
+from ._generated.models import ListProjectPeopleInput as ListProjectPeopleInput
+from ._generated.models import ListProjectsInput as ListProjectsInput
+from ._generated.models import ListScheduleEntriesInput as ListScheduleEntriesInput
+from ._generated.models import ListTodoListsInput as ListTodoListsInput
+from ._generated.models import ListTodosInput as ListTodosInput
+from ._generated.models import Message as Message
+from ._generated.models import MessagesPage as MessagesPage
+from ._generated.models import PeoplePage as PeoplePage
+from ._generated.models import Person as Person
+from ._generated.models import Project as Project
+from ._generated.models import ProjectsPage as ProjectsPage
+from ._generated.models import ScheduleEntriesPage as ScheduleEntriesPage
+from ._generated.models import ScheduleEntry as ScheduleEntry
+from ._generated.models import Todo as Todo
+from ._generated.models import TodoList as TodoList
+from ._generated.models import TodoListsPage as TodoListsPage
+from ._generated.models import TodosPage as TodosPage

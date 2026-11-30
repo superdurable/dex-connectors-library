@@ -4,11 +4,132 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListAccountsInput, Account, AccountsPage } from './models.js';
-import { ListAccountsInputSchema, AccountSchema, AccountsPageSchema } from './models.js';
-import { ProviderID, ListAccountsDefinition } from './definitions.js';
+import type { ListProjectsInput, Project, ProjectsPage, GetProjectInput, ListScheduleEntriesInput, ScheduleEntry, ScheduleEntriesPage, GetScheduleEntryInput, ListMessagesInput, Message, MessagesPage, GetMessageInput, ListPeopleInput, Person, PeoplePage, ListProjectPeopleInput, GetPersonInput, ListTodoListsInput, TodoList, TodoListsPage, GetTodoListInput, ListTodosInput, Todo, TodosPage, GetTodoInput, ListAccountsInput, Account, AccountsPage } from './models.js';
+import { ListProjectsInputSchema, ProjectSchema, ProjectsPageSchema, GetProjectInputSchema, ListScheduleEntriesInputSchema, ScheduleEntrySchema, ScheduleEntriesPageSchema, GetScheduleEntryInputSchema, ListMessagesInputSchema, MessageSchema, MessagesPageSchema, GetMessageInputSchema, ListPeopleInputSchema, PersonSchema, PeoplePageSchema, ListProjectPeopleInputSchema, GetPersonInputSchema, ListTodoListsInputSchema, TodoListSchema, TodoListsPageSchema, GetTodoListInputSchema, ListTodosInputSchema, TodoSchema, TodosPageSchema, GetTodoInputSchema, ListAccountsInputSchema, AccountSchema, AccountsPageSchema } from './models.js';
+import { ProviderID, ListProjectsDefinition, GetProjectDefinition, ListScheduleEntriesDefinition, GetScheduleEntryDefinition, ListMessagesDefinition, GetMessageDefinition, ListPeopleDefinition, ListProjectPeopleDefinition, GetPersonDefinition, ListTodoListsDefinition, GetTodoListDefinition, ListTodosDefinition, GetTodoDefinition, ListAccountsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListProjectsInput in scripted cases. */
+export const emptyListProjectsInput: ListProjectsInput = ListProjectsInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for Project in scripted cases. */
+export const emptyProject: Project = ProjectSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for ProjectsPage in scripted cases. */
+export const emptyProjectsPage: ProjectsPage = ProjectsPageSchema.parse({
+  "projects": [],
+});
+/** Go zero value for GetProjectInput in scripted cases. */
+export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
+  "accountId": '',
+  "projectId": '',
+});
+/** Go zero value for ListScheduleEntriesInput in scripted cases. */
+export const emptyListScheduleEntriesInput: ListScheduleEntriesInput = ListScheduleEntriesInputSchema.parse({
+  "accountId": '',
+  "scheduleId": '',
+});
+/** Go zero value for ScheduleEntry in scripted cases. */
+export const emptyScheduleEntry: ScheduleEntry = ScheduleEntrySchema.parse({
+  "id": '',
+  "summary": '',
+  "startsAt": '',
+  "endsAt": '',
+});
+/** Go zero value for ScheduleEntriesPage in scripted cases. */
+export const emptyScheduleEntriesPage: ScheduleEntriesPage = ScheduleEntriesPageSchema.parse({
+  "entries": [],
+});
+/** Go zero value for GetScheduleEntryInput in scripted cases. */
+export const emptyGetScheduleEntryInput: GetScheduleEntryInput = GetScheduleEntryInputSchema.parse({
+  "accountId": '',
+  "entryId": '',
+});
+/** Go zero value for ListMessagesInput in scripted cases. */
+export const emptyListMessagesInput: ListMessagesInput = ListMessagesInputSchema.parse({
+  "accountId": '',
+  "messageBoardId": '',
+});
+/** Go zero value for Message in scripted cases. */
+export const emptyMessage: Message = MessageSchema.parse({
+  "id": '',
+  "subject": '',
+  "status": '',
+});
+/** Go zero value for MessagesPage in scripted cases. */
+export const emptyMessagesPage: MessagesPage = MessagesPageSchema.parse({
+  "messages": [],
+});
+/** Go zero value for GetMessageInput in scripted cases. */
+export const emptyGetMessageInput: GetMessageInput = GetMessageInputSchema.parse({
+  "accountId": '',
+  "messageId": '',
+});
+/** Go zero value for ListPeopleInput in scripted cases. */
+export const emptyListPeopleInput: ListPeopleInput = ListPeopleInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for Person in scripted cases. */
+export const emptyPerson: Person = PersonSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for PeoplePage in scripted cases. */
+export const emptyPeoplePage: PeoplePage = PeoplePageSchema.parse({
+  "people": [],
+});
+/** Go zero value for ListProjectPeopleInput in scripted cases. */
+export const emptyListProjectPeopleInput: ListProjectPeopleInput = ListProjectPeopleInputSchema.parse({
+  "accountId": '',
+  "projectId": '',
+});
+/** Go zero value for GetPersonInput in scripted cases. */
+export const emptyGetPersonInput: GetPersonInput = GetPersonInputSchema.parse({
+  "accountId": '',
+  "personId": '',
+});
+/** Go zero value for ListTodoListsInput in scripted cases. */
+export const emptyListTodoListsInput: ListTodoListsInput = ListTodoListsInputSchema.parse({
+  "accountId": '',
+  "todoSetId": '',
+});
+/** Go zero value for TodoList in scripted cases. */
+export const emptyTodoList: TodoList = TodoListSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for TodoListsPage in scripted cases. */
+export const emptyTodoListsPage: TodoListsPage = TodoListsPageSchema.parse({
+  "todoLists": [],
+});
+/** Go zero value for GetTodoListInput in scripted cases. */
+export const emptyGetTodoListInput: GetTodoListInput = GetTodoListInputSchema.parse({
+  "accountId": '',
+  "todoListId": '',
+});
+/** Go zero value for ListTodosInput in scripted cases. */
+export const emptyListTodosInput: ListTodosInput = ListTodosInputSchema.parse({
+  "accountId": '',
+  "todoListId": '',
+});
+/** Go zero value for Todo in scripted cases. */
+export const emptyTodo: Todo = TodoSchema.parse({
+  "id": '',
+  "content": '',
+  "completed": false,
+});
+/** Go zero value for TodosPage in scripted cases. */
+export const emptyTodosPage: TodosPage = TodosPageSchema.parse({
+  "todos": [],
+});
+/** Go zero value for GetTodoInput in scripted cases. */
+export const emptyGetTodoInput: GetTodoInput = GetTodoInputSchema.parse({
+  "accountId": '',
+  "todoId": '',
+});
 /** Go zero value for ListAccountsInput in scripted cases. */
 export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
 });
@@ -24,6 +145,252 @@ export const emptyAccountsPage: AccountsPage = AccountsPageSchema.parse({
   "limit": 0,
   "total": 0,
 });
+
+/** Script the listed branch. */
+export function listProjectsListed(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectsProviderRejected(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectsInvalidResponse(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectsDefect(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjects. */
+export function listProjectsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProjects. */
+export function listProjectsListedDefault(): Case<ProjectsPage> {
+  const value = ProjectsPageSchema.parse({"projects":[{"id":"123","name":"Example Project"}]});
+  return branchCase("listed", value);
+}
+/** Default listProjects scenario. */
+export function listProjectsDefault(): Case<ProjectsPage> { return listProjectsListedDefault(); }
+
+/** Script the found branch. */
+export function getProjectFound(value: Project, failure?: Failure): Case<Project> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProjectNotFound(value: Project, failure?: Failure): Case<Project> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProjectProviderRejected(value: Project, failure?: Failure): Case<Project> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProjectInvalidResponse(value: Project, failure?: Failure): Case<Project> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProjectDefect(value: Project, failure?: Failure): Case<Project> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProject. */
+export function getProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getProject. */
+export function getProjectFoundDefault(): Case<Project> {
+  const value = ProjectSchema.parse({"id":"123","name":"Example Project"});
+  return branchCase("found", value);
+}
+/** Default getProject scenario. */
+export function getProjectDefault(): Case<Project> { return getProjectFoundDefault(); }
+
+/** Script the listed branch. */
+export function listScheduleEntriesListed(value: ScheduleEntriesPage, failure?: Failure): Case<ScheduleEntriesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listScheduleEntriesProviderRejected(value: ScheduleEntriesPage, failure?: Failure): Case<ScheduleEntriesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listScheduleEntriesInvalidResponse(value: ScheduleEntriesPage, failure?: Failure): Case<ScheduleEntriesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listScheduleEntriesDefect(value: ScheduleEntriesPage, failure?: Failure): Case<ScheduleEntriesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listScheduleEntries. */
+export function listScheduleEntriesRetry(failure: Failure, retryAfterMs = 0): Case<ScheduleEntriesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listScheduleEntries. */
+export function listScheduleEntriesListedDefault(): Case<ScheduleEntriesPage> {
+  const value = ScheduleEntriesPageSchema.parse({"entries":[{"endsAt":"2026-11-20T11:00:00Z","id":"789","startsAt":"2026-11-20T10:00:00Z","summary":"Example Meeting"}]});
+  return branchCase("listed", value);
+}
+/** Default listScheduleEntries scenario. */
+export function listScheduleEntriesDefault(): Case<ScheduleEntriesPage> { return listScheduleEntriesListedDefault(); }
+
+/** Script the found branch. */
+export function getScheduleEntryFound(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getScheduleEntryNotFound(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getScheduleEntryProviderRejected(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getScheduleEntryInvalidResponse(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getScheduleEntryDefect(value: ScheduleEntry, failure?: Failure): Case<ScheduleEntry> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getScheduleEntry. */
+export function getScheduleEntryRetry(failure: Failure, retryAfterMs = 0): Case<ScheduleEntry> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getScheduleEntry. */
+export function getScheduleEntryFoundDefault(): Case<ScheduleEntry> {
+  const value = ScheduleEntrySchema.parse({"endsAt":"2026-11-20T11:00:00Z","id":"789","startsAt":"2026-11-20T10:00:00Z","summary":"Example Meeting"});
+  return branchCase("found", value);
+}
+/** Default getScheduleEntry scenario. */
+export function getScheduleEntryDefault(): Case<ScheduleEntry> { return getScheduleEntryFoundDefault(); }
+
+/** Script the listed branch. */
+export function listMessagesListed(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listMessagesProviderRejected(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listMessagesInvalidResponse(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listMessagesDefect(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listMessages. */
+export function listMessagesRetry(failure: Failure, retryAfterMs = 0): Case<MessagesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listMessages. */
+export function listMessagesListedDefault(): Case<MessagesPage> {
+  const value = MessagesPageSchema.parse({"messages":[{"id":"789","status":"active","subject":"Example Message"}]});
+  return branchCase("listed", value);
+}
+/** Default listMessages scenario. */
+export function listMessagesDefault(): Case<MessagesPage> { return listMessagesListedDefault(); }
+
+/** Script the found branch. */
+export function getMessageFound(value: Message, failure?: Failure): Case<Message> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getMessageNotFound(value: Message, failure?: Failure): Case<Message> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getMessageProviderRejected(value: Message, failure?: Failure): Case<Message> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getMessageInvalidResponse(value: Message, failure?: Failure): Case<Message> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getMessageDefect(value: Message, failure?: Failure): Case<Message> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getMessage. */
+export function getMessageRetry(failure: Failure, retryAfterMs = 0): Case<Message> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getMessage. */
+export function getMessageFoundDefault(): Case<Message> {
+  const value = MessageSchema.parse({"id":"789","status":"active","subject":"Example Message"});
+  return branchCase("found", value);
+}
+/** Default getMessage scenario. */
+export function getMessageDefault(): Case<Message> { return getMessageFoundDefault(); }
+
+/** Script the listed branch. */
+export function listPeopleListed(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listPeopleProviderRejected(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPeopleInvalidResponse(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPeopleDefect(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPeople. */
+export function listPeopleRetry(failure: Failure, retryAfterMs = 0): Case<PeoplePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPeople. */
+export function listPeopleListedDefault(): Case<PeoplePage> {
+  const value = PeoplePageSchema.parse({"people":[{"id":"789","name":"Example Person"}]});
+  return branchCase("listed", value);
+}
+/** Default listPeople scenario. */
+export function listPeopleDefault(): Case<PeoplePage> { return listPeopleListedDefault(); }
+
+/** Script the listed branch. */
+export function listProjectPeopleListed(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectPeopleProviderRejected(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectPeopleInvalidResponse(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectPeopleDefect(value: PeoplePage, failure?: Failure): Case<PeoplePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjectPeople. */
+export function listProjectPeopleRetry(failure: Failure, retryAfterMs = 0): Case<PeoplePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProjectPeople. */
+export function listProjectPeopleListedDefault(): Case<PeoplePage> {
+  const value = PeoplePageSchema.parse({"people":[{"id":"789","name":"Example Person"}]});
+  return branchCase("listed", value);
+}
+/** Default listProjectPeople scenario. */
+export function listProjectPeopleDefault(): Case<PeoplePage> { return listProjectPeopleListedDefault(); }
+
+/** Script the found branch. */
+export function getPersonFound(value: Person, failure?: Failure): Case<Person> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPersonNotFound(value: Person, failure?: Failure): Case<Person> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getPersonProviderRejected(value: Person, failure?: Failure): Case<Person> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPersonInvalidResponse(value: Person, failure?: Failure): Case<Person> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPersonDefect(value: Person, failure?: Failure): Case<Person> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPerson. */
+export function getPersonRetry(failure: Failure, retryAfterMs = 0): Case<Person> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPerson. */
+export function getPersonFoundDefault(): Case<Person> {
+  const value = PersonSchema.parse({"id":"789","name":"Example Person"});
+  return branchCase("found", value);
+}
+/** Default getPerson scenario. */
+export function getPersonDefault(): Case<Person> { return getPersonFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTodoListsListed(value: TodoListsPage, failure?: Failure): Case<TodoListsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTodoListsProviderRejected(value: TodoListsPage, failure?: Failure): Case<TodoListsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTodoListsInvalidResponse(value: TodoListsPage, failure?: Failure): Case<TodoListsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTodoListsDefect(value: TodoListsPage, failure?: Failure): Case<TodoListsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTodoLists. */
+export function listTodoListsRetry(failure: Failure, retryAfterMs = 0): Case<TodoListsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTodoLists. */
+export function listTodoListsListedDefault(): Case<TodoListsPage> {
+  const value = TodoListsPageSchema.parse({"todoLists":[{"id":"456","name":"Example List"}]});
+  return branchCase("listed", value);
+}
+/** Default listTodoLists scenario. */
+export function listTodoListsDefault(): Case<TodoListsPage> { return listTodoListsListedDefault(); }
+
+/** Script the found branch. */
+export function getTodoListFound(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTodoListNotFound(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTodoListProviderRejected(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTodoListInvalidResponse(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTodoListDefect(value: TodoList, failure?: Failure): Case<TodoList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTodoList. */
+export function getTodoListRetry(failure: Failure, retryAfterMs = 0): Case<TodoList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTodoList. */
+export function getTodoListFoundDefault(): Case<TodoList> {
+  const value = TodoListSchema.parse({"id":"456","name":"Example List"});
+  return branchCase("found", value);
+}
+/** Default getTodoList scenario. */
+export function getTodoListDefault(): Case<TodoList> { return getTodoListFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTodosListed(value: TodosPage, failure?: Failure): Case<TodosPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTodosProviderRejected(value: TodosPage, failure?: Failure): Case<TodosPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTodosInvalidResponse(value: TodosPage, failure?: Failure): Case<TodosPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTodosDefect(value: TodosPage, failure?: Failure): Case<TodosPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTodos. */
+export function listTodosRetry(failure: Failure, retryAfterMs = 0): Case<TodosPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTodos. */
+export function listTodosListedDefault(): Case<TodosPage> {
+  const value = TodosPageSchema.parse({"todos":[{"completed":false,"content":"Example task","id":"456"}]});
+  return branchCase("listed", value);
+}
+/** Default listTodos scenario. */
+export function listTodosDefault(): Case<TodosPage> { return listTodosListedDefault(); }
+
+/** Script the found branch. */
+export function getTodoFound(value: Todo, failure?: Failure): Case<Todo> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getTodoNotFound(value: Todo, failure?: Failure): Case<Todo> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getTodoProviderRejected(value: Todo, failure?: Failure): Case<Todo> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getTodoInvalidResponse(value: Todo, failure?: Failure): Case<Todo> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getTodoDefect(value: Todo, failure?: Failure): Case<Todo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getTodo. */
+export function getTodoRetry(failure: Failure, retryAfterMs = 0): Case<Todo> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getTodo. */
+export function getTodoFoundDefault(): Case<Todo> {
+  const value = TodoSchema.parse({"completed":false,"content":"Example task","id":"456"});
+  return branchCase("found", value);
+}
+/** Default getTodo scenario. */
+export function getTodoDefault(): Case<Todo> { return getTodoFoundDefault(); }
 
 /** Script the listed branch. */
 export function listAccountsListed(value: AccountsPage, failure?: Failure): Case<AccountsPage> { return branchCase("listed", value, failure); }
@@ -45,17 +412,69 @@ export function listAccountsDefault(): Case<AccountsPage> { return listAccountsL
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listProjects: MockQuery<ListProjectsInput, ProjectsPage>;
+  readonly #getProject: MockQuery<GetProjectInput, Project>;
+  readonly #listScheduleEntries: MockQuery<ListScheduleEntriesInput, ScheduleEntriesPage>;
+  readonly #getScheduleEntry: MockQuery<GetScheduleEntryInput, ScheduleEntry>;
+  readonly #listMessages: MockQuery<ListMessagesInput, MessagesPage>;
+  readonly #getMessage: MockQuery<GetMessageInput, Message>;
+  readonly #listPeople: MockQuery<ListPeopleInput, PeoplePage>;
+  readonly #listProjectPeople: MockQuery<ListProjectPeopleInput, PeoplePage>;
+  readonly #getPerson: MockQuery<GetPersonInput, Person>;
+  readonly #listTodoLists: MockQuery<ListTodoListsInput, TodoListsPage>;
+  readonly #getTodoList: MockQuery<GetTodoListInput, TodoList>;
+  readonly #listTodos: MockQuery<ListTodosInput, TodosPage>;
+  readonly #getTodo: MockQuery<GetTodoInput, Todo>;
   readonly #listAccounts: MockQuery<ListAccountsInput, AccountsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listProjects = newQuery<ListProjectsInput, ProjectsPage>(ListProjectsDefinition).default(listProjectsDefault());
+    this.#getProject = newQuery<GetProjectInput, Project>(GetProjectDefinition).default(getProjectDefault());
+    this.#listScheduleEntries = newQuery<ListScheduleEntriesInput, ScheduleEntriesPage>(ListScheduleEntriesDefinition).default(listScheduleEntriesDefault());
+    this.#getScheduleEntry = newQuery<GetScheduleEntryInput, ScheduleEntry>(GetScheduleEntryDefinition).default(getScheduleEntryDefault());
+    this.#listMessages = newQuery<ListMessagesInput, MessagesPage>(ListMessagesDefinition).default(listMessagesDefault());
+    this.#getMessage = newQuery<GetMessageInput, Message>(GetMessageDefinition).default(getMessageDefault());
+    this.#listPeople = newQuery<ListPeopleInput, PeoplePage>(ListPeopleDefinition).default(listPeopleDefault());
+    this.#listProjectPeople = newQuery<ListProjectPeopleInput, PeoplePage>(ListProjectPeopleDefinition).default(listProjectPeopleDefault());
+    this.#getPerson = newQuery<GetPersonInput, Person>(GetPersonDefinition).default(getPersonDefault());
+    this.#listTodoLists = newQuery<ListTodoListsInput, TodoListsPage>(ListTodoListsDefinition).default(listTodoListsDefault());
+    this.#getTodoList = newQuery<GetTodoListInput, TodoList>(GetTodoListDefinition).default(getTodoListDefault());
+    this.#listTodos = newQuery<ListTodosInput, TodosPage>(ListTodosDefinition).default(listTodosDefault());
+    this.#getTodo = newQuery<GetTodoInput, Todo>(GetTodoDefinition).default(getTodoDefault());
     this.#listAccounts = newQuery<ListAccountsInput, AccountsPage>(ListAccountsDefinition).default(listAccountsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listProjects(): MockQuery<ListProjectsInput, ProjectsPage> { return this.#listProjects; }
+  getProject(): MockQuery<GetProjectInput, Project> { return this.#getProject; }
+  listScheduleEntries(): MockQuery<ListScheduleEntriesInput, ScheduleEntriesPage> { return this.#listScheduleEntries; }
+  getScheduleEntry(): MockQuery<GetScheduleEntryInput, ScheduleEntry> { return this.#getScheduleEntry; }
+  listMessages(): MockQuery<ListMessagesInput, MessagesPage> { return this.#listMessages; }
+  getMessage(): MockQuery<GetMessageInput, Message> { return this.#getMessage; }
+  listPeople(): MockQuery<ListPeopleInput, PeoplePage> { return this.#listPeople; }
+  listProjectPeople(): MockQuery<ListProjectPeopleInput, PeoplePage> { return this.#listProjectPeople; }
+  getPerson(): MockQuery<GetPersonInput, Person> { return this.#getPerson; }
+  listTodoLists(): MockQuery<ListTodoListsInput, TodoListsPage> { return this.#listTodoLists; }
+  getTodoList(): MockQuery<GetTodoListInput, TodoList> { return this.#getTodoList; }
+  listTodos(): MockQuery<ListTodosInput, TodosPage> { return this.#listTodos; }
+  getTodo(): MockQuery<GetTodoInput, Todo> { return this.#getTodo; }
   listAccounts(): MockQuery<ListAccountsInput, AccountsPage> { return this.#listAccounts; }
   assertNoFailures(): void {
+    this.#listProjects.assertNoFailures();
+    this.#getProject.assertNoFailures();
+    this.#listScheduleEntries.assertNoFailures();
+    this.#getScheduleEntry.assertNoFailures();
+    this.#listMessages.assertNoFailures();
+    this.#getMessage.assertNoFailures();
+    this.#listPeople.assertNoFailures();
+    this.#listProjectPeople.assertNoFailures();
+    this.#getPerson.assertNoFailures();
+    this.#listTodoLists.assertNoFailures();
+    this.#getTodoList.assertNoFailures();
+    this.#listTodos.assertNoFailures();
+    this.#getTodo.assertNoFailures();
     this.#listAccounts.assertNoFailures();
   }
 }

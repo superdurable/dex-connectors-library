@@ -14,7 +14,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import AccountsPage, ListAccountsInput
+from ..models import AccountsPage, GetMessageInput, GetPersonInput, GetProjectInput, GetScheduleEntryInput, GetTodoInput, GetTodoListInput, ListAccountsInput, ListMessagesInput, ListPeopleInput, ListProjectPeopleInput, ListProjectsInput, ListScheduleEntriesInput, ListTodoListsInput, ListTodosInput, Message, MessagesPage, PeoplePage, Person, Project, ProjectsPage, ScheduleEntriesPage, ScheduleEntry, Todo, TodoList, TodoListsPage, TodosPage
 
 StepInput = TypeVar("StepInput")
 
@@ -67,6 +67,674 @@ def new_list_accounts_step(
     )
 
 setattr(new_list_accounts_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_list_projects_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListProjectsInput],
+    listed: dex.StepTarget[QueryResult[ProjectsPage]],
+    provider_rejected: dex.StepTarget[QueryResult[ProjectsPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[ProjectsPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[ProjectsPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[ProjectsPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListProjectsInput, ProjectsPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_projects"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_projects_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_get_project_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetProjectInput],
+    found: dex.StepTarget[QueryResult[Project]],
+    not_found: dex.StepTarget[QueryResult[Project]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[Project]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[Project]] | None = None,
+    defect: dex.StepTarget[QueryResult[Project]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[Project]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetProjectInput, Project]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_project"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_project_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_list_schedule_entries_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListScheduleEntriesInput],
+    listed: dex.StepTarget[QueryResult[ScheduleEntriesPage]],
+    provider_rejected: dex.StepTarget[QueryResult[ScheduleEntriesPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[ScheduleEntriesPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[ScheduleEntriesPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[ScheduleEntriesPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListScheduleEntriesInput, ScheduleEntriesPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_schedule_entries"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_schedule_entries_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_get_schedule_entry_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetScheduleEntryInput],
+    found: dex.StepTarget[QueryResult[ScheduleEntry]],
+    not_found: dex.StepTarget[QueryResult[ScheduleEntry]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[ScheduleEntry]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[ScheduleEntry]] | None = None,
+    defect: dex.StepTarget[QueryResult[ScheduleEntry]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[ScheduleEntry]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetScheduleEntryInput, ScheduleEntry]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_schedule_entry"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_schedule_entry_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_list_messages_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListMessagesInput],
+    listed: dex.StepTarget[QueryResult[MessagesPage]],
+    provider_rejected: dex.StepTarget[QueryResult[MessagesPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[MessagesPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[MessagesPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[MessagesPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListMessagesInput, MessagesPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_messages"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_messages_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_get_message_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetMessageInput],
+    found: dex.StepTarget[QueryResult[Message]],
+    not_found: dex.StepTarget[QueryResult[Message]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[Message]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[Message]] | None = None,
+    defect: dex.StepTarget[QueryResult[Message]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[Message]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetMessageInput, Message]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_message"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_message_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_list_people_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListPeopleInput],
+    listed: dex.StepTarget[QueryResult[PeoplePage]],
+    provider_rejected: dex.StepTarget[QueryResult[PeoplePage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[PeoplePage]] | None = None,
+    defect: dex.StepTarget[QueryResult[PeoplePage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[PeoplePage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListPeopleInput, PeoplePage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_people"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_people_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_list_project_people_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListProjectPeopleInput],
+    listed: dex.StepTarget[QueryResult[PeoplePage]],
+    provider_rejected: dex.StepTarget[QueryResult[PeoplePage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[PeoplePage]] | None = None,
+    defect: dex.StepTarget[QueryResult[PeoplePage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[PeoplePage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListProjectPeopleInput, PeoplePage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_project_people"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_project_people_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_get_person_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetPersonInput],
+    found: dex.StepTarget[QueryResult[Person]],
+    not_found: dex.StepTarget[QueryResult[Person]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[Person]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[Person]] | None = None,
+    defect: dex.StepTarget[QueryResult[Person]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[Person]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetPersonInput, Person]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_person"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_person_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_list_todo_lists_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListTodoListsInput],
+    listed: dex.StepTarget[QueryResult[TodoListsPage]],
+    provider_rejected: dex.StepTarget[QueryResult[TodoListsPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[TodoListsPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[TodoListsPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[TodoListsPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListTodoListsInput, TodoListsPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_todo_lists"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_todo_lists_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_get_todo_list_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetTodoListInput],
+    found: dex.StepTarget[QueryResult[TodoList]],
+    not_found: dex.StepTarget[QueryResult[TodoList]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[TodoList]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[TodoList]] | None = None,
+    defect: dex.StepTarget[QueryResult[TodoList]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[TodoList]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetTodoListInput, TodoList]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_todo_list"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_todo_list_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_list_todos_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListTodosInput],
+    listed: dex.StepTarget[QueryResult[TodosPage]],
+    provider_rejected: dex.StepTarget[QueryResult[TodosPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[TodosPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[TodosPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[TodosPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListTodosInput, TodosPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_todos"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_todos_step, '__module__', 'dex_connectors.basecamp.steps')
+
+def new_get_todo_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetTodoInput],
+    found: dex.StepTarget[QueryResult[Todo]],
+    not_found: dex.StepTarget[QueryResult[Todo]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[Todo]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[Todo]] | None = None,
+    defect: dex.StepTarget[QueryResult[Todo]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[Todo]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, GetTodoInput, Todo]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Basecamp Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Basecamp Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Basecamp Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_todo"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_todo_step, '__module__', 'dex_connectors.basecamp.steps')
 
 
 def _bound_operation(connection: Connection, operation_name: str) -> Any:
