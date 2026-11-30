@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { newProjectConnection } from '../../src/index.js';
+import { newProjectConnection } from '@superdurable/connector-plaid';
 import { ConnectionName, AccountsInspectionFlow } from './flow.js';
 
 const itemId = process.argv[2];

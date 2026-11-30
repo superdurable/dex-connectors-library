@@ -5,33 +5,47 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_ACCOUNTS_DEFINITION
-from ..models import AccountsSnapshot, GetAccountsInput
+from .definitions import CONNECTOR_ID, GET_ACCOUNTS_DEFINITION, GET_ITEM_DEFINITION, REMOVE_ITEM_DEFINITION
+from ..models import AccountsSnapshot, GetAccountsInput, GetItemInput, ItemRemoval, ItemSummary, RemoveItemInput
 
 class Connection:
 
-    __slots__ = ('_get_accounts', '_client', 'reference')
+    __slots__ = ('_get_accounts', '_get_item', '_remove_item', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_accounts: Query[GetAccountsInput, AccountsSnapshot],
+        get_item: Query[GetItemInput, ItemSummary],
+        remove_item: Mutation[RemoveItemInput, ItemRemoval],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_accounts is None:
+        if reference.provider != CONNECTOR_ID or get_accounts is None or get_item is None or remove_item is None:
             raise ValueError("Plaid connection provider and operations are required")
         if get_accounts.definition().operation != GET_ACCOUNTS_DEFINITION.operation:
             raise ValueError("Plaid connection operation identity differs")
+        if get_item.definition().operation != GET_ITEM_DEFINITION.operation:
+            raise ValueError("Plaid connection operation identity differs")
+        if remove_item.definition().operation != REMOVE_ITEM_DEFINITION.operation:
+            raise ValueError("Plaid connection operation identity differs")
         self.reference = reference
         self._get_accounts = get_accounts
+        self._get_item = get_item
+        self._remove_item = remove_item
         self._client = client
 
     def get_accounts(self) -> Query[GetAccountsInput, AccountsSnapshot]:
         return self._get_accounts
+
+    def get_item(self) -> Query[GetItemInput, ItemSummary]:
+        return self._get_item
+
+    def remove_item(self) -> Mutation[RemoveItemInput, ItemRemoval]:
+        return self._remove_item
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -49,16 +63,18 @@ setattr(Connection, '__module__', 'dex_connectors.plaid.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Plaid client is required")
-    return Connection(reference, client.get_accounts(), client)
+    return Connection(reference, client.get_accounts(), client.get_item(), client.remove_item(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.plaid.connection')
 
 
 def new_connection_with_operations(
     get_accounts: Query[GetAccountsInput, AccountsSnapshot],
+    get_item: Query[GetItemInput, ItemSummary],
+    remove_item: Mutation[RemoveItemInput, ItemRemoval],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_accounts)
+    return Connection(reference, get_accounts, get_item, remove_item)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.plaid.connection')
 

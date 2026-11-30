@@ -11,14 +11,14 @@ spec:
   provider: plaid
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-plaid
-      operations: [getAccounts]
+      operations: [getAccounts, getItem, removeItem]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-plaid"
-      operations: [getAccounts]
+      operations: [getAccounts, getItem, removeItem]
       triggers: []
   codegen:
     go:

@@ -74,6 +74,18 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** GetItemInput reads the Item bound to this connection without additional input. */
+export interface GetItemInput {
+}
+/** ItemSummary identifies the Item and its enabled products without credentials. */
+export interface ItemSummary {
+  /** ItemID is the linked Plaid Item identity. */
+  "itemId": string;
+  /** InstitutionID is the institution identity, when Plaid provides one. */
+  "institutionId"?: string | undefined;
+  /** Products are the products enabled on this Item. */
+  "products": Array<string> | null;
+}
 /** GetAccountsInput selects a linked Item by its non-secret Plaid ID. */
 export interface GetAccountsInput {
   /** ItemID is the Item ID returned by Plaid Link token exchange. */
@@ -95,6 +107,25 @@ export interface AccountsSnapshot {
   /** Accounts contains the active account routing summaries. */
   "accounts": Array<AccountSummary> | null;
 }
+/** RemoveItemInput removes the Item bound to this connection without additional input. */
+export interface RemoveItemInput {
+}
+/** ItemRemoval confirms that Plaid removed the linked Item or it was already absent. */
+export interface ItemRemoval {
+  /** Removed is true when the Item can no longer be accessed with this connection. */
+  "removed": boolean;
+}
+
+/** Runtime validator for GetItemInput. */
+export const GetItemInputSchema = z.strictObject({
+}) satisfies z.ZodType<GetItemInput>;
+
+/** Runtime validator for ItemSummary. */
+export const ItemSummarySchema = z.strictObject({
+  "itemId": z.string(),
+  "institutionId": z.string().optional(),
+  "products": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<ItemSummary>;
 
 /** Runtime validator for GetAccountsInput. */
 export const GetAccountsInputSchema = z.strictObject({
@@ -113,3 +144,12 @@ export const AccountsSnapshotSchema = z.strictObject({
   "itemId": z.string(),
   "accounts": z.array(AccountSummarySchema).nullable(),
 }) satisfies z.ZodType<AccountsSnapshot>;
+
+/** Runtime validator for RemoveItemInput. */
+export const RemoveItemInputSchema = z.strictObject({
+}) satisfies z.ZodType<RemoveItemInput>;
+
+/** Runtime validator for ItemRemoval. */
+export const ItemRemovalSchema = z.strictObject({
+  "removed": z.boolean(),
+}) satisfies z.ZodType<ItemRemoval>;

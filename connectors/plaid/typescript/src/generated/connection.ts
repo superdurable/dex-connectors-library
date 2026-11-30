@@ -2,15 +2,19 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetAccountsInput, AccountsSnapshot } from './models.js';
+import type { GetItemInput, ItemSummary, GetAccountsInput, AccountsSnapshot, RemoveItemInput, ItemRemoval } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getItem through this connection. */
+  getItem(): Query<GetItemInput, ItemSummary>;
   /** Invoke getAccounts through this connection. */
   getAccounts(): Query<GetAccountsInput, AccountsSnapshot>;
+  /** Invoke removeItem through this connection. */
+  removeItem(): Mutation<RemoveItemInput, ItemRemoval>;
 }
 
 /** Named connector connection kept outside Flow state. */

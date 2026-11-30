@@ -52,3 +52,50 @@ class AccountsSnapshot:
 AccountsSnapshot.__annotations__['accounts'] = tuple[AccountSummary, ...] | None
 AccountsSnapshot.__dataclass_fields__['accounts'].type = tuple[AccountSummary, ...] | None
 setattr(AccountsSnapshot, '__module__', 'dex_connectors.plaid.models')
+
+
+# GetItemInput reads the Item bound to this connection without additional input.
+@dataclass(frozen=True, slots=True)
+class GetItemInput:
+    pass
+
+
+setattr(GetItemInput, '__module__', 'dex_connectors.plaid.models')
+
+
+# ItemSummary identifies the Item and its enabled products without credentials.
+@dataclass(frozen=True, slots=True)
+class ItemSummary:
+    # ItemID is the linked Plaid Item identity.
+    item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'itemId'})
+    # InstitutionID is the institution identity, when Plaid provides one.
+    institution_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'institutionId', 'dex_json_omit_default': True})
+    # Products are the products enabled on this Item.
+    products: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'products', _replace_nil_slices(self.products, 1))
+
+
+ItemSummary.__annotations__['products'] = tuple[str, ...] | None
+ItemSummary.__dataclass_fields__['products'].type = tuple[str, ...] | None
+setattr(ItemSummary, '__module__', 'dex_connectors.plaid.models')
+
+
+# RemoveItemInput removes the Item bound to this connection without additional input.
+@dataclass(frozen=True, slots=True)
+class RemoveItemInput:
+    pass
+
+
+setattr(RemoveItemInput, '__module__', 'dex_connectors.plaid.models')
+
+
+# ItemRemoval confirms that Plaid removed the linked Item or it was already absent.
+@dataclass(frozen=True, slots=True)
+class ItemRemoval:
+    # Removed is true when the Item can no longer be accessed with this connection.
+    removed: bool = False
+
+
+setattr(ItemRemoval, '__module__', 'dex_connectors.plaid.models')

@@ -2,12 +2,45 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "plaid";
 /** Provider identity for named connections. */
 export const ProviderID = "plaid";
+
+/** Branch IDs for getItem. */
+export const GetItemBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Plaid returned the linked Item. */
+export const GetItemBranchFound = GetItemBranch.Found;
+/** Plaid did not expose the Item. */
+export const GetItemBranchNotFound = GetItemBranch.NotFound;
+/** Plaid conclusively rejected the lookup. */
+export const GetItemBranchProviderRejected = GetItemBranch.ProviderRejected;
+/** Plaid returned malformed or oversized Item JSON. */
+export const GetItemBranchInvalidResponse = GetItemBranch.InvalidResponse;
+/** Connection credentials are unavailable or invalid. */
+export const GetItemBranchDefect = GetItemBranch.Defect;
+/** Manifest definition for getItem. */
+export const GetItemDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getItem" },
+  branches: [
+    { id: "found", description: "Plaid returned the linked Item." },
+    { id: "notFound", description: "Plaid did not expose the Item.", optional: true },
+    { id: "providerRejected", description: "Plaid conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Plaid returned malformed or oversized Item JSON.", optional: true },
+    { id: "defect", description: "Connection credentials are unavailable or invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getItem. */
+export const GetItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getAccounts. */
 export const GetAccountsBranch = {
@@ -41,3 +74,29 @@ export const GetAccountsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getAccounts. */
 export const GetAccountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for removeItem. */
+export const RemoveItemBranch = {
+  Removed: "removed",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Plaid removed the Item or confirmed it was already absent. */
+export const RemoveItemBranchRemoved = RemoveItemBranch.Removed;
+/** Plaid conclusively rejected the removal. */
+export const RemoveItemBranchProviderRejected = RemoveItemBranch.ProviderRejected;
+/** Connection credentials are unavailable or invalid. */
+export const RemoveItemBranchDefect = RemoveItemBranch.Defect;
+/** Manifest definition for removeItem. */
+export const RemoveItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeItem" },
+  branches: [
+    { id: "removed", description: "Plaid removed the Item or confirmed it was already absent." },
+    { id: "providerRejected", description: "Plaid conclusively rejected the removal.", optional: true },
+    { id: "defect", description: "Connection credentials are unavailable or invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeItem. */
+export const RemoveItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
