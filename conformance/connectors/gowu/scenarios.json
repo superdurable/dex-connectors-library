@@ -353,6 +353,940 @@
       "name": "getAccessClient-retry-transport",
       "operation": "getAccessClient",
       "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "f8c91c83-42f8-5283-8027-6dbe730a47e5",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"another-key\", \"apiCallCount\": 0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-wrong-application",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "8bf13dbb-2225-58e3-a6f2-a958e3fbba1d",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-missing-count",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "a020ac78-e342-5eeb-96d9-acea16f311a3",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\", \"apiCallCount\": -1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-negative-count",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "4fb293bd-fa48-58db-880e-44d6f372909b",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\", \"apiCallCount\": 9223372036854775808}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-overflow-count",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "fe6ba9fe-c578-5845-a944-4b6ca6ae72df",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\", \"apiCallCount\": \"42\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-string-count",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "56b0be4f-0043-5177-9e09-58701852732e",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\", \"apiCallCount\": 0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-no-remark",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "4e87df6e-a392-5aea-a0ef-9946c0b4fe1f",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\", \"apiCallCount\": 0, \"remark\": null}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-null-remark",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "22deeb91-2630-58ba-8fb6-ac16c32ef846",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\", \"apiCallCount\": 0, \"remark\": \"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界x\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "apiCallCount": 0,
+          "remark": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界x"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-remark-byte-limit",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "ea858503-29c4-5dfc-80df-a0aca9aa1f24",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\", \"apiCallCount\": 0, \"remark\": \"界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-remark-too-long",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "1bde1645-2e99-50c7-85d2-7d8b43043e3e",
+      "exchanges": [
+        {
+          "body": "{\"appKey\": \"REDACTED_GOWU_APP_KEY\", \"apiCallCount\": 0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "0aa0cae43921320df1858fe600ff8d1efb6c5c22891242ae641c8dc06d6c860c"
+            ],
+            "X-Timestamp": [
+              "-1"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "1969-12-31T23:59:59.750Z",
+      "input": {},
+      "name": "getAccessClient-before-epoch",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "d767fe18-e324-5b60-8d93-ee8dac6f4ced",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-http-400",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "88882bc2-c2d2-5811-853c-7d629e2b7c1b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-http-403",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "cbc2a57a-aaa8-57c4-8832-f60f6b89a936",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-http-404",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "9ab56393-c44f-50ff-869b-f238d597fae7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 412
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-http-412",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "b246ae9f-7b03-5ce8-b192-09973288603f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 418
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-http-418",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "8badabc4-ca02-5ae2-aca3-bef481e61d15",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "Thu, 12 Nov 2026 10:00:11 GMT"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 11000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-throttle-date",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "2fed9013-13c1-5a85-b9ed-31173ef94932",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "4"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 4000,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-timeout",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "917cf672-6d52-5ab0-be81-a260f3c3f6e6",
+      "exchanges": [
+        {
+          "body": "{\"appKey\":\"REDACTED_GOWU_APP_KEY\",\"remark\":\"Example integration\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"apiCallCount\":42,\"secret\":\"REDACTED_GOWU_SECRET\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v1/access-clients/me",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "X-App-Key": [
+              "REDACTED_GOWU_APP_KEY"
+            ],
+            "X-Nonce": [
+              "1d0e8640001536a1f06d6a0f06843e92"
+            ],
+            "X-Sign-Version": [
+              "2"
+            ],
+            "X-Signature": [
+              "34da84fd41a0a93875f582b93c66b5d29c4ce64e412d162ef71f55bf3a1a23c2"
+            ],
+            "X-Timestamp": [
+              "1794477600"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-oversize",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "468b8c54-d802-5e8d-aa9a-c9790abcf021",
+      "exchanges": [],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-nonce-unavailable",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
+    },
+    {
+      "callId": "e26152e0-873b-59ae-86a2-98fe5d5af1a7",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "apiCallCount": 0,
+          "remark": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "fixedClock": "2026-11-12T10:00:00Z",
+      "input": {},
+      "name": "getAccessClient-wide-key",
+      "operation": "getAccessClient",
+      "randomSeed": "SYNTHETIC_CONFORMANCE_GOWU_NONCE"
     }
   ],
   "schemaVersion": 1

@@ -27,7 +27,7 @@ export class GowuClient {
     if (!config || !credentials) throw new TypeError('Gowu configuration and credential source are required');
     const url = new URL(config.baseUrl ?? 'https://api.gowu.net');
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) throw new TypeError('Gowu base URL is invalid');
-    this.baseUrl = url.origin;
+    this.baseUrl = url.href.replace(/\/+$/, '');
     this.timeoutMs = config.timeoutMs ?? 15_000;
     this.maxResponseBytes = config.maxResponseBytes ?? 262_144;
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 || !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0 || this.maxResponseBytes > 16 << 20) throw new TypeError('Gowu request limits are invalid');
@@ -48,7 +48,7 @@ export class GetAccessClientOperation implements Query<GetAccessClientInput, Acc
     try { credentials = await this.client.credentials.resolve(call, call.context.cancellationSignal); } catch { return branch('defect', 'AUTHENTICATION'); }
     const key = credentials.appKey;
     const secret = credentials.appSecret instanceof SecretString ? credentials.appSecret.reveal() : '';
-    if (typeof key !== 'string' || !key || key.length > 128 || key.trim() !== key || !secret || secret.length > 2048 || secret.trim() !== secret) return branch('defect', 'AUTHENTICATION');
+    if (typeof key !== 'string' || !key || Buffer.byteLength(key) > 128 || key.trim() !== key || !secret || Buffer.byteLength(secret) > 2048 || secret.trim() !== secret) return branch('defect', 'AUTHENTICATION');
     let nonce: string;
     try { const bytes = this.client.nonce(); if (bytes.length !== 16) throw new TypeError('nonce length'); nonce = Buffer.from(bytes).toString('hex'); } catch { return retry('AVAILABILITY'); }
     const timestamp = String(Math.floor(this.client.now().getTime() / 1000));
@@ -57,17 +57,27 @@ export class GetAccessClientOperation implements Query<GetAccessClientInput, Acc
     const signature = createHmac('sha256', secret).update(canonical).digest('hex');
     const request: ProviderRequest = { url: `${this.client.baseUrl}/v1/access-clients/me`, method: 'GET', headers: { Accept: 'application/json', 'x-app-key': key, 'x-timestamp': timestamp, 'x-nonce': nonce, 'x-sign-version': '2', 'x-signature': signature }, timeoutMs: this.client.timeoutMs, maxResponseBytes: this.client.maxResponseBytes, addressPolicy: 'publicHTTPS', signal: call.context.cancellationSignal };
     let response: ProviderResponse;
-    try { response = await this.client.send(request); } catch (error) { return error instanceof BodyTooLargeError && error.status !== undefined ? branch('invalidResponse', 'RESPONSE_TOO_LARGE') : retry('AVAILABILITY'); }
-    const header = Object.entries(response.headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
-    const delay = parseRetryAfter(Array.isArray(header) ? header[0] ?? '' : header ?? '');
-    if (response.status === 429) return retry('RATE_LIMIT', delay);
-    if (response.status === 408 || response.status >= 500) return retry('AVAILABILITY', delay);
+    try {
+      response = await this.client.send(request);
+    } catch (error) {
+      if (!(error instanceof BodyTooLargeError) || error.status === undefined) return retry('AVAILABILITY');
+      return this.retryForStatus(error.status, error.headers ?? {}) ?? branch('invalidResponse', 'RESPONSE_TOO_LARGE');
+    }
+    const retryDecision = this.retryForStatus(response.status, response.headers);
+    if (retryDecision) return retryDecision;
     if (response.body.length > this.client.maxResponseBytes) return branch('invalidResponse', 'RESPONSE_TOO_LARGE');
     if (response.status !== 200) return branch('providerRejected', response.status === 401 ? 'AUTHENTICATION' : response.status === 403 ? 'AUTHORIZATION' : [400, 404, 412].includes(response.status) ? 'VALIDATION' : 'PROVIDER_REJECTION');
     let document: unknown;
     try { document = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as unknown; } catch { return branch('invalidResponse', 'PROTOCOL'); }
-    if (!isRecord(document) || document.appKey !== key || !Number.isSafeInteger(document.apiCallCount) || (document.apiCallCount as number) < 0 || (document.remark !== undefined && (typeof document.remark !== 'string' || document.remark.length > 256))) return branch('invalidResponse', 'PROTOCOL');
+    if (!isRecord(document) || document.appKey !== key || !Number.isSafeInteger(document.apiCallCount) || (document.apiCallCount as number) < 0 || (document.remark != null && (typeof document.remark !== 'string' || Buffer.byteLength(document.remark) > 256))) return branch('invalidResponse', 'PROTOCOL');
     return newQueryBranch('found', { remark: typeof document.remark === 'string' ? document.remark : '', apiCallCount: document.apiCallCount as number });
+  }
+
+  private retryForStatus(status: number, headers: ProviderResponse['headers']): QueryAttempt<AccessClientResult> | undefined {
+    if (status !== 429 && status !== 408 && status < 500) return undefined;
+    const header = Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
+    const delay = parseRetryAfter(Array.isArray(header) ? header[0] ?? '' : header ?? '', this.client.now());
+    return retry(status === 429 ? 'RATE_LIMIT' : 'AVAILABILITY', delay);
   }
 }
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { GetAccessClientInputSchema, newProjectConnection } from '../../src/index.js';
+import { GetAccessClientInputSchema, newProjectConnection } from '@superdurable/connector-gowu';
 import { ConnectionName, GowuInspectionFlow } from './flow.js';
 
 const input = GetAccessClientInputSchema.parse(JSON.parse(process.argv[2] || '{}') as object);

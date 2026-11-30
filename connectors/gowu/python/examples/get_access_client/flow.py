@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Read one Gowu response through a durable Dex Query Step."""
 
+from dataclasses import dataclass
+
 import dex
 from dex_connectors.sdk import QueryResult
 
@@ -16,6 +18,11 @@ CONNECTION_NAME = "gowu"
 _RESULT = dex.Attribute("gowu-query-result", AccessClientResult)
 
 
+@dataclass(frozen=True)
+class ApplicationRequest:
+    """Read the application bound to this connection."""
+
+
 def map_to_operation_input(input: GetAccessClientInput) -> GetAccessClientInput:
     """Pass the typed request into the provider Query."""
     return input
@@ -23,12 +30,12 @@ def map_to_operation_input(input: GetAccessClientInput) -> GetAccessClientInput:
 
 # dex:group group-id:query group-label:"Provider query"
 # dex:explanation text:"Start the Gowu provider Query."
-class _StartQuery(dex.Step[GetAccessClientInput]):
+class _StartQuery(dex.Step[ApplicationRequest]):
     def get_step_type(self) -> str:
         return "StartGetAccessClientQuery"
 
-    def execute(self, context: dex.Context, input: GetAccessClientInput) -> dex.StepDecision:
-        return dex.go_to(dex.StepRef("GetAccessClientQuery"), input)
+    def execute(self, context: dex.Context, input: ApplicationRequest) -> dex.StepDecision:
+        return dex.go_to(dex.StepRef("GetAccessClientQuery"), GetAccessClientInput())
 
 
 # dex:group group-id:query group-label:"Provider query"
@@ -42,7 +49,7 @@ class _CompleteQuery(dex.Step[QueryResult[AccessClientResult]]):
         return dex.graceful_complete(input.value)
 
 
-class GowuGetAccessClientFlow(dex.Flow[GetAccessClientInput]):
+class GowuGetAccessClientFlow(dex.Flow[ApplicationRequest]):
     """Run the Gowu Query with the static named connection."""
 
     def __init__(self, connection: Connection) -> None:
@@ -68,7 +75,7 @@ class GowuGetAccessClientFlow(dex.Flow[GetAccessClientInput]):
         """Return the stable Flow identity for Worker registration."""
         return "GowuGetAccessClient"
 
-    def get_steps(self) -> dex.StepList[GetAccessClientInput]:
+    def get_steps(self) -> dex.StepList[ApplicationRequest]:
         """Register the start, Query, and completion Steps."""
         return dex.StepList.start_step(self._start).other_steps(self._query, self._complete)
 

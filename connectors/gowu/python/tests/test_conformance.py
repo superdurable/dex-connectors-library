@@ -23,21 +23,29 @@ def create_client(http_client: object, recorder: conformance.ExchangeRecorder) -
     import httpx
 
     assert isinstance(http_client, httpx.AsyncClient)
-    is_defect = recorder.scenario["name"].endswith("-defect")
+    name = recorder.scenario["name"]
+    key = "" if name.endswith("-defect") else "REDACTED_GOWU_APP_KEY"
+    if name.endswith("-wide-key"):
+        key = "界" * 43
     credentials = provider.Credentials(
-        "" if is_defect else "REDACTED_GOWU_APP_KEY",
+        key,
         sdk.SecretString("REDACTED_GOWU_SECRET"),
     )
     import hashlib
     from datetime import datetime
 
     fixed_clock = datetime.fromisoformat(recorder.scenario["fixedClock"].replace("Z", "+00:00"))
+    def nonce() -> bytes:
+        if name.endswith("-nonce-unavailable"):
+            raise OSError("test entropy unavailable")
+        return hashlib.sha256(recorder.scenario["randomSeed"].encode() + bytes(8)).digest()[:16]
+
     return provider.Client(
-        provider.Config(),
+        provider.Config(max_response_bytes=16) if name.endswith("-oversize") else provider.Config(),
         conformance.static_credentials(CONNECTION, credentials),
         http_client,
         clock=lambda: fixed_clock,
-        nonce=lambda: hashlib.sha256(recorder.scenario["randomSeed"].encode() + bytes(8)).digest()[:16],
+        nonce=nonce,
     )
 
 

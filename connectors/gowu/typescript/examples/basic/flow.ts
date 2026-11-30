@@ -3,7 +3,7 @@
 
 import { Attribute, StepList, StepRef, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetAccessClientStep, type Connection, type GetAccessClientInput, type AccessClientResult } from '../../src/index.js';
+import { newGetAccessClientStep, type Connection, type GetAccessClientInput, type AccessClientResult } from '@superdurable/connector-gowu';
 
 /** Static Dex Web connection for this example. */
 export const ConnectionName = 'gowu';

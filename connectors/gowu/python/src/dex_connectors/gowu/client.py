@@ -5,6 +5,7 @@
 import hashlib
 import hmac
 import json
+import math
 import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -101,9 +102,9 @@ class GetAccessClientOperation:
             credentials = await self.client.credentials.resolve(call)
             app_key = credentials.app_key
             app_secret = credentials.app_secret.reveal()
-            if not app_key or len(app_key) > 128 or app_key != app_key.strip():
+            if not app_key or len(app_key.encode()) > 128 or app_key != app_key.strip():
                 raise ValueError("invalid app key")
-            if not app_secret or len(app_secret) > 2048 or app_secret != app_secret.strip():
+            if not app_secret or len(app_secret.encode()) > 2048 or app_secret != app_secret.strip():
                 raise ValueError("invalid app secret")
         except (ValueError, LookupError, OSError):
             return _branch(
@@ -115,7 +116,7 @@ class GetAccessClientOperation:
                 raise ValueError("nonce length")
         except (OSError, ValueError):
             return _retry(FailureKind.AVAILABILITY, "Gowu request nonce is unavailable")
-        timestamp = str(int(self.client.clock().timestamp()))
+        timestamp = str(math.floor(self.client.clock().timestamp()))
         empty_body_hash = hashlib.sha256(b"").hexdigest()
         canonical = "\n".join(
             ("OCP-SIGN-V2", timestamp, nonce, "GET", "/v1/access-clients/me", "", empty_body_hash, "")
@@ -176,7 +177,7 @@ class GetAccessClientOperation:
                 not isinstance(data, dict)
                 or data.get("appKey") != app_key
                 or type(data.get("apiCallCount")) is not int
-                or data["apiCallCount"] < 0
+                or not 0 <= data["apiCallCount"] < 1 << 63
             ):
                 return _branch(
                     "invalidResponse", FailureKind.PROTOCOL, "Gowu returned an invalid application response"

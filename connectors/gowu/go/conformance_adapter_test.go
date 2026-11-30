@@ -5,6 +5,7 @@ package gowu
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -20,10 +21,20 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	if scenario.Name == "getAccessClient-defect" {
 		credentials = Credentials{}
 	}
-	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
+	if scenario.Name == "getAccessClient-wide-key" {
+		credentials.AppKey = strings.Repeat("界", 43)
+	}
+	config := Config{BaseURL: endpoint}
+	if scenario.Name == "getAccessClient-oversize" {
+		config.MaxResponseBytes = 16
+	}
+	client, err := New(config, sdkgo.StaticCredentialProvider[Credentials]{testConnection: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	client.now = conformanceFixedClock(t, scenario)
 	client.nonceReader = newConformanceSyntheticRandomReader(scenario.RandomSeed)
+	if scenario.Name == "getAccessClient-nonce-unavailable" {
+		client.nonceReader = strings.NewReader("")
+	}
 	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
 		"getAccessClient": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetAccessClient(), testConnection),
 	}}

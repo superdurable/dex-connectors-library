@@ -9,8 +9,10 @@ metadata:
   version: v0.1.0
 spec:
   languages:
-    python: {version: v0.1.0, operations: [getAccessClient], triggers: []}
-    typescript: {version: v0.1.0, package: "@superdurable/connector-gowu", operations: [getAccessClient], triggers: []}
+    java: {version: v0.1.0, operations: [getAccessClient], triggers: []}
+    rust: {version: v0.1.0, operations: [getAccessClient], triggers: []}
+    python: {version: v0.1.1, operations: [getAccessClient], triggers: []}
+    typescript: {version: v0.1.1, package: "@superdurable/connector-gowu", operations: [getAccessClient], triggers: []}
   provider: gowu
   codegen:
     go:
